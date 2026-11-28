@@ -112,7 +112,14 @@ namespace BakAgain.UI {
         /// </remarks>
         public void Open() {
             if (WipeApplies && !gameObject.activeSelf) {
+                // A second open before the wipe has shown the panel would start a second wipe on the
+                // same cover (a double click on the camp button).
+                if (_opening) {
+                    return;
+                }
+                _opening = true;
                 _fade.StripeWipeAsync(async () => {
+                    _opening = false;
                     gameObject.SetActive(true);
                     await WhenPiecesBuiltAsync();
                 }, () => _ui != null ? _ui.PanelRect : Rect.zero).Forget();
@@ -143,6 +150,7 @@ namespace BakAgain.UI {
         private bool WipeApplies => _fade != null && !GameOptions.Enhanced;
 
         private bool _closing;
+        private bool _opening;
         private BakAgain.UI.Navigation.IScreenFade _fade;
 
         [Inject]
@@ -195,6 +203,9 @@ namespace BakAgain.UI {
             if (_ui != null) {
                 _ui.Built -= OnPanelBuilt;
             }
+            // The next visit builds its pieces afresh; a flag left true let its opening wipe uncover
+            // the panel before they were drawn (release review 2026-11-28).
+            _piecesBuilt = false;
             // Was ScreenBase.OnBeforeHide. A rest left running with the panel down would keep
             // advancing the clock from a screen the player has left.
             StopResting();

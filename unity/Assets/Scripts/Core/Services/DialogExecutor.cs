@@ -105,15 +105,14 @@ namespace BakAgain.Core.Services {
         /// <remarks>While an earlier dialog's song lingers (Enhanced), the track it will hand back
         /// to is the one this conversation found, not the song.</remarks>
         public int MusicAtOpen() =>
-            _lingerTarget
-            ?? BakAgain.Audio.MidiPlaybackManager.Instance?.CurrentTrack
-            ?? GameData.Resources.Audio.MusicPlayback.NoTrack;
+            BakAgain.Audio.MidiPlaybackManager.Instance is BakAgain.Audio.MidiPlaybackManager midi
+                ? midi.LingerTarget ?? midi.CurrentTrack
+                : GameData.Resources.Audio.MusicPlayback.NoTrack;
 
         /// <summary>Enhanced: how long a dialog's song plays on after the dialog (TASK-1086).</summary>
         internal static float DialogSongLingerSeconds = 10f;
 
         private System.Threading.CancellationTokenSource _linger;
-        private int? _lingerTarget;
 
         /// <summary>
         /// Back to <paramref name="track"/> as the conversation closes (DIALOG.C:1491): a song the
@@ -128,14 +127,14 @@ namespace BakAgain.Core.Services {
             BakAgain.Audio.MidiPlaybackManager midi = BakAgain.Audio.MidiPlaybackManager.Instance;
             _linger?.Cancel();
             _linger = null;
-            _lingerTarget = null;
             if (_provider == null || midi == null) {
                 return;
             }
+            midi.LingerTarget = null;
             int song = midi.CurrentTrack;
             if (GameOptions.Enhanced && song != track && song != GameData.Resources.Audio.MusicPlayback.NoTrack) {
                 _linger = new System.Threading.CancellationTokenSource();
-                _lingerTarget = track;
+                midi.LingerTarget = track;
                 LingerThenRestoreAsync(midi, track, song, _linger.Token).Forget();
                 return;
             }
@@ -146,12 +145,12 @@ namespace BakAgain.Core.Services {
             int song, System.Threading.CancellationToken ct) {
             bool cancelled = await UniTask.Delay(System.TimeSpan.FromSeconds(DialogSongLingerSeconds),
                 ignoreTimeScale: true, cancellationToken: ct).SuppressCancellationThrow();
-            if (cancelled) {
+            if (cancelled || midi == null) {
                 return;
             }
-            _lingerTarget = null;
-            // Something else (a fight, a location, the world's own change) took the music meanwhile.
-            if (midi != null && midi.CurrentTrack == song) {
+            // Something else (a fight, a location, the world's own change) took the music meanwhile;
+            // taking it cleared the target and was handed the track itself.
+            if (midi.LingerTarget == track && midi.CurrentTrack == song) {
                 midi.PlayTrackAsync(track, _provider, owner: this).Forget();
             }
         }

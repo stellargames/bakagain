@@ -394,8 +394,15 @@ namespace BakAgain.Audio {
         public async UniTask<int> PlayTrackAsync(int trackId, IResourceProviderService resources,
             object owner = null) {
             MusicPlayback.MusicChange change = MusicPlayback.Resolve(trackId, _currentTrack);
+            // While a dialog's song lingers, what was "playing before" is the track the linger will
+            // hand back to: a fight or screen that takes the music now comes back to that, not to the
+            // song (release review 2026-11-28). Taking the music ends the linger.
+            int previous = LingerTarget ?? change.PreviousTrack;
+            if (trackId != MusicPlayback.QueryOnly) {
+                LingerTarget = null;
+            }
             if (change.Action == MusicPlayback.MusicAction.None) {
-                return change.PreviousTrack;
+                return previous;
             }
 
             // *** THE NEW TRACK COUNTS AS CURRENT FROM HERE, BEFORE THE FADE. *** The original's fade
@@ -443,8 +450,14 @@ namespace BakAgain.Audio {
                 ApplyLevels();
             }
 
-            return change.PreviousTrack;
+            return previous;
         }
+
+        /// <summary>
+        /// Enhanced: while a dialog's song plays on after the dialog, the track it will hand back to
+        /// (DialogExecutor.RestoreMusic, TASK-1086). Null otherwise.
+        /// </summary>
+        public int? LingerTarget { get; set; }
 
         /// <summary>
         /// Ramp the outgoing song to silence over <see cref="MusicPlayback.FadeSeconds"/>, then

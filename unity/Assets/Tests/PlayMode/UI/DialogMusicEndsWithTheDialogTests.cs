@@ -152,6 +152,56 @@ namespace BakAgain.Tests.PlayMode.UI {
                 }
             });
 
+        /// <summary>
+        /// A fight (or a location, a puzzle, a menu) that takes the music while a dialog's song
+        /// lingers is handed the WORLD's track to come back to, not the song (release review
+        /// 2026-11-28). Every such screen keeps what PlayTrackAsync returns and plays it again
+        /// on the way out; handed the song, it brought the song back for good.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator AFightDuringTheLingerComesBackToTheWorldsTrack() =>
+            UniTask.ToCoroutine(async () => {
+                using var notes = TestSupport.ExpectedLog.CaptureAll(
+                    new System.Text.RegularExpressions.Regex("does not contain variant"));
+                bool wasEnhanced = BakAgain.Core.GameOptions.Enhanced;
+                float wasLinger = DialogExecutor.DialogSongLingerSeconds;
+                var midiGo = new GameObject("Music");
+                var dialogGo = new GameObject("Dialogs");
+                try {
+                    BakAgain.Core.GameOptions.Enhanced = true;
+                    DialogExecutor.DialogSongLingerSeconds = 5f;
+                    MidiPlaybackManager midi = MidiPlaybackManager.Instance;
+                    if (midi == null) {
+                        midi = midiGo.AddComponent<MidiPlaybackManager>();
+                        await UniTask.Yield();
+                    }
+                    var songs = new BareSongs();
+                    midi.StopMusic();
+                    await midi.PlayTrackAsync(WorldTrack, songs);
+
+                    DialogManager dialogs = dialogGo.AddComponent<DialogManager>();
+                    typeof(DialogManager).GetField("_executor", BindingFlags.NonPublic | BindingFlags.Instance)
+                        .SetValue(dialogs, new DialogExecutor(null, null, null, songs));
+                    MethodInfo playing = typeof(DialogManager).GetMethod("Playing",
+                        BindingFlags.NonPublic | BindingFlags.Instance, null,
+                        new[] { typeof(Func<UniTask>), typeof(string) }, null);
+                    Func<UniTask> sing = () => midi.PlayTrackAsync(DialogTrack, songs);
+                    await (UniTask)playing.Invoke(dialogs, new object[] { sing, "song" });
+                    Assert.AreEqual(DialogTrack, midi.CurrentTrack, "the song lingers");
+
+                    // The fight takes the music, as WorldRuntime does, and keeps what it is handed.
+                    int trackBeforeCombat = await midi.PlayTrackAsync(MusicPlayback.NoTrack, songs);
+                    Assert.AreEqual(WorldTrack, trackBeforeCombat,
+                        "the fight must come back to the world's track, not the dialog's song");
+                    midi.StopMusic();
+                } finally {
+                    BakAgain.Core.GameOptions.Enhanced = wasEnhanced;
+                    DialogExecutor.DialogSongLingerSeconds = wasLinger;
+                    UnityEngine.Object.DestroyImmediate(dialogGo);
+                    UnityEngine.Object.DestroyImmediate(midiGo);
+                }
+            });
+
         private static async UniTask Run(int before) {
             // The bare songs hold no MIDI, which the manager notes for each one.
             using var notes = TestSupport.ExpectedLog.CaptureAll(

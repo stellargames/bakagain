@@ -26,39 +26,64 @@ namespace BakAgain.Tests.Editor.UI.InputCore {
             Assert.AreEqual(1, cancels, "once");
         }
 
+        // Enter with nothing focused reaches the screen as its scancode, which makes it countable.
+        private static NavigableLayer Layer(System.Func<bool> held, System.Action onEnter, System.Action onCancel = null) =>
+            new NavigableLayer("inventory", CaptureMode.Exclusive, new List<NavWidget>(),
+                onCancel ?? (() => { }), null,
+                onUnmatchedScancode: _ => { onEnter(); return true; }) { HoldsKeys = held };
+
         [Test]
         public void TheBufferHoldsFifteenKeys() {
-            int cancels = 0;
+            int enters = 0;
             bool held = true;
-            var layer = new NavigableLayer("inventory", CaptureMode.Exclusive, new List<NavWidget>(),
-                () => cancels++, null) { HoldsKeys = () => held };
+            NavigableLayer layer = Layer(() => held, () => enters++);
             for (int i = 0; i < 20; i++) {
-                layer.HandleIntent(UiIntent.Cancel());
+                layer.HandleIntent(UiIntent.Activate());
             }
 
             held = false;
             layer.ReleaseHeldKeys();
 
-            Assert.AreEqual(NavigableLayer.HeldKeyCapacity, cancels);
+            Assert.AreEqual(NavigableLayer.HeldKeyCapacity, enters);
         }
 
         [Test]
         public void AReplayedKeyThatStartsAnotherAnimationLeavesTheRestWaiting() {
-            int cancels = 0;
+            int enters = 0;
             bool held = true;
-            NavigableLayer layer = null;
-            layer = new NavigableLayer("inventory", CaptureMode.Exclusive, new List<NavWidget>(),
-                () => { cancels++; held = true; }, null) { HoldsKeys = () => held };
-            layer.HandleIntent(UiIntent.Cancel());
-            layer.HandleIntent(UiIntent.Cancel());
+            NavigableLayer layer = Layer(() => held, () => { enters++; held = true; });
+            layer.HandleIntent(UiIntent.Activate());
+            layer.HandleIntent(UiIntent.Activate());
 
             held = false;
             layer.ReleaseHeldKeys();
-            Assert.AreEqual(1, cancels);
+            Assert.AreEqual(1, enters);
 
             held = false;
             layer.ReleaseHeldKeys();
-            Assert.AreEqual(2, cancels);
+            Assert.AreEqual(2, enters);
+        }
+
+        /// <summary>
+        /// A replayed Cancel closes the screen, so the keys behind it are dropped: replayed into the
+        /// closing screen, a second Escape would cancel again and could close the screen under it
+        /// (release review 2026-11-28).
+        /// </summary>
+        [Test]
+        public void AReplayedCancelDropsTheKeysBehindIt() {
+            int cancels = 0, enters = 0;
+            bool held = true;
+            NavigableLayer layer = Layer(() => held, () => enters++, () => cancels++);
+            layer.HandleIntent(UiIntent.Cancel());
+            layer.HandleIntent(UiIntent.Cancel());
+            layer.HandleIntent(UiIntent.Activate());
+
+            held = false;
+            layer.ReleaseHeldKeys();
+            layer.ReleaseHeldKeys();
+
+            Assert.AreEqual(1, cancels, "one Escape closes the screen");
+            Assert.AreEqual(0, enters, "nothing after it reaches the closing screen");
         }
     }
 }

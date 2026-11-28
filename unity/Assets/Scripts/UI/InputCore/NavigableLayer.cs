@@ -80,7 +80,13 @@ namespace BakAgain.UI.InputCore {
         /// <summary>Acts on the kept keys in order, stopping if one starts another blocking animation.</summary>
         public void ReleaseHeldKeys() {
             while (_heldKeys.Count > 0 && HoldsKeys?.Invoke() != true) {
-                Dispatch(_heldKeys.Dequeue());
+                UiIntent intent = _heldKeys.Dequeue();
+                Dispatch(intent);
+                // A Cancel closes the screen: the keys after it belonged to whatever came next, and
+                // replayed here they would cancel again on a screen already closing (release review).
+                if (intent.Kind == UiIntentKind.Cancel) {
+                    _heldKeys.Clear();
+                }
             }
         }
 
