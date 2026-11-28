@@ -183,6 +183,46 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             Assert.AreEqual(-1, service.FightingEncounter);
         }
 
+        /// <summary>
+        /// A spotted ambush springs on the NEXT click (TASK-1154, forum p108: Mitchel's house).
+        /// The click path runs the trap with <c>g_wHotspotEventEnabled = 0</c>
+        /// (HOTSPOT.C:231-237), which skips the walking-only arm of <c>hotspotevt_trap_main_fire</c>:
+        /// no movement-cell gate and no Stealth slip-past. So the second click fights even mid-cell
+        /// and with a Stealth roll that would succeed — the port silently refused it.
+        /// </summary>
+        [Test]
+        public void FireTrapEncounterAt_ASpottedAmbush_SpringsOnTheNextClick() {
+            var session = new GameSession();
+            session.SetActorStatsForTest(0, StatBlock());
+            session.SetActiveParty(1, new byte[] { 0 });
+            session.SetRosterActorForTest(RosterSlot, StatBlock(), 12, gridX: 5, gridY: 5);
+            session.SetEncounterRosterForTest(41, new short[] { RosterSlot });
+            // Every roll succeeds: the scout spots it, and a Stealth roll would slip past.
+            var service = new HotspotService(null, null, session, null, random: _ => 0);
+            service.SetZoneForTest(Zone,
+                byChunk: new Dictionary<(int x, int y), List<TileEventTrigger>> {
+                    [(0, 0)] = new List<TileEventTrigger> { TrapTrigger() },
+                },
+                trap: new DefFamilyFile<DefTrapEntry>("DEF_TRAP.DAT",
+                    new List<DefRecord<DefTrapEntry>> {
+                        new DefRecord<DefTrapEntry> {
+                            Status = 1,
+                            Payload = new DefTrapEntry { EncounterNumber = 41, Avoidable = true },
+                        },
+                    }));
+            service.ActivateAtPartyPosition(0, 0);
+            // Standing at the door, not on a movement-cell boundary.
+            session.TileBoundaryCrossed = 0;
+
+            Assert.AreEqual(HotspotService.TrapDispatch.Blocks, service.FireTrapEncounterAt(3, 4),
+                "first click: the party spots the ambush, the click stops");
+            Assert.AreEqual(-1, service.FightingEncounter, "spotting it does not start the fight");
+
+            Assert.AreEqual(HotspotService.TrapDispatch.Blocks, service.FireTrapEncounterAt(3, 4));
+            Assert.AreEqual(41, service.FightingEncounter,
+                "second click: the ambush springs; a click has no step gate and no Stealth slip-past");
+        }
+
         /// <summary>A chunk with no trap at all is an answer, not a failure.</summary>
         [Test]
         public void FireTrapEncounterAt_WithNoTrapInTheChunk_IsFalse() {

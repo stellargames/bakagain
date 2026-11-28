@@ -1123,6 +1123,9 @@ using GameData.Resources.Scene;
             Proceed,
         }
 
+        // g_wHotspotEventEnabled: false only while a clicked object's trap dispatches.
+        private bool _hotspotEventEnabled = true;
+
         public TrapDispatch FireTrapEncounterAt(int subX, int subY) {
             List<TileEventTrigger> triggers = TriggersWhereThePartyStands();
             if (triggers == null) {
@@ -1142,7 +1145,15 @@ using GameData.Resources.Scene;
             // trap fires. A spotted ambush arms without firing, and still stops the grave or building.
             bool fired = Pending.Count > 0;
             if (fired) {
-                DispatchPass(triggers, Pending);
+                // HOTSPOT.C:234-236: the click runs the trap with g_wHotspotEventEnabled = 0, which
+                // skips the walking-only arm of hotspotevt_trap_main_fire -- no movement-cell gate and
+                // no Stealth slip-past. A spotted ambush therefore springs on the next click (TASK-1154).
+                _hotspotEventEnabled = false;
+                try {
+                    DispatchPass(triggers, Pending);
+                } finally {
+                    _hotspotEventEnabled = true;
+                }
                 Pending.Clear();
             }
             return activator.AmbushArmed || fired ? TrapDispatch.Blocks : TrapDispatch.Proceed;
@@ -6937,6 +6948,9 @@ using GameData.Resources.Scene;
         /// original jumped straight past the tick test to the encounter itself.</para>
         /// </remarks>
         public bool EncounterIsDueThisStep(TileEventTrigger trigger, int index) {
+            if (!_hotspotEventEnabled) {
+                return true; // a clicked trap has no step to be due on (HOTSPOT.C:234)
+            }
             bool scouted = ReadGlobal(ScoutedFlagKey(index)) != 0;
             if (!CombatEncounterAvoidance.MayAttempt(
                     IsAmbush(trigger), scouted, DragonsBreathActive, AvoidanceIsWhitelisted(trigger))) {
@@ -6947,7 +6961,7 @@ using GameData.Resources.Scene;
         }
 
         public bool RollEncounterAvoidance(TileEventTrigger trigger, bool scouted) {
-            if (_session == null) {
+            if (_session == null || !_hotspotEventEnabled) {
                 return false;
             }
 
