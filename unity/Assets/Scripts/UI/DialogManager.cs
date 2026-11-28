@@ -2427,7 +2427,9 @@ namespace BakAgain.UI {
                 Vector2? wipeOrigin = null;
                 if (_worldAnchorScreen is Vector2 anchor) {
                     _worldAnchorScreen = null;
-                    if (entry.ActorNumber == 0) {
+                    // A full-screen page loads the parchment, and that clears the anchor
+                    // (DIALOG.C:1048-1054, style 6): the page keeps its own place (TASK-1153).
+                    if (entry.ActorNumber == 0 && entry.DialogType != DialogType.PlainFullScreen) {
                         _logger.LogDebug("Dialog world anchor: canonical {Anchor}, area {L},{T} {W}x{H}",
                             anchor, area.Left, area.Top, area.Width, area.Height);
                         if (GameData.Resources.Dialog.DialogWorldAnchor.Place(area, anchor.x, anchor.y)

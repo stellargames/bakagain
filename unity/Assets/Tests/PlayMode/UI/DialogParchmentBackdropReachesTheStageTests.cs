@@ -163,6 +163,38 @@ namespace BakAgain.Tests.PlayMode.UI {
                 });
             });
 
+        /// <summary>
+        /// A world click does not move a full-screen page (TASK-1153). Loading the parchment clears
+        /// the anchor (DIALOG.C:1048-1054, style 6), so the page keeps its authored place; moved onto
+        /// the clicked house it sat 420 canonical px too high with its top lines off the parchment.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator AWorldClickDoesNotMoveAFullScreenPage() =>
+            UniTask.ToCoroutine(async () => {
+                Vector2 house = new Vector2(670f, 548f);
+                (float Left, float Top) unanchored = await PanelPlace(FullScreenEntry(wipe: true), null);
+                (float Left, float Top) anchored = await PanelPlace(FullScreenEntry(wipe: true), house);
+                Assert.AreEqual(unanchored, anchored,
+                    "a full-screen page keeps its authored place after a world click");
+
+                // The discriminator: the same anchor DOES move an ordinary speakerless box, so the
+                // assertion above is not passing because the anchor never reached the manager.
+                var box = new DialogEntry { Text = "\tThe door is locked.", DialogType = DialogType.Normal };
+                Assert.AreNotEqual(await PanelPlace(box, null), await PanelPlace(box, house),
+                    "an ordinary message still opens on the clicked object (DIALOG.C:1069)");
+            });
+
+        private static async UniTask<(float, float)> PanelPlace(DialogEntry entry, Vector2? anchor) {
+            (float, float) place = default;
+            await WithDialogManager(async manager => {
+                manager.SetWorldAnchor(anchor);
+                await manager.DisplayEntry(entry);
+                VisualElement panel = Root(manager).Q("BakDialogPanel");
+                place = (panel.style.left.value.value, panel.style.top.value.value);
+            });
+            return place;
+        }
+
         // Poll rather than assume a frame count: the wipe starts only after the panel's first
         // resolved layout, which is at least one frame out and not a fixed number of them.
         private static async UniTask<VisualElement> PollForMaskedBackdrop(DialogManager manager) {
