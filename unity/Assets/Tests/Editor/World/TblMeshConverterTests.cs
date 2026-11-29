@@ -114,6 +114,28 @@ namespace BakAgain.Tests.Editor.World {
             }
         }
 
+        /// <summary>
+        /// A TEXTURED face (flag 0x10) is filled whatever 0x80 says: the original hands it to
+        /// r3d_polygon_submit_textured_quad and moves on before the fill flag is ever read
+        /// (R3D.ASM:1230-1241). The mines' m_1way floor and ceiling are flags 0x11; drawn as outlines
+        /// they left every corridor black above and below (forum p116, TASK-1158).
+        /// </summary>
+        [Test]
+        public void ConvertTerrainEntity_ATexturedFaceWithoutTheFillFlag_IsStillFilled() {
+            var verts = new List<Position3DInt> {
+                new() { X = 0, Y = 0, Z = 0 },
+                new() { X = 1000, Y = 0, Z = 0 },
+                new() { X = 1000, Y = 1000, Z = 0 },
+                new() { X = 0, Y = 1000, Z = 0 }
+            };
+            TblMeshConverter.TerrainMeshData floor = TblMeshConverter.ConvertTerrainEntity(BuildEntity(verts,
+                new List<PolygonFace> { new() { VgaColor = 1, Flags = 0x11, TextureBitmap = "Z10SLOT0.BMX#1",
+                    VertexIndices = new List<int> { 0, 1, 2, 3 } } }), new Color[256]);
+
+            Assert.AreEqual(4, floor.Vertices.Length, "one filled quad, not four edge ribbons");
+            Assert.AreEqual(6, TotalIndices(floor));
+        }
+
         [Test]
         public void ConvertTerrainEntity_Quad_TriangulatedIntoTwoTriangles() {
             var dat = BuildEntity(

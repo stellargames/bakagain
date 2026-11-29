@@ -495,6 +495,9 @@ namespace BakAgain.World.Converters {
         /// <summary>Face flag 0x80: the polygon is filled; without it only its edges are drawn.</summary>
         public const byte FillFlag = 0x80;
 
+        /// <summary>Face flag 0x10 (POLY_FLAG_TEXTURED, R3D.ASM:1095): the face is a textured quad.</summary>
+        public const byte TexturedFlag = 0x10;
+
         private static bool IsRenderableLine(PolygonFace face, Vector3[] meshVerts) {
             if (face.VertexIndices.Count != 2) return false;
             foreach (int vi in face.VertexIndices)
@@ -539,8 +542,11 @@ namespace BakAgain.World.Converters {
             // *** NO FILL FLAG, NO FILL: THE FACE IS ITS OUTLINE. *** r3d_polygon_resolve_shade_color
             // sets bGfx_fill_enabled = (flags & 0x80) (R3D.ASM:2825), and draw_polygon draws only the
             // edges, in the outline pen, when it is 0 (POLYGON.ASM). Shipped: COMBAT.TBL's 'wirecrys'
-            // (the see-through diamond) and 'square', Z07 'gate2', the mines' m_1way/m_pit (TASK-1120).
-            if ((face.Flags & FillFlag) == 0) {
+            // (the see-through diamond) and 'square', Z07 'gate2' (TASK-1120).
+            // A TEXTURED face (0x10) is exempt: the original submits it as a textured quad and moves
+            // on before the fill flag is read (R3D.ASM:1230-1241). The mines' m_1way/m_pit floors and
+            // ceilings are 0x11, and outlining them blacked out every corridor (TASK-1158, forum p116).
+            if ((face.Flags & FillFlag) == 0 && (face.Flags & TexturedFlag) == 0) {
                 int n = face.VertexIndices.Count;
                 for (int e = 0; e < n; e++) {
                     var edge = new PolygonFace {
