@@ -21,10 +21,19 @@ using System.Collections.Generic;
 /// the last thing destroyed.</para>
 /// </summary>
 public static class GroundContainerPool {
-    /// <summary>TBL entity 166 ("bag") — the shape a claimed slot renders as in the world.
-    /// The engine writes 0xA6 outside combat and 0x89 inside it (ACTSPAWN.C:242); combat is out
-    /// of scope, so only the travel value is used.</summary>
+    /// <summary>TBL entity 166 ("bag") — the shape a claimed slot renders as above ground.</summary>
     public const short BagWorldItemId = 0xA6;
+
+    /// <summary>TBL entity 137 ("bag" in the dungeon tables Z10-Z12).</summary>
+    public const short UndergroundBagWorldItemId = 0x89;
+
+    /// <summary>
+    /// The bag's world item for the zone it lies in: 0x89 when <c>g_game_mode == 2</c>, which is
+    /// the UNDERGROUND mode (not combat, as this note once read), else 0xA6 (ACTSPAWN.C:244-248).
+    /// 0xA6 is "null" in Z10/Z11 and a corpse in Z12, so a bag stamped with it there is invisible.
+    /// </summary>
+    public static short BagWorldItemIdFor(bool underground) =>
+        underground ? UndergroundBagWorldItemId : BagWorldItemId;
 
     /// <summary>The chapter band a claim stamps: <c>chap_band = '\n'</c> = 0x0A, i.e. min 0 /
     /// max 10 — visible in every chapter. The pool records already ship with it.</summary>

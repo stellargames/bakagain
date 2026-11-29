@@ -90,6 +90,15 @@ public class GroundContainerPoolTests {
         Assert.False(recycled);
     }
 
+    // ACTSPAWN.C:244-248: g_game_mode == 2 (underground) stamps 0x89, travel 0xA6. Z10-Z12's
+    // tables have "bag" at 0x89 and "null" (Z10, Z11) or a corpse (Z12) at 0xA6 (forum p114).
+    [Theory]
+    [InlineData(false, 0xA6)]
+    [InlineData(true, 0x89)]
+    public void ABagUndergroundIsTheDungeonTablesBag(bool underground, int expected) {
+        Assert.Equal(expected, GroundContainerPool.BagWorldItemIdFor(underground));
+    }
+
     [Fact]
     public void Claim_StampsBagIdentityAtTheGivenPosition() {
         var slot = Free();

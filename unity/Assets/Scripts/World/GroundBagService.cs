@@ -2,6 +2,7 @@ namespace BakAgain.World {
     using BakAgain.ResourceManagement.Loaders;
     using BakAgain.World.Converters;
     using Cysharp.Threading.Tasks;
+    using GameData.Resources.Data;
     using GameData.Resources.Inventory;
     using GameData.Resources.World;
     using Microsoft.Extensions.Logging;
@@ -120,6 +121,13 @@ namespace BakAgain.World {
             }
             if (_spawned.ContainsKey(container)) {
                 return;
+            }
+            // A bag is drawn as its zone's bag, and its record says so too: the port stamped 0xA6 on
+            // every bag until TASK-1156, which underground is no bag at all, in the port or in the
+            // original reading the save. Self-spawned loot keeps the row it names.
+            if (container.ContainerType == SaveGameContainerType.Bag && container.WorldItemId != typeId) {
+                container.WorldItemId = (short)typeId;
+                container.HeaderDirty = true;
             }
 
             Vector3 position = BakCoordinateConverter.ConvertPosition(container.X, container.Y, 0);
