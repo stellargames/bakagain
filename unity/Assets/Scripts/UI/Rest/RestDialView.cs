@@ -22,6 +22,10 @@ namespace BakAgain.UI.Rest {
         /// <summary>Name of the stone layer, so a rebuild replaces it rather than stacking.</summary>
         public const string LayerName = "BakRestDialStones";
 
+        /// <summary>The newest build started per stage; an older one finishing later stands down.</summary>
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<VisualElement, object>
+            LatestBuild = new();
+
         /// <summary>
         /// Draws the 24 hour-stones onto <paramref name="stage"/>, replacing any previous set.
         /// </summary>
@@ -51,6 +55,11 @@ namespace BakAgain.UI.Rest {
             if (stage == null || resources == null || encamp?.ClockEntries == null) {
                 return;
             }
+
+            // The newest build for a stage is the one that stands: every hover starts one, and a slow
+            // older build finishing last put the old gold stone back (TASK-1155 #5).
+            var build = new object();
+            LatestBuild.AddOrUpdate(stage, build);
 
             var layer = new VisualElement {
                 name = LayerName,
@@ -84,6 +93,9 @@ namespace BakAgain.UI.Rest {
             // per-hour redraw is a visible flicker every hour of a rest.
             if (layer.panel == null && stage.panel == null) {
                 return; // the screen went away while the sprites were loading
+            }
+            if (!LatestBuild.TryGetValue(stage, out object latest) || latest != build) {
+                return; // a newer build for this stage started while these sprites loaded
             }
             stage.Q<VisualElement>(LayerName)?.RemoveFromHierarchy();
             stage.Add(layer);
