@@ -92,9 +92,12 @@ public static class GroundContainerPool {
     /// <summary>
     /// Stamp a selected slot into a ground bag at (<paramref name="x"/>, <paramref name="y"/>) in
     /// <paramref name="zone"/> — the assignment block at ACTSPAWN.C:237-254. A recycled bag's
-    /// previous contents are dropped here, matching <c>result-&gt;itemCount = 0</c>.
+    /// previous contents are dropped here, matching <c>result-&gt;itemCount = 0</c>. The world item
+    /// follows the zone (<see cref="BagWorldItemIdFor"/>), so a bag claimed underground is saved as
+    /// the dungeon's bag.
     /// </summary>
-    public static void Claim(RuntimeContainer slot, int zone, int x, int y, int gameTime) {
+    public static void Claim(RuntimeContainer slot, int zone, int x, int y, int gameTime,
+        bool underground = false) {
         if (slot == null) {
             return;
         }
@@ -104,7 +107,7 @@ public static class GroundContainerPool {
         slot.Y = y;
         slot.MinChapter = BagMinChapter;
         slot.MaxChapter = BagMaxChapter;
-        slot.WorldItemId = BagWorldItemId;
+        slot.WorldItemId = BagWorldItemIdFor(underground);
         slot.ContainerType = SaveGameContainerType.Bag;
         slot.DataTypes |= SaveGameContainerDataType.SelfSpawn;
         slot.OwnerActorNumber = 0;

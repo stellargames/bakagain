@@ -2949,6 +2949,7 @@ namespace BakAgain.World {
             // movement and entity stamping cannot disagree about which kind of zone this is.
             bool underground = zoneDef.IsUnderground;
             _zoneIsUnderground = underground;
+            _gameSession.CurrentZoneUnderground = underground;
             // Kept for the dialog backdrop's camera, which states the same pitch the walking eye uses.
             _zoneDefaultCameraPitch = zoneDef.DefaultCameraPitch;
 

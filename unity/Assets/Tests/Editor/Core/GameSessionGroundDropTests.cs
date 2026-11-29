@@ -112,6 +112,19 @@ namespace BakAgain.Tests.Editor.Core {
                 + "interaction path loots it");
         }
 
+        // The record itself carries the dungeon bag: the original stamps 0x89 at the claim when the
+        // zone is underground (ACTSPAWN.C:244-248), so the save is right even if the bag is never drawn.
+        [Test]
+        public void ResolveGroundDropTarget_InAnUndergroundZone_ClaimsTheDungeonBag() {
+            GameSession session = SessionWith(FreeSlot());
+            session.CurrentZone = 3;
+            session.CurrentZoneUnderground = true;
+
+            GroundDropTarget target = session.ResolveGroundDropTarget(3, 1000, 2000);
+
+            Assert.AreEqual(GroundContainerPool.UndergroundBagWorldItemId, target.Container.WorldItemId);
+        }
+
         /// <summary>The engine's first pass (<c>actorspawn_objfixed</c>) finds a container already
         /// on the spot and simply transfers into it, leaving the pool untouched.</summary>
         [Test]

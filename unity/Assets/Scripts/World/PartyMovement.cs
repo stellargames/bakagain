@@ -726,7 +726,9 @@ namespace BakAgain.World {
             // Enhanced free look owns the heading, so a glancing block cannot pivot (TASK-1020).
             // It slides instead: the step goes the way the sweep opened and the view stays put.
             // Without it an off-centre party could never reach a doorway's 100-unit floor in
-            // small glide steps and was shut in for good (forum p114, TASK-1156).
+            // small glide steps and was shut in for good (forum p114, TASK-1156). Rotation keeps
+            // the view's yaw on purpose: the hotspot pass reads it only as the camera (arena layout,
+            // actor placement), and triggers fire on the position's rect, not on a heading.
             if (!open && forward && _glideStepping && FreeHeading?.Invoke() == true
                 && TrySweepAlternativeHeading(heading, step, out ushort slide, MaxSlideAngle)) {
                 probeHeading = slide;

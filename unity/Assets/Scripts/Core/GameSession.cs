@@ -255,6 +255,10 @@ namespace BakAgain.Core {
 
         public byte CurrentZone { get; set; }
 
+        /// <summary>Whether <see cref="CurrentZone"/> is underground (Z##DEF.DAT), published by the
+        /// world when it builds the zone. A ground bag claimed there is the dungeon's bag.</summary>
+        public bool CurrentZoneUnderground { get; set; }
+
         /// <summary>
         /// The party's map tile — <b>derived from <see cref="PositionX"/>, never stored.</b>
         /// </summary>
@@ -1712,7 +1716,8 @@ namespace BakAgain.Core {
             // A recycled bag is leaving its old spot, and a claim re-keys the slot, so the location
             // index has to follow both moves or a stale key would resolve to the wrong pile.
             ForgetLocation(slot);
-            GroundContainerPool.Claim(slot, zone, x, y, (int)GameTimeIn2Seconds);
+            GroundContainerPool.Claim(slot, zone, x, y, (int)GameTimeIn2Seconds,
+                underground: zone == CurrentZone && CurrentZoneUnderground);
             if (!_runtimeContainersByLocation.TryGetValue((zone, x, y), out List<RuntimeContainer> here)) {
                 _runtimeContainersByLocation[(zone, x, y)] = here = new List<RuntimeContainer>();
             }

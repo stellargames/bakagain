@@ -118,6 +118,17 @@ public class GroundContainerPoolTests {
         Assert.True(slot.Dirty);
     }
 
+    // ACTSPAWN.C:244-248 stamps the bag's world item when the record is CREATED, by the zone's mode:
+    // a bag claimed underground carries 0x89 in the save, not only on screen (TASK-1156 review).
+    [Fact]
+    public void Claim_Underground_StampsTheDungeonBag() {
+        var slot = Free();
+
+        GroundContainerPool.Claim(slot, zone: 10, x: 1, y: 2, gameTime: 3, underground: true);
+
+        Assert.Equal(GroundContainerPool.UndergroundBagWorldItemId, slot.WorldItemId);
+    }
+
     [Fact]
     public void Claim_OnARecycledBag_DiscardsItsPreviousContents() {
         var recycledBag = Bag(1);
