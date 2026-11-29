@@ -721,8 +721,20 @@ namespace BakAgain.World {
             int savedY = _session.PositionY;
             int savedEye = _eyeZ;
 
-            if (_collision.ProbeWalkable(savedX, savedY, probeHeading, step,
-                    out int crossingKind, out int groundZ)) {
+            bool open = _collision.ProbeWalkable(savedX, savedY, probeHeading, step,
+                out int crossingKind, out int groundZ);
+            // Enhanced free look owns the heading, so a glancing block cannot pivot (TASK-1020).
+            // It slides instead: the step goes the way the sweep opened and the view stays put.
+            // Without it an off-centre party could never reach a doorway's 100-unit floor in
+            // small glide steps and was shut in for good (forum p114, TASK-1156).
+            if (!open && forward && _glideStepping && FreeHeading?.Invoke() == true
+                && TrySweepAlternativeHeading(heading, step, out ushort slide, MaxSlideAngle)) {
+                probeHeading = slide;
+                open = _collision.ProbeWalkable(savedX, savedY, probeHeading, step,
+                    out crossingKind, out groundZ);
+            }
+
+            if (open) {
                 var (dx, dy) = MovementMath.StepDelta(probeHeading, step);
                 _session.PositionX = savedX + dx;
                 _session.PositionY = savedY + dy;
@@ -1355,10 +1367,14 @@ namespace BakAgain.World {
             return RoadTravel.ProbeAdjacentCell(px, py, heading, IsRoadAt);
         }
 
-        private bool TrySweepAlternativeHeading(ushort heading, int step, out ushort target) {
+        /// <summary>The widest free-look slide: 45°. A steeper opening is a wall met head-on, which bumps.</summary>
+        private const int MaxSlideAngle = 0x2000;
+
+        private bool TrySweepAlternativeHeading(ushort heading, int step, out ushort target,
+            int maxAngle = MaxPivotAngle) {
             target = heading;
 
-            for (int i = 1; i <= PivotSteps; i++) {
+            for (int i = 1; i <= PivotSteps * maxAngle / MaxPivotAngle; i++) {
                 int delta = MaxPivotAngle * i / PivotSteps;
                 int cw = heading + delta;
                 int ccw = heading - delta;

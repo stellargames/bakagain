@@ -482,6 +482,22 @@ namespace BakAgain.Tests.Editor.World.Collision {
             CollectionAssert.AreEqual(new[] { 0x31 }, rig.Sounds);
         }
 
+        // A rock just left of straight ahead at the glide's Small step: the step clears a few degrees
+        // to the right. Forum p114 (TASK-1156): off-centre before a door whose floor is 100 units wide.
+        private static ProximityWorld AGlancingRockAGlideStepAway() => WorldWith(0, (Rock, -25, 100, 30));
+
+        [Test]
+        public void AGlideIntoAGlancingWall_UnderFreeLook_SlidesPastItAndKeepsTheHeading() {
+            var rig = Build(AGlancingRockAGlideStepAway());
+            rig.Movement.FreeHeading = () => true;
+            rig.Movement.Glide(1, 0.1f, 8.84f);
+
+            Assert.Greater(rig.Session.PositionY, 0, "the party got past the rock");
+            Assert.Greater(rig.Session.PositionX, 0, "along the side that was open");
+            Assert.AreEqual((short)0, rig.Session.Rotation, "the heading stays the player's");
+            CollectionAssert.IsEmpty(rig.Sounds, "a slide is not a bump");
+        }
+
         [Test]
         public void MoveForward_WhenBothSweepsOpenAtTheSameAngle_BumpsInstead() {
             // Acceptance #3 (ambiguous case): rock ahead only, so +90 and -90 both open on the
