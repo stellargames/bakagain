@@ -310,9 +310,12 @@ namespace BakAgain.World {
 
                         // Classification, mesh conversion and material assignment all live in the
                         // shared WorldEntityBuilder — the single owner of how a world entity renders.
-                        await WorldEntityBuilder.Build(entry, typeId, worldPos, worldRot,
+                        GameObject built = await WorldEntityBuilder.Build(entry, typeId, worldPos, worldRot,
                             tileTerrainParent.transform, tileEntityParent.transform, renderCtx,
                             modelLoader, item.Rotation.Z);
+                        if (entry.Behavior == "door") {
+                            DoorVisualService.SeedBuilt(built, typeId);
+                        }
 
                         // Same placement, same shape id (including the door's open/shut swap above —
                         // the automap picks the door shape the same way every other pass does), but
@@ -516,7 +519,8 @@ namespace BakAgain.World {
                 return;
             }
 
-            int bagTypeId = GameData.Resources.Inventory.GroundContainerPool.BagWorldItemId;
+            // Underground the bag is 0x89; 0xA6 there is "null" or a corpse (ACTSPAWN.C:244-248).
+            int bagTypeId = GameData.Resources.Inventory.GroundContainerPool.BagWorldItemIdFor(Underground);
             ZoneTableEntry bagEntry = null;
             foreach (var e in tbl.Entries) {
                 if (e.Index == bagTypeId) {

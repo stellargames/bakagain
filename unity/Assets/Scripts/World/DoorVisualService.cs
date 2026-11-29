@@ -102,6 +102,15 @@ namespace BakAgain.World {
             }
         }
 
+        /// <summary>Puts a door just built at zone load on the frame its shape stands for.</summary>
+        /// <remarks>
+        /// <c>worlddoor_load_door_records</c> gives an open door stateWord 7 (WORLDDOR.C:49-52) and the
+        /// renderer draws face <c>stateWord % 8</c>, so a door left open is drawn open. Without this it
+        /// was built passable on frame 0, drawn shut, and the first click "closed" it unseen (TASK-1156).
+        /// </remarks>
+        public static void SeedBuilt(GameObject door, int shapeId) =>
+            SeedFrame(door, shapeId == DoorMechanics.OpenShapeId);
+
         /// <summary>
         /// Rebuild <paramref name="door"/> in the shape <paramref name="open"/> calls for.
         /// </summary>
