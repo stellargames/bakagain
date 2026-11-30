@@ -14,7 +14,8 @@
         "glTFast",
         "Unity.RenderPipelines.Core.Runtime",
         "Unity.RenderPipelines.Universal.Runtime",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "SimpleFileBrowser.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
