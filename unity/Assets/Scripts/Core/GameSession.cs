@@ -1713,16 +1713,72 @@ namespace BakAgain.Core {
                 return default;
             }
 
-            // A recycled bag is leaving its old spot, and a claim re-keys the slot, so the location
-            // index has to follow both moves or a stale key would resolve to the wrong pile.
+            ClaimPoolSlot(slot, zone, x, y, first: true);
+            return new GroundDropTarget(slot, isNewBag: true, recycled: recycled);
+        }
+
+        // A recycled bag is leaving its old spot, and a claim re-keys the slot, so the location
+        // index has to follow both moves or a stale key would resolve to the wrong pile.
+        private void ClaimPoolSlot(RuntimeContainer slot, int zone, int x, int y, bool first) {
             ForgetLocation(slot);
             GroundContainerPool.Claim(slot, zone, x, y, (int)GameTimeIn2Seconds,
                 underground: zone == CurrentZone && CurrentZoneUnderground);
             if (!_runtimeContainersByLocation.TryGetValue((zone, x, y), out List<RuntimeContainer> here)) {
                 _runtimeContainersByLocation[(zone, x, y)] = here = new List<RuntimeContainer>();
             }
-            here.Insert(0, slot);   // the claim answers first, as the single slot's overwrite did
-            return new GroundDropTarget(slot, isNewBag: true, recycled: recycled);
+            // A fresh claim answers first, as the single slot's overwrite did; an extra bag for the
+            // same pile goes behind the one already there.
+            if (first) {
+                here.Insert(0, slot);
+            } else {
+                here.Add(slot);
+            }
+        }
+
+        /// <summary>
+        /// Moves <paramref name="pile"/> into bags on a spot: the spot's own container first, then
+        /// fresh pool bags on the same spot, each filled to its capacity. Empty when the spot has no
+        /// container to give (the pile is left as it was).
+        /// </summary>
+        /// <remarks>
+        /// <c>itemuse_ground_pile_open_inv</c> (ITEMUSE.C:570-590) copies the whole pile into ONE
+        /// container with no capacity check, and the save keeps only what fits, so the overflow was
+        /// lost. The port fills a second bag instead (owner, 2026-11-30; TASK-1155 #1). A bag
+        /// already filled here is never claimed again (a claim empties it, GroundContainerPool.Claim);
+        /// with no other bag in the zone the rest stays in the last one, as in the original.
+        /// </remarks>
+        public List<RuntimeContainer> StowGroundPile(RuntimeContainer pile, int zone, int x, int y) {
+            var bags = new List<RuntimeContainer>();
+            GroundDropTarget target = ResolveGroundDropTarget(zone, x, y);
+            if (!target.Resolved) {
+                return bags;
+            }
+            RuntimeContainer bag = target.Container;
+            var i = 0;
+            while (true) {
+                bags.Add(bag);
+                while (i < pile.Items.Count && (bag.Capacity <= 0 || bag.Items.Count < bag.Capacity)) {
+                    bag.Items.Add(pile.Items[i++].Clone());
+                }
+                bag.Dirty = true;
+                if (i >= pile.Items.Count) {
+                    break;
+                }
+                List<RuntimeContainer> others = PoolRecordsInZone(zone);
+                others.RemoveAll(bags.Contains);
+                RuntimeContainer next = GroundContainerPool.SelectSlot(others, out _);
+                if (next == null) {
+                    while (i < pile.Items.Count) {
+                        bag.Items.Add(pile.Items[i++].Clone());
+                    }
+                    break;
+                }
+                ClaimPoolSlot(next, zone, x, y, first: false);
+                bag = next;
+            }
+            pile.Items.Clear();
+            pile.Dirty = true;
+            return bags;
         }
 
         /// <summary>

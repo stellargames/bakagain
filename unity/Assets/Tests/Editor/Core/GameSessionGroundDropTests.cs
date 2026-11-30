@@ -367,5 +367,46 @@ namespace BakAgain.Tests.Editor.Core {
             Assert.IsNull(edits[0].HeaderBytes);
             Assert.AreEqual(-1, edits[0].TimestampOffset);
         }
+
+        private static RuntimeContainer PileOf(int count) {
+            var pile = new RuntimeContainer();
+            for (var i = 0; i < count; i++) {
+                pile.Items.Add(new RuntimeItem((byte)(10 + i % 50), 1, 0));
+            }
+            return pile;
+        }
+
+        /// <summary>
+        /// The original overflows the bag it moves the pile into (ITEMUSE.C:570-590 copies with no
+        /// capacity check), and the save then keeps only what fits. The port's call (owner,
+        /// 2026-11-30): fill a second bag on the same spot (TASK-1155 #1).
+        /// </summary>
+        [Test]
+        public void StowGroundPile_MoreThanABagHolds_FillsASecondBagOnTheSameSpot() {
+            GameSession session = SessionWith(FreeSlot(), FreeSlot());
+            RuntimeContainer pile = PileOf(25);
+
+            List<RuntimeContainer> bags = session.StowGroundPile(pile, 3, 1000, 2000);
+
+            Assert.AreEqual(2, bags.Count);
+            Assert.AreEqual(20, bags[0].Items.Count, "the first bag is filled to its capacity");
+            Assert.AreEqual(5, bags[1].Items.Count, "and the rest goes in the second");
+            Assert.AreNotSame(bags[0], bags[1]);
+            Assert.AreEqual((1000, 2000), (bags[1].X, bags[1].Y), "on the same spot");
+            Assert.AreEqual(0, pile.Items.Count);
+        }
+
+        [Test]
+        public void StowGroundPile_NoOtherBagToHave_KeepsEverythingInTheFirst() {
+            // One pool record: claiming "another" would recycle the bag just filled and drop it.
+            GameSession session = SessionWith(FreeSlot());
+            RuntimeContainer pile = PileOf(25);
+
+            List<RuntimeContainer> bags = session.StowGroundPile(pile, 3, 1000, 2000);
+
+            Assert.AreEqual(1, bags.Count);
+            Assert.AreEqual(25, bags[0].Items.Count, "nothing is dropped; it overflows as the original's does");
+            Assert.AreEqual(0, pile.Items.Count);
+        }
     }
 }

@@ -695,26 +695,25 @@ namespace BakAgain.Core.Services {
             _openingGroundPile = true;
             try {
                 GameData.Resources.Inventory.RuntimeContainer pile = _session.GroundPile;
-                GroundDropTarget target = _session.ResolveGroundDropTarget(
-                    _session.CurrentZone, _session.PositionX, _session.PositionY);
-                if (!target.Resolved) {
+                int count = pile.Items.Count;
+                // More than one bag holds fills a second on the same spot (TASK-1155 #1).
+                System.Collections.Generic.List<GameData.Resources.Inventory.RuntimeContainer> bags = _session.StowGroundPile(
+                    pile, _session.CurrentZone, _session.PositionX, _session.PositionY);
+                if (bags.Count == 0) {
                     _logger.LogWarning("Ground pile of {Count} item(s) has no container to go to in zone "
-                        + "{Zone}; left on the pile.", pile.Items.Count, _session.CurrentZone);
+                        + "{Zone}; left on the pile.", count, _session.CurrentZone);
                     return;
                 }
-                foreach (GameData.Resources.Inventory.RuntimeItem item in pile.Items) {
-                    target.Container.Items.Add(item.Clone());
+                var spawner = _resolver.Resolve<BakAgain.World.IGroundBagSpawner>();
+                foreach (GameData.Resources.Inventory.RuntimeContainer bag in bags) {
+                    GameData.Resources.Inventory.GroundContainerPool.RecomputeHoldsProtectedItem(
+                        bag, _session.ObjectInfo);
+                    spawner.SpawnAsync(bag).Forget();
                 }
-                pile.Items.Clear();
-                pile.Dirty = true;
-                target.Container.Dirty = true;
-                GameData.Resources.Inventory.GroundContainerPool.RecomputeHoldsProtectedItem(
-                    target.Container, _session.ObjectInfo);
-                _resolver.Resolve<BakAgain.World.IGroundBagSpawner>().SpawnAsync(target.Container).Forget();
 
                 await _dialogManager.ShowById(GroundPileDialogId);
                 var loot = _resolver.Resolve<BakAgain.UI.Inventory.InventoryMenu>();
-                loot.SetContainer(target.Container, GameData.Resources.World.WorldEntityType.Bag);
+                loot.SetContainer(bags[0], GameData.Resources.World.WorldEntityType.Bag);
                 await _navigator.PushAndWaitAsync(loot);
             } finally {
                 _openingGroundPile = false;
