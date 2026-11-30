@@ -392,8 +392,39 @@ namespace BakAgain.Tests.Editor.Core {
             Assert.AreEqual(20, bags[0].Items.Count, "the first bag is filled to its capacity");
             Assert.AreEqual(5, bags[1].Items.Count, "and the rest goes in the second");
             Assert.AreNotSame(bags[0], bags[1]);
-            Assert.AreEqual((1000, 2000), (bags[1].X, bags[1].Y), "on the same spot");
+            Assert.AreNotEqual((1000, 2000), (bags[1].X, bags[1].Y), "on a spot of its own, beside the first");
             Assert.AreEqual(0, pile.Items.Count);
+        }
+
+        [Test]
+        public void StowGroundPile_NeverRecyclesAnotherPileForTheOverflow() {
+            // One free slot and one bag already holding a pile elsewhere: the overflow must not
+            // empty that bag (a claim does). The rest stays in the first bag (release review 0.8.4).
+            GameSession session = SessionWith(FreeSlot(), FreeSlot());
+            RuntimeContainer other = session.StowGroundPile(PileOf(3), 3, 5000, 5000)[0];
+
+            List<RuntimeContainer> bags = session.StowGroundPile(PileOf(25), 3, 1000, 2000);
+
+            Assert.AreEqual(3, other.Items.Count, "the older pile is untouched");
+            Assert.AreEqual(1, bags.Count);
+            Assert.AreEqual(25, bags[0].Items.Count);
+        }
+
+        [Test]
+        public void StowGroundPile_TheOverflowBagHasASpotOfItsOwn_AndAFullOneIsNotReturned() {
+            // A full container already on the spot takes nothing. A world click opens the FIRST
+            // container on a spot, so an extra bag sharing it could never be reached.
+            GameSession session = SessionWith(FreeSlot(), FreeSlot());
+            RuntimeContainer full = session.StowGroundPile(PileOf(20), 3, 1000, 2000)[0];
+            Assert.AreEqual(20, full.Items.Count, "control: the spot's bag is full");
+
+            List<RuntimeContainer> bags = session.StowGroundPile(PileOf(5), 3, 1000, 2000);
+
+            Assert.AreEqual(1, bags.Count, "only a bag that took items is returned");
+            Assert.AreEqual(5, bags[0].Items.Count);
+            Assert.AreNotEqual((1000, 2000), (bags[0].X, bags[0].Y), "on a spot of its own");
+            Assert.AreSame(bags[0], session.GetRuntimeContainerAt(3, bags[0].X, bags[0].Y),
+                "and the first container there, so a click reaches it");
         }
 
         [Test]

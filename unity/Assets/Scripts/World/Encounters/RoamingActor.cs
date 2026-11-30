@@ -38,6 +38,9 @@ namespace BakAgain.World.Encounters {
         /// <summary>The actor's encounter-state entry, or -1; see <see cref="EncounterActorPlacement.Placed.StateIndex"/>.</summary>
         public int StateIndex { get; private set; } = -1;
 
+        /// <summary>The zone whose state block <see cref="StateIndex"/> indexes.</summary>
+        public int StateZone { get; private set; } = -1;
+
         /// <summary>World origin the state block's pose offsets are measured from.</summary>
         public long OriginX { get; private set; }
 
@@ -48,6 +51,7 @@ namespace BakAgain.World.Encounters {
             Pose = new RoamingMovement.Pose(placed.WorldX, placed.WorldY,
                 unchecked((ushort)placed.Facing));
             StateIndex = placed.StateIndex;
+            StateZone = placed.StateZone;
             OriginX = placed.OriginX;
             OriginY = placed.OriginY;
             Pattern = placed.Pattern;

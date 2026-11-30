@@ -2633,7 +2633,8 @@ using GameData.Resources.Scene;
                         // (SnapshotRoamingActors; TASK-1126).
                         one = one.WithState(at,
                             (long)tileX * GameData.Resources.World.WorldPlacement.TileSize,
-                            (long)tileY * GameData.Resources.World.WorldPlacement.TileSize);
+                            (long)tileY * GameData.Resources.World.WorldPlacement.TileSize,
+                            _session.CurrentZone);
                         placed.Add(one);
                         // Only a pending actor's word changes; writing it back unconditionally
                         // would rewrite entries this pass never touched.
@@ -2682,7 +2683,9 @@ using GameData.Resources.Scene;
             }
             foreach (BakAgain.World.Encounters.RoamingActor roamer in
                      UnityEngine.Object.FindObjectsByType<BakAgain.World.Encounters.RoamingActor>()) {
-                if (roamer.StateIndex < 0
+                // Only this zone's: one left over from the zone just left can outlive the change by
+                // a frame, and its index means nothing in this block (release review 0.8.4).
+                if (roamer.StateZone != _session.CurrentZone || roamer.StateIndex < 0
                     || roamer.StateIndex >= GameData.Resources.World.EncounterObjectStates.EntryCount) {
                     continue;
                 }
@@ -6849,10 +6852,16 @@ using GameData.Resources.Scene;
                     // *** A DEATH THE ARENA HAS NOT DRAWN FALLS BEFORE THE LINE. *** A poison tick in
                     // the advance can make the last kill after the turn's redraw; the original plays
                     // that fall, blocking, before the defeat test (COMBAT.C:205-210 -> 226). TASK-1125 #4.
-                    if (Combat?.Encounter is { } over
-                        && System.Linq.Enumerable.Any(over.AllCombatants(), c => c.IsDead && !c.DeathShown)) {
+                    // A routed monster still to run off (RunOffPending) is drawn the same way, and a
+                    // run-off already flying is waited for, or the sprite outlives the arena (TASK-1159).
+                    bool undrawn = Combat?.Encounter is { } over
+                        && System.Linq.Enumerable.Any(over.AllCombatants(),
+                            c => (c.IsDead && !c.DeathShown) || c.RunOffPending);
+                    if (undrawn) {
                         RedrawArena();
                         await Cysharp.Threading.Tasks.UniTask.Yield();
+                    }
+                    if (undrawn || BakAgain.World.Encounters.ArenaRunOff.Playing > 0) {
                         await Cysharp.Threading.Tasks.UniTask.WaitWhile(() => _arenaBusy?.Invoke() ?? false);
                     }
                     if (!EndCombat()) {

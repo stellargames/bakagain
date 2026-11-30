@@ -28,7 +28,7 @@ namespace BakAgain.World.Encounters {
 
         /// <summary>The miss deflection in BaK angle units: RNDR(0x400, 0x6FF), sign from RND2(2).</summary>
         public static int Deflection(System.Func<int, int> rnd) {
-            int magnitude = 0x400 + rnd(0x2FF);
+            int magnitude = 0x400 + rnd(0x300);   // RNDR is inclusive (RAND.H:33)
             return rnd(2) == 0 ? -magnitude : magnitude;
         }
 

@@ -1515,6 +1515,13 @@ namespace BakAgain.Core {
             SharedInventoryZone, SharedInventoryActor, SharedInventoryY);
 
         /// <summary>
+        /// Writes the world's live encounter-actor poses into <see cref="EncounterActorStates"/>;
+        /// the save calls it first (the original snapshots at save time, CZONE.C:266). Set by the
+        /// hotspot service, which owns the placed actors (TASK-1126).
+        /// </summary>
+        public System.Action SnapshotEncounterActors { get; set; }
+
+        /// <summary>
         /// The party's overflow pile — <c>g_gameState.ground_pile</c>, bound by
         /// <c>boot_party_state_load_from_temp</c> (canassa BOOT.C:133) to
         /// <c>actorspawn_objfixed(0, 8, 0)</c>: the zone-0 container one slot past the keys,
@@ -1526,13 +1533,6 @@ namespace BakAgain.Core {
         /// next time the party is on the map (WORLDLP.C:177). Null when the loaded save has no such
         /// container.</para>
         /// </summary>
-        /// <summary>
-        /// Writes the world's live encounter-actor poses into <see cref="EncounterActorStates"/>;
-        /// the save calls it first (the original snapshots at save time, CZONE.C:266). Set by the
-        /// hotspot service, which owns the placed actors (TASK-1126).
-        /// </summary>
-        public System.Action SnapshotEncounterActors { get; set; }
-
         public RuntimeContainer GroundPile => GetRuntimeContainerAt(
             SharedInventoryZone, GroundPileActor, SharedInventoryY);
 
@@ -1761,32 +1761,52 @@ namespace BakAgain.Core {
                 return bags;
             }
             RuntimeContainer bag = target.Container;
+            var claimed = new List<RuntimeContainer> { bag };
+            int spotX = x;
             var i = 0;
             while (true) {
-                bags.Add(bag);
+                int before = i;
                 while (i < pile.Items.Count && (bag.Capacity <= 0 || bag.Items.Count < bag.Capacity)) {
                     bag.Items.Add(pile.Items[i++].Clone());
                 }
-                bag.Dirty = true;
+                if (i > before) {
+                    bag.Dirty = true;
+                    bags.Add(bag);   // a full container that took nothing is not the player's to open
+                }
                 if (i >= pile.Items.Count) {
                     break;
                 }
-                List<RuntimeContainer> others = PoolRecordsInZone(zone);
-                others.RemoveAll(bags.Contains);
-                RuntimeContainer next = GroundContainerPool.SelectSlot(others, out _);
+                // *** ONLY A FREE SLOT. *** SelectSlot would otherwise recycle the oldest bag in the
+                // zone, and a claim empties it: the overflow would wipe another pile.
+                List<RuntimeContainer> free = PoolRecordsInZone(zone);
+                free.RemoveAll(c => c.ContainerType != SaveGameContainerType.Free || claimed.Contains(c));
+                RuntimeContainer next = GroundContainerPool.SelectSlot(free, out _);
                 if (next == null) {
                     while (i < pile.Items.Count) {
                         bag.Items.Add(pile.Items[i++].Clone());
                     }
+                    bag.Dirty = true;
+                    if (!bags.Contains(bag)) {
+                        bags.Add(bag);
+                    }
                     break;
                 }
-                ClaimPoolSlot(next, zone, x, y, first: false);
+                // *** A SPOT OF ITS OWN. *** A world click opens the FIRST container on a spot
+                // (GetRuntimeContainerAt), so a second bag sharing it could never be reached.
+                do {
+                    spotX += ExtraBagSpacing;
+                } while (GetRuntimeContainerAt(zone, spotX, y) != null);
+                ClaimPoolSlot(next, zone, spotX, y, first: true);
+                claimed.Add(next);
                 bag = next;
             }
             pile.Items.Clear();
             pile.Dirty = true;
             return bags;
         }
+
+        /// <summary>How far apart the extra bags of one stowed pile are put: a quarter of a cell.</summary>
+        private const int ExtraBagSpacing = 400;
 
         /// <summary>
         /// Return an emptied ground bag to its zone's pool (<c>actorspawn_destroy_and_persist</c>)

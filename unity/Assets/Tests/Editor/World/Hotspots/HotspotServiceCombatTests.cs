@@ -1348,6 +1348,39 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             }
         }
 
+        /// <summary>
+        /// The last enemy routing off the field runs off before the fight ends: its run-off plays on
+        /// a redraw, and the quiet removal marks no fall to show (TASK-1159, release review 0.8.4).
+        /// </summary>
+        [UnityEngine.TestTools.UnityTest]
+        public System.Collections.IEnumerator ALastEnemyThatRanOffIsDrawnBeforeTheFightEnds() {
+            var menuObject = new UnityEngine.GameObject("CombatMenuUnderTest");
+            try {
+                BakAgain.UI.Combat.CombatMenu menu = menuObject.AddComponent<BakAgain.UI.Combat.CombatMenu>();
+                var events = new List<string>();
+                Rig rig = Build(combatMenu: () => menu, redrawArena: () => events.Add("redraw"));
+                Assert.IsTrue(rig.Service.StartCombat(CombTrigger()));
+                CombatEncounter fight = rig.Service.Combat.Encounter;
+                foreach (Combatant enemy in fight.Enemies) {
+                    fight.Kill(enemy, playAnimation: false);   // reached the edge
+                    enemy.RunOffPending = true;
+                }
+                events.Clear();
+
+                typeof(HotspotService).GetMethod("SettleTurnAsync",
+                        System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                    .Invoke(rig.Service, new object[] { false });
+                for (int i = 0; i < 30 && rig.Service.Combat.InCombat; i++) {
+                    yield return null;
+                }
+
+                Assert.IsFalse(rig.Service.Combat.InCombat, "the control: the fight ended");
+                CollectionAssert.AreEqual(new[] { "redraw" }, events, "the run-off was drawn first");
+            } finally {
+                UnityEngine.Object.DestroyImmediate(menuObject);
+            }
+        }
+
         [Test]
         public void ACastOnATargetRedrawsTheArenaOnce() {
             int redraws = 0;
@@ -1509,13 +1542,38 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             var go = new UnityEngine.GameObject("roamer");
             try {
                 var placed = new GameData.Resources.World.EncounterActorPlacement.Placed(
-                    0, 5, originX + 5000, originY + 6000, 0x4000, roams: true).WithState(0, originX, originY);
+                    0, 5, originX + 5000, originY + 6000, 0x4000, roams: true)
+                    .WithState(0, originX, originY, zone: rig.Session.CurrentZone);
                 go.AddComponent<BakAgain.World.Encounters.RoamingActor>().Bind(placed);   // where it walked to
 
                 rig.Service.StartCombat(CombTrigger());
 
                 GameData.Resources.World.EncounterObjectStates.Entry e = states[0];
                 Assert.AreEqual((5000, 6000, (short)0x4000), (e.WorldXOffset, e.WorldYOffset, e.Facing));
+            } finally {
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void AWandererLeftOverFromAnotherZoneIsNotSnapshot() {
+            // A RoamingActor from the zone just left can outlive the change by a frame; its index
+            // means nothing in the new zone's block (release review 0.8.4).
+            Rig rig = Build(start: new GameData.Resources.Config.StartData("START.DAT") { CombatGridCellSize = 300 });
+            GameData.Resources.World.EncounterObjectStates states = rig.Session.EncounterActorStates;
+            states.SetStateWord(0, 0, 0, GameData.Resources.World.EncounterActorSpawn.Roaming);
+            states.SetPoseAt(0, 100, 200, 0);
+            var go = new UnityEngine.GameObject("stale roamer");
+            try {
+                var placed = new GameData.Resources.World.EncounterActorPlacement.Placed(
+                    0, 5, 645000, 646000, 0x4000, roams: true)
+                    .WithState(0, 640000, 640000, zone: rig.Session.CurrentZone + 1);
+                go.AddComponent<BakAgain.World.Encounters.RoamingActor>().Bind(placed);
+
+                rig.Service.SnapshotRoamingActors();
+
+                GameData.Resources.World.EncounterObjectStates.Entry e = states[0];
+                Assert.AreEqual((100, 200), (e.WorldXOffset, e.WorldYOffset), "another zone's actor wrote here");
             } finally {
                 UnityEngine.Object.DestroyImmediate(go);
             }

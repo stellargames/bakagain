@@ -39,8 +39,9 @@ public static class EncounterActorPlacement {
             bool roams, RoamingMovement.Pattern pattern = RoamingMovement.Pattern.Stationary,
             long[]? waypointX = null, long[]? waypointY = null, bool downed = false,
             bool partyMember = false, long encounterNumber = -1,
-            int stateIndex = -1, long originX = 0, long originY = 0) {
+            int stateIndex = -1, long originX = 0, long originY = 0, int stateZone = -1) {
             StateIndex = stateIndex;
+            StateZone = stateZone;
             OriginX = originX;
             OriginY = originY;
             Downed = downed;
@@ -71,6 +72,9 @@ public static class EncounterActorPlacement {
         /// <summary>The actor's entry in the encounter-state block, or -1 when it has none.</summary>
         public int StateIndex { get; }
 
+        /// <summary>The zone whose encounter-state block <see cref="StateIndex"/> indexes.</summary>
+        public int StateZone { get; }
+
         /// <summary>World origin of the chunk the block's pose offsets are measured from.</summary>
         public long OriginX { get; }
 
@@ -78,10 +82,10 @@ public static class EncounterActorPlacement {
         public long OriginY { get; }
 
         /// <summary>This placement, tied to its state-block entry (so its live pose can be stored).</summary>
-        public Placed WithState(int stateIndex, long originX, long originY) =>
+        public Placed WithState(int stateIndex, long originX, long originY, int zone = -1) =>
             new Placed(RosterSlot, CreatureNumber, WorldX, WorldY, Facing, Roams, Pattern,
                 System.Linq.Enumerable.ToArray(WaypointX), System.Linq.Enumerable.ToArray(WaypointY),
-                Downed, PartyMember, EncounterNumber, stateIndex, originX, originY);
+                Downed, PartyMember, EncounterNumber, stateIndex, originX, originY, zone);
 
         /// <summary>The encounter this body belongs to, or -1: the corpse container's y (zone 100, x = roster slot).</summary>
         public long EncounterNumber { get; }
