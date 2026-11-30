@@ -645,13 +645,16 @@ namespace BakAgain.UI {
             FileBrowser.DisplayedEntriesFilter -= filter; // never twice
             FileBrowser.DisplayedEntriesFilter += filter;
             // The mods and saves live under ~/.config on Linux, a hidden folder, and the browser's own
-            // "show hidden" toggle is left out of a narrow window (forum p131, TASK-1163).
+            // "show hidden" toggle is left out of a narrow window (forum p131, TASK-1163). Put back after.
+            bool hiddenBefore = FileBrowser.ShowHiddenFiles;
             FileBrowser.ShowHiddenFiles = true;
             FileBrowser.ShowLoadDialog(paths => {
                     FileBrowser.DisplayedEntriesFilter -= filter;
+                    FileBrowser.ShowHiddenFiles = hiddenBefore;
                     if (paths is { Length: > 0 }) picked(paths[0]);
                 }, () => {
                     FileBrowser.DisplayedEntriesFilter -= filter;
+                    FileBrowser.ShowHiddenFiles = hiddenBefore;
                     cancelled?.Invoke();
                 },
                 mode, false, initialPath, initialFilename, title);

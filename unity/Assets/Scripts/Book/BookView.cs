@@ -134,8 +134,8 @@ namespace BakAgain.Book {
                 rt.anchorMin = Vector2.up;
                 rt.anchorMax = Vector2.up;
                 rt.pivot = Vector2.up;
-                float imgWidth = img.sprite.rect.width * displayScale;
-                float imgHeight = img.sprite.rect.height * displayScale;
+                float imgWidth = img.sprite.DisplayWidth() * displayScale;
+                float imgHeight = img.sprite.DisplayHeight() * displayScale;
                 rt.sizeDelta = new Vector2(imgWidth, imgHeight);
 
                 // Apply mirroring — adjust position to keep the image in the same bounding box

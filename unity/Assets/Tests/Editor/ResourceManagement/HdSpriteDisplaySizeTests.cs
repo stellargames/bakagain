@@ -24,15 +24,46 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
             }
         }
 
+        private static byte[] Png(int w, int h) {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            byte[] png = t.EncodeToPNG();
+            Object.DestroyImmediate(t);
+            return png;
+        }
+
         [Test]
-        public void AnHdOverrideIsSmoothlyFiltered_AndPixelArtStaysSharp() {
-            _texture = OverrideResourceProvider.NewOverrideTexture("BICONS1.BMX#4", drawnSmaller: true);
+        public void AnHdOverrideIsSmoothlyFiltered() {
+            _texture = OverrideResourceProvider.DecodeOverride("BICONS1.BMX#4", Png(330, 336), displayWidth: 165f);
             Assert.AreEqual(FilterMode.Trilinear, _texture.filterMode);
             Assert.Greater(_texture.mipmapCount, 1, "mipmapped, or a 2x image drawn small aliases");
-            Object.DestroyImmediate(_texture);
+        }
 
-            _texture = OverrideResourceProvider.NewOverrideTexture("BICONS1.BMX#4", drawnSmaller: false);
-            Assert.AreEqual(FilterMode.Point, _texture.filterMode, "a same-size override stays pixel-sharp");
+        // Every image the extractor writes has a sidecar, so a modder's same-size edit keeps one: it
+        // must stay pixel-sharp (code review of 0.8.5).
+        [Test]
+        public void ASameSizeOverrideWithItsSidecarStaysSharp() {
+            _texture = OverrideResourceProvider.DecodeOverride("BICONS1.BMX#4", Png(165, 168), displayWidth: 165f);
+            Assert.AreEqual(FilterMode.Point, _texture.filterMode);
+            Assert.AreEqual(1, _texture.mipmapCount);
+        }
+
+        [Test]
+        public void TheSidecarsCanonicalWidthIsTheDisplayWidth() {
+            Assert.AreEqual(144f, DisplayWidthOf("BOOK", "{\"Width\":144,\"ScaleX\":0.1125}"), 0.01f);
+        }
+
+        [Test]
+        public void ABookImagesScaleXIsAFractionOfTheBookFrame() {
+            Assert.AreEqual(144f, DisplayWidthOf("BOOK", "{\"ScaleX\":0.1125}"), 0.01f, "1280 wide, not 1600");
+        }
+
+        private float DisplayWidthOf(string set, string json) {
+            _dir = Path.Combine(Path.GetTempPath(), "hd-sprite-" + System.Guid.NewGuid().ToString("N"));
+            string dir = Path.Combine(_dir, "BMX", set);
+            Directory.CreateDirectory(dir);
+            string png = Path.Combine(dir, "0.png");
+            File.WriteAllText(Path.ChangeExtension(png, ".json"), json);
+            return OverrideResourceProvider.SidecarDisplayWidth(png);
         }
 
         [Test]

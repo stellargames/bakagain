@@ -197,26 +197,42 @@ namespace BakAgain.ResourceManagement {
 
         /// <summary>
         /// An override image's texture. Art drawn at its pixel size is point-sampled like the game's own;
-        /// a sharper image that carries its display size (a sidecar) is drawn SMALLER than its pixels, so
-        /// it is mipmapped and trilinear, or its edges alias (enhanced-icons mod).
+        /// a sharper image, wider than the <paramref name="displayWidth"/> its sidecar gives, is drawn
+        /// SMALLER than its pixels, so it is mipmapped and trilinear, or its edges alias (enhanced-icons
+        /// mod). Every image the extractor writes has a sidecar, so having one is not enough: a same-size
+        /// edit stays sharp. Null when the bytes are not a PNG/JPG.
         /// </summary>
-        internal static Texture2D NewOverrideTexture(string key, bool drawnSmaller) =>
-            drawnSmaller
-                ? new Texture2D(2, 2, TextureFormat.RGBA32, mipChain: true) {
-                    filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, name = key,
-                }
-                : new Texture2D(0, 0) {
-                    filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = key,
-                };
+        internal static Texture2D DecodeOverride(string key, byte[] bytes, float displayWidth) {
+            var texture = new Texture2D(0, 0) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = key };
+            if (!texture.LoadImage(bytes)) {
+                UnityObjectUtil.Destroy(texture);
+                return null;
+            }
+            if (displayWidth <= 0f || texture.width <= displayWidth + 0.5f) {
+                return texture;
+            }
+            var smooth = new Texture2D(texture.width, texture.height, TextureFormat.RGBA32, mipChain: true) {
+                filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, name = key,
+            };
+            smooth.LoadImage(bytes);
+            UnityObjectUtil.Destroy(texture);
+            return smooth;
+        }
 
         /// <summary>
-        /// The width an override image is drawn at, from its sidecar's ScaleX (a fraction of the 1600-wide
-        /// stage, as the extractor writes it); 0 when there is none, so it draws at its pixel size.
+        /// The width an override image is drawn at in canonical pixels: the sidecar's Width (the
+        /// original's size, as the extractor writes it), else its ScaleX as a fraction of the frame the
+        /// image is drawn in (1600 for the screen, 1280 for a BOOK.BMX page); 0 without either, so it
+        /// draws at its pixel size.
         /// </summary>
         internal static float SidecarDisplayWidth(string pngPath) =>
-            ReadMetaData(pngPath) is { ScaleX: > 0 } meta
-                ? (float)(meta.ScaleX * BakAgain.Graphics.Canonical.Width)
-                : 0f;
+            ReadMetaData(pngPath) is not { } meta ? 0f
+            : meta.Width > 0 ? meta.Width
+            : meta.ScaleX > 0 ? (float)(meta.ScaleX * (IsBookImage(pngPath) ? 1280 : BakAgain.Graphics.Canonical.Width))
+            : 0f;
+
+        private static bool IsBookImage(string pngPath) =>
+            string.Equals(Path.GetFileName(Path.GetDirectoryName(pngPath)), "BOOK", StringComparison.OrdinalIgnoreCase);
 
         /// <summary>The optional sidecar of an override PNG (<c>&lt;i&gt;.json</c> beside <c>&lt;i&gt;.png</c>), or null.</summary>
         internal static MetaData? ReadMetaData(string pngPath) {
@@ -225,6 +241,7 @@ namespace BakAgain.ResourceManagement {
         }
 
         internal struct MetaData {
+            public int Width { get; set; }
             public double ScaleX { get; set; }
             public double ScaleY { get; set; }
             // An HD billboard frame's per-instance variation (HdFrames), 0 = none: size as a fraction
@@ -233,20 +250,21 @@ namespace BakAgain.ResourceManagement {
             public double VaryColor { get; set; }
         }
 
-        private static Texture2D LoadTextureInternal(ProvideHandle provideHandle) {
+        /// <param name="displayWidth">The width a sprite is drawn at (its sidecar), 0 for a texture: only a
+        /// sprite is drawn by the UI at a size other than its pixels.</param>
+        private static Texture2D LoadTextureInternal(ProvideHandle provideHandle, float displayWidth = 0f) {
             string path = provideHandle.ResourceManager.TransformInternalId(provideHandle.Location);
             byte[] bytes = File.ReadAllBytes(path);
             string key = provideHandle.Location.PrimaryKey;
-            Texture2D texture;
-            if (OverrideResourceLocator.IsBuiltInAddress(key)) {
-                // A replacement for a built-in texture samples the way the built-in does.
-                (TextureWrapMode wrap, bool linear) = BuiltInSamplingOf(key);
-                texture = new Texture2D(2, 2, TextureFormat.RGBA32, mipChain: true, linear) {
-                    filterMode = FilterMode.Bilinear, wrapMode = wrap, anisoLevel = 1, name = key,
-                };
-            } else {
-                texture = NewOverrideTexture(key, SidecarDisplayWidth(path) > 0f);
+            if (!OverrideResourceLocator.IsBuiltInAddress(key)) {
+                return DecodeOverride(key, bytes, displayWidth)
+                    ?? throw new InvalidDataException($"Override image '{path}' is not a decodable PNG/JPG (LoadImage failed).");
             }
+            // A replacement for a built-in texture samples the way the built-in does.
+            (TextureWrapMode wrap, bool linear) = BuiltInSamplingOf(key);
+            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, mipChain: true, linear) {
+                filterMode = FilterMode.Bilinear, wrapMode = wrap, anisoLevel = 1, name = key,
+            };
             if (!texture.LoadImage(bytes)) {
                 UnityObjectUtil.Destroy(texture);
                 throw new InvalidDataException($"Override image '{path}' is not a decodable PNG/JPG (LoadImage failed).");
@@ -267,10 +285,11 @@ namespace BakAgain.ResourceManagement {
             : (TextureWrapMode.Repeat, false);
 
         private static void LoadSprite(ProvideHandle provideHandle) {
-            Texture2D texture = LoadTextureInternal(provideHandle);
             string path = provideHandle.ResourceManager.TransformInternalId(provideHandle.Location);
+            float displayWidth = SidecarDisplayWidth(path);
+            Texture2D texture = LoadTextureInternal(provideHandle, displayWidth);
             var sprite = texture != null
-                ? Converters.SpriteUnityConverter.CreateSprite(texture, SidecarDisplayWidth(path))
+                ? Converters.SpriteUnityConverter.CreateSprite(texture, displayWidth)
                 : null;
 
             provideHandle.Complete(sprite, sprite != null, sprite != null ? null : new Exception($"Sprite failed to load for location {provideHandle.Location.PrimaryKey}."));

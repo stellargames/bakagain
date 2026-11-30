@@ -8,9 +8,15 @@ namespace BakAgain.Tests.PlayMode.UI {
     /// left out on a narrow window, so a player could not browse there (forum p131, TASK-1163).
     /// </summary>
     public class FilePickerHiddenFoldersTests {
+        private bool _hiddenBefore;
+
+        [SetUp]
+        public void SetUp() => _hiddenBefore = FileBrowser.ShowHiddenFiles;
+
         [TearDown]
         public void TearDown() {
             if (FileBrowser.IsOpen) FileBrowser.HideDialog(invokeCancelCallback: true);
+            FileBrowser.ShowHiddenFiles = _hiddenBefore;
         }
 
         [Test]
@@ -21,6 +27,16 @@ namespace BakAgain.Tests.PlayMode.UI {
 
             Assert.That(FileBrowser.IsOpen, Is.True, "the picker opened");
             Assert.That(FileBrowser.ShowHiddenFiles, Is.True, "hidden folders shown");
+        }
+
+        [Test]
+        public void ThePlayersOwnChoiceIsBackAfterThePicker() {
+            FileBrowser.ShowHiddenFiles = false;
+
+            MetaMenu.PickZip("pick", _ => { });
+            FileBrowser.HideDialog(invokeCancelCallback: true);
+
+            Assert.That(FileBrowser.ShowHiddenFiles, Is.False);
         }
     }
 }
