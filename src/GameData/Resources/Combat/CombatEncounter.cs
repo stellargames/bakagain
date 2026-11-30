@@ -357,6 +357,9 @@ public sealed class CombatEncounter {
         // A quiet removal never reaches the creature-class switch at all — the actor has already
         // left the field — and is persisted as gone.
         if (!playAnimation) {
+            // No death run either (COMBAT.C:220-226): nothing is left for the arena to play, or a
+            // fleeing monster reaching the edge would drop dead on screen (forum p123).
+            combatant.DeathShown = true;
             return DeathOutcome.RemovedFromField;
         }
         if (!VanishesOnDeath.Contains(combatant.ClassId)) {

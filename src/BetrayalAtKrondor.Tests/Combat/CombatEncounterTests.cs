@@ -384,6 +384,27 @@ public class CombatEncounterTests {
     }
 
     [Fact]
+    public void AQuietRemovalHasNoFallToShow() {
+        // combat_arena_actor_die(actor, 0) skips the death run (COMBAT.C:220-226). The arena plays a
+        // fall for every dead combatant whose fall is not yet shown, so a fleeing troll that reached
+        // the edge dropped dead on screen (forum p123).
+        Combatant runner = Enemy(5, classId: 1);
+
+        new CombatEncounter().Kill(runner, playAnimation: false);
+
+        Assert.True(runner.DeathShown);
+    }
+
+    [Fact]
+    public void ARealDeathStillHasItsFallToShow() {
+        Combatant victim = Enemy(5, classId: 1);
+
+        new CombatEncounter().Kill(victim);
+
+        Assert.False(victim.DeathShown);
+    }
+
+    [Fact]
     public void TheGroundUnderTheBodyIsUnchanged() {
         // The original saves the tile kind and timer, clears the tile for the death, then writes them
         // back. Dying on crystal ground must not scrub the crystal ground.
