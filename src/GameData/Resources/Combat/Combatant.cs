@@ -269,6 +269,14 @@ public sealed class Combatant {
     /// </remarks>
     public bool DeathShown { get; set; }
 
+    /// <summary>A routed monster that reached the edge and has still to be seen running off.</summary>
+    /// <remarks>
+    /// <c>combatenc_ai_suicide_on_arrival</c> (CBENC.C:768-786) flies the creature's own sprite out
+    /// of view (<c>world_rndr_ranged_attack_anim</c>, speed 0x96) before removing it with no death
+    /// run. The arena keeps it standing until it plays that, then clears this (TASK-1159).
+    /// </remarks>
+    public bool RunOffPending { get; set; }
+
     /// <summary>Which frame of the walk cycle this combatant is currently showing, 0..2.</summary>
     /// <remarks>
     /// <b>It lives on the COMBATANT because the sprite does not survive.</b> Every combat redraw

@@ -5746,6 +5746,8 @@ namespace BakAgain.Combat {
             }
 
             KillAndSettle(monster, playAnimation: false);
+            // The original flies it out of view first (CBENC.C:778-784); the arena plays that.
+            monster.RunOffPending = true;
             _logger?.LogDebug(
                 $"Routed monster reached ({destination.X},{destination.Y}) and left the field.");
         }

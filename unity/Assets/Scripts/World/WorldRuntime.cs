@@ -1295,7 +1295,8 @@ namespace BakAgain.World {
         private readonly Encounters.HeldWhileBusy _gridToggle = new();
 
         private bool ArenaBusy() => _sliding || _arenaWork > 0 || (_spellVfx?.Playing ?? false)
-            || Encounters.AttackSwing.Playing > 0 || Encounters.DeathCollapse.Playing > 0;
+            || Encounters.AttackSwing.Playing > 0 || Encounters.DeathCollapse.Playing > 0
+            || Encounters.ArenaRunOff.Playing > 0;
 
         internal bool ArenaBusyForTest => ArenaBusy();
 
@@ -1592,6 +1593,20 @@ namespace BakAgain.World {
                     if (c != null && c.IsDead && !c.DeathShown) {
                         live.transform.SetParent(null, worldPositionStays: true);
                         standIns[(live.RosterSlot, live.PartyMember)] = live.gameObject;
+                    } else if (c != null && c.RunOffPending) {
+                        // A routed monster on its edge cell runs out of view before it is gone
+                        // (CBENC.C:768-786; TASK-1159). Out of the clear, and no longer a marker.
+                        c.RunOffPending = false;
+                        c.FacingOctant = 4;   // +row, the way it runs
+                        live.transform.SetParent(null, worldPositionStays: true);
+                        GameObject runner = live.gameObject;
+                        Object.Destroy(live);
+                        Vector3? here = _hotspots.CellCentreWorld(c.X, c.Y);
+                        Vector3? ahead = _hotspots.CellCentreWorld(c.X, c.Y + 1);
+                        Vector3 away = here.HasValue && ahead.HasValue ? ahead.Value - here.Value : Vector3.forward;
+                        runner.AddComponent<Encounters.ArenaRunOff>().Play(_worldCamera, away,
+                            Encounters.ArenaRunOff.Deflection(n => Random.Range(0, n)),
+                            _hotspots.ArenaSpriteYawFor(c)).Forget();
                     }
                 }
             }

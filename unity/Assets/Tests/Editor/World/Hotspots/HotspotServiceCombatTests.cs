@@ -1442,6 +1442,25 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             Assert.IsFalse(Placed(), "and gone once it has");
         }
 
+        /// <summary>
+        /// A routed monster that reached the edge is drawn STANDING until its run-off starts: the
+        /// slide walks it onto the edge cell, and the original then flies it out of view
+        /// (CBENC.C:768-786; TASK-1159).
+        /// </summary>
+        [Test]
+        public void AMonsterThatRanOffIsDrawnStandingUntilItsRunOffStarts() {
+            Rig rig = Build(start: new GameData.Resources.Config.StartData("START.DAT") { CombatGridCellSize = 300 });
+            rig.Service.StartCombat(CombTrigger());
+            Combatant foe = rig.Service.Combat.Encounter.Enemies[0];
+            rig.Service.Combat.Encounter.Kill(foe, playAnimation: false);
+            foe.RunOffPending = true;
+
+            bool Standing() => rig.Service.PlaceCombatants().Exists(p => !p.PartyMember && !p.Downed);
+            Assert.IsTrue(Standing(), "drawn alive, so the slide and the run-off have a sprite");
+            foe.RunOffPending = false;
+            Assert.IsFalse(rig.Service.PlaceCombatants().Exists(p => !p.PartyMember), "and gone once it has run");
+        }
+
         private sealed class OrderLoggingDialogs : BakAgain.Tests.PlayMode.UI.Inventory.NoOpDialogs {
             private readonly List<string> _order;
             public OrderLoggingDialogs(List<string> order) => _order = order;

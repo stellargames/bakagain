@@ -1408,7 +1408,9 @@ using GameData.Resources.Scene;
                 // outcomes leaves a body; the other two take the creature off the field entirely.
                 // Skipping every dead one made a kill look like a disappearance and left the loot
                 // screen with nothing to open.
-                bool downed = c.IsDead;
+                // A routed monster that reached the edge stands until its run-off has played
+                // (CBENC.C:768-786; TASK-1159): the slide walks it onto the edge cell first.
+                bool downed = c.IsDead && !c.RunOffPending;
                 // One that vanishes (classes 49/56/57) still falls first: the death run plays, then
                 // it leaves the field (COMBAT.C:226-258). So it is drawn until its run has started,
                 // and the run removes it (TASK-1100).

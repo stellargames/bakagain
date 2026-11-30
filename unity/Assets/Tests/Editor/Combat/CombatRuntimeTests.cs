@@ -1843,6 +1843,10 @@ namespace BakAgain.Tests.Editor.Combat {
             Assert.AreEqual(DeathOutcome.RemovedFromField, runtime.LastDeath);
             Assert.IsFalse(runtime.LeavesCorpse(monster), "and left nothing to loot");
             Assert.IsFalse(runtime.Grid.IsOccupied(monster.X, monster.Y), "its tile is free again");
+            // combatenc_ai_suicide_on_arrival (CBENC.C:768-786) flies it out of view before the
+            // removal; the arena needs to know to play that rather than drop it (TASK-1159).
+            Assert.IsTrue(monster.RunOffPending, "the run-off is still to be shown");
+            Assert.IsTrue(monster.DeathShown, "and no fall is");
         }
 
         [Test]
