@@ -426,6 +426,11 @@ namespace BakAgain.UI {
 
             WireDial(stage);
 
+            // *** EVERY AWAIT BEFORE THE STATE IS READ. *** BuildAsync takes its newest-build mark
+            // synchronously, so reading the hover after the loads makes the marks follow the hovers.
+            // Read first, a hover whose loads came back sooner lost to the open's build on the
+            // screen's first showing (TASK-1155 #5, v0.8.3 release review).
+            Texture2D shadedArt = await ShadedArtAsync();
             int now = _clock.HourOfDay;
             int spanStart = IsResting ? _restStartHour : -1;
             // The stone under the cursor is gold while idle (ENCAMP.C:173-174, :346-347), and a dial
@@ -435,7 +440,7 @@ namespace BakAgain.UI {
                 spanStartHour: spanStart, spanEndHour: IsResting ? now : -1,
                 targetHour: IsResting ? _restTargetHour : -1,
                 shadowTicksOfDay: (int)(_clock.Ticks % GameData.Resources.Character.InnStay.TicksPerDay),
-                palette: _palette, shadedArt: await ShadedArtAsync());
+                palette: _palette, shadedArt: shadedArt);
         }
 
         /// <summary>The hour the running rest began, so its stones can be marked.</summary>
