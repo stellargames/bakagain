@@ -1204,8 +1204,8 @@ namespace BakAgain.UI.Inventory {
             }
             // The element was created position-only; without an explicit size it lays out 0×0 and
             // the background never shows. Size it to the sprite (canonical px).
-            target.style.width = sprite.rect.width;
-            target.style.height = sprite.rect.height;
+            target.style.width = sprite.DisplayWidth();
+            target.style.height = sprite.DisplayHeight();
             target.SetBackgroundSpriteNativeSizeTopLeft(sprite);
         }
 
@@ -1384,7 +1384,7 @@ namespace BakAgain.UI.Inventory {
             if (body != null) {
                 AddLockSprite(layer, body,
                     PicklockWorkingSet.PanelX
-                        + Mathf.RoundToInt((PicklockWorkingSet.PanelWidth - body.rect.width) / 2f),
+                        + Mathf.RoundToInt((PicklockWorkingSet.PanelWidth - body.DisplayWidth()) / 2f),
                     PicklockWorkingSet.BodyY);
             }
         }
@@ -1412,8 +1412,8 @@ namespace BakAgain.UI.Inventory {
                     position = Position.Absolute,
                     left = x,
                     top = y,
-                    width = sprite.rect.width,
-                    height = sprite.rect.height,
+                    width = sprite.DisplayWidth(),
+                    height = sprite.DisplayHeight(),
                     backgroundImage = new StyleBackground(sprite),
                 },
             });
@@ -1532,7 +1532,7 @@ namespace BakAgain.UI.Inventory {
             // Native size, centered — the original blits the INVMISC sprite 1:1 into the detail
             // window (Contain scaled small sprites UP, which is how the keyring ballooned).
             target.style.backgroundSize =
-                new BackgroundSize(new Length(sprite.rect.width), new Length(sprite.rect.height));
+                new BackgroundSize(new Length(sprite.DisplayWidth()), new Length(sprite.DisplayHeight()));
             target.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Center);
             target.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Center);
         }
@@ -2236,8 +2236,8 @@ namespace BakAgain.UI.Inventory {
                 return; // superseded (new drag) or load failed
             }
             // Size the ghost to the icon so centering the element centers the icon on the cursor.
-            _ghostW = sprite.rect.width;
-            _ghostH = sprite.rect.height;
+            _ghostW = sprite.DisplayWidth();
+            _ghostH = sprite.DisplayHeight();
             ghost.style.width = _ghostW;
             ghost.style.height = _ghostH;
             ghost.SetBackgroundSpriteNativeSizeTopLeft(sprite);
@@ -5322,8 +5322,8 @@ namespace BakAgain.UI.Inventory {
                 return;
             }
             flyer.SetBackgroundSpriteNativeSizeTopLeft(sprite);
-            float fullW = sprite.rect.width;
-            float fullH = sprite.rect.height;
+            float fullW = sprite.DisplayWidth();
+            float fullH = sprite.DisplayHeight();
             // The flight is ~0.57 s, which is far too short to observe by polling from outside the
             // Editor — this line is how it gets verified at all.
             _logger?.LogDebug("Drop flight: {0} from {1} to {2}, {3} steps at {4}x{5}.",

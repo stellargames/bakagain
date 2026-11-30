@@ -54,5 +54,47 @@ namespace BakAgain.Tests.PlayMode.ResourceManagement {
                 Object.DestroyImmediate(settings);
             }
         }
-    }
+    
+        /// <summary>
+        /// A cached sprite that was destroyed is loaded again, not applied. A mod's override sprite is
+        /// destroyed when its handle is released (OverrideResourceProvider.Release), and a load still in
+        /// flight at a ReleaseHandles cached one: the HUD threw MissingReferenceException on its next
+        /// rebuild (enhanced-icons mod).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ADestroyedCachedSpriteIsLoadedAgainNotApplied() {
+            ResourceManagementInitializer.InitializeResourceManagement();
+            var host = new GameObject("~MenuIconHost");
+            var settings = BakAgain.Tests.TestSupport.TestPanelSettings.Create();
+            var texture = new Texture2D(4, 4);
+            try {
+                var document = host.AddComponent<UIDocument>();
+                document.panelSettings = settings;
+                var button = new VisualElement();
+                document.rootVisualElement.Add(button);
+                var icons = new MenuIconLoader(null, NullLogger.Instance);
+                string key = (string)typeof(MenuIconLoader).GetMethod("IconKeyForCombined",
+                        System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+                    .Invoke(null, new object[] { Bare });
+                var cache = (System.Collections.Generic.Dictionary<string, Sprite>)typeof(MenuIconLoader)
+                    .GetField("_spriteCache", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                    .GetValue(icons);
+                Sprite stale = Sprite.Create(texture, new Rect(0, 0, 4, 4), Vector2.zero);
+                cache[key] = stale;
+                Object.DestroyImmediate(stale);
+
+                Assert.DoesNotThrow(() => icons.LoadAndApplyIcon(button, Bare));
+                for (int frame = 0; frame < 30 && button.style.backgroundImage.value.sprite == null; frame++) {
+                    yield return null;
+                }
+
+                Assert.IsTrue(button.style.backgroundImage.value.sprite != null, "the stone was loaded again");
+                icons.ReleaseHandles();
+            } finally {
+                Object.DestroyImmediate(host);
+                Object.DestroyImmediate(settings);
+                Object.DestroyImmediate(texture);
+            }
+        }
+}
 }

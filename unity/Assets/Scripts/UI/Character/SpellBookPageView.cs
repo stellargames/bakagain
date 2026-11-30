@@ -129,8 +129,8 @@ namespace BakAgain.UI.Character {
                     position = Position.Absolute,
                     left = SpellBookPageLayout.IconX,
                     top = y + SpellBookPageLayout.IconOffsetY,
-                    width = sprite.rect.width,
-                    height = sprite.rect.height,
+                    width = sprite.DisplayWidth(),
+                    height = sprite.DisplayHeight(),
                 },
             };
             element.SetBackgroundSpriteNativeSizeTopLeft(sprite);

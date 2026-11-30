@@ -97,8 +97,8 @@ namespace BakAgain.UI {
             host.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Center);
             host.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.NoRepeat);
             if (sizeToSprite) {
-                host.style.width = portrait.rect.width;
-                host.style.height = portrait.rect.height;
+                host.style.width = portrait.DisplayWidth();
+                host.style.height = portrait.DisplayHeight();
             }
 
             return true;

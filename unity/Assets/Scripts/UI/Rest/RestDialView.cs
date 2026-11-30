@@ -82,7 +82,7 @@ namespace BakAgain.UI.Rest {
                     style = {
                         position = Position.Absolute,
                         left = at.X, top = at.Y,
-                        width = sprite.rect.width, height = sprite.rect.height,
+                        width = sprite.DisplayWidth(), height = sprite.DisplayHeight(),
                         backgroundImage = new StyleBackground(sprite),
                     },
                 });

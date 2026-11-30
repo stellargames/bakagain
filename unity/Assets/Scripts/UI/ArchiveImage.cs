@@ -84,8 +84,8 @@ namespace BakAgain.UI {
             style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Center);
             style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Center);
             if (_sizeToImage) {
-                style.width = sprite.rect.width;
-                style.height = sprite.rect.height;
+                style.width = sprite.DisplayWidth();
+                style.height = sprite.DisplayHeight();
             }
         }
 

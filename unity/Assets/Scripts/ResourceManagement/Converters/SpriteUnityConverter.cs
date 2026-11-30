@@ -29,9 +29,15 @@ namespace BakAgain.ResourceManagement.Converters {
         // FullRect, not Sprite.Create's default Tight: UI Toolkit draws a sprite through its mesh, and a
         // tight mesh traced around pixel art leaves thin strokes outside it. The town's "Exit" cursor
         // lost the lower right of its "t" that way (TASK-908). FontGlyphConverter does the same.
-        internal static Sprite CreateSprite(Texture2D texture) =>
+        /// <summary>A sprite of the whole texture.</summary>
+        /// <param name="displayWidth">The width it is DRAWN at in canonical pixels, when that is not its
+        /// pixel width (a mod's sharper image, sized by its sidecar); 0 for the pixel width. Carried in
+        /// pixelsPerUnit, which UI code reads back through <see cref="BakAgain.SpriteDisplay.DisplaySize"/>.</param>
+        internal static Sprite CreateSprite(Texture2D texture, float displayWidth = 0f) =>
             Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f),
-                pixelsPerUnit: 100f, extrude: 0, meshType: SpriteMeshType.FullRect);
+                pixelsPerUnit: displayWidth > 0f ? SpriteDisplay.PixelsPerUnit * texture.width / displayWidth
+                    : SpriteDisplay.PixelsPerUnit,
+                extrude: 0, meshType: SpriteMeshType.FullRect);
 
         // Extract the sub-image index from a resource id like "BICONS1.BMX#66" or "BICONS1.BMX[66]".
         // Returns -1 when there is no sub-resource suffix (the whole image).

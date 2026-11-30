@@ -195,6 +195,29 @@ namespace BakAgain.ResourceManagement {
                 : Vector2.one;
         }
 
+        /// <summary>
+        /// An override image's texture. Art drawn at its pixel size is point-sampled like the game's own;
+        /// a sharper image that carries its display size (a sidecar) is drawn SMALLER than its pixels, so
+        /// it is mipmapped and trilinear, or its edges alias (enhanced-icons mod).
+        /// </summary>
+        internal static Texture2D NewOverrideTexture(string key, bool drawnSmaller) =>
+            drawnSmaller
+                ? new Texture2D(2, 2, TextureFormat.RGBA32, mipChain: true) {
+                    filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, name = key,
+                }
+                : new Texture2D(0, 0) {
+                    filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = key,
+                };
+
+        /// <summary>
+        /// The width an override image is drawn at, from its sidecar's ScaleX (a fraction of the 1600-wide
+        /// stage, as the extractor writes it); 0 when there is none, so it draws at its pixel size.
+        /// </summary>
+        internal static float SidecarDisplayWidth(string pngPath) =>
+            ReadMetaData(pngPath) is { ScaleX: > 0 } meta
+                ? (float)(meta.ScaleX * BakAgain.Graphics.Canonical.Width)
+                : 0f;
+
         /// <summary>The optional sidecar of an override PNG (<c>&lt;i&gt;.json</c> beside <c>&lt;i&gt;.png</c>), or null.</summary>
         internal static MetaData? ReadMetaData(string pngPath) {
             string jsonPath = pngPath.Replace(".png", ".json");
@@ -222,11 +245,7 @@ namespace BakAgain.ResourceManagement {
                     filterMode = FilterMode.Bilinear, wrapMode = wrap, anisoLevel = 1, name = key,
                 };
             } else {
-                texture = new Texture2D(0, 0) {
-                    filterMode = FilterMode.Point,
-                    wrapMode = TextureWrapMode.Clamp,
-                    name = key
-                };
+                texture = NewOverrideTexture(key, SidecarDisplayWidth(path) > 0f);
             }
             if (!texture.LoadImage(bytes)) {
                 UnityObjectUtil.Destroy(texture);
@@ -249,7 +268,10 @@ namespace BakAgain.ResourceManagement {
 
         private static void LoadSprite(ProvideHandle provideHandle) {
             Texture2D texture = LoadTextureInternal(provideHandle);
-            var sprite = texture != null ? Converters.SpriteUnityConverter.CreateSprite(texture) : null;
+            string path = provideHandle.ResourceManager.TransformInternalId(provideHandle.Location);
+            var sprite = texture != null
+                ? Converters.SpriteUnityConverter.CreateSprite(texture, SidecarDisplayWidth(path))
+                : null;
 
             provideHandle.Complete(sprite, sprite != null, sprite != null ? null : new Exception($"Sprite failed to load for location {provideHandle.Location.PrimaryKey}."));
         }

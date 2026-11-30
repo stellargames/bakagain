@@ -94,8 +94,8 @@ namespace BakAgain.UI.Combat {
                     position = Position.Absolute,
                     left = ShootTargetPanel.PanelX,
                     top = ShootTargetPanel.PanelY,
-                    width = parchment.rect.width,
-                    height = parchment.rect.height,
+                    width = parchment.DisplayWidth(),
+                    height = parchment.DisplayHeight(),
                     backgroundImage = Background.FromSprite(parchment),
                 },
             };
@@ -187,8 +187,8 @@ namespace BakAgain.UI.Combat {
             }
             _portrait ??= NewPortraitElement();
             _portrait.style.display = DisplayStyle.Flex;
-            _portrait.style.width = head.rect.width;
-            _portrait.style.height = head.rect.height;
+            _portrait.style.width = head.DisplayWidth();
+            _portrait.style.height = head.DisplayHeight();
             _portrait.style.backgroundImage = Background.FromSprite(head);
         }
 

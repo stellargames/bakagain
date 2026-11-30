@@ -65,8 +65,8 @@ namespace BakAgain.UI.InGame {
                     position = Position.Absolute,
                     left = SpellEffectCaption.PlaqueX,
                     top = SpellEffectCaption.PlaqueY,
-                    width = plaque.rect.width,
-                    height = plaque.rect.height,
+                    width = plaque.DisplayWidth(),
+                    height = plaque.DisplayHeight(),
                     backgroundImage = Background.FromSprite(plaque),
                 },
             };
@@ -118,8 +118,8 @@ namespace BakAgain.UI.InGame {
                 _symbols.Add(new VisualElement {
                     pickingMode = PickingMode.Ignore,
                     style = {
-                        width = sprite.rect.width,
-                        height = sprite.rect.height,
+                        width = sprite.DisplayWidth(),
+                        height = sprite.DisplayHeight(),
                         backgroundImage = new StyleBackground(sprite),
                     },
                 });

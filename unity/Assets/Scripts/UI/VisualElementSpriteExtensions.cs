@@ -13,7 +13,7 @@ namespace BakAgain.UI {
         public static void SetBackgroundSpriteNativeSizeTopLeft(this VisualElement element, Sprite sprite) {
             element.style.backgroundImage = Background.FromSprite(sprite);
             element.style.backgroundSize =
-                new BackgroundSize(new Length(sprite.rect.width), new Length(sprite.rect.height));
+                new BackgroundSize(new Length(sprite.DisplayWidth()), new Length(sprite.DisplayHeight()));
             element.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left);
             element.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top);
         }
@@ -23,7 +23,7 @@ namespace BakAgain.UI {
         public static void SetBackgroundSpriteNativeSizeCentered(this VisualElement element, Sprite sprite) {
             element.style.backgroundImage = Background.FromSprite(sprite);
             element.style.backgroundSize =
-                new BackgroundSize(new Length(sprite.rect.width), new Length(sprite.rect.height));
+                new BackgroundSize(new Length(sprite.DisplayWidth()), new Length(sprite.DisplayHeight()));
             element.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Center);
             element.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Center);
         }
@@ -43,9 +43,9 @@ namespace BakAgain.UI {
             Sprite sprite, float cellHeight) {
             element.style.backgroundImage = Background.FromSprite(sprite);
             element.style.backgroundSize =
-                new BackgroundSize(new Length(sprite.rect.width), new Length(sprite.rect.height));
+                new BackgroundSize(new Length(sprite.DisplayWidth()), new Length(sprite.DisplayHeight()));
             element.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Center);
-            float top = Mathf.Max(0f, (cellHeight - sprite.rect.height) / 4f);
+            float top = Mathf.Max(0f, (cellHeight - sprite.DisplayHeight()) / 4f);
             element.style.backgroundPositionY =
                 new BackgroundPosition(BackgroundPositionKeyword.Top, new Length(top));
         }

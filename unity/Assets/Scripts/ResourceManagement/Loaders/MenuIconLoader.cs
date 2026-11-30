@@ -110,7 +110,11 @@ namespace BakAgain.ResourceManagement.Loaders {
             _spriteHandles.Clear();
             _spriteCache.Clear();
             _wanted.Clear();
+            _generation++;
         }
+
+        // Bumped by ReleaseHandles, so a load that completes after it is ignored.
+        private int _generation;
 
         // menu_type_3_4 (0x2b898): a Toggle draws IconBase when on, IconBase+2 when off, and the
         // highlight (`di` flag) adds +1 while PRESSED (MENUPAGE.C:168-169) — IconBase+1 (on) /
@@ -160,13 +164,25 @@ namespace BakAgain.ResourceManagement.Loaders {
 
             string key = IconKeyForCombined(combinedIconIndex);
             _wanted[element] = key;
+            // *** A DESTROYED SPRITE IS A MISS. *** A mod's override sprite is destroyed when its handle
+            // is released (OverrideResourceProvider.Release); the game's own never are, which is why
+            // this only showed with the enhanced-icons mod (Unity's == null is true once destroyed).
             if (_spriteCache.TryGetValue(key, out Sprite cached)) {
-                ApplyIconSprite(element, cached);
-                return;
+                if (cached != null) {
+                    ApplyIconSprite(element, cached);
+                    return;
+                }
+                _spriteCache.Remove(key);
             }
             AsyncOperationHandle<Sprite> handle = Addressables.LoadAssetAsync<Sprite>(key);
             _spriteHandles.Add(handle);
+            int generation = _generation;
             handle.Completed += op => {
+                // A load still in flight at ReleaseHandles: its handle is released, so its sprite is
+                // not this loader's to cache or apply.
+                if (generation != _generation) {
+                    return;
+                }
                 if (op.Status != AsyncOperationStatus.Succeeded || op.Result == null) {
                     _logger.LogError("Failed to load menu icon sprite {Key}", key);
                     return;

@@ -210,8 +210,8 @@ namespace BakAgain.UI.Character {
                 return;
             }
             VisualElement element = Add(host, "BakCharacterSheetFramePiece", piece.X, piece.Y);
-            element.style.width = sprite.rect.width;
-            element.style.height = sprite.rect.height;
+            element.style.width = sprite.DisplayWidth();
+            element.style.height = sprite.DisplayHeight();
             element.SetBackgroundSpriteNativeSizeTopLeft(sprite);
             // A flip is a mirror about the piece's own middle, so the element keeps its position.
             float x = piece.Flags.HasFlag(ImageFlags.HorizontalFlip) ? -1f : 1f;
@@ -402,7 +402,7 @@ namespace BakAgain.UI.Character {
             if (generation != _generation || fill == null) {
                 return;
             }
-            window.style.height = fill.rect.height;
+            window.style.height = fill.DisplayHeight();
             // Positioned inside the window by where it would have been drawn on the sheet, so the
             // window is what shortens it.
             var image = new VisualElement {
@@ -412,8 +412,8 @@ namespace BakAgain.UI.Character {
                     position = Position.Absolute,
                     left = CharacterSheetRow.BarFillX(attribute) - left,
                     top = 0,
-                    width = fill.rect.width,
-                    height = fill.rect.height,
+                    width = fill.DisplayWidth(),
+                    height = fill.DisplayHeight(),
                 },
             };
             image.SetBackgroundSpriteNativeSizeTopLeft(fill);
@@ -436,8 +436,8 @@ namespace BakAgain.UI.Character {
                 return;
             }
             VisualElement element = Add(host, "BakCharacterSheetBar", x, y);
-            element.style.width = sprite.rect.width;
-            element.style.height = sprite.rect.height;
+            element.style.width = sprite.DisplayWidth();
+            element.style.height = sprite.DisplayHeight();
             element.SetBackgroundSpriteNativeSizeTopLeft(sprite);
             Mirror(element, mirrored);
         }

@@ -289,9 +289,9 @@ namespace BakAgain.UI.FullMap {
             float halfW = 0f;
             float halfH = 0f;
             if (iconSprite != null && _backgroundSprite != null
-                && _backgroundSprite.rect.width > 0f && _backgroundSprite.rect.height > 0f) {
-                halfW = 0.5f * iconSprite.rect.width / _backgroundSprite.rect.width;
-                halfH = 0.5f * iconSprite.rect.height / _backgroundSprite.rect.height;
+                && _backgroundSprite.DisplayWidth() > 0f && _backgroundSprite.DisplayHeight() > 0f) {
+                halfW = 0.5f * iconSprite.DisplayWidth() / _backgroundSprite.DisplayWidth();
+                halfH = 0.5f * iconSprite.DisplayHeight() / _backgroundSprite.DisplayHeight();
             }
 
             rt.anchorMin = new Vector2(centre.x - halfW, centre.y - halfH);
@@ -410,8 +410,8 @@ namespace BakAgain.UI.FullMap {
                 backgroundImage.sprite = _backgroundSprite;
                 // Fit the map without stretching, using the corrected asset's own aspect ratio
                 // (no DOS aspect baked in). FitInParent centres it and adds the letter/pillar bars.
-                if (_backgroundFitter != null && _backgroundSprite != null && _backgroundSprite.rect.height > 0f) {
-                    _backgroundFitter.aspectRatio = _backgroundSprite.rect.width / _backgroundSprite.rect.height;
+                if (_backgroundFitter != null && _backgroundSprite != null && _backgroundSprite.DisplayHeight() > 0f) {
+                    _backgroundFitter.aspectRatio = _backgroundSprite.DisplayWidth() / _backgroundSprite.DisplayHeight();
                 }
                 // The map lies on the table, not on black (not in the original, which filled the screen).
                 BookSpreadBackdrop.ShowSheet(backgroundImage);

@@ -147,7 +147,7 @@ namespace BakAgain.UI.Cursor {
                 if (!_resources.Contains(key)) return;
                 Sprite sprite = await _resources.GetOrLoadAsync<Sprite>(key);
                 if (sprite == null) return;
-                entry = (sprite, ComputeHotspot(index, sprite.rect.width, sprite.rect.height));
+                entry = (sprite, ComputeHotspot(index, sprite.DisplayWidth(), sprite.DisplayHeight()));
                 _cache[key] = entry;
             }
             if (_cursorElement == null) return;
@@ -172,8 +172,8 @@ namespace BakAgain.UI.Cursor {
                 ? new StyleBackground(Background.FromTexture2D(hiRes)) : new StyleBackground(entry.sprite);
             _cursorElement.style.backgroundSize = hiRes != null
                 ? new BackgroundSize(Length.Percent(100), Length.Percent(100)) : new StyleBackgroundSize(StyleKeyword.Null);
-            _cursorElement.style.width = entry.sprite.rect.width;
-            _cursorElement.style.height = entry.sprite.rect.height;
+            _cursorElement.style.width = entry.sprite.DisplayWidth();
+            _cursorElement.style.height = entry.sprite.DisplayHeight();
         }
 
         /// <summary>Screen pixels per panel unit: the size the drawn cursor would have on screen.</summary>
@@ -187,8 +187,8 @@ namespace BakAgain.UI.Cursor {
         private void ApplySystemCursor() {
             float scale = ScreenPixelsPerPanelUnit();
             if (_shownSprite == null || scale <= 0f) return;
-            int w = Mathf.Max(1, Mathf.RoundToInt(_shownSprite.rect.width * scale));
-            int h = Mathf.Max(1, Mathf.RoundToInt(_shownSprite.rect.height * scale));
+            int w = Mathf.Max(1, Mathf.RoundToInt(_shownSprite.DisplayWidth() * scale));
+            int h = Mathf.Max(1, Mathf.RoundToInt(_shownSprite.DisplayHeight() * scale));
             Texture2D built = _shownHiRes != null
                 ? BuildSystemCursor(_shownHiRes, new Rect(0, 0, _shownHiRes.width, _shownHiRes.height), w, h)
                 : BuildSystemCursor(_shownSprite.texture, _shownSprite.textureRect, w, h);
@@ -274,7 +274,7 @@ namespace BakAgain.UI.Cursor {
                 if (!_resources.Contains(key)) return;
                 Sprite sprite = await _resources.GetOrLoadAsync<Sprite>(key);
                 if (sprite == null) return;
-                entry = (sprite, ComputeHotspot(index, sprite.rect.width, sprite.rect.height));
+                entry = (sprite, ComputeHotspot(index, sprite.DisplayWidth(), sprite.DisplayHeight()));
                 _cache[key] = entry;
             }
             if (request != _touchWordRequest) return; // hidden or moved on meanwhile
@@ -302,7 +302,7 @@ namespace BakAgain.UI.Cursor {
                 _touchWord.Add(_touchWordInk);
             }
             if (_touchWord.parent != _root) _root.Add(_touchWord);
-            var ink = new Vector2(word.rect.width, word.rect.height);
+            var ink = new Vector2(word.DisplayWidth(), word.DisplayHeight());
             Vector2 size = ink + Vector2.one * 2f * (TouchWordPlatePadding + TouchWordRimWidth);
             Vector2 at = TouchWordPosition(finger, size, _root.layout.size);
             _touchWordInk.style.backgroundImage = new StyleBackground(word);

@@ -1205,8 +1205,8 @@ namespace BakAgain.UI.Inventory {
                         position = Position.Absolute,
                         left = _layout.StatusIconInsetX + i * _layout.StatusIconStepX,
                         top = _layout.StatusIconInsetY,
-                        width = sprite.rect.width,
-                        height = sprite.rect.height,
+                        width = sprite.DisplayWidth(),
+                        height = sprite.DisplayHeight(),
                     },
                 };
                 icon.SetBackgroundSpriteNativeSizeTopLeft(sprite);

@@ -392,8 +392,8 @@ namespace BakAgain.UI.Teleport {
                 // Centred in the pin's rect, as drawTeleportMenu centres its marker in the uiElement.
                 Rect rect = PinRect(temple);
                 stage.Add(Marker(sprite, MarkerClass,
-                    rect.x + ((rect.width - sprite.rect.width) / 2f),
-                    rect.y + ((rect.height - sprite.rect.height) / 2f)));
+                    rect.x + ((rect.width - sprite.DisplayWidth()) / 2f),
+                    rect.y + ((rect.height - sprite.DisplayHeight()) / 2f)));
             }
         }
 
@@ -401,7 +401,7 @@ namespace BakAgain.UI.Teleport {
             Sprite title = await Icon(TeleportMenu.TitleIcon);
             if (title != null) {
                 stage.Add(Marker(title, PanelClass,
-                    TeleportMenu.PanelCentreX - (title.rect.width / 2f), TeleportMenu.TitleY));
+                    TeleportMenu.PanelCentreX - (title.DisplayWidth() / 2f), TeleportMenu.TitleY));
             }
 
             stage.Add(Caption(GameData.Resources.Text.UiStrings.Get("base:uistring:money.teleport_from_label"), TeleportMenu.FromCaptionY));
@@ -433,7 +433,7 @@ namespace BakAgain.UI.Teleport {
             Sprite portrait = await Icon(TeleportMenu.PortraitIcon(temple));
             if (portrait != null) {
                 stage.Add(Marker(portrait, PanelClass,
-                    TeleportMenu.PanelCentreX - (portrait.rect.width / 2f), portraitY));
+                    TeleportMenu.PanelCentreX - (portrait.DisplayWidth() / 2f), portraitY));
             }
         }
 
@@ -571,8 +571,8 @@ namespace BakAgain.UI.Teleport {
                     position = Position.Absolute,
                     left = left,
                     top = top,
-                    width = sprite.rect.width,
-                    height = sprite.rect.height,
+                    width = sprite.DisplayWidth(),
+                    height = sprite.DisplayHeight(),
                     backgroundImage = new StyleBackground(sprite),
                 },
             };

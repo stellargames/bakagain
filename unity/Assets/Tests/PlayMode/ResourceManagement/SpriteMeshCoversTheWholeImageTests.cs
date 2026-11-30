@@ -30,7 +30,7 @@ namespace BakAgain.Tests.PlayMode.ResourceManagement {
             MethodInfo create = typeof(BakAgain.ResourceManagement.Converters.SpriteUnityConverter)
                 .GetMethod("CreateSprite", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static);
             Assert.IsNotNull(create, "SpriteUnityConverter.CreateSprite(Texture2D)");
-            var sprite = (Sprite)create.Invoke(null, new object[] { texture });
+            var sprite = (Sprite)create.Invoke(null, new object[] { texture, 0f });
 
             Assert.AreEqual(4, sprite.vertices.Length, "a full-rect quad, not an outline that can drop thin strokes");
             Rect uv = BoundsOf(sprite.uv);

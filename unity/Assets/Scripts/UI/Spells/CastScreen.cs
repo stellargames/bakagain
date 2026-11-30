@@ -1152,7 +1152,7 @@ namespace BakAgain.UI.Spells {
                 // derivable from the font, so a different symbol font diverges by however much its
                 // height differs from ten.
                 (int originX, int originY) = SpellSymbolDisplay.GlyphOrigin(
-                    node.X, node.Y, (int)sprite.rect.width,
+                    node.X, node.Y, (int)sprite.DisplayWidth(),
                     SpellSymbolDisplay.HalfLineBoxCanonical);
                 var element = new VisualElement {
                     name = $"spell_symbol_{node.SpellId}",
@@ -1161,8 +1161,8 @@ namespace BakAgain.UI.Spells {
                         position = Position.Absolute,
                         left = originX,
                         top = originY,
-                        width = sprite.rect.width,
-                        height = sprite.rect.height,
+                        width = sprite.DisplayWidth(),
+                        height = sprite.DisplayHeight(),
                         backgroundImage = new StyleBackground(sprite),
                     },
                 };
@@ -1650,8 +1650,8 @@ namespace BakAgain.UI.Spells {
                 var sprite = await _resources.GetOrLoadAsync<Sprite>($"{CastRingLayout.IconSet}#{IconAt(i)}");
                 if (sprite != null) {
                     element.style.backgroundImage = new StyleBackground(sprite);
-                    element.style.width = sprite.rect.width;
-                    element.style.height = sprite.rect.height;
+                    element.style.width = sprite.DisplayWidth();
+                    element.style.height = sprite.DisplayHeight();
                 }
             }
         }
@@ -1979,8 +1979,8 @@ namespace BakAgain.UI.Spells {
                     position = Position.Absolute,
                     left = position.X + CastRingLayout.IconDrawOffsetX,
                     top = position.Y + CastRingLayout.IconDrawOffsetY,
-                    width = sprite.rect.width,
-                    height = sprite.rect.height,
+                    width = sprite.DisplayWidth(),
+                    height = sprite.DisplayHeight(),
                     backgroundImage = new StyleBackground(sprite),
                 },
             };

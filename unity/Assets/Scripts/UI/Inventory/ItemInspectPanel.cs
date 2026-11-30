@@ -404,8 +404,8 @@ namespace BakAgain.UI.Inventory {
         private async UniTask AddStatusIconsAsync(VisualElement icon, Sprite sprite, ushort itemFlags,
             int generation) {
             IReadOnlyList<int> indices = ItemStatusIcons.SpriteIndices(itemFlags);
-            float cellLeft = (sprite.rect.width - _cellSize.x) / 2f;
-            float cellTop = (sprite.rect.height - _cellSize.y) / 2f;
+            float cellLeft = (sprite.DisplayWidth() - _cellSize.x) / 2f;
+            float cellTop = (sprite.DisplayHeight() - _cellSize.y) / 2f;
             for (int i = 0; i < indices.Count; i++) {
                 Sprite status = await _resources.LoadAssetAsync<Sprite>($"INVSHP2.BMX#{indices[i]}", this);
                 if (status == null || generation != _generation || icon.panel == null) {
@@ -418,8 +418,8 @@ namespace BakAgain.UI.Inventory {
                         position = Position.Absolute,
                         left = cellLeft + _layout.StatusIconInsetX + i * _layout.StatusIconStepX,
                         top = cellTop + _layout.StatusIconInsetY,
-                        width = status.rect.width,
-                        height = status.rect.height,
+                        width = status.DisplayWidth(),
+                        height = status.DisplayHeight(),
                         backgroundImage = new StyleBackground(status),
                     },
                 });
@@ -451,8 +451,8 @@ namespace BakAgain.UI.Inventory {
                     // start, and every frame after that.
                     left = LayoutApplier.ToStyleLength(at?.Left ?? LayoutLength.Auto),
                     top = LayoutApplier.ToStyleLength(at?.Top ?? LayoutLength.Auto),
-                    width = sprite.rect.width,
-                    height = sprite.rect.height,
+                    width = sprite.DisplayWidth(),
+                    height = sprite.DisplayHeight(),
                     // The hint's Left/Top is the icon's CENTRE, as it is for the text lines.
                     translate = new StyleTranslate(new Translate(Length.Percent(-50f), Length.Percent(-50f))),
                     backgroundImage = new StyleBackground(sprite),

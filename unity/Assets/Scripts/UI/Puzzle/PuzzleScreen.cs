@@ -331,7 +331,7 @@ namespace BakAgain.UI.Puzzle {
                                 style = {
                                     position = Position.Absolute,
                                     left = x, top = y,
-                                    width = glyph.rect.width, height = glyph.rect.height,
+                                    width = glyph.DisplayWidth(), height = glyph.DisplayHeight(),
                                     backgroundImage = new StyleBackground(glyph),
                                 },
                             });
@@ -666,11 +666,11 @@ namespace BakAgain.UI.Puzzle {
                         style = {
                             position = Position.Absolute,
                             left = CipherPuzzleLayout.GlyphX((int)box.x, (int)box.width,
-                                (int)glyph.rect.width),
+                                (int)glyph.DisplayWidth()),
                             top = CipherPuzzleLayout.GlyphY((int)box.y, (int)box.height,
-                                (int)glyph.rect.height) + (yOffset * (float)font.PixelHeight),
-                            width = glyph.rect.width,
-                            height = glyph.rect.height,
+                                (int)glyph.DisplayHeight()) + (yOffset * (float)font.PixelHeight),
+                            width = glyph.DisplayWidth(),
+                            height = glyph.DisplayHeight(),
                             backgroundImage = new StyleBackground(glyph),
                         },
                     });
@@ -898,11 +898,11 @@ namespace BakAgain.UI.Puzzle {
                     style = {
                         position = Position.Absolute,
                         left = CipherPuzzleLayout.GlyphX((int)box.x, (int)box.width,
-                            (int)glyph.rect.width),
+                            (int)glyph.DisplayWidth()),
                         top = CipherPuzzleLayout.GlyphY((int)box.y, (int)box.height,
-                            (int)glyph.rect.height) + (yOffset * (float)font.PixelHeight),
-                        width = glyph.rect.width,
-                        height = glyph.rect.height,
+                            (int)glyph.DisplayHeight()) + (yOffset * (float)font.PixelHeight),
+                        width = glyph.DisplayWidth(),
+                        height = glyph.DisplayHeight(),
                         backgroundImage = new StyleBackground(glyph),
                     },
                 });
