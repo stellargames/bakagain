@@ -1461,6 +1461,36 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             Assert.IsFalse(rig.Service.PlaceCombatants().Exists(p => !p.PartyMember), "and gone once it has run");
         }
 
+        /// <summary>
+        /// A fighter is drawn facing the way its grid facing says, whatever heading the party walked
+        /// in on: the original picks arena pictures from the grid facing alone (WORLDHIT.C:756-768).
+        /// The arena is laid out on the party's exact heading, so the sprite yaw must use the same
+        /// heading; flooring it to an octant drew everyone up to 45 degrees off and turned a thrust
+        /// straight ahead into the side picture (TASK-1160, forum p123).
+        /// </summary>
+        [TestCase(0x0000)]
+        [TestCase(0x1F00)]
+        [TestCase(0x5800)]
+        [TestCase(0xA700)]
+        public void TheDrawnFacingIsTheGridFacingAtAnyPartyHeading(int heading) {
+            Rig rig = Build(start: new GameData.Resources.Config.StartData("START.DAT") { CombatGridCellSize = 300 });
+            rig.Service.StartCombat(CombTrigger());
+            rig.Session.Rotation = unchecked((short)heading);
+            Combatant foe = rig.Service.Combat.Encounter.Enemies[0];
+            const float scale = BakAgain.World.Converters.BakCoordinateConverter.WorldScale;
+
+            for (var facing = 0; facing < 8; facing++) {
+                foe.FacingOctant = facing;
+                UnityEngine.Vector3 at = rig.Service.CellCentreWorld(foe.X, foe.Y).Value;
+                long dx = rig.Session.PositionX - (long)(at.x * scale);
+                long dy = rig.Session.PositionY - (long)(at.z * scale);
+                int drawn = GameData.Resources.World.EncounterActorPose.Octant(
+                    GameData.Resources.Combat.ArenaFacing.HeadingTo(dx, dy), rig.Service.ArenaSpriteYawFor(foe));
+
+                Assert.AreEqual(facing, drawn, $"heading 0x{heading:X4}, facing {facing}");
+            }
+        }
+
         private sealed class OrderLoggingDialogs : BakAgain.Tests.PlayMode.UI.Inventory.NoOpDialogs {
             private readonly List<string> _order;
             public OrderLoggingDialogs(List<string> order) => _order = order;

@@ -1447,11 +1447,11 @@ using GameData.Resources.Scene;
         /// <summary>
         /// The world rotation an arena sprite is drawn at — the original's own expression, from
         /// <c>combat_actor_deploy_encounter</c> @0x5C845:
-        /// <c>(facingOctant &lt;&lt; 13) + (cameraYaw &amp; 0xE000) + 0x8000</c>.
+        /// <c>(facingOctant &lt;&lt; 13) + cameraYaw + 0x8000</c>, on the exact camera yaw (TASK-1160).
         /// </summary>
         /// <remarks>
         /// <b>The party's heading is the arena camera's yaw</b>, which is why it appears here as the
-        /// camera term. Snapping it to an octant and adding half a turn is what the original does,
+        /// camera term. It is NOT snapped to an octant: the arena is laid out on the exact heading,
         /// and the half turn is why octant 0 faces the viewer.
         ///
         /// <para><b>This used to be plain <c>_session.Rotation</c> for every combatant.</b> The
@@ -1489,14 +1489,20 @@ using GameData.Resources.Scene;
 
         private short ArenaSpriteYaw(GameData.Resources.Combat.Combatant c) {
             const int OctantStep = 13;      // 0x2000 per octant
-            const int OctantMask = 0xE000;  // snap a yaw to its octant
-            // The original's own expression (combat_actor_deploy_encounter @0x5C909), half turn
-            // included, on the original's octant numbering -- less the quarter turn this frame
-            // differs by. Before 2026-09-18 the half turn was dropped and the octants mirrored
-            // instead, which drew the party right and every enemy with its back to the party.
+            // The half turn and octant numbering are the original's (combat_actor_deploy_encounter
+            // @0x5C909) -- less the quarter turn this frame differs by. Before 2026-09-18 the half
+            // turn was dropped and the octants mirrored instead, which drew the party right and
+            // every enemy with its back to the party.
+            //
+            // *** THE EXACT HEADING, NOT ITS OCTANT. *** The arena is laid out on the party's exact
+            // heading, and the original draws arena pictures from the grid facing alone
+            // (WORLDHIT.C:756-768), so travel direction never shows. Flooring the heading here (the
+            // deploy routine's `yaw & 0xE000`, which is for the world pose kept after the fight)
+            // drew everyone up to 45 degrees off at an uneven heading, and a thrust straight ahead
+            // took the side picture (TASK-1160, forum p123).
             const int HalfTurn = 0x8000;
             int yaw = (c.FacingOctant << OctantStep)
-                + (_session.Rotation & OctantMask)
+                + (ushort)_session.Rotation
                 + HalfTurn
                 - GameData.Resources.World.EncounterActorPose.QuarterTurn;
 
