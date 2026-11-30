@@ -152,6 +152,29 @@ namespace BakAgain.Tests.PlayMode.UI {
 
         // --- fixture --------------------------------------------------------------------------
 
+        /// <summary>
+        /// A text line never takes the pointer, not even after a re-layout rebuilds the lines. A
+        /// location's description sits over its Exit hotspot (TOWNSCN.C:216); the panel is made
+        /// click-through once, but a re-flow made new, pickable lines, so after a window resize the
+        /// text hid "Exit" (forum p=34, TASK-1078).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TheLines_StayClickThrough_AfterARelayout() {
+            VisualElement body = null;
+            yield return BuildAndFlow(result => body = result);
+
+            body.parent.style.width = PanelWidth - 120f;   // a resize re-flows the lines
+            yield return null;
+            yield return null;
+            yield return null;
+
+            Assert.That(body.childCount, Is.GreaterThan(0));
+            foreach (VisualElement line in body.Children()) {
+                Assert.AreEqual(PickingMode.Ignore, line.pickingMode,
+                    "a re-flowed line takes the pointer over whatever lies under the text");
+            }
+        }
+
         private IEnumerator BuildAndFlow(System.Action<VisualElement> report) {
             _go = new GameObject("DialogBodyFlowUnderTest");
             var document = _go.AddComponent<UIDocument>();

@@ -377,6 +377,10 @@ namespace BakAgain.UI {
         private Label BuildLine(string markup, float pitch) {
             var label = new Label(markup) {
                 name = LineName,
+                // Text never takes the pointer: a location's description lies over its Exit hotspot
+                // (TOWNSCN.C:216), and a re-flow (a window resize) rebuilt pickable lines over it
+                // after the panel had been made click-through (TASK-1078).
+                pickingMode = PickingMode.Ignore,
                 style = {
                     // One pitch tall with the text drawn from its top edge: the box IS the line
                     // advance, so the next line's glyphs start exactly one pitch lower.
