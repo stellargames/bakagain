@@ -453,8 +453,11 @@ public sealed class EncounterObjectStates {
     /// re-reads the block.
     /// </summary>
     public void SetPose(int refPair, int recordIndex, int slotIndex,
-        int worldXOffset, int worldYOffset, short facing) {
-        int at = IndexOf(refPair, recordIndex, slotIndex);
+        int worldXOffset, int worldYOffset, short facing) =>
+        SetPoseAt(IndexOf(refPair, recordIndex, slotIndex), worldXOffset, worldYOffset, facing);
+
+    /// <summary><see cref="SetPose"/> by the entry's index (<see cref="IndexOf"/>).</summary>
+    public void SetPoseAt(int at, int worldXOffset, int worldYOffset, short facing) {
         Entry kept = _entries[at];
         _entries[at] = new Entry {
             WorldXOffset = worldXOffset,

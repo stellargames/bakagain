@@ -35,9 +35,21 @@ namespace BakAgain.World.Encounters {
 
         private void Awake() => _sprite = GetComponent<DirectionalSprite>();
 
+        /// <summary>The actor's encounter-state entry, or -1; see <see cref="EncounterActorPlacement.Placed.StateIndex"/>.</summary>
+        public int StateIndex { get; private set; } = -1;
+
+        /// <summary>World origin the state block's pose offsets are measured from.</summary>
+        public long OriginX { get; private set; }
+
+        /// <summary>World origin the state block's pose offsets are measured from.</summary>
+        public long OriginY { get; private set; }
+
         public void Bind(EncounterActorPlacement.Placed placed) {
             Pose = new RoamingMovement.Pose(placed.WorldX, placed.WorldY,
                 unchecked((ushort)placed.Facing));
+            StateIndex = placed.StateIndex;
+            OriginX = placed.OriginX;
+            OriginY = placed.OriginY;
             Pattern = placed.Pattern;
             WaypointX = placed.WaypointX;
             WaypointY = placed.WaypointY;

@@ -250,6 +250,10 @@ using GameData.Resources.Scene;
             _logger = logger;
             _resources = resources;
             _session = session;
+            // A save stores the wanderers' live poses too, as the original's does (CZONE.C:266).
+            if (_session != null) {
+                _session.SnapshotEncounterActors = SnapshotRoamingActors;
+            }
             _dialogs = dialogs;
             _locations = locations;
             _flowAccessor = flowAccessor;
@@ -1221,6 +1225,7 @@ using GameData.Resources.Scene;
         /// </remarks>
         public bool StartCombat(TileEventTrigger trigger, int hotspotIndex = -1) {
             _fightUnderWay = false;
+            SnapshotRoamingActors();
             // The step that walked into this fight is charged after it (TASK-1112).
             _movementAccessor?.Invoke()?.DeferStepTime();
             long? encounter = EncounterNumberOf(trigger);
@@ -2624,6 +2629,11 @@ using GameData.Resources.Scene;
                             records[record],
                             out GameData.Resources.World.EncounterActorPlacement.Placed one,
                             out int stateAfter)) {
+                        // Tied to its entry, so a wanderer's live pose can be stored back
+                        // (SnapshotRoamingActors; TASK-1126).
+                        one = one.WithState(at,
+                            (long)tileX * GameData.Resources.World.WorldPlacement.TileSize,
+                            (long)tileY * GameData.Resources.World.WorldPlacement.TileSize);
                         placed.Add(one);
                         // Only a pending actor's word changes; writing it back unconditionally
                         // would rewrite entries this pass never touched.
@@ -2652,6 +2662,40 @@ using GameData.Resources.Scene;
             _placedChunk = chunk;
             _placedActors = placed;
             return placed;
+        }
+
+        /// <summary>
+        /// Stores every wandering monster's live position in the encounter-state block.
+        /// </summary>
+        /// <remarks>
+        /// <c>rgnenc_persist_zone_snapshot</c> (RGNENC.C:385-405), run by <c>zone_teardown</c> when a
+        /// fight starts (ZONE.C:261-262) and when the game is saved (CZONE.C:266). Underground the
+        /// fight's end keeps the stored pose (RGNENC.C:420-423, <see
+        /// cref="GameData.Resources.World.EncounterObjectStates.MarkPlaced"/>), so without this the
+        /// bodies lay where the group first spawned, not where it was fought, and a load put every
+        /// wanderer back at its spawn (TASK-1126, forum p=68/75).
+        /// </remarks>
+        public void SnapshotRoamingActors() {
+            GameData.Resources.World.EncounterObjectStates states = _session?.EncounterActorStates;
+            if (states == null) {
+                return;
+            }
+            foreach (BakAgain.World.Encounters.RoamingActor roamer in
+                     UnityEngine.Object.FindObjectsByType<BakAgain.World.Encounters.RoamingActor>()) {
+                if (roamer.StateIndex < 0
+                    || roamer.StateIndex >= GameData.Resources.World.EncounterObjectStates.EntryCount) {
+                    continue;
+                }
+                // Only kinds 3 and 4, as the original's filter (RGNENC.C:398-399): a removed or
+                // never-placed entry keeps what it has.
+                int kind = states[roamer.StateIndex].Kind;
+                if (kind != GameData.Resources.World.EncounterObjectStates.KindRoaming
+                    && kind != GameData.Resources.World.EncounterObjectStates.KindStanding) {
+                    continue;
+                }
+                states.SetPoseAt(roamer.StateIndex, (int)(roamer.Pose.X - roamer.OriginX),
+                    (int)(roamer.Pose.Y - roamer.OriginY), unchecked((short)roamer.Pose.Heading));
+            }
         }
 
         // The chunk the placed list belongs to, and the list. See PlaceEncounterActors: the pass

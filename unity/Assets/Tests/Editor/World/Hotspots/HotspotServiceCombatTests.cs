@@ -1491,6 +1491,36 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             }
         }
 
+        /// <summary>
+        /// A wandering monster's live position is stored when a fight starts. The original does it
+        /// in zone_teardown -> rgnenc_persist_zone_snapshot (ZONE.C:261-262, RGNENC.C:385-405), and
+        /// an underground fight's bodies are put back at the stored pose (RGNENC.C:420-423); without
+        /// it they lay where the group first spawned, round a corner in the sewers (TASK-1126).
+        /// </summary>
+        [Test]
+        public void AWanderingMonstersLivePoseIsStoredWhenAFightStarts() {
+            Rig rig = Build(start: new GameData.Resources.Config.StartData("START.DAT") { CombatGridCellSize = 300 });
+            GameData.Resources.World.EncounterObjectStates states = rig.Session.EncounterActorStates;
+            Assert.IsNotNull(states, "control: the fixture has an encounter-state block");
+            states.SetStateWord(0, 0, 0, GameData.Resources.World.EncounterActorSpawn.Roaming);
+            states.SetPoseAt(0, 100, 200, 0);   // where it spawned
+
+            const long originX = 640000, originY = 640000;
+            var go = new UnityEngine.GameObject("roamer");
+            try {
+                var placed = new GameData.Resources.World.EncounterActorPlacement.Placed(
+                    0, 5, originX + 5000, originY + 6000, 0x4000, roams: true).WithState(0, originX, originY);
+                go.AddComponent<BakAgain.World.Encounters.RoamingActor>().Bind(placed);   // where it walked to
+
+                rig.Service.StartCombat(CombTrigger());
+
+                GameData.Resources.World.EncounterObjectStates.Entry e = states[0];
+                Assert.AreEqual((5000, 6000, (short)0x4000), (e.WorldXOffset, e.WorldYOffset, e.Facing));
+            } finally {
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
         private sealed class OrderLoggingDialogs : BakAgain.Tests.PlayMode.UI.Inventory.NoOpDialogs {
             private readonly List<string> _order;
             public OrderLoggingDialogs(List<string> order) => _order = order;

@@ -94,6 +94,8 @@ namespace BakAgain.Core.Services {
                     // zero in its spare slot as the original does, not the loaded file's byte.
                     ActivePartySlots: _session.ActivePartySlots);
 
+                // The wanderers' live positions first, or a load puts them back at their spawn.
+                _session.SnapshotEncounterActors?.Invoke();
                 var containerEdits = _session.CollectDirtyContainerEdits();
                 var actorEdits = _session.CollectDirtyActorEdits();
                 // *** NAMED, NOT POSITIONAL. *** The writer's tail is a run of optional edit lists

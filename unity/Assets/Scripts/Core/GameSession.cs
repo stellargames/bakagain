@@ -1526,6 +1526,13 @@ namespace BakAgain.Core {
         /// next time the party is on the map (WORLDLP.C:177). Null when the loaded save has no such
         /// container.</para>
         /// </summary>
+        /// <summary>
+        /// Writes the world's live encounter-actor poses into <see cref="EncounterActorStates"/>;
+        /// the save calls it first (the original snapshots at save time, CZONE.C:266). Set by the
+        /// hotspot service, which owns the placed actors (TASK-1126).
+        /// </summary>
+        public System.Action SnapshotEncounterActors { get; set; }
+
         public RuntimeContainer GroundPile => GetRuntimeContainerAt(
             SharedInventoryZone, GroundPileActor, SharedInventoryY);
 
