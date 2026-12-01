@@ -24,4 +24,8 @@
         <ProjectReference Include="..\ResourceExtractor\ResourceExtractor.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+        <None Update="Aseprite\Fixtures\*.json" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
 </Project>
