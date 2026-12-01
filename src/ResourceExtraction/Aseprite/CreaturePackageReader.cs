@@ -13,7 +13,7 @@ using ResourceExtraction.Imaging;
 /// <summary>
 /// Builds a <see cref="CreaturePackage"/> from <c>creature.json</c>, the Aseprite sheet JSON and, for an indexed
 /// sheet PNG, its <see cref="IndexedImage"/> (TASK-1166, layer 2). Invalid input throws <see cref="InvalidDataException"/>:
-/// a <c>creature.json</c> without a positive <c>Scale</c>, or an idle that does not cover every octant.
+/// a <c>creature.json</c> without a positive <c>Scale</c>, or a sheet without any idle tag.
 /// </summary>
 public static class CreaturePackageReader {
     private static readonly Regex KindTag = new(@"^([a-z]+)_([0-7])$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -43,14 +43,15 @@ public static class CreaturePackageReader {
             IndexedSheet = indexedSheet, Warnings = warnings,
         };
 
-        for (int o = 0; o < 8; o++) {
-            if (CreatureAnimationResolver.TryRunFor(package, CreatureAnimationKind.Idle, o) == null) {
-                throw new InvalidDataException($"Creature package '{id}' has no idle tag for octant {o} (idle_{o}, its mirror idle_{8 - o}, or an even neighbour).");
-            }
+        if (CreatureAnimationResolver.LowestFacing(package, CreatureAnimationKind.Idle) == null) {
+            throw new InvalidDataException($"Creature package '{id}' has no idle tag (idle_0 .. idle_7).");
         }
         foreach (CreatureAnimationKind kind in Enum.GetValues(typeof(CreatureAnimationKind))) {
-            if (kind != CreatureAnimationKind.Idle && Enumerable.Range(0, 8).Any(o => CreatureAnimationResolver.TryRunFor(package, kind, o) == null)) {
-                warnings.Add($"Creature package '{id}': {kind} is missing for some facings and plays the idle there.");
+            CreatureAnimationResolver.PackageRun? lowest = CreatureAnimationResolver.LowestFacing(package, kind);
+            if (lowest == null) {
+                warnings.Add($"Creature package '{id}': {kind} has no tag and plays the idle.");
+            } else if (Enumerable.Range(0, 8).Any(o => CreatureAnimationResolver.TryRunFor(package, kind, o) == null)) {
+                warnings.Add($"Creature package '{id}': {kind} is missing some facings, which play {lowest.Tag} unmirrored.");
             }
         }
         return package;

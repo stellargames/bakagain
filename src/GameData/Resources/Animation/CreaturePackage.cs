@@ -12,7 +12,8 @@ using System.Collections.Generic;
 public sealed record PackageFrame(SheetRect SheetRect, SheetRect SpriteSourceSize, SheetSize SourceSize, (int X, int Y) AnchorInFrame, int Ticks);
 
 /// <summary>An Aseprite tag: frames <see cref="From"/>..<see cref="To"/>. <see cref="Random"/> is the tag's
-/// user-data duration (<c>{"random":[min,max],"first":f}</c>, ms), which replaces the frame durations when present.</summary>
+/// user-data duration (<c>{"random":[min,max],"first":f}</c>, ms): <c>First</c> replaces only the first step, <c>Min</c>/<c>Max</c>
+/// the other steps (only when both are present); time a step with <see cref="CreatureAnimationResolver.PackageFrameTicks"/>.</summary>
 public sealed record PackageTag(int From, int To, PlayDirection Direction, AnimationDuration? Random);
 
 /// <summary>The sheet's palette indices (row-major, <see cref="Width"/> x <see cref="Height"/>) and its PLTE, for an

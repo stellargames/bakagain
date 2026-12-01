@@ -71,10 +71,12 @@ public class CreaturePackageTests {
     [Fact]
     public void AMissingAnimationFallsBackToIdle() {
         CreaturePackage p = Read(Sheet(3, new[] { "idle_0", "idle_1", "idle_2", "idle_3", "idle_4", "Swing_0" }));
-        // swing_0 exists (tag names match the kind case-insensitively); octant 2 has no swing, so it falls back to idle.
+        // Swing_0 exists (tag names match the kind case-insensitively): octant 2 plays it unmirrored, not the idle.
         Assert.Equal("swing_0", CreatureAnimationResolver.RunFor(p, CreatureAnimationKind.Swing, 0).Tag);
         var run = CreatureAnimationResolver.RunFor(p, CreatureAnimationKind.Swing, 2);
-        Assert.Equal("idle_2", run.Tag);
+        Assert.Equal("swing_0", run.Tag);
+        Assert.False(run.Mirrored);
+        // Death has no tag at all: the idle, by the same facing steps.
         var death = CreatureAnimationResolver.RunFor(p, CreatureAnimationKind.Death, 6);
         Assert.Equal("idle_2", death.Tag);
         Assert.True(death.Mirrored);
@@ -87,8 +89,43 @@ public class CreaturePackageTests {
     [Fact]
     public void APackageWithoutIdleIsInvalid() {
         Assert.Throws<InvalidDataException>(() => Read(Sheet(1, new[] { "swing_0", "swing_2", "swing_4" })));
-        // An idle that cannot cover every octant (only idle_1: octant 2 has no tag, no mirror, is already even).
-        Assert.Throws<InvalidDataException>(() => Read(Sheet(1, new[] { "idle_1" })));
+    }
+
+    [Fact]
+    public void OneIdleFacingPlaysInEveryOctantUnmirrored() {
+        CreaturePackage p = Read(Sheet(2, new[] { "idle_0" }));
+        for (int o = 0; o < 8; o++) {
+            var run = CreatureAnimationResolver.RunFor(p, CreatureAnimationKind.Idle, o);
+            Assert.Equal("idle_0", run.Tag);
+            Assert.False(run.Mirrored);
+        }
+        Assert.Single(p.Warnings, w => w.Contains("Idle"));
+    }
+
+    [Fact]
+    public void OneSwingFacingCoversEveryOctant() {
+        CreaturePackage p = Read(Sheet(1, new[] { "idle_0", "idle_2", "idle_4", "swing_2" }));
+        for (int o = 0; o < 8; o++) {
+            var run = CreatureAnimationResolver.RunFor(p, CreatureAnimationKind.Swing, o);
+            Assert.Equal("swing_2", run.Tag);
+            Assert.Equal(o == 6 || o == 7, run.Mirrored); // 6 and 7 still mirror swing_2 by the even rule
+        }
+        Assert.Single(p.Warnings, w => w.Contains("Swing"));
+    }
+
+    private static int[] Steps(CreaturePackage p, int count) {
+        var run = CreatureAnimationResolver.RunFor(p, CreatureAnimationKind.Idle, 0);
+        return Enumerable.Range(0, count).Select(i => CreatureAnimationResolver.PackageFrameTicks(p, run, i, 0, i == 0)).ToArray();
+    }
+
+    [Fact]
+    public void TagDataReplacesOnlyWhatItNames() {
+        // Frames last 300 ms = 5 ticks; first 420 ms = 7; random [480,900] with roll 0 = 8.
+        string[] idle = { "idle_0", "idle_2", "idle_4" };
+        Assert.Equal(new[] { 7, 5, 5 }, Steps(Read(Sheet(3, idle, 300, ",\"data\":\"{\\\"first\\\":420}\"")), 3));
+        Assert.Equal(new[] { 8, 8, 8 }, Steps(Read(Sheet(3, idle, 300, ",\"data\":\"{\\\"random\\\":[480,900]}\"")), 3));
+        Assert.Equal(new[] { 7, 8, 8 }, Steps(Read(Sheet(3, idle, 300, ",\"data\":\"{\\\"random\\\":[480,900],\\\"first\\\":420}\"")), 3));
+        Assert.Equal(new[] { 5, 5, 5 }, Steps(Read(Sheet(3, idle, 300)), 3));
     }
 
     [Fact]

@@ -63,17 +63,45 @@ public static class CreatureAnimationResolver {
     public sealed record PackageRun(string Tag, IReadOnlyList<int> FrameIndices, bool Mirrored, PlayDirection Direction);
 
     /// <summary>Package facing fallback for octant o (-1 counts as 0): tag <c>kind_o</c>, else <c>kind_(8-o)</c> mirrored,
-    /// else the same two for o made even (o - o%2, as CACTOR's Three rule), else the idle by the same steps.
-    /// The reader guarantees the idle resolves for every octant.</summary>
+    /// else the same two for o made even (o - o%2, as CACTOR's Three rule), else the kind's lowest-octant tag
+    /// unmirrored (<see cref="LowestFacing"/>), else the idle by the same steps. The reader rejects a package
+    /// without any idle tag, so this always finds a run for a package it built.</summary>
     public static PackageRun RunFor(CreaturePackage p, CreatureAnimationKind kind, int octant) =>
-        TryRunFor(p, kind, octant)
-        ?? TryRunFor(p, CreatureAnimationKind.Idle, octant)
-        ?? throw new InvalidOperationException($"Creature package '{p.Id}' has no idle for octant {octant}.");
+        TryRunFor(p, kind, octant) ?? LowestFacing(p, kind)
+        ?? TryRunFor(p, CreatureAnimationKind.Idle, octant) ?? LowestFacing(p, CreatureAnimationKind.Idle)
+        ?? throw new InvalidOperationException($"Creature package '{p.Id}' has no idle tag.");
 
-    /// <summary>The run of <paramref name="kind"/> itself, or null when the package would fall back to the idle.</summary>
+    /// <summary>The facing steps only (own, mirror, even, even mirror), or null.</summary>
     public static PackageRun? TryRunFor(CreaturePackage p, CreatureAnimationKind kind, int octant) {
         int o = Math.Max(0, octant);
         return Facing(p, kind, o) ?? Facing(p, kind, o - o % 2);
+    }
+
+    /// <summary>The kind's tag with the lowest octant, unmirrored, or null when the package has no tag of that kind.</summary>
+    public static PackageRun? LowestFacing(CreaturePackage p, CreatureAnimationKind kind) {
+        for (int o = 0; o < 8; o++) {
+            PackageRun? run = Tagged(p, kind, o, false);
+            if (run != null) {
+                return run;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// THE way to time a package frame (arena frames at Normal): the run's tag user data replaces only what it names.
+    /// <c>first</c> replaces the first step; <c>random</c> [min,max] (both present) replaces every other step, re-rolled
+    /// with <paramref name="roll"/>; otherwise the step takes the frame's own <see cref="PackageFrame.Ticks"/>.
+    /// </summary>
+    public static int PackageFrameTicks(CreaturePackage p, PackageRun run, int frameIndexInRun, int roll, bool first) {
+        AnimationDuration? d = p.Tags.TryGetValue(run.Tag, out PackageTag? t) ? t.Random : null;
+        if (first && d?.First != null) {
+            return MsToTicks(d.First.Value);
+        }
+        if (d?.Min != null && d.Max != null) {
+            return FrameTicks(new AnimationDuration { Min = d.Min, Max = d.Max }, roll, false);
+        }
+        return p.Frames[run.FrameIndices[frameIndexInRun]].Ticks;
     }
 
     /// <summary>Walking steps per cell scale with the idle run so the legs cover the same stride:
