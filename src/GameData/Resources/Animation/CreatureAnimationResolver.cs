@@ -60,16 +60,27 @@ public static class CreatureAnimationResolver {
     public static int MsToTicks(int ms) => Math.Max(1, (int)Math.Round(ms / MsPerTick, MidpointRounding.AwayFromZero));
 
     /// <summary>A package run: the sheet frames of <see cref="Tag"/> in order (From..To; <see cref="Direction"/> says how to play them).</summary>
-    public sealed record PackageRun(string Tag, IReadOnlyList<int> FrameIndices, bool Mirrored, PlayDirection Direction);
+    public sealed record PackageRun(string Tag, IReadOnlyList<int> FrameIndices, bool Mirrored, PlayDirection Direction) {
+        // PlayOrder's answer, built on first ask: a sprite asks every rendered frame. A race builds it twice, equal.
+        internal IReadOnlyList<int>? Order;
+    }
 
     /// <summary>Package facing fallback for octant o (-1 counts as 0): tag <c>kind_o</c>, else <c>kind_(8-o)</c> mirrored,
     /// else the same two for o made even (o - o%2, as CACTOR's Three rule), else the kind's lowest-octant tag
     /// unmirrored (<see cref="LowestFacing"/>), else the idle by the same steps. The reader rejects a package
-    /// without any idle tag, so this always finds a run for a package it built.</summary>
-    public static PackageRun RunFor(CreaturePackage p, CreatureAnimationKind kind, int octant) =>
-        TryRunFor(p, kind, octant) ?? LowestFacing(p, kind)
-        ?? TryRunFor(p, CreatureAnimationKind.Idle, octant) ?? LowestFacing(p, CreatureAnimationKind.Idle)
-        ?? throw new InvalidOperationException($"Creature package '{p.Id}' has no idle tag.");
+    /// without any idle tag, so this always finds a run for a package it built.
+    /// Resolved once per (kind, octant) and kept on the package (<see cref="CreaturePackage.Runs"/>): sprites ask every frame.</summary>
+    public static PackageRun RunFor(CreaturePackage p, CreatureAnimationKind kind, int octant) {
+        var key = (kind, Math.Max(0, octant));
+        if (p.Runs.TryGetValue(key, out PackageRun? run)) {
+            return run;
+        }
+        run = TryRunFor(p, kind, octant) ?? LowestFacing(p, kind)
+            ?? TryRunFor(p, CreatureAnimationKind.Idle, octant) ?? LowestFacing(p, CreatureAnimationKind.Idle)
+            ?? throw new InvalidOperationException($"Creature package '{p.Id}' has no idle tag.");
+        p.Runs.TryAdd(key, run);
+        return run;
+    }
 
     /// <summary>The facing steps only (own, mirror, even, even mirror), or null.</summary>
     public static PackageRun? TryRunFor(CreaturePackage p, CreatureAnimationKind kind, int octant) {
@@ -113,7 +124,9 @@ public static class CreatureAnimationResolver {
     /// The order a one-shot run (an attack, the death) shows its frames, as indices into <see cref="PackageRun.FrameIndices"/>:
     /// forward, reversed, or there and back once (ping-pong). It ends on the last shown, which holds.
     /// </summary>
-    public static IReadOnlyList<int> PlayOrder(PackageRun run) {
+    public static IReadOnlyList<int> PlayOrder(PackageRun run) => run.Order ??= BuildPlayOrder(run);
+
+    private static IReadOnlyList<int> BuildPlayOrder(PackageRun run) {
         int n = run.FrameIndices.Count;
         var order = new List<int>();
         for (int i = 0; i < n; i++) {

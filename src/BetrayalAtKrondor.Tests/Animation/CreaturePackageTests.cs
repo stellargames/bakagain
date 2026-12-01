@@ -99,6 +99,24 @@ public class CreaturePackageTests {
         Assert.Throws<InvalidDataException>(() => Read(empty));
     }
 
+    /// <summary>The sprite asks for its run and play order every rendered frame: after the first ask, neither allocates.</summary>
+    [Fact]
+    public void ARunAndItsPlayOrderAreResolvedOncePerPackage() {
+        CreaturePackage p = Read(Sheet(3, new[] { "idle_0", "idle_1", "idle_2", "idle_3", "idle_4", "death_0" }));
+        void Ask() {
+            for (int o = -1; o < 8; o++) {
+                CreatureAnimationResolver.PlayOrder(CreatureAnimationResolver.RunFor(p, CreatureAnimationKind.Idle, o));
+                CreatureAnimationResolver.PlayOrder(CreatureAnimationResolver.RunFor(p, CreatureAnimationKind.Death, o));
+                CreatureAnimationResolver.WalkStepsPerCell(p, o);
+            }
+        }
+        Ask();
+        Assert.Same(CreatureAnimationResolver.RunFor(p, CreatureAnimationKind.Idle, 6), CreatureAnimationResolver.RunFor(p, CreatureAnimationKind.Idle, 6));
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        Ask();
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
+
     [Fact]
     public void OneIdleFacingPlaysInEveryOctantUnmirrored() {
         CreaturePackage p = Read(Sheet(2, new[] { "idle_0" }));

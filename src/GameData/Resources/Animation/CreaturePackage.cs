@@ -61,6 +61,10 @@ public sealed class CreaturePackage : IResource {
     /// <summary>The sheet PNG read as indexed colour.</summary>
     public bool Indexed => IndexedSheet != null;
 
+    /// <summary>Resolved runs by (kind, octant), filled by <see cref="CreatureAnimationResolver.RunFor(CreaturePackage, CreatureAnimationKind, int)"/>:
+    /// a cache of what the tags above already decide, not state. Concurrent, so a reader thread and the main thread may share a package.</summary>
+    internal System.Collections.Concurrent.ConcurrentDictionary<(CreatureAnimationKind Kind, int Octant), CreatureAnimationResolver.PackageRun> Runs { get; } = new();
+
     /// <summary>What the reader found worth a log line (idle fallbacks, bad tag data); the loader logs them.</summary>
     public IReadOnlyList<string> Warnings { get; init; } = new List<string>();
 }
