@@ -41,3 +41,10 @@ w("indexed-4x5-filters.png", png(4, 5, 3, 8, b, [0, 1, 2, 3, 4], pal))  # filter
 w("rgba-2x2.png", png(2, 2, 6, 8, [[255, 0, 0, 255] * 2, [0, 255, 0, 128] * 2], [0, 0], bpp=4))
 w("indexed-4bit.png", png(4, 1, 3, 4, [[0x01, 0x23]], [0], pal))
 w("truncated.png", png(4, 3, 3, 8, a, [0, 1, 2], pal, [0], truncate=60))
+
+# Crafted negatives: huge header + tiny IDAT, corrupt zlib stream, PLTE length not a multiple of 3.
+hdr = lambda w, h: chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 3, 0, 0, 0))
+sig = b"\x89PNG\r\n\x1a\n"
+w("huge-header.png", sig + hdr(16384, 16384) + chunk(b"PLTE", b"\0\0\0") + chunk(b"IDAT", zlib.compress(b"\0" * 16)) + chunk(b"IEND", b""))
+w("bad-zlib.png", sig + hdr(4, 3) + chunk(b"PLTE", b"\0\0\0") + chunk(b"IDAT", b"\x78\x9c" + b"\xff" * 20) + chunk(b"IEND", b""))
+w("bad-plte.png", sig + hdr(1, 1) + chunk(b"PLTE", b"\0\0\0\0") + chunk(b"IDAT", zlib.compress(b"\0\0")) + chunk(b"IEND", b""))

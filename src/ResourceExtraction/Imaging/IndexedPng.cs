@@ -46,7 +46,7 @@ public static class IndexedPng {
                     h = (png[start + 4] << 24) | (png[start + 5] << 16) | (png[start + 6] << 8) | png[start + 7];
                     // bit depth 8, colour type 3, deflate, adaptive filter, not interlaced
                     if (png[start + 8] != 8 || png[start + 9] != 3 || png[start + 10] != 0 || png[start + 11] != 0 || png[start + 12] != 0) return false;
-                    if (w <= 0 || h <= 0 || (long)w * h > 1 << 28) return false;
+                    if (w <= 0 || h <= 0 || (long)w * h > 1 << 24) return false;
                     haveHeader = true;
                     break;
                 case "PLTE":
@@ -67,6 +67,8 @@ public static class IndexedPng {
         }
         if (!haveHeader || palette == null || idat.Length < 3) return false;
 
+        // Deflate's best ratio is ~1032:1; a header promising more than the IDAT can hold is crafted (avoids huge allocations).
+        if ((long)(w + 1) * h > idat.Length * 1100) return false;
         var stride = w;
         var raw = new byte[(stride + 1) * h];
         idat.Position = 2; // skip the zlib header; DeflateStream takes the raw deflate data

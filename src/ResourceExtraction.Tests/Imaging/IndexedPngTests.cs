@@ -23,7 +23,7 @@ public class IndexedPngTests {
         Assert.Equal(((byte)200, (byte)210, (byte)220), img.Palette[7]);
         Assert.NotNull(img.Alpha);
         Assert.Equal(0, img.Alpha![0]);
-        Assert.Equal(255, img.Alpha.Length > 1 ? img.Alpha[1] : 255);
+        Assert.Equal(new byte[] { 0 }, img.Alpha);
     }
 
     [Fact]
@@ -37,6 +37,9 @@ public class IndexedPngTests {
     [InlineData("rgba-2x2.png")]
     [InlineData("indexed-4bit.png")]
     [InlineData("truncated.png")]
+    [InlineData("huge-header.png")]
+    [InlineData("bad-zlib.png")]
+    [InlineData("bad-plte.png")]
     public void NonIndexedOrBrokenIsNotRead(string name) => Assert.False(IndexedPng.TryRead(Load(name), out _));
 
     [Fact]
