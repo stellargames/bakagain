@@ -26,6 +26,7 @@
 
     <ItemGroup>
         <None Update="Aseprite\Fixtures\*.json" CopyToOutputDirectory="PreserveNewest" />
+        <None Update="Imaging\Fixtures\*.png" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
 </Project>
