@@ -53,7 +53,9 @@ namespace BakAgain.ResourceManagement {
                 GameData.Resources.Dialog.DialogStyleTable.ResourceId, StringComparison.OrdinalIgnoreCase);
             // The combat affinity tables likewise ship with the game (TASK-1143).
             bool isAffinity = string.Equals(keyName,
-                GameData.Resources.Combat.CombatAffinityTables.ResourceId, StringComparison.OrdinalIgnoreCase);
+                GameData.Resources.Combat.CombatAffinityTables.ResourceId, StringComparison.OrdinalIgnoreCase)
+                // ...and so do the creature animation rules (TASK-1166).
+                || string.Equals(keyName, GameData.Resources.Animation.CreatureAnimationRules.ResourceId, StringComparison.OrdinalIgnoreCase);
             // NOTE: uistrings.json deliberately has NO clause here, unlike the dialog style table.
             // Its default is not a resource at all — UiStringLoader reads UiStringCatalog.Embedded
             // directly and only asks the resource layer for a mod's override, which resolves through

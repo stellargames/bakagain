@@ -57,6 +57,17 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
             Assert.AreEqual(DialogStyleTable.ResourceId, locations[0].PrimaryKey);
         }
 
+        /// <summary>The creature animation rules ship in code too (TASK-1166), so an unmodded game finds them.</summary>
+        [Test]
+        public void CreatureAnimationRules_ResolveWithNoOverridePresent() {
+            bool located = new BakResourceLocator().Locate(
+                GameData.Resources.Animation.CreatureAnimationRules.ResourceId,
+                typeof(GameData.Resources.Animation.CreatureAnimationRules), out IList<IResourceLocation> locations);
+
+            Assert.IsTrue(located);
+            Assert.AreEqual(nameof(BakResourceProvider), locations[0].ProviderId);
+        }
+
         /// <summary>
         /// The negative control. Without it, a <c>Locate</c> that had been broken into returning
         /// <c>true</c> unconditionally would satisfy the assertions above.

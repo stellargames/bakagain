@@ -18,7 +18,9 @@ namespace BakAgain.ResourceManagement {
         private static readonly ILogger Logger = LogManager.LoggerFactory.CreateLogger<OverrideResourceProvider>();
         private static readonly JsonSerializerSettings JsonSettings = new() {
             TypeNameHandling = TypeNameHandling.Auto,
-            SerializationBinder = new FrameCommandSerializationBinder()
+            SerializationBinder = new FrameCommandSerializationBinder(),
+            // A creature animation duration is a number or an object, like the shipped file (TASK-1166).
+            Converters = { new AnimationDurationNewtonsoftConverter() }
         };
 
         /// <summary>
@@ -34,7 +36,10 @@ namespace BakAgain.ResourceManagement {
         /// </summary>
         private static readonly Dictionary<Type, Func<string, object>> ShippedBaselines =
             new Dictionary<Type, Func<string, object>> {
-                {typeof(DialogStyleTable), id => ShippedDialogStyleTable(id)}
+                {typeof(DialogStyleTable), id => ShippedDialogStyleTable(id)},
+                // A mod writes only the timing it changes (TASK-1166); CreatureAnimations checks the result.
+                {typeof(GameData.Resources.Animation.CreatureAnimationRules),
+                    id => GameData.Resources.Animation.CreatureAnimationRules.CreateShipped(id)}
             };
 
         /// <summary>

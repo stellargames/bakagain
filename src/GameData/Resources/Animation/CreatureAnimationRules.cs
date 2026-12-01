@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using System.Runtime.Serialization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -116,9 +117,11 @@ public sealed class CreatureAnimationRules : IResource {
     }
 
     [JsonIgnore]
+    [IgnoreDataMember] // kept out of the Newtonsoft merge baseline, so a mod naming it is told
     public string Id { get; }
 
     [JsonIgnore]
+    [IgnoreDataMember] // kept out of the Newtonsoft merge baseline, so a mod naming it is told
     public ResourceType Type => ResourceType.DAT;
 
     public int Version { get; set; }

@@ -295,6 +295,8 @@ using GameData.Resources.Scene;
             // Shipped with the game, not read from the player's EXE (TASK-1143, forum p89).
             _affinity ??= await LoadOrNull<GameData.Resources.Combat.CombatAffinityTables>(
                 GameData.Resources.Combat.CombatAffinityTables.ResourceId, owner);
+            // The creature animation rules, with any mod's timing merged in and checked (TASK-1166).
+            await BakAgain.Combat.CreatureAnimations.LoadAsync(_resources, owner);
             // The AI's own copy. CastScreen loads the same file for the party; the provider hands
             // back the one parsed instance, so this is a second consumer rather than a second load.
             _spells ??= await LoadOrNull<GameData.Resources.Spells.SpellList>("SPELLS.DAT", owner);

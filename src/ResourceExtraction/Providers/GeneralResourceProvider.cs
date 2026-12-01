@@ -67,6 +67,10 @@ public class GeneralResourceProvider : IResourceProvider {
         if (string.Equals(resourceId, GameData.Resources.Combat.CombatAffinityTables.ResourceId, System.StringComparison.OrdinalIgnoreCase)) {
             return true;
         }
+        // So do the creature animation rules (TASK-1166).
+        if (string.Equals(resourceId, GameData.Resources.Animation.CreatureAnimationRules.ResourceId, System.StringComparison.OrdinalIgnoreCase)) {
+            return true;
+        }
         // Derived book-parchment variants (BOOK_EVEN.SCX / BOOK_ODD.SCX) are synthesized from
         // BOOK.SCX, so we can provide them whenever the source is available.
         if (BookParchment.IsVariant(resourceId)) {
@@ -118,6 +122,9 @@ public class GeneralResourceProvider : IResourceProvider {
         if (typeof(T) == typeof(GameData.Resources.Combat.CombatAffinityTables)
             && string.Equals(resourceId, GameData.Resources.Combat.CombatAffinityTables.ResourceId, System.StringComparison.OrdinalIgnoreCase)) {
             return (T)(IResource)GameData.Resources.Combat.CombatAffinityTables.CreateShipped(resourceId);
+        }
+        if (typeof(T) == typeof(GameData.Resources.Animation.CreatureAnimationRules)) {
+            return (T)(IResource)GameData.Resources.Animation.CreatureAnimationRules.CreateShipped(resourceId);
         }
 
         // Derived book-parchment variants: even = BOOK.SCX as-is, odd = vertically flipped

@@ -68,7 +68,11 @@ namespace BakAgain.ResourceManagement {
             // type outside its own family). The MERGED document, by contrast, is deserialized
             // with exactly the caller's settings, so a merged resource loads identically to an
             // unmerged one.
-            JObject merged = JObject.FromObject(baseline, JsonSerializer.CreateDefault());
+            // The caller's converters do apply: they give a value the document's own shape (a creature
+            // animation duration is a number or an object), which decides whether an author's value
+            // merges into it or replaces it.
+            JObject merged = JObject.FromObject(baseline,
+                JsonSerializer.Create(new JsonSerializerSettings { Converters = settings.Converters }));
             JToken overlay = JToken.Parse(json);
             if (!(overlay is JObject overlayObject)) {
                 throw new JsonSerializationException(
@@ -98,9 +102,10 @@ namespace BakAgain.ResourceManagement {
         /// <c>Rows</c> array against a seven-row table. The merge appends them, so the entries
         /// exist, but nothing indexes that far (the dialog dispatcher only ever produces rows
         /// 1..6), which is not obvious from the document.</item>
-        /// <item><b>A scalar where the resource has an object or an array</b> (or the reverse) —
-        /// Newtonsoft's merge discards a value that cannot be merged onto a container, so that
-        /// part of the document is dropped outright.</item>
+        /// <item><b>An ARRAY ENTRY that is a scalar where the resource has an object or an array</b>
+        /// (or the reverse) — Newtonsoft's array merge discards it, so that part of the document is
+        /// dropped outright. (An object PROPERTY of another kind is replaced whole instead, so it is
+        /// not reported here.)</item>
         /// <item><b>An array slot the shipped resource ships as <c>null</c></b> — an UNUSED index.
         /// The merge keeps what the author wrote, but nothing indexes it. This is not a hypothetical
         /// corner: <c>{"Rows":[{"DefaultArea":{"Left":"10%"}}]}</c> is the most natural "just one
@@ -140,6 +145,13 @@ namespace BakAgain.ResourceManagement {
                             + "the shipped resource; it will be ignored. Check the spelling against the "
                             + "generated JSON for this resource.",
                             resourceName, Join(path, property.Name));
+                        continue;
+                    }
+                    // A PROPERTY of another kind is not discarded: Newtonsoft's object merge replaces it
+                    // whole (only an array entry is dropped). That is how a creature animation duration
+                    // turns from a number into {Min, Max} and back (TASK-1166), and a value the type
+                    // cannot take fails at ToObject, which skips the layer with an error.
+                    if (IsReplacedWhole(baselineChild, property.Value)) {
                         continue;
                     }
                     ReportAuthoringProblems(
@@ -189,6 +201,10 @@ namespace BakAgain.ResourceManagement {
                 WarnShapeMismatch(baseline, overlay, path, resourceName);
             }
         }
+
+        private static bool IsReplacedWhole(JToken baseline, JToken overlay) =>
+            baseline.Type != JTokenType.Null && overlay.Type != JTokenType.Null
+            && (baseline is JContainer || overlay is JContainer) && baseline.Type != overlay.Type;
 
         private static void WarnShapeMismatch(
             JToken baseline, JToken overlay, string path, string resourceName) {
