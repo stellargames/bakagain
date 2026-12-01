@@ -166,6 +166,22 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.AreEqual(15, FrameOnScreen(go), "and ends on the body's picture");
         });
 
+        /// <summary>The collapse is mirrored by its death run, as the swing and the corpse are, not by whatever flip the
+        /// sprite had: death_0 is the only death facing, so the run plays unmirrored from every octant.</summary>
+        [UnityTest]
+        public IEnumerator APackageCollapseIsMirroredByItsRun() => UniTask.ToCoroutine(async () => {
+            UsePackage();
+            (GameObject go, _) = await BuildAsync(downed: true);
+            var corpse = go.GetComponent<ArenaCorpse>();
+            Vector3 s = go.transform.localScale;
+            go.transform.localScale = new Vector3(-Mathf.Abs(s.x), s.y, s.z);   // a flip the run does not ask for
+
+            var fall = go.AddComponent<DeathCollapse>();
+            await fall.Play(_ctx, corpse.Face, corpse.SetName, corpse.CollapseLastFrame, corpse.Extent);
+
+            Assert.Greater(go.transform.localScale.x, 0f, "death_0 is unmirrored");
+        });
+
         [UnityTest]
         public IEnumerator APackageIdleStepsThroughItsIdleFrames() => UniTask.ToCoroutine(async () => {
             UsePackage();

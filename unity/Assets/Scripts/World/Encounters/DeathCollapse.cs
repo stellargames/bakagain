@@ -78,8 +78,10 @@ namespace BakAgain.World.Encounters {
             // A package creature falls through its own death tag, from the facing it is seen from (TASK-1166).
             if (ctx != null && GetComponent<DirectionalSprite>() is { Package: { } package } sprite) {
                 _ctx = ctx;
-                _pictures = AttackSwing.PackagePictures(sprite,
-                    CreatureAnimationResolver.RunFor(package, CreatureAnimationKind.Death, sprite.CurrentOctant));
+                CreatureAnimationResolver.PackageRun run =
+                    CreatureAnimationResolver.RunFor(package, CreatureAnimationKind.Death, sprite.CurrentOctant);
+                _pictures = AttackSwing.PackagePictures(sprite, run);
+                _runMirrored = run.Mirrored;
                 return RunAsync();
             }
             if (ctx == null || face == null || string.IsNullOrEmpty(setName)
@@ -100,6 +102,9 @@ namespace BakAgain.World.Encounters {
         }
 
         private System.Collections.Generic.List<AttackSwing.Picture> _pictures;
+
+        // A package run's own mirror (as AttackSwing's); null for the originals, which keep the builder's.
+        private bool? _runMirrored;
 
         private System.Collections.Generic.List<AttackSwing.Picture> OriginalPictures() {
             AnimationDuration duration = DeathRule.Duration;
@@ -223,10 +228,10 @@ namespace BakAgain.World.Encounters {
                     renderer.enabled = true;   // the run's first picture replaces the stand-in, no gap between
                     DropStandIn();
                 }
-                // Keep the mirroring the builder chose; only the magnitude comes from the frame.
-                Vector3 had = transform.localScale;
+                // The originals keep the mirroring the builder chose, a package its run's; only the magnitude comes from the frame.
+                bool flip = _runMirrored ?? transform.localScale.x < 0;
                 transform.localScale = new Vector3(
-                    had.x < 0 ? -scale.x : scale.x, scale.y, scale.z);
+                    flip ? -scale.x : scale.x, scale.y, scale.z);
 
                 await UniTask.Delay(System.TimeSpan.FromSeconds(picture.Seconds(firstPicture)),
                     ignoreTimeScale: false);
