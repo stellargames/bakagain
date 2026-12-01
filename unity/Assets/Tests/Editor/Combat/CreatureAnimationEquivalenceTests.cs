@@ -58,7 +58,7 @@ namespace BakAgain.Tests.Editor.Combat {
         public void TheSwingStartIsZeroFourEight() {
             int[] starts = { 0, 0, 0, 4, 4, 8, 8, 4, 4 };
             for (int octant = -1; octant <= 7; octant++) {
-                Assert.AreEqual(starts[octant + 1], AttackSwing.RunStartFor(octant), $"octant {octant}");
+                Assert.AreEqual(starts[octant + 1], AttackSwing.RunFor(AttackSwing.SwingSlot, octant).Start, $"octant {octant}");
             }
         }
 
@@ -71,7 +71,7 @@ namespace BakAgain.Tests.Editor.Combat {
         public void TheDeathRunEndsOnTheBodysFrame(int bitmapBase) {
             for (int octant = 0; octant < 8; octant++) {
                 OriginalRun run = CreatureAnimationResolver.RunFor(Rules, CreatureAnimationKind.Death, octant);
-                int column = EncounterActorPose.SpriteColumn(EncounterActorPose.DownedKind, octant, out bool mirrored);
+                int column = EncounterActorPose.SpriteColumn(Rules, EncounterActorPose.DownedKind, octant, out bool mirrored);
                 int[] expected = new int[4];
                 for (int i = 0; i < 4; i++) {
                     expected[i] = bitmapBase + column - 3 + i;
@@ -85,10 +85,10 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void AttackAndDeathDelaysAreFourTicks() {
-            Assert.AreEqual(4, AttackSwing.FrameDelayTicks);
-            Assert.AreEqual(4, DeathCollapse.FrameDelayTicks);
-            Assert.AreEqual(4, AttackSwing.Frames);
-            Assert.AreEqual(2, AttackSwing.ThrustFrames);
+            Assert.AreEqual(4, CreatureAnimationResolver.FrameTicks(Rules.Animations[CreatureAnimationKind.Swing].Duration, 0, first: false));
+            Assert.AreEqual(4, CreatureAnimationResolver.FrameTicks(Rules.Animations[CreatureAnimationKind.Death].Duration, 0, first: false));
+            Assert.AreEqual(4, Rules.Animations[CreatureAnimationKind.Swing].FramesPerFacing);
+            Assert.AreEqual(2, Rules.Animations[CreatureAnimationKind.Thrust].FramesPerFacing);
             Assert.AreEqual(4, DeathCollapse.Frames);
         }
 

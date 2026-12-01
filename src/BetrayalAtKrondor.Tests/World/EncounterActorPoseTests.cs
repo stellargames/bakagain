@@ -1,5 +1,6 @@
 namespace BetrayalAtKrondor.Tests.World;
 
+using GameData.Resources.Animation;
 using GameData.Resources.World;
 using System.Collections.Generic;
 using Xunit;
@@ -9,6 +10,8 @@ using Xunit;
 /// mirrored half-turn are what a port loses.
 /// </summary>
 public class EncounterActorPoseTests {
+    private static readonly CreatureAnimationRules Rules = CreatureAnimationRules.CreateShipped();
+
     private static List<int> Cycle(int steps) {
         var frames = new List<int>();
         var frame = 0;
@@ -39,8 +42,7 @@ public class EncounterActorPoseTests {
     public void EachWalkingFacingOwnsExactlyWalkFramesColumns() {
         var bases = new System.Collections.Generic.List<int>();
         for (var octant = 0; octant < EncounterActorPose.Octants; octant++) {
-            bases.Add(EncounterActorPose.SpriteColumn(
-                EncounterActorPose.WalkingKind, octant, out _));
+            bases.Add(EncounterActorPose.SpriteColumn(Rules, EncounterActorPose.WalkingKind, octant, out _));
         }
 
         foreach (int start in new System.Collections.Generic.HashSet<int>(bases)) {
@@ -82,7 +84,7 @@ public class EncounterActorPoseTests {
         var columns = new List<(int Column, bool Mirrored)>();
 
         for (var octant = 0; octant < EncounterActorPose.Octants; octant++) {
-            int column = EncounterActorPose.SpriteColumn(EncounterActorPose.WalkingKind, octant, out bool mirrored);
+            int column = EncounterActorPose.SpriteColumn(Rules, EncounterActorPose.WalkingKind, octant, out bool mirrored);
             columns.Add((column, mirrored));
         }
 
@@ -106,10 +108,8 @@ public class EncounterActorPoseTests {
         for (var octant = 5; octant < EncounterActorPose.Octants; octant++) {
             int mirrorOf = EncounterActorPose.Octants - octant;   // 5->3, 6->2, 7->1
 
-            int far = EncounterActorPose.SpriteColumn(
-                EncounterActorPose.WalkingKind, octant, out bool farMirrored);
-            int near = EncounterActorPose.SpriteColumn(
-                EncounterActorPose.WalkingKind, mirrorOf, out bool nearMirrored);
+            int far = EncounterActorPose.SpriteColumn(Rules, EncounterActorPose.WalkingKind, octant, out bool farMirrored);
+            int near = EncounterActorPose.SpriteColumn(Rules, EncounterActorPose.WalkingKind, mirrorOf, out bool nearMirrored);
 
             Assert.Equal(near, far);
             Assert.True(farMirrored, $"octant {octant} is the far side and must be mirrored");
@@ -121,12 +121,12 @@ public class EncounterActorPoseTests {
     public void AStandingActorResolvesToAQuadrantWithItsOwnColumns() {
         // Not a walking actor with fewer frames: different stride, and the first column is 3 rather
         // than 0 — its sheet does not start at column zero.
-        Assert.Equal(3, EncounterActorPose.SpriteColumn(EncounterActorPose.DownedKind, 0, out _));
-        Assert.Equal(3, EncounterActorPose.SpriteColumn(EncounterActorPose.DownedKind, 1, out _));
-        Assert.Equal(7, EncounterActorPose.SpriteColumn(EncounterActorPose.DownedKind, 2, out _));
-        Assert.Equal(11, EncounterActorPose.SpriteColumn(EncounterActorPose.DownedKind, 4, out _));
+        Assert.Equal(3, EncounterActorPose.SpriteColumn(Rules, EncounterActorPose.DownedKind, 0, out _));
+        Assert.Equal(3, EncounterActorPose.SpriteColumn(Rules, EncounterActorPose.DownedKind, 1, out _));
+        Assert.Equal(7, EncounterActorPose.SpriteColumn(Rules, EncounterActorPose.DownedKind, 2, out _));
+        Assert.Equal(11, EncounterActorPose.SpriteColumn(Rules, EncounterActorPose.DownedKind, 4, out _));
 
-        EncounterActorPose.SpriteColumn(EncounterActorPose.DownedKind, 7, out bool mirrored);
+        EncounterActorPose.SpriteColumn(Rules, EncounterActorPose.DownedKind, 7, out bool mirrored);
         Assert.True(mirrored);
     }
 
@@ -189,8 +189,8 @@ public class EncounterActorPoseTests {
 
     [Fact]
     public void AnOctantOutsideTheEightIsRefusedRatherThanIndexingPastTheTable() {
-        Assert.Equal(0, EncounterActorPose.SpriteColumn(EncounterActorPose.WalkingKind, 8, out _));
-        Assert.Equal(0, EncounterActorPose.SpriteColumn(EncounterActorPose.WalkingKind, -1, out _));
+        Assert.Equal(0, EncounterActorPose.SpriteColumn(Rules, EncounterActorPose.WalkingKind, 8, out _));
+        Assert.Equal(0, EncounterActorPose.SpriteColumn(Rules, EncounterActorPose.WalkingKind, -1, out _));
     }
 }
 
@@ -208,9 +208,10 @@ public class EncounterActorPoseTests {
 /// looking at the screen, which is what a rendering defect ultimately needs.</para>
 /// </remarks>
 public class EncounterActorFacingIdentityTests {
+    private static readonly CreatureAnimationRules Rules = CreatureAnimationRules.CreateShipped();
+
     private static (int Column, bool Mirrored) Facing(int octant) {
-        int column = EncounterActorPose.SpriteColumn(
-            EncounterActorPose.WalkingKind, octant, out bool mirrored);
+        int column = EncounterActorPose.SpriteColumn(Rules, EncounterActorPose.WalkingKind, octant, out bool mirrored);
         return (column, mirrored);
     }
 

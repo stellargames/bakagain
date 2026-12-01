@@ -117,10 +117,6 @@ public static class EncounterActorPose {
     /// quadrant first (<c>octant &gt;&gt; 1</c>), uses a different column stride, and carries no
     /// frame at all.
     /// </remarks>
-    public static int SpriteColumn(int kind, int octant, out bool mirrored) =>
-        SpriteColumn(CreatureAnimationRules.CreateShipped(), kind, octant, out mirrored);
-
-    /// <inheritdoc cref="SpriteColumn(int, int, out bool)"/>
     /// <param name="rules">The creature animation rules; the walking columns are the idle rule's runs.</param>
     public static int SpriteColumn(CreatureAnimationRules rules, int kind, int octant, out bool mirrored) {
         if (octant < 0 || octant >= Octants) {
@@ -157,7 +153,7 @@ public static class EncounterActorPose {
     /// <see cref="UnpackState"/>, <see cref="WalkFrames"/> and <see cref="AdvancingBit"/> — the
     /// whole gait-and-state half of this type has no production caller.</b> It is invisible to
     /// <c>scripts/audit-unconsumed-models.py</c>, which works at TYPE level: <see cref="Octant"/>,
-    /// <see cref="SpriteColumn(int, int, out bool)"/> and <see cref="IsDrawn"/> are consumed by
+    /// <see cref="SpriteColumn"/> and <see cref="IsDrawn"/> are consumed by
     /// <c>DirectionalSprite</c>, so the type passes while its gait sits idle. Found on 2026-09-01
     /// by reading the file, which is exactly the fallback that script's own comment prescribes for
     /// the member-level blind spot. Roaming actors therefore face the camera correctly and do not

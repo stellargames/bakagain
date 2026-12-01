@@ -40,9 +40,6 @@ namespace BakAgain.World.Encounters {
         /// <summary>Frames in the run — <c>framesPerDir</c>, the Death rule's (TASK-1166).</summary>
         public static int Frames => DeathRule.FramesPerFacing;
 
-        /// <summary>Arena frames each picture holds — <c>frameDelay</c>, the Death rule's duration.</summary>
-        public static int FrameDelayTicks => CreatureAnimationResolver.FrameTicks(DeathRule.Duration, 0, first: false);
-
         private static AnimationRule DeathRule => BakAgain.Combat.CreatureAnimations.Rules.Animations[CreatureAnimationKind.Death];
 
         /// <summary>The bitmap index currently on screen, or -1 before the run starts.</summary>

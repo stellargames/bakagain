@@ -2,6 +2,7 @@ namespace BakAgain.Tests.PlayMode.World {
     using System.Collections;
     using System.Collections.Generic;
     using System.Text.RegularExpressions;
+    using BakAgain.Tests.TestSupport;
     using BakAgain.World.Encounters;
     using GameData.Resources.Animation;
     using GameData.Resources.Combat;
@@ -38,7 +39,7 @@ namespace BakAgain.Tests.PlayMode.World {
                 second.AddComponent<ArenaCombatant>().RosterSlot = 1;
                 second.AddComponent<DirectionalSprite>();
 
-                LogAssert.Expect(LogType.Error, new Regex("idle.*BAD"));
+                ExpectedLog.Expect(LogType.Error, new Regex("idle.*BAD"));
                 int before = good.AnimTick;
                 float until = Time.realtimeSinceStartup + 1.5f;
                 while (Time.realtimeSinceStartup < until) {

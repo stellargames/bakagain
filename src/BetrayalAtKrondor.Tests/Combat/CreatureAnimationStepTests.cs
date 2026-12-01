@@ -1,25 +1,27 @@
 namespace BetrayalAtKrondor.Tests.Combat;
 
+using GameData.Resources.Animation;
 using GameData.Resources.Combat;
 using Xunit;
 
 /// <summary>The walk cycle — <c>advanceCreatureAnimationFrame</c> @0x5d37a.</summary>
 public class CreatureAnimationStepTests {
+    private static readonly CreatureAnimationRules Rules = CreatureAnimationRules.CreateShipped();
+
     [Theory]
     [InlineData(0, 8)]
     [InlineData(7, 15)]
     [InlineData(8, 8)]      // only the low three bits are used
     [InlineData(0x1234, 12)]
     public void TheGaitDelayIsEightPlusTheLowThreeBits(int roll, int expected) {
-        Assert.Equal(expected, CreatureAnimationStep.NextGaitDelay(roll));
+        Assert.Equal(expected, CreatureAnimationStep.NextGaitDelay(Rules, roll));
     }
 
     [Fact]
     public void EveryDelayTheRollCanProduceIsInRange() {
         for (var roll = 0; roll < 64; roll++) {
-            int delay = CreatureAnimationStep.NextGaitDelay(roll);
-            Assert.InRange(delay, CreatureAnimationStep.GaitDelayMinimum,
-                CreatureAnimationStep.GaitDelayMinimum + 7);
+            int delay = CreatureAnimationStep.NextGaitDelay(Rules, roll);
+            Assert.InRange(delay, 8, 8 + 7);
         }
     }
 

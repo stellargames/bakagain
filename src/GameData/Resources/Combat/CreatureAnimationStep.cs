@@ -41,16 +41,9 @@ public static class CreatureAnimationStep {
     /// <para>Non-zero slots keep whatever delay they were given, which is what makes an attack or a
     /// death animation play at its authored speed while the creature's own idle breathes.</para>
     ///
-    /// <para>The shipped idle rule's <c>Min</c> (480 ms) in arena frames; the range is its <c>Min..Max</c>.</para>
+    /// <para>The delay slot 0 takes for its next frame: the idle rule's duration, re-rolled
+    /// (shipped: <c>(roll &amp; 7) + 8</c>, its <c>Min..Max</c> of 480..900 ms in arena frames).</para>
     /// </remarks>
-    public static int GaitDelayMinimum => CreatureAnimationResolver.MsToTicks(
-        CreatureAnimationRules.CreateShipped().Animations[CreatureAnimationKind.Idle].Duration.Min!.Value);
-
-    /// <summary>The delay slot 0 takes for its next frame, by the shipped rules.</summary>
-    public static int NextGaitDelay(int roll) => NextGaitDelay(CreatureAnimationRules.CreateShipped(), roll);
-
-    /// <summary>The delay slot 0 takes for its next frame: the idle rule's duration, re-rolled
-    /// (shipped: <c>(roll &amp; 7) + 8</c>).</summary>
     public static int NextGaitDelay(CreatureAnimationRules rules, int roll) =>
         CreatureAnimationResolver.FrameTicks(rules.Animations[CreatureAnimationKind.Idle].Duration, roll, first: false);
 

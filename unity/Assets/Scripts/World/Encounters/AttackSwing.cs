@@ -24,18 +24,8 @@ namespace BakAgain.World.Encounters {
     /// standing, and the next redraw may be a while away.</para>
     /// </remarks>
     public sealed class AttackSwing : MonoBehaviour {
-        /// <summary>Frames in the swing's run — <c>framesPerDir</c>, the Swing rule's (TASK-1166).</summary>
-        public static int Frames => Rule(CreatureAnimationKind.Swing).FramesPerFacing;
-
-        /// <summary>Arena frames each swing picture holds — <c>frameDelay</c>, the Swing rule's duration.</summary>
-        public static int FrameDelayTicks =>
-            CreatureAnimationResolver.FrameTicks(Rule(CreatureAnimationKind.Swing).Duration, 0, first: false);
-
         /// <summary>The bitmap index currently on screen, or -1 outside a run.</summary>
         public int CurrentFrame { get; private set; } = -1;
-
-        /// <summary>Frames in the thrust's run — anim slot 4 plays two per facing (CACTOR.C:1947-1950); the Thrust rule's.</summary>
-        public static int ThrustFrames => Rule(CreatureAnimationKind.Thrust).FramesPerFacing;
 
         /// <summary>The run's first frame and length: the swing four from twice the facing, the
         /// thrust two from the facing (frame base CACTOR.C:1873-1883; TASK-1095).</summary>
@@ -125,12 +115,6 @@ namespace BakAgain.World.Encounters {
             }
             return run;
         }
-
-        /// <summary>
-        /// The first frame of the swing for an octant — mode 3's even-and-mirrored rule: 0, 0, 4, 4, 8, 8, 4, 4,
-        /// three distinct runs, which is why this animation has three facings where the walk has five.
-        /// </summary>
-        public static int RunStartFor(int octant) => RunFor(SwingSlot, octant).Start;
 
         /// <summary>Plays the run; the task ends when the walking sprite is back (the original waits for it:
         /// <c>combat_actor_anim_play(..., wait 1, ...)</c>, CACTOR.C:1828-1898).</summary>
