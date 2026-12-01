@@ -53,8 +53,11 @@ namespace BakAgain.ResourceManagement {
         /// <param name="baseline">A freshly built shipped instance; not mutated.</param>
         /// <param name="resourceType">The type to produce (the baseline's type).</param>
         /// <param name="settings">The settings the non-merged override path would have used.</param>
+        /// <param name="prepareOverlay">Optional per-type tidying of the parsed document before the merge
+        /// (the creature animation rules re-key their animations by name).</param>
         public static object OntoBaseline(
-            string json, object baseline, Type resourceType, JsonSerializerSettings settings) {
+            string json, object baseline, Type resourceType, JsonSerializerSettings settings,
+            Action<JObject> prepareOverlay = null) {
             if (baseline == null) {
                 throw new ArgumentNullException(nameof(baseline));
             }
@@ -79,6 +82,8 @@ namespace BakAgain.ResourceManagement {
                     "An override document for " + resourceType.Name + " must be a JSON object, " +
                     "but the file's root is a " + overlay.Type + ".");
             }
+
+            prepareOverlay?.Invoke(overlayObject);
 
             // Diagnostics only — reported BEFORE the merge, against the untouched baseline, and
             // with no influence on what the merge then does. See ReportAuthoringProblems.

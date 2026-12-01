@@ -1,8 +1,11 @@
 namespace BakAgain.ResourceManagement {
     using System;
+    using System.Linq;
+    using BakAgain.Core;
     using GameData.Resources.Animation;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
+    using ILogger = Microsoft.Extensions.Logging.ILogger;
 
     /// <summary>
     /// Newtonsoft's reading of a creature animation <see cref="AnimationDuration"/>, in the same shape as the
@@ -37,6 +40,42 @@ namespace BakAgain.ResourceManagement {
             if (value.Min.HasValue) { o["Min"] = value.Min.Value; }
             if (value.Max.HasValue) { o["Max"] = value.Max.Value; }
             o.WriteTo(writer);
+        }
+    }
+
+    /// <summary>
+    /// Puts a creature animation rules document's animation names onto the shipped keys before the merge. A key
+    /// written in another case (<c>"swing"</c>) would otherwise sit beside <c>"Swing"</c> and replace the whole
+    /// entry at <c>ToObject</c> (shape fields 0, the idle's PingPong lost); a name that is no animation would fail
+    /// the whole document. Each is logged once.
+    /// </summary>
+    internal static class CreatureAnimationOverlay {
+        private static readonly ILogger Logger = LogManager.LoggerFactory.CreateLogger(nameof(CreatureAnimationOverlay));
+
+        internal static void Normalise(JObject overlay) {
+            if (!(overlay["Animations"] is JObject animations)) {
+                return;
+            }
+            foreach (JProperty property in animations.Properties().ToList()) {
+                string name = Enum.GetNames(typeof(CreatureAnimationKind))
+                    .FirstOrDefault(n => string.Equals(n, property.Name, StringComparison.OrdinalIgnoreCase));
+                if (name == property.Name) {
+                    continue;
+                }
+                property.Remove();
+                if (name == null) {
+                    Logger.LogWarning("{Id}: '{Name}' is not a creature animation ({Known}); it is ignored.",
+                        CreatureAnimationRules.ResourceId, property.Name, string.Join(", ", Enum.GetNames(typeof(CreatureAnimationKind))));
+                    continue;
+                }
+                Logger.LogWarning("{Id}: animation '{Name}' is read as '{Shipped}'; write the names in PascalCase.",
+                    CreatureAnimationRules.ResourceId, property.Name, name);
+                if (animations[name] is JObject existing && property.Value is JObject value) {
+                    existing.Merge(value);
+                } else {
+                    animations[name] = property.Value;
+                }
+            }
         }
     }
 }

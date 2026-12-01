@@ -172,6 +172,7 @@ namespace BakAgain.ResourceManagement {
             ModsRootOverride = null;
             OverrideResourceLocator.ClearAliasCache();
             World.Rendering.HdFrames.ClearCache();
+            Combat.CreatureAnimations.Forget();
             UI.BookSpreadBackdrop.ResetArt();
             World.WorldViewport.ForgetPreload();
             Mode = default;

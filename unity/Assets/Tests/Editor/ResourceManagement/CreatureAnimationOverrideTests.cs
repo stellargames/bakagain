@@ -181,6 +181,65 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
             Assert.AreEqual(240, DurationOf(rules, CreatureAnimationKind.Swing).Ms);
         }
 
+        /// <summary>Reading the rules before the first load must not pin the shipped ones over a mod's.</summary>
+        [Test]
+        public void ReadingTheRulesEarlyDoesNotHideAMod() {
+            Assert.AreEqual(240, DurationOf(CreatureAnimations.Rules, CreatureAnimationKind.Swing).Ms);
+            var provider = new FakeResourceProviderService();
+            var modded = CreatureAnimationRules.CreateShipped();
+            modded.Animations[CreatureAnimationKind.Swing].Duration = new AnimationDuration { Ms = 480 };
+            provider.Register(CreatureAnimationRules.ResourceId, modded);
+
+            CreatureAnimations.LoadAsync(provider, this).GetAwaiter().GetResult();
+
+            Assert.AreEqual(480, DurationOf(CreatureAnimations.Rules, CreatureAnimationKind.Swing).Ms);
+        }
+
+        [Test]
+        public void ResettingTheModsLoadsTheRulesAgain() {
+            var provider = new FakeResourceProviderService();
+            provider.Register(CreatureAnimationRules.ResourceId, CreatureAnimationRules.CreateShipped());
+            CreatureAnimations.LoadAsync(provider, this).GetAwaiter().GetResult();
+
+            string modsRoot = ModLayers.ModsRootOverride;
+            ModLayers.Reset();
+            ModLayers.ModsRootOverride = modsRoot; // keep the borrowed scope's folder
+            var modded = CreatureAnimationRules.CreateShipped();
+            modded.Animations[CreatureAnimationKind.Swing].Duration = new AnimationDuration { Ms = 480 };
+            provider.Register(CreatureAnimationRules.ResourceId, modded);
+            CreatureAnimations.LoadAsync(provider, this).GetAwaiter().GetResult();
+
+            Assert.AreEqual(480, DurationOf(CreatureAnimations.Rules, CreatureAnimationKind.Swing).Ms);
+        }
+
+        [Test]
+        public void ALowercaseNameMergesOntoTheShippedAnimation() {
+            ExpectedLog.Expect(LogType.Warning, new Regex("'swing' is read as 'Swing'"));
+            ExpectedLog.Expect(LogType.Warning, new Regex("'idle' is read as 'Idle'"));
+
+            CreatureAnimationRules rules = LoadMod(
+                "{\"Animations\":{\"swing\":{\"Duration\":480},\"idle\":{\"Duration\":{\"Max\":1200}}}}");
+
+            AnimationRule swing = rules.Animations[CreatureAnimationKind.Swing];
+            Assert.AreEqual("480|||", Show(swing.Duration));
+            Assert.AreEqual("3 1 4 Three Forward",
+                $"{swing.Slot} {swing.Bitmap} {swing.FramesPerFacing} {swing.Facings} {swing.Direction}", "only the timing moved");
+            AnimationRule idle = rules.Animations[CreatureAnimationKind.Idle];
+            Assert.AreEqual("|420|480|1200", Show(idle.Duration));
+            Assert.AreEqual(PlayDirection.PingPong, idle.Direction);
+        }
+
+        [Test]
+        public void AnUnknownAnimationIsIgnoredWithOneWarning() {
+            ExpectedLog.Expect(LogType.Warning, new Regex("'Fly' is not a creature animation"));
+
+            CreatureAnimationRules rules = LoadMod(
+                "{\"Animations\":{\"Fly\":{\"Duration\":480},\"Swing\":{\"Duration\":300}}}");
+
+            Assert.AreEqual(300, DurationOf(rules, CreatureAnimationKind.Swing).Ms, "the rest of the document still applies");
+            Assert.AreEqual(CreatureAnimationRules.CreateShipped().Animations.Count, rules.Animations.Count);
+        }
+
         [Test]
         public void AMissingAnimationIsRestored() {
             ExpectedLog.Expect(LogType.Warning, new Regex("Cast.*missing"));

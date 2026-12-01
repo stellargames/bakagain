@@ -124,7 +124,10 @@ namespace BakAgain.ResourceManagement {
                     // A broken document from one mod costs only that layer, not the table.
                     try {
                         merged = OverrideJsonMerge.OntoBaseline(
-                            File.ReadAllText(layer), merged, resourceType, JsonSettings);
+                            File.ReadAllText(layer), merged, resourceType, JsonSettings,
+                            resourceType == typeof(GameData.Resources.Animation.CreatureAnimationRules)
+                                ? CreatureAnimationOverlay.Normalise
+                                : null);
                     } catch (Exception e) {
                         Logger.LogError("Override {Path} skipped: {Reason}", layer, e.Message);
                     }

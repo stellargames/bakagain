@@ -16,9 +16,13 @@ namespace BakAgain.Combat {
     public static class CreatureAnimations {
         private static readonly ILogger Logger = LogManager.LoggerFactory.CreateLogger(nameof(CreatureAnimations));
         private static CreatureAnimationRules _rules;
+        private static CreatureAnimationRules _shipped;
 
-        /// <summary>The checked rules; the shipped ones until <see cref="LoadAsync"/> has run.</summary>
-        public static CreatureAnimationRules Rules => _rules ??= CreatureAnimationRules.CreateShipped();
+        /// <summary>
+        /// The checked rules; the shipped ones until <see cref="LoadAsync"/> has run. Reading this never counts as
+        /// the load, so an early read cannot pin the shipped rules over a mod's.
+        /// </summary>
+        public static CreatureAnimationRules Rules => _rules ?? (_shipped ??= CreatureAnimationRules.CreateShipped());
 
         public static async UniTask LoadAsync(IResourceProviderService provider, object owner) {
             if (_rules != null) {
@@ -37,7 +41,8 @@ namespace BakAgain.Combat {
             _rules = Validated(loaded ?? CreatureAnimationRules.CreateShipped());
         }
 
-        /// <summary>Drop the loaded rules so the next <see cref="LoadAsync"/> reads them again (tests).</summary>
+        /// <summary>Drop the loaded rules so the next <see cref="LoadAsync"/> reads them again (with the mods, by
+        /// <see cref="ModLayers.Reset"/>).</summary>
         internal static void Forget() => _rules = null;
 
         /// <summary>
