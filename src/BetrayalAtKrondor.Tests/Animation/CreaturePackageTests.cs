@@ -93,6 +93,13 @@ public class CreaturePackageTests {
     }
 
     [Fact]
+    public void ASheetWithoutFramesIsInvalidEvenWithTags() {
+        // AsepriteReader cannot range-check tags against an empty frame list; the package reader must.
+        const string empty = "{\"frames\":[],\"meta\":{\"frameTags\":[{\"name\":\"idle_0\",\"from\":0,\"to\":0}]}}";
+        Assert.Throws<InvalidDataException>(() => Read(empty));
+    }
+
+    [Fact]
     public void OneIdleFacingPlaysInEveryOctantUnmirrored() {
         CreaturePackage p = Read(Sheet(2, new[] { "idle_0" }));
         for (int o = 0; o < 8; o++) {

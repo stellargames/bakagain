@@ -13,7 +13,7 @@ using ResourceExtraction.Imaging;
 /// <summary>
 /// Builds a <see cref="CreaturePackage"/> from <c>creature.json</c>, the Aseprite sheet JSON and, for an indexed
 /// sheet PNG, its <see cref="IndexedImage"/> (TASK-1166, layer 2). Invalid input throws <see cref="InvalidDataException"/>:
-/// a <c>creature.json</c> without a positive <c>Scale</c>, or a sheet without any idle tag.
+/// a <c>creature.json</c> without a positive <c>Scale</c>, a sheet without frames, a tag past the last frame, or no idle tag.
 /// </summary>
 public static class CreaturePackageReader {
     private static readonly Regex KindTag = new(@"^([a-z]+)_([0-7])$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -22,6 +22,14 @@ public static class CreaturePackageReader {
         var warnings = new List<string>();
         (float scale, double? pixelSize, (int, int)? anchor, Dictionary<string, double> frameSizes) = ReadCreature(id, creatureJson);
         AsepriteSheet sheet = AsepriteReader.Read(sheetJson);
+        if (sheet.Frames.Count == 0) {
+            throw new InvalidDataException($"Creature package '{id}': the sheet has no frames.");
+        }
+        AsepriteTag? outOfRange = sheet.Tags.FirstOrDefault(t => t.To >= sheet.Frames.Count);
+        if (outOfRange != null) {
+            throw new InvalidDataException(
+                $"Creature package '{id}': tag '{outOfRange.Name}' runs to frame {outOfRange.To}; the sheet has {sheet.Frames.Count}.");
+        }
         string[] unknown = frameSizes.Keys.Where(k => sheet.Frames.All(f => f.Name != k)).ToArray();
         if (unknown.Length > 0) {
             warnings.Add($"Creature package '{id}': creature.json FrameSizes names no frame of the sheet: {string.Join(", ", unknown)}; ignored.");

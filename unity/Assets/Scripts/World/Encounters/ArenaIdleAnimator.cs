@@ -2,6 +2,7 @@ namespace BakAgain.World.Encounters {
     using GameData.Resources.Animation;
     using GameData.Resources.Combat;
     using System;
+    using System.Collections.Generic;
     using UnityEngine;
 
     /// <summary>
@@ -29,6 +30,9 @@ namespace BakAgain.World.Encounters {
         private Func<int, int> _rnd;
         private double _carried;
 
+        // Actors whose step threw: logged once and left standing, so one bad package cannot stop the loop for all.
+        private readonly HashSet<ArenaCombatant> _broken = new HashSet<ArenaCombatant>();
+
         /// <summary>Bind the seam that turns a marker back into its combatant.</summary>
         public void Bind(Func<int, bool, Combatant> lookup, Func<int, int> rnd) {
             _lookup = lookup;
@@ -52,40 +56,53 @@ namespace BakAgain.World.Encounters {
 
             CreatureAnimationRules rules = BakAgain.Combat.CreatureAnimations.Rules;
             foreach (ArenaCombatant marker in GetComponentsInChildren<ArenaCombatant>()) {
-                Combatant c = _lookup(marker.RosterSlot, marker.PartyMember);
-                if (c == null || c.IsDead) {
+                if (_broken.Contains(marker)) {
                     continue;
                 }
-                var sprite = marker.GetComponent<DirectionalSprite>();
-                if (sprite == null) {
+                try {
+                    Step(marker, rules, ticks);
+                } catch (Exception e) {
+                    _broken.Add(marker);
+                    var pkg = marker.GetComponent<DirectionalSprite>()?.Package;
+                    Debug.LogError($"[ArenaIdleAnimator] idle of '{marker.name}'{(pkg != null ? $" (package {pkg.Id})" : "")} stopped: {e}");
+                }
+            }
+        }
+
+        private void Step(ArenaCombatant marker, CreatureAnimationRules rules, int ticks) {
+            Combatant c = _lookup(marker.RosterSlot, marker.PartyMember);
+            if (c == null || c.IsDead) {
+                return;
+            }
+            var sprite = marker.GetComponent<DirectionalSprite>();
+            if (sprite == null) {
+                return;
+            }
+            // A swing owns the picture until it ends; stepping the gait under it flashed a
+            // standing frame through the swing (TASK-1100).
+            if (marker.GetComponent<AttackSwing>() is { Running: true } or { Holding: true }) {
+                return;
+            }
+            // A package actor's delays are its idle tag's (PackageFrameTicks; TASK-1166).
+            bool package = sprite.Package != null;
+            if (c.AnimDelay == 0) {
+                // The first step's delay: the idle rule's First (7 shipped), once (TASK-1166).
+                c.AnimDelay = package
+                    ? sprite.PackageIdleTicks(_rnd(int.MaxValue), first: true)
+                    : CreatureAnimationStep.FirstGaitDelay(rules, () => _rnd(int.MaxValue));
+            }
+            for (var i = 0; i < ticks; i++) {
+                c.AnimTick++;
+                if (!CreatureAnimationStep.Advances(c.AnimTick, c.AnimDelay)) {
                     continue;
                 }
-                // A swing owns the picture until it ends; stepping the gait under it flashed a
-                // standing frame through the swing (TASK-1100).
-                if (marker.GetComponent<AttackSwing>() is { Running: true } or { Holding: true }) {
-                    continue;
-                }
-                // A package actor's delays are its idle tag's (PackageFrameTicks; TASK-1166).
-                bool package = sprite.Package != null;
-                if (c.AnimDelay == 0) {
-                    // The first step's delay: the idle rule's First (7 shipped), once (TASK-1166).
-                    c.AnimDelay = package
-                        ? sprite.PackageIdleTicks(_rnd(int.MaxValue), first: true)
-                        : CreatureAnimationStep.FirstGaitDelay(rules, () => _rnd(int.MaxValue));
-                }
-                for (var i = 0; i < ticks; i++) {
-                    c.AnimTick++;
-                    if (!CreatureAnimationStep.Advances(c.AnimTick, c.AnimDelay)) {
-                        continue;
-                    }
-                    sprite.AdvanceGait();
-                    c.GaitFrame = sprite.GaitFrame;
-                    c.GaitAdvancing = sprite.GaitAdvancing;
-                    c.AnimTick = CreatureAnimationStep.TickCounterAfterAdvance;
-                    c.AnimDelay = package
-                        ? sprite.PackageIdleTicks(_rnd(int.MaxValue), first: false)
-                        : CreatureAnimationStep.NextGaitDelay(rules, _rnd(int.MaxValue));
-                }
+                sprite.AdvanceGait();
+                c.GaitFrame = sprite.GaitFrame;
+                c.GaitAdvancing = sprite.GaitAdvancing;
+                c.AnimTick = CreatureAnimationStep.TickCounterAfterAdvance;
+                c.AnimDelay = package
+                    ? sprite.PackageIdleTicks(_rnd(int.MaxValue), first: false)
+                    : CreatureAnimationStep.NextGaitDelay(rules, _rnd(int.MaxValue));
             }
         }
     }
