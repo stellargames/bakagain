@@ -239,6 +239,51 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.IsNull(second.GetComponent<DirectionalSprite>().Package);
         });
 
+        /// <summary>Two actors asking for the same sheet while it is still being built share the one build: each
+        /// used to build its own and the first texture leaked until the context was disposed.</summary>
+        [UnityTest]
+        public IEnumerator ConcurrentAsksShareOneSheetBuild() => UniTask.ToCoroutine(async () => {
+            UsePackage();
+            CreaturePackage package = await CreaturePackages.FindAsync(Goblin, _provider, _parent);
+            Assert.IsTrue(CreaturePackages.DrawsAsIndices(package), "control: the indexed path awaits the colour set");
+            _ctx.ResourceProvider = new OneFrameLate(_provider);
+
+            UniTask<Texture2D> first = _ctx.PackageSheetTextureAsync(package, 1, _parent);
+            UniTask<Texture2D> second = _ctx.PackageSheetTextureAsync(package, 1, _parent);
+            Texture2D a = await first, b = await second;
+
+            Assert.IsNotNull(a);
+            Assert.AreSame(a, b);
+        });
+
+        /// <summary>A sheet that does not decode is decoded once, not once per actor: the failure is kept. Shown by
+        /// making the same bytes decodable after the first ask: the kept answer is still the failure.</summary>
+        [UnityTest]
+        public IEnumerator AnUndecodableSheetIsDecodedOnce() => UniTask.ToCoroutine(async () => {
+            var tiny = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            byte[] png = tiny.EncodeToPNG();
+            Object.DestroyImmediate(tiny);
+            var bytes = new byte[png.Length];
+            CreaturePackage package = CreaturePackageReader.Read($"{Goblin}", Creature, Sheet(), null, bytes);
+
+            Assert.IsNull(await _ctx.PackageSheetTextureAsync(package, 0, _parent), "zeros do not decode");
+            System.Array.Copy(png, bytes, png.Length);
+            Assert.IsNull(await _ctx.PackageSheetTextureAsync(package, 0, _parent), "the failure is kept");
+        });
+
+        private sealed class OneFrameLate : BakAgain.ResourceManagement.IResourceProviderService {
+            private readonly BakAgain.ResourceManagement.IResourceProviderService _inner;
+
+            public OneFrameLate(BakAgain.ResourceManagement.IResourceProviderService inner) => _inner = inner;
+
+            public async UniTask<T> LoadAssetAsync<T>(object key, object owner) where T : class {
+                await UniTask.Yield();
+                return await _inner.LoadAssetAsync<T>(key, owner);
+            }
+
+            public void ReleaseAssets(object owner) => _inner.ReleaseAssets(owner);
+        }
+
         /// <summary>
         /// A mirrored run flips the quad about the feet (negative x, as the originals), so the anchor pixel lands on the
         /// same world point either way; on a trimmed frame with the feet off-centre a double flip would miss it.

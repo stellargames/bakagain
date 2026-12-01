@@ -134,7 +134,7 @@ namespace BakAgain.World {
             foreach (var m in _spriteMaterials.Values) DestroyAsset(m);
             foreach (var m in _hdSpriteMaterials.Values) DestroyAsset(m);
             foreach (var t in _spriteTextures.Values) DestroyAsset(t);
-            foreach (var t in _packageTextures.Values) DestroyAsset(t);
+            foreach (var t in _packageTextures) DestroyAsset(t);
             foreach (var m in _trackedMeshes) DestroyAsset(m);
 
             LayeredTerrainCache.Clear();
@@ -143,6 +143,7 @@ namespace BakAgain.World {
             _hdSpriteMaterials.Clear();
             _spriteTextures.Clear();
             _packageTextures.Clear();
+            _packageSheets.Clear();
             _trackedMeshes.Clear();
             _spriteLayers.Clear();
             SlotTextures.Clear();   // borrowed handles: drop the references, don't destroy
@@ -230,8 +231,10 @@ namespace BakAgain.World {
             return tex;
         }
 
-        // Package sheets by (package, colour set, hit rung); a full-colour sheet is one texture whatever the set.
-        private readonly Dictionary<(GameData.Resources.Animation.CreaturePackage, int, int), Texture2D> _packageTextures = new();
+        // Package sheets by (package, colour set, hit rung); a full-colour sheet is one texture whatever the set. One
+        // build per key, shared by every asker while it runs and kept after, a failed decode (null) included.
+        private readonly Dictionary<(GameData.Resources.Animation.CreaturePackage, int, int), UniTaskCompletionSource<Texture2D>> _packageSheets = new();
+        private readonly List<Texture2D> _packageTextures = new();
 
         /// <summary>
         /// A creature package's sheet (TASK-1166) as a texture. A sheet drawn as indices
@@ -240,15 +243,28 @@ namespace BakAgain.World {
         /// <paramref name="fadeRung"/>, pen 0 transparent. Any other sheet is drawn in its own colours
         /// (<see cref="Combat.CreaturePackages.SheetTexture"/>). Null when the sheet cannot be decoded.
         /// </summary>
-        public async UniTask<Texture2D> PackageSheetTextureAsync(GameData.Resources.Animation.CreaturePackage package,
+        public UniTask<Texture2D> PackageSheetTextureAsync(GameData.Resources.Animation.CreaturePackage package,
             int colorSet, GameObject owner, int fadeRung = 0) {
             bool indexed = Palette != null && Combat.CreaturePackages.DrawsAsIndices(package);
             var key = indexed ? (package, colorSet, fadeRung % 5) : (package, -1, 0);
-            if (_packageTextures.TryGetValue(key, out Texture2D cached) && cached != null) return cached;
-            Color[] palette = indexed ? Faded(await RemappedPaletteAsync(colorSet, owner), fadeRung) : null;
-            Texture2D tex = Combat.CreaturePackages.SheetTexture(package, palette);
-            _packageTextures[key] = tex;
-            return tex;
+            if (!_packageSheets.TryGetValue(key, out UniTaskCompletionSource<Texture2D> build)) {
+                build = new UniTaskCompletionSource<Texture2D>();
+                _packageSheets[key] = build;
+                BuildPackageSheetAsync(build, package, indexed, colorSet, owner, fadeRung).Forget();
+            }
+            return build.Task;
+        }
+
+        private async UniTaskVoid BuildPackageSheetAsync(UniTaskCompletionSource<Texture2D> build,
+            GameData.Resources.Animation.CreaturePackage package, bool indexed, int colorSet, GameObject owner, int fadeRung) {
+            try {
+                Color[] palette = indexed ? Faded(await RemappedPaletteAsync(colorSet, owner), fadeRung) : null;
+                Texture2D tex = Combat.CreaturePackages.SheetTexture(package, palette);
+                if (tex != null) _packageTextures.Add(tex);
+                build.TrySetResult(tex);
+            } catch (System.Exception e) {
+                build.TrySetException(e);
+            }
         }
 
         /// <summary>The palette seen through hit colour <paramref name="rung"/> (see <see cref="HitRemaps"/>).</summary>
