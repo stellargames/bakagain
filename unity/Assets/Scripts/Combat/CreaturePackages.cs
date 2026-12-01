@@ -9,7 +9,9 @@ namespace BakAgain.Combat {
     using GameData.Resources.Animation;
     using GameData.Resources.Creature;
     using GameData.Resources.Image;
+    using GameData.Resources.Palette;
     using UnityEngine;
+    using Color = UnityEngine.Color;
     using ILogger = Microsoft.Extensions.Logging.ILogger;
 
     /// <summary>
@@ -18,34 +20,70 @@ namespace BakAgain.Combat {
     /// creature drawn from that set, else none (the original). Looked up once per creature number per game.
     /// </summary>
     public static class CreaturePackages {
+        /// <summary>The palette an indexed sheet's PLTE must match to be drawn as palette indices. Every creature's
+        /// original art is in Z01's colours (other zones differ in some creature pens, so the CURRENT zone cannot be
+        /// the reference); <c>export-creature</c> writes Z01 as the PLTE.</summary>
+        internal const string ReferencePaletteKey = "Z01.PAL";
+
         private static readonly ILogger Logger = LogManager.LoggerFactory.CreateLogger(nameof(CreaturePackages));
-        private static readonly Dictionary<int, CreaturePackage> ByCreature = new();
-        private static readonly Dictionary<string, CreaturePackage> ByKey = new(StringComparer.OrdinalIgnoreCase);
-        private static readonly HashSet<string> FullColourLogged = new(StringComparer.OrdinalIgnoreCase);
-        private static CreatureBitmaps _bitmaps;
+        // In-flight lookups are shared, so twins resolved at the same time load (and log) a package once.
+        private static readonly Dictionary<int, UniTask<CreaturePackage>> ByCreature = new();
+        private static readonly Dictionary<string, UniTask<CreaturePackage>> ByKey = new(StringComparer.OrdinalIgnoreCase);
+        // Per loaded package: drawn as palette indices (true) or in full colour (false); decided once, at load.
+        private static readonly Dictionary<CreaturePackage, bool> AsIndices = new();
+        private static UniTask<CreatureBitmaps>? _bitmaps;
+        private static UniTask<PaletteResource>? _reference;
 
         /// <summary>The package that draws <paramref name="creatureNumber"/>, or null to draw the original.</summary>
-        public static async UniTask<CreaturePackage> FindAsync(int creatureNumber, IResourceProviderService provider, object owner) {
-            if (ByCreature.TryGetValue(creatureNumber, out CreaturePackage known)) {
-                return known;
+        public static UniTask<CreaturePackage> FindAsync(int creatureNumber, IResourceProviderService provider, object owner) {
+            if (!ByCreature.TryGetValue(creatureNumber, out UniTask<CreaturePackage> lookup)) {
+                lookup = Shared(() => FindUncachedAsync(creatureNumber, provider, owner));
+                ByCreature[creatureNumber] = lookup;
             }
+            return lookup;
+        }
+
+        private static async UniTask<CreaturePackage> FindUncachedAsync(int creatureNumber, IResourceProviderService provider, object owner) {
             CreaturePackage package = await LoadAsync(creatureNumber.ToString(), provider, owner);
-            if (package == null) {
-                _bitmaps ??= await provider.LoadAssetAsync<CreatureBitmaps>("BNAMES.DAT", owner);
-                string set = SetOf(_bitmaps, creatureNumber);
-                package = set == null ? null : await LoadAsync(set, provider, owner);
+            if (package != null) {
+                return package;
             }
-            ByCreature[creatureNumber] = package;
-            return package;
+            _bitmaps ??= Shared(() => provider.LoadAssetAsync<CreatureBitmaps>("BNAMES.DAT", owner));
+            string set = SetOf(await _bitmaps.Value, creatureNumber);
+            return set == null ? null : await LoadAsync(set, provider, owner);
+        }
+
+        // A task any number of callers may await, also while it runs (a Preserve()d UniTask allows only one
+        // awaiter until it completes).
+        private static UniTask<T> Shared<T>(Func<UniTask<T>> start) {
+            var source = new UniTaskCompletionSource<T>();
+            RunInto(start, source).Forget();
+            return source.Task;
+        }
+
+        private static async UniTaskVoid RunInto<T>(Func<UniTask<T>> start, UniTaskCompletionSource<T> source) {
+            try {
+                source.TrySetResult(await start());
+            } catch (Exception e) {
+                source.TrySetException(e);
+            }
         }
 
         /// <summary>Forget every lookup, so the next game reads the packages again (<see cref="ModLayers.Reset"/>).</summary>
         internal static void Forget() {
             ByCreature.Clear();
             ByKey.Clear();
-            FullColourLogged.Clear();
+            AsIndices.Clear();
             _bitmaps = null;
+            _reference = null;
         }
+
+        /// <summary>
+        /// Whether <paramref name="package"/>'s sheet is drawn as palette indices, through the zone palette, colour
+        /// set and hit colours like the originals; else in full colour from its PNG. Decided when it was loaded.
+        /// </summary>
+        public static bool DrawsAsIndices(CreaturePackage package) =>
+            package != null && AsIndices.TryGetValue(package, out bool indices) && indices;
 
         /// <summary>
         /// The drawing set of a creature: its first sprite key without the colour-set suffix and the bitmap digit
@@ -65,27 +103,42 @@ namespace BakAgain.Combat {
         }
 
         // One load (and one set of log lines) per package, however many creatures it draws.
-        private static async UniTask<CreaturePackage> LoadAsync(string id, IResourceProviderService provider, object owner) {
+        private static UniTask<CreaturePackage> LoadAsync(string id, IResourceProviderService provider, object owner) {
             string key = id + OverrideResourceLocator.CreatureExtension;
-            if (ByKey.TryGetValue(key, out CreaturePackage known)) {
-                return known;
+            if (!ByKey.TryGetValue(key, out UniTask<CreaturePackage> load)) {
+                load = Shared(() => LoadUncachedAsync(key, provider, owner));
+                ByKey[key] = load;
             }
+            return load;
+        }
+
+        private static async UniTask<CreaturePackage> LoadUncachedAsync(string key, IResourceProviderService provider, object owner) {
             CreaturePackage package = await provider.LoadAssetAsync<CreaturePackage>(key, owner);
-            ByKey[key] = package;
-            foreach (string warning in package?.Warnings ?? (IReadOnlyList<string>)Array.Empty<string>()) {
+            if (package == null) {
+                return null;
+            }
+            foreach (string warning in package.Warnings) {
                 Logger.LogWarning("{Warning}", warning);
+            }
+            bool indices = false;
+            if (package.IndexedSheet != null) {
+                _reference ??= Shared(() => provider.LoadAssetAsync<PaletteResource>(ReferencePaletteKey, owner));
+                indices = UsesGamePalette(package.IndexedSheet, await _reference.Value);
+            }
+            AsIndices[package] = indices;
+            if (!indices) {
+                Logger.LogWarning("Creature sheet '{Id}' is drawn in full colour: it is not indexed with the game palette ({Reference}), so it keeps its own colours (no colour set, no hit colour).",
+                    package.Id, ReferencePaletteKey);
             }
             return package;
         }
 
         /// <summary>
-        /// Whether <paramref name="package"/>'s sheet is drawn through the game's palette: indexed, with the
-        /// <paramref name="zonePalette"/>'s colour at every pen it uses (pen 0, transparent, excepted). Else it is
-        /// drawn in full colour from its PNG.
+        /// Whether <paramref name="sheet"/>'s PLTE has <paramref name="game"/>'s colour at every pen the sheet uses
+        /// (pen 0, transparent, excepted). False without a game palette.
         /// </summary>
-        public static bool UsesGamePalette(CreaturePackage package, Color[] zonePalette) {
-            PackageIndexedSheet sheet = package.IndexedSheet;
-            if (sheet == null || zonePalette == null) {
+        internal static bool UsesGamePalette(PackageIndexedSheet sheet, PaletteResource game) {
+            if (sheet == null || game?.Colors == null) {
                 return false;
             }
             var checkedPens = new bool[256];
@@ -94,12 +147,12 @@ namespace BakAgain.Combat {
                     continue;
                 }
                 checkedPens[pen] = true;
-                if (pen >= sheet.Palette.Length || pen >= zonePalette.Length) {
+                if (pen >= sheet.Palette.Length || pen >= game.Colors.Length) {
                     return false;
                 }
-                Color32 game = zonePalette[pen];
+                GameData.Resources.Palette.Color want = game.Colors[pen];
                 (byte r, byte g, byte b) = sheet.Palette[pen];
-                if (game.r != r || game.g != g || game.b != b) {
+                if (want.R != r || want.G != g || want.B != b) {
                     return false;
                 }
             }
@@ -108,8 +161,7 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// The sheet as a texture: through <paramref name="drawPalette"/> (the zone palette as the creature's colour set
-        /// and hit colour leave it, pen 0 transparent) when given, else in full colour from the PNG with one log line
-        /// per package. Point-sampled like the originals; a sheet drawn finer than the original (<c>Scale</c> &gt; 1)
+        /// and hit colour leave it, pen 0 transparent) when given, else in full colour from the PNG. Point-sampled like the originals; a sheet drawn finer than the original (<c>Scale</c> &gt; 1)
         /// is drawn smaller than its pixels, so it is mipmapped and trilinear like an HD frame (<c>HdFrames</c>).
         /// </summary>
         public static Texture2D SheetTexture(CreaturePackage package, Color[] drawPalette) {
@@ -118,10 +170,6 @@ namespace BakAgain.Combat {
                 var image = new BmImage(package.Id) { Width = sheet.Width, Height = sheet.Height, BitMapData = sheet.Indices };
                 texture = image.ToTexture2D(drawPalette, transparentIndex0: true);
             } else {
-                if (FullColourLogged.Add(package.Id)) {
-                    Logger.LogWarning("Creature sheet '{Id}' is drawn in full colour: it is not indexed with the game palette, so it keeps its own colours (no colour set, no hit colour).",
-                        package.Id);
-                }
                 texture = new Texture2D(2, 2, TextureFormat.RGBA32, mipChain: false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
                 if (package.SheetPng == null || !texture.LoadImage(package.SheetPng)) {
                     UnityObjectUtil.Destroy(texture);

@@ -46,6 +46,11 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
             _packageNotes = ExpectedLog.CaptureAll(new Regex("Creature package '[^']+': "));
             _provider = new OverrideBackedProvider();
             _provider.Fallback.Register("BNAMES.DAT", Bitmaps);
+            var z01 = new PaletteResource(CreaturePackages.ReferencePaletteKey);
+            for (int i = 0; i < 256; i++) {
+                z01.Colors[i] = new GameData.Resources.Palette.Color(GamePalette()[i].R, GamePalette()[i].G, GamePalette()[i].B);
+            }
+            _provider.Fallback.Register(CreaturePackages.ReferencePaletteKey, z01);
             _owner = new GameObject(nameof(CreaturePackageLoadingTests));
         }
 
@@ -106,6 +111,43 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
             Assert.AreEqual(FilterMode.Point, plain.filterMode, "an original-scale sheet is point-sampled");
         }
 
+        /// <summary>Zones differ in some creature pens; a sheet in Z01's colours is indices in every zone.</summary>
+        [Test]
+        public void AnIndexedSheetDrawsThroughEachZonesPalette() {
+            WritePackage("GNT", GamePalette());
+            Color[] otherZone = ZonePalette();
+            otherZone[5] = new Color32(200, 10, 10, 255);
+            using var fullColour = ExpectedLog.CaptureAll(new Regex("Creature sheet"));
+            CreaturePackage package = Find(7);
+            using WorldEntityRenderContext z01 = Context();
+            using WorldEntityRenderContext other = Context(otherZone);
+
+            Texture2D inZ01 = z01.PackageSheetTextureAsync(package, -1, _owner).GetAwaiter().GetResult();
+            Texture2D inOther = other.PackageSheetTextureAsync(package, -1, _owner).GetAwaiter().GetResult();
+
+            Assert.AreEqual(ZonePalette()[5], inZ01.GetPixel(1, 0));
+            Assert.AreEqual(otherZone[5], inOther.GetPixel(1, 0), "drawn through the current zone's palette");
+            CollectionAssert.IsEmpty(fullColour.Lines, "not drawn in full colour in either zone");
+        }
+
+        /// <summary>Twins looked up at the same time share one load of their set's package.</summary>
+        [Test]
+        public void TwinsLookedUpTogetherLoadThePackageOnce() {
+            WritePackage("GNT", GamePalette());
+            var gate = new UniTaskCompletionSource();
+            _provider.Gate = gate;
+
+            UniTask<CreaturePackage> giant = CreaturePackages.FindAsync(7, _provider, this);
+            UniTask<CreaturePackage> twin = CreaturePackages.FindAsync(8, _provider, this);
+            gate.TrySetResult();
+            CreaturePackage first = giant.GetAwaiter().GetResult();
+            CreaturePackage second = twin.GetAwaiter().GetResult();
+
+            Assert.AreSame(first, second);
+            Assert.AreEqual(1, _provider.PackageLoads, "one load of GNT.CREATURE");
+            Assert.AreEqual(first.Warnings.Count, _packageNotes.Lines.Count, "its warnings logged once");
+        }
+
         [Test]
         public void AFinerSheetIsMipmappedLikeAnHdFrame() {
             WritePackage("GNT", GamePalette(), creatureJson: "{\"Scale\":4}");
@@ -123,9 +165,10 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
             (byte, byte, byte)[] reordered = GamePalette();
             reordered[5] = (1, 2, 3);
             WritePackage("GNT", reordered);
-            CreaturePackage package = Find(7);
-            using WorldEntityRenderContext ctx = Context();
             ExpectedLog.Expect(LogType.Warning, new Regex("Creature sheet 'GNT'.*full colour"));
+            CreaturePackage package = Find(7);
+            Assert.IsFalse(CreaturePackages.DrawsAsIndices(package), "decided once, at load");
+            using WorldEntityRenderContext ctx = Context();
 
             Texture2D plain = ctx.PackageSheetTextureAsync(package, -1, _owner).GetAwaiter().GetResult();
             Texture2D twin = ctx.PackageSheetTextureAsync(package, 4, _owner).GetAwaiter().GetResult();
@@ -157,14 +200,14 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
         private CreaturePackage Find(int creature) =>
             CreaturePackages.FindAsync(creature, _provider, this).GetAwaiter().GetResult();
 
-        private WorldEntityRenderContext Context() {
+        private WorldEntityRenderContext Context(Color[] zone = null) {
             var cs4 = new ColorRemapTable("CS4.DAT");
             for (int i = 0; i < ColorRemapTable.Entries; i++) {
                 cs4.Lut[i] = (byte)(i == 5 ? 9 : i);
             }
             var provider = new FakeResourceProviderService();
             provider.Register("CS4.DAT", cs4);
-            return new WorldEntityRenderContext { Palette = ZonePalette(), ResourceProvider = provider };
+            return new WorldEntityRenderContext { Palette = zone ?? ZonePalette(), ResourceProvider = provider };
         }
 
         // Pen i of the "zone": distinct per pen, exactly representable as bytes.
@@ -257,11 +300,22 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
         private sealed class OverrideBackedProvider : IResourceProviderService {
             public readonly FakeResourceProviderService Fallback = new();
 
-            public UniTask<T> LoadAssetAsync<T>(object key, object owner) where T : class {
+            /// <summary>When set, a package load waits for it, as a real load is not instant.</summary>
+            public UniTaskCompletionSource Gate;
+
+            public int PackageLoads { get; private set; }
+
+            public async UniTask<T> LoadAssetAsync<T>(object key, object owner) where T : class {
                 if (new OverrideResourceLocator().Locate(key, typeof(T), out IList<IResourceLocation> at)) {
-                    return UniTask.FromResult((T)OverrideResourceProvider.LoadOverrideObject(at[0].InternalId, typeof(T), key.ToString()));
+                    if (typeof(T) == typeof(CreaturePackage)) {
+                        PackageLoads++;
+                        if (Gate != null) {
+                            await Gate.Task;
+                        }
+                    }
+                    return (T)OverrideResourceProvider.LoadOverrideObject(at[0].InternalId, typeof(T), key.ToString());
                 }
-                return Fallback.LoadAssetAsync<T>(key, owner);
+                return await Fallback.LoadAssetAsync<T>(key, owner);
             }
 
             public void ReleaseAssets(object owner) => Fallback.ReleaseAssets(owner);

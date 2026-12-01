@@ -234,14 +234,15 @@ namespace BakAgain.World {
         private readonly Dictionary<(GameData.Resources.Animation.CreaturePackage, int, int), Texture2D> _packageTextures = new();
 
         /// <summary>
-        /// A creature package's sheet (TASK-1166) as a texture. An indexed sheet in the game palette is drawn like the
-        /// originals: through this zone's palette, permuted for <paramref name="colorSet"/> and seen through hit colour
+        /// A creature package's sheet (TASK-1166) as a texture. A sheet drawn as indices
+        /// (<see cref="Combat.CreaturePackages.DrawsAsIndices"/>, decided at load) is drawn like the originals: through
+        /// this zone's palette, permuted for <paramref name="colorSet"/> and seen through hit colour
         /// <paramref name="fadeRung"/>, pen 0 transparent. Any other sheet is drawn in its own colours
         /// (<see cref="Combat.CreaturePackages.SheetTexture"/>). Null when the sheet cannot be decoded.
         /// </summary>
         public async UniTask<Texture2D> PackageSheetTextureAsync(GameData.Resources.Animation.CreaturePackage package,
             int colorSet, GameObject owner, int fadeRung = 0) {
-            bool indexed = Combat.CreaturePackages.UsesGamePalette(package, Palette);
+            bool indexed = Palette != null && Combat.CreaturePackages.DrawsAsIndices(package);
             var key = indexed ? (package, colorSet, fadeRung % 5) : (package, -1, 0);
             if (_packageTextures.TryGetValue(key, out Texture2D cached) && cached != null) return cached;
             Color[] palette = indexed ? Faded(await RemappedPaletteAsync(colorSet, owner), fadeRung) : null;
