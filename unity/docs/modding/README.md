@@ -24,6 +24,7 @@ hd-trees/
   BMX/<NAME>/<n>.back.png
   <EXT>/<NAME>.json            game data, e.g. DDX/<NAME>.json
   ObjectInfo/<any>.json        item records, by their Number
+  Creatures/<SET or n>/        a creature package: its own drawings and timing
   Resources/<path>.png         a built-in Enhanced picture, e.g. Resources/Enhanced/Sky/moon_large.png
   Resources/<path>.sf2         the music sound bank
   Lang/<code>/<code>.po        a translation (a language mod)
@@ -57,6 +58,9 @@ exactly this layout.
   weaknesses and resistances, and the monsters' flee thresholds. The game ships its own copy
   (`src/GameData/Content/combat-affinity.json` in the source); copy that and edit it. It is replaced
   whole.
+- **Creature animations**: the timing of every creature (`DAT/CREATANI.json`) and creature packages
+  (`Creatures/<SET>/` or `Creatures/<n>/`, an Aseprite sprite sheet export). See
+  [creature animations](creature-animations.md).
 - **3D models** (`Models/<zone>/<name>.glb`) are not supported yet: the current build loads them
   from nowhere (not from a mod, not from the dev folder), and a mod zip cannot carry them. See
   [replacing models](replacing-models.md) for the intended layout.
