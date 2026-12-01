@@ -112,6 +112,10 @@ namespace BakAgain.ResourceManagement {
                 return new TextAsset(File.ReadAllText(path)) { name = resourceId };
             }
 
+            if (resourceType == typeof(GameData.Resources.Animation.CreaturePackage)) {
+                return LoadCreaturePackage(path, resourceId);
+            }
+
             if (ShippedBaselines.TryGetValue(resourceType, out Func<string, object> createBaseline)) {
                 // Every layer's document applies, bottom-up (mod system spec 4.4), so two mods
                 // changing different fields of one table both take effect.
@@ -141,6 +145,47 @@ namespace BakAgain.ResourceManagement {
                 GameData.Resources.Dialog.DialogTextRuns.ToRuntime(modDialog);
             }
             return loaded;
+        }
+
+        /// <summary>
+        /// The creature package in the folder of <paramref name="creatureJsonPath"/> (TASK-1166): <c>creature.json</c>,
+        /// exactly one other <c>*.json</c> (the Aseprite sheet document) and the PNG its <c>meta.image</c> names, else
+        /// the folder's only PNG. Null, with one error naming the folder, when the package is broken: the creature
+        /// then draws as the original, and a mod never stops the game.
+        /// </summary>
+        internal static GameData.Resources.Animation.CreaturePackage LoadCreaturePackage(string creatureJsonPath, string resourceId) {
+            string folder = Path.GetDirectoryName(creatureJsonPath);
+            try {
+                var sheets = new List<string>();
+                foreach (string json in Directory.GetFiles(folder, "*.json")) {
+                    if (!string.Equals(json, creatureJsonPath, StringComparison.OrdinalIgnoreCase)) {
+                        sheets.Add(json);
+                    }
+                }
+                if (sheets.Count != 1) {
+                    throw new InvalidDataException($"it needs exactly one Aseprite sheet .json beside creature.json, found {sheets.Count}");
+                }
+                string sheetJson = File.ReadAllText(sheets[0]);
+                byte[] png = File.ReadAllBytes(SheetImage(folder, ResourceExtraction.Aseprite.AsepriteReader.Read(sheetJson).Image));
+                return ResourceExtraction.Aseprite.CreaturePackageReader.Read(
+                    Path.GetFileNameWithoutExtension(resourceId), File.ReadAllText(creatureJsonPath), sheetJson,
+                    ResourceExtraction.Imaging.IndexedPng.TryRead(png, out ResourceExtraction.Imaging.IndexedImage indexed) ? indexed : null,
+                    png);
+            } catch (Exception e) {
+                Logger.LogError("Creature package folder {Folder} not loaded, the creature draws as the original: {Reason}", folder, e.Message);
+                return null;
+            }
+        }
+
+        // The sheet's meta.image (Aseprite may write a path; the file is beside the JSON), else the folder's only PNG.
+        private static string SheetImage(string folder, string image) {
+            string named = string.IsNullOrEmpty(image) ? null : Path.Combine(folder, Path.GetFileName(image.Replace('\\', '/')));
+            if (named != null && File.Exists(named)) {
+                return named;
+            }
+            string[] pngs = Directory.GetFiles(folder, "*.png");
+            return pngs.Length == 1 ? pngs[0]
+                : throw new InvalidDataException($"the sheet image '{image}' is not there and the folder has {pngs.Length} PNGs, not one");
         }
 
         public OverrideResourceProvider() {
@@ -344,8 +389,10 @@ namespace BakAgain.ResourceManagement {
 
                 object result = LoadOverrideObject(
                     path, provideHandle.Location.ResourceType, provideHandle.Location.PrimaryKey);
-                provideHandle.Complete(result, result != null,
-                    result != null
+                // A broken creature package has logged its one error; served as nothing, the creature draws as the original.
+                bool served = result != null || provideHandle.Location.ResourceType == typeof(GameData.Resources.Animation.CreaturePackage);
+                provideHandle.Complete(result, served,
+                    served
                         ? null
                         : new Exception(
                             $"Object failed to load for location {provideHandle.Location.PrimaryKey}."));

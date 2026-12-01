@@ -23,9 +23,11 @@ namespace BakAgain.ResourceManagement {
                     if (extension == "Lang") {
                         continue;
                     }
-                    string[] files = extension == "BMX" ? Directory.GetDirectories(dir) : Directory.GetFiles(dir);
+                    bool creatures = string.Equals(extension, CreatureDirectory, StringComparison.OrdinalIgnoreCase);
+                    string[] files = extension == "BMX" || creatures ? Directory.GetDirectories(dir) : Directory.GetFiles(dir);
                     foreach (string file in files) {
-                        string key = Path.GetFileNameWithoutExtension(file) + '.' + extension;
+                        string key = creatures ? Path.GetFileName(file) + CreatureExtension
+                            : Path.GetFileNameWithoutExtension(file) + '.' + extension;
                         keys.Add(key);
                     }
                 }
@@ -67,7 +69,8 @@ namespace BakAgain.ResourceManagement {
         /// extension) is <c>Resources/</c> plus that path, with each extension
         /// <paramref name="type"/> can be read from, in the order tried:
         /// <c>Enhanced/Sky/moon_large</c> as a texture is <c>Resources/Enhanced/Sky</c>,
-        /// <c>moon_large.png</c> then <c>moon_large.jpg</c>.
+        /// <c>moon_large.png</c> then <c>moon_large.jpg</c>. A creature package <c>GNT.CREATURE</c> is the folder
+        /// <c>Creatures/GNT</c>, file <c>creature.json</c> (TASK-1166).
         /// </summary>
         internal static bool TryMapKey(string key, Type type, out string directory, out IReadOnlyList<string> filenames) {
             // A mod's replacement is one PNG whatever palette the screen hosts it under.
@@ -80,6 +83,11 @@ namespace BakAgain.ResourceManagement {
             }
             directory = null;
             filenames = null;
+            if (key.Length > CreatureExtension.Length && key.EndsWith(CreatureExtension, StringComparison.OrdinalIgnoreCase) && !key.Contains('#')) {
+                directory = Path.Join(CreatureDirectory, key[..^CreatureExtension.Length]);
+                filenames = new[] { "creature.json" };
+                return true;
+            }
             string filename = key;
 
             // Create a subdirectory path for sub-assets. So AIR1.BMX#0 becomes AIR1/0.BMX
@@ -109,6 +117,10 @@ namespace BakAgain.ResourceManagement {
             directory = Path.Join(extension[1..].ToUpperInvariant(), dirName);
             return true;
         }
+
+        /// <summary>The key suffix of a creature package (<c>GNT.CREATURE</c>, <c>31.CREATURE</c>) and its folder.</summary>
+        internal const string CreatureExtension = ".CREATURE";
+        internal const string CreatureDirectory = "Creatures";
 
         /// <summary>A built-in asset's path-style address (<c>Enhanced/Sky/moon_large</c>): a <c>/</c>, no extension.</summary>
         internal static bool IsBuiltInAddress(string key) => key.Contains('/') && !key.Contains('#') && !Path.HasExtension(key);

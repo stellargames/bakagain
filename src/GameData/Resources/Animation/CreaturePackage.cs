@@ -7,7 +7,8 @@ using System.Collections.Generic;
 /// on the sheet; <see cref="SpriteSourceSize"/> is where that picture sits on the frame's untrimmed canvas of
 /// <see cref="SourceSize"/> (for an untrimmed frame: 0,0 and the full size). <see cref="AnchorInFrame"/> (the
 /// feet point) is in untrimmed canvas coordinates, so a renderer places the trimmed rect at
-/// <c>SpriteSourceSize.X/Y - AnchorInFrame</c> relative to the feet. <see cref="Ticks"/> = arena frames at Normal.
+/// <c>SpriteSourceSize.X/Y - AnchorInFrame</c> relative to the feet. On a MIRRORED run the feet are at
+/// <c>SourceSize.W - AnchorInFrame.X</c>. <see cref="Ticks"/> = arena frames at Normal.
 /// </summary>
 public sealed record PackageFrame(SheetRect SheetRect, SheetRect SpriteSourceSize, SheetSize SourceSize, (int X, int Y) AnchorInFrame, int Ticks);
 
@@ -48,6 +49,10 @@ public sealed class CreaturePackage : IResource {
     public IReadOnlyDictionary<string, PackageTag> Tags { get; init; } = new Dictionary<string, PackageTag>();
 
     public PackageIndexedSheet? IndexedSheet { get; init; }
+
+    /// <summary>The sheet PNG as read from the package, for drawing it in full colour (an RGBA sheet, or an indexed
+    /// one whose palette is not the game's).</summary>
+    public byte[]? SheetPng { get; init; }
 
     /// <summary>The sheet PNG read as indexed colour.</summary>
     public bool Indexed => IndexedSheet != null;

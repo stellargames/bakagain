@@ -134,6 +134,7 @@ namespace BakAgain.World {
             foreach (var m in _spriteMaterials.Values) DestroyAsset(m);
             foreach (var m in _hdSpriteMaterials.Values) DestroyAsset(m);
             foreach (var t in _spriteTextures.Values) DestroyAsset(t);
+            foreach (var t in _packageTextures.Values) DestroyAsset(t);
             foreach (var m in _trackedMeshes) DestroyAsset(m);
 
             LayeredTerrainCache.Clear();
@@ -141,6 +142,7 @@ namespace BakAgain.World {
             _spriteMaterials.Clear();
             _hdSpriteMaterials.Clear();
             _spriteTextures.Clear();
+            _packageTextures.Clear();
             _trackedMeshes.Clear();
             _spriteLayers.Clear();
             SlotTextures.Clear();   // borrowed handles: drop the references, don't destroy
@@ -225,6 +227,26 @@ namespace BakAgain.World {
             Color[] palette = Faded(await RemappedPaletteAsync(colorSet, owner), fadeRung);
             var tex = img.ToTexture2D(palette, transparentIndex0: true);
             _spriteTextures[cacheKey] = tex;
+            return tex;
+        }
+
+        // Package sheets by (package, colour set, hit rung); a full-colour sheet is one texture whatever the set.
+        private readonly Dictionary<(GameData.Resources.Animation.CreaturePackage, int, int), Texture2D> _packageTextures = new();
+
+        /// <summary>
+        /// A creature package's sheet (TASK-1166) as a texture. An indexed sheet in the game palette is drawn like the
+        /// originals: through this zone's palette, permuted for <paramref name="colorSet"/> and seen through hit colour
+        /// <paramref name="fadeRung"/>, pen 0 transparent. Any other sheet is drawn in its own colours
+        /// (<see cref="Combat.CreaturePackages.SheetTexture"/>). Null when the sheet cannot be decoded.
+        /// </summary>
+        public async UniTask<Texture2D> PackageSheetTextureAsync(GameData.Resources.Animation.CreaturePackage package,
+            int colorSet, GameObject owner, int fadeRung = 0) {
+            bool indexed = Combat.CreaturePackages.UsesGamePalette(package, Palette);
+            var key = indexed ? (package, colorSet, fadeRung % 5) : (package, -1, 0);
+            if (_packageTextures.TryGetValue(key, out Texture2D cached) && cached != null) return cached;
+            Color[] palette = indexed ? Faded(await RemappedPaletteAsync(colorSet, owner), fadeRung) : null;
+            Texture2D tex = Combat.CreaturePackages.SheetTexture(package, palette);
+            _packageTextures[key] = tex;
             return tex;
         }
 

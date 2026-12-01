@@ -18,7 +18,7 @@ using ResourceExtraction.Imaging;
 public static class CreaturePackageReader {
     private static readonly Regex KindTag = new(@"^([a-z]+)_([0-7])$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
-    public static CreaturePackage Read(string id, string creatureJson, string sheetJson, IndexedImage? indexed) {
+    public static CreaturePackage Read(string id, string creatureJson, string sheetJson, IndexedImage? indexed, byte[]? sheetPng = null) {
         var warnings = new List<string>();
         (float scale, double? pixelSize, (int, int)? anchor) = ReadCreature(id, creatureJson);
         AsepriteSheet sheet = AsepriteReader.Read(sheetJson);
@@ -40,7 +40,7 @@ public static class CreaturePackageReader {
             : new PackageIndexedSheet(indexed.Width, indexed.Height, indexed.Indices, indexed.Palette);
         var package = new CreaturePackage(id) {
             Scale = scale, PixelSize = pixelSize, Anchor = anchor, Frames = frames, Tags = tags,
-            IndexedSheet = indexedSheet, Warnings = warnings,
+            IndexedSheet = indexedSheet, SheetPng = sheetPng, Warnings = warnings,
         };
 
         if (CreatureAnimationResolver.LowestFacing(package, CreatureAnimationKind.Idle) == null) {
