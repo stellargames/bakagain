@@ -117,6 +117,31 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.That(Vector3.Distance(before.max, after.max), Is.LessThan(0.01f), $"{before} vs {after}");
         });
 
+        /// <summary>creature.json's FrameSizes gives a frame its own world size per original pixel (the original sizes
+        /// each frame by its own SizeScale): the standing frame (the builder's billboard) and a swing frame (the
+        /// sprite's) are drawn at their own size, a frame without an entry at the package's (the median, 6.4 here).</summary>
+        [UnityTest]
+        public IEnumerator AFrameWithItsOwnSizeIsDrawnAtThatSize() => UniTask.ToCoroutine(async () => {
+            (GameObject original, _) = await BuildAsync(downed: false);
+            Vector3 originalSize = DrawnQuad(original).size;
+
+            CreaturePackages.Forget();
+            UsePackage("{\"Scale\":1,\"Anchor\":[5,9],\"FrameSizes\":{\"f0\":12.8,\"f9\":3.2}}");
+            (GameObject package, _) = await BuildAsync(downed: false);
+            Assert.AreEqual(0, FrameOnScreen(package));
+            Vector3 standing = DrawnQuad(package).size;
+            Assert.That(standing.x, Is.EqualTo(originalSize.x * 2).Within(0.001f), "f0 at 12.8 per pixel: twice the median's width");
+            Assert.That(standing.y, Is.EqualTo(originalSize.y * 2).Within(0.001f), "and height");
+
+            var sprite = package.GetComponent<DirectionalSprite>();
+            (_, _, Vector3 swing) = await sprite.BuildPackageFrameAsync(9, 0);
+            (_, _, Vector3 plain) = await sprite.BuildPackageFrameAsync(10, 0);
+            Assert.That(swing.x, Is.EqualTo(plain.x / 2).Within(0.0001f), "f9 at 3.2: half the width of f10 at the median");
+            Assert.That(swing.y, Is.EqualTo(plain.y / 2).Within(0.0001f));
+            Assert.That(Mathf.Abs(package.transform.localScale.x), Is.EqualTo(plain.x * 2).Within(0.0001f),
+                "a frame without an entry is the package's size: f0's half");
+        });
+
         [UnityTest]
         public IEnumerator APackageCorpseIsTheLastDeathFrame() => UniTask.ToCoroutine(async () => {
             UsePackage();
@@ -229,7 +254,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         private const string Creature = "{\"Scale\":1,\"Anchor\":[5,9]}";
 
-        private void UsePackage() {
+        private void UsePackage(string creature = Creature) {
             var indices = new byte[SheetFrames * FrameW * FrameH];
             for (int i = 0; i < indices.Length; i++) {
                 indices[i] = 1;
@@ -238,7 +263,7 @@ namespace BakAgain.Tests.PlayMode.World {
             for (int i = 0; i < 256; i++) {
                 palette[i] = ((byte)i, (byte)i, (byte)i);
             }
-            _provider.Register($"{Goblin}.CREATURE", CreaturePackageReader.Read($"{Goblin}", Creature, Sheet(),
+            _provider.Register($"{Goblin}.CREATURE", CreaturePackageReader.Read($"{Goblin}", creature, Sheet(),
                 new IndexedImage(SheetFrames * FrameW, FrameH, indices, palette)));
         }
 

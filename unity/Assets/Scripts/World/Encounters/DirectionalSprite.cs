@@ -98,7 +98,8 @@ namespace BakAgain.World.Encounters {
                 return (null, null, default);
             }
             (Mesh mesh, Vector3 scale) = TblSpriteConverter.BuildBillboard(
-                _package.Frames[sheetFrame], _worldPerSheetPixel, sheet.width, sheet.height);
+                _package.Frames[sheetFrame], CreatureAnimationResolver.FrameWorldPerSheetPixel(_package, sheetFrame, _worldPerSheetPixel),
+                sheet.width, sheet.height);
             _ctx.TrackMesh(mesh);
             return (sheet, mesh, scale);
         }

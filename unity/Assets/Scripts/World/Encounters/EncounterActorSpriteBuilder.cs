@@ -296,7 +296,8 @@ namespace BakAgain.World.Encounters {
                 column = packageFrame;
                 tex = sheet;
                 (mesh, localScale) = TblSpriteConverter.BuildBillboard(
-                    package.Frames[packageFrame], worldPerSheetPixel, sheet.width, sheet.height);
+                    package.Frames[packageFrame], CreatureAnimationResolver.FrameWorldPerSheetPixel(package, packageFrame, worldPerSheetPixel),
+                    sheet.width, sheet.height);
             } else {
                 tex = await ctx.LoadSpriteTextureAsync(
                     $"{setName}#{face.BitmapIndex}", parent.gameObject);

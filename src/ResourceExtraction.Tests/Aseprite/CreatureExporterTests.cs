@@ -62,46 +62,16 @@ public class CreatureExporterTests(ITestOutputHelper output) {
             Assert.Equal(Z01(provider), sheet.Palette);
             Assert.Equal(0, sheet.Alpha![0]);
 
-            ZoneTableEntry entry = Table(provider).Entries.Single(e => e.Index == 53);
-            CreatureSprite goblin = Bitmaps(provider).Creatures.Single(c => c.CreatureId == 53);
-            int runs = 0;
-            foreach ((CreatureAnimationKind kind, AnimationRule rule) in Rules.Animations) {
-                MeshRecord? mesh = entry.Dat.Lods[0].Meshes.FirstOrDefault(m => m.RuntimeFlagsIndex == rule.Slot);
-                if (mesh == null) {
-                    Assert.Null(CreatureAnimationResolver.LowestFacing(p, kind));
-                    continue;
-                }
-                ImageSet set = Images(provider, goblin.SpriteKeys[rule.Bitmap]);
-                for (int o = 0; o < 8; o++) {
-                    OriginalRun run = CreatureAnimationResolver.RunFor(Rules, kind, o);
-                    List<SpriteBMeshFace> faces = mesh.MeshFaces.Skip(run.Start).Take(run.Frames).OfType<SpriteBMeshFace>().ToList();
-                    CreatureAnimationResolver.PackageRun pr = CreatureAnimationResolver.RunFor(p, kind, o);
-                    Assert.StartsWith(kind.ToString().ToLowerInvariant() + "_", pr.Tag);
-                    Assert.Equal(run.Mirrored, pr.Mirrored);
-                    Assert.Equal(faces.Count, pr.FrameIndices.Count);
-                    if (kind == CreatureAnimationKind.Idle) {
-                        Assert.Equal(CreatureAnimationResolver.WalkColumn(Rules, o, out bool walkMirrored), run.Start);
-                        Assert.Equal(walkMirrored, pr.Mirrored);
-                    }
-                    for (int i = 0; i < faces.Count; i++) {
-                        AssertSamePicture(sheet, p.Frames[pr.FrameIndices[i]], set.Images[faces[i].BitmapIndex], faces[i], $"{pr.Tag}[{i}] for octant {o}");
-                        foreach (int roll in Rolls) {
-                            foreach (bool first in new[] { true, false }) {
-                                bool f = first && i == 0;
-                                Assert.Equal(CreatureAnimationResolver.FrameTicks(rule.Duration, roll, f),
-                                    CreatureAnimationResolver.PackageFrameTicks(p, pr, i, roll, f));
-                            }
-                        }
-                    }
-                    runs++;
-                }
-            }
+            int runs = AssertPlaysLikeTheOriginal(provider, p, sheet, 53);
             Assert.Equal(5 * 8, runs);   // idle, death, swing, thrust, crossbow (the goblin has no wind-up or cast mesh)
         } finally {
             Directory.Delete(tmp, true);
         }
     }
 
+    /// <summary>Per frame, the package's world size per original pixel (its FrameSizes entry, else PixelSize) against
+    /// the original face's own, for every creature through the package the game picks (its number, else its set), over
+    /// every frame its runs play. Prints the worst per creature.</summary>
     [SkippableFact]
     public void ExportedSizesStayWithinFivePercent() {
         string? game = GameDir();
@@ -117,36 +87,64 @@ public class CreatureExporterTests(ITestOutputHelper output) {
                 if (entry == null) {
                     continue;
                 }
-                string set = CreatureExporter.SetOf(c.SpriteKeys[0]);
-                double pixelSize = JsonDocument.Parse(File.ReadAllText(Path.Combine(tmp, "Creatures", set, "creature.json")))
-                    .RootElement.GetProperty("PixelSize").GetDouble();
+                string id = Directory.Exists(Path.Combine(tmp, "Creatures", c.CreatureId.ToString())) ? c.CreatureId.ToString() : CreatureExporter.SetOf(c.SpriteKeys[0]);
+                (CreaturePackage p, _) = ReadPackage(Path.Combine(tmp, "Creatures", id), id);
                 double max = 0;
-                int frames = 0, over = 0;
-                foreach (AnimationRule rule in Rules.Animations.Values) {
+                int frames = 0;
+                foreach ((CreatureAnimationKind kind, AnimationRule rule) in Rules.Animations) {
                     MeshRecord? mesh = entry.Dat.Lods[0].Meshes.FirstOrDefault(m => m.RuntimeFlagsIndex == rule.Slot);
                     if (mesh == null || c.SpriteKeys.Count <= rule.Bitmap) {
                         continue;
                     }
                     ImageSet images = Images(provider, c.SpriteKeys[rule.Bitmap]);
-                    foreach (SpriteBMeshFace face in mesh.MeshFaces.OfType<SpriteBMeshFace>().Where(f => f.BitmapIndex < images.Images.Count)) {
-                        BmImage image = images.Images[face.BitmapIndex];
-                        double own = SpriteBMeshFace.WorldPerOriginalPixel(
-                            SpriteBMeshFace.WorldExtentFor(face.SizeScale, entry.Dat.Extent), image.Width, image.Height);
-                        double deviation = Math.Abs(pixelSize - own) / own;
-                        max = Math.Max(max, deviation);
-                        frames++;
-                        over += deviation > 0.05 ? 1 : 0;
+                    for (int o = 0; o < 8; o++) {
+                        OriginalRun run = CreatureAnimationResolver.RunFor(Rules, kind, o);
+                        List<SpriteBMeshFace> faces = mesh.MeshFaces.Skip(run.Start).Take(run.Frames).OfType<SpriteBMeshFace>()
+                            .Where(f => f.BitmapIndex < images.Images.Count).ToList();
+                        if (faces.Count == 0) {
+                            continue;
+                        }
+                        CreatureAnimationResolver.PackageRun pr = CreatureAnimationResolver.RunFor(p, kind, o);
+                        Assert.Equal(faces.Count, pr.FrameIndices.Count);
+                        for (int i = 0; i < faces.Count; i++) {
+                            double own = OwnSize(faces[i], entry, images.Images[faces[i].BitmapIndex]);
+                            double package = CreatureAnimationResolver.FrameWorldPerSheetPixel(p, pr.FrameIndices[i], p.PixelSize!.Value / p.Scale);
+                            max = Math.Max(max, Math.Abs(package - own) / own);
+                            frames++;
+                        }
                     }
                 }
-                output.WriteLine($"{c.CreatureId,3} {set,-4} pixelSize {pixelSize:F3}  max deviation {max:P2}, {over} of {frames} frames over 5%");
+                output.WriteLine($"{c.CreatureId,3} {id,-4} max deviation {max:P4} over {frames} frames");
                 worst = Math.Max(worst, max);
             }
-            output.WriteLine($"worst {worst:P2}");
-            // ponytail: the spec's 5% bound rests on "~3% on some frames" (goblin swing); measured, one PixelSize per
-            // creature misses the original's per-frame SizeScale by 10-36% (72% on the troll's placeholder TRO3), so the
-            // bound is reported as a skip, not passed or failed, until the owner picks a bound or a per-frame size (TASK-1166).
-            Skip.If(worst > 0.05, $"Known: one PixelSize per creature differs from the original's per-frame size by up to {worst:P2} (spec bound 5%; see the test output)");
+            output.WriteLine($"worst {worst:P4}");
             Assert.True(worst <= 0.05, $"a frame differs from the original by {worst:P2}");
+        } finally {
+            Directory.Delete(tmp, true);
+        }
+    }
+
+    /// <summary>A twin drawn from other crossbow/wind-up/cast art than its set's first creature gets a package of its own,
+    /// so `all` reproduces every creature (MOR 21/63 MOR4, OGR 35/37 OGR4, ROG 30 ROG4).</summary>
+    [SkippableFact]
+    public void TwinsWithTheirOwnArtGetTheirOwnPackage() {
+        string? game = GameDir();
+        Skip.If(game == null, "OriginalGame/ not found");
+        var provider = new GeneralResourceProvider(game!);
+        string tmp = TempDir();
+        try {
+            CreatureExporter.Export(provider, "all", tmp, rgba: false);
+            int[] numbers = Directory.GetDirectories(Path.Combine(tmp, "Creatures")).Select(Path.GetFileName)
+                .Where(n => n!.All(char.IsDigit)).Select(int.Parse!).OrderBy(n => n).ToArray();
+            Assert.Equal(new[] { 21, 30, 35, 37, 63 }, numbers);
+            foreach (int n in numbers) {
+                (CreaturePackage p, IndexedImage sheet) = ReadPackage(Path.Combine(tmp, "Creatures", n.ToString()), n.ToString());
+                Assert.True(AssertPlaysLikeTheOriginal(provider, p, sheet, n) > 0);
+            }
+
+            string mor = Path.Combine(tmp, "mor");
+            CreatureExporter.Export(provider, "MOR", mor, rgba: false);   // SET mode writes the set's twins too
+            Assert.Equal(new[] { "21", "63", "MOR" }, Directory.GetDirectories(Path.Combine(mor, "Creatures")).Select(Path.GetFileName).OrderBy(n => n, StringComparer.Ordinal));
         } finally {
             Directory.Delete(tmp, true);
         }
@@ -160,7 +158,8 @@ public class CreatureExporterTests(ITestOutputHelper output) {
         string tmp = TempDir();
         try {
             CreatureExporter.Export(provider, "all", tmp, rgba: false);
-            string[] sets = Directory.GetDirectories(Path.Combine(tmp, "Creatures")).Select(Path.GetFileName).OrderBy(s => s).ToArray()!;
+            string[] sets = Directory.GetDirectories(Path.Combine(tmp, "Creatures")).Select(Path.GetFileName)
+                .Where(n => !n!.All(char.IsDigit)).OrderBy(s => s).ToArray()!;
             Assert.Equal(31, sets.Length);
             foreach (string set in sets) {
                 Assert.Equal(new[] { "creature.json", set + ".json", set + ".png" }.OrderBy(s => s, StringComparer.Ordinal),
@@ -193,6 +192,57 @@ public class CreatureExporterTests(ITestOutputHelper output) {
             Directory.Delete(tmp, true);
         }
     }
+
+    /// <summary>For every animation the creature has x octants 0..7: the package run is the original run (tag kind, mirror,
+    /// frame count, the walk column for the idle), every frame's pixels are the original bitmap's at its anchor, its world
+    /// size per original pixel is the face's own, and its ticks are the rule's. Returns the runs checked.</summary>
+    private static int AssertPlaysLikeTheOriginal(GeneralResourceProvider provider, CreaturePackage p, IndexedImage sheet, int creatureNumber) {
+        ZoneTableEntry entry = Table(provider).Entries.Single(e => e.Index == creatureNumber);
+        CreatureSprite creature = Bitmaps(provider).Creatures.Single(c => c.CreatureId == creatureNumber);
+        int runs = 0;
+        foreach ((CreatureAnimationKind kind, AnimationRule rule) in Rules.Animations) {
+            MeshRecord? mesh = entry.Dat.Lods[0].Meshes.FirstOrDefault(m => m.RuntimeFlagsIndex == rule.Slot);
+            if (mesh == null) {
+                Assert.Null(CreatureAnimationResolver.LowestFacing(p, kind));
+                continue;
+            }
+            ImageSet set = Images(provider, creature.SpriteKeys[rule.Bitmap]);
+            for (int o = 0; o < 8; o++) {
+                OriginalRun run = CreatureAnimationResolver.RunFor(Rules, kind, o);
+                List<SpriteBMeshFace> faces = mesh.MeshFaces.Skip(run.Start).Take(run.Frames).OfType<SpriteBMeshFace>()
+                    .Where(f => f.BitmapIndex < set.Images.Count).ToList();
+                if (faces.Count == 0) {
+                    continue;   // the original has no picture here (e.g. SER's wind-up mesh stops at octant 2)
+                }
+                CreatureAnimationResolver.PackageRun pr = CreatureAnimationResolver.RunFor(p, kind, o);
+                Assert.StartsWith(kind.ToString().ToLowerInvariant() + "_", pr.Tag);
+                Assert.Equal(run.Mirrored, pr.Mirrored);
+                Assert.Equal(faces.Count, pr.FrameIndices.Count);
+                if (kind == CreatureAnimationKind.Idle) {
+                    Assert.Equal(CreatureAnimationResolver.WalkColumn(Rules, o, out bool walkMirrored), run.Start);
+                    Assert.Equal(walkMirrored, pr.Mirrored);
+                }
+                for (int i = 0; i < faces.Count; i++) {
+                    BmImage image = set.Images[faces[i].BitmapIndex];
+                    PackageFrame frame = p.Frames[pr.FrameIndices[i]];
+                    AssertSamePicture(sheet, frame, image, faces[i], $"{creatureNumber} {pr.Tag}[{i}] for octant {o}");
+                    Assert.Equal(OwnSize(faces[i], entry, image), frame.WorldPerOriginalPixel!.Value, 9);
+                    foreach (int roll in Rolls) {
+                        foreach (bool first in new[] { true, false }) {
+                            bool f = first && i == 0;
+                            Assert.Equal(CreatureAnimationResolver.FrameTicks(rule.Duration, roll, f),
+                                CreatureAnimationResolver.PackageFrameTicks(p, pr, i, roll, f));
+                        }
+                    }
+                }
+                runs++;
+            }
+        }
+        return runs;
+    }
+
+    private static double OwnSize(SpriteBMeshFace face, ZoneTableEntry entry, BmImage image) =>
+        SpriteBMeshFace.WorldPerOriginalPixel(SpriteBMeshFace.WorldExtentFor(face.SizeScale, entry.Dat.Extent), image.Width, image.Height);
 
     // Every pixel of the sheet frame is the original bitmap's, placed so the face's anchor is the frame's anchor; outside it, 0.
     private static void AssertSamePicture(IndexedImage sheet, PackageFrame frame, BmImage image, SpriteBMeshFace face, string what) {

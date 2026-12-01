@@ -23,7 +23,8 @@ using ResourceExtraction.Providers;
 /// the faces the original's run shows (<see cref="CreatureAnimationResolver.RunFor(CreatureAnimationRules, CreatureAnimationKind, int)"/>
 /// over the creature's COMBAT.TBL mesh for the slot), at original pixel size, every frame on one untrimmed canvas
 /// with its TBL anchor on the canvas's <c>anchor</c> slice pivot. One row per tag, <see cref="Gap"/> transparent
-/// pixels between frames and around the edge. Indexed with Z01.PAL (index 0 transparent) unless RGBA.
+/// pixels between frames and around the edge. Indexed with Z01.PAL (index 0 transparent) unless RGBA. Each frame's world
+/// size per original pixel is its face's own (<c>FrameSizes</c>), as the original sizes every frame by its own SizeScale.
 /// </summary>
 public static class CreatureExporter {
     /// <summary>Transparent pixels between frames and around the sheet, so a mipmapped redraw does not bleed.</summary>
@@ -31,7 +32,9 @@ public static class CreatureExporter {
 
     /// <summary>Exports <paramref name="setOrNumber"/> into <c>&lt;outDir&gt;/Creatures/&lt;SET or n&gt;/</c>: a drawing set
     /// (<c>GOB</c>, base colours, for every twin), a creature number (that creature; with <paramref name="rgba"/> in its
-    /// own colour set), or <c>all</c> (every drawing set). Returns the folders written.</summary>
+    /// own colour set), or <c>all</c> (every drawing set). A set (and <c>all</c>) also writes <c>Creatures/&lt;n&gt;/</c> for each
+    /// twin drawn from other bitmaps than the set's first creature (MOR4 for MOR3), so every creature is reproduced.
+    /// <c>creature.json</c> carries each frame's own size (<c>FrameSizes</c>). Returns the folders written.</summary>
     public static IReadOnlyList<string> Export(GeneralResourceProvider provider, string setOrNumber, string outDir, bool rgba) {
         var source = new Source(provider);
         List<CreatureSprite> creatures = source.Bitmaps.Creatures
@@ -39,16 +42,25 @@ public static class CreatureExporter {
             .OrderBy(c => c.CreatureId).ToList();
 
         var targets = new List<(string Id, CreatureSprite Creature, bool OwnColours)>();
-        if (string.Equals(setOrNumber, "all", StringComparison.OrdinalIgnoreCase)) {
-            targets.AddRange(creatures.GroupBy(c => SetOf(c.SpriteKeys[0])).Select(g => (g.Key, g.First(), false)));
-        } else if (int.TryParse(setOrNumber, NumberStyles.None, CultureInfo.InvariantCulture, out int number)) {
+        if (int.TryParse(setOrNumber, NumberStyles.None, CultureInfo.InvariantCulture, out int number)) {
             CreatureSprite c = creatures.FirstOrDefault(x => x.CreatureId == number)
                 ?? throw new ArgumentException($"Creature {number} has no bitmaps or no COMBAT.TBL entry.");
             targets.Add((number.ToString(CultureInfo.InvariantCulture), c, rgba));
         } else {
-            CreatureSprite c = creatures.FirstOrDefault(x => string.Equals(SetOf(x.SpriteKeys[0]), setOrNumber, StringComparison.OrdinalIgnoreCase))
-                ?? throw new ArgumentException($"No creature is drawn from a set '{setOrNumber}'.");
-            targets.Add((SetOf(c.SpriteKeys[0]), c, false));
+            bool all = string.Equals(setOrNumber, "all", StringComparison.OrdinalIgnoreCase);
+            var sets = creatures.GroupBy(c => SetOf(c.SpriteKeys[0]))
+                .Where(g => all || string.Equals(g.Key, setOrNumber, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (sets.Count == 0) {
+                throw new ArgumentException($"No creature is drawn from a set '{setOrNumber}'.");
+            }
+            foreach (IGrouping<string, CreatureSprite> set in sets) {
+                // The set's package draws every twin from its first creature's bitmaps; a twin drawn from other bitmaps
+                // (MOR4 for MOR3: another crossbow, wind-up and cast) gets its own, which the game looks up first.
+                CreatureSprite first = set.First();
+                targets.Add((set.Key, first, false));
+                targets.AddRange(set.Skip(1).Where(t => !BaseStems(t).SequenceEqual(BaseStems(first)))
+                    .Select(t => (t.CreatureId.ToString(CultureInfo.InvariantCulture), t, false)));
+            }
         }
 
         var written = new List<string>();
@@ -66,7 +78,10 @@ public static class CreatureExporter {
     public static string SetOf(string spriteKey) =>
         CreatureColorSet.ParseVariantKey(spriteKey).baseStem.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
 
-    private sealed record Picture(string Tag, AnimationRule Rule, SpriteBMeshFace Face, int W, int H, byte[] Pixels);
+    private static IEnumerable<string> BaseStems(CreatureSprite c) => c.SpriteKeys.Select(k => CreatureColorSet.ParseVariantKey(k).baseStem);
+
+    /// <summary>A face's picture at original pixels and its own world units per original pixel.</summary>
+    private sealed record Picture(string Tag, AnimationRule Rule, SpriteBMeshFace Face, int W, int H, byte[] Pixels, double Size);
 
     private static void ExportOne(Source source, string id, CreatureSprite creature, bool ownColours, bool rgba, string dir) {
         ZoneTableEntry entry = source.EntryFor(creature.CreatureId)!;
@@ -87,8 +102,9 @@ public static class CreatureExporter {
                 var pictures = mesh.MeshFaces.Skip(run.Start).Take(run.Frames).OfType<SpriteBMeshFace>()
                     .Where(f => f.BitmapIndex < set.Images.Count)
                     .Select(f => {
-                        (byte[] px, int w, int h) = OriginalPixels(set.Images[f.BitmapIndex]);
-                        return new Picture(tag, rule, f, w, h, px);
+                        BmImage image = set.Images[f.BitmapIndex];
+                        (byte[] px, int w, int h) = OriginalPixels(image);
+                        return new Picture(tag, rule, f, w, h, px, WorldPerOriginalPixel(f, entry, image));
                     }).ToList();
                 if (pictures.Count > 0) {
                     tags.Add((tag, rule, pictures));
@@ -111,6 +127,7 @@ public static class CreatureExporter {
         var frames = new List<AsepriteFrame>();
         var frameTags = new List<AsepriteTag>();
         var keys = new List<AsepriteSliceKey>();
+        var frameSizes = new List<(string Name, double Size)>();
         var canvas = new SheetRect(0, 0, canvasW, canvasH);
         for (int row = 0; row < tags.Count; row++) {
             (string name, AnimationRule rule, List<Picture> pictures) = tags[row];
@@ -123,6 +140,7 @@ public static class CreatureExporter {
                     Array.Copy(p.Pixels, y * p.W, indices, (top + y) * sheetW + left, p.W);
                 }
                 keys.Add(new AsepriteSliceKey(frames.Count, canvas, (pivotX, pivotY)));
+                frameSizes.Add(($"{id} {frames.Count}", p.Size));
                 frames.Add(new AsepriteFrame($"{id} {frames.Count}", new SheetRect(cellX, cellY, canvasW, canvasH), false,
                     canvas, new SheetSize(canvasW, canvasH), rule.Duration.Ms ?? rule.Duration.Min ?? rule.Duration.Max ?? 60));
             }
@@ -142,9 +160,29 @@ public static class CreatureExporter {
         var sheet = new AsepriteSheet(frames, frameTags, new[] { new AsepriteSlice("anchor", keys) }, id + ".png", new SheetSize(sheetW, sheetH));
         File.WriteAllBytes(Path.Combine(dir, id + ".png"), png);
         File.WriteAllText(Path.Combine(dir, id + ".json"), AsepriteWriter.Write(sheet, rgba ? "RGBA8888" : "I8"));
-        File.WriteAllText(Path.Combine(dir, "creature.json"),
-            "{\n  \"Scale\": 1,\n  \"PixelSize\": " + PixelSize(source, entry, creature).ToString("R", CultureInfo.InvariantCulture) + "\n}\n");
+        File.WriteAllText(Path.Combine(dir, "creature.json"), CreatureJson(PixelSize(source, entry, creature), frameSizes));
     }
+
+    // {"Scale": 1, "PixelSize": median, "FrameSizes": {frame name: its face's own size}}: the original sizes each frame by
+    // its own TBL SizeScale, 10-45% apart within one run, so one size per creature or per tag cannot reproduce it.
+    private static string CreatureJson(double pixelSize, List<(string Name, double Size)> frameSizes) {
+        var ms = new MemoryStream();
+        using (var w = new Utf8JsonWriter(ms, new JsonWriterOptions { Indented = true })) {
+            w.WriteStartObject();
+            w.WriteNumber("Scale", 1);
+            w.WriteNumber("PixelSize", pixelSize);
+            w.WriteStartObject("FrameSizes");
+            foreach ((string name, double size) in frameSizes) {
+                w.WriteNumber(name, size);
+            }
+            w.WriteEndObject();
+            w.WriteEndObject();
+        }
+        return Encoding.UTF8.GetString(ms.ToArray()) + "\n";
+    }
+
+    private static double WorldPerOriginalPixel(SpriteBMeshFace f, ZoneTableEntry entry, BmImage image) =>
+        SpriteBMeshFace.WorldPerOriginalPixel(SpriteBMeshFace.WorldExtentFor(f.SizeScale, entry.Dat.Extent), image.Width, image.Height);
 
     // {"random":[min,max],"first":ms}: what CreaturePackageReader turns back into the rule's re-rolled duration.
     private static string? TagData(AnimationDuration d) {
@@ -169,8 +207,7 @@ public static class CreatureExporter {
             }
             ImageSet set = source.Images(creature.SpriteKeys[bitmap], false);
             foreach (SpriteBMeshFace f in mesh.MeshFaces.OfType<SpriteBMeshFace>().Where(f => f.BitmapIndex < set.Images.Count)) {
-                BmImage image = set.Images[f.BitmapIndex];
-                sizes.Add(SpriteBMeshFace.WorldPerOriginalPixel(SpriteBMeshFace.WorldExtentFor(f.SizeScale, entry.Dat.Extent), image.Width, image.Height));
+                sizes.Add(WorldPerOriginalPixel(f, entry, set.Images[f.BitmapIndex]));
             }
         }
         return CreatureAnimationResolver.WorldPerSheetPixel(new CreaturePackage("median") { Scale = 1 }, sizes)

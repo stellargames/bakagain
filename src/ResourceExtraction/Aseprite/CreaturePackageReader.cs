@@ -20,14 +20,19 @@ public static class CreaturePackageReader {
 
     public static CreaturePackage Read(string id, string creatureJson, string sheetJson, IndexedImage? indexed, byte[]? sheetPng = null) {
         var warnings = new List<string>();
-        (float scale, double? pixelSize, (int, int)? anchor) = ReadCreature(id, creatureJson);
+        (float scale, double? pixelSize, (int, int)? anchor, Dictionary<string, double> frameSizes) = ReadCreature(id, creatureJson);
         AsepriteSheet sheet = AsepriteReader.Read(sheetJson);
+        string[] unknown = frameSizes.Keys.Where(k => sheet.Frames.All(f => f.Name != k)).ToArray();
+        if (unknown.Length > 0) {
+            warnings.Add($"Creature package '{id}': creature.json FrameSizes names no frame of the sheet: {string.Join(", ", unknown)}; ignored.");
+        }
 
         AsepriteSlice? slice = sheet.Slices.FirstOrDefault(s => string.Equals(s.Name, "anchor", StringComparison.OrdinalIgnoreCase));
         var frames = sheet.Frames.Select((f, i) => new PackageFrame(
             f.Frame, f.SpriteSourceSize, f.SourceSize,
             SliceAnchor(slice, i) ?? anchor ?? (f.SourceSize.W / 2, f.SourceSize.H),
-            CreatureAnimationResolver.MsToTicks(f.DurationMs))).ToList();
+            CreatureAnimationResolver.MsToTicks(f.DurationMs),
+            frameSizes.TryGetValue(f.Name, out double size) ? size : (double?)null)).ToList();
 
         var tags = new Dictionary<string, PackageTag>(StringComparer.OrdinalIgnoreCase);
         foreach (AsepriteTag t in sheet.Tags) {
@@ -97,11 +102,12 @@ public static class CreaturePackageReader {
         }
     }
 
-    private static (float Scale, double? PixelSize, (int, int)? Anchor) ReadCreature(string id, string json) {
+    // FrameSizes: {"<frame name>": world units per original pixel}, each positive.
+    private static (float Scale, double? PixelSize, (int, int)? Anchor, Dictionary<string, double> FrameSizes) ReadCreature(string id, string json) {
         try {
             using JsonDocument doc = JsonDocument.Parse(json);
             JsonElement root = doc.RootElement;
-            JsonElement? scaleEl = Prop(root, "Scale"), pixel = Prop(root, "PixelSize"), anchor = Prop(root, "Anchor");
+            JsonElement? scaleEl = Prop(root, "Scale"), pixel = Prop(root, "PixelSize"), anchor = Prop(root, "Anchor"), sizes = Prop(root, "FrameSizes");
             float scale = scaleEl?.GetSingle() ?? 0;
             if (!(scale > 0) || float.IsInfinity(scale)) {
                 throw new InvalidDataException($"Creature package '{id}': creature.json needs a positive \"Scale\".");
@@ -111,7 +117,16 @@ public static class CreaturePackageReader {
                 int[] xy = anchor.Value.EnumerateArray().Select(v => v.GetInt32()).ToArray();
                 a = xy.Length == 2 ? (xy[0], xy[1]) : throw new InvalidDataException($"Creature package '{id}': \"Anchor\" must be [x, y].");
             }
-            return (scale, pixel?.GetDouble(), a);
+            var frameSizes = new Dictionary<string, double>(StringComparer.Ordinal);
+            if (sizes != null) {
+                foreach (JsonProperty f in sizes.Value.EnumerateObject()) {
+                    double v = f.Value.GetDouble();
+                    frameSizes[f.Name] = v > 0 && !double.IsInfinity(v)
+                        ? v
+                        : throw new InvalidDataException($"Creature package '{id}': FrameSizes '{f.Name}' must be positive, not {v}.");
+                }
+            }
+            return (scale, pixel?.GetDouble(), a, frameSizes);
         } catch (Exception e) when (e is JsonException or FormatException or InvalidOperationException) {
             throw new InvalidDataException($"Creature package '{id}': creature.json is invalid: {e.Message}", e);
         }

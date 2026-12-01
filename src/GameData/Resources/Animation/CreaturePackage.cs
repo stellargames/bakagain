@@ -8,9 +8,12 @@ using System.Collections.Generic;
 /// <see cref="SourceSize"/> (for an untrimmed frame: 0,0 and the full size). <see cref="AnchorInFrame"/> (the
 /// feet point) is in untrimmed canvas coordinates, so a renderer places the trimmed rect at
 /// <c>SpriteSourceSize.X/Y - AnchorInFrame</c> relative to the feet. On a MIRRORED run the feet are at
-/// <c>SourceSize.W - AnchorInFrame.X</c>. <see cref="Ticks"/> = arena frames at Normal.
+/// <c>SourceSize.W - AnchorInFrame.X</c>. <see cref="Ticks"/> = arena frames at Normal. <see cref="WorldPerOriginalPixel"/>
+/// is the frame's own size from <c>creature.json</c>'s <c>FrameSizes</c> (null: the package's; see
+/// <see cref="CreatureAnimationResolver.FrameWorldPerSheetPixel"/>).
 /// </summary>
-public sealed record PackageFrame(SheetRect SheetRect, SheetRect SpriteSourceSize, SheetSize SourceSize, (int X, int Y) AnchorInFrame, int Ticks);
+public sealed record PackageFrame(SheetRect SheetRect, SheetRect SpriteSourceSize, SheetSize SourceSize, (int X, int Y) AnchorInFrame, int Ticks,
+    double? WorldPerOriginalPixel = null);
 
 /// <summary>An Aseprite tag: frames <see cref="From"/>..<see cref="To"/>. <see cref="Random"/> is the tag's
 /// user-data duration (<c>{"random":[min,max],"first":f}</c>, ms): <c>First</c> replaces only the first step, <c>Min</c>/<c>Max</c>

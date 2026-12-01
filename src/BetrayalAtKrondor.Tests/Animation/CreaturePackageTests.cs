@@ -257,4 +257,30 @@ public class CreaturePackageTests {
         Assert.Equal(0.375, CreatureAnimationResolver.WorldPerSheetPixel(Read(sheet, "{\"Scale\": 4, \"PixelSize\": 1.5}"), new[] { 2.0 }));
         Assert.Null(CreatureAnimationResolver.WorldPerSheetPixel(Read(sheet), new double[0]));
     }
+
+    /// <summary>creature.json's FrameSizes (by frame name) gives a frame its own world size per original pixel; it wins
+    /// over PixelSize and the median for that frame only, over the scale like them.</summary>
+    [Fact]
+    public void AFrameSizeWinsForItsFrameOnly() {
+        string sheet = Sheet(1, new[] { "idle_0", "idle_2", "idle_4" });
+        CreaturePackage p = Read(sheet, "{\"Scale\": 2, \"PixelSize\": 6, \"FrameSizes\": {\"f1\": 5.5}}");
+        Assert.Null(p.Frames[0].WorldPerOriginalPixel);
+        Assert.Equal(5.5, p.Frames[1].WorldPerOriginalPixel);
+        Assert.Empty(p.Warnings.Where(w => w.Contains("FrameSizes")));
+        double package = CreatureAnimationResolver.WorldPerSheetPixel(p, new[] { 1.0 })!.Value;
+        Assert.Equal(3.0, package);
+        Assert.Equal(3.0, CreatureAnimationResolver.FrameWorldPerSheetPixel(p, 0, package));
+        Assert.Equal(2.75, CreatureAnimationResolver.FrameWorldPerSheetPixel(p, 1, package));
+    }
+
+    [Fact]
+    public void AFrameSizeForNoFrameWarnsAndANonPositiveOneIsInvalid() {
+        string sheet = Sheet(1, new[] { "idle_0", "idle_2", "idle_4" });
+        CreaturePackage p = Read(sheet, "{\"Scale\": 1, \"FrameSizes\": {\"f0\": 2, \"nope\": 3, \"gone\": 4}}");
+        Assert.Equal(2.0, p.Frames[0].WorldPerOriginalPixel);
+        Assert.Single(p.Warnings.Where(w => w.Contains("FrameSizes") && w.Contains("nope") && w.Contains("gone")));
+        Assert.Throws<InvalidDataException>(() => Read(sheet, "{\"Scale\": 1, \"FrameSizes\": {\"f0\": 0}}"));
+        Assert.Throws<InvalidDataException>(() => Read(sheet, "{\"Scale\": 1, \"FrameSizes\": {\"f0\": -1.5}}"));
+        Assert.Throws<InvalidDataException>(() => Read(sheet, "{\"Scale\": 1, \"FrameSizes\": [1, 2]}"));
+    }
 }

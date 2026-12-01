@@ -176,6 +176,16 @@ public static class CreatureAnimationResolver {
         return perPixel / p.Scale;
     }
 
+    /// <summary>
+    /// World units per SHEET pixel for one frame: its own <see cref="PackageFrame.WorldPerOriginalPixel"/> (creature.json's
+    /// <c>FrameSizes</c>; the original sizes every frame separately) over <see cref="CreaturePackage.Scale"/>, else
+    /// <paramref name="packageWorldPerSheetPixel"/> (<see cref="WorldPerSheetPixel"/>).
+    /// </summary>
+    public static double FrameWorldPerSheetPixel(CreaturePackage p, int frame, double packageWorldPerSheetPixel) =>
+        frame >= 0 && frame < p.Frames.Count && p.Frames[frame].WorldPerOriginalPixel is double own
+            ? own / p.Scale
+            : packageWorldPerSheetPixel;
+
     private static PackageRun? Facing(CreaturePackage p, CreatureAnimationKind kind, int o) =>
         Tagged(p, kind, o, false) ?? Tagged(p, kind, 8 - o, true);
 
