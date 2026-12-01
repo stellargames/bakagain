@@ -65,9 +65,13 @@ namespace BakAgain.World.Encounters {
                 if (marker.GetComponent<AttackSwing>() is { Running: true } or { Holding: true }) {
                     continue;
                 }
+                // A package actor's delays are its idle tag's (PackageFrameTicks; TASK-1166).
+                bool package = sprite.Package != null;
                 if (c.AnimDelay == 0) {
                     // The first step's delay: the idle rule's First (7 shipped), once (TASK-1166).
-                    c.AnimDelay = CreatureAnimationStep.FirstGaitDelay(rules, () => _rnd(int.MaxValue));
+                    c.AnimDelay = package
+                        ? sprite.PackageIdleTicks(_rnd(int.MaxValue), first: true)
+                        : CreatureAnimationStep.FirstGaitDelay(rules, () => _rnd(int.MaxValue));
                 }
                 for (var i = 0; i < ticks; i++) {
                     c.AnimTick++;
@@ -78,7 +82,9 @@ namespace BakAgain.World.Encounters {
                     c.GaitFrame = sprite.GaitFrame;
                     c.GaitAdvancing = sprite.GaitAdvancing;
                     c.AnimTick = CreatureAnimationStep.TickCounterAfterAdvance;
-                    c.AnimDelay = CreatureAnimationStep.NextGaitDelay(rules, _rnd(int.MaxValue));
+                    c.AnimDelay = package
+                        ? sprite.PackageIdleTicks(_rnd(int.MaxValue), first: false)
+                        : CreatureAnimationStep.NextGaitDelay(rules, _rnd(int.MaxValue));
                 }
             }
         }

@@ -76,6 +76,7 @@ namespace BakAgain.Combat {
             AsIndices.Clear();
             _bitmaps = null;
             _reference = null;
+            World.Encounters.EncounterActorSpriteBuilder.ForgetPackageNotes();
         }
 
         /// <summary>

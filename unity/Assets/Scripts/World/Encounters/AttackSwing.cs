@@ -143,13 +143,75 @@ namespace BakAgain.World.Encounters {
                     Destroy(earlier);
                 }
             }
+            _ctx = ctx;
+            // A package creature plays its own tag for the slot's animation (TASK-1166).
+            if (GetComponent<DirectionalSprite>() is { Package: { } package } sprite) {
+                if (ctx == null) {
+                    return UniTask.CompletedTask;
+                }
+                CreatureAnimationResolver.PackageRun packageRun = CreatureAnimationResolver.RunFor(
+                    package, KindOf(slot) ?? CreatureAnimationKind.Swing, octant);
+                return RunAsync(PackagePictures(sprite, packageRun), packageRun.Mirrored, runs);
+            }
             System.Collections.Generic.IReadOnlyList<SpriteBMeshFace> run = RunFaces(meshes, octant, slot);
             if (ctx == null || run.Count == 0 || string.IsNullOrEmpty(setName)) {
                 return UniTask.CompletedTask;
             }
             AnimationDuration duration = Rule(KindOf(slot) ?? CreatureAnimationKind.Swing).Duration;
-            return RunAsync(ctx, run, setName, extent, FlipsFor(slot, octant), runs, duration);
+            return RunAsync(OriginalPictures(ctx, run, setName, extent, duration), FlipsFor(slot, octant), runs);
         }
+
+        /// <summary>
+        /// One picture of a run: its id (a bitmap index, or a package's sheet frame), how to draw it through a hit rung,
+        /// and how long it holds (given whether it is the run's first).
+        /// </summary>
+        internal readonly struct Picture {
+            public readonly int Id;
+            public readonly System.Func<int, UniTask<(Texture2D Tex, Mesh Mesh, Vector3 Scale)>> Build;
+            public readonly System.Func<bool, float> Seconds;
+
+            public Picture(int id, System.Func<int, UniTask<(Texture2D, Mesh, Vector3)>> build, System.Func<bool, float> seconds) {
+                Id = id;
+                Build = build;
+                Seconds = seconds;
+            }
+        }
+
+        private System.Collections.Generic.List<Picture> OriginalPictures(WorldEntityRenderContext ctx,
+            System.Collections.Generic.IReadOnlyList<SpriteBMeshFace> run, string setName, int extent, AnimationDuration duration) {
+            var pictures = new System.Collections.Generic.List<Picture>();
+            foreach (SpriteBMeshFace face in run) {
+                pictures.Add(new Picture(face.BitmapIndex, async _ => {
+                    Texture2D tex = await ctx.LoadSpriteTextureAsync($"{setName}#{face.BitmapIndex}", gameObject);
+                    if (tex == null) {
+                        return (null, null, default);
+                    }
+                    (Mesh mesh, Vector3 scale) = TblSpriteConverter.BuildBillboard(
+                        face, Mathf.Abs(extent), tex.width, tex.height);
+                    ctx.TrackMesh(mesh);
+                    return (tex, mesh, scale);
+                }, first => StepSeconds(duration, first)));
+            }
+            return pictures;
+        }
+
+        /// <summary>
+        /// A package run's pictures in its tag's direction (<see cref="CreatureAnimationResolver.PlayOrder"/>), each timed
+        /// by <see cref="CreatureAnimationResolver.PackageFrameTicks"/> at the arena frame rate, like the originals.
+        /// </summary>
+        internal static System.Collections.Generic.List<Picture> PackagePictures(DirectionalSprite sprite,
+            CreatureAnimationResolver.PackageRun run) {
+            var pictures = new System.Collections.Generic.List<Picture>();
+            foreach (int k in CreatureAnimationResolver.PlayOrder(run)) {
+                int frame = run.FrameIndices[k];
+                pictures.Add(new Picture(frame, rung => sprite.BuildPackageFrameAsync(frame, rung),
+                    first => (float)(CreatureAnimationResolver.PackageFrameTicks(
+                        sprite.Package, run, k, Random.Range(0, int.MaxValue), first) / Core.GameOptions.ArenaFramesPerSecond)));
+            }
+            return pictures;
+        }
+
+        private WorldEntityRenderContext _ctx;
 
         /// <summary>Swings still playing. The arena counts them as busy, so the turn waits for them as the
         /// original's <c>combat_actor_anim_play(..., wait 1, ...)</c> does (CACTOR.C:1895); kept here rather than
@@ -166,22 +228,18 @@ namespace BakAgain.World.Encounters {
         /// </summary>
         public bool Holding { get; internal set; }
 
-        private async UniTask RunAsync(WorldEntityRenderContext ctx,
-            System.Collections.Generic.IReadOnlyList<SpriteBMeshFace> run, string setName, int extent, bool flip,
-            int runs, AnimationDuration duration) {
+        private async UniTask RunAsync(System.Collections.Generic.IReadOnlyList<Picture> run, bool flip, int runs) {
             Playing++;
             Running = true;
             try {
-                await RunCoreAsync(ctx, run, setName, extent, flip, runs, duration);
+                await RunCoreAsync(run, flip, runs);
             } finally {
                 Playing--;
                 Running = false;
             }
         }
 
-        private async UniTask RunCoreAsync(WorldEntityRenderContext ctx,
-            System.Collections.Generic.IReadOnlyList<SpriteBMeshFace> run, string setName, int extent, bool flip,
-            int runs, AnimationDuration duration) {
+        private async UniTask RunCoreAsync(System.Collections.Generic.IReadOnlyList<Picture> run, bool flip, int runs) {
             var filter = GetComponent<MeshFilter>();
             var renderer = GetComponent<MeshRenderer>();
             if (filter == null || renderer == null) {
@@ -198,23 +256,20 @@ namespace BakAgain.World.Encounters {
             // picture through the flight (TASK-1124).
             for (var pass = 0; pass < runs; pass++) {
                 bool first = true;
-                foreach (SpriteBMeshFace face in run) {
-                    Texture2D tex = await ctx.LoadSpriteTextureAsync($"{setName}#{face.BitmapIndex}", gameObject);
+                foreach (Picture picture in run) {
+                    (Texture2D tex, Mesh mesh, Vector3 scale) = await picture.Build(0);
                     if (tex == null || this == null) {
                         break;
                     }
 
-                    (Mesh mesh, Vector3 scale) = TblSpriteConverter.BuildBillboard(
-                        face, Mathf.Abs(extent), tex.width, tex.height);
-                    ctx.TrackMesh(mesh);
                     filter.sharedMesh = mesh;
-                    renderer.sharedMaterial = ctx.GetSpriteMaterial(tex);
+                    renderer.sharedMaterial = _ctx.GetSpriteMaterial(tex);
                     // Mirrored by the run's own facing, not the standing sprite's (FlipsFor).
                     transform.localScale = new Vector3(
                         flip ? -Mathf.Abs(scale.x) : Mathf.Abs(scale.x), scale.y, scale.z);
-                    CurrentFrame = face.BitmapIndex;
+                    CurrentFrame = picture.Id;
 
-                    await UniTask.Delay(System.TimeSpan.FromSeconds(StepSeconds(duration, first)));
+                    await UniTask.Delay(System.TimeSpan.FromSeconds(picture.Seconds(first)));
                     first = false;
                     if (this == null) {
                         return;

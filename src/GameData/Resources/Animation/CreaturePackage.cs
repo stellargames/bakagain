@@ -37,7 +37,8 @@ public sealed class CreaturePackage : IResource {
     /// <summary>Sheet pixels per original pixel.</summary>
     public float Scale { get; init; }
 
-    /// <summary>World units per sheet pixel, when <c>creature.json</c> says so.</summary>
+    /// <summary>World units per ORIGINAL pixel, when <c>creature.json</c> says so (a sheet pixel is this over <see cref="Scale"/>;
+    /// <see cref="CreatureAnimationResolver.WorldPerSheetPixel"/>).</summary>
     public double? PixelSize { get; init; }
 
     /// <summary><c>creature.json</c>'s anchor, the fallback for frames without an <c>anchor</c> slice key.</summary>

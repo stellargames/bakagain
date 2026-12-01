@@ -2,9 +2,11 @@ namespace BakAgain.World.Encounters {
     using BakAgain.ResourceManagement;
     using BakAgain.World.Converters;
     using Cysharp.Threading.Tasks;
+    using GameData.Resources.Animation;
     using GameData.Resources.Creature;
     using GameData.Resources.World;
     using Microsoft.Extensions.Logging;
+    using ResourceExtraction.Imaging;
     using System.Collections.Generic;
     using UnityEngine;
 
@@ -274,14 +276,37 @@ namespace BakAgain.World.Encounters {
                 return false;
             }
 
-            Texture2D tex = await ctx.LoadSpriteTextureAsync(
-                $"{setName}#{face.BitmapIndex}", parent.gameObject);
-            if (tex == null) {
-                return false;
-            }
+            // *** A PACKAGE, IF ONE APPLIES, IS CHOSEN HERE, ONCE PER ACTOR (TASK-1166). *** Every later picture —
+            // the facing, the gait, the swing, the collapse — follows the choice through the DirectionalSprite.
+            (CreaturePackage package, double worldPerSheetPixel, Texture2D sheet) =
+                await PackageForAsync(actor.CreatureNumber, entry, setName, ctx, parent.gameObject, owner);
 
-            (Mesh mesh, Vector3 localScale) = TblSpriteConverter.BuildBillboard(
-                face, Mathf.Abs(entry.Dat.Extent), tex.width, tex.height);
+            Texture2D tex;
+            Mesh mesh;
+            Vector3 localScale;
+            int packageFrame = -1;
+            if (package != null) {
+                bool downed = actor.Downed;
+                CreatureAnimationResolver.PackageRun run = CreatureAnimationResolver.RunFor(package,
+                    downed ? CreatureAnimationKind.Death : CreatureAnimationKind.Idle, OctantTowards(actor, camera));
+                IReadOnlyList<int> order = CreatureAnimationResolver.PlayOrder(run);
+                // Standing: the idle's first shown frame; a body: the death run's last.
+                packageFrame = run.FrameIndices[downed ? order[order.Count - 1] : order[0]];
+                mirrored = run.Mirrored;
+                column = packageFrame;
+                tex = sheet;
+                (mesh, localScale) = TblSpriteConverter.BuildBillboard(
+                    package.Frames[packageFrame], worldPerSheetPixel, sheet.width, sheet.height);
+            } else {
+                tex = await ctx.LoadSpriteTextureAsync(
+                    $"{setName}#{face.BitmapIndex}", parent.gameObject);
+                if (tex == null) {
+                    return false;
+                }
+
+                (mesh, localScale) = TblSpriteConverter.BuildBillboard(
+                    face, Mathf.Abs(entry.Dat.Extent), tex.width, tex.height);
+            }
 
             var go = new GameObject($"Encounter {entry.Name} #{actor.RosterSlot}");
             go.transform.SetParent(parent, false);
@@ -303,7 +328,11 @@ namespace BakAgain.World.Encounters {
             // BillboardSprite turns the QUAD; this turns the PICTURE on it. Without it the octant
             // resolved on this line is the only one the actor ever shows, so walking behind a
             // mordel leaves it facing you.
-            go.AddComponent<DirectionalSprite>().Bind(ctx, camera, meshSet, setName,
+            var directional = go.AddComponent<DirectionalSprite>();
+            if (package != null) {
+                directional.UsePackage(package, CreatureColorSet.ParseVariantKey(setName).colorSet, worldPerSheetPixel);
+            }
+            directional.Bind(ctx, camera, meshSet, setName,
                 entry.Dat.Extent, poseKind, actor.WorldX, actor.WorldY, actor.Facing,
                 column, mesh, material, go.transform.localScale);
 
@@ -320,7 +349,8 @@ namespace BakAgain.World.Encounters {
                 // frame of each four-frame death run (15..18, 19..22, 23..26). So the collapse is
                 // this index counted back three, and it ENDS on the picture already drawn here —
                 // which is why the hand-off needs no second sprite and nothing jumps. See TASK-285.
-                corpse.CollapseLastFrame = face.BitmapIndex;
+                // A package body is its death run's last frame (the sheet frame drawn above).
+                corpse.CollapseLastFrame = package != null ? packageFrame : face.BitmapIndex;
                 corpse.SetName = setName;
                 corpse.Face = face;
                 corpse.Extent = entry.Dat.Extent;
@@ -356,6 +386,91 @@ namespace BakAgain.World.Encounters {
             }
             ctx.TrackMesh(mesh);
             return true;
+        }
+
+        private static readonly Microsoft.Extensions.Logging.ILogger PackageLog =
+            BakAgain.Core.LogManager.LoggerFactory.CreateLogger(nameof(EncounterActorSpriteBuilder));
+        // What has been said once already: a lookup that failed, a package whose sheet would not draw.
+        private static readonly HashSet<int> FailedLookups = new();
+        private static readonly HashSet<CreaturePackage> UndrawableSheets = new();
+        private readonly Dictionary<(CreaturePackage, int), double?> _pixelSizes = new();
+
+        /// <summary>
+        /// The package that draws <paramref name="creatureNumber"/>, its world size per sheet pixel and its sheet, or
+        /// nulls to draw the original. A lookup that faults (BNAMES or Z01.PAL failed) or a sheet that will not decode
+        /// draws the original and says so once.
+        /// </summary>
+        private async UniTask<(CreaturePackage, double, Texture2D)> PackageForAsync(int creatureNumber,
+            ZoneTableEntry entry, string setName, WorldEntityRenderContext ctx, GameObject textureOwner, object owner) {
+            CreaturePackage package;
+            try {
+                package = await BakAgain.Combat.CreaturePackages.FindAsync(creatureNumber, _resources, owner);
+            } catch (System.Exception e) {
+                if (FailedLookups.Add(creatureNumber)) {
+                    PackageLog.LogError("Creature package for {Creature} not looked up, the original is drawn: {Error}",
+                        creatureNumber, e.Message);
+                }
+                return (null, 0, null);
+            }
+            if (package == null) {
+                return (null, 0, null);
+            }
+            if (!_pixelSizes.TryGetValue((package, creatureNumber), out double? perSheetPixel)) {
+                perSheetPixel = CreatureAnimationResolver.WorldPerSheetPixel(package,
+                    await OriginalPixelSizesAsync(entry, creatureNumber, owner));
+                _pixelSizes[(package, creatureNumber)] = perSheetPixel;
+            }
+            Texture2D sheet = perSheetPixel is > 0
+                ? await ctx.PackageSheetTextureAsync(package, CreatureColorSet.ParseVariantKey(setName).colorSet, textureOwner)
+                : null;
+            if (sheet == null) {
+                if (UndrawableSheets.Add(package)) {
+                    PackageLog.LogError(
+                        "Creature package '{Id}' sheet cannot be drawn ({Why}); the original is drawn.", package.Id,
+                        perSheetPixel is > 0 ? "the PNG does not decode" : "no size: no pixelSize and no original frames");
+                }
+                return (null, 0, null);
+            }
+            return (package, perSheetPixel.Value, sheet);
+        }
+
+        /// <summary>
+        /// Each original frame's world units per original pixel (<see cref="SpriteBMeshFace.WorldPerOriginalPixel"/> at
+        /// its own size scale), over every mesh of the creature: what a package's median size is taken from.
+        /// </summary>
+        private async UniTask<List<double>> OriginalPixelSizesAsync(ZoneTableEntry entry, int creatureNumber, object owner) {
+            var sizes = new List<double>();
+            IReadOnlyList<MeshRecord> meshes = AttackMeshesFor(creatureNumber);
+            if (meshes == null) {
+                return sizes;
+            }
+            foreach (MeshRecord mesh in meshes) {
+                string key = AttackSetFor(creatureNumber, mesh?.RuntimeFlagsIndex ?? 0);
+                if (mesh?.MeshFaces == null || key == null) {
+                    continue;
+                }
+                GameData.Resources.Image.ImageSet set;
+                try {
+                    set = await _resources.LoadAssetAsync<GameData.Resources.Image.ImageSet>(
+                        CreatureColorSet.ParseVariantKey(key).baseStem + ".BMX", owner);
+                } catch (System.Exception) {
+                    continue;
+                }
+                foreach (MeshFaceRecord f in mesh.MeshFaces) {
+                    if (f is SpriteBMeshFace face && set?.Images != null && face.BitmapIndex < set.Images.Count) {
+                        GameData.Resources.Image.BmImage image = set.Images[face.BitmapIndex];
+                        sizes.Add(SpriteBMeshFace.WorldPerOriginalPixel(
+                            SpriteBMeshFace.WorldExtentFor(face.SizeScale, entry.Dat.Extent), image.Width, image.Height));
+                    }
+                }
+            }
+            return sizes;
+        }
+
+        /// <summary>Forget what was logged once (<see cref="BakAgain.Combat.CreaturePackages.Forget"/>'s companion).</summary>
+        internal static void ForgetPackageNotes() {
+            FailedLookups.Clear();
+            UndrawableSheets.Clear();
         }
 
         /// <summary>The creature's shape — <c>COMBAT.TBL</c> indexed by creature number.</summary>

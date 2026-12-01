@@ -1,0 +1,323 @@
+namespace BakAgain.Tests.PlayMode.World {
+    using System.Collections;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Text.RegularExpressions;
+    using BakAgain.Combat;
+    using BakAgain.Tests.Editor.Core.Fixtures;
+    using BakAgain.Tests.TestSupport;
+    using BakAgain.World;
+    using BakAgain.World.Converters;
+    using BakAgain.World.Encounters;
+    using BakAgain.World.Rendering;
+    using Cysharp.Threading.Tasks;
+    using GameData.Resources.Animation;
+    using GameData.Resources.Creature;
+    using GameData.Resources.Image;
+    using GameData.Resources.Palette;
+    using GameData.Resources.World;
+    using NUnit.Framework;
+    using ResourceExtraction.Aseprite;
+    using ResourceExtraction.Imaging;
+    using UnityEngine;
+    using UnityEngine.TestTools;
+    using Color = UnityEngine.Color;
+
+    /// <summary>
+    /// A creature package (TASK-1166, layer 2) is drawn and animated from its sheet: the actor builder picks it once,
+    /// and the standing sprite, the swing, the collapse and the corpse all show the package's frames. A synthetic
+    /// "goblin" (creature 7): a COMBAT.TBL entry whose frames are 10x10 original pixels with the feet at (5, 9), and a
+    /// package whose 10x10 frames have the same anchor, so the two must stand on the same spot at the same size.
+    /// </summary>
+    public class CreaturePackageDrawTests {
+        private const int Goblin = 7;
+        private const int FrameW = 10, FrameH = 10, AnchorX = 5, AnchorY = 9, Extent = 64;
+
+        // Sheet frames: idle_0 0-2, idle_2 3-5, idle_4 6-8, swing_0 9-12, death_0 13-15.
+        private static readonly (string Name, int From, int To, string Direction)[] Tags = {
+            ("idle_0", 0, 2, "pingpong"), ("idle_2", 3, 5, "pingpong"), ("idle_4", 6, 8, "pingpong"),
+            ("swing_0", 9, 12, "forward"), ("death_0", 13, 15, "forward"),
+        };
+        private const int SheetFrames = 16;
+
+        private FakeResourceProviderService _provider;
+        private WorldEntityRenderContext _ctx;
+        private GameObject _parent;
+        private ExpectedLog.Capture _packageNotes;
+
+        [SetUp]
+        public void SetUp() {
+            CreaturePackages.Forget();
+            _packageNotes = ExpectedLog.CaptureAll(new Regex("Creature package '[^']+': "));
+            _provider = new FakeResourceProviderService();
+            _provider.Register("COMBAT.TBL", Table());
+            _provider.Register("BNAMES.DAT", new CreatureBitmaps("BNAMES.DAT") {
+                Creatures = new List<CreatureSprite> {
+                    new() { CreatureId = Goblin, Name = "gob", SpriteKeys = new List<string> { "GOB1", "GOB2" } },
+                },
+            });
+            _provider.Register("GOB1.BMX", Images("GOB1", 27));
+            _provider.Register("GOB2.BMX", Images("GOB2", 12));
+            var z01 = new PaletteResource(CreaturePackages.ReferencePaletteKey);
+            for (int i = 0; i < 256; i++) {
+                z01.Colors[i] = new GameData.Resources.Palette.Color((byte)i, (byte)i, (byte)i);
+            }
+            _provider.Register(CreaturePackages.ReferencePaletteKey, z01);
+            var palette = new Color[256];
+            for (int i = 0; i < 256; i++) {
+                palette[i] = new Color32((byte)i, (byte)i, (byte)i, 255);
+            }
+            _ctx = WorldEntityRenderContext.Create(palette, new WorldRenderProfile());
+            _ctx.ResourceProvider = _provider;
+            _parent = new GameObject(nameof(CreaturePackageDrawTests));
+        }
+
+        [TearDown]
+        public void TearDown() {
+            _packageNotes?.Dispose();
+            Object.DestroyImmediate(_parent);
+            _ctx.Dispose();
+            CreaturePackages.Forget();
+        }
+
+        [UnityTest]
+        public IEnumerator APackageGoblinSwingsThroughItsTagFrames() => UniTask.ToCoroutine(async () => {
+            UsePackage();
+            (GameObject go, EncounterActorSpriteBuilder builder) = await BuildAsync(downed: false);
+
+            var swing = go.AddComponent<AttackSwing>();
+            var seen = new List<int>();
+            UniTask play = swing.Play(_ctx, builder.AttackMeshesFor(Goblin), builder.AttackSetFor(Goblin), 0, Extent);
+            while (swing.Running) {
+                if (swing.CurrentFrame >= 0 && (seen.Count == 0 || seen[^1] != swing.CurrentFrame)) {
+                    seen.Add(swing.CurrentFrame);
+                }
+                await UniTask.Yield();
+            }
+            await play;
+
+            CollectionAssert.AreEqual(new[] { 9, 10, 11, 12 }, seen, "the swing_0 tag's frames, in order");
+            Assert.IsTrue(swing.Holding, "an attack holds its last picture");
+            Assert.AreEqual(12, FrameOnScreen(go), "and the last picture is the tag's last frame");
+        });
+
+        [UnityTest]
+        public IEnumerator APackageGoblinStandsWhereTheOriginalStood() => UniTask.ToCoroutine(async () => {
+            (GameObject original, _) = await BuildAsync(downed: false);
+            Bounds before = DrawnQuad(original);
+
+            CreaturePackages.Forget();
+            UsePackage();
+            (GameObject package, _) = await BuildAsync(downed: false);
+            Bounds after = DrawnQuad(package);
+
+            Assert.IsNotNull(package.GetComponent<DirectionalSprite>().Package, "drawn from the package");
+            Assert.AreEqual(0, FrameOnScreen(package), "standing: idle_0's first frame");
+            Assert.That(Vector3.Distance(before.min, after.min), Is.LessThan(0.01f), $"{before} vs {after}");
+            Assert.That(Vector3.Distance(before.max, after.max), Is.LessThan(0.01f), $"{before} vs {after}");
+        });
+
+        [UnityTest]
+        public IEnumerator APackageCorpseIsTheLastDeathFrame() => UniTask.ToCoroutine(async () => {
+            UsePackage();
+            (GameObject go, _) = await BuildAsync(downed: true);
+            var corpse = go.GetComponent<ArenaCorpse>();
+
+            Assert.AreEqual(15, FrameOnScreen(go), "the body is death_0's last frame");
+            Assert.AreEqual(15, corpse.CollapseLastFrame);
+
+            var fall = go.AddComponent<DeathCollapse>();
+            var seen = new List<int>();
+            UniTask play = fall.Play(_ctx, corpse.Face, corpse.SetName, corpse.CollapseLastFrame, corpse.Extent);
+            while (DeathCollapse.Playing > 0) {
+                if (fall.CurrentFrame >= 0 && (seen.Count == 0 || seen[^1] != fall.CurrentFrame)) {
+                    seen.Add(fall.CurrentFrame);
+                }
+                await UniTask.Yield();
+            }
+            await play;
+
+            CollectionAssert.AreEqual(new[] { 13, 14, 15 }, seen, "the collapse plays death_0");
+            Assert.AreEqual(15, FrameOnScreen(go), "and ends on the body's picture");
+        });
+
+        [UnityTest]
+        public IEnumerator APackageIdleStepsThroughItsIdleFrames() => UniTask.ToCoroutine(async () => {
+            UsePackage();
+            (GameObject go, _) = await BuildAsync(downed: false);
+            var sprite = go.GetComponent<DirectionalSprite>();
+
+            Assert.AreEqual(3, sprite.GaitStepsPerCell, "three idle frames walk three steps a cell");
+            var shown = new List<int>();
+            for (int i = 0; i < 4; i++) {
+                sprite.AdvanceGait();
+                shown.Add(sprite.PackageFrameShown);
+            }
+            CollectionAssert.AreEqual(new[] { 1, 2, 1, 0 }, shown, "idle_0 ping-pongs");
+        });
+
+        [UnityTest]
+        public IEnumerator WithoutPackagesNothingChanges() => UniTask.ToCoroutine(async () => {
+            (GameObject go, _) = await BuildAsync(downed: false);
+            var sprite = go.GetComponent<DirectionalSprite>();
+
+            Assert.IsNull(sprite.Package);
+            Assert.AreEqual(3, sprite.GaitStepsPerCell);
+            Texture tex = go.GetComponent<MeshRenderer>().sharedMaterial.mainTexture;
+            Assert.AreEqual(FrameW * 5, tex.width, "the original's own bitmap");
+            (Mesh expected, Vector3 scale) = TblSpriteConverter.BuildBillboard(Face(0, 128), Extent, FrameW * 5, FrameH * 6);
+            CollectionAssert.AreEqual(expected.vertices, go.GetComponent<MeshFilter>().sharedMesh.vertices);
+            Assert.AreEqual(scale, go.transform.localScale);
+            Object.DestroyImmediate(expected);
+        });
+
+        [UnityTest]
+        public IEnumerator ABrokenSheetDrawsTheOriginalAndLogsOnce() => UniTask.ToCoroutine(async () => {
+            using var fullColour = ExpectedLog.CaptureAll(new Regex("Creature sheet '7' is drawn in full colour"));
+            _provider.Register($"{Goblin}.CREATURE", CreaturePackageReader.Read($"{Goblin}", Creature, Sheet(), null, new byte[] { 1, 2, 3 }));
+            ExpectedLog.Expect(LogType.Error, new Regex("Creature package '7' sheet cannot be drawn.*original"));
+
+            (GameObject first, _) = await BuildAsync(downed: false);
+            (GameObject second, _) = await BuildAsync(downed: false);
+
+            Assert.IsNull(first.GetComponent<DirectionalSprite>().Package);
+            Assert.IsNull(second.GetComponent<DirectionalSprite>().Package);
+            Assert.AreEqual(FrameW * 5, first.GetComponent<MeshRenderer>().sharedMaterial.mainTexture.width, "the original");
+        });
+
+        [UnityTest]
+        public IEnumerator AFaultedLookupDrawsTheOriginalAndLogsOnce() => UniTask.ToCoroutine(async () => {
+            _provider.RegisterFailure(CreaturePackages.ReferencePaletteKey, new System.IO.IOException("disk gone"));
+            UsePackage();
+            ExpectedLog.Expect(LogType.Error, new Regex("Creature package for 7 .*original.*disk gone"));
+
+            (GameObject first, _) = await BuildAsync(downed: false);
+            (GameObject second, _) = await BuildAsync(downed: false);
+
+            Assert.IsNull(first.GetComponent<DirectionalSprite>().Package);
+            Assert.IsNull(second.GetComponent<DirectionalSprite>().Package);
+        });
+
+        /// <summary>
+        /// A mirrored run flips the quad about the feet (negative x, as the originals), so the anchor pixel lands on the
+        /// same world point either way; on a trimmed frame with the feet off-centre a double flip would miss it.
+        /// </summary>
+        [Test]
+        public void AMirroredRunPlacesTheAnchorWhereTheUnmirroredDoes() {
+            const int sheetW = 40, sheetH = 12;
+            var frame = new PackageFrame(new SheetRect(20, 1, 6, 9), new SheetRect(2, 1, 6, 9), new SheetSize(10, 10), (3, 9), 1);
+            (Mesh mesh, Vector3 scale) = TblSpriteConverter.BuildBillboard(frame, 2.0, sheetW, sheetH);
+            try {
+                // The anchor's sheet pixel: (rect.X + 3 - 2, rect.Y + 9 - 1) from the top-left, as a Unity UV.
+                var anchorUv = new Vector2((20 + 1) / (float)sheetW, 1f - (1 + 8) / (float)sheetH);
+                Vector3 local = AtUv(mesh, anchorUv);
+                Vector3 plain = Vector3.Scale(local, scale);
+                Vector3 mirrored = Vector3.Scale(local, new Vector3(-scale.x, scale.y, scale.z));
+
+                Assert.That(plain.magnitude, Is.LessThan(1e-4f), $"unmirrored anchor at {plain}");
+                Assert.That(mirrored.magnitude, Is.LessThan(1e-4f), $"mirrored anchor at {mirrored}");
+                Bounds quad = GeometryUtility.CalculateBounds(mesh.vertices, Matrix4x4.Scale(scale));
+                Bounds flipped = GeometryUtility.CalculateBounds(mesh.vertices, Matrix4x4.Scale(new Vector3(-scale.x, scale.y, scale.z)));
+                Assert.AreEqual(-quad.max.x, flipped.min.x, 1e-5f, "the picture is the mirror image about the feet");
+                Assert.AreNotEqual(quad.min.x, flipped.min.x, "the feet are off-centre, so a flip shows");
+            } finally {
+                Object.DestroyImmediate(mesh);
+            }
+        }
+
+        // ---------------------------------------------------------------------------------------------------------
+
+        private const string Creature = "{\"Scale\":1,\"Anchor\":[5,9]}";
+
+        private void UsePackage() {
+            var indices = new byte[SheetFrames * FrameW * FrameH];
+            for (int i = 0; i < indices.Length; i++) {
+                indices[i] = 1;
+            }
+            var palette = new (byte, byte, byte)[256];
+            for (int i = 0; i < 256; i++) {
+                palette[i] = ((byte)i, (byte)i, (byte)i);
+            }
+            _provider.Register($"{Goblin}.CREATURE", CreaturePackageReader.Read($"{Goblin}", Creature, Sheet(),
+                new IndexedImage(SheetFrames * FrameW, FrameH, indices, palette)));
+        }
+
+        private static string Sheet() {
+            string frames = string.Join(",", Enumerable.Range(0, SheetFrames).Select(i =>
+                $"{{\"filename\":\"f{i}\",\"frame\":{{\"x\":{i * FrameW},\"y\":0,\"w\":{FrameW},\"h\":{FrameH}}},\"trimmed\":false," +
+                $"\"spriteSourceSize\":{{\"x\":0,\"y\":0,\"w\":{FrameW},\"h\":{FrameH}}},\"sourceSize\":{{\"w\":{FrameW},\"h\":{FrameH}}},\"duration\":120}}"));
+            string tags = string.Join(",", Tags.Select(t =>
+                $"{{\"name\":\"{t.Name}\",\"from\":{t.From},\"to\":{t.To},\"direction\":\"{t.Direction}\"}}"));
+            return $"{{\"frames\":[{frames}],\"meta\":{{\"image\":\"sheet.png\",\"size\":{{\"w\":{SheetFrames * FrameW},\"h\":{FrameH}}}," +
+                   $"\"frameTags\":[{tags}]}}}}";
+        }
+
+        private async UniTask<(GameObject, EncounterActorSpriteBuilder)> BuildAsync(bool downed) {
+            var builder = new EncounterActorSpriteBuilder(_provider);
+            var placed = new[] {
+                new EncounterActorPlacement.Placed(0, Goblin, 1000, 2000, 0, roams: false, downed: downed),
+            };
+            int before = _parent.transform.childCount;
+            Assert.AreEqual(1, await builder.BuildAsync(placed, _parent.transform, _ctx, null, _parent, arena: true));
+            return (_parent.transform.GetChild(before).gameObject, builder);
+        }
+
+        // COMBAT.TBL entry 7: a walk mesh (15 faces, size 128), a downed mesh (12, size 126) and a swing mesh (12, size
+        // 130), every frame 10x10 original pixels: the median world size per pixel is the walk's.
+        private static ZoneTable Table() {
+            var lod = new LodLevel();
+            lod.Meshes.Add(Mesh(EncounterActorPose.WalkingFlagsSlot, 0, 15, 128));
+            lod.Meshes.Add(Mesh(EncounterActorPose.DownedFlagsSlot, 15, 12, 126));
+            lod.Meshes.Add(Mesh(GameData.Resources.Combat.CombatAnimSlot.Swing, 0, 12, 130));
+            var entry = new ZoneTableEntry { Index = Goblin, Name = "gob", Dat = new TableDatInfo { Extent = Extent } };
+            entry.Dat.Lods.Add(lod);
+            var table = new ZoneTable("COMBAT.TBL");
+            table.Entries.Add(entry);
+            return table;
+        }
+
+        private static MeshRecord Mesh(int slot, int first, int count, byte size) {
+            var mesh = new MeshRecord { RuntimeFlagsIndex = (byte)slot };
+            for (int i = 0; i < count; i++) {
+                mesh.MeshFaces.Add(Face(first + i, size));
+            }
+            return mesh;
+        }
+
+        private static SpriteBMeshFace Face(int bitmap, byte size) =>
+            new() { BitmapIndex = (ushort)bitmap, SizeScale = size, AnchorX = AnchorX, AnchorY = AnchorY };
+
+        // Original frames at the canonical 5x6 per original pixel.
+        private static ImageSet Images(string id, int count) {
+            var set = new ImageSet(id);
+            for (int i = 0; i < count; i++) {
+                var data = new byte[FrameW * 5 * FrameH * 6];
+                for (int p = 0; p < data.Length; p++) {
+                    data[p] = 1;
+                }
+                set.Images.Add(new BmImage($"{id}#{i}") { Width = FrameW * 5, Height = FrameH * 6, BitMapData = data });
+            }
+            return set;
+        }
+
+        /// <summary>The quad as drawn, in world space (the mesh bounds cover every turn, so read the vertices).</summary>
+        private static Bounds DrawnQuad(GameObject go) =>
+            GeometryUtility.CalculateBounds(go.GetComponent<MeshFilter>().sharedMesh.vertices, go.transform.localToWorldMatrix);
+
+        /// <summary>Which sheet frame the quad shows, from its UVs (frames sit in one row, 10 pixels apart).</summary>
+        private static int FrameOnScreen(GameObject go) {
+            Vector2[] uv = go.GetComponent<MeshFilter>().sharedMesh.uv;
+            float left = uv.Min(u => u.x);
+            return Mathf.RoundToInt(left * SheetFrames * FrameW / FrameW);
+        }
+
+        /// <summary>The local point of an axis-aligned quad at <paramref name="uv"/>.</summary>
+        private static Vector3 AtUv(Mesh mesh, Vector2 uv) {
+            Vector3[] v = mesh.vertices;
+            Vector2[] t = mesh.uv;
+            float u0 = t.Min(p => p.x), u1 = t.Max(p => p.x), v0 = t.Min(p => p.y), v1 = t.Max(p => p.y);
+            float x0 = v.Min(p => p.x), x1 = v.Max(p => p.x), y0 = v.Min(p => p.y), y1 = v.Max(p => p.y);
+            return new Vector3(Mathf.Lerp(x0, x1, (uv.x - u0) / (u1 - u0)), Mathf.Lerp(y0, y1, (uv.y - v0) / (v1 - v0)), 0f);
+        }
+    }
+}

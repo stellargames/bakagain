@@ -75,6 +75,13 @@ namespace BakAgain.World.Encounters {
             _standIn = standIn;
             _hitRung = hitRung;
             _vanish = vanish;
+            // A package creature falls through its own death tag, from the facing it is seen from (TASK-1166).
+            if (ctx != null && GetComponent<DirectionalSprite>() is { Package: { } package } sprite) {
+                _ctx = ctx;
+                _pictures = AttackSwing.PackagePictures(sprite,
+                    CreatureAnimationResolver.RunFor(package, CreatureAnimationKind.Death, sprite.CurrentOctant));
+                return RunAsync();
+            }
             if (ctx == null || face == null || string.IsNullOrEmpty(setName)
                 || lastFrame < Frames - 1) {
                 DropStandIn();
@@ -88,7 +95,28 @@ namespace BakAgain.World.Encounters {
             _setName = setName;
             _lastFrame = lastFrame;
             _extent = extent;
+            _pictures = OriginalPictures();
             return RunAsync();
+        }
+
+        private System.Collections.Generic.List<AttackSwing.Picture> _pictures;
+
+        private System.Collections.Generic.List<AttackSwing.Picture> OriginalPictures() {
+            AnimationDuration duration = DeathRule.Duration;
+            var pictures = new System.Collections.Generic.List<AttackSwing.Picture>();
+            foreach (int index in FramesFor(_lastFrame)) {
+                pictures.Add(new AttackSwing.Picture(index, async rung => {
+                    Texture2D tex = await _ctx.LoadSpriteTextureAsync($"{_setName}#{index}", gameObject, rung);
+                    if (tex == null || this == null || _ctx == null) {
+                        return (tex, null, default);
+                    }
+                    (Mesh mesh, Vector3 scale) = TblSpriteConverter.BuildBillboard(
+                        _face, Mathf.Abs(_extent), tex.width, tex.height);
+                    _ctx.TrackMesh(mesh);
+                    return (tex, mesh, scale);
+                }, first => AttackSwing.StepSeconds(duration, first)));
+            }
+            return pictures;
         }
 
         /// <summary>
@@ -173,12 +201,11 @@ namespace BakAgain.World.Encounters {
             // (HitReaction.Ticks) and the victim is drawn through it while it is still the tile's
             // occupant (CACTOR.C:1367-1369), so the run's first picture carries it (TASK-1100 D5).
             bool first = true;
-            AnimationDuration duration = DeathRule.Duration;
-            foreach (int index in FramesFor(_lastFrame)) {
+            foreach (AttackSwing.Picture picture in _pictures) {
                 bool firstPicture = first;
                 int rung = first ? _hitRung : 0;
                 first = false;
-                Texture2D tex = await _ctx.LoadSpriteTextureAsync($"{_setName}#{index}", gameObject, rung);
+                (Texture2D tex, Mesh mesh, Vector3 scale) = await picture.Build(rung);
                 if (this == null) {
                     return;
                 }
@@ -188,11 +215,8 @@ namespace BakAgain.World.Encounters {
                     return;
                 }
 
-                (Mesh mesh, Vector3 scale) = TblSpriteConverter.BuildBillboard(
-                    _face, Mathf.Abs(_extent), tex.width, tex.height);
-                _ctx.TrackMesh(mesh);
                 filter.sharedMesh = mesh;
-                CurrentFrame = index;
+                CurrentFrame = picture.Id;
                 CurrentRung = rung;
                 renderer.sharedMaterial = _ctx.GetSpriteMaterial(tex);
                 if (!renderer.enabled) {
@@ -204,7 +228,7 @@ namespace BakAgain.World.Encounters {
                 transform.localScale = new Vector3(
                     had.x < 0 ? -scale.x : scale.x, scale.y, scale.z);
 
-                await UniTask.Delay(System.TimeSpan.FromSeconds(AttackSwing.StepSeconds(duration, firstPicture)),
+                await UniTask.Delay(System.TimeSpan.FromSeconds(picture.Seconds(firstPicture)),
                     ignoreTimeScale: false);
                 if (this == null) {
                     return;

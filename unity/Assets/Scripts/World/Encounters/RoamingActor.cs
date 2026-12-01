@@ -92,7 +92,7 @@ namespace BakAgain.World.Encounters {
                 // One gait frame per step taken. EncounterActorPose has modelled this cycle since
                 // the pose work and nothing had ever called it, so roaming actors turned to face
                 // the camera correctly and walked with their legs frozen.
-                _sprite.AdvanceGait();
+                _sprite.WalkStep();
             }
         }
     }

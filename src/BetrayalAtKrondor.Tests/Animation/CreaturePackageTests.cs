@@ -8,6 +8,7 @@ using GameData.Resources.Animation;
 using GameData.Resources.Combat;
 using ResourceExtraction.Aseprite;
 using Xunit;
+using PackageRun = GameData.Resources.Animation.CreatureAnimationResolver.PackageRun;
 
 public class CreaturePackageTests {
     private const string Creature = "{\"Scale\": 1}";
@@ -216,5 +217,44 @@ public class CreaturePackageTests {
         Assert.Equal(new byte[] { 0, 5 }, p.IndexedSheet!.Indices);
         Assert.Equal((1, 2, 3), p.IndexedSheet.Palette[1]);
         Assert.False(Read(Sheet(1, new[] { "idle_0", "idle_2", "idle_4" })).Indexed);
+    }
+    /// <summary>A one-shot run (attack, death) plays its frames in its tag's direction and ends on the last shown.</summary>
+    [Fact]
+    public void AOneShotRunPlaysInItsTagsDirection() {
+        PackageRun Run(PlayDirection d) => new("swing_0", new[] { 10, 11, 12 }, false, d);
+        Assert.Equal(new[] { 0, 1, 2 }, CreatureAnimationResolver.PlayOrder(Run(PlayDirection.Forward)));
+        Assert.Equal(new[] { 2, 1, 0 }, CreatureAnimationResolver.PlayOrder(Run(PlayDirection.Reverse)));
+        Assert.Equal(new[] { 0, 1, 2, 1, 0 }, CreatureAnimationResolver.PlayOrder(Run(PlayDirection.PingPong)));
+        Assert.Equal(new[] { 0 }, CreatureAnimationResolver.PlayOrder(new PackageRun("death_0", new[] { 4 }, false, PlayDirection.PingPong)));
+    }
+
+    /// <summary>The idle (and the walk) loops: forward wraps, reverse wraps backwards, ping-pong bounces like the
+    /// original's 0,1,2,1,0 gait.</summary>
+    [Theory]
+    [InlineData(PlayDirection.Forward, 4, new[] { 1, 2, 3, 0, 1 })]
+    [InlineData(PlayDirection.Reverse, 4, new[] { 2, 1, 0, 3, 2 })]
+    [InlineData(PlayDirection.PingPong, 3, new[] { 1, 2, 1, 0, 1 })]
+    [InlineData(PlayDirection.PingPong, 5, new[] { 1, 2, 3, 4, 3 })]
+    [InlineData(PlayDirection.PingPong, 1, new[] { 0, 0, 0, 0, 0 })]
+    public void TheIdleLoopsInItsTagsDirection(PlayDirection direction, int count, int[] shown) {
+        int frame = 0;
+        bool advancing = true;
+        var seen = new List<int>();
+        for (int i = 0; i < shown.Length; i++) {
+            CreatureAnimationResolver.AdvanceLoop(ref frame, ref advancing, count, direction);
+            seen.Add(CreatureAnimationResolver.LoopShown(frame, count, direction));
+        }
+        Assert.Equal(shown, seen);
+    }
+
+    /// <summary>World size: creature.json's pixel size wins, else the median over the original frames; both are per
+    /// ORIGINAL pixel, so a finer sheet's pixel is smaller by its scale.</summary>
+    [Fact]
+    public void ASheetPixelIsTheMedianOriginalPixelOverTheScale() {
+        string sheet = Sheet(1, new[] { "idle_0", "idle_2", "idle_4" });
+        Assert.Equal(2.0, CreatureAnimationResolver.WorldPerSheetPixel(Read(sheet), new[] { 1.9, 2.0, 2.5 }));
+        Assert.Equal(0.5, CreatureAnimationResolver.WorldPerSheetPixel(Read(sheet, "{\"Scale\": 4}"), new[] { 1.9, 2.0, 2.5 }));
+        Assert.Equal(0.375, CreatureAnimationResolver.WorldPerSheetPixel(Read(sheet, "{\"Scale\": 4, \"PixelSize\": 1.5}"), new[] { 2.0 }));
+        Assert.Null(CreatureAnimationResolver.WorldPerSheetPixel(Read(sheet), new double[0]));
     }
 }

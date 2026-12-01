@@ -410,12 +410,18 @@ public class SpriteBMeshFace : MeshFaceRecord
         int worldExtent, int textureWidth, int textureHeight) {
         double vgaW = textureWidth / (double)TexturePixelsAcross;
         double vgaH = textureHeight / (double)TexturePixelsDown;
-        double larger = Math.Max(vgaW, vgaH);
-        if (larger <= 0) {
-            return (0, 0);
-        }
-        double perVgaPixel = worldExtent / larger;
+        double perVgaPixel = WorldPerOriginalPixel(worldExtent, textureWidth, textureHeight);
         return (vgaW * perVgaPixel, vgaH * perVgaPixel * WorldUp.Aspect);
+    }
+
+    /// <summary>
+    /// World units per ORIGINAL (VGA) pixel of a sprite drawn at <paramref name="worldExtent"/> from its canonical
+    /// texture: the extent over the larger VGA side (<see cref="BillboardWorldSize"/>; a creature package's size,
+    /// TASK-1166). 0 for an empty texture.
+    /// </summary>
+    public static double WorldPerOriginalPixel(int worldExtent, int textureWidth, int textureHeight) {
+        double larger = Math.Max(textureWidth / (double)TexturePixelsAcross, textureHeight / (double)TexturePixelsDown);
+        return larger <= 0 ? 0 : worldExtent / larger;
     }
 
     /// <summary>

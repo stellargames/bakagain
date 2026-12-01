@@ -1406,7 +1406,7 @@ namespace BakAgain.World {
                         // the same loop, handing the stepped frame to the slide as its sprite. An
                         // actor that is not moving is not animating, exactly as RoamingActor does in
                         // the world.
-                        while (stepped[i] < (int)(crossed * GaitStepsPerCell)) {
+                        while (stepped[i] < (int)(crossed * (gaits[i]?.GaitStepsPerCell ?? GaitStepsPerCell))) {
                             gaits[i]?.AdvanceGait();
                             stepped[i]++;
                         }

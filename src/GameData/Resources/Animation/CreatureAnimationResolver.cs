@@ -109,6 +109,73 @@ public static class CreatureAnimationResolver {
     public static int WalkStepsPerCell(CreaturePackage p, int octant) =>
         Math.Max(1, 3 * (RunFor(p, CreatureAnimationKind.Idle, octant).FrameIndices.Count - 1) / 2);
 
+    /// <summary>
+    /// The order a one-shot run (an attack, the death) shows its frames, as indices into <see cref="PackageRun.FrameIndices"/>:
+    /// forward, reversed, or there and back once (ping-pong). It ends on the last shown, which holds.
+    /// </summary>
+    public static IReadOnlyList<int> PlayOrder(PackageRun run) {
+        int n = run.FrameIndices.Count;
+        var order = new List<int>();
+        for (int i = 0; i < n; i++) {
+            order.Add(run.Direction == PlayDirection.Reverse ? n - 1 - i : i);
+        }
+        if (run.Direction == PlayDirection.PingPong) {
+            for (int i = n - 2; i >= 0; i--) {
+                order.Add(i);
+            }
+        }
+        return order;
+    }
+
+    /// <summary>
+    /// One step of a looping run (the idle, the walk) of <paramref name="count"/> frames: ping-pong bounces at both
+    /// ends as the original's gait does (0,1,2,1,0...; <c>EncounterActorPose.Advance</c> for three), the others wrap.
+    /// <paramref name="frame"/> is the loop position; <see cref="LoopShown"/> turns it into the frame shown.
+    /// </summary>
+    public static void AdvanceLoop(ref int frame, ref bool advancing, int count, PlayDirection direction) {
+        if (count <= 1) {
+            frame = 0;
+            return;
+        }
+        frame %= count;
+        if (direction != PlayDirection.PingPong) {
+            frame = (frame + 1) % count;
+        } else if (advancing ? frame == count - 1 : frame == 0) {
+            advancing = !advancing;
+            frame += advancing ? 1 : -1;
+        } else {
+            frame += advancing ? 1 : -1;
+        }
+    }
+
+    /// <summary>The index into the run a loop position shows: reversed for a reverse tag.</summary>
+    public static int LoopShown(int frame, int count, PlayDirection direction) {
+        if (count <= 0) {
+            return 0;
+        }
+        int f = frame % count;
+        return direction == PlayDirection.Reverse ? count - 1 - f : f;
+    }
+
+    /// <summary>
+    /// World units per SHEET pixel: <c>creature.json</c>'s <see cref="CreaturePackage.PixelSize"/> (world units per
+    /// original pixel) or else the median of <paramref name="perOriginalPixel"/> (each original frame's world units per
+    /// original pixel), over <see cref="CreaturePackage.Scale"/>. Null when neither is known.
+    /// </summary>
+    public static double? WorldPerSheetPixel(CreaturePackage p, IEnumerable<double> perOriginalPixel) {
+        double? perPixel = p.PixelSize;
+        if (perPixel == null) {
+            var sorted = new List<double>(perOriginalPixel);
+            if (sorted.Count == 0) {
+                return null;
+            }
+            sorted.Sort();
+            int mid = sorted.Count / 2;
+            perPixel = sorted.Count % 2 == 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+        }
+        return perPixel / p.Scale;
+    }
+
     private static PackageRun? Facing(CreaturePackage p, CreatureAnimationKind kind, int o) =>
         Tagged(p, kind, o, false) ?? Tagged(p, kind, 8 - o, true);
 

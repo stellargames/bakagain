@@ -48,14 +48,19 @@ namespace BakAgain.World.Encounters {
                 long y = sprite != null ? sprite.RecordedPose.Y : 0L;
                 Vector3 step = dir * (Speed / BakCoordinateConverter.WorldScale);
                 float frame = (float)(1.0 / Core.GameOptions.ArenaFramesPerSecond);
+                // One gait step every other frame for the originals (3 a cell); a package's idle run scales it
+                // (DirectionalSprite.GaitStepsPerCell, TASK-1166): steps due after frame i = i x perCell / 6 + 1.
+                int stepped = 0;
                 for (var i = 0; i < MaxFrames && this != null; i++) {
                     transform.position += step;
                     x += (long)(dir.x * Speed);
                     y += (long)(dir.z * Speed);
                     if (sprite != null) {
                         sprite.SetPose(x, y, facing);
-                        if (i % 2 == 0) {
+                        int perCell = sprite.GaitStepsPerCell;
+                        while (stepped < i * perCell / 6 + 1) {
                             sprite.AdvanceGait();
+                            stepped++;
                         }
                     }
                     if (camera == null || !InView(camera, transform.position)) {

@@ -56,6 +56,50 @@ namespace BakAgain.World.Converters {
         }
 
         /// <summary>
+        /// A billboard for one frame of a creature package's sheet (TASK-1166): a quad whose UVs are
+        /// <paramref name="sheetRect"/> (pixels from the sheet's top-left) of a
+        /// <paramref name="sheetW"/> x <paramref name="sheetH"/> sheet, pivoted at <paramref name="anchor"/> (pixels
+        /// from the rect's top-left).
+        /// </summary>
+        /// <remarks>
+        /// <b>A sheet pixel is an original pixel over the package's scale, in both axes</b>, so it keeps the originals'
+        /// non-square 5:6 shape: <see cref="BuildBillboard(SpriteBMeshFace,int,int,int,int)"/> draws an original pixel
+        /// <c>perPixel</c> wide and <c>perPixel x WorldUp.Aspect</c> tall, and a sheet pixel is drawn the same with
+        /// <paramref name="worldPerSheetPixel"/>.
+        /// </remarks>
+        public static (Mesh mesh, Vector3 localScale) BuildBillboard(
+            RectInt sheetRect, (int X, int Y) anchor, double worldPerSheetPixel, int sheetW, int sheetH) {
+            float w = Mathf.Max(1, sheetRect.width), h = Mathf.Max(1, sheetRect.height);
+            Mesh mesh = CreateAnchoredQuad(anchor.X / w, anchor.Y / h);
+            float u0 = sheetRect.x / (float)sheetW, u1 = (sheetRect.x + sheetRect.width) / (float)sheetW;
+            // Unity's v runs up from the bottom; the sheet's y runs down from the top.
+            float vTop = 1f - sheetRect.y / (float)sheetH, vBottom = 1f - (sheetRect.y + sheetRect.height) / (float)sheetH;
+            mesh.uv = new[] {
+                new Vector2(u0, vBottom), new Vector2(u1, vBottom), new Vector2(u1, vTop), new Vector2(u0, vTop),
+            };
+            float width = (float)(sheetRect.width * worldPerSheetPixel / BakCoordinateConverter.WorldScale);
+            float height = (float)(sheetRect.height * worldPerSheetPixel * GameData.Resources.World.WorldUp.Aspect
+                / BakCoordinateConverter.WorldScale);
+            return (mesh, new Vector3(width, height, width));
+        }
+
+        /// <summary>
+        /// The billboard of a package frame, its trimmed picture pivoted at the feet: the anchor is in the untrimmed
+        /// canvas, so in the trimmed rect it is <c>AnchorInFrame - SpriteSourceSize.XY</c>.
+        /// </summary>
+        /// <remarks>
+        /// <b>Built unmirrored; a mirrored run flips it with a negative x scale, as the originals are.</b> The flip is
+        /// about the pivot, so the feet stay put and the picture's feet end up <c>SourceSize.W - AnchorInFrame.X</c>
+        /// from its new left edge: the mirrored-anchor rule, applied once. Building the mesh with that anchor as well
+        /// would mirror the anchor twice.
+        /// </remarks>
+        public static (Mesh mesh, Vector3 localScale) BuildBillboard(
+            GameData.Resources.Animation.PackageFrame frame, double worldPerSheetPixel, int sheetW, int sheetH) =>
+            BuildBillboard(new RectInt(frame.SheetRect.X, frame.SheetRect.Y, frame.SheetRect.W, frame.SheetRect.H),
+                (frame.AnchorInFrame.X - frame.SpriteSourceSize.X, frame.AnchorInFrame.Y - frame.SpriteSourceSize.Y),
+                worldPerSheetPixel, sheetW, sheetH);
+
+        /// <summary>
         /// Unit (1×1) billboard quad whose pivot is at the origin. <paramref name="pivotU"/> is the
         /// horizontal pivot as a fraction from the left edge; <paramref name="pivotV"/> is the
         /// vertical pivot as a fraction from the <b>top</b> edge. (0.5, 1) reproduces the old
