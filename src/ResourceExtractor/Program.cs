@@ -52,14 +52,7 @@ internal static class Program {
 
         // Also before the switch into generated/: the output is the player's original art, never the repository's.
         if (args.Length >= 1 && args[0] == "--export-creature") {
-            if (args.Length < 4) {
-                Console.Error.WriteLine("usage: --export-creature <game dir> <SET|n|all> <out dir> [--rgba]");
-                return;
-            }
-            foreach (string dir in ResourceExtraction.Aseprite.CreatureExporter.Export(
-                         new GeneralResourceProvider(args[1]), args[2], args[3], args.Contains("--rgba"))) {
-                Console.WriteLine($"[EXPORT] {dir}");
-            }
+            Environment.ExitCode = ExportCreatureCommand.Run(args, Console.Out, Console.Error);
             return;
         }
 
