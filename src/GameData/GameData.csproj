@@ -30,6 +30,7 @@
     <ItemGroup>
         <EmbeddedResource Include="Content\uistrings.json" />
         <EmbeddedResource Include="Content\combat-affinity.json" />
+        <EmbeddedResource Include="Content\creature-animations.json" />
     </ItemGroup>
 
 </Project>

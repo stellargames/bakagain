@@ -1,0 +1,12 @@
+{
+  "Version": 1,
+  "Animations": {
+    "Idle":     { "Slot": 0, "Bitmap": 0, "FramesPerFacing": 3, "Facings": "Five",  "Duration": { "First": 420, "Min": 480, "Max": 900 }, "Direction": "PingPong" },
+    "Death":    { "Slot": 1, "Bitmap": 0, "FramesPerFacing": 4, "Facings": "Three", "Duration": 240 },
+    "Swing":    { "Slot": 3, "Bitmap": 1, "FramesPerFacing": 4, "Facings": "Three", "Duration": 240 },
+    "Thrust":   { "Slot": 4, "Bitmap": 1, "FramesPerFacing": 2, "Facings": "Three", "Duration": 240 },
+    "Crossbow": { "Slot": 7, "Bitmap": 2, "FramesPerFacing": 4, "Facings": "Five",  "Duration": 240 },
+    "Windup":   { "Slot": 8, "Bitmap": 2, "FramesPerFacing": 2, "Facings": "Five",  "Duration": 240 },
+    "Cast":     { "Slot": 9, "Bitmap": 2, "FramesPerFacing": 2, "Facings": "Three", "Duration": 240 }
+  }
+}
