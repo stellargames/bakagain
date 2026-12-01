@@ -1,6 +1,7 @@
 namespace BakAgain.World.Encounters {
     using Converters;
     using Cysharp.Threading.Tasks;
+    using GameData.Resources.Animation;
     using UnityEngine;
 
     /// <summary>
@@ -49,7 +50,7 @@ namespace BakAgain.World.Encounters {
                 Vector3 step = dir * (Speed / BakCoordinateConverter.WorldScale);
                 float frame = (float)(1.0 / Core.GameOptions.ArenaFramesPerSecond);
                 // One gait step every other frame for the originals (3 a cell); a package's idle run scales it
-                // (DirectionalSprite.GaitStepsPerCell, TASK-1166): steps due after frame i = i x perCell / 6 + 1.
+                // (DirectionalSprite.GaitStepsPerCell, TASK-1166): steps due after frame i = i x perCell / (2 x 3) + 1.
                 int stepped = 0;
                 for (var i = 0; i < MaxFrames && this != null; i++) {
                     transform.position += step;
@@ -58,7 +59,7 @@ namespace BakAgain.World.Encounters {
                     if (sprite != null) {
                         sprite.SetPose(x, y, facing);
                         int perCell = sprite.GaitStepsPerCell;
-                        while (stepped < i * perCell / 6 + 1) {
+                        while (stepped < i * perCell / (2 * CreatureAnimationResolver.GaitStepsPerCell) + 1) {
                             sprite.AdvanceGait();
                             stepped++;
                         }

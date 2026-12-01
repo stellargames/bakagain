@@ -115,10 +115,16 @@ public static class CreatureAnimationResolver {
         return p.Frames[run.FrameIndices[frameIndexInRun]].Ticks;
     }
 
+    /// <summary>Gait steps per cell an original creature walks: one half of its three-frame ping-pong, so each
+    /// step reads as a stride. The one value every walk (the world's, the arena's, the run-off) counts in.
+    /// ponytail: a flat count per cell; the original resets the walk animation on every step (CMBTAI.C:56, :172)
+    /// rather than running it on, and that look was not asked for.</summary>
+    public const int GaitStepsPerCell = 3;
+
     /// <summary>Walking steps per cell scale with the idle run so the legs cover the same stride:
     /// <c>GaitStepsPerCell (3) x (frames - 1) / 2</c>, at least 1 (3 frames give 3, 5 give 6).</summary>
     public static int WalkStepsPerCell(CreaturePackage p, int octant) =>
-        Math.Max(1, 3 * (RunFor(p, CreatureAnimationKind.Idle, octant).FrameIndices.Count - 1) / 2);
+        Math.Max(1, GaitStepsPerCell * (RunFor(p, CreatureAnimationKind.Idle, octant).FrameIndices.Count - 1) / 2);
 
     /// <summary>
     /// The order a one-shot run (an attack, the death) shows its frames, as indices into <see cref="PackageRun.FrameIndices"/>:

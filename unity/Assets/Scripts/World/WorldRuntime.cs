@@ -505,15 +505,6 @@ namespace BakAgain.World {
         /// </remarks>
         private const float SlideSeconds = 0.18f;
 
-        /// <summary>Gait frames advanced per cell crossed.</summary>
-        /// <remarks>
-        /// ponytail: a flat count per cell. Three is one half of
-        /// <see cref="GameData.Resources.World.EncounterActorPose.Advance"/>'s ping-pong, so each step
-        /// reads as a stride. The original resets the walk animation on every step
-        /// (CMBTAI.C:56, :172) rather than running it on; that look was not asked for.
-        /// </remarks>
-        private const int GaitStepsPerCell = 3;
-
         /// <summary>Guards against a second redraw arriving mid-slide.</summary>
         private bool _sliding;
 
@@ -1406,7 +1397,7 @@ namespace BakAgain.World {
                         // the same loop, handing the stepped frame to the slide as its sprite. An
                         // actor that is not moving is not animating, exactly as RoamingActor does in
                         // the world.
-                        while (stepped[i] < (int)(crossed * (gaits[i]?.GaitStepsPerCell ?? GaitStepsPerCell))) {
+                        while (stepped[i] < (int)(crossed * (gaits[i]?.GaitStepsPerCell ?? GameData.Resources.Animation.CreatureAnimationResolver.GaitStepsPerCell))) {
                             gaits[i]?.AdvanceGait();
                             stepped[i]++;
                         }

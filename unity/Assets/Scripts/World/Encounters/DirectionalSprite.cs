@@ -109,10 +109,8 @@ namespace BakAgain.World.Encounters {
         /// (<see cref="CreatureAnimationResolver.WalkStepsPerCell"/>) so the legs cover the same stride.
         /// </summary>
         public int GaitStepsPerCell => _package == null
-            ? OriginalStepsPerCell
+            ? CreatureAnimationResolver.GaitStepsPerCell
             : CreatureAnimationResolver.WalkStepsPerCell(_package, CurrentOctant);
-
-        private const int OriginalStepsPerCell = 3;
 
         /// <summary>
         /// The gait for one roaming step: one frame for the originals, a package's share of
@@ -120,8 +118,8 @@ namespace BakAgain.World.Encounters {
         /// </summary>
         public void WalkStep() {
             _walkCarry += GaitStepsPerCell;
-            while (_walkCarry >= OriginalStepsPerCell) {
-                _walkCarry -= OriginalStepsPerCell;
+            while (_walkCarry >= CreatureAnimationResolver.GaitStepsPerCell) {
+                _walkCarry -= CreatureAnimationResolver.GaitStepsPerCell;
                 AdvanceGait();
             }
         }
