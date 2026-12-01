@@ -26,7 +26,7 @@ public static class ModArchive {
         public static readonly ZipLimits Default = new(MaxEntries, MaxEntryBytes, MaxTotalBytes);
     }
 
-    private static readonly string[] FixedFolders = { "SCX", "BMX", "Lang", "Resources", "ObjectInfo" };
+    private static readonly string[] FixedFolders = { "SCX", "BMX", "Lang", "Resources", "ObjectInfo", "Creatures" };
     private static readonly string[] AllowedExtensions = { ".png", ".jpg", ".json", ".po", ".ttf", ".otf", ".bdf", ".sf2" };
     private static readonly Regex SunVariant = new(@"^BMX/([^/]+)/(\d+)\.(front|left|right|back)\.png\z");
     private static readonly Regex DataFolder = new("^[A-Z0-9]+\\z");

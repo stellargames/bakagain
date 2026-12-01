@@ -68,6 +68,30 @@ public class ModArchiveTests : IDisposable {
         Assert.True(ModArchive.ValidateZip(Zip(f)).Ok);
     }
 
+    // TASK-1166: a creature package (set or number folder) survives pack -> validate -> install.
+    [Fact]
+    public void CreaturePackages_PackValidateAndInstall() {
+        var f = Good();
+        f["Creatures/GOB/creature.json"] = "{\"Scale\": 1}";
+        f["Creatures/GOB/GOB.json"] = "{}";
+        f["Creatures/GOB/GOB.png"] = "png";
+        f["Creatures/53/creature.json"] = "{\"Scale\": 1}";
+        f["Creatures/53/53.json"] = "{}";
+        f["Creatures/53/53.png"] = "png";
+        string src = Folder(f);
+        ModValidation folder = ModArchive.ValidateFolder(src);
+        Assert.True(folder.Ok, string.Join("; ", folder.Errors));
+        string zip = ModArchive.Pack(src, Path.Combine(_dir, "out"), folder);
+        ModValidation v = ModArchive.ValidateZip(zip);
+        Assert.True(v.Ok, string.Join("; ", v.Errors));
+        string root = Path.Combine(_dir, "mods");
+        ModArchive.Install(zip, root);
+        foreach (string file in new[] { "creature.json", "GOB.json", "GOB.png" }) {
+            Assert.True(File.Exists(Path.Combine(root, "pack", "Creatures", "GOB", file)), file);
+        }
+        Assert.True(File.Exists(Path.Combine(root, "pack", "Creatures", "53", "53.png")));
+    }
+
     [Fact]
     public void Validate_NoManifest_Error() {
         ModValidation v = ModArchive.ValidateZip(Zip(new Dictionary<string, string> { ["SCX/TITLE.png"] = "png" }));
