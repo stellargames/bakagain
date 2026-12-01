@@ -121,15 +121,18 @@ namespace BakAgain.Combat {
             foreach (string warning in package.Warnings) {
                 Logger.LogWarning("{Warning}", warning);
             }
-            bool indices = false;
+            string why = $"it is not indexed with the game palette ({ReferencePaletteKey})";
             if (package.IndexedSheet != null) {
                 _reference ??= Shared(() => provider.LoadAssetAsync<PaletteResource>(ReferencePaletteKey, owner));
-                indices = UsesGamePalette(package.IndexedSheet, await _reference.Value);
+                if (UsesGamePalette(package.IndexedSheet, await _reference.Value)) {
+                    why = PenZeroAloneTransparent(package.IndexedSheet) ? null
+                        : "its tRNS makes other than pen 0 alone transparent, and drawn as game pens only pen 0 is";
+                }
             }
-            AsIndices[package] = indices;
-            if (!indices) {
-                Logger.LogWarning("Creature sheet '{Id}' is drawn in full colour: it is not indexed with the game palette ({Reference}), so it keeps its own colours (no colour set, no hit colour).",
-                    package.Id, ReferencePaletteKey);
+            AsIndices[package] = why == null;
+            if (why != null) {
+                Logger.LogWarning("Creature sheet '{Id}' is drawn in full colour: {Why}, so it keeps its own colours (no colour set, no hit colour).",
+                    package.Id, why);
             }
             return package;
         }
@@ -154,6 +157,28 @@ namespace BakAgain.Combat {
                 GameData.Resources.Palette.Color want = game.Colors[pen];
                 (byte r, byte g, byte b) = sheet.Palette[pen];
                 if (want.R != r || want.G != g || want.B != b) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Whether the sheet's tRNS (when it has one) agrees with drawing it as game pens: every pen the sheet uses is
+        /// transparent if pen 0 and opaque otherwise. Without a tRNS, true.
+        /// </summary>
+        internal static bool PenZeroAloneTransparent(PackageIndexedSheet sheet) {
+            if (sheet.Alpha == null) {
+                return true;
+            }
+            var checkedPens = new bool[256];
+            foreach (byte pen in sheet.Indices) {
+                if (checkedPens[pen]) {
+                    continue;
+                }
+                checkedPens[pen] = true;
+                byte alpha = pen < sheet.Alpha.Length ? sheet.Alpha[pen] : (byte)255;
+                if (alpha != (pen == 0 ? 0 : 255)) {
                     return false;
                 }
             }

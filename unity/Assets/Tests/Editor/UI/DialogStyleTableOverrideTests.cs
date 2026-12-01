@@ -381,6 +381,25 @@ namespace BakAgain.Tests.Editor.UI {
         }
 
         /// <summary>
+        /// A PROPERTY of another shape is reported too, path and all: only a creature animation's
+        /// <c>Duration</c> (a number or an object by design, TASK-1166) is replaced whole without a
+        /// word. <c>"DefaultArea": "10%"</c> is a natural slip for "move the box", and it must not pass
+        /// silently.
+        /// </summary>
+        [Test]
+        public void AnOverridePuttingAScalarWhereARowFieldIsAnObject_IsReported() {
+            using var warning = BakAgain.Tests.TestSupport.ExpectedLog.CaptureAll(new Regex(
+                @"Rows\[2\]\.DefaultArea.*String where the shipped resource has Object"));
+            using var skipped = BakAgain.Tests.TestSupport.ExpectedLog.CaptureAll(new Regex(@"Override .* skipped"));
+
+            DialogStyleTable table = LoadThroughTheRealOverridePath("{\"Rows\":[null,null,{\"DefaultArea\":\"10%\"}]}");
+
+            Assert.AreEqual(1, warning.Lines.Count, "the shape slip is named, path and all");
+            Assert.AreEqual(LayoutLength.Px(65f), table.Get(ShippedRow).DefaultArea.Left,
+                "the shipped row stays in place");
+        }
+
+        /// <summary>
         /// TASK-62. <c>DialogStyleTable.Type</c> is part of <see cref="GameData.Resources.IResource"/>,
         /// not a decorative derived property like <see cref="DialogStyle"/>'s <c>HasBorder</c> &amp;
         /// friends — but it has exactly the same no-setter shape, and until this task it carried

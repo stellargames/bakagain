@@ -226,6 +226,30 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.AreEqual(FrameW * 5, first.GetComponent<MeshRenderer>().sharedMaterial.mainTexture.width, "the original");
         });
 
+        /// <summary>A sheet whose build faults (its colour set's CSn.DAT fails to load) draws the original and says so
+        /// once: the fault used to be kept and rethrown to every later actor of the package, so none of them was drawn.</summary>
+        [UnityTest]
+        public IEnumerator AFaultedSheetBuildDrawsTheOriginalAndLogsOnce() => UniTask.ToCoroutine(async () => {
+            _provider.Register("BNAMES.DAT", new CreatureBitmaps("BNAMES.DAT") {
+                Creatures = new List<CreatureSprite> {
+                    new() { CreatureId = Goblin, Name = "gob", SpriteKeys = new List<string> { "GOB1_CS4", "GOB2_CS4" } },
+                },
+            });
+            UsePackage();
+            _provider.RegisterFailure("CS4.DAT", new System.IO.IOException("CS4 gone"));
+            using var said = ExpectedLog.CaptureAll(new Regex("Creature package '7' sheet cannot be drawn"));
+
+            (GameObject first, _) = await BuildAsync(downed: false);
+            (GameObject second, _) = await BuildAsync(downed: false);
+
+            Assert.AreEqual(1, said.Lines.Count, string.Join(" | ", said.Lines));
+            StringAssert.Contains("CS4 gone", said.Lines[0], "the line says why");
+
+            Assert.IsNull(first.GetComponent<DirectionalSprite>().Package, "the original is drawn");
+            Assert.IsNull(second.GetComponent<DirectionalSprite>().Package, "and for the next actor too");
+            Assert.AreEqual(FrameW * 5, second.GetComponent<MeshRenderer>().sharedMaterial.mainTexture.width, "the original's bitmap");
+        });
+
         [UnityTest]
         public IEnumerator AFaultedLookupDrawsTheOriginalAndLogsOnce() => UniTask.ToCoroutine(async () => {
             _provider.RegisterFailure(CreaturePackages.ReferencePaletteKey, new System.IO.IOException("disk gone"));
@@ -254,6 +278,26 @@ namespace BakAgain.Tests.PlayMode.World {
 
             Assert.IsNotNull(a);
             Assert.AreSame(a, b);
+        });
+
+        /// <summary>A sheet still building when the zone's context is disposed is destroyed when it finishes, not kept
+        /// in the cleared context, where nothing would ever destroy it.</summary>
+        [UnityTest]
+        public IEnumerator ASheetFinishingAfterDisposeIsDestroyed() => UniTask.ToCoroutine(async () => {
+            UsePackage();
+            CreaturePackage package = await CreaturePackages.FindAsync(Goblin, _provider, _parent);
+            Assert.IsTrue(CreaturePackages.DrawsAsIndices(package), "control: the indexed path awaits the colour set");
+            _ctx.ResourceProvider = new OneFrameLate(_provider);
+            int Live() => Resources.FindObjectsOfTypeAll<Texture2D>().Count(t => t.name == package.Id);
+            int before = Live();
+
+            UniTask<Texture2D> late = _ctx.PackageSheetTextureAsync(package, 1, _parent);
+            _ctx.Dispose();
+            Texture2D sheet = await late;
+
+            Assert.IsTrue(sheet == null, "a disposed context hands out no sheet");
+            await UniTask.NextFrame();   // Destroy lands at the end of the frame
+            Assert.AreEqual(before, Live(), "and the texture built after Dispose is gone");
         });
 
         /// <summary>A sheet that does not decode is decoded once, not once per actor: the failure is kept. Shown by

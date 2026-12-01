@@ -179,6 +179,23 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
             Assert.AreEqual("1 2 3", $"{twinPixel.r} {twinPixel.g} {twinPixel.b}", "a full-colour sheet is not recoloured");
         }
 
+        /// <summary>A game-palette sheet whose tRNS is not "pen 0 alone transparent" (here pen 0 opaque and pen 5
+        /// transparent) is drawn in full colour from its PNG, which honours the tRNS, with one line saying why: drawn
+        /// as indices, pen 0 would vanish and pen 5 show, the reverse of what the artist made.</summary>
+        [Test]
+        public void ATransparencyOtherThanPenZeroIsDrawnInFullColour() {
+            WritePackage("GNT", GamePalette(), trns: new byte[] { 255, 255, 255, 255, 255, 0 });
+            ExpectedLog.Expect(LogType.Warning, new Regex("Creature sheet 'GNT'.*full colour.*tRNS"));
+            CreaturePackage package = Find(7);
+            Assert.IsFalse(CreaturePackages.DrawsAsIndices(package), "decided once, at load");
+            using WorldEntityRenderContext ctx = Context();
+
+            Texture2D sheet = ctx.PackageSheetTextureAsync(package, -1, _owner).GetAwaiter().GetResult();
+
+            Assert.AreEqual(255, ((Color32)sheet.GetPixel(0, 0)).a, "pen 0 is opaque in this sheet");
+            Assert.AreEqual(0, ((Color32)sheet.GetPixel(1, 0)).a, "pen 5 is transparent in this sheet");
+        }
+
         [Test]
         public void ABrokenPackageDrawsTheOriginal() {
             WritePackage("GNT", GamePalette(), creatureJson: "{\"Scale\":0}");
@@ -235,15 +252,15 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
             "\"frameTags\":[{\"name\":\"idle_0\",\"from\":0,\"to\":0,\"direction\":\"forward\"}]}}";
 
         // Creatures/<id>/: creature.json, sheet.json and a 2x1 indexed sheet.png of pens 0 and 5.
-        private void WritePackage(string id, (byte R, byte G, byte B)[] palette, string creatureJson = "{\"Scale\":1}") {
+        private void WritePackage(string id, (byte R, byte G, byte B)[] palette, string creatureJson = "{\"Scale\":1}", byte[] trns = null) {
             string folder = Path.Combine("Creatures", id);
             _overrides.Write(folder, "creature.json", creatureJson);
             _overrides.Write(folder, "sheet.json", Sheet);
-            File.WriteAllBytes(Path.Combine(_overrides.Root, folder, "sheet.png"), IndexedPng(2, 1, new byte[] { 0, 5 }, palette));
+            File.WriteAllBytes(Path.Combine(_overrides.Root, folder, "sheet.png"), IndexedPng(2, 1, new byte[] { 0, 5 }, palette, trns ?? new byte[] { 0 }));
         }
 
-        /// <summary>A valid 8-bit indexed PNG (stored deflate blocks, real CRCs and Adler-32), pen 0 transparent.</summary>
-        private static byte[] IndexedPng(int w, int h, byte[] indices, (byte R, byte G, byte B)[] palette) {
+        /// <summary>A valid 8-bit indexed PNG (stored deflate blocks, real CRCs and Adler-32) with tRNS <paramref name="trns"/>.</summary>
+        private static byte[] IndexedPng(int w, int h, byte[] indices, (byte R, byte G, byte B)[] palette, byte[] trns) {
             var raw = new List<byte>();
             for (int y = 0; y < h; y++) {
                 raw.Add(0);
@@ -273,7 +290,7 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
             ihdr.AddRange(new byte[] { 8, 3, 0, 0, 0 });
             Chunk(png, "IHDR", ihdr);
             Chunk(png, "PLTE", plte);
-            Chunk(png, "tRNS", new List<byte> { 0 });
+            Chunk(png, "tRNS", new List<byte>(trns));
             Chunk(png, "IDAT", zlib);
             Chunk(png, "IEND", new List<byte>());
             return png.ToArray();

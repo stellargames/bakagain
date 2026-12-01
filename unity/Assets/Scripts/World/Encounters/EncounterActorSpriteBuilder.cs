@@ -425,11 +425,8 @@ namespace BakAgain.World.Encounters {
                 ? await ctx.PackageSheetTextureAsync(package, CreatureColorSet.ParseVariantKey(setName).colorSet, textureOwner)
                 : null;
             if (sheet == null) {
-                if (UndrawableSheets.Add(package)) {
-                    PackageLog.LogError(
-                        "Creature package '{Id}' sheet cannot be drawn ({Why}); the original is drawn.", package.Id,
-                        perSheetPixel is > 0 ? "the PNG does not decode" : "no size: no pixelSize and no original frames");
-                }
+                NoteUndrawable(package,
+                    perSheetPixel is > 0 ? "the PNG does not decode" : "no size: no pixelSize and no original frames");
                 return (null, 0, null);
             }
             return (package, perSheetPixel.Value, sheet);
@@ -466,6 +463,17 @@ namespace BakAgain.World.Encounters {
                 }
             }
             return sizes;
+        }
+
+        /// <summary>
+        /// Say once per package that its sheet cannot be drawn and why; the original is drawn instead. The sheet build
+        /// (<see cref="WorldEntityRenderContext.PackageSheetTextureAsync"/>) reports a fault through this, so the
+        /// actor's own "cannot be drawn" line is not said a second time.
+        /// </summary>
+        internal static void NoteUndrawable(CreaturePackage package, string why) {
+            if (UndrawableSheets.Add(package)) {
+                PackageLog.LogError("Creature package '{Id}' sheet cannot be drawn ({Why}); the original is drawn.", package.Id, why);
+            }
         }
 
         /// <summary>Forget what was logged once (<see cref="BakAgain.Combat.CreaturePackages.Forget"/>'s companion).</summary>

@@ -124,6 +124,18 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
             CollectionAssert.IsEmpty(warnings);
         }
 
+        /// <summary>{"Ms": n} on a re-rolled duration REPLACES it with a fixed one, like a bare number: merged into the
+        /// shipped {First, Min, Max} it was Ms beside Min/Max, which is invalid, and the mod was reset.</summary>
+        [TestCase("{\"Animations\":{\"Idle\":{\"Duration\":{\"Ms\":300}}}}")]
+        [TestCase("{\"Animations\":{\"Idle\":{\"Duration\":{\"ms\":300}}}}")]
+        public void AnMsObjectOnARandomDurationReplacesIt(string json) {
+            CreatureAnimationRules rules = null;
+            List<string> warnings = Warnings(() => rules = LoadMod(json));
+
+            Assert.AreEqual("300|||", Show(DurationOf(rules, CreatureAnimationKind.Idle)));
+            CollectionAssert.IsEmpty(warnings);
+        }
+
         [Test]
         public void AModCannotChangeTheShapeOfARun() {
             ExpectedLog.Expect(LogType.Warning, new Regex("Swing.*FramesPerFacing"));

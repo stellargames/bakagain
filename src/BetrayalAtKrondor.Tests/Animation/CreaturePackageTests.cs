@@ -234,6 +234,16 @@ public class CreaturePackageTests {
         Assert.Equal(1.5, Read(sheet, "{\"Scale\": 4, \"PixelSize\": 1.5}").PixelSize);
     }
 
+    [Theory]
+    [InlineData("0")]
+    [InlineData("-2")]
+    [InlineData("1e400")]
+    public void ANonPositivePixelSizeIsInvalidAndNamesTheField(string pixelSize) {
+        string sheet = Sheet(1, new[] { "idle_0", "idle_2", "idle_4" });
+        var e = Assert.Throws<InvalidDataException>(() => Read(sheet, $"{{\"Scale\": 1, \"PixelSize\": {pixelSize}}}"));
+        Assert.Contains("PixelSize", e.Message);
+    }
+
     [Fact]
     public void AnIndexedSheetIsCarriedAsPlainArrays() {
         var image = new ResourceExtraction.Imaging.IndexedImage(2, 1, new byte[] { 0, 5 }, new (byte, byte, byte)[] { (0, 0, 0), (1, 2, 3) });

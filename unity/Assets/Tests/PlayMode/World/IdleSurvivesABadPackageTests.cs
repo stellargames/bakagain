@@ -50,5 +50,34 @@ namespace BakAgain.Tests.PlayMode.World {
                 Object.DestroyImmediate(arena);
             }
         }
+
+        /// <summary>The arena is destroyed and rebuilt on every combat redraw (markers and animator new each time): the
+        /// broken actor is still said once, not once per redraw, because the note is kept on the combatant.</summary>
+        [UnityTest]
+        public IEnumerator ABrokenPackageActorIsLoggedOnceAcrossRedraws() {
+            var bad = new Combatant();
+            var broken = new CreaturePackage("BAD") {
+                Scale = 1,
+                Tags = new Dictionary<string, PackageTag> { ["idle_0"] = new PackageTag(0, 0, PlayDirection.Forward, null) },
+            };
+            using var said = ExpectedLog.CaptureAll(new Regex("idle.*BAD"));
+            for (int redraw = 0; redraw < 2; redraw++) {
+                var arena = new GameObject("arena");
+                try {
+                    arena.AddComponent<ArenaIdleAnimator>().Bind((slot, party) => bad, n => 0);
+                    var actor = new GameObject("bad");
+                    actor.transform.SetParent(arena.transform);
+                    actor.AddComponent<ArenaCombatant>().RosterSlot = 0;
+                    actor.AddComponent<DirectionalSprite>().UsePackage(broken, 0, 1);
+                    float until = Time.realtimeSinceStartup + 0.5f;
+                    while (Time.realtimeSinceStartup < until) {
+                        yield return null;
+                    }
+                } finally {
+                    Object.DestroyImmediate(arena);
+                }
+            }
+            Assert.AreEqual(1, said.Lines.Count, "said once, not once per redraw");
+        }
     }
 }

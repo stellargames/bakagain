@@ -20,9 +20,10 @@ public sealed record PackageFrame(SheetRect SheetRect, SheetRect SpriteSourceSiz
 /// the other steps (only when both are present); time a step with <see cref="CreatureAnimationResolver.PackageFrameTicks"/>.</summary>
 public sealed record PackageTag(int From, int To, PlayDirection Direction, AnimationDuration? Random);
 
-/// <summary>The sheet's palette indices (row-major, <see cref="Width"/> x <see cref="Height"/>) and its PLTE, for an
-/// indexed sheet. Whether the PLTE is the game palette is decided by the loader, which knows the zone palette.</summary>
-public sealed record PackageIndexedSheet(int Width, int Height, byte[] Indices, (byte R, byte G, byte B)[] Palette);
+/// <summary>The sheet's palette indices (row-major, <see cref="Width"/> x <see cref="Height"/>), its PLTE and its tRNS
+/// (<see cref="Alpha"/>, per pen, missing pens opaque; null without one), for an indexed sheet. Whether it is drawn as
+/// game pens is decided by the loader, which knows the game palette.</summary>
+public sealed record PackageIndexedSheet(int Width, int Height, byte[] Indices, (byte R, byte G, byte B)[] Palette, byte[]? Alpha = null);
 
 /// <summary>
 /// A modder's creature package (TASK-1166, layer 2): an Aseprite sheet export plus <c>creature.json</c>. Built by

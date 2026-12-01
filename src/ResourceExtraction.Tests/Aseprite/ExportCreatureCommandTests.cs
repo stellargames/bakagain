@@ -45,6 +45,8 @@ public class ExportCreatureCommandTests {
     [InlineData(typeof(ArgumentException))]
     [InlineData(typeof(InvalidDataException))]
     [InlineData(typeof(DirectoryNotFoundException))]
+    [InlineData(typeof(UnauthorizedAccessException))]
+    [InlineData(typeof(InvalidOperationException))]
     public void ABadSetOrBadDataIsAMessageAndTheUsage(Type failure) {
         var e = (Exception)Activator.CreateInstance(failure, "No creature is drawn from a set 'XYZ'.")!;
         (int code, _, string error) = Run(new[] { "--export-creature", "game", "XYZ", "out" }, (_, _, _, _) => throw e);

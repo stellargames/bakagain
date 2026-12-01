@@ -8,8 +8,8 @@ using ResourceExtraction.Aseprite;
 using ResourceExtraction.Providers;
 
 /// <summary><c>--export-creature &lt;game dir&gt; &lt;SET|n|all&gt; &lt;out dir&gt; [--rgba]</c>: original creatures as
-/// Aseprite packages (TASK-1166). <c>--rgba</c> may stand anywhere after the command; an unknown set or invalid data is
-/// its message and the usage, exit code 1.</summary>
+/// Aseprite packages (TASK-1166). <c>--rgba</c> may stand anywhere after the command; any failure (an unknown set, invalid data,
+/// an unwritable directory) is its message and the usage, exit code 1, never a stack trace.</summary>
 public static class ExportCreatureCommand {
     public const string Usage = "usage: --export-creature <game dir> <SET|n|all> <out dir> [--rgba]";
 
@@ -29,7 +29,7 @@ public static class ExportCreatureCommand {
                 output.WriteLine($"[EXPORT] {dir}");
             }
             return 0;
-        } catch (Exception e) when (e is ArgumentException or InvalidDataException or IOException) {
+        } catch (Exception e) {
             error.WriteLine(e.Message);
             error.WriteLine(Usage);
             return 1;

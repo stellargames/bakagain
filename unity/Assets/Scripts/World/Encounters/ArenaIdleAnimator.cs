@@ -2,7 +2,7 @@ namespace BakAgain.World.Encounters {
     using GameData.Resources.Animation;
     using GameData.Resources.Combat;
     using System;
-    using System.Collections.Generic;
+    using System.Runtime.CompilerServices;
     using UnityEngine;
 
     /// <summary>
@@ -30,8 +30,10 @@ namespace BakAgain.World.Encounters {
         private Func<int, int> _rnd;
         private double _carried;
 
-        // Actors whose step threw: logged once and left standing, so one bad package cannot stop the loop for all.
-        private readonly HashSet<ArenaCombatant> _broken = new HashSet<ArenaCombatant>();
+        // Combatants whose step threw: logged once and left standing, so one bad package cannot stop the loop for all.
+        // Kept by combatant, not marker: the arena (this component and every marker) is rebuilt on each redraw, and
+        // a marker-keyed note was said again every turn. Weak, so a finished fight's combatants are not held.
+        private static readonly ConditionalWeakTable<Combatant, object> Broken = new ConditionalWeakTable<Combatant, object>();
 
         /// <summary>Bind the seam that turns a marker back into its combatant.</summary>
         public void Bind(Func<int, bool, Combatant> lookup, Func<int, int> rnd) {
@@ -56,24 +58,21 @@ namespace BakAgain.World.Encounters {
 
             CreatureAnimationRules rules = BakAgain.Combat.CreatureAnimations.Rules;
             foreach (ArenaCombatant marker in GetComponentsInChildren<ArenaCombatant>()) {
-                if (_broken.Contains(marker)) {
+                Combatant c = _lookup(marker.RosterSlot, marker.PartyMember);
+                if (c == null || c.IsDead || Broken.TryGetValue(c, out _)) {
                     continue;
                 }
                 try {
-                    Step(marker, rules, ticks);
+                    Step(marker, c, rules, ticks);
                 } catch (Exception e) {
-                    _broken.Add(marker);
+                    Broken.Add(c, null);
                     var pkg = marker.GetComponent<DirectionalSprite>()?.Package;
                     Debug.LogError($"[ArenaIdleAnimator] idle of '{marker.name}'{(pkg != null ? $" (package {pkg.Id})" : "")} stopped: {e}");
                 }
             }
         }
 
-        private void Step(ArenaCombatant marker, CreatureAnimationRules rules, int ticks) {
-            Combatant c = _lookup(marker.RosterSlot, marker.PartyMember);
-            if (c == null || c.IsDead) {
-                return;
-            }
+        private void Step(ArenaCombatant marker, Combatant c, CreatureAnimationRules rules, int ticks) {
             var sprite = marker.GetComponent<DirectionalSprite>();
             if (sprite == null) {
                 return;

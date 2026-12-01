@@ -159,6 +159,8 @@ A sheet can be indexed (256 colours) or full colour.
   (the Deep, Cave and Rime Giants are one drawing in three colours), the zone's palette applies, and
   it flashes when hit. Index 0 is transparent. The palette must be the one the export writes (zone 1's
   palette, `Z01.PAL`) at every colour the sheet uses. Keep the export's palette and you are safe.
+  If the PNG's transparency makes another index transparent, or index 0 visible, the sheet is drawn
+  in full colour instead, so it looks as you made it.
 - **Full colour**, or indexed with another palette: the sheet is drawn as it is, in its own colours.
   There is no colour set, and for now no hit flash. The log says so once.
 

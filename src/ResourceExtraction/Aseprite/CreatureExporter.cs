@@ -73,6 +73,21 @@ public static class CreatureExporter {
         return written;
     }
 
+    /// <summary>The bitmap faces of <paramref name="run"/> the game can draw. A face in the run that is not a bitmap face
+    /// fails the export naming <paramref name="what"/> (the run would silently lose a frame the original has). The
+    /// original's own gaps are kept as the game draws them, not failed: a run cut short by the mesh's end (three wyverns
+    /// and the spider ship 14 faces, one short of idle_4's last frame) and a bitmap the set lacks (creature 35's crossbow
+    /// octant 1 names bitmaps 6 and 7 of a 6-image set), so all 43 creatures export.</summary>
+    public static List<SpriteBMeshFace> RunFaces(IReadOnlyList<MeshFaceRecord> faces, OriginalRun run, int imageCount, string what) {
+        List<MeshFaceRecord> inRun = faces.Skip(run.Start).Take(run.Frames).ToList();
+        MeshFaceRecord? odd = inRun.FirstOrDefault(f => f is not SpriteBMeshFace);
+        if (odd != null) {
+            throw new InvalidDataException(
+                $"{what}: face {run.Start + inRun.IndexOf(odd)} of the run is a {odd.GetType().Name}, not a bitmap face.");
+        }
+        return inRun.Cast<SpriteBMeshFace>().Where(f => f.BitmapIndex < imageCount).ToList();
+    }
+
     /// <summary>A drawing set's name: the first sprite key without its colour set and bitmap digit (GNT1_CS4 → GNT), as
     /// the game's package lookup takes it.</summary>
     public static string SetOf(string spriteKey) =>
@@ -99,8 +114,7 @@ public static class CreatureExporter {
             foreach (int octant in octants) {
                 OriginalRun run = CreatureAnimationResolver.RunFor(source.Rules, kind, octant);
                 string tag = $"{kind}_{octant}".ToLowerInvariant();
-                var pictures = mesh.MeshFaces.Skip(run.Start).Take(run.Frames).OfType<SpriteBMeshFace>()
-                    .Where(f => f.BitmapIndex < set.Images.Count)
+                var pictures = RunFaces(mesh.MeshFaces, run, set.Images.Count, $"Creature {id} {tag}")
                     .Select(f => {
                         BmImage image = set.Images[f.BitmapIndex];
                         (byte[] px, int w, int h) = OriginalPixels(image);

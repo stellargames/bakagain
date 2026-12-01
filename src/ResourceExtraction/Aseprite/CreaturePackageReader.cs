@@ -13,7 +13,7 @@ using ResourceExtraction.Imaging;
 /// <summary>
 /// Builds a <see cref="CreaturePackage"/> from <c>creature.json</c>, the Aseprite sheet JSON and, for an indexed
 /// sheet PNG, its <see cref="IndexedImage"/> (TASK-1166, layer 2). Invalid input throws <see cref="InvalidDataException"/>:
-/// a <c>creature.json</c> without a positive <c>Scale</c>, a sheet without frames, a tag past the last frame, or no idle tag.
+/// a <c>creature.json</c> without a positive <c>Scale</c> or with a non-positive <c>PixelSize</c>, a sheet without frames, a tag past the last frame, or no idle tag.
 /// </summary>
 public static class CreaturePackageReader {
     private static readonly Regex KindTag = new(@"^([a-z]+)_([0-7])$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -50,7 +50,7 @@ public static class CreaturePackageReader {
         }
 
         PackageIndexedSheet? indexedSheet = indexed == null ? null
-            : new PackageIndexedSheet(indexed.Width, indexed.Height, indexed.Indices, indexed.Palette);
+            : new PackageIndexedSheet(indexed.Width, indexed.Height, indexed.Indices, indexed.Palette, indexed.Alpha);
         var package = new CreaturePackage(id) {
             Scale = scale, PixelSize = pixelSize, Anchor = anchor, Frames = frames, Tags = tags,
             IndexedSheet = indexedSheet, SheetPng = sheetPng, Warnings = warnings,
@@ -120,6 +120,10 @@ public static class CreaturePackageReader {
             if (!(scale > 0) || float.IsInfinity(scale)) {
                 throw new InvalidDataException($"Creature package '{id}': creature.json needs a positive \"Scale\".");
             }
+            double? pixelSize = pixel?.GetDouble();
+            if (pixelSize != null && !(pixelSize > 0 && !double.IsInfinity(pixelSize.Value))) {
+                throw new InvalidDataException($"Creature package '{id}': creature.json \"PixelSize\" must be positive, not {pixelSize}.");
+            }
             (int, int)? a = null;
             if (anchor != null) {
                 int[] xy = anchor.Value.EnumerateArray().Select(v => v.GetInt32()).ToArray();
@@ -134,7 +138,7 @@ public static class CreaturePackageReader {
                         : throw new InvalidDataException($"Creature package '{id}': FrameSizes '{f.Name}' must be positive, not {v}.");
                 }
             }
-            return (scale, pixel?.GetDouble(), a, frameSizes);
+            return (scale, pixelSize, a, frameSizes);
         } catch (Exception e) when (e is JsonException or FormatException or InvalidOperationException) {
             throw new InvalidDataException($"Creature package '{id}': creature.json is invalid: {e.Message}", e);
         }

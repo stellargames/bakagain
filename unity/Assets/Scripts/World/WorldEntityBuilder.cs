@@ -232,7 +232,7 @@ namespace BakAgain.World {
         }
 
         // Package sheets by (package, colour set, hit rung); a full-colour sheet is one texture whatever the set. One
-        // build per key, shared by every asker while it runs and kept after, a failed decode (null) included.
+        // build per key, shared by every asker while it runs and kept after, a failed decode or build (null) included.
         private readonly Dictionary<(GameData.Resources.Animation.CreaturePackage, int, int), UniTaskCompletionSource<Texture2D>> _packageSheets = new();
         private readonly List<Texture2D> _packageTextures = new();
 
@@ -241,7 +241,7 @@ namespace BakAgain.World {
         /// (<see cref="Combat.CreaturePackages.DrawsAsIndices"/>, decided at load) is drawn like the originals: through
         /// this zone's palette, permuted for <paramref name="colorSet"/> and seen through hit colour
         /// <paramref name="fadeRung"/>, pen 0 transparent. Any other sheet is drawn in its own colours
-        /// (<see cref="Combat.CreaturePackages.SheetTexture"/>). Null when the sheet cannot be decoded.
+        /// (<see cref="Combat.CreaturePackages.SheetTexture"/>). Null when the sheet cannot be decoded or built; never faults.
         /// </summary>
         public UniTask<Texture2D> PackageSheetTextureAsync(GameData.Resources.Animation.CreaturePackage package,
             int colorSet, GameObject owner, int fadeRung = 0) {
@@ -250,20 +250,30 @@ namespace BakAgain.World {
             if (!_packageSheets.TryGetValue(key, out UniTaskCompletionSource<Texture2D> build)) {
                 build = new UniTaskCompletionSource<Texture2D>();
                 _packageSheets[key] = build;
-                BuildPackageSheetAsync(build, package, indexed, colorSet, owner, fadeRung).Forget();
+                BuildPackageSheetAsync(key, build, package, indexed, colorSet, owner, fadeRung).Forget();
             }
             return build.Task;
         }
 
-        private async UniTaskVoid BuildPackageSheetAsync(UniTaskCompletionSource<Texture2D> build,
+        private async UniTaskVoid BuildPackageSheetAsync((GameData.Resources.Animation.CreaturePackage, int, int) key,
+            UniTaskCompletionSource<Texture2D> build,
             GameData.Resources.Animation.CreaturePackage package, bool indexed, int colorSet, GameObject owner, int fadeRung) {
             try {
                 Color[] palette = indexed ? Faded(await RemappedPaletteAsync(colorSet, owner), fadeRung) : null;
                 Texture2D tex = Combat.CreaturePackages.SheetTexture(package, palette);
+                // Disposed while the palette loaded (the zone torn down): the cleared context would never destroy it.
+                if (!(_packageSheets.TryGetValue(key, out var current) && current == build)) {
+                    if (tex != null) DestroyAsset(tex);
+                    build.TrySetResult(null);
+                    return;
+                }
                 if (tex != null) _packageTextures.Add(tex);
                 build.TrySetResult(tex);
             } catch (System.Exception e) {
-                build.TrySetException(e);
+                // Kept as undrawable (null), never as a fault: every asker falls back to the original on null, where a
+                // kept fault was rethrown to every later actor of the package and none was drawn.
+                Encounters.EncounterActorSpriteBuilder.NoteUndrawable(package, e.Message);
+                build.TrySetResult(null);
             }
         }
 

@@ -107,10 +107,10 @@ namespace BakAgain.ResourceManagement {
         /// <c>Rows</c> array against a seven-row table. The merge appends them, so the entries
         /// exist, but nothing indexes that far (the dialog dispatcher only ever produces rows
         /// 1..6), which is not obvious from the document.</item>
-        /// <item><b>An ARRAY ENTRY that is a scalar where the resource has an object or an array</b>
-        /// (or the reverse) — Newtonsoft's array merge discards it, so that part of the document is
-        /// dropped outright. (An object PROPERTY of another kind is replaced whole instead, so it is
-        /// not reported here.)</item>
+        /// <item><b>A scalar where the resource has an object or an array</b> (or the reverse) —
+        /// Newtonsoft's merge discards a value that cannot be merged onto a container, so that
+        /// part of the document is dropped outright. (One exception: a creature animation's
+        /// <c>Duration</c>, a number or an object by design, is replaced whole and not reported.)</item>
         /// <item><b>An array slot the shipped resource ships as <c>null</c></b> — an UNUSED index.
         /// The merge keeps what the author wrote, but nothing indexes it. This is not a hypothetical
         /// corner: <c>{"Rows":[{"DefaultArea":{"Left":"10%"}}]}</c> is the most natural "just one
@@ -152,11 +152,12 @@ namespace BakAgain.ResourceManagement {
                             resourceName, Join(path, property.Name));
                         continue;
                     }
-                    // A PROPERTY of another kind is not discarded: Newtonsoft's object merge replaces it
-                    // whole (only an array entry is dropped). That is how a creature animation duration
-                    // turns from a number into {Min, Max} and back (TASK-1166), and a value the type
-                    // cannot take fails at ToObject, which skips the layer with an error.
-                    if (IsReplacedWhole(baselineChild, property.Value)) {
+                    // A creature animation's Duration is a number or an object by design (TASK-1166):
+                    // the object merge replaces one shape with the other whole, which is what the author
+                    // meant, so it is not reported. Every other shape change still is.
+                    if (resourceName == nameof(GameData.Resources.Animation.CreatureAnimationRules)
+                        && property.Name == nameof(GameData.Resources.Animation.AnimationRule.Duration)
+                        && IsReplacedWhole(baselineChild, property.Value)) {
                         continue;
                     }
                     ReportAuthoringProblems(

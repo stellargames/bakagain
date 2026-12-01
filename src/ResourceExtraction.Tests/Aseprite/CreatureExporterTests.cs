@@ -150,6 +150,57 @@ public class CreatureExporterTests(ITestOutputHelper output) {
         }
     }
 
+    /// <summary>A face in a run that is not a bitmap face fails naming the creature and tag instead of a silently
+    /// shorter tag. The original's own gaps (a run cut short by the mesh's end, a bitmap the set lacks) are kept as the
+    /// game draws them.</summary>
+    [Fact]
+    public void ARunWithANonBitmapFaceFailsNamingTheCreatureAndTag() {
+        var faces = new List<MeshFaceRecord> {
+            new SpriteBMeshFace { BitmapIndex = 0 }, new SpriteBMeshFace { BitmapIndex = 1 }, new SpriteAMeshFace(),
+            new SpriteBMeshFace { BitmapIndex = 9 }, new SpriteBMeshFace { BitmapIndex = 1 },
+        };
+        Assert.Equal(2, CreatureExporter.RunFaces(faces, new OriginalRun(0, 2, false), 2, "Creature 7 idle_0").Count);
+        Assert.Empty(CreatureExporter.RunFaces(faces, new OriginalRun(5, 2, false), 2, "Creature 7 idle_4"));
+        Assert.Single(CreatureExporter.RunFaces(faces, new OriginalRun(3, 2, false), 2, "Creature 7 idle_3"));
+        Assert.Single(CreatureExporter.RunFaces(faces, new OriginalRun(4, 3, false), 2, "Creature 7 idle_4"));
+        foreach (OriginalRun run in new[] { new OriginalRun(1, 2, false), new OriginalRun(0, 3, false) }) {
+            var e = Assert.Throws<InvalidDataException>(() => CreatureExporter.RunFaces(faces, run, 2, "Creature 7 idle_0"));
+            Assert.Contains("Creature 7 idle_0", e.Message);
+            Assert.Contains("SpriteAMeshFace", e.Message);
+        }
+    }
+
+    /// <summary>Every creature number exports and reads back.</summary>
+    [SkippableFact]
+    public void EveryCreatureNumberExports() {
+        string? game = GameDir();
+        Skip.If(game == null, "OriginalGame/ not found");
+        var provider = new GeneralResourceProvider(game!);
+        string tmp = TempDir();
+        try {
+            CreatureBitmaps bitmaps;
+            using (Stream s = provider.GetResourceStream("BNAMES.DAT")) {
+                bitmaps = new BNamesExtractor().Extract("BNAMES.DAT", s);
+            }
+            int exported = 0;
+            foreach (CreatureSprite c in bitmaps.Creatures.Where(c => c.SpriteKeys.Count > 0)) {
+                string id = c.CreatureId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                IReadOnlyList<string> dirs;
+                try {
+                    dirs = CreatureExporter.Export(provider, id, tmp, rgba: false);
+                } catch (ArgumentException) {
+                    continue; // no COMBAT.TBL entry
+                }
+                ReadPackage(Assert.Single(dirs), id);
+                exported++;
+            }
+            output.WriteLine($"{exported} creatures exported");
+            Assert.Equal(43, exported);
+        } finally {
+            Directory.Delete(tmp, true);
+        }
+    }
+
     [SkippableFact]
     public void ExportAllWrites31Sets() {
         string? game = GameDir();

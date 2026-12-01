@@ -47,7 +47,8 @@ namespace BakAgain.ResourceManagement {
     /// Puts a creature animation rules document's animation names onto the shipped keys before the merge. A key
     /// written in another case (<c>"swing"</c>) would otherwise sit beside <c>"Swing"</c> and replace the whole
     /// entry at <c>ToObject</c> (shape fields 0, the idle's PingPong lost); a name that is no animation would fail
-    /// the whole document. Each is logged once.
+    /// the whole document. Each is logged once. A duration written <c>{"Ms": n}</c> becomes the number n, so it replaces
+    /// the shipped duration whole.
     /// </summary>
     internal static class CreatureAnimationOverlay {
         private static readonly ILogger Logger = LogManager.LoggerFactory.CreateLogger(nameof(CreatureAnimationOverlay));
@@ -75,6 +76,20 @@ namespace BakAgain.ResourceManagement {
                 } else {
                     animations[name] = property.Value;
                 }
+            }
+            foreach (JProperty animation in animations.Properties()) {
+                FixedDurationAsNumber(animation.Value as JObject);
+            }
+        }
+
+        // {"Ms": n} alone is a fixed duration, written as the number n so it REPLACES the shipped duration as a bare
+        // number does: merged into a re-rolled {First, Min, Max} it became Ms beside Min/Max, invalid, and was reset.
+        private static void FixedDurationAsNumber(JObject animation) {
+            JProperty duration = animation?.Properties()
+                .FirstOrDefault(p => string.Equals(p.Name, "Duration", StringComparison.OrdinalIgnoreCase));
+            if (duration?.Value is JObject { Count: 1 } d && d.Properties().First() is { } only
+                && string.Equals(only.Name, "Ms", StringComparison.OrdinalIgnoreCase) && only.Value.Type == JTokenType.Integer) {
+                duration.Value = only.Value;
             }
         }
     }
