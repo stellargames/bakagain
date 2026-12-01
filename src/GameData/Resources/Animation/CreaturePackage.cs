@@ -1,0 +1,56 @@
+namespace GameData.Resources.Animation;
+
+using System.Collections.Generic;
+
+/// <summary>
+/// One frame of a creature package's sheet. <see cref="SheetRect"/> is where the (possibly trimmed) picture is
+/// on the sheet; <see cref="SpriteSourceSize"/> is where that picture sits on the frame's untrimmed canvas of
+/// <see cref="SourceSize"/> (for an untrimmed frame: 0,0 and the full size). <see cref="AnchorInFrame"/> (the
+/// feet point) is in untrimmed canvas coordinates, so a renderer places the trimmed rect at
+/// <c>SpriteSourceSize.X/Y - AnchorInFrame</c> relative to the feet. <see cref="Ticks"/> = arena frames at Normal.
+/// </summary>
+public sealed record PackageFrame(SheetRect SheetRect, SheetRect SpriteSourceSize, SheetSize SourceSize, (int X, int Y) AnchorInFrame, int Ticks);
+
+/// <summary>An Aseprite tag: frames <see cref="From"/>..<see cref="To"/>. <see cref="Random"/> is the tag's
+/// user-data duration (<c>{"random":[min,max],"first":f}</c>, ms), which replaces the frame durations when present.</summary>
+public sealed record PackageTag(int From, int To, PlayDirection Direction, AnimationDuration? Random);
+
+/// <summary>The sheet's palette indices (row-major, <see cref="Width"/> x <see cref="Height"/>) and its PLTE, for an
+/// indexed sheet. Whether the PLTE is the game palette is decided by the loader, which knows the zone palette.</summary>
+public sealed record PackageIndexedSheet(int Width, int Height, byte[] Indices, (byte R, byte G, byte B)[] Palette);
+
+/// <summary>
+/// A modder's creature package (TASK-1166, layer 2): an Aseprite sheet export plus <c>creature.json</c>. Built by
+/// <c>CreaturePackageReader</c>; runs come from <see cref="CreatureAnimationResolver"/>.
+/// </summary>
+public sealed class CreaturePackage : IResource {
+    public CreaturePackage(string id) {
+        Id = id;
+    }
+
+    public string Id { get; }
+
+    public ResourceType Type => ResourceType.CREATURE;
+
+    /// <summary>Sheet pixels per original pixel.</summary>
+    public float Scale { get; init; }
+
+    /// <summary>World units per sheet pixel, when <c>creature.json</c> says so.</summary>
+    public double? PixelSize { get; init; }
+
+    /// <summary><c>creature.json</c>'s anchor, the fallback for frames without an <c>anchor</c> slice key.</summary>
+    public (int X, int Y)? Anchor { get; init; }
+
+    public IReadOnlyList<PackageFrame> Frames { get; init; } = new List<PackageFrame>();
+
+    /// <summary>By tag name, case-insensitive.</summary>
+    public IReadOnlyDictionary<string, PackageTag> Tags { get; init; } = new Dictionary<string, PackageTag>();
+
+    public PackageIndexedSheet? IndexedSheet { get; init; }
+
+    /// <summary>The sheet PNG read as indexed colour.</summary>
+    public bool Indexed => IndexedSheet != null;
+
+    /// <summary>What the reader found worth a log line (idle fallbacks, bad tag data); the loader logs them.</summary>
+    public IReadOnlyList<string> Warnings { get; init; } = new List<string>();
+}

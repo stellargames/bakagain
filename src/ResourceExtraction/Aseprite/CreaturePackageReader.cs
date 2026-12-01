@@ -1,0 +1,130 @@
+namespace ResourceExtraction.Aseprite;
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using GameData.Resources;
+using GameData.Resources.Animation;
+using ResourceExtraction.Imaging;
+
+/// <summary>
+/// Builds a <see cref="CreaturePackage"/> from <c>creature.json</c>, the Aseprite sheet JSON and, for an indexed
+/// sheet PNG, its <see cref="IndexedImage"/> (TASK-1166, layer 2). Invalid input throws <see cref="InvalidDataException"/>:
+/// a <c>creature.json</c> without a positive <c>Scale</c>, or an idle that does not cover every octant.
+/// </summary>
+public static class CreaturePackageReader {
+    private static readonly Regex KindTag = new(@"^([a-z]+)_([0-7])$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    public static CreaturePackage Read(string id, string creatureJson, string sheetJson, IndexedImage? indexed) {
+        var warnings = new List<string>();
+        (float scale, double? pixelSize, (int, int)? anchor) = ReadCreature(id, creatureJson);
+        AsepriteSheet sheet = AsepriteReader.Read(sheetJson);
+
+        AsepriteSlice? slice = sheet.Slices.FirstOrDefault(s => string.Equals(s.Name, "anchor", StringComparison.OrdinalIgnoreCase));
+        var frames = sheet.Frames.Select((f, i) => new PackageFrame(
+            f.Frame, f.SpriteSourceSize, f.SourceSize,
+            SliceAnchor(slice, i) ?? anchor ?? (f.SourceSize.W / 2, f.SourceSize.H),
+            CreatureAnimationResolver.MsToTicks(f.DurationMs))).ToList();
+
+        var tags = new Dictionary<string, PackageTag>(StringComparer.OrdinalIgnoreCase);
+        foreach (AsepriteTag t in sheet.Tags) {
+            Match m = KindTag.Match(t.Name);
+            string key = m.Success && Enum.TryParse(m.Groups[1].Value, true, out CreatureAnimationKind _) ? t.Name.ToLowerInvariant() : t.Name;
+            tags[key] = new PackageTag(t.From, t.To, t.Direction, TagDuration(id, t, warnings));
+        }
+
+        PackageIndexedSheet? indexedSheet = indexed == null ? null
+            : new PackageIndexedSheet(indexed.Width, indexed.Height, indexed.Indices, indexed.Palette);
+        var package = new CreaturePackage(id) {
+            Scale = scale, PixelSize = pixelSize, Anchor = anchor, Frames = frames, Tags = tags,
+            IndexedSheet = indexedSheet, Warnings = warnings,
+        };
+
+        for (int o = 0; o < 8; o++) {
+            if (CreatureAnimationResolver.TryRunFor(package, CreatureAnimationKind.Idle, o) == null) {
+                throw new InvalidDataException($"Creature package '{id}' has no idle tag for octant {o} (idle_{o}, its mirror idle_{8 - o}, or an even neighbour).");
+            }
+        }
+        foreach (CreatureAnimationKind kind in Enum.GetValues(typeof(CreatureAnimationKind))) {
+            if (kind != CreatureAnimationKind.Idle && Enumerable.Range(0, 8).Any(o => CreatureAnimationResolver.TryRunFor(package, kind, o) == null)) {
+                warnings.Add($"Creature package '{id}': {kind} is missing for some facings and plays the idle there.");
+            }
+        }
+        return package;
+    }
+
+    // The slice key for this frame or the last one before it; the pivot is relative to the key's bounds, no pivot = bottom centre.
+    private static (int X, int Y)? SliceAnchor(AsepriteSlice? slice, int frame) {
+        AsepriteSliceKey? key = slice?.Keys.Where(k => k.Frame <= frame).OrderBy(k => k.Frame).LastOrDefault();
+        if (key == null) {
+            return null;
+        }
+        SheetRect b = key.Bounds;
+        (int x, int y) = key.Pivot ?? (b.W / 2, b.H);
+        return (b.X + x, b.Y + y);
+    }
+
+    // Tag user data {"random":[min,max],"first":f} (keys case-insensitive, ms); anything else is one warning and ignored.
+    private static AnimationDuration? TagDuration(string id, AsepriteTag t, List<string> warnings) {
+        if (string.IsNullOrWhiteSpace(t.Data)) {
+            return null;
+        }
+        try {
+            using JsonDocument doc = JsonDocument.Parse(t.Data!);
+            if (doc.RootElement.ValueKind != JsonValueKind.Object) {
+                throw new FormatException("not an object");
+            }
+            var d = new AnimationDuration();
+            foreach (JsonProperty p in doc.RootElement.EnumerateObject()) {
+                if (p.Name.Equals("random", StringComparison.OrdinalIgnoreCase)) {
+                    int[] r = p.Value.EnumerateArray().Select(v => v.GetInt32()).ToArray();
+                    if (r.Length != 2 || r[0] > r[1]) {
+                        throw new FormatException("random must be [min, max]");
+                    }
+                    (d.Min, d.Max) = (r[0], r[1]);
+                } else if (p.Name.Equals("first", StringComparison.OrdinalIgnoreCase)) {
+                    d.First = p.Value.GetInt32();
+                }
+            }
+            return d.Min.HasValue || d.First.HasValue ? d : throw new FormatException("neither random nor first");
+        } catch (Exception e) when (e is JsonException or FormatException or InvalidOperationException) {
+            warnings.Add($"Creature package '{id}': tag '{t.Name}' user data '{t.Data}' is not {{\"random\":[min,max],\"first\":ms}} ({e.Message}); ignored.");
+            return null;
+        }
+    }
+
+    private static (float Scale, double? PixelSize, (int, int)? Anchor) ReadCreature(string id, string json) {
+        try {
+            using JsonDocument doc = JsonDocument.Parse(json);
+            JsonElement root = doc.RootElement;
+            JsonElement? scaleEl = Prop(root, "Scale"), pixel = Prop(root, "PixelSize"), anchor = Prop(root, "Anchor");
+            float scale = scaleEl?.GetSingle() ?? 0;
+            if (!(scale > 0) || float.IsInfinity(scale)) {
+                throw new InvalidDataException($"Creature package '{id}': creature.json needs a positive \"Scale\".");
+            }
+            (int, int)? a = null;
+            if (anchor != null) {
+                int[] xy = anchor.Value.EnumerateArray().Select(v => v.GetInt32()).ToArray();
+                a = xy.Length == 2 ? (xy[0], xy[1]) : throw new InvalidDataException($"Creature package '{id}': \"Anchor\" must be [x, y].");
+            }
+            return (scale, pixel?.GetDouble(), a);
+        } catch (Exception e) when (e is JsonException or FormatException or InvalidOperationException) {
+            throw new InvalidDataException($"Creature package '{id}': creature.json is invalid: {e.Message}", e);
+        }
+    }
+
+    private static JsonElement? Prop(JsonElement root, string name) {
+        if (root.ValueKind != JsonValueKind.Object) {
+            throw new InvalidDataException("creature.json must be an object.");
+        }
+        foreach (JsonProperty p in root.EnumerateObject()) {
+            if (p.Name.Equals(name, StringComparison.OrdinalIgnoreCase) && p.Value.ValueKind != JsonValueKind.Null) {
+                return p.Value;
+            }
+        }
+        return null;
+    }
+}

@@ -1,0 +1,183 @@
+namespace BetrayalAtKrondor.Tests.Animation;
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using GameData.Resources.Animation;
+using GameData.Resources.Combat;
+using ResourceExtraction.Aseprite;
+using Xunit;
+
+public class CreaturePackageTests {
+    private const string Creature = "{\"Scale\": 1}";
+
+    /// <summary>A synthetic Aseprite array-layout sheet: <paramref name="frames"/> untrimmed 10x20 frames in a row,
+    /// one tag of <paramref name="framesPerTag"/> frames per name, in order.</summary>
+    private static string Sheet(int framesPerTag, string[] tags, int durationMs = 100, string tagData = "", string slices = "") {
+        int n = framesPerTag * tags.Length;
+        string frames = string.Join(",", Enumerable.Range(0, n).Select(i =>
+            $"{{\"filename\":\"f{i}\",\"frame\":{{\"x\":{i * 10},\"y\":0,\"w\":10,\"h\":20}},\"trimmed\":false," +
+            $"\"spriteSourceSize\":{{\"x\":0,\"y\":0,\"w\":10,\"h\":20}},\"sourceSize\":{{\"w\":10,\"h\":20}},\"duration\":{durationMs}}}"));
+        string tagJson = string.Join(",", tags.Select((t, i) =>
+            $"{{\"name\":\"{t}\",\"from\":{i * framesPerTag},\"to\":{i * framesPerTag + framesPerTag - 1},\"direction\":\"pingpong\"{tagData}}}"));
+        return $"{{\"frames\":[{frames}],\"meta\":{{\"image\":\"s.png\",\"size\":{{\"w\":{n * 10},\"h\":20}}," +
+               $"\"frameTags\":[{tagJson}],\"slices\":[{slices}]}}}}";
+    }
+
+    private static CreaturePackage Read(string sheet, string creature = Creature) =>
+        CreaturePackageReader.Read("GNT", creature, sheet, null);
+
+    [Fact]
+    public void FiveFacingsMirrorLikeTheOriginal() {
+        CreaturePackage p = Read(Sheet(3, new[] { "idle_0", "idle_1", "idle_2", "idle_3", "idle_4" }));
+        string[] tags = { "idle_0", "idle_1", "idle_2", "idle_3", "idle_4", "idle_3", "idle_2", "idle_1" };
+        for (int o = 0; o < 8; o++) {
+            var run = CreatureAnimationResolver.RunFor(p, CreatureAnimationKind.Idle, o);
+            Assert.Equal(tags[o], run.Tag);
+            Assert.Equal(o >= 5, run.Mirrored);
+        }
+        var six = CreatureAnimationResolver.RunFor(p, CreatureAnimationKind.Idle, 6);
+        Assert.Equal(new[] { 6, 7, 8 }, six.FrameIndices);
+        Assert.Equal(PlayDirection.PingPong, six.Direction);
+        Assert.DoesNotContain(p.Warnings, w => w.Contains("Idle"));
+    }
+
+    [Fact]
+    public void ThreeFacingsBehaveLikeTheThreeRule() {
+        CreaturePackage p = Read(Sheet(2, new[] { "idle_0", "idle_2", "idle_4", "swing_0", "swing_2", "swing_4" }));
+        string[] tags = { "swing_0", "swing_0", "swing_2", "swing_2", "swing_4", "swing_4", "swing_2", "swing_2" };
+        bool[] mirrored = { false, false, false, false, false, false, true, true };
+        for (int o = 0; o < 8; o++) {
+            var run = CreatureAnimationResolver.RunFor(p, CreatureAnimationKind.Swing, o);
+            Assert.Equal(tags[o], run.Tag);
+            Assert.Equal(mirrored[o], run.Mirrored);
+        }
+        // Octant -1 counts as 0.
+        Assert.Equal("swing_0", CreatureAnimationResolver.RunFor(p, CreatureAnimationKind.Swing, -1).Tag);
+    }
+
+    [Fact]
+    public void EightFacingsMirrorNothing() {
+        CreaturePackage p = Read(Sheet(1, Enumerable.Range(0, 8).Select(o => $"idle_{o}").ToArray()));
+        for (int o = 0; o < 8; o++) {
+            var run = CreatureAnimationResolver.RunFor(p, CreatureAnimationKind.Idle, o);
+            Assert.Equal($"idle_{o}", run.Tag);
+            Assert.False(run.Mirrored);
+            Assert.Equal(new[] { o }, run.FrameIndices);
+        }
+    }
+
+    [Fact]
+    public void AMissingAnimationFallsBackToIdle() {
+        CreaturePackage p = Read(Sheet(3, new[] { "idle_0", "idle_1", "idle_2", "idle_3", "idle_4", "Swing_0" }));
+        // swing_0 exists (tag names match the kind case-insensitively); octant 2 has no swing, so it falls back to idle.
+        Assert.Equal("swing_0", CreatureAnimationResolver.RunFor(p, CreatureAnimationKind.Swing, 0).Tag);
+        var run = CreatureAnimationResolver.RunFor(p, CreatureAnimationKind.Swing, 2);
+        Assert.Equal("idle_2", run.Tag);
+        var death = CreatureAnimationResolver.RunFor(p, CreatureAnimationKind.Death, 6);
+        Assert.Equal("idle_2", death.Tag);
+        Assert.True(death.Mirrored);
+        // One warning per animation that falls back, not per octant.
+        Assert.Single(p.Warnings, w => w.Contains("Swing"));
+        Assert.Single(p.Warnings, w => w.Contains("Death"));
+        Assert.Equal(Enum.GetValues(typeof(CreatureAnimationKind)).Length - 1, p.Warnings.Count);
+    }
+
+    [Fact]
+    public void APackageWithoutIdleIsInvalid() {
+        Assert.Throws<InvalidDataException>(() => Read(Sheet(1, new[] { "swing_0", "swing_2", "swing_4" })));
+        // An idle that cannot cover every octant (only idle_1: octant 2 has no tag, no mirror, is already even).
+        Assert.Throws<InvalidDataException>(() => Read(Sheet(1, new[] { "idle_1" })));
+    }
+
+    [Fact]
+    public void TheAnchorFallsBackFromSliceToCreatureJsonToBottomCentre() {
+        // Slice keys on frames 1 (pivot) and 3 (no pivot): frame 0 has no key yet, frame 2 uses frame 1's key.
+        string slice = "{\"name\":\"Anchor\",\"keys\":[" +
+                       "{\"frame\":1,\"bounds\":{\"x\":2,\"y\":3,\"w\":4,\"h\":5},\"pivot\":{\"x\":1,\"y\":4}}," +
+                       "{\"frame\":3,\"bounds\":{\"x\":2,\"y\":2,\"w\":6,\"h\":10}}]}";
+        string sheet = Sheet(1, new[] { "idle_0", "idle_2", "idle_4", "swing_0" }, slices: slice);
+
+        CreaturePackage withJson = Read(sheet, "{\"scale\": 2, \"anchor\": [7, 18]}");
+        Assert.Equal((7, 18), withJson.Frames[0].AnchorInFrame);
+        Assert.Equal((3, 7), withJson.Frames[1].AnchorInFrame);
+        Assert.Equal((3, 7), withJson.Frames[2].AnchorInFrame);
+        Assert.Equal((5, 12), withJson.Frames[3].AnchorInFrame);
+        Assert.Equal((7, 18), withJson.Anchor);
+        Assert.Equal(2f, withJson.Scale);
+
+        CreaturePackage bare = Read(sheet);
+        Assert.Equal((5, 20), bare.Frames[0].AnchorInFrame);
+        Assert.Null(bare.Anchor);
+    }
+
+    [Fact]
+    public void ATrimmedFrameKeepsItsAnchorInUntrimmedCoordinates() {
+        string sheet = "{\"frames\":{\"a\":{\"frame\":{\"x\":0,\"y\":0,\"w\":4,\"h\":6},\"trimmed\":true," +
+                       "\"spriteSourceSize\":{\"x\":3,\"y\":14,\"w\":4,\"h\":6},\"sourceSize\":{\"w\":10,\"h\":20},\"duration\":60}}," +
+                       "\"meta\":{\"frameTags\":[{\"name\":\"idle_0\",\"from\":0,\"to\":0,\"direction\":\"forward\"}," +
+                       "{\"name\":\"idle_2\",\"from\":0,\"to\":0},{\"name\":\"idle_4\",\"from\":0,\"to\":0}]}}";
+        PackageFrame f = Read(sheet).Frames[0];
+        Assert.Equal(new SheetRect(0, 0, 4, 6), f.SheetRect);
+        Assert.Equal(new SheetRect(3, 14, 4, 6), f.SpriteSourceSize);
+        Assert.Equal(new SheetSize(10, 20), f.SourceSize);
+        Assert.Equal((5, 20), f.AnchorInFrame);
+    }
+
+    [Fact]
+    public void DurationsScaleWithCombatSpeed() {
+        foreach (int ms in new[] { 30, 60, 89, 90, 100, 420, 1000 }) {
+            CreaturePackage p = Read(Sheet(1, new[] { "idle_0", "idle_2", "idle_4" }, durationMs: ms));
+            int original = CreatureAnimationResolver.FrameTicks(new AnimationDuration { Ms = ms }, 0, false);
+            Assert.Equal(original, p.Frames[0].Ticks);
+            // The combat speed scales the arena-frame clock, so the same ticks last the same at every speed.
+            foreach (CombatSpeed speed in Enum.GetValues(typeof(CombatSpeed))) {
+                Assert.Equal(original / ArenaFrame.Rate(speed), p.Frames[0].Ticks / ArenaFrame.Rate(speed));
+            }
+        }
+    }
+
+    [Fact]
+    public void FiveIdleFramesWalkSixStepsPerCell() {
+        Assert.Equal(6, CreatureAnimationResolver.WalkStepsPerCell(Read(Sheet(5, new[] { "idle_0", "idle_2", "idle_4" })), 3));
+        Assert.Equal(3, CreatureAnimationResolver.WalkStepsPerCell(Read(Sheet(3, new[] { "idle_0", "idle_2", "idle_4" })), 0));
+        Assert.Equal(1, CreatureAnimationResolver.WalkStepsPerCell(Read(Sheet(1, new[] { "idle_0", "idle_2", "idle_4" })), 0));
+    }
+
+    [Fact]
+    public void TheIdleRandomRangeAndFirstComeFromTagData() {
+        string data = ",\"data\":\"{\\\"Random\\\":[480,900],\\\"first\\\":420}\"";
+        CreaturePackage p = Read(Sheet(3, new[] { "idle_0", "idle_2", "idle_4" }, tagData: data));
+        AnimationDuration d = p.Tags["idle_2"].Random!;
+        Assert.Equal(480, d.Min);
+        Assert.Equal(900, d.Max);
+        Assert.Equal(420, d.First);
+        Assert.Equal(7, CreatureAnimationResolver.FrameTicks(d, 0, true));
+        Assert.Equal(8, CreatureAnimationResolver.FrameTicks(d, 0, false));
+        Assert.DoesNotContain(p.Warnings, w => w.Contains("user data"));
+
+        CreaturePackage bad = Read(Sheet(1, new[] { "idle_0", "idle_2", "idle_4" }, tagData: ",\"data\":\"not json\""));
+        Assert.Null(bad.Tags["idle_0"].Random);
+        Assert.Equal(3, bad.Warnings.Count(w => w.Contains("user data")));
+    }
+
+    [Fact]
+    public void CreatureJsonNeedsAPositiveScale() {
+        string sheet = Sheet(1, new[] { "idle_0", "idle_2", "idle_4" });
+        Assert.Throws<InvalidDataException>(() => Read(sheet, "{}"));
+        Assert.Throws<InvalidDataException>(() => Read(sheet, "{\"Scale\": 0}"));
+        Assert.Throws<InvalidDataException>(() => Read(sheet, "not json"));
+        Assert.Equal(1.5, Read(sheet, "{\"Scale\": 4, \"PixelSize\": 1.5}").PixelSize);
+    }
+
+    [Fact]
+    public void AnIndexedSheetIsCarriedAsPlainArrays() {
+        var image = new ResourceExtraction.Imaging.IndexedImage(2, 1, new byte[] { 0, 5 }, new (byte, byte, byte)[] { (0, 0, 0), (1, 2, 3) });
+        CreaturePackage p = CreaturePackageReader.Read("31", Creature, Sheet(1, new[] { "idle_0", "idle_2", "idle_4" }), image);
+        Assert.True(p.Indexed);
+        Assert.Equal(new byte[] { 0, 5 }, p.IndexedSheet!.Indices);
+        Assert.Equal((1, 2, 3), p.IndexedSheet.Palette[1]);
+        Assert.False(Read(Sheet(1, new[] { "idle_0", "idle_2", "idle_4" })).Indexed);
+    }
+}
