@@ -1,5 +1,7 @@
 namespace GameData.Resources.Combat;
 
+using GameData.Resources.Animation;
+
 /// <summary>
 /// One step of a creature's bitmap animation — <c>advanceCreatureAnimationFrame</c> @0x5d37a, the
 /// walk cycle and the idle gait.
@@ -38,11 +40,26 @@ public static class CreatureAnimationStep {
     ///
     /// <para>Non-zero slots keep whatever delay they were given, which is what makes an attack or a
     /// death animation play at its authored speed while the creature's own idle breathes.</para>
+    ///
+    /// <para>The shipped idle rule's <c>Min</c> (480 ms) in arena frames; the range is its <c>Min..Max</c>.</para>
     /// </remarks>
-    public const int GaitDelayMinimum = 8;
+    public static int GaitDelayMinimum => CreatureAnimationResolver.MsToTicks(
+        CreatureAnimationRules.CreateShipped().Animations[CreatureAnimationKind.Idle].Duration.Min!.Value);
 
-    /// <summary>The delay slot 0 takes for its next frame.</summary>
-    public static int NextGaitDelay(int roll) => (roll & 7) + GaitDelayMinimum;
+    /// <summary>The delay slot 0 takes for its next frame, by the shipped rules.</summary>
+    public static int NextGaitDelay(int roll) => NextGaitDelay(CreatureAnimationRules.CreateShipped(), roll);
+
+    /// <summary>The delay slot 0 takes for its next frame: the idle rule's duration, re-rolled
+    /// (shipped: <c>(roll &amp; 7) + 8</c>).</summary>
+    public static int NextGaitDelay(CreatureAnimationRules rules, int roll) =>
+        CreatureAnimationResolver.FrameTicks(rules.Animations[CreatureAnimationKind.Idle].Duration, roll, first: false);
+
+    /// <summary>The delay before a combatant's first idle step: the idle rule's <c>First</c> (shipped: 7).</summary>
+    /// <remarks>Rolls only when the rule has no <c>First</c>, so the shipped rules draw no random number here.</remarks>
+    public static int FirstGaitDelay(CreatureAnimationRules rules, System.Func<int> roll) {
+        AnimationDuration d = rules.Animations[CreatureAnimationKind.Idle].Duration;
+        return CreatureAnimationResolver.FrameTicks(d, d.First.HasValue ? 0 : roll(), first: true);
+    }
 
     /// <summary>
     /// Whether this step advances a frame at all — <c>tickCounter % frameDelay == 0</c>.

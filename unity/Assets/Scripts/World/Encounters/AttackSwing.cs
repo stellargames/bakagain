@@ -24,35 +24,23 @@ namespace BakAgain.World.Encounters {
     /// standing, and the next redraw may be a while away.</para>
     /// </remarks>
     public sealed class AttackSwing : MonoBehaviour {
-        /// <summary>Frames in the run — <c>framesPerDir</c>.</summary>
-        public const int Frames = 4;
+        /// <summary>Frames in the swing's run — <c>framesPerDir</c>, the Swing rule's (TASK-1166).</summary>
+        public static int Frames => Rule(CreatureAnimationKind.Swing).FramesPerFacing;
 
-        /// <summary>Arena frames each picture holds — <c>frameDelay</c>.</summary>
-        public const int FrameDelayTicks = 4;
-
-        /// <summary>How long one picture is shown: <see cref="FrameDelayTicks"/> ARENA frames
-        /// (<see cref="GameData.Resources.Combat.ArenaFrame"/>), not timer ticks (TASK-768).</summary>
-        public static float FrameSeconds => (float)(FrameDelayTicks / Core.GameOptions.ArenaFramesPerSecond);
+        /// <summary>Arena frames each swing picture holds — <c>frameDelay</c>, the Swing rule's duration.</summary>
+        public static int FrameDelayTicks =>
+            CreatureAnimationResolver.FrameTicks(Rule(CreatureAnimationKind.Swing).Duration, 0, first: false);
 
         /// <summary>The bitmap index currently on screen, or -1 outside a run.</summary>
         public int CurrentFrame { get; private set; } = -1;
 
-        /// <summary>
-        /// The first frame of the run for an octant — mode 3's even-and-mirrored rule.
-        /// </summary>
-        /// <remarks>
-        /// <c>startCreatureBitmapAnimation</c> forces the octant even (<c>si -= si % 2</c>), mirrors
-        /// anything above 4 to <c>8 - si</c>, and takes <c>facing * framesPerDir / 2</c>. For the
-        /// eight octants that is 0, 0, 4, 4, 8, 8, 4, 4 — three distinct runs, which is why this
-        /// animation has three facings where the walk has five.
-        /// </remarks>
-        /// <summary>Frames in the thrust's run — anim slot 4 plays two per facing (CACTOR.C:1947-1950).</summary>
-        public const int ThrustFrames = 2;
+        /// <summary>Frames in the thrust's run — anim slot 4 plays two per facing (CACTOR.C:1947-1950); the Thrust rule's.</summary>
+        public static int ThrustFrames => Rule(CreatureAnimationKind.Thrust).FramesPerFacing;
 
         /// <summary>The run's first frame and length: the swing four from twice the facing, the
         /// thrust two from the facing (frame base CACTOR.C:1873-1883; TASK-1095).</summary>
         public static (int Start, int Frames) RunFor(int octant, bool thrust) =>
-            thrust ? (RunStartFor(octant) / 2, ThrustFrames) : (RunStartFor(octant), Frames);
+            RunFor(thrust ? ThrustSlot : SwingSlot, octant);
 
         /// <summary>Anim slot of the swing and of the thrust (combat_actor_play_anim_sprite3/4).</summary>
         public const int SwingSlot = GameData.Resources.Combat.CombatAnimSlot.Swing,
@@ -60,32 +48,40 @@ namespace BakAgain.World.Encounters {
 
         /// <summary>
         /// The run of a slot: its first frame and length, by <c>combat_actor_anim_play</c>'s frame base
-        /// (CACTOR.C:1856-1883) with each slot's frames-per-facing and direction mode
-        /// (CACTOR.C:1947-1977). Mode 3 forces the facing even; above 4 it mirrors to 8 - facing.
+        /// (CACTOR.C:1856-1883) with each slot's frames-per-facing and facing rule, read from the creature
+        /// animation rules (<see cref="CreatureAnimationResolver.RunFor"/>; TASK-1166). A slot that is not an
+        /// attack has no run.
         /// </summary>
         public static (int Start, int Frames) RunFor(int slot, int octant) {
-            (int perFacing, int mode) = slot switch {
-                GameData.Resources.Combat.CombatAnimSlot.Swing => (4, 3),
-                GameData.Resources.Combat.CombatAnimSlot.Thrust => (2, 3),
-                GameData.Resources.Combat.CombatAnimSlot.Crossbow => (4, 5),
-                GameData.Resources.Combat.CombatAnimSlot.Windup => (2, 5),
-                GameData.Resources.Combat.CombatAnimSlot.CastSwing => (2, 3),
-                _ => (0, 0),
-            };
-            if (perFacing == 0) {
+            if (!(KindOf(slot) is CreatureAnimationKind kind)) {
                 return (0, 0);
             }
-            int facing = System.Math.Max(0, octant);
-            if (mode == 3) {
-                facing -= facing % 2;
-            }
-            if (facing > 4) {
-                facing = 8 - facing;
-            }
-            int start = perFacing > 1
-                ? (mode == 3 ? facing * (perFacing >> 1) : facing * perFacing)
-                : facing >> 1;
-            return (start, perFacing);
+            OriginalRun run = CreatureAnimationResolver.RunFor(BakAgain.Combat.CreatureAnimations.Rules, kind, octant);
+            return (run.Start, run.Frames);
+        }
+
+        /// <summary>The animation an attack slot plays, or null for a slot that is not one.</summary>
+        public static CreatureAnimationKind? KindOf(int slot) => slot switch {
+            GameData.Resources.Combat.CombatAnimSlot.Swing => CreatureAnimationKind.Swing,
+            GameData.Resources.Combat.CombatAnimSlot.Thrust => CreatureAnimationKind.Thrust,
+            GameData.Resources.Combat.CombatAnimSlot.Crossbow => CreatureAnimationKind.Crossbow,
+            GameData.Resources.Combat.CombatAnimSlot.Windup => CreatureAnimationKind.Windup,
+            GameData.Resources.Combat.CombatAnimSlot.CastSwing => CreatureAnimationKind.Cast,
+            _ => null,
+        };
+
+        private static AnimationRule Rule(CreatureAnimationKind kind) => BakAgain.Combat.CreatureAnimations.Rules.Animations[kind];
+
+        /// <summary>
+        /// How long one picture of a run stays: its rule's duration in ARENA frames
+        /// (<see cref="CreatureAnimationResolver.FrameTicks"/>; <see cref="GameData.Resources.Combat.ArenaFrame"/>,
+        /// not timer ticks, TASK-768), at the arena frame rate. A {Min, Max}
+        /// duration draws a roll; a fixed one (every shipped attack and the death) draws none.
+        /// </summary>
+        internal static float StepSeconds(AnimationDuration d, bool first) {
+            bool rolls = d.Min.HasValue && d.Max.HasValue && !(first && d.First.HasValue);
+            int roll = rolls ? Random.Range(0, int.MaxValue) : 0;
+            return (float)(CreatureAnimationResolver.FrameTicks(d, roll, first) / Core.GameOptions.ArenaFramesPerSecond);
         }
 
         /// <summary>
@@ -103,15 +99,9 @@ namespace BakAgain.World.Encounters {
         /// (CACTOR.C:1865-1867 store it, 891-894 set g_nActorSpriteFlip from it), whatever the
         /// standing sprite was.
         /// </summary>
-        public static bool FlipsFor(int slot, int octant) {
-            int facing = System.Math.Max(0, octant);
-            bool mode3 = slot != GameData.Resources.Combat.CombatAnimSlot.Windup
-                && slot != GameData.Resources.Combat.CombatAnimSlot.Crossbow;
-            if (mode3) {
-                facing -= facing % 2;
-            }
-            return facing > 4;
-        }
+        /// <remarks>A slot that is not an attack takes the swing's (three-facing) rule, as it always did.</remarks>
+        public static bool FlipsFor(int slot, int octant) =>
+            CreatureAnimationResolver.RunFor(BakAgain.Combat.CreatureAnimations.Rules, KindOf(slot) ?? CreatureAnimationKind.Swing, octant).Mirrored;
 
         /// <summary>The faces of <paramref name="slot"/>'s mesh that its run shows.</summary>
         public static System.Collections.Generic.IReadOnlyList<SpriteBMeshFace> RunFaces(
@@ -136,16 +126,11 @@ namespace BakAgain.World.Encounters {
             return run;
         }
 
-        public static int RunStartFor(int octant) {
-            if (octant < 0) {
-                return 0;
-            }
-            int even = octant - (octant % 2);
-            if (even > 4) {
-                even = 8 - even;
-            }
-            return even * Frames / 2;
-        }
+        /// <summary>
+        /// The first frame of the swing for an octant — mode 3's even-and-mirrored rule: 0, 0, 4, 4, 8, 8, 4, 4,
+        /// three distinct runs, which is why this animation has three facings where the walk has five.
+        /// </summary>
+        public static int RunStartFor(int octant) => RunFor(SwingSlot, octant).Start;
 
         /// <summary>Plays the run; the task ends when the walking sprite is back (the original waits for it:
         /// <c>combat_actor_anim_play(..., wait 1, ...)</c>, CACTOR.C:1828-1898).</summary>
@@ -162,7 +147,8 @@ namespace BakAgain.World.Encounters {
             if (ctx == null || run.Count == 0 || string.IsNullOrEmpty(setName)) {
                 return UniTask.CompletedTask;
             }
-            return RunAsync(ctx, run, setName, extent, FlipsFor(slot, octant), runs);
+            AnimationDuration duration = Rule(KindOf(slot) ?? CreatureAnimationKind.Swing).Duration;
+            return RunAsync(ctx, run, setName, extent, FlipsFor(slot, octant), runs, duration);
         }
 
         /// <summary>Swings still playing. The arena counts them as busy, so the turn waits for them as the
@@ -182,11 +168,11 @@ namespace BakAgain.World.Encounters {
 
         private async UniTask RunAsync(WorldEntityRenderContext ctx,
             System.Collections.Generic.IReadOnlyList<SpriteBMeshFace> run, string setName, int extent, bool flip,
-            int runs) {
+            int runs, AnimationDuration duration) {
             Playing++;
             Running = true;
             try {
-                await RunCoreAsync(ctx, run, setName, extent, flip, runs);
+                await RunCoreAsync(ctx, run, setName, extent, flip, runs, duration);
             } finally {
                 Playing--;
                 Running = false;
@@ -195,7 +181,7 @@ namespace BakAgain.World.Encounters {
 
         private async UniTask RunCoreAsync(WorldEntityRenderContext ctx,
             System.Collections.Generic.IReadOnlyList<SpriteBMeshFace> run, string setName, int extent, bool flip,
-            int runs) {
+            int runs, AnimationDuration duration) {
             var filter = GetComponent<MeshFilter>();
             var renderer = GetComponent<MeshRenderer>();
             if (filter == null || renderer == null) {
@@ -211,6 +197,7 @@ namespace BakAgain.World.Encounters {
             // (CBTAITRN.C:121-126; CACTOR.C:1912-1918), where every other shooter holds the pose's last
             // picture through the flight (TASK-1124).
             for (var pass = 0; pass < runs; pass++) {
+                bool first = true;
                 foreach (SpriteBMeshFace face in run) {
                     Texture2D tex = await ctx.LoadSpriteTextureAsync($"{setName}#{face.BitmapIndex}", gameObject);
                     if (tex == null || this == null) {
@@ -227,7 +214,8 @@ namespace BakAgain.World.Encounters {
                         flip ? -Mathf.Abs(scale.x) : Mathf.Abs(scale.x), scale.y, scale.z);
                     CurrentFrame = face.BitmapIndex;
 
-                    await UniTask.Delay(System.TimeSpan.FromSeconds(FrameSeconds));
+                    await UniTask.Delay(System.TimeSpan.FromSeconds(StepSeconds(duration, first)));
+                    first = false;
                     if (this == null) {
                         return;
                     }

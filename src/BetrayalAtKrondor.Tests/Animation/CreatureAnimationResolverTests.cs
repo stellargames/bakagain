@@ -2,39 +2,40 @@ namespace BetrayalAtKrondor.Tests.Animation;
 
 using System;
 using GameData.Resources.Animation;
-using GameData.Resources.Combat;
-using GameData.Resources.World;
 using Xunit;
 
 public class CreatureAnimationResolverTests {
     private static readonly CreatureAnimationRules Rules = CreatureAnimationRules.CreateShipped();
 
+    /// <summary>The walking columns the port drew from a code table before TASK-1166, as literals: the
+    /// table is gone (EncounterActorPose now asks the resolver), so comparing the two would be the
+    /// resolver against itself.</summary>
     [Fact]
-    public void TheWalkColumnIsEncounterActorPosesForAllEightOctants() {
+    public void TheWalkColumnIsTheOldWalkingTableForAllEightOctants() {
+        int[] columns = { 0, 3, 6, 9, 12, 9, 6, 3 };
         for (int o = 0; o < 8; o++) {
-            int col = CreatureAnimationResolver.WalkColumn(Rules, o, out bool mirrored);
-            Assert.Equal(EncounterActorPose.SpriteColumn(EncounterActorPose.WalkingKind, o, out bool m), col);
-            Assert.Equal(m, mirrored);
+            Assert.Equal(columns[o], CreatureAnimationResolver.WalkColumn(Rules, o, out bool mirrored));
+            Assert.Equal(o >= 5, mirrored);
         }
     }
 
     [Fact]
     public void TheWalkColumnOutsideTheEightOctantsIsZeroUnmirrored() {
         foreach (int o in new[] { -1, 8, 99 }) {
-            Assert.Equal(EncounterActorPose.SpriteColumn(EncounterActorPose.WalkingKind, o, out bool m),
-                CreatureAnimationResolver.WalkColumn(Rules, o, out bool mirrored));
-            Assert.Equal(m, mirrored);
+            Assert.Equal(0, CreatureAnimationResolver.WalkColumn(Rules, o, out bool mirrored));
+            Assert.False(mirrored);
         }
     }
 
+    /// <summary>The idle re-roll the port computed as <c>(roll &amp; 7) + 8</c> before TASK-1166.</summary>
     [Fact]
-    public void TheIdleRerollMatchesCreatureAnimationStepForEveryRoll() {
+    public void TheIdleRerollIsEightPlusTheLowThreeBitsForEveryRoll() {
         AnimationDuration idle = Rules.Animations[CreatureAnimationKind.Idle].Duration;
         for (int roll = -64; roll < 64; roll++) {
-            Assert.Equal(CreatureAnimationStep.NextGaitDelay(roll), CreatureAnimationResolver.FrameTicks(idle, roll, false));
+            Assert.Equal((roll & 7) + 8, CreatureAnimationResolver.FrameTicks(idle, roll, false));
         }
-        Assert.Equal(CreatureAnimationStep.NextGaitDelay(int.MinValue), CreatureAnimationResolver.FrameTicks(idle, int.MinValue, false));
-        Assert.Equal(CreatureAnimationStep.NextGaitDelay(int.MaxValue), CreatureAnimationResolver.FrameTicks(idle, int.MaxValue, false));
+        Assert.Equal((int.MinValue & 7) + 8, CreatureAnimationResolver.FrameTicks(idle, int.MinValue, false));
+        Assert.Equal((int.MaxValue & 7) + 8, CreatureAnimationResolver.FrameTicks(idle, int.MaxValue, false));
     }
 
     [Fact]

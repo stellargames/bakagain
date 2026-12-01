@@ -1,5 +1,7 @@
 namespace GameData.Resources.World;
 
+using GameData.Resources.Animation;
+
 /// <summary>
 /// How a roaming encounter actor faces the camera and walks — <c>rgnenc_render_object</c>
 /// (<c>SRC/GAME/ENC/RGNENC.C</c>).
@@ -75,16 +77,12 @@ public static class EncounterActorPose {
     /// <summary>Bit of the packed state word that holds the gait's direction of travel.</summary>
     public const int AdvancingBit = 4;
 
-    // Sprite column per octant, stride 3 (one per walk frame). The far half of the turn is the near
-    // half MIRRORED, so the table is symmetric about octant 4: 5 reuses 3's column, 6 reuses 2's,
-    // 7 reuses 1's.
+    // Walking columns come from the idle rule (CreatureAnimationResolver.WalkColumn): five facings of
+    // three frames, so { 0, 3, 6, 9, 12, 9, 6, 3 }, octants 5..7 mirroring 3..1.
     //
-    // *** INDEX 6 WAS 0 UNTIL 2026-08-26 AND SHOULD ALWAYS HAVE BEEN 6. *** The original's
-    // `case 6:` sets the mirror flag and does NOT reassign spriteDir, so the column stays 6 — a
-    // transcription that read the empty arm as "falls to zero" instead. The symmetry is the tell:
-    // 5<->3 and 7<->1 pair up, and a 0 at 6 leaves octant 2 with no partner while drawing the
-    // creature's FRONT when it is walking away.
-    private static readonly int[] WalkingColumns = { 0, 3, 6, 9, 12, 9, 6, 3 };
+    // *** OCTANT 6 IS COLUMN 6, NOT 0 (fixed 2026-08-26). *** The original's `case 6:` sets the mirror
+    // flag and does NOT reassign spriteDir; a transcription read the empty arm as "falls to zero" and
+    // drew the creature's FRONT when it walked away.
 
     // Sprite column per quadrant. Quadrant 3 reuses quadrant 1 mirrored. Stride 4 — and note the
     // first is 3, not 0: this kind's sheet does not start at column zero. Confirmed against
@@ -119,16 +117,19 @@ public static class EncounterActorPose {
     /// quadrant first (<c>octant &gt;&gt; 1</c>), uses a different column stride, and carries no
     /// frame at all.
     /// </remarks>
-    public static int SpriteColumn(int kind, int octant, out bool mirrored) {
+    public static int SpriteColumn(int kind, int octant, out bool mirrored) =>
+        SpriteColumn(CreatureAnimationRules.CreateShipped(), kind, octant, out mirrored);
+
+    /// <inheritdoc cref="SpriteColumn(int, int, out bool)"/>
+    /// <param name="rules">The creature animation rules; the walking columns are the idle rule's runs.</param>
+    public static int SpriteColumn(CreatureAnimationRules rules, int kind, int octant, out bool mirrored) {
         if (octant < 0 || octant >= Octants) {
             mirrored = false;
 
             return 0;
         }
         if (kind == WalkingKind) {
-            mirrored = octant >= 5;
-
-            return WalkingColumns[octant];
+            return CreatureAnimationResolver.WalkColumn(rules, octant, out mirrored);
         }
         if (kind == DownedKind) {
             int quadrant = octant >> 1;
@@ -156,7 +157,7 @@ public static class EncounterActorPose {
     /// <see cref="UnpackState"/>, <see cref="WalkFrames"/> and <see cref="AdvancingBit"/> — the
     /// whole gait-and-state half of this type has no production caller.</b> It is invisible to
     /// <c>scripts/audit-unconsumed-models.py</c>, which works at TYPE level: <see cref="Octant"/>,
-    /// <see cref="SpriteColumn"/> and <see cref="IsDrawn"/> are consumed by
+    /// <see cref="SpriteColumn(int, int, out bool)"/> and <see cref="IsDrawn"/> are consumed by
     /// <c>DirectionalSprite</c>, so the type passes while its gait sits idle. Found on 2026-09-01
     /// by reading the file, which is exactly the fallback that script's own comment prescribes for
     /// the member-level blind spot. Roaming actors therefore face the camera correctly and do not

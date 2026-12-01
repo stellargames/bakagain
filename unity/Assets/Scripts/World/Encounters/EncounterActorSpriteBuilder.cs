@@ -437,7 +437,8 @@ namespace BakAgain.World.Encounters {
             }
 
             int octant = OctantTowards(actor, camera);
-            int column = EncounterActorPose.SpriteColumn(kind, octant, out mirrored);
+            int column = EncounterActorPose.SpriteColumn(
+                BakAgain.Combat.CreatureAnimations.Rules, kind, octant, out mirrored);
 
             IReadOnlyList<MeshFaceRecord> faces = mesh.MeshFaces;
             if (faces == null || column < 0 || column >= faces.Count) {

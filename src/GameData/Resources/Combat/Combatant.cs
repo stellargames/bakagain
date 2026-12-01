@@ -257,9 +257,10 @@ public sealed class Combatant {
     /// <remarks>
     /// <b>Slot 0 re-rolls to 8..15 every time it advances</b>, so the idle is deliberately
     /// irregular; a fixed delay produces a metronome the original never has. The initial value the
-    /// original passes is 7, which is the only time it is not a roll.
+    /// original passes is 7, which is the only time it is not a roll. 0 until the first idle step,
+    /// which takes it from the idle rule's <c>First</c> (<c>CreatureAnimationStep.FirstGaitDelay</c>; shipped 7).
     /// </remarks>
-    public int AnimDelay { get; set; } = 7;
+    public int AnimDelay { get; set; }
 
     /// <summary>Whether this combatant's death collapse has already been shown.</summary>
     /// <remarks>

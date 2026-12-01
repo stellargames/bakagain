@@ -50,6 +50,7 @@ namespace BakAgain.World.Encounters {
             }
             _carried -= ticks;
 
+            CreatureAnimationRules rules = BakAgain.Combat.CreatureAnimations.Rules;
             foreach (ArenaCombatant marker in GetComponentsInChildren<ArenaCombatant>()) {
                 Combatant c = _lookup(marker.RosterSlot, marker.PartyMember);
                 if (c == null || c.IsDead) {
@@ -64,6 +65,10 @@ namespace BakAgain.World.Encounters {
                 if (marker.GetComponent<AttackSwing>() is { Running: true } or { Holding: true }) {
                     continue;
                 }
+                if (c.AnimDelay == 0) {
+                    // The first step's delay: the idle rule's First (7 shipped), once (TASK-1166).
+                    c.AnimDelay = CreatureAnimationStep.FirstGaitDelay(rules, () => _rnd(int.MaxValue));
+                }
                 for (var i = 0; i < ticks; i++) {
                     c.AnimTick++;
                     if (!CreatureAnimationStep.Advances(c.AnimTick, c.AnimDelay)) {
@@ -73,7 +78,7 @@ namespace BakAgain.World.Encounters {
                     c.GaitFrame = sprite.GaitFrame;
                     c.GaitAdvancing = sprite.GaitAdvancing;
                     c.AnimTick = CreatureAnimationStep.TickCounterAfterAdvance;
-                    c.AnimDelay = CreatureAnimationStep.NextGaitDelay(_rnd(int.MaxValue));
+                    c.AnimDelay = CreatureAnimationStep.NextGaitDelay(rules, _rnd(int.MaxValue));
                 }
             }
         }

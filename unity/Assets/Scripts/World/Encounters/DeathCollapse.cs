@@ -37,15 +37,13 @@ namespace BakAgain.World.Encounters {
             AttackSwing.Playing > 0 || ProjectileFlight.Flying > 0 || ProjectileFlight.Armed > 0
             || SpellVfx.Draining > 0;
 
-        /// <summary>Frames in the run — <c>framesPerDir</c>.</summary>
-        public const int Frames = 4;
+        /// <summary>Frames in the run — <c>framesPerDir</c>, the Death rule's (TASK-1166).</summary>
+        public static int Frames => DeathRule.FramesPerFacing;
 
-        /// <summary>Arena frames each picture holds — <c>frameDelay</c>.</summary>
-        public const int FrameDelayTicks = 4;
+        /// <summary>Arena frames each picture holds — <c>frameDelay</c>, the Death rule's duration.</summary>
+        public static int FrameDelayTicks => CreatureAnimationResolver.FrameTicks(DeathRule.Duration, 0, first: false);
 
-        /// <summary>How long one picture is shown: <see cref="FrameDelayTicks"/> ARENA frames
-        /// (<see cref="GameData.Resources.Combat.ArenaFrame"/>), not timer ticks (TASK-768).</summary>
-        public static float FrameSeconds => (float)(FrameDelayTicks / Core.GameOptions.ArenaFramesPerSecond);
+        private static AnimationRule DeathRule => BakAgain.Combat.CreatureAnimations.Rules.Animations[CreatureAnimationKind.Death];
 
         /// <summary>The bitmap index currently on screen, or -1 before the run starts.</summary>
         /// <remarks>
@@ -98,9 +96,10 @@ namespace BakAgain.World.Encounters {
         /// (sprite1 is four frames, CACTOR.C:1957-1960; a non-0 slot holds end_frame, :862-864).
         /// </summary>
         public static int[] FramesFor(int lastFrame) {
-            var frames = new int[Frames];
-            for (int i = 0; i < Frames; i++) {
-                frames[i] = lastFrame - (Frames - 1) + i;
+            int count = Frames;
+            var frames = new int[count];
+            for (int i = 0; i < count; i++) {
+                frames[i] = lastFrame - (count - 1) + i;
             }
             return frames;
         }
@@ -174,7 +173,9 @@ namespace BakAgain.World.Encounters {
             // (HitReaction.Ticks) and the victim is drawn through it while it is still the tile's
             // occupant (CACTOR.C:1367-1369), so the run's first picture carries it (TASK-1100 D5).
             bool first = true;
+            AnimationDuration duration = DeathRule.Duration;
             foreach (int index in FramesFor(_lastFrame)) {
+                bool firstPicture = first;
                 int rung = first ? _hitRung : 0;
                 first = false;
                 Texture2D tex = await _ctx.LoadSpriteTextureAsync($"{_setName}#{index}", gameObject, rung);
@@ -203,7 +204,7 @@ namespace BakAgain.World.Encounters {
                 transform.localScale = new Vector3(
                     had.x < 0 ? -scale.x : scale.x, scale.y, scale.z);
 
-                await UniTask.Delay(System.TimeSpan.FromSeconds(FrameSeconds),
+                await UniTask.Delay(System.TimeSpan.FromSeconds(AttackSwing.StepSeconds(duration, firstPicture)),
                     ignoreTimeScale: false);
                 if (this == null) {
                     return;

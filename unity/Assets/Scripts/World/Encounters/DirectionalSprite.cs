@@ -47,7 +47,7 @@ namespace BakAgain.World.Encounters {
 
         /// <summary>Whether the column now applied is the mirrored one.</summary>
         /// <remarks>
-        /// <b>The column alone does not identify a facing.</b> WalkingColumns is
+        /// <b>The column alone does not identify a facing.</b> The walking columns are
         /// { 0, 3, 6, 9, 12, 9, 6, 3 } and <c>SpriteColumn</c> mirrors at octant >= 5, so octants
         /// 7/1, 6/2 and 5/3 are the SAME column drawn with opposite handedness — five sheets
         /// covering eight facings. Tracking only the number meant turning from right-facing to
@@ -174,10 +174,12 @@ namespace BakAgain.World.Encounters {
             long dy = (long)(p.z * BakCoordinateConverter.WorldScale) - _worldY;
             ushort angle = GameData.Resources.Combat.ArenaFacing.HeadingTo(dx, dy);
             int octant = EncounterActorPose.Octant(angle, _facing);
-            int column = EncounterActorPose.SpriteColumn(_kind, octant, out mirrored);
+            int column = EncounterActorPose.SpriteColumn(
+                BakAgain.Combat.CreatureAnimations.Rules, _kind, octant, out mirrored);
 
             // *** THE COLUMN IS THE BASE OF THE FACING'S THREE-FRAME GROUP, NOT A SINGLE SPRITE. ***
-            // WalkingColumns is { 0, 3, 6, 9, 12, 9, 6, 3 } — stride 3, which is exactly WalkFrames.
+            // The walking columns (the idle rule's runs) are { 0, 3, 6, 9, 12, 9, 6, 3 } — stride 3, which is
+            // exactly WalkFrames.
             // So the gait selects within the group and the facing selects the group. Until this was
             // added the frame was always the group's first, and every roaming actor slid along with
             // its legs frozen mid-stride.
