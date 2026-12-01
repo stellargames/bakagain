@@ -61,6 +61,23 @@ public class AsepriteReaderTests {
         Assert.Equal(PlayDirection.PingPong, s.Tags[0].Direction);
     }
 
+    private const string OneFrame = "{\"x\":0,\"y\":0,\"w\":1,\"h\":1}";
+    private static string WithTag(int from, int to) =>
+        "{\"frames\":[{\"filename\":\"a\",\"frame\":" + OneFrame + "}],\"meta\":{\"frameTags\":[{\"name\":\"t\",\"from\":" + from + ",\"to\":" + to + "}]}}";
+
+    [Theory]
+    [InlineData(1, 0)]
+    [InlineData(-1, 0)]
+    [InlineData(0, 1)]
+    public void BadTagRangesThrowInvalidData(int from, int to) {
+        var e = Assert.Throws<InvalidDataException>(() => AsepriteReader.Read(WithTag(from, to)));
+        Assert.Contains("'t'", e.Message);
+    }
+
+    [Fact]
+    public void StringDurationThrowsInvalidData() =>
+        Assert.Throws<InvalidDataException>(() => AsepriteReader.Read("{\"frames\":[{\"filename\":\"a\",\"frame\":" + OneFrame + ",\"duration\":\"100\"}]}"));
+
     [Theory]
     [InlineData("not json")]
     [InlineData("{}")]

@@ -54,8 +54,12 @@ public static class AsepriteReader {
             }
             if (meta.TryGetProperty("frameTags", out var ft) && ft.ValueKind == JsonValueKind.Array) {
                 foreach (var t in ft.EnumerateArray()) {
-                    tags.Add(new AsepriteTag(Req(t, "name").GetString() ?? "", Req(t, "from").GetInt32(), Req(t, "to").GetInt32(),
-                        ReadDirection(t), Str(t, "data")));
+                    string tagName = Req(t, "name").GetString() ?? "";
+                    int from = Req(t, "from").GetInt32(), to = Req(t, "to").GetInt32();
+                    if (from < 0 || to < from || (list.Count > 0 && to >= list.Count)) {
+                        throw new InvalidDataException($"Tag '{tagName}' has an invalid frame range {from}..{to} (sheet has {list.Count} frames).");
+                    }
+                    tags.Add(new AsepriteTag(tagName, from, to, ReadDirection(t), Str(t, "data")));
                 }
             }
             if (meta.TryGetProperty("slices", out var sl) && sl.ValueKind == JsonValueKind.Array) {
