@@ -1608,7 +1608,6 @@ namespace BakAgain.World {
             // first moment both exist; it is idempotent, so repeating it per redraw costs nothing.
             foreach (BakAgain.UI.InGame.InGameScreen screen in
                      Object.FindObjectsByType<BakAgain.UI.InGame.InGameScreen>()) {
-                screen.SetCorpseLootSeam(_hotspots.LootCorpse);
                 _hotspots.InspectArmed = screen.InspectAtTouchCursor;
                 screen.SetCombatTargetSeam(_hotspots.ResolveCombatTargetClick);
                 screen.SetCombatantAtPointSeam(_hotspots.CombatantAtPoint);
@@ -2649,6 +2648,11 @@ namespace BakAgain.World {
         public void HintEncounter(long encounterNumber, int creatureNumber, bool isPrimary) =>
             _hotspots?.HintEncounter(encounterNumber, creatureNumber, isPrimary);
 
+        /// <summary>A click on a fallen encounter actor — see
+        /// <see cref="Hotspots.HotspotService.LootCorpse"/>.</summary>
+        public void LootCorpse(int rosterSlot, long encounterNumber, long distance, bool isPrimary) =>
+            _hotspots?.LootCorpse(rosterSlot, encounterNumber, distance, isPrimary);
+
         /// <summary>Cross a zone from a clicked tunnel's own hotspot key — see
         /// <see cref="Hotspots.HotspotService.FireZoneCrossingAt"/>. Sub-tile coordinates.</summary>
         public bool FireZoneCrossingAt(int subX, int subY) =>
@@ -2911,6 +2915,13 @@ namespace BakAgain.World {
                 // Each turn changes the board — someone moved, someone fell. Without this the
                 // sprites stay exactly as the fight opened.
                 redrawArena: () => SlideThenRedrawAsync().Forget(),
+                // A dialog settled an encounter. Not over a fight: its actors are hidden, and leaving
+                // it redraws the chunk anyway.
+                redrawEncounterActors: () => {
+                    if (_hotspots?.Combat?.Encounter == null) {
+                        RedrawEncounterActorsAsync().Forget();
+                    }
+                },
                 // A spell's effect is part of its turn: the original plays it inside the cast
                 // (cspell_invoke_effect, CSPELL.C:786), so the turn passes only once it is over (TASK-1011).
                 arenaBusy: ArenaBusy,

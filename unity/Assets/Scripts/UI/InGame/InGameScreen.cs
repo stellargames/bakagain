@@ -246,16 +246,8 @@ namespace BakAgain.UI.InGame {
         private bool _lookCursorHidden;
         private TravelLayerHost _travelHost;
 
-        // (rosterSlot, distanceInFine) -> loot that body. Null outside a fight, which is why the
-        // click path null-checks rather than assuming.
-        private System.Action<int, long, long, bool> _hotspotLoot;
-
-        /// <summary>Hands over what a clicked body means. Called when a fight draws its arena.</summary>
-        internal void SetCorpseLootSeam(System.Action<int, long, long, bool> loot) => _hotspotLoot = loot;
-
-        // A click on a LIVE combatant while target selection is armed. Set alongside the loot seam
-        // and for the same reason: the fight owns what a click on the arena means, the travel screen
-        // owns the viewport it lands in.
+        // A click on a LIVE combatant while target selection is armed: the fight owns what a click
+        // on the arena means, the travel screen owns the viewport it lands in.
         private System.Action<int, bool, bool> _hotspotTarget;
 
         internal void SetCombatTargetSeam(System.Action<int, bool, bool> target) =>
@@ -806,7 +798,10 @@ namespace BakAgain.UI.InGame {
                     long fine = (long)(UnityEngine.Vector3.Distance(
                         _pendingCamera.transform.position, corpse.transform.position)
                         * BakAgain.World.Converters.BakCoordinateConverter.WorldScale);
-                    _hotspotLoot?.Invoke(corpse.RosterSlot, corpse.EncounterNumber, fine, isPrimary);
+                    // Resolved on demand: a body can be clicked before this session's first fight -- one
+                    // a save was loaded beside, or one a dialog left (TASK-1170).
+                    _resolver?.Resolve<BakAgain.World.WorldRuntime>()
+                        ?.LootCorpse(corpse.RosterSlot, corpse.EncounterNumber, fine, isPrimary);
                 });
 
             // Compass into the FRAME.SCR compass window. That window is a fixed design rect with no

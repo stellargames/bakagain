@@ -102,7 +102,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             TrapData traps = null, System.Func<BakAgain.UI.Combat.CombatMenu> combatMenu = null,
             System.Func<bool> arenaBusy = null, BakAgain.UI.IDialogManager dialogs = null,
             long encounter = EncounterNumber, int creature = 12, uint entryDialog = 0,
-            List<string> order = null, System.Action redrawArena = null) {
+            List<string> order = null, System.Action redrawArena = null,
+            System.Action redrawEncounterActors = null) {
             var session = new GameSession();
             session.SetActorStatsForTest(0, StatBlock());
             session.SetActiveParty(1, new byte[] { 0 });
@@ -116,7 +117,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
                 resyncCamera: () => rig.CameraResyncs++,
                 combatMenuAccessor: combatMenu,
                 arenaBusy: arenaBusy,
-                redrawArena: redrawArena);
+                redrawArena: redrawArena,
+                redrawEncounterActors: redrawEncounterActors);
             rig.Service.SetZoneForTest(Zone,
                 byChunk: new Dictionary<(int x, int y), List<TileEventTrigger>> {
                     [(0, 0)] = new List<TileEventTrigger> { CombTrigger() },
@@ -1553,6 +1555,47 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             } finally {
                 UnityEngine.Object.DestroyImmediate(go);
             }
+        }
+
+        /// <summary>
+        /// A dialog that settles a fight shows it at once: rgnenc_mark_defended turns the slot into a
+        /// body (RGNENC.C:493-497) and rgnenc_render_object reads that on the next draw, so the
+        /// Nighthawk who takes poison in Cavall Run falls; the port left him standing (TASK-1170).
+        /// The body lies where the actor walked to: the original leaves the drawn object in place.
+        /// </summary>
+        [Test]
+        public void AnEncounterADialogResolvesIsRedrawnWithItsBodyWhereTheActorStood() {
+            GameData.Resources.World.EncounterObjectStates.Entry? drawn = null;
+            Rig rig = null;
+            rig = Build(redrawEncounterActors: () => drawn = rig.Session.EncounterActorStates[0]);
+            GameData.Resources.World.EncounterObjectStates states = rig.Session.EncounterActorStates;
+            states.SetStateWord(0, 0, 0, GameData.Resources.World.EncounterActorSpawn.Roaming);
+            states.SetPoseAt(0, 100, 200, 0);   // where it spawned
+            var go = new UnityEngine.GameObject("roamer");
+            try {
+                var placed = new GameData.Resources.World.EncounterActorPlacement.Placed(
+                    0, 5, 645000, 646000, 0x4000, roams: true)
+                    .WithState(0, 640000, 640000, zone: rig.Session.CurrentZone);
+                go.AddComponent<BakAgain.World.Encounters.RoamingActor>().Bind(placed);   // where it walked to
+
+                Assert.AreEqual(1, rig.Service.ResolveEncounters(EncounterNumber));
+
+                Assert.IsTrue(drawn.HasValue, "nothing redrew the actors");
+                Assert.AreEqual((GameData.Resources.World.EncounterObjectStates.KindStanding, 5000, 6000),
+                    (drawn.Value.Kind, drawn.Value.WorldXOffset, drawn.Value.WorldYOffset));
+            } finally {
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void AResolveThatMatchesNoEncounterDoesNotRedraw() {
+            var redraws = 0;
+            Rig rig = Build(redrawEncounterActors: () => redraws++);
+
+            Assert.AreEqual(0, rig.Service.ResolveEncounters(EncounterNumber + 1));
+
+            Assert.AreEqual(0, redraws);
         }
 
         [Test]

@@ -242,7 +242,9 @@ using GameData.Resources.Scene;
             Func<bool> arenaBusy = null,
             Func<BakAgain.World.PartyMovement> movementAccessor = null,
             Func<List<(int X, int Y, ushort Heading)>, UniTask> showApproach = null,
-            Func<bool> mapIsOpen = null) {
+            Func<bool> mapIsOpen = null,
+            Action redrawEncounterActors = null) {
+            _redrawEncounterActors = redrawEncounterActors;
             _arenaBusy = arenaBusy;
             _movementAccessor = movementAccessor;
             _showApproach = showApproach;
@@ -2702,6 +2704,8 @@ using GameData.Resources.Scene;
                     (int)(roamer.Pose.Y - roamer.OriginY), unchecked((short)roamer.Pose.Heading));
             }
         }
+
+        private readonly Action _redrawEncounterActors;
 
         // The chunk the placed list belongs to, and the list. See PlaceEncounterActors: the pass
         // mutates the save block, so it must run at most once per chunk.
@@ -6026,6 +6030,9 @@ using GameData.Resources.Scene;
         /// the record may not be in the chunk the party is standing in.</para>
         /// </remarks>
         public int ResolveEncounters(long filterEncounterId) {
+            // The redraw below re-reads every actor from the block, so it must hold where they are now,
+            // not where they were placed.
+            SnapshotRoamingActors();
             var resolved = new HashSet<long>();
             foreach (KeyValuePair<(int x, int y), List<TileEventTrigger>> pair in _byChunk) {
                 var inOrder =
@@ -6045,6 +6052,11 @@ using GameData.Resources.Scene;
                 }
             }
 
+            if (resolved.Count > 0) {
+                // The original reads the block on every draw (rgnenc_render_object, RGNENC.C:579-580), so
+                // the body shows at once; here the sprites on screen must be rebuilt (TASK-1170).
+                _redrawEncounterActors?.Invoke();
+            }
             return resolved.Count;
         }
 
