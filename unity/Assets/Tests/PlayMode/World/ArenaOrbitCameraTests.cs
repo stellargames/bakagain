@@ -477,7 +477,10 @@ namespace BakAgain.Tests.PlayMode.World {
         /// TASK-1100 D5). A kill got no flash at all.
         /// </summary>
         [UnityEngine.TestTools.UnityTest]
-        public System.Collections.IEnumerator AKillsFirstFallingPictureCarriesTheHitsTint() {
+        public System.Collections.IEnumerator AKillsFirstFallingPictureCarriesTheHitsTint([Values] bool enhanced) {
+            _enhanced = BakAgain.Core.GameOptions.Enhanced;
+            _combatOn = BakAgain.Core.GameOptions.GetFeature(BakAgain.Core.EnhancedFeature.Combat);
+            BakAgain.Core.GameOptions.Enhanced = enhanced;
             var provider = new BakAgain.Tests.Editor.Core.Fixtures.FakeResourceProviderService();
             var set = new GameData.Resources.Image.ImageSet("BODY.BMX");
             for (int i = 0; i < 4; i++) {
@@ -496,15 +499,31 @@ namespace BakAgain.Tests.PlayMode.World {
                 var fall = body.AddComponent<BakAgain.World.Encounters.DeathCollapse>();
                 var run = fall.Play(ctx, new GameData.Resources.World.SpriteBMeshFace(), "BODY", 3, 100, hitRung: 2);
                 var seen = new System.Collections.Generic.List<(int Frame, int Rung)>();
+                var tints = new System.Collections.Generic.List<Color>();
+                Texture firstTexture = null;
+                var renderer = body.GetComponent<Renderer>();
+                var block = new MaterialPropertyBlock();
                 float until = Time.realtimeSinceStartup + 5f;
                 while (run.Status == Cysharp.Threading.Tasks.UniTaskStatus.Pending && Time.realtimeSinceStartup < until) {
                     if (fall != null && fall.CurrentFrame >= 0
                         && (seen.Count == 0 || seen[seen.Count - 1].Frame != fall.CurrentFrame)) {
                         seen.Add((fall.CurrentFrame, fall.CurrentRung));
+                        renderer.GetPropertyBlock(block);
+                        tints.Add(block.GetColor("_FlashColor"));
+                        firstTexture ??= renderer.sharedMaterial.mainTexture;
                     }
                     yield return null;
                 }
                 CollectionAssert.AreEqual(new[] { (0, 2), (1, 0), (2, 0), (3, 0) }, seen);
+                // Enhanced tints the plain picture in the shader (TASK-1167); Classic swaps the picture, untinted.
+                Color expected = enhanced ? BakAgain.World.Encounters.SpellVfx.HitFlash(2) : Color.clear;
+                Assert.That(Vector4.Distance(expected, tints[0]), Is.LessThan(0.01f), $"{expected} vs {tints[0]}");
+                Assert.That(tints.GetRange(1, 3), Is.All.Matches<Color>(c => c.a == 0f));
+                var plain = ctx.LoadSpriteTextureAsync("BODY#0", body);
+                while (plain.Status == Cysharp.Threading.Tasks.UniTaskStatus.Pending) {
+                    yield return null;
+                }
+                Assert.AreEqual(enhanced, firstTexture == plain.GetAwaiter().GetResult(), "the plain texture");
             } finally {
                 Object.Destroy(body);
                 ctx.Dispose();

@@ -203,11 +203,13 @@ namespace BakAgain.World.Encounters {
             // (HitReaction.Ticks) and the victim is drawn through it while it is still the tile's
             // occupant (CACTOR.C:1367-1369), so the run's first picture carries it (TASK-1100 D5).
             bool first = true;
+            // Enhanced tints in the shader (TASK-1167); read once, so switching mid-fall leaves no tint behind.
+            bool inShader = BakAgain.Core.GameOptions.Enhanced;
             foreach (AttackSwing.Picture picture in _pictures) {
                 bool firstPicture = first;
                 int rung = first ? _hitRung : 0;
                 first = false;
-                (Texture2D tex, Mesh mesh, Vector3 scale) = await picture.Build(rung);
+                (Texture2D tex, Mesh mesh, Vector3 scale) = await picture.Build(inShader ? 0 : rung);
                 if (this == null) {
                     return;
                 }
@@ -219,6 +221,9 @@ namespace BakAgain.World.Encounters {
 
                 filter.sharedMesh = mesh;
                 CurrentFrame = picture.Id;
+                if (inShader && rung != CurrentRung) {
+                    SpellVfx.SetSpriteFlash(renderer, SpellVfx.HitFlash(rung));
+                }
                 CurrentRung = rung;
                 renderer.sharedMaterial = _ctx.GetSpriteMaterial(tex);
                 if (!renderer.enabled) {
