@@ -160,6 +160,28 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
             Assert.AreEqual(ZonePalette()[5], sheet.GetPixel(1, 0), "still drawn through the zone palette");
         }
 
+        /// <summary>
+        /// The defect this guards (D1/D2): a smoothed sheet's mips averaged its transparent texels' colour into its
+        /// edges. Premultiplied, the half-covered mip-1 texel divided by its alpha (as the sprite shader does) is the
+        /// opaque pen's colour, neither darkened nor tinted by pen 0's.
+        /// </summary>
+        [Test]
+        public void ASmoothedSheetsEdgeIsNotDarkened() {
+            WritePackage("GNT", GamePalette(), creatureJson: "{\"Scale\":4}");
+            using WorldEntityRenderContext ctx = Context();
+
+            Texture2D sheet = ctx.PackageSheetTextureAsync(Find(7), -1, _owner).GetAwaiter().GetResult();
+
+            Color32 edge = sheet.GetPixels32(1)[0];
+            Color32 pen5 = ZonePalette()[5];
+            Assert.Greater(edge.a, 0);
+            Assert.AreEqual(Linear(pen5.r), Linear(edge.r) * 255 / edge.a, 0.02f, "red");
+            Assert.AreEqual(Linear(pen5.g), Linear(edge.g) * 255 / edge.a, 0.02f, "green");
+            Assert.AreEqual(Linear(pen5.b), Linear(edge.b) * 255 / edge.a, 0.02f, "blue");
+        }
+
+        private static float Linear(byte srgb) => Mathf.GammaToLinearSpace(srgb / 255f);
+
         [Test]
         public void AReorderedPaletteIsDrawnAsRgbaWithAWarning() {
             (byte, byte, byte)[] reordered = GamePalette();

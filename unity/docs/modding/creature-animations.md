@@ -198,9 +198,18 @@ and those frames fall back to `PixelSize`.
 
 ### Padding
 
-Leave at least 2 transparent pixels between frames, and around the sheet's edge. The game shrinks a
-sheet with `Scale` above 1 smoothly, and without the gap a frame's edge picks up its neighbour's
-pixels. The export already leaves 2 pixels.
+Leave at least 2 transparent pixels times `Scale` between frames, and around the sheet's edge: 2 at
+`Scale` 1, 8 at `Scale` 4. The game shrinks a sheet with `Scale` above 1 smoothly, and each halving
+blurs a frame's edge twice as far, so 2 pixels on a `Scale` 4 sheet are gone two halvings down and a
+frame picks up its neighbour's pixels. The export leaves 2 pixels at `Scale` 1; at `Scale` 4 space
+your frames 8 apart.
+
+### Soft edges
+
+Partly transparent pixels are fine, in full colour. A sheet with `Scale` above 1 is drawn smoothed: a
+pixel at least half opaque is drawn, fully opaque, in its own colour; a fainter one is not drawn. Its
+soft edge makes the outline smooth, not see-through. The colour of a fully transparent pixel does not
+matter. At `Scale` 1 the sheet is drawn sharp, and every pixel that is not fully transparent is drawn.
 
 ## Aseprite and LibreSprite
 
@@ -216,7 +225,7 @@ around the edge. Recreate the tags with the names from the JSON's `frameTags`.
 **Aseprite: File → Export Sprite Sheet.**
 
 - Layout: any sheet type. By rows is easy to read.
-- Borders: Border Padding and Shape Padding (or Spacing) of at least 2.
+- Borders: Border Padding and Shape Padding (or Spacing) of at least 2 times `Scale`.
 - Trim is allowed; the game places a trimmed frame by its `spriteSourceSize`.
 - Output: tick **JSON Data**, either **Hash** or **Array**. Under Meta, tick **Tags** and **Slices**.
 - Colour mode (Sprite → Color Mode): **Indexed** with the exported palette, to keep colour sets and hit

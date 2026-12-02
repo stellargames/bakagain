@@ -204,13 +204,18 @@ namespace BakAgain.Combat {
             }
             texture.name = package.Id;
             if (package.Scale <= 1f) {
+                // Premultiplied like every sprite texture with soft alpha: the sprite shader divides it back out.
+                World.Rendering.PremultipliedAlpha.Apply(texture);
+                texture.Apply(updateMipmaps: false);
                 return texture;
             }
+            // A finer sheet is drawn smoothed, as an HD frame is: same mips, same cutoff.
             var smooth = new Texture2D(texture.width, texture.height, TextureFormat.RGBA32, mipChain: true) {
                 filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, name = package.Id,
             };
             smooth.SetPixels32(texture.GetPixels32());
-            smooth.Apply(updateMipmaps: true);
+            World.Rendering.HdFrames.Smooth(smooth);
+            smooth.Apply(updateMipmaps: false);
             UnityObjectUtil.Destroy(texture);
             return smooth;
         }

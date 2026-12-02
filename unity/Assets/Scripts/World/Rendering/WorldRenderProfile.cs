@@ -84,6 +84,10 @@ namespace BakAgain.World.Rendering {
         public Material CreateSpriteMaterial(Texture2D spriteTexture) {
             var mat = WorldShaders.Create(WorldShaders.Surface.Sprite);
             mat.SetTexture(MainTexId, spriteTexture);
+            // A mipmapped sprite is a smoothed one (HdFrames.Smooth): cut at the cutoff its mips keep coverage for.
+            if (spriteTexture.mipmapCount > 1) {
+                mat.SetFloat(AlphaCutoffId, HdFrames.AlphaCutoff);
+            }
             return mat;
         }
 

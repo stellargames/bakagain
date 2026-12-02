@@ -198,6 +198,71 @@ namespace BakAgain.Tests.Editor.World {
             Object.DestroyImmediate(t);
         }
 
+        /// <summary>
+        /// Premultiplied in linear light, which is where the GPU filters an sRGB texture and the sprite shader
+        /// divides: opaque texels are untouched, invisible ones black, a soft one's linear colour scaled by its alpha.
+        /// </summary>
+        [Test]
+        public void Premultiply_InLinearLight_OpaqueUntouched() {
+            var t = new Texture2D(3, 1, TextureFormat.RGBA32, mipChain: false);
+            t.SetPixels32(new[] { new Color32(200, 100, 50, 255), new Color32(0, 255, 0, 0), new Color32(200, 100, 50, 128) });
+
+            PremultipliedAlpha.Apply(t);
+
+            Color32[] px = t.GetPixels32();
+            Assert.AreEqual(new Color32(200, 100, 50, 255), px[0], "opaque: untouched, so point-sampled art draws as before");
+            Assert.AreEqual(new Color32(0, 0, 0, 0), px[1], "invisible: black");
+            Assert.AreEqual(128, px[2].a);
+            Assert.AreEqual(Linear(200) * 128 / 255f, Linear(px[2].r), 0.004f);
+            Assert.AreEqual(Linear(100) * 128 / 255f, Linear(px[2].g), 0.004f);
+            Object.DestroyImmediate(t);
+        }
+
+        /// <summary>Scaling a mip's alpha for coverage scales its premultiplied colour too, so rgb/a stays the colour.</summary>
+        [Test]
+        public void PreserveCoverage_KeepsTheStraightColour() {
+            const int size = 64;
+            var t = new Texture2D(size, size, TextureFormat.RGBA32, mipChain: true);
+            var px = new Color32[size * size];
+            var random = new System.Random(2);
+            for (int i = 0; i < px.Length; i++) {
+                px[i] = new Color32(200, 100, 50, (byte)(255 * Math.Pow(random.NextDouble(), 3)));
+            }
+            t.SetPixels32(px);
+            PremultipliedAlpha.Apply(t);
+
+            HdFrames.PreserveCoverage(t, HdFrames.AlphaCutoff);
+
+            for (int mip = 1; mip < t.mipmapCount; mip++) {
+                foreach (Color32 c in t.GetPixels32(mip)) {
+                    if (c.a < HdFrames.AlphaCutoff * 255) continue;
+                    Assert.AreEqual(Linear(200), Linear(c.r) * 255 / c.a, 0.03f, $"mip {mip} red over alpha");
+                    Assert.AreEqual(Linear(100), Linear(c.g) * 255 / c.a, 0.03f, $"mip {mip} green over alpha");
+                }
+            }
+            Object.DestroyImmediate(t);
+        }
+
+        /// <summary>A smoothed (mipmapped) sprite is cut at the HD frames' cutoff; point-sampled art keeps the shader's.</summary>
+        [Test]
+        public void ASmoothedSpriteMaterialCutsAtHalf() {
+            var smooth = new Texture2D(4, 4, TextureFormat.RGBA32, mipChain: true);
+            var point = new Texture2D(4, 4, TextureFormat.RGBA32, mipChain: false);
+            var profile = new WorldRenderProfile();
+
+            Material smoothMat = profile.CreateSpriteMaterial(smooth);
+            Material pointMat = profile.CreateSpriteMaterial(point);
+
+            Assert.AreEqual(HdFrames.AlphaCutoff, smoothMat.GetFloat("_AlphaCutoff"));
+            Assert.AreEqual(0.01f, pointMat.GetFloat("_AlphaCutoff"), 1e-6f);
+            Object.DestroyImmediate(smoothMat);
+            Object.DestroyImmediate(pointMat);
+            Object.DestroyImmediate(smooth);
+            Object.DestroyImmediate(point);
+        }
+
+        private static float Linear(byte srgb) => Mathf.GammaToLinearSpace(srgb / 255f);
+
         private static float Coverage(Texture2D t, int mip) {
             Color32[] px = t.GetPixels32(mip);
             int n = 0;

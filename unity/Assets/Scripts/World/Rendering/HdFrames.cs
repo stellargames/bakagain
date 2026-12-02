@@ -137,15 +137,26 @@ namespace BakAgain.World.Rendering {
                 UnityObjectUtil.Destroy(t);
                 throw new InvalidDataException($"'{path}' is not a decodable PNG.");
             }
-            t.Apply(updateMipmaps: true);
-            PreserveCoverage(t, AlphaCutoff);
+            Smooth(t);
             t.Apply(updateMipmaps: false, makeNoLongerReadable: true);
             return t;
         }
 
         /// <summary>
+        /// The one smoothed-sprite path, for HD frames and finer creature sheets: <paramref name="t"/>'s mip 0
+        /// (straight alpha, readable, with a mip chain) premultiplied, its mips built from it and scaled for coverage
+        /// at <see cref="AlphaCutoff"/>, which is what a mipmapped sprite is cut at
+        /// (WorldRenderProfile.CreateSpriteMaterial). Not uploaded.
+        /// </summary>
+        internal static void Smooth(Texture2D t) {
+            PremultipliedAlpha.Apply(t);
+            PreserveCoverage(t, AlphaCutoff);
+        }
+
+        /// <summary>
         /// Plain mips average alpha, so a cut-out thins and vanishes with distance. Scales each mip's
-        /// alpha so as much of it reaches <paramref name="cutoff"/> as of the full-size image.
+        /// alpha so as much of it reaches <paramref name="cutoff"/> as of the full-size image, and its premultiplied
+        /// colour with it, so colour over alpha (what the sprite shader draws) is unchanged.
         /// </summary>
         internal static void PreserveCoverage(Texture2D t, float cutoff) {
             float threshold = cutoff * 255;
@@ -161,7 +172,7 @@ namespace BakAgain.World.Rendering {
                 }
                 // Rounded, not truncated: a truncated 127.9 would drop below the cutoff it was scaled to reach.
                 for (int i = 0; i < px.Length; i++) {
-                    px[i].a = (byte)Mathf.Min(255, Mathf.Round(px[i].a * hi));
+                    px[i] = PremultipliedAlpha.Rescale(px[i], (byte)Mathf.Min(255, Mathf.Round(px[i].a * hi)));
                 }
                 t.SetPixels32(px, mip);
             }

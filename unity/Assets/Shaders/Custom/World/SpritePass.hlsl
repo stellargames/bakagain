@@ -150,19 +150,26 @@ Varyings vert(Attributes input) {
     return output;
 }
 
+// Sprite textures hold premultiplied colour (PremultipliedAlpha.cs): a filtered sample divided by its alpha is the
+// colour of the visible texels alone. An opaque texel (a = 1) is untouched, so point-sampled art draws as before.
+half3 Unpremultiply(half4 c) {
+    return c.rgb / max(c.a, (half)1e-3);
+}
+
 half4 frag(Varyings input) : SV_Target {
     half4 color = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
     clip(color.a - _AlphaCutoff);
+    color.rgb = Unpremultiply(color);
 #ifdef BAK_ENHANCED
     if (_SunSet > 0) {
         // Daylight: the four sun-direction photos, weighted by where the sun is relative to the view
         // (x: from the right +, y: behind the viewer +). Night and low sun fade to the soft-lit base.
         half wR = saturate(input.sunSide.x), wL = saturate(-input.sunSide.x);
         half wF = saturate(input.sunSide.y), wB = saturate(-input.sunSide.y);
-        half3 lit = (SAMPLE_TEXTURE2D(_SunTexR, sampler_MainTex, input.uv).rgb * wR
-                   + SAMPLE_TEXTURE2D(_SunTexL, sampler_MainTex, input.uv).rgb * wL
-                   + SAMPLE_TEXTURE2D(_SunTexF, sampler_MainTex, input.uv).rgb * wF
-                   + SAMPLE_TEXTURE2D(_SunTexB, sampler_MainTex, input.uv).rgb * wB) / max(wR + wL + wF + wB, 1e-3);
+        half3 lit = (Unpremultiply(SAMPLE_TEXTURE2D(_SunTexR, sampler_MainTex, input.uv)) * wR
+                   + Unpremultiply(SAMPLE_TEXTURE2D(_SunTexL, sampler_MainTex, input.uv)) * wL
+                   + Unpremultiply(SAMPLE_TEXTURE2D(_SunTexF, sampler_MainTex, input.uv)) * wF
+                   + Unpremultiply(SAMPLE_TEXTURE2D(_SunTexB, sampler_MainTex, input.uv)) * wB) / max(wR + wL + wF + wB, 1e-3);
         color.rgb = lerp(color.rgb, lit, (half)_BakSunShadow);
     }
 #endif
