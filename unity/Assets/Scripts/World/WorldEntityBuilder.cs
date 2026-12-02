@@ -211,9 +211,8 @@ namespace BakAgain.World {
         public async UniTask<Texture2D> LoadSpriteTextureAsync(string resourceKey, GameObject owner,
             int fadeRung = 0) {
             if (string.IsNullOrEmpty(resourceKey) || ResourceProvider == null) return null;
-            // A faded variant is a DIFFERENT TEXTURE, which is why no shader work and no property
-            // block are needed: GetSpriteMaterial already caches one material per texture, so the
-            // tinted sprite gets its own for free.
+            // A faded variant (Classic's hit flash) is a DIFFERENT TEXTURE: GetSpriteMaterial caches one
+            // material per texture, so the tinted sprite gets its own for free.
             string cacheKey = fadeRung > 0 ? $"{resourceKey}~{fadeRung}" : resourceKey;
             if (_spriteTextures.TryGetValue(cacheKey, out var cached) && cached != null) return cached;
             int hash = resourceKey.IndexOf('#');
@@ -231,7 +230,7 @@ namespace BakAgain.World {
             return tex;
         }
 
-        // Package sheets by (package, colour set, hit rung); a full-colour sheet is one texture whatever the set. One
+        // Package sheets by (package, colour set, hit rung, always 0 in Enhanced); a full-colour sheet is one texture whatever the set. One
         // build per key, shared by every asker while it runs and kept after, a failed decode or build (null) included.
         private readonly Dictionary<(GameData.Resources.Animation.CreaturePackage, int, int), UniTaskCompletionSource<Texture2D>> _packageSheets = new();
         private readonly List<Texture2D> _packageTextures = new();

@@ -1,4 +1,5 @@
 namespace BakAgain.World.Encounters {
+    using BakAgain.Core;
     using BakAgain.World.Converters;
     using Cysharp.Threading.Tasks;
     using GameData.Resources.Animation;
@@ -89,8 +90,8 @@ namespace BakAgain.World.Encounters {
         }
 
         /// <summary>
-        /// A package frame's texture and billboard, through hit colour <paramref name="rung"/> (an indexed sheet only:
-        /// a full-colour one has no flash until TASK-1167). Null texture when the sheet cannot be drawn.
+        /// A package frame's texture and billboard, through hit colour <paramref name="rung"/> (Classic, and an
+        /// indexed sheet only: Enhanced tints in the shader). Null texture when the sheet cannot be drawn.
         /// </summary>
         public async UniTask<(Texture2D Tex, Mesh Mesh, Vector3 Scale)> BuildPackageFrameAsync(int sheetFrame, int rung) {
             Texture2D sheet = await _ctx.PackageSheetTextureAsync(_package, _colorSet, gameObject, rung);
@@ -362,10 +363,13 @@ namespace BakAgain.World.Encounters {
             }
         }
 
+        private int _hitRung;
+        // The rung the texture is built through: Classic's hit; always 0 in Enhanced.
         private int _tintRung;
 
         /// <summary>
-        /// Redraw this sprite through hit colour <paramref name="rung"/> (RED/GREEN/WHITE/BLUE.RMP).
+        /// Draw this sprite in hit colour <paramref name="rung"/>: Classic rebuilds it through RED/GREEN/WHITE/BLUE.RMP,
+        /// Enhanced tints it in the shader, whatever its art (TASK-1167).
         /// </summary>
         /// <remarks>
         /// <b>This is what a hit reaction looks like.</b> The original re-tints a struck actor for
@@ -377,7 +381,12 @@ namespace BakAgain.World.Encounters {
         /// nothing after the first flash and the two variants cannot be confused for each other.</para>
         /// </remarks>
         public void SetTintRung(int rung) {
-            if (rung == _tintRung) {
+            if (rung == _hitRung) {
+                return;
+            }
+            _hitRung = rung;
+            if (GameOptions.Enhanced) {
+                SpellVfx.SetSpriteFlash(GetComponent<Renderer>(), SpellVfx.HitFlash(rung));
                 return;
             }
             _tintRung = rung;

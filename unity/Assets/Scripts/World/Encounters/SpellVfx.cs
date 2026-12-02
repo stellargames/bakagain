@@ -547,6 +547,18 @@ namespace BakAgain.World.Encounters {
         internal static readonly Color TintBlue = new(0.3f, 0.45f, 1f, 0.55f);
         internal static readonly Color TintGreen = new(0.25f, 1f, 0.3f, 0.55f);
 
+        /// <summary>
+        /// Enhanced's hit flash by recoil index: <c>index % 5</c> (WORLDRND.C:209) is red, green, white, blue, 0 none.
+        /// Fixed colours of its own, so tuning them leaves the spell tints alone (TASK-1167).
+        /// </summary>
+        internal static Color HitFlash(int rung) => (rung % 5) switch {
+            1 => new Color(0.8f, 0.36f, 0.14f, 0.6f),
+            2 => new Color(0.25f, 1f, 0.3f, 0.55f),
+            3 => new Color(1f, 1f, 1f, 0.45f),
+            4 => new Color(0.3f, 0.45f, 1f, 0.55f),
+            _ => Color.clear,
+        };
+
         /// <summary>The four remap tables a pose or halo picks — RED/GREEN/WHITE/BLUE.RMP
         /// (COMBAT.C:174-189): 1 red, 2 green, 3 white, 4 blue.</summary>
         internal static Color RemapTint(int remap) => remap switch {

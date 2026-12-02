@@ -1706,10 +1706,9 @@ namespace BakAgain.World {
                         _deferredTints.Add((sprite, rung));
                         continue;
                     }
-                    // *** THE RECOIL, DRAWN. *** A struck combatant is redrawn through its zone's
-                    // own fade ramp for the two redraws the timer lasts — the creature steps a rung
-                    // deeper into the fog rather than moving. HitReactionRemap is the block index
-                    // the original puts in spriteHitDir.
+                    // *** THE RECOIL, DRAWN. *** A struck combatant flashes in a hit colour for the two
+                    // redraws the timer lasts, rather than moving. HitReactionRemap is the colour's index
+                    // (the original's spriteHitDir).
                     sprite?.SetTintRung(rung);
                 }
             }

@@ -4,6 +4,7 @@ namespace BakAgain.Tests.PlayMode.World {
     using System.Linq;
     using System.Text.RegularExpressions;
     using BakAgain.Combat;
+    using BakAgain.Core;
     using BakAgain.Tests.Editor.Core.Fixtures;
     using BakAgain.Tests.TestSupport;
     using BakAgain.World;
@@ -44,6 +45,7 @@ namespace BakAgain.Tests.PlayMode.World {
         private WorldEntityRenderContext _ctx;
         private GameObject _parent;
         private ExpectedLog.Capture _packageNotes;
+        private bool _enhanced;
 
         [SetUp]
         public void SetUp() {
@@ -70,10 +72,12 @@ namespace BakAgain.Tests.PlayMode.World {
             _ctx = WorldEntityRenderContext.Create(palette, new WorldRenderProfile());
             _ctx.ResourceProvider = _provider;
             _parent = new GameObject(nameof(CreaturePackageDrawTests));
+            _enhanced = GameOptions.Enhanced;
         }
 
         [TearDown]
         public void TearDown() {
+            GameOptions.Enhanced = _enhanced;
             _packageNotes?.Dispose();
             Object.DestroyImmediate(_parent);
             _ctx.Dispose();
@@ -355,7 +359,94 @@ namespace BakAgain.Tests.PlayMode.World {
             }
         }
 
+        /// <summary>In Enhanced a hit is the sprite shader's tint, whatever the art, and the picture keeps its texture
+        /// (TASK-1167).</summary>
+        [UnityTest]
+        public IEnumerator InEnhancedAHitTintsAnyArt([Values("original", "indexed", "full colour")] string art) =>
+            UniTask.ToCoroutine(async () => {
+                GameObject go = await StandingAsync(art, enhanced: true);
+                Texture before = go.GetComponent<Renderer>().sharedMaterial.mainTexture;
+
+                go.GetComponent<DirectionalSprite>().SetTintRung(1);
+                await UniTask.DelayFrame(3);
+                AssertSame(SpellVfx.HitFlash(1), Flash(go));
+                Assert.Greater(Flash(go).a, 0f, "red shows");
+                Assert.AreSame(before, go.GetComponent<Renderer>().sharedMaterial.mainTexture);
+
+                go.GetComponent<DirectionalSprite>().SetTintRung(0);
+                Assert.AreEqual(0f, Flash(go).a, "and is gone after the hit");
+            });
+
+        [UnityTest]
+        public IEnumerator InEnhancedAHitBuildsNoSecondSheet() => UniTask.ToCoroutine(async () => {
+            GameObject go = await StandingAsync("indexed", enhanced: true);
+            string id = go.GetComponent<DirectionalSprite>().Package.Id;
+            int Live() => Resources.FindObjectsOfTypeAll<Texture2D>().Count(t => t.name == id);
+            int before = Live();
+            Assert.Greater(before, 0, "control: the sheet is found by its name");
+            for (int rung = 1; rung <= 4; rung++) {
+                go.GetComponent<DirectionalSprite>().SetTintRung(rung);
+                await UniTask.DelayFrame(3);
+            }
+            Assert.AreEqual(before, Live());
+        });
+
+        [UnityTest]
+        public IEnumerator InClassicAHitSwapsTheTexture([Values("original", "indexed")] string art) =>
+            UniTask.ToCoroutine(async () => {
+                GameObject go = await StandingAsync(art, enhanced: false);
+                Texture before = go.GetComponent<Renderer>().sharedMaterial.mainTexture;
+                go.GetComponent<DirectionalSprite>().SetTintRung(1);
+                await UniTask.DelayFrame(3);
+                Assert.AreNotSame(before, go.GetComponent<Renderer>().sharedMaterial.mainTexture);
+                Assert.AreEqual(0f, Flash(go).a);
+            });
+
+        [UnityTest]
+        public IEnumerator ARedrawWithoutAHitLeavesASpellTint() => UniTask.ToCoroutine(async () => {
+            GameObject go = await StandingAsync("original", enhanced: true);
+            SpellVfx.SetSpriteFlash(go.GetComponent<Renderer>(), SpellVfx.TintBlue);
+            go.GetComponent<DirectionalSprite>().SetTintRung(0);
+            AssertSame(SpellVfx.TintBlue, Flash(go));
+        });
+
+        [Test]
+        public void AMultipleOfFiveIsNoFlash() {
+            Assert.AreEqual(0f, SpellVfx.HitFlash(0).a);
+            Assert.AreEqual(0f, SpellVfx.HitFlash(5).a);
+            Assert.AreEqual(0f, SpellVfx.HitFlash(10).a);
+            Assert.AreEqual(SpellVfx.HitFlash(1), SpellVfx.HitFlash(6));
+            Assert.AreEqual(4, Enumerable.Range(1, 4).Select(SpellVfx.HitFlash).Where(c => c.a > 0).Distinct().Count(), "four colours");
+        }
+
         // ---------------------------------------------------------------------------------------------------------
+
+        /// <summary>A goblin standing before a camera, its picture settled.</summary>
+        private async UniTask<GameObject> StandingAsync(string art, bool enhanced) {
+            GameOptions.Enhanced = enhanced;
+            var camera = new GameObject("camera", typeof(Camera)) { tag = "MainCamera" };
+            camera.transform.SetParent(_parent.transform);
+            if (art == "indexed") {
+                UsePackage();
+            } else if (art == "full colour") {
+                var sheet = new Texture2D(SheetFrames * FrameW, FrameH, TextureFormat.RGBA32, false);
+                _provider.Register($"{Goblin}.CREATURE", CreaturePackageReader.Read($"{Goblin}", Creature, Sheet(), null, sheet.EncodeToPNG()));
+                Object.DestroyImmediate(sheet);
+            }
+            (GameObject go, _) = await BuildAsync(downed: false);
+            Assert.AreEqual(art != "original", go.GetComponent<DirectionalSprite>().Package != null, "control: drawn from the art asked for");
+            await UniTask.DelayFrame(3);
+            return go;
+        }
+
+        private static Color Flash(GameObject go) {
+            var block = new MaterialPropertyBlock();
+            go.GetComponent<Renderer>().GetPropertyBlock(block);
+            return block.GetColor("_FlashColor");
+        }
+
+        private static void AssertSame(Color expected, Color actual) =>
+            Assert.That(Vector4.Distance(expected, actual), Is.LessThan(0.01f), $"{expected} vs {actual}");
 
         private const string Creature = "{\"Scale\":1,\"Anchor\":[5,9]}";
 
