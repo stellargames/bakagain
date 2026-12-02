@@ -367,6 +367,9 @@ namespace BakAgain.World.Encounters {
         // The rung the texture is built through: Classic's hit; always 0 in Enhanced.
         private int _tintRung;
 
+        /// <summary>The shader's flash for the hit this sprite shows: none in Classic, whose flash is the texture.</summary>
+        internal Color HitFlash => GameOptions.Enhanced ? SpellVfx.HitFlash(_hitRung) : Color.clear;
+
         /// <summary>
         /// Draw this sprite in hit colour <paramref name="rung"/>: Classic rebuilds it through RED/GREEN/WHITE/BLUE.RMP,
         /// Enhanced tints it in the shader, whatever its art (TASK-1167).
@@ -386,7 +389,7 @@ namespace BakAgain.World.Encounters {
             }
             _hitRung = rung;
             if (GameOptions.Enhanced) {
-                SpellVfx.SetSpriteFlash(GetComponent<Renderer>(), SpellVfx.HitFlash(rung));
+                SpellVfx.SetSpriteFlash(GetComponent<Renderer>(), HitFlash);
                 return;
             }
             _tintRung = rung;

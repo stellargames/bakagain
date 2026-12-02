@@ -314,7 +314,7 @@ namespace BakAgain.World.Encounters {
                 SetSpriteFlash(r, RemapTint(ramp, _palette()));
                 await Frames();
             }
-            SetSpriteFlash(r, Color.clear);
+            EndSpellTint(r);
         }
 
         private async UniTask OrbitAsync(Combatant target, SpellParticles.Orbit orbit, int colour) {
@@ -441,7 +441,7 @@ namespace BakAgain.World.Encounters {
             Renderer r = RendererOf(target);
             SetSpriteFlash(r, TintWhite);
             await FlyAsync(0x26, target, caster, 100);
-            SetSpriteFlash(RendererOf(target), Color.clear);
+            EndSpellTint(RendererOf(target));
         }
 
         /// <summary>
@@ -640,7 +640,14 @@ namespace BakAgain.World.Encounters {
 
         private static async UniTaskVoid ClearAfterAsync(Renderer r, int frames) {
             await Frames(frames);
-            SetSpriteFlash(r, Color.clear);
+            EndSpellTint(r);
+        }
+
+        /// <summary>Takes a spell's tint off, back to the sprite's own hit flash: a hit's can start before a spell's ends.</summary>
+        internal static void EndSpellTint(Renderer r) {
+            if (r != null) {
+                SetSpriteFlash(r, r.TryGetComponent(out DirectionalSprite sprite) ? sprite.HitFlash : Color.clear);
+            }
         }
 
         internal static void SetSpriteFlash(Renderer r, Color tint) {

@@ -410,6 +410,17 @@ namespace BakAgain.Tests.PlayMode.World {
             AssertSame(SpellVfx.TintBlue, Flash(go));
         });
 
+        /// <summary>The flash is set as a spell's burst ends, two frames before the burst's own tint comes off.</summary>
+        [UnityTest]
+        public IEnumerator ASpellsTintEndingLeavesAHitFlash([Values] bool enhanced) => UniTask.ToCoroutine(async () => {
+            GameObject go = await StandingAsync("original", enhanced);
+            var renderer = go.GetComponent<Renderer>();
+            SpellVfx.SetSpriteFlash(renderer, SpellVfx.TintBlue);
+            go.GetComponent<DirectionalSprite>().SetTintRung(1);
+            SpellVfx.EndSpellTint(renderer);
+            AssertSame(enhanced ? SpellVfx.HitFlash(1) : Color.clear, Flash(go));
+        });
+
         [Test]
         public void AMultipleOfFiveIsNoFlash() {
             Assert.AreEqual(0f, SpellVfx.HitFlash(0).a);
