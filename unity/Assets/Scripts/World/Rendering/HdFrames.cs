@@ -159,44 +159,32 @@ namespace BakAgain.World.Rendering {
         /// colour with it, so colour over alpha (what the sprite shader draws) is unchanged.
         /// </summary>
         internal static void PreserveCoverage(Texture2D t, float cutoff) {
-            float threshold = cutoff * 255;
-            PremultipliedAlpha.Layout l = PremultipliedAlpha.Layout.Of(t);
-            float coverage = Coverage(AlphaHistogram(t.GetPixelData<byte>(0), l), threshold, 1f);
-            for (int mip = 1; mip < t.mipmapCount; mip++) {
-                Unity.Collections.NativeArray<byte> px = t.GetPixelData<byte>(mip);
-                // Coverage depends on alpha alone, so the search counts a histogram, not the pixels.
-                int[] histogram = AlphaHistogram(px, l);
-                // Binary search for the smallest alpha scale that covers as much as mip 0.
-                float lo = 0.5f, hi = 8f;
-                for (int i = 0; i < 14; i++) {
-                    float scale = (lo + hi) / 2;
-                    if (Coverage(histogram, threshold, scale) < coverage) lo = scale;
-                    else hi = scale;
+            int alpha = PremultipliedAlpha.AlphaByte(t), color = alpha == 0 ? 1 : 0;
+            int threshold = Mathf.CeilToInt(cutoff * 255);
+            float coverage = 0;
+            for (int mip = 0; mip < t.mipmapCount; mip++) {
+                Span<byte> px = t.GetPixelData<byte>(mip).AsSpan();
+                var histogram = new int[256];
+                for (int i = alpha; i < px.Length; i += 4) histogram[px[i]]++;
+                int texels = px.Length / 4;
+                if (mip == 0) {
+                    int n = 0;
+                    for (int a = threshold; a < 256; a++) n += histogram[a];
+                    coverage = n / (float)texels;
+                    continue;
                 }
-                // Rounded, not truncated: a truncated 127.9 would drop below the cutoff it was scaled to reach.
-                var scaled = new byte[256];
-                for (int a = 0; a < 256; a++) scaled[a] = (byte)Mathf.Min(255, Mathf.Round(a * hi));
-                PremultipliedAlpha.ForEachChunk(px, (chunk, n) => {
-                    for (int i = 0; i < n; i += 4) PremultipliedAlpha.Rescale(chunk, i, l, scaled[chunk[i + l.A]]);
-                });
+                // The highest alpha that as much of this mip reaches as reaches the cutoff at full size.
+                int reached = 256;
+                for (int n = 0; reached > 1 && n < coverage * texels;) n += histogram[--reached];
+                float scale = Mathf.Clamp(threshold / (float)reached, 0.5f, 8f);
+                for (int i = 0; i < px.Length; i += 4) {
+                    byte a = px[i + alpha];
+                    var scaled = (byte)Mathf.Min(255, (int)(a * scale + 0.5f));
+                    if (scaled == a) continue;
+                    PremultipliedAlpha.Scale(px.Slice(i + color, 3), scaled / (float)a);
+                    px[i + alpha] = scaled;
+                }
             }
-        }
-
-        private static int[] AlphaHistogram(Unity.Collections.NativeArray<byte> px, PremultipliedAlpha.Layout l) {
-            var histogram = new int[256];
-            PremultipliedAlpha.ForEachChunk(px, (chunk, n) => {
-                for (int i = l.A; i < n; i += 4) histogram[chunk[i]]++;
-            }, writeBack: false);
-            return histogram;
-        }
-
-        private static float Coverage(int[] histogram, float threshold, float scale) {
-            long n = 0, total = 0;
-            for (int a = 0; a < 256; a++) {
-                total += histogram[a];
-                if (a * scale >= threshold) n += histogram[a];
-            }
-            return n / (float)total;
         }
     }
 }

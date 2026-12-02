@@ -191,34 +191,34 @@ namespace BakAgain.Combat {
         /// is drawn smaller than its pixels, so it is mipmapped and trilinear like an HD frame (<c>HdFrames</c>).
         /// </summary>
         public static Texture2D SheetTexture(CreaturePackage package, Color[] drawPalette) {
+            bool smooth = package.Scale > 1f;
             Texture2D texture;
             if (drawPalette != null && package.IndexedSheet is { } sheet) {
                 var image = new BmImage(package.Id) { Width = sheet.Width, Height = sheet.Height, BitMapData = sheet.Indices };
                 texture = image.ToTexture2D(drawPalette, transparentIndex0: true);
+                if (smooth) {
+                    // The same pixels with a mip chain.
+                    var mipped = new Texture2D(texture.width, texture.height, texture.format, mipChain: true);
+                    mipped.GetPixelData<byte>(0).CopyFrom(texture.GetPixelData<byte>(0));
+                    UnityObjectUtil.Destroy(texture);
+                    texture = mipped;
+                }
             } else {
-                texture = new Texture2D(2, 2, TextureFormat.RGBA32, mipChain: false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+                texture = new Texture2D(2, 2, TextureFormat.RGBA32, mipChain: smooth);
                 if (package.SheetPng == null || !texture.LoadImage(package.SheetPng)) {
                     UnityObjectUtil.Destroy(texture);
                     return null;
                 }
             }
             texture.name = package.Id;
-            if (package.Scale <= 1f) {
-                // Premultiplied like every sprite texture with soft alpha: the sprite shader divides it back out.
-                World.Rendering.PremultipliedAlpha.Apply(texture);
-                texture.Apply(updateMipmaps: false);
-                return texture;
-            }
-            // A finer sheet is drawn smoothed, as an HD frame is: same mips, same cutoff.
-            // The same format, so mip 0 is a straight copy of native memory, not a 60 MB managed array.
-            var smooth = new Texture2D(texture.width, texture.height, texture.format, mipChain: true) {
-                filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, name = package.Id,
-            };
-            smooth.GetPixelData<byte>(0).CopyFrom(texture.GetPixelData<byte>(0));
-            World.Rendering.HdFrames.Smooth(smooth);
-            smooth.Apply(updateMipmaps: false);
-            UnityObjectUtil.Destroy(texture);
-            return smooth;
+            texture.wrapMode = TextureWrapMode.Clamp;
+            texture.filterMode = smooth ? FilterMode.Trilinear : FilterMode.Point;
+            // The sprite shader divides by alpha, so every sheet is premultiplied. A finer one is drawn smoothed, as an
+            // HD frame is: same mips, same cutoff.
+            if (smooth) World.Rendering.HdFrames.Smooth(texture);
+            else World.Rendering.PremultipliedAlpha.Apply(texture);
+            texture.Apply(updateMipmaps: false);
+            return texture;
         }
     }
 }
