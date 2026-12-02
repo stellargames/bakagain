@@ -202,9 +202,10 @@ namespace BakAgain.Tests.Editor.World {
         /// Premultiplied in linear light, which is where the GPU filters an sRGB texture and the sprite shader
         /// divides: opaque texels are untouched, invisible ones black, a soft one's linear colour scaled by its alpha.
         /// </summary>
-        [Test]
-        public void Premultiply_InLinearLight_OpaqueUntouched() {
-            var t = new Texture2D(3, 1, TextureFormat.RGBA32, mipChain: false);
+        [TestCase(TextureFormat.RGBA32)]
+        [TestCase(TextureFormat.ARGB32)] // what LoadImage makes of a PNG
+        public void Premultiply_InLinearLight_OpaqueUntouched(TextureFormat format) {
+            var t = new Texture2D(3, 1, format, mipChain: false);
             t.SetPixels32(new[] { new Color32(200, 100, 50, 255), new Color32(0, 255, 0, 0), new Color32(200, 100, 50, 128) });
 
             PremultipliedAlpha.Apply(t);
@@ -215,6 +216,15 @@ namespace BakAgain.Tests.Editor.World {
             Assert.AreEqual(128, px[2].a);
             Assert.AreEqual(Linear(200) * 128 / 255f, Linear(px[2].r), 0.004f);
             Assert.AreEqual(Linear(100) * 128 / 255f, Linear(px[2].g), 0.004f);
+            Object.DestroyImmediate(t);
+        }
+
+        /// <summary>The premultiplication is in sRGB-decoded light, so a linear texture would get the wrong curve.</summary>
+        [Test]
+        public void Premultiply_RefusesALinearTexture() {
+            var t = new Texture2D(2, 2, TextureFormat.RGBA32, mipChain: false, linear: true);
+
+            Assert.Throws<ArgumentException>(() => PremultipliedAlpha.Apply(t));
             Object.DestroyImmediate(t);
         }
 
@@ -246,8 +256,9 @@ namespace BakAgain.Tests.Editor.World {
         /// <summary>A smoothed (mipmapped) sprite is cut at the HD frames' cutoff; point-sampled art keeps the shader's.</summary>
         [Test]
         public void ASmoothedSpriteMaterialCutsAtHalf() {
-            var smooth = new Texture2D(4, 4, TextureFormat.RGBA32, mipChain: true);
-            var point = new Texture2D(4, 4, TextureFormat.RGBA32, mipChain: false);
+            var smooth = new Texture2D(4, 4, TextureFormat.RGBA32, mipChain: true) { filterMode = FilterMode.Trilinear };
+            // Keyed on the filtering, not the mips: a point-sampled texture is cut as before even with a mip chain.
+            var point = new Texture2D(4, 4, TextureFormat.RGBA32, mipChain: true) { filterMode = FilterMode.Point };
             var profile = new WorldRenderProfile();
 
             Material smoothMat = profile.CreateSpriteMaterial(smooth);

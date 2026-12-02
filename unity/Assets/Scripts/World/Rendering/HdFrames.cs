@@ -160,30 +160,43 @@ namespace BakAgain.World.Rendering {
         /// </summary>
         internal static void PreserveCoverage(Texture2D t, float cutoff) {
             float threshold = cutoff * 255;
-            float coverage = Coverage(t.GetPixels32(0), threshold, 1f);
+            PremultipliedAlpha.Layout l = PremultipliedAlpha.Layout.Of(t);
+            float coverage = Coverage(AlphaHistogram(t.GetPixelData<byte>(0), l), threshold, 1f);
             for (int mip = 1; mip < t.mipmapCount; mip++) {
-                Color32[] px = t.GetPixels32(mip);
+                Unity.Collections.NativeArray<byte> px = t.GetPixelData<byte>(mip);
+                // Coverage depends on alpha alone, so the search counts a histogram, not the pixels.
+                int[] histogram = AlphaHistogram(px, l);
                 // Binary search for the smallest alpha scale that covers as much as mip 0.
                 float lo = 0.5f, hi = 8f;
                 for (int i = 0; i < 14; i++) {
                     float scale = (lo + hi) / 2;
-                    if (Coverage(px, threshold, scale) < coverage) lo = scale;
+                    if (Coverage(histogram, threshold, scale) < coverage) lo = scale;
                     else hi = scale;
                 }
                 // Rounded, not truncated: a truncated 127.9 would drop below the cutoff it was scaled to reach.
-                for (int i = 0; i < px.Length; i++) {
-                    px[i] = PremultipliedAlpha.Rescale(px[i], (byte)Mathf.Min(255, Mathf.Round(px[i].a * hi)));
-                }
-                t.SetPixels32(px, mip);
+                var scaled = new byte[256];
+                for (int a = 0; a < 256; a++) scaled[a] = (byte)Mathf.Min(255, Mathf.Round(a * hi));
+                PremultipliedAlpha.ForEachChunk(px, (chunk, n) => {
+                    for (int i = 0; i < n; i += 4) PremultipliedAlpha.Rescale(chunk, i, l, scaled[chunk[i + l.A]]);
+                });
             }
         }
 
-        private static float Coverage(Color32[] px, float threshold, float scale) {
-            int n = 0;
-            foreach (Color32 c in px) {
-                if (c.a * scale >= threshold) n++;
+        private static int[] AlphaHistogram(Unity.Collections.NativeArray<byte> px, PremultipliedAlpha.Layout l) {
+            var histogram = new int[256];
+            PremultipliedAlpha.ForEachChunk(px, (chunk, n) => {
+                for (int i = l.A; i < n; i += 4) histogram[chunk[i]]++;
+            }, writeBack: false);
+            return histogram;
+        }
+
+        private static float Coverage(int[] histogram, float threshold, float scale) {
+            long n = 0, total = 0;
+            for (int a = 0; a < 256; a++) {
+                total += histogram[a];
+                if (a * scale >= threshold) n += histogram[a];
             }
-            return n / (float)px.Length;
+            return n / (float)total;
         }
     }
 }

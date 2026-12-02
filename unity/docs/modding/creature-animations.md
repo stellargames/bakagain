@@ -209,7 +209,7 @@ your frames 8 apart.
 Partly transparent pixels are fine, in full colour. A sheet with `Scale` above 1 is drawn smoothed: a
 pixel at least half opaque is drawn, fully opaque, in its own colour; a fainter one is not drawn. Its
 soft edge makes the outline smooth, not see-through. The colour of a fully transparent pixel does not
-matter. At `Scale` 1 the sheet is drawn sharp, and every pixel that is not fully transparent is drawn.
+matter. At `Scale` 1 the sheet is drawn sharp, and every pixel more than about 1% opaque is drawn.
 
 ## Aseprite and LibreSprite
 

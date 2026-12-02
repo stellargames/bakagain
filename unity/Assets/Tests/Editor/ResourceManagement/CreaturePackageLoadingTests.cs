@@ -95,6 +95,17 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
             Assert.AreEqual("GNT", Find(7)?.Id, "the number folder replaces only its own creature");
         }
 
+        /// <summary>An original-scale sheet is premultiplied too: its invisible texels are black, whatever pen 0's colour.</summary>
+        [Test]
+        public void AnOriginalScaleSheetsInvisibleTexelsAreBlack() {
+            WritePackage("GNT", GamePalette());
+            using WorldEntityRenderContext ctx = Context();
+
+            Texture2D sheet = ctx.PackageSheetTextureAsync(Find(7), -1, _owner).GetAwaiter().GetResult();
+
+            Assert.AreEqual(new Color32(0, 0, 0, 0), (Color32)sheet.GetPixel(0, 0), "pen 0 is (0,255,0) in this palette");
+        }
+
         [Test]
         public void AnIndexedSheetIsRecolouredPerTwin() {
             WritePackage("GNT", GamePalette());
@@ -175,6 +186,7 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
             Color32 edge = sheet.GetPixels32(1)[0];
             Color32 pen5 = ZonePalette()[5];
             Assert.Greater(edge.a, 0);
+            Assert.Less(edge.a, 255, "a half-covered texel: the case where darkening showed");
             Assert.AreEqual(Linear(pen5.r), Linear(edge.r) * 255 / edge.a, 0.02f, "red");
             Assert.AreEqual(Linear(pen5.g), Linear(edge.g) * 255 / edge.a, 0.02f, "green");
             Assert.AreEqual(Linear(pen5.b), Linear(edge.b) * 255 / edge.a, 0.02f, "blue");

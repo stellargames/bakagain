@@ -210,10 +210,11 @@ namespace BakAgain.Combat {
                 return texture;
             }
             // A finer sheet is drawn smoothed, as an HD frame is: same mips, same cutoff.
-            var smooth = new Texture2D(texture.width, texture.height, TextureFormat.RGBA32, mipChain: true) {
+            // The same format, so mip 0 is a straight copy of native memory, not a 60 MB managed array.
+            var smooth = new Texture2D(texture.width, texture.height, texture.format, mipChain: true) {
                 filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, name = package.Id,
             };
-            smooth.SetPixels32(texture.GetPixels32());
+            smooth.GetPixelData<byte>(0).CopyFrom(texture.GetPixelData<byte>(0));
             World.Rendering.HdFrames.Smooth(smooth);
             smooth.Apply(updateMipmaps: false);
             UnityObjectUtil.Destroy(texture);
