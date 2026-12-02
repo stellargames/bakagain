@@ -180,9 +180,8 @@ half4 frag(Varyings input) : SV_Target {
         const float bayer[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
         clip(fade - (bayer[px.y * 4 + px.x] + 0.5) / 16.0);
     }
-#ifndef BAK_ENHANCED
     color.rgb = lerp(color.rgb, _FlashColor.rgb, _FlashColor.a);
-#else
+#ifdef BAK_ENHANCED
     color.rgb *= input.tint;
     color.rgb *= input.sunShade;
 #endif
@@ -193,10 +192,6 @@ half4 frag(Varyings input) : SV_Target {
     // Lighting AFTER fog: the original darkens the whole palette, the fog pens included,
     // so distant fogged terrain darkens at night like everything else (TASK-761).
     color.rgb = ApplyBakLighting(color.rgb);
-#ifdef BAK_ENHANCED
-    // After the lighting, so a hit reads the same at night and underground (TASK-1167).
-    color.rgb = lerp(color.rgb, _FlashColor.rgb, _FlashColor.a);
-#endif
     return color;
 }
 

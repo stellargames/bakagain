@@ -131,7 +131,7 @@ namespace BakAgain.Combat {
             }
             AsIndices[package] = why == null;
             if (why != null) {
-                Logger.LogWarning("Creature sheet '{Id}' is drawn in full colour: {Why}, so it keeps its own colours (no colour set, no hit colour).",
+                Logger.LogWarning("Creature sheet '{Id}' is drawn in full colour: {Why}, so it keeps its own colours (no colour set, and in Classic no hit flash).",
                     package.Id, why);
             }
             return package;

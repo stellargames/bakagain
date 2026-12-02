@@ -157,12 +157,13 @@ A sheet can be indexed (256 colours) or full colour.
 
 - **Indexed** with the game palette: the creature is drawn like the original. Its colour set applies
   (the Deep, Cave and Rime Giants are one drawing in three colours), the zone's palette applies, and
-  it flashes when hit. Index 0 is transparent. The palette must be the one the export writes (zone 1's
-  palette, `Z01.PAL`) at every colour the sheet uses. Keep the export's palette and you are safe.
+  it flashes when hit, in Classic and Enhanced. Index 0 is transparent. The palette must be the one the
+  export writes (zone 1's palette, `Z01.PAL`) at every colour the sheet uses. Keep the export's palette
+  and you are safe.
   If the PNG's transparency makes another index transparent, or index 0 visible, the sheet is drawn
   in full colour instead, so it looks as you made it.
 - **Full colour**, or indexed with another palette: the sheet is drawn as it is, in its own colours.
-  There is no colour set, and for now no hit flash. The log says so once.
+  There is no colour set. It flashes when hit in Enhanced, not in Classic. The log says so once.
 
 A set package in indexed colour serves all its look-alikes, each in its own colours. In full colour
 they all look the same, unless you add a `Creatures/<n>/` package for each.
@@ -228,8 +229,8 @@ around the edge. Recreate the tags with the names from the JSON's `frameTags`.
 - Borders: Border Padding and Shape Padding (or Spacing) of at least 2 times `Scale`.
 - Trim is allowed; the game places a trimmed frame by its `spriteSourceSize`.
 - Output: tick **JSON Data**, either **Hash** or **Array**. Under Meta, tick **Tags** and **Slices**.
-- Colour mode (Sprite → Color Mode): **Indexed** with the exported palette, to keep colour sets and hit
-  flashes. RGB gives a full-colour sheet.
+- Colour mode (Sprite → Color Mode): **Indexed** with the exported palette, to keep colour sets and
+  Classic's hit flash. RGB gives a full-colour sheet.
 - Frame names (Item Filename) are what `FrameSizes` keys on. Keep the same pattern as the export, or
   leave `FrameSizes` out.
 - Tag user data (the `random` and `first` text) is set in the tag's properties.
