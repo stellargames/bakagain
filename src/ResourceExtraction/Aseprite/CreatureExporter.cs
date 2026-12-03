@@ -230,7 +230,7 @@ public static class CreatureExporter {
 
     /// <summary>A BMX image's indices back at original (mode 13h) pixels, row-major: the extractor stores it at
     /// canonical size, 5 x 6 per original pixel, column-major when flagged.</summary>
-    private static (byte[] Pixels, int W, int H) OriginalPixels(BmImage image) {
+    internal static (byte[] Pixels, int W, int H) OriginalPixels(BmImage image) {
         int w = image.Width / AspectCorrection.VgaScaleX, h = image.Height / AspectCorrection.VgaScaleY;
         bool columnMajor = image.Flags.HasFlag(ImageFlags.ReversedRowColumn);
         var px = new byte[w * h];
