@@ -122,10 +122,10 @@ So five facings (`0` to `4`) mirror like the original creatures, and eight mirro
 writes the facings the original has: five for the idle, crossbow and wind-up, three (`0`, `2`, `4`)
 for the others.
 
-An animation your creature deliberately plays as its idle (the party's art has no wind-up, say) is listed in `creature.json`
-as `"PlaysIdle": ["windup", "cast"]` (animation names, any case). The game then plays the idle for it without the log
-warning from step 5. A name that is no animation is one warning; a listed animation that has tags is unaffected. The export
-writes this list for every animation it wrote no tag for.
+An animation your creature deliberately plays with fallbacks (the party's art has no wind-up; the original crossbow lacks some facings) is listed in
+`creature.json` as `"Fallbacks": ["windup", "crossbow"]` (animation names, any case). The game then plays the idle (no tag) or the lowest
+facing unmirrored (missing facings) without the log warning. A name that is no animation is one warning; the export writes this list
+for every animation it wrote no tag or fewer facings for.
 
 ### Timing
 

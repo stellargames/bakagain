@@ -20,7 +20,7 @@ public static class CreaturePackageReader {
 
     public static CreaturePackage Read(string id, string creatureJson, string sheetJson, IndexedImage? indexed, byte[]? sheetPng = null) {
         var warnings = new List<string>();
-        (float scale, double? pixelSize, (int, int)? anchor, Dictionary<string, double> frameSizes, Dictionary<string, OriginalFrameRef> refs, string[] playsIdle) = ReadCreature(id, creatureJson);
+        (float scale, double? pixelSize, (int, int)? anchor, Dictionary<string, double> frameSizes, Dictionary<string, OriginalFrameRef> refs, string[] fallbacks) = ReadCreature(id, creatureJson);
         AsepriteSheet sheet = AsepriteReader.Read(sheetJson);
         if (sheet.Frames.Count == 0) {
             throw new InvalidDataException($"Creature package '{id}': the sheet has no frames.");
@@ -36,8 +36,8 @@ public static class CreaturePackageReader {
         }
 
         string[] kinds = Enum.GetNames(typeof(CreatureAnimationKind));
-        foreach (string n in playsIdle.Where(n => !kinds.Contains(n, StringComparer.OrdinalIgnoreCase))) {
-            warnings.Add($"Creature package '{id}': creature.json PlaysIdle names no animation: '{n}'; ignored.");
+        foreach (string n in fallbacks.Distinct(StringComparer.OrdinalIgnoreCase).Where(n => !kinds.Contains(n, StringComparer.OrdinalIgnoreCase))) {
+            warnings.Add($"Creature package '{id}': creature.json Fallbacks names no animation: '{n}'; ignored.");
         }
 
         var fromOriginal = new Dictionary<int, OriginalFrameRef>();
@@ -79,10 +79,10 @@ public static class CreaturePackageReader {
         foreach (CreatureAnimationKind kind in Enum.GetValues(typeof(CreatureAnimationKind))) {
             CreatureAnimationResolver.PackageRun? lowest = CreatureAnimationResolver.LowestFacing(package, kind);
             if (lowest == null) {
-                if (!playsIdle.Contains(kind.ToString(), StringComparer.OrdinalIgnoreCase)) {
+                if (!fallbacks.Contains(kind.ToString(), StringComparer.OrdinalIgnoreCase)) {
                     warnings.Add($"Creature package '{id}': {kind} has no tag and plays the idle.");
                 }
-            } else if (Enumerable.Range(0, 8).Any(o => CreatureAnimationResolver.TryRunFor(package, kind, o) == null)) {
+            } else if (!fallbacks.Contains(kind.ToString(), StringComparer.OrdinalIgnoreCase) && Enumerable.Range(0, 8).Any(o => CreatureAnimationResolver.TryRunFor(package, kind, o) == null)) {
                 warnings.Add($"Creature package '{id}': {kind} is missing some facings, which play {lowest.Tag} unmirrored.");
             }
         }
@@ -130,7 +130,7 @@ public static class CreaturePackageReader {
     }
 
     // FrameSizes: {"<frame name>": world units per original pixel}, each positive.
-    private static (float Scale, double? PixelSize, (int, int)? Anchor, Dictionary<string, double> FrameSizes, Dictionary<string, OriginalFrameRef> Refs, string[] PlaysIdle) ReadCreature(string id, string json) {
+    private static (float Scale, double? PixelSize, (int, int)? Anchor, Dictionary<string, double> FrameSizes, Dictionary<string, OriginalFrameRef> Refs, string[] Fallbacks) ReadCreature(string id, string json) {
         try {
             using JsonDocument doc = JsonDocument.Parse(json);
             JsonElement root = doc.RootElement;
@@ -170,8 +170,8 @@ public static class CreaturePackageReader {
                         xy.Length == 2 ? xy[0] : throw new InvalidDataException($"Creature package '{id}': FromOriginal '{f.Name}' At must be [x, y]."), xy[1]);
                 }
             }
-            string[] playsIdle = Prop(root, "PlaysIdle")?.EnumerateArray().Select(v => v.GetString() ?? "").ToArray() ?? Array.Empty<string>();
-            return (scale, pixelSize, a, frameSizes, refs, playsIdle);
+            string[] fallbacks = Prop(root, "Fallbacks")?.EnumerateArray().Select(v => v.GetString() ?? "").ToArray() ?? Array.Empty<string>();
+            return (scale, pixelSize, a, frameSizes, refs, fallbacks);
         } catch (Exception e) when (e is JsonException or FormatException or InvalidOperationException or KeyNotFoundException) {
             throw new InvalidDataException($"Creature package '{id}': creature.json is invalid: {e.Message}", e);
         }
