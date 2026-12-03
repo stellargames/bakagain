@@ -152,7 +152,11 @@ namespace BakAgain.World {
             GameObject built = await WorldEntityBuilder.Build(
                 entry, wanted, old.localPosition, old.localRotation,
                 _zone.Parent, old.parent != null ? old.parent : _zone.Parent,
-                _zone.RenderContext, _zone.ModelLoader);
+                _zone.RenderContext, _zone.ModelLoader,
+                // The placement's yaw, which the next swap lays the doorway's floor along. Left at
+                // the default 0, a door facing east or west came back from open-shut-open with its
+                // floor turned north-south: open, and impassable (forum p140, TASK-1179).
+                door.RotationZ);
             if (built == null) {
                 return null;   // not renderable: leave the door as it was rather than deleting it
             }
