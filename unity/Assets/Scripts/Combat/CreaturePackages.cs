@@ -135,6 +135,12 @@ namespace BakAgain.Combat {
                         : "its tRNS makes other than pen 0 alone transparent, and drawn as game pens only pen 0 is";
                 }
             }
+            if (why != null && package.FromOriginal.Count > 0) {
+                // Drawn in full colour the referenced frames' game pens would show through the PNG's own colours.
+                Logger.LogError("Creature package '{Id}': {Why}; its FromOriginal frames need the game palette, so the original is drawn.",
+                    package.Id, why);
+                return null;
+            }
             AsIndices[package] = why == null;
             if (why != null) {
                 Logger.LogWarning("Creature sheet '{Id}' is drawn in full colour: {Why}, so it keeps its own colours (no colour set, and in Classic no hit flash).",

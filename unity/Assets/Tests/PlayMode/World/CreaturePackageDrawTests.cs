@@ -456,6 +456,22 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.AreEqual(FrameW * 5, first.GetComponent<MeshRenderer>().sharedMaterial.mainTexture.width, "the original's bitmap");
         });
 
+        /// <summary>A by-reference package whose PNG palette is not the game's would draw the game's pens through the
+        /// wrong colours (in full colour): refused with one error, and the original is drawn.</summary>
+        [UnityTest]
+        public IEnumerator AByReferencePackageWithoutTheGamePaletteDrawsTheOriginal() => UniTask.ToCoroutine(async () => {
+            _provider.Register("GOB1.BMX", Images("GOB1", SheetFrames, i => (byte)(i + 2)));
+            UseByReference(Enumerable.Range(0, SheetFrames).Select(i => (i, $"GOB1#{i}")), gamePalette: false);
+            ExpectedLog.Expect(LogType.Error, new Regex("^Creature package '7': .*game palette"));
+
+            (GameObject first, _) = await BuildAsync(downed: false);
+            (GameObject second, _) = await BuildAsync(downed: false);
+
+            Assert.IsNull(first.GetComponent<DirectionalSprite>().Package, "the original is drawn");
+            Assert.IsNull(second.GetComponent<DirectionalSprite>().Package, "and for the next actor too");
+            Assert.AreEqual(FrameW * 5, first.GetComponent<MeshRenderer>().sharedMaterial.mainTexture.width, "the original's bitmap");
+        });
+
         /// <summary>Composing through a colour set copies the pixels: the ImageSet the original is drawn from is shared
         /// (the provider hands out one instance), so recolouring it would recolour every original creature of the set.</summary>
         [UnityTest]
@@ -508,11 +524,11 @@ namespace BakAgain.Tests.PlayMode.World {
         }
 
         /// <summary>A package with an empty (pen 0) sheet whose frames name original images, as <c>--by-reference</c> writes.</summary>
-        private void UseByReference(IEnumerable<(int Frame, string Image)> refs) {
+        private void UseByReference(IEnumerable<(int Frame, string Image)> refs, bool gamePalette = true) {
             string fromOriginal = string.Join(",", refs.Select(r => $"\"f{r.Frame}\":{{\"Image\":\"{r.Image}\",\"At\":[0,0]}}"));
             var palette = new (byte, byte, byte)[256];
             for (int i = 0; i < 256; i++) {
-                palette[i] = ((byte)i, (byte)i, (byte)i);
+                palette[i] = gamePalette ? ((byte)i, (byte)i, (byte)i) : ((byte)i, (byte)0, (byte)0);
             }
             _provider.Register($"{Goblin}.CREATURE", CreaturePackageReader.Read($"{Goblin}",
                 $"{{\"Scale\":1,\"Anchor\":[5,9],\"FromOriginal\":{{{fromOriginal}}}}}", Sheet(),
@@ -550,7 +566,11 @@ namespace BakAgain.Tests.PlayMode.World {
                 _provider.Register($"{Goblin}.CREATURE", CreaturePackageReader.Read($"{Goblin}", Creature, Sheet(), null, sheet.EncodeToPNG()));
                 Object.DestroyImmediate(sheet);
             }
-            (GameObject go, _) = await BuildAsync(downed: false);
+            GameObject go;
+            // The full-colour sheet's note is the point of that case, not a fault.
+            using (ExpectedLog.CaptureAll(new Regex("Creature sheet '7' is drawn in full colour"))) {
+                (go, _) = await BuildAsync(downed: false);
+            }
             Assert.AreEqual(art != "original", go.GetComponent<DirectionalSprite>().Package != null, "control: drawn from the art asked for");
             await UniTask.DelayFrame(3);
             return go;
