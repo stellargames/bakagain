@@ -13,7 +13,7 @@ using ResourceExtraction.Imaging;
 /// <summary>
 /// Builds a <see cref="CreaturePackage"/> from <c>creature.json</c>, the Aseprite sheet JSON and, for an indexed
 /// sheet PNG, its <see cref="IndexedImage"/> (TASK-1166, layer 2). Invalid input throws <see cref="InvalidDataException"/>:
-/// a <c>creature.json</c> without a positive <c>Scale</c> or with a non-positive <c>PixelSize</c>, a sheet without frames, a tag past the last frame, or no idle tag.
+/// a <c>creature.json</c> without a positive <c>Scale</c> or with a non-positive <c>PixelSize</c>, a sheet without frames, a frame past the sheet image, a tag past the last frame, or no idle tag.
 /// </summary>
 public static class CreaturePackageReader {
     private static readonly Regex KindTag = new(@"^([a-z]+)_([0-7])$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -52,6 +52,15 @@ public static class CreaturePackageReader {
             fromOriginal[at >= 0 ? at : throw new InvalidDataException($"Creature package '{id}': FromOriginal names no frame of the sheet: '{name}'.")] = r;
         }
 
+        // A sheet JSON from another export than its PNG would sample past the image.
+        (int W, int H)? image = indexed != null ? (indexed.Width, indexed.Height) : PngSize(sheetPng);
+        if (image is (int imageW, int imageH)) {
+            AsepriteFrame? off = sheet.Frames.FirstOrDefault(f => f.Frame.X < 0 || f.Frame.Y < 0 || f.Frame.X + f.Frame.W > imageW || f.Frame.Y + f.Frame.H > imageH);
+            if (off != null) {
+                throw new InvalidDataException($"Creature package '{id}': frame '{off.Name}' leaves the {imageW}x{imageH} sheet image (is the JSON from another export?).");
+            }
+        }
+
         AsepriteSlice? slice = sheet.Slices.FirstOrDefault(s => string.Equals(s.Name, "anchor", StringComparison.OrdinalIgnoreCase));
         var frames = sheet.Frames.Select((f, i) => new PackageFrame(
             f.Frame, f.SpriteSourceSize, f.SourceSize,
@@ -87,6 +96,14 @@ public static class CreaturePackageReader {
             }
         }
         return package;
+    }
+
+    // Width and height from the IHDR, or null when the bytes are not a PNG.
+    private static (int W, int H)? PngSize(byte[]? png) {
+        if (png == null || png.Length < 24 || png[0] != 0x89 || png[1] != (byte)'P' || png[12] != (byte)'I' || png[13] != (byte)'H') {
+            return null;
+        }
+        return ((png[16] << 24) | (png[17] << 16) | (png[18] << 8) | png[19], (png[20] << 24) | (png[21] << 16) | (png[22] << 8) | png[23]);
     }
 
     // The slice key for this frame or the last one before it; the pivot is relative to the key's bounds, no pivot = bottom centre.

@@ -246,13 +246,27 @@ public class CreaturePackageTests {
 
     [Fact]
     public void AnIndexedSheetIsCarriedAsPlainArrays() {
-        var image = new ResourceExtraction.Imaging.IndexedImage(2, 1, new byte[] { 0, 5 }, new (byte, byte, byte)[] { (0, 0, 0), (1, 2, 3) });
+        var indices = new byte[30 * 20];
+        indices[1] = 5;
+        var image = new ResourceExtraction.Imaging.IndexedImage(30, 20, indices, new (byte, byte, byte)[] { (0, 0, 0), (1, 2, 3) });
         CreaturePackage p = CreaturePackageReader.Read("31", Creature, Sheet(1, new[] { "idle_0", "idle_2", "idle_4" }), image);
         Assert.True(p.Indexed);
-        Assert.Equal(new byte[] { 0, 5 }, p.IndexedSheet!.Indices);
+        Assert.Equal(indices, p.IndexedSheet!.Indices);
         Assert.Equal((1, 2, 3), p.IndexedSheet.Palette[1]);
         Assert.False(Read(Sheet(1, new[] { "idle_0", "idle_2", "idle_4" })).Indexed);
     }
+    /// <summary>A sheet JSON from another export than its PNG: a frame past the image is refused, indexed or not.</summary>
+    [Fact]
+    public void AFrameLeavingTheSheetImageIsInvalid() {
+        string sheet = Sheet(1, new[] { "idle_0", "idle_2", "idle_4" }); // 30x20
+        var small = new ResourceExtraction.Imaging.IndexedImage(29, 20, new byte[29 * 20], new (byte, byte, byte)[] { (0, 0, 0) });
+        var e = Assert.Throws<InvalidDataException>(() => CreaturePackageReader.Read("31", Creature, sheet, small));
+        Assert.Contains("f2", e.Message);
+        byte[] png = ResourceExtraction.Imaging.PngEncoder.Rgba(30, 19, new byte[30 * 19 * 4]);
+        Assert.Throws<InvalidDataException>(() => CreaturePackageReader.Read("31", Creature, sheet, null, png));
+        CreaturePackageReader.Read("31", Creature, sheet, null, ResourceExtraction.Imaging.PngEncoder.Rgba(30, 20, new byte[30 * 20 * 4])); // control
+    }
+
     /// <summary>A one-shot run (attack, death) plays its frames in its tag's direction and ends on the last shown.</summary>
     [Fact]
     public void AOneShotRunPlaysInItsTagsDirection() {
