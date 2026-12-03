@@ -239,6 +239,56 @@ around the edge. Recreate the tags with the names from the JSON's `frameTags`.
 data. A LibreSprite package still works: set `"Anchor"` in `creature.json` (or leave the feet at the
 bottom centre), and set the times as frame durations.
 
+## Using the original frames without shipping them
+
+A package can point at the game's own frames instead of carrying them. You ship your pictures only,
+and the game fills in the original frames from the player's copy of the game. That way you can add
+frames of your own to a creature without sharing any of the game's art.
+
+In `creature.json`, add `FromOriginal`: one entry per frame you want taken from the game.
+
+```json
+{
+  "Scale": 1,
+  "FromOriginal": {
+    "GOB 12": { "Image": "GOB1#12", "At": [0, 0] }
+  }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| (the key) | the frame's name in the sheet JSON. The frame must exist in your sheet. Leave its pixels transparent. |
+| `Image` | `<sprite key>#<index>`: the original image set and the picture in it, for example `GOB1#12`. A key with a colour set, such as `MOR4_CS2#12`, draws the picture in that colour set. |
+| `At` | `[x, y]`, where the picture's top left goes inside the frame. Not below 0. |
+
+The game pastes the original picture into the frame, over whatever your sheet holds there. Keep that
+frame empty in your sheet, and put your own pictures in the other frames.
+
+The rules:
+
+- The sheet must be indexed, and `Scale` must be 1.
+- The frame must be big enough for the picture at `At`.
+- Every name and every `Image` must exist.
+
+If a rule is broken, the log shows one error naming the package, and the creature is drawn as the
+original.
+
+### Export it by reference
+
+`export-creature` can write this for you:
+
+```
+dotnet run --project src/ResourceExtractor -- --export-creature "<folder with KRONDOR.001>" GOB <out-dir> --by-reference
+```
+
+You get the same package as the normal export, with every frame set to `FromOriginal` and the sheet
+transparent. The PNG holds none of the game's art, so you can share it. It always uses plain image
+set names such as `GOB1#12`. `--by-reference` cannot be combined with `--rgba`.
+
+Now add your own frames and tags to the sheet. To change a frame, draw it yourself and delete its
+`FromOriginal` entry. Ship the package: it holds only your own pictures.
+
 ## Creature list
 
 The number is the creature's entry in the game's combat table; the set is the folder name for a set
