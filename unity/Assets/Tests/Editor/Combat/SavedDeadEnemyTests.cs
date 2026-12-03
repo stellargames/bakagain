@@ -52,6 +52,23 @@ namespace BakAgain.Tests.Editor.Combat {
             Assert.IsFalse(fight.Enemies[1].IsDead, "a live record stays live");
         }
 
+        /// <summary>
+        /// A saved corpse's fall is not played again when the encounter is re-engaged (TASK-1181).
+        /// </summary>
+        /// <remarks>
+        /// combat_arena_mode_enter gives a CAF_DEAD enemy the death run's last frame, no wait
+        /// (COMBAT.C:143-144, CACTOR.C:1962-1963, 1883-1885), and outside a trap grid never places or
+        /// registers it (CACTOR.C:145-156), so the original does not draw it at all. Measured on the
+        /// p145 save after a retreat: npc flags 0x03, three figures from the first frame.
+        /// </remarks>
+        [Test]
+        public void ASavedDeadEnemyLiesDeadWithoutFallingAgain() {
+            var (_, fight) = Fight();
+
+            Assert.IsTrue(fight.Enemies[0].DeathShown, "the saved corpse's fall was shown in the earlier attempt");
+            Assert.IsFalse(fight.Enemies[1].DeathShown, "a live enemy's fall has not happened yet");
+        }
+
         [Test]
         public void ASavedDeadEnemyNeverActs() {
             var (runtime, fight) = Fight();
