@@ -1854,7 +1854,7 @@ namespace BakAgain.World {
             // after every advance, so it is deliberately irregular. On the arena root because the
             // root is what a redraw replaces; the counters live on the combatants and survive it.
             _arenaRoot.AddComponent<Encounters.ArenaIdleAnimator>()
-                .Bind(_hotspots.CombatantFor, null);
+                .Bind(_hotspots.CombatantFor, null, ArenaBusy);
 
             // *** THE TACTICAL OVERLAY, ON THE SAME ROOT. *** The 8x13 grid and the crystal links
             // are one feature behind one flag in the original (renderCombatGridScene @0x5DEA8 calls

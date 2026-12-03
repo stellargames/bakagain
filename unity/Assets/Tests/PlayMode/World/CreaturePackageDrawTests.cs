@@ -372,6 +372,52 @@ namespace BakAgain.Tests.PlayMode.World {
                 Assert.AreEqual(0f, Flash(go).a, "and is gone after the hit");
             });
 
+        /// <summary>
+        /// A tint left when the action ends clears on its own while the fight waits (TASK-1173): the original redraws
+        /// on every pass of the input loop (COMBAT.C:2504-2534) and each redraw ticks the recoil (WORLDHIT.C:492), so
+        /// the port ticks it once per arena frame while the arena is idle. No arena redraw comes in this test.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator AHitTintEndsWhileTheFightWaitsForInput([Values] bool enhanced) => UniTask.ToCoroutine(async () => {
+            (GameObject go, _) = await StruckInIdleArenaAsync(enhanced, busy: false);
+            Texture untinted = go.GetComponent<Renderer>().sharedMaterial.mainTexture;
+            go.GetComponent<DirectionalSprite>().SetTintRung(1);
+            await UniTask.DelayFrame(3);
+            Assert.IsTrue(enhanced ? Flash(go).a > 0f : go.GetComponent<Renderer>().sharedMaterial.mainTexture != untinted,
+                "control: the hit shows");
+
+            // Two arena frames are 120 ms at Normal; allow a few.
+            await UniTask.Delay(400);
+            Assert.AreEqual(0f, Flash(go).a, "no shader tint");
+            Assert.AreSame(untinted, go.GetComponent<Renderer>().sharedMaterial.mainTexture, "the untinted picture");
+        });
+
+        /// <summary>During an action the recoil stays on its redraws: the idle clock does not count it down.</summary>
+        [UnityTest]
+        public IEnumerator AHitTintIsKeptForItsRedrawsWhileTheArenaIsBusy([Values] bool enhanced) => UniTask.ToCoroutine(async () => {
+            (GameObject go, var c) = await StruckInIdleArenaAsync(enhanced, busy: true);
+            go.GetComponent<DirectionalSprite>().SetTintRung(1);
+            await UniTask.Delay(400);
+            Assert.AreEqual(1, c.HitReactionTimer, "not ticked");
+            Assert.AreEqual(enhanced, Flash(go).a > 0f, "the tint stays (Enhanced: the shader's)");
+        });
+
+        private async UniTask<(GameObject, GameData.Resources.Combat.Combatant)> StruckInIdleArenaAsync(bool enhanced, bool busy) {
+            GameObject go = await StandingAsync("original", enhanced);
+            var arena = new GameObject("arena");
+            arena.transform.SetParent(_parent.transform);
+            go.transform.SetParent(arena.transform);
+            ArenaCombatant marker = go.GetComponent<ArenaCombatant>() ?? go.AddComponent<ArenaCombatant>();
+            marker.RosterSlot = 0;
+            // As the redraw that drew the blow leaves it: one tick spent (WorldRuntime ticks after the draw).
+            var c = new GameData.Resources.Combat.Combatant {
+                Flags = GameData.Resources.Combat.CombatantFlags.Knockback, HitReactionTimer = 1, HitReactionRemap = 1,
+                AnimDelay = 1000,   // the idle gait holds its frame, so the picture changes only with the tint
+            };
+            arena.AddComponent<ArenaIdleAnimator>().Bind((slot, party) => c, n => 0, () => busy);
+            return (go, c);
+        }
+
         [UnityTest]
         public IEnumerator InEnhancedAHitBuildsNoSecondSheet() => UniTask.ToCoroutine(async () => {
             GameObject go = await StandingAsync("indexed", enhanced: true);

@@ -28,6 +28,7 @@ namespace BakAgain.World.Encounters {
     public sealed class ArenaIdleAnimator : MonoBehaviour {
         private Func<int, bool, Combatant> _lookup;
         private Func<int, int> _rnd;
+        private Func<bool> _busy;
         private double _carried;
 
         // Combatants whose step threw: logged once and left standing, so one bad package cannot stop the loop for all.
@@ -36,8 +37,10 @@ namespace BakAgain.World.Encounters {
         private static readonly ConditionalWeakTable<Combatant, object> Broken = new ConditionalWeakTable<Combatant, object>();
 
         /// <summary>Bind the seam that turns a marker back into its combatant.</summary>
-        public void Bind(Func<int, bool, Combatant> lookup, Func<int, int> rnd) {
+        /// <param name="busy">Whether an action is playing; the recoil then ticks on its redraws, not here. Null: never.</param>
+        public void Bind(Func<int, bool, Combatant> lookup, Func<int, int> rnd, Func<bool> busy = null) {
             _lookup = lookup;
+            _busy = busy;
             _rnd = rnd ?? (n => UnityEngine.Random.Range(0, n));
         }
 
@@ -57,8 +60,12 @@ namespace BakAgain.World.Encounters {
             _carried -= ticks;
 
             CreatureAnimationRules rules = BakAgain.Combat.CreatureAnimations.Rules;
+            bool idle = !(_busy?.Invoke() ?? false);
             foreach (ArenaCombatant marker in GetComponentsInChildren<ArenaCombatant>()) {
                 Combatant c = _lookup(marker.RosterSlot, marker.PartyMember);
+                if (idle && c != null) {
+                    EndRecoil(marker.GetComponent<DirectionalSprite>(), c, ticks);
+                }
                 if (c == null || c.IsDead || Broken.TryGetValue(c, out _)) {
                     continue;
                 }
@@ -69,6 +76,29 @@ namespace BakAgain.World.Encounters {
                     var pkg = marker.GetComponent<DirectionalSprite>()?.Package;
                     Debug.LogError($"[ArenaIdleAnimator] idle of '{marker.name}'{(pkg != null ? $" (package {pkg.Id})" : "")} stopped: {e}");
                 }
+            }
+        }
+
+        /// <summary>
+        /// The recoil a waiting fight still shows runs out on the arena frame (TASK-1173).
+        /// </summary>
+        /// <remarks>
+        /// The original redraws on every pass of the player's input loop (COMBAT.C:2504-2534, :2533), and each redraw
+        /// ticks the recoil (combat_arena_tick_status_timers via world_render_with_overlay, WORLDHIT.C:492), so a tint
+        /// never stays while the game waits. The port redraws only on arena events; while nothing plays, this frame
+        /// stands in for that redraw: draw what the timer says, then tick. Only a tint already SHOWN is ticked, so a
+        /// blow the redraw has not drawn yet (or a deferred one, still in the swing) keeps both its ticks.
+        /// </remarks>
+        private static void EndRecoil(DirectionalSprite sprite, Combatant c, int ticks) {
+            if (sprite == null || sprite.HitRung == 0) {
+                return;
+            }
+            for (var i = 0; i < ticks; i++) {
+                if (c.HitReactionTimer <= 0) {
+                    sprite.SetTintRung(0);
+                    return;
+                }
+                (c.Flags, c.HitReactionTimer) = HitReaction.Tick(c.Flags, c.HitReactionTimer);
             }
         }
 

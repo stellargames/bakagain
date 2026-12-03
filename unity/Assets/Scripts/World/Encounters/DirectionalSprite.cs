@@ -364,6 +364,8 @@ namespace BakAgain.World.Encounters {
         }
 
         private int _hitRung;
+        /// <summary>The hit colour this sprite is drawn in; 0 for none.</summary>
+        internal int HitRung => _hitRung;
         // The rung the texture is built through: Classic's hit; always 0 in Enhanced.
         private int _tintRung;
 
