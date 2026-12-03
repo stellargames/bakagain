@@ -228,6 +228,37 @@ namespace BakAgain.Tests.Editor.World {
             Object.DestroyImmediate(t);
         }
 
+        /// <summary>
+        /// A sprite file whose bytes LoadImage reads into another format (a JPEG named .png: RGB24; every PNG, 16-bit
+        /// too, comes out ARGB32) is converted, not dropped as an undrawable frame: 0.8.5 read any format through
+        /// GetPixels32. Its name, mips and sRGB are kept.
+        /// </summary>
+        [Test]
+        public void ASpriteInAnotherFormatIsConvertedNotDropped() {
+            var source = new Texture2D(8, 8, TextureFormat.RGB24, mipChain: false);
+            source.SetPixels32(Enumerable.Repeat(new Color32(200, 100, 50, 255), 64).ToArray());
+            byte[] jpg = source.EncodeToJPG(100);
+            Object.DestroyImmediate(source);
+            var t = new Texture2D(2, 2, TextureFormat.RGBA32, mipChain: true) { name = "frame.png" };
+            Assert.IsTrue(t.LoadImage(jpg));
+            Assert.AreEqual(TextureFormat.RGB24, t.format, "control: LoadImage keeps a JPEG's format");
+            int mips = t.mipmapCount;
+
+            HdFrames.Smooth(t);
+
+            Assert.AreEqual(TextureFormat.RGBA32, t.format);
+            Assert.AreEqual("frame.png", t.name);
+            Assert.AreEqual(mips, t.mipmapCount);
+            Assert.IsTrue(t.isDataSRGB);
+            foreach (Color32 c in t.GetPixels32()) {
+                Assert.AreEqual(255, c.a);
+                Assert.AreEqual(200, c.r, 3);
+                Assert.AreEqual(100, c.g, 3);
+                Assert.AreEqual(50, c.b, 3);
+            }
+            Object.DestroyImmediate(t);
+        }
+
         /// <summary>Scaling a mip's alpha for coverage scales its premultiplied colour too, so rgb/a stays the colour.</summary>
         [Test]
         public void PreserveCoverage_KeepsTheStraightColour() {

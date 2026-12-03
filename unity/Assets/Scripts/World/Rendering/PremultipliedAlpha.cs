@@ -34,10 +34,17 @@ namespace BakAgain.World.Rendering {
         };
 
         /// <summary>
-        /// Premultiplies <paramref name="t"/>'s mip 0 (straight alpha, readable, sRGB) and rebuilds its mips from it,
-        /// box-filtered in linear light. The caller uploads it (<c>Apply(updateMipmaps: false)</c>).
+        /// Premultiplies <paramref name="t"/>'s mip 0 (straight alpha, readable, sRGB; another format is first made
+        /// RGBA32) and rebuilds its mips from it, box-filtered in linear light. The caller uploads it
+        /// (<c>Apply(updateMipmaps: false)</c>).
         /// </summary>
         public static void Apply(Texture2D t) {
+            // LoadImage keeps a JPEG's RGB24 (any PNG comes out ARGB32): convert rather than drop the sprite.
+            if (t.format is not (TextureFormat.RGBA32 or TextureFormat.ARGB32)) {
+                Color32[] px = t.GetPixels32();
+                t.Reinitialize(t.width, t.height, TextureFormat.RGBA32, t.mipmapCount > 1);
+                t.SetPixels32(px);
+            }
             if (!t.isDataSRGB) {
                 throw new ArgumentException($"'{t.name}' is a linear texture; sprite textures are sRGB.", nameof(t));
             }
