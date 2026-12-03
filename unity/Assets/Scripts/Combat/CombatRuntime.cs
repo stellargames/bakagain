@@ -2774,6 +2774,11 @@ namespace BakAgain.Combat {
 
             Equipped armour = EquippedOfCategory(defender, RangedExchange.TargetWearCategory);
             int defense = CombatStat(defender, ActorAttribute.Defense);
+            // *** A SHOT HAS A DAMAGE TYPE TOO. *** 0x540, plus poison for a poisoned quarrel
+            // (CBTAITRN.C:143-167). Passing none meant no class affinity ever touched a shot and a
+            // poisoned quarrel never poisoned anybody (TASK-1180).
+            int shotMask = GameData.Resources.Combat.CombatDamageMask.ForShot(quarrelKind);
+            (bool shotWeak, bool shotResists) = DamageAffinityOf(defender, shotMask);
             DamageOutcome outcome = CombatFormulas.ApplyDamage(
                 rolled, defender.Stamina, defender.Health,
                 immune: false, applyArmor: true,
@@ -2781,12 +2786,17 @@ namespace BakAgain.Combat {
                     armour.Info?.SwingAccuracy_ArmorMod_BowAccuracy ?? 0, classGroupModifier: 0),
                 absorbPool: AbsorbPoolOf(defender), fromDirectAttack: true,
                 negated: DamageNegatedFor(defender),
-                weakToDamageType: false, resistsDamageType: false, roll);
+                weakToDamageType: shotWeak, resistsDamageType: shotResists, roll);
             defender.Stamina = outcome.Stamina;
             defender.Health = outcome.Health;
             CommitAbsorb(defender, outcome.AbsorbPool);
-            // fromDirectAttack, the same as a swing: a landed shot flinches its target.
-            MarkHit(defender, outcome.Landed, outcome.DamageDealt);
+            // fromDirectAttack, the same as a swing: a landed shot flinches its target -- knockback 2
+            // for a poisoned quarrel, 1 for the rest (CBTAITRN.C:149-160).
+            MarkHit(defender, outcome.Landed, outcome.DamageDealt,
+                (shotMask & GameData.Resources.Combat.PoisonOnHit.PoisonBit) != 0 ? 2 : HitReaction.BlowRemap);
+            if (outcome.Landed) {
+                PoisonOnHitFrom(defender, shotMask, outcome.DamageDealt, roll);
+            }
 
             // Same three obligations the melee path has once someone goes down, for the same reason:
             // nothing else clears the flag, frees the tile or writes a party member back.

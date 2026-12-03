@@ -62,4 +62,18 @@ public static class CombatDamageMask {
 
         return mask;
     }
+
+    /// <summary>What every landed quarrel, bolt or rock carries (CBTAITRN.C:143).</summary>
+    public const int BaseShot = 0x540;
+
+    /// <summary>
+    /// The mask a landed shot of <paramref name="quarrelKind"/> carries —
+    /// <c>combataiturn_ranged_attack</c> (CBTAITRN.C:143-167): the three poisoned kinds (4..6) add
+    /// poison, a flaming one (3) adds 8. No equipped sword is read.
+    /// </summary>
+    public static int ForShot(int quarrelKind) => quarrelKind switch {
+        3 => BaseShot | 0x008,
+        4 or 5 or 6 => BaseShot | PoisonOnHit.PoisonBit,
+        _ => BaseShot,
+    };
 }

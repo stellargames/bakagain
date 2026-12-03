@@ -46,4 +46,23 @@ public class CombatDamageMaskTests {
         Assert.NotEqual(0, CombatDamageMask.BaseSwing & 0x080);
         Assert.NotEqual(0, CombatDamageMask.BaseSwing & 0x100);
     }
+
+    /// <summary>
+    /// A landed quarrel's mask (CBTAITRN.C:143-167): 0x540, plus poison for the three poisoned
+    /// kinds and 8 for a flaming one. The port gave a shot no mask, so a poisoned quarrel never
+    /// poisoned anybody (TASK-1180).
+    /// </summary>
+    [Theory]
+    [InlineData(0, 0x540)]
+    [InlineData(1, 0x540)]
+    [InlineData(2, 0x540)]
+    [InlineData(3, 0x548)]
+    [InlineData(4, 0x541)]
+    [InlineData(5, 0x541)]
+    [InlineData(6, 0x541)]
+    [InlineData(7, 0x540)]
+    [InlineData(8, 0x540)]
+    [InlineData(9, 0x540)]
+    public void AShotsMaskFollowsItsQuarrel(int quarrelKind, int mask) =>
+        Assert.Equal(mask, CombatDamageMask.ForShot(quarrelKind));
 }

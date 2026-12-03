@@ -21,11 +21,11 @@ namespace BakAgain.Tests.Editor.Combat {
     /// combat cost path actually live.
     /// </remarks>
     public class CombatRangedAndCastTests {
-        private const byte CrossbowId = 30, ArmorId = 44;
+        private const byte CrossbowId = 30, ArmorId = 44, SwordId = 5;
 
         // Quarrel kind 0. It is BOTH the damage record (its swing base adds to the crossbow's) and
         // the accuracy record RangedAmmoAccuracy.RecordFor(0) names, which is why one object serves.
-        private const byte QuarrelId = 0x24;
+        private const byte QuarrelId = 0x24, PoisonedQuarrelId = 0x27;
         private const int PartyPosition = 0;
 
         // rnd(n) at its floor and its ceiling. The floor lands every roll; the ceiling misses every
@@ -44,6 +44,15 @@ namespace BakAgain.Tests.Editor.Combat {
                 },
                 new ObjectInfo("O") {
                     Number = QuarrelId, Name = "quarrel", ObjectType = ObjectType.Misc,
+                    SwingBaseDamage = 4, SwingAccuracy_ArmorMod_BowAccuracy = 10,
+                    InventorySlots = 1, MaxAmount = 25,
+                },
+                new ObjectInfo("O") {
+                    Number = SwordId, Name = "sword", ObjectType = ObjectType.Sword,
+                    SwingBaseDamage = 8, ThrustBaseDamage = 8, InventorySlots = 1, MaxAmount = 1,
+                },
+                new ObjectInfo("O") {
+                    Number = PoisonedQuarrelId, Name = "Poisoned Quarrels", ObjectType = ObjectType.Misc,
                     SwingBaseDamage = 4, SwingAccuracy_ArmorMod_BowAccuracy = 10,
                     InventorySlots = 1, MaxAmount = 25,
                 },
@@ -470,13 +479,16 @@ namespace BakAgain.Tests.Editor.Combat {
         /// </remarks>
         private static (CombatRuntime Runtime, GameSession Session, Combatant Member, Combatant Monster,
             List<int> Cues) MonsterShooterFight(int creatureType, byte quarrels, bool crossbow = true,
-                int gridX = 6) {
+                int gridX = 6, byte quarrelId = QuarrelId, SaveGameInventoryItemData sword = null) {
             var stored = new List<SaveGameInventoryItemData>();
+            if (sword != null) {
+                stored.Add(sword);
+            }
             if (crossbow) {
                 stored.Add(new SaveGameInventoryItemData(CrossbowId, 100, (ushort)ItemFlags.Equipped));
             }
             if (quarrels > 0) {
-                stored.Add(new SaveGameInventoryItemData(QuarrelId, quarrels, 0));
+                stored.Add(new SaveGameInventoryItemData(quarrelId, quarrels, 0));
             }
             var body = new SaveGameContainerData(
                 new SaveGameContainerLocationData(zone: 100, minChapter: 1, maxChapter: 9,
@@ -520,6 +532,61 @@ namespace BakAgain.Tests.Editor.Combat {
                 "spent from its own body");
             CollectionAssert.Contains(cues, RangedShotSound.CrossbowFiringCue,
                 "its crossbow is found in the same body");
+        }
+
+        /// <summary>
+        /// A poisoned quarrel that lands poisons its target: CBTAITRN.C:158-160 sets mask bit 1 for
+        /// kinds 4..6 and COMBAT.C:361-363 hands it to cbstat_apply_drain_tick. The port gave a shot
+        /// no mask, so no enemy archer ever poisoned the party (TASK-1180, forum p147).
+        /// </summary>
+        [Test]
+        public void AMonstersPoisonedQuarrelPoisonsThePartyMember() {
+            var (runtime, _, member, monster, _) =
+                MonsterShooterFight(creatureType: 12, quarrels: 10, quarrelId: PoisonedQuarrelId);
+            int before = Pool(member);
+
+            runtime.ResolveEnemyTurn(monster, Shooter(_ => 0), AlwaysLow);
+
+            Assert.Less(Pool(member), before, "the control: the quarrel landed");
+            Assert.AreNotEqual(CombatantFlags.None, member.Flags & CombatantFlags.Poisoned);
+        }
+
+        /// <summary>
+        /// A monster swinging an equipped poisoned blade from its own body poisons a party member —
+        /// the same cbstat_armor_coverage_mask read as a party member's (CBSTAT.C:172, COMBAT.C:537).
+        /// ~40 shipped enemy bodies carry one (0x80 on an equipped sword).
+        /// </summary>
+        [Test]
+        public void AMonstersPoisonedSwordPoisonsThePartyMember() {
+            var blade = new SaveGameInventoryItemData(SwordId, 100,
+                (ushort)(ItemFlags.Equipped | ItemFlags.Poisoned));
+            var (runtime, _, member, monster, _) =
+                MonsterShooterFight(creatureType: 12, quarrels: 0, crossbow: false, gridX: 5, sword: blade);
+            int before = Pool(member);
+
+            Assert.IsTrue(runtime.ResolveMelee(monster, member, CombatActionDispatch.MeleeAttack.Swing, AlwaysLow).Hit);
+
+            Assert.Less(Pool(member), before, "the control: the blow landed");
+            Assert.AreNotEqual(CombatantFlags.None, member.Flags & CombatantFlags.Poisoned);
+        }
+
+        [Test]
+        public void APlainQuarrelPoisonsNobody() {
+            var (runtime, _, member, monster, _) = MonsterShooterFight(creatureType: 12, quarrels: 10);
+            int before = Pool(member);
+
+            runtime.ResolveEnemyTurn(monster, Shooter(_ => 0), AlwaysLow);
+
+            Assert.Less(Pool(member), before, "the control: the quarrel landed");
+            Assert.AreEqual(CombatantFlags.None, member.Flags & CombatantFlags.Poisoned);
+        }
+
+        [Test]
+        public void APartyMembersPoisonedQuarrelPoisonsTheMonster() {
+            var (runtime, _, member, monster) = Fight((CrossbowId, 100), (PoisonedQuarrelId, 10));
+
+            Assert.IsTrue(runtime.ResolveShot(member, monster, quarrelKind: 4, AlwaysLow));
+            Assert.AreNotEqual(CombatantFlags.None, monster.Flags & CombatantFlags.Poisoned);
         }
 
         [Test]
