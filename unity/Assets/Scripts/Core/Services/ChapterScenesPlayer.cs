@@ -113,6 +113,13 @@ namespace BakAgain.Core.Services {
                 await _navigator.Push((IScreen)_view);
                 try {
                     if (intro) {
+                        // The title card plays over 1015, started before it (GMAIN.C:329-332,
+                        // playChapterAnimationsAndBook@0x20e23). The book's CHAPSONG track below
+                        // replaces it, unless that is -999 and leaves it playing (TASK-1175).
+                        if (_music != null) {
+                            await _music.PlayTrackAsync(
+                                GameData.Resources.Audio.MusicSelection.MainMenuTrack, _resources, this);
+                        }
                         await _presenter.PlayCutsceneAsync(chapter.IntroAnimation, _view);
                     }
                     GameData.Resources.Audio.ChapterSongMap songs = await ChapterSongsAsync();
