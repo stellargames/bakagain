@@ -1,6 +1,7 @@
 namespace ResourceExtraction.Tests.Aseprite;
 
 using System.IO;
+using System.Linq;
 using System.IO.Compression;
 using System.Text.Json;
 using GameData.Resources.Animation;
@@ -316,6 +317,55 @@ public class CreatureExporterTests(ITestOutputHelper output) {
                 }
             }
         }
+    }
+
+    private static string TwoFrameSheet() =>
+        "{\"frames\":[" + string.Join(",", new[] { "GOB 0", "GOB 1" }.Select((n, i) =>
+            $"{{\"filename\":\"{n}\",\"frame\":{{\"x\":{i * 10},\"y\":0,\"w\":10,\"h\":20}},\"trimmed\":false," +
+            "\"spriteSourceSize\":{\"x\":0,\"y\":0,\"w\":10,\"h\":20},\"sourceSize\":{\"w\":10,\"h\":20},\"duration\":100}")) +
+        "],\"meta\":{\"image\":\"s.png\",\"size\":{\"w\":20,\"h\":20},\"frameTags\":[{\"name\":\"idle_0\",\"from\":0,\"to\":1,\"direction\":\"forward\"}],\"slices\":[]}}";
+
+    private static CreaturePackage ReadFromOriginal(string creatureJson, bool indexed = true) =>
+        CreaturePackageReader.Read("GOB", creatureJson, TwoFrameSheet(),
+            indexed ? new IndexedImage(20, 20, new byte[400], new (byte, byte, byte)[] { (0, 0, 0) }) : null);
+
+    private const string OneRef = "\"FromOriginal\": {\"GOB 1\": {\"Image\": \"GOB1#12\", \"At\": [3, 4]}}";
+
+    [Fact]
+    public void FromOriginalIsReadByFrameName() {
+        CreaturePackage p = ReadFromOriginal("{\"Scale\": 1, " + OneRef + "}");
+        Assert.Equal(new OriginalFrameRef("GOB1", 12, 3, 4), p.FromOriginal[1]);
+        Assert.Single(p.FromOriginal);
+    }
+
+    [Fact]
+    public void WithoutFromOriginalTheMapIsEmpty() =>
+        Assert.Empty(ReadFromOriginal("{\"Scale\": 1}").FromOriginal);
+
+    [Fact]
+    public void FromOriginalInAFullColourPackageIsInvalid() {
+        var e = Assert.Throws<InvalidDataException>(() => ReadFromOriginal("{\"Scale\": 1, " + OneRef + "}", indexed: false));
+        Assert.Contains("GOB", e.Message);
+    }
+
+    [Fact]
+    public void FromOriginalAtAnotherScaleIsInvalid() {
+        var e = Assert.Throws<InvalidDataException>(() => ReadFromOriginal("{\"Scale\": 2, " + OneRef + "}"));
+        Assert.Contains("GOB", e.Message);
+    }
+
+    [Fact]
+    public void FromOriginalNamingNoFrameIsInvalid() {
+        var e = Assert.Throws<InvalidDataException>(() => ReadFromOriginal(
+            "{\"Scale\": 1, \"FromOriginal\": {\"GOB 9\": {\"Image\": \"GOB1#12\", \"At\": [3, 4]}}}"));
+        Assert.Contains("GOB", e.Message);
+    }
+
+    [Fact]
+    public void AnImageWithoutAnIndexIsInvalid() {
+        var e = Assert.Throws<InvalidDataException>(() => ReadFromOriginal(
+            "{\"Scale\": 1, \"FromOriginal\": {\"GOB 1\": {\"Image\": \"GOB1\", \"At\": [3, 4]}}}"));
+        Assert.Contains("GOB", e.Message);
     }
 
     private static (CreaturePackage, IndexedImage) ReadPackage(string dir, string id) {

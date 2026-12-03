@@ -25,6 +25,10 @@ public sealed record PackageTag(int From, int To, PlayDirection Direction, Anima
 /// game pens is decided by the loader, which knows the game palette.</summary>
 public sealed record PackageIndexedSheet(int Width, int Height, byte[] Indices, (byte R, byte G, byte B)[] Palette, byte[]? Alpha = null);
 
+/// <summary>An original game frame a package frame stands for: image <see cref="Index"/> of the sprite file
+/// <see cref="SpriteKey"/> (e.g. <c>GOB1</c>), drawn at (<see cref="AtX"/>, <see cref="AtY"/>) on the package frame's canvas.</summary>
+public sealed record OriginalFrameRef(string SpriteKey, int Index, int AtX, int AtY);
+
 /// <summary>
 /// A modder's creature package (TASK-1166, layer 2): an Aseprite sheet export plus <c>creature.json</c>. Built by
 /// <c>CreaturePackageReader</c>; runs come from <see cref="CreatureAnimationResolver"/>.
@@ -54,6 +58,15 @@ public sealed class CreaturePackage : IResource {
     public IReadOnlyDictionary<string, PackageTag> Tags { get; init; } = new Dictionary<string, PackageTag>();
 
     public PackageIndexedSheet? IndexedSheet { get; init; }
+
+    /// <summary>Frames that are original game frames by reference (<c>creature.json</c>'s <c>FromOriginal</c>), by frame index; empty when absent.</summary>
+    public IReadOnlyDictionary<int, OriginalFrameRef> FromOriginal { get; init; } = new Dictionary<int, OriginalFrameRef>();
+
+    /// <summary>A copy of this package with <paramref name="sheet"/> as its indexed sheet.</summary>
+    public CreaturePackage WithIndexedSheet(PackageIndexedSheet sheet) => new(Id) {
+        Scale = Scale, PixelSize = PixelSize, Anchor = Anchor, Frames = Frames, Tags = Tags, IndexedSheet = sheet,
+        FromOriginal = FromOriginal, SheetPng = SheetPng, Warnings = Warnings,
+    };
 
     /// <summary>The sheet PNG as read from the package, for drawing it in full colour (an RGBA sheet, or an indexed
     /// one whose palette is not the game's).</summary>
