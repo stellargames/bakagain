@@ -9,6 +9,29 @@ namespace BakAgain.Tests.Editor.Core {
     [TestFixture]
     public class GameSessionTests {
         /// <summary>
+        /// A chapter start forgets the previous zone, so a chapter that opens in the zone the last
+        /// one ended in still gets the zone-change resets.
+        /// </summary>
+        /// <remarks>
+        /// SAVEGAME.C:172 writes <c>nPrevZoneId = 0</c> in <c>go_to_chapter_impl</c>; the zone load
+        /// then reseeds the overhead-map height (ZONE.C:106-108) and re-arms the transient hotspot
+        /// flags and the encounter table (CZONE.C:52-55). Chapter 3 ends at zone 12's riddle chest
+        /// and CHAP4.DAT starts in zone 12 (TASK-1175 row 9).
+        /// </remarks>
+        [Test]
+        public void AChapterStartInTheSameZoneCountsAsAZoneChange() {
+            var session = new GameSession {
+                CurrentZone = 12, PreviousZone = 12, MapCameraZone = 12, MapCameraZ = 4321,
+            };
+
+            session.ApplyChapterStart(new ChapterStartDataBuilder().WithChapter(4).WithLocation(12, 10, 10).Build());
+
+            Assert.That(session.CurrentZone, Is.EqualTo((byte)12));
+            Assert.That(session.PreviousZone, Is.EqualTo((byte)0), "nPrevZoneId = 0 (SAVEGAME.C:172)");
+            Assert.That(session.MapCameraZone, Is.Not.EqualTo(12), "the map height is reseeded on the build");
+        }
+
+        /// <summary>
         /// The saved roster's SIZE bounds it, not the length of the slot array.
         /// </summary>
         /// <remarks>

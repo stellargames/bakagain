@@ -1901,6 +1901,14 @@ namespace BakAgain.Core {
             CastMenuCasterSlot = GameData.Resources.Spells.CastMenuSelection.None;
             CastMenuSchool = GameData.Resources.Spells.CastMenuSelection.None;
 
+            // *** A CHAPTER START IS A ZONE CHANGE, EVEN INTO THE SAME ZONE. *** SAVEGAME.C:172
+            // zeroes nPrevZoneId, so the zone load reseeds the overhead-map height (ZONE.C:106-108)
+            // and re-arms the transient hotspot flags and the encounter table (CZONE.C:52-55).
+            // Chapter 3 ends at zone 12's riddle chest and chapter 4 starts in zone 12; without
+            // this the map kept its zoom and the scout flags carried over (TASK-1175 row 9).
+            PreviousZone = 0;
+            MapCameraZone = -1;
+
             MapMarkerVisible = chapter.FullMapIcon.Visible;
             MapMarkerXPercent = chapter.FullMapIcon.XPercent;
             MapMarkerYPercent = chapter.FullMapIcon.YPercent;
