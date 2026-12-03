@@ -6595,45 +6595,6 @@ using GameData.Resources.Scene;
             };
 
         /// <summary>
-        /// Loots the body the player clicked — <c>wcursor_loot_corpse</c>.
-        /// </summary>
-        /// <param name="rosterSlot">
-        /// The dead enemy's index in the encounter's roster, from <c>ArenaCorpse</c>.
-        /// </param>
-        /// <param name="distance">
-        /// Camera-to-body distance in world units, for the reach test.
-        /// </param>
-        /// <param name="isPrimary">
-        /// Which button clicked. The original reads the pressed button (<c>g_wMenuDragState</c>)
-        /// and refuses anything but the primary with dialog 0x5f.
-        /// </param>
-        /// <remarks>
-        /// <b>The container is keyed (zone 100, x = roster slot, y = ENCOUNTER NUMBER.)</b> Not the
-        /// record index <see cref="GameData.Resources.Combat.EncounterCorpseLoot.RecordIndexOf"/>
-        /// decodes — that splits a hotspot slot and does not apply here. Measured live: encounter 5
-        /// yields containers at x = 0 and x = 1 for its two enemies, holding three and five items.
-        /// The records ship with their loot; nothing generates it.
-        ///
-        /// <para><b>Out of reach is SILENT.</b> The original returns before the click sound and
-        /// before any dialog, so "nothing happened" is the correct feedback for a distant body and a
-        /// port that explains itself is adding a message the game does not have.</para>
-        ///
-        /// <para>The click cue sounds BEFORE the validity checks — it acknowledges the click, not
-        /// the outcome — so a body that turns out to hold nothing still clicks.</para>
-        ///
-        /// <para><b>A loot SPEAKS before the pack opens</b> (WCURSOR.C <c>wcursor_loot_corpse</c>): the
-        /// body's own <c>SUBREC_INTERACT_MSG</c> line, else 0x4e. The corpse container's Dialog
-        /// subrecord is that same 6-byte record ({kind, flags, message id}), so its
-        /// <c>DialogId</c> is the id the original plays.</para>
-        /// </remarks>
-        /// <summary>
-        /// The party has walked off chunk (<paramref name="chunkX"/>, <paramref name="chunkY"/>):
-        /// <c>rgnenc_zone_rectr_save_objects</c> over its ref pair (see
-        /// <c>EncounterObjectStates.LeaveChunk</c>), as <c>czone_resync_on_world_move</c> runs it
-        /// before loading the next chunk (CZONE.C:79-99). The next chunk's actors are placed by
-        /// WorldRuntime's redraw on the same step.
-        /// </summary>
-        /// <summary>
         /// The encounter half of <c>czone_resync_on_world_move</c> (CZONE.C:77-99): on landing in
         /// another chunk, the one left is saved (<see cref="LeaveEncounterChunk"/>) before the next is
         /// loaded. True when the chunk changed, so the caller redraws.
@@ -6658,6 +6619,13 @@ using GameData.Resources.Scene;
             return true;
         }
 
+        /// <summary>
+        /// The party has walked off chunk (<paramref name="chunkX"/>, <paramref name="chunkY"/>):
+        /// <c>rgnenc_zone_rectr_save_objects</c> over its ref pair (see
+        /// <c>EncounterObjectStates.LeaveChunk</c>), as <c>czone_resync_on_world_move</c> runs it
+        /// before loading the next chunk (CZONE.C:79-99). The next chunk's actors are placed by
+        /// WorldRuntime's redraw on the same step.
+        /// </summary>
         private void LeaveEncounterChunk(int chunkX, int chunkY) {
             GameData.Resources.World.EncounterObjectStates states = _session?.EncounterActorStates;
             if (states == null) {
@@ -6722,6 +6690,38 @@ using GameData.Resources.Scene;
             return record < 0 ? null : TriggerForRecord(triggers, record);
         }
 
+        /// <summary>
+        /// Loots the body the player clicked — <c>wcursor_loot_corpse</c>.
+        /// </summary>
+        /// <param name="rosterSlot">
+        /// The dead enemy's index in the encounter's roster, from <c>ArenaCorpse</c>.
+        /// </param>
+        /// <param name="distance">
+        /// Camera-to-body distance in world units, for the reach test.
+        /// </param>
+        /// <param name="isPrimary">
+        /// Which button clicked. The original reads the pressed button (<c>g_wMenuDragState</c>)
+        /// and refuses anything but the primary with dialog 0x5f.
+        /// </param>
+        /// <remarks>
+        /// <b>The container is keyed (zone 100, x = roster slot, y = ENCOUNTER NUMBER.)</b> Not the
+        /// record index <see cref="GameData.Resources.Combat.EncounterCorpseLoot.RecordIndexOf"/>
+        /// decodes — that splits a hotspot slot and does not apply here. Measured live: encounter 5
+        /// yields containers at x = 0 and x = 1 for its two enemies, holding three and five items.
+        /// The records ship with their loot; nothing generates it.
+        ///
+        /// <para><b>Out of reach is SILENT.</b> The original returns before the click sound and
+        /// before any dialog, so "nothing happened" is the correct feedback for a distant body and a
+        /// port that explains itself is adding a message the game does not have.</para>
+        ///
+        /// <para>The click cue sounds BEFORE the validity checks — it acknowledges the click, not
+        /// the outcome — so a body that turns out to hold nothing still clicks.</para>
+        ///
+        /// <para><b>A loot SPEAKS before the pack opens</b> (WCURSOR.C <c>wcursor_loot_corpse</c>): the
+        /// body's own <c>SUBREC_INTERACT_MSG</c> line, else 0x4e. The corpse container's Dialog
+        /// subrecord is that same 6-byte record ({kind, flags, message id}), so its
+        /// <c>DialogId</c> is the id the original plays.</para>
+        /// </remarks>
         internal void LootCorpse(int rosterSlot, long encounterNumber, long distance, bool isPrimary) {
             // The original's only route here is the world loop's viewport click (WORLDLP.C:374), so a
             // body is looted after its fight and never during one (TASK-534).
