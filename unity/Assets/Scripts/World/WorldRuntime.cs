@@ -109,8 +109,8 @@ namespace BakAgain.World {
                 "Encounter actors: {Placed} placed, {Drawn} drawn.", placed.Count, drawn);
         }
 
-        // The chunk the actors on screen were drawn for. A step onto another chunk redraws (see
-        // AdvanceRoamingActors); kept here rather than read from HotspotService's placement cache,
+        // The chunk the actors on screen were drawn for. Any move onto another chunk redraws (see
+        // RedrawIfChunkChanged); kept here rather than read from HotspotService's placement cache,
         // which the camp check also fills without drawing anything.
         private (int x, int y)? _drawnChunk;
 
@@ -2582,6 +2582,7 @@ namespace BakAgain.World {
             if (_drawnChunk == chunk) {
                 return false;
             }
+            _hotspots.ResyncEncounterChunk();   // leave the old chunk first, as the step's pass does
             RedrawEncounterActorsAsync().Forget();
             return true;
         }

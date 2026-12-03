@@ -142,6 +142,11 @@ using GameData.Resources.Scene;
         private int _currentRefIndex;
         private (int x, int y)? _lastChunk;
 
+        // The chunk whose encounters are loaded: the original's party tile in
+        // g_apCombat_zone_actor_lists[0] (CZONE.C:84-86). Apart from _lastChunk, which re-arms
+        // hotspots on the step's pass only; a teleport moves this one and not that (TASK-1171).
+        private (int x, int y)? _encounterChunk;
+
         /// <summary>
         /// The <c>RND(n)</c> seam — returns a value in <c>[0, n)</c>. Injectable so the scouting roll
         /// can be pinned in tests; defaults to the real generator.
@@ -364,6 +369,7 @@ using GameData.Resources.Scene;
                 ? null
                 : ((int x, int y)?)(Floor(_session.PositionX, ChunkSize),
                                     Floor(_session.PositionY, ChunkSize));
+            _encounterChunk = _lastChunk;
 
             // The persistent "this hotspot is done" flag is keyed by the chunk's slot in Z##REF.DAT,
             // not by its coordinates (hotspotevt_done_set: 400*zone + 10*refIndex + hotspotIndex).
@@ -466,6 +472,7 @@ using GameData.Resources.Scene;
             _dial = dial;
             _traps = traps;
             _lastChunk = null;
+            _encounterChunk = null;
         }
 
         /// <summary>The encounter the live fight belongs to, or -1. For tests and diagnostics.</summary>
@@ -608,10 +615,8 @@ using GameData.Resources.Scene;
 
             // Crossing onto another chunk re-arms its hotspots. Done before the early return so
             // that walking out over empty ground still counts as having left.
+            ResyncEncounterChunk(worldX, worldY);
             if (_lastChunk != chunk) {
-                if (_lastChunk is (int x, int y) left) {
-                    LeaveEncounterChunk(left.x, left.y);
-                }
                 _lastChunk = chunk;
                 ClearTransientHotspotFlags();
             }
@@ -6628,6 +6633,31 @@ using GameData.Resources.Scene;
         /// before loading the next chunk (CZONE.C:79-99). The next chunk's actors are placed by
         /// WorldRuntime's redraw on the same step.
         /// </summary>
+        /// <summary>
+        /// The encounter half of <c>czone_resync_on_world_move</c> (CZONE.C:77-99): on landing in
+        /// another chunk, the one left is saved (<see cref="LeaveEncounterChunk"/>) before the next is
+        /// loaded. True when the chunk changed, so the caller redraws.
+        /// </summary>
+        /// <remarks>
+        /// <b>Once per chunk, whoever asks first.</b> The step's pass and WorldRuntime's relocation
+        /// redraw both call it; a second leave of the same chunk would write its roamers, by then owed
+        /// a placement, Removed (TASK-1171).
+        /// </remarks>
+        internal bool ResyncEncounterChunk() =>
+            _session != null && ResyncEncounterChunk(_session.PositionX, _session.PositionY);
+
+        private bool ResyncEncounterChunk(int worldX, int worldY) {
+            var chunk = (x: Floor(worldX, ChunkSize), y: Floor(worldY, ChunkSize));
+            if (_encounterChunk == chunk) {
+                return false;
+            }
+            if (_encounterChunk is (int x, int y) left) {
+                LeaveEncounterChunk(left.x, left.y);
+            }
+            _encounterChunk = chunk;
+            return true;
+        }
+
         private void LeaveEncounterChunk(int chunkX, int chunkY) {
             GameData.Resources.World.EncounterObjectStates states = _session?.EncounterActorStates;
             if (states == null) {

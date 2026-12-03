@@ -2090,6 +2090,60 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
     }
 
     [Test]
+    public void ARelocationOntoAnotherChunkLeavesTheChunkItCameFrom() {
+        // A teleport or zone entry inside the zone reloads the chunk's encounters at once
+        // (ZONE.C:216-236 -> czone_region_encounters_load), saving the one left first as a step does
+        // (CZONE.C:88). No hotspot pass runs for it, so the leave cannot wait for one (TASK-1171).
+        Rig rig = PlacementRig();
+        rig.Service.PlaceEncounterActors();
+        int at = RoamerEntry(rig);
+        rig.Session.PositionX = (int)WorldPlacement.CornerOf(9, 0);
+        rig.Session.PositionY = (int)WorldPlacement.CornerOf(9, 0);
+
+        bool changed = rig.Service.ResyncEncounterChunk();
+
+        Assert.IsTrue(changed);
+        Assert.AreEqual(EncounterObjectStates.KindReset, rig.Session.EncounterActorStates[at].Kind);
+    }
+
+    [Test]
+    public void AStepAfterARelocationDoesNotLeaveTheSameChunkAgain() {
+        // A second leave would write the roamer, now owed a placement, Removed (LeaveChunk's
+        // "every other kind" arm): it would never come back. The step's pass must see that the
+        // relocation already left the chunk.
+        Rig rig = PlacementRig();
+        rig.Service.PlaceEncounterActors();
+        int at = RoamerEntry(rig);
+        rig.Session.PositionX = (int)WorldPlacement.CornerOf(9, 0);
+        rig.Session.PositionY = (int)WorldPlacement.CornerOf(9, 0);
+        rig.Service.ResyncEncounterChunk();
+
+        rig.Service.ActivateAtPartyPosition(rig.Session.PositionX + 1600, rig.Session.PositionY);
+
+        Assert.AreEqual(EncounterObjectStates.KindReset, rig.Session.EncounterActorStates[at].Kind);
+    }
+
+    [Test]
+    public void AResyncInTheSameChunkChangesNothing() {
+        Rig rig = PlacementRig();
+        rig.Service.PlaceEncounterActors();
+        int at = RoamerEntry(rig);
+
+        Assert.IsFalse(rig.Service.ResyncEncounterChunk());
+        Assert.AreEqual(EncounterObjectStates.KindRoaming, rig.Session.EncounterActorStates[at].Kind);
+    }
+
+    private static int RoamerEntry(Rig rig) {
+        for (var i = 0; i < EncounterObjectStates.EntryCount; i++) {
+            if (rig.Session.EncounterActorStates[i].Kind == EncounterObjectStates.KindRoaming) {
+                return i;
+            }
+        }
+        Assert.Fail("the fixture places one roamer");
+        return -1;
+    }
+
+    [Test]
     public void AWiderTurnAngleSnapsThePartysHeadingToIt() {
         // worldmove_rgn_chap_trans_apply: a grown grid stride (the TURN preference) runs
         // worldmove_plr_hdg_align_grid on the party's yaw (WORLDMOV.C:78-82, :173-175) (TASK-994).
