@@ -423,6 +423,22 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.AreEqual(enhanced, Flash(go).a > 0f, "the tint stays (Enhanced: the shader's)");
         });
 
+        /// <summary>
+        /// A recoil timer left without its Knockback flag (a wholesale flag write: a slayer's rising, a summon's first
+        /// flags) does not tick, so ending the tint must not wait for it to: it froze the game (0.8.6 review).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator AHitTintEndsWhenTheTimerHasNoKnockbackFlag() => UniTask.ToCoroutine(async () => {
+            (GameObject go, var c) = await StruckInIdleArenaAsync(enhanced: true, busy: false);
+            c.Flags = 0;
+            c.HitReactionTimer = 2;
+            go.GetComponent<DirectionalSprite>().SetTintRung(1);
+
+            await UniTask.Delay(400);
+            Assert.AreEqual(0f, Flash(go).a, "the tint is cleared");
+            Assert.AreEqual(0, c.HitReactionTimer, "the timer is spent");
+        });
+
         private async UniTask<(GameObject, GameData.Resources.Combat.Combatant)> StruckInIdleArenaAsync(bool enhanced, bool busy) {
             GameObject go = await StandingAsync("original", enhanced);
             var arena = new GameObject("arena");

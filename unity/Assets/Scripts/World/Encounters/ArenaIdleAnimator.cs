@@ -92,7 +92,7 @@ namespace BakAgain.World.Encounters {
         /// arena events; while nothing plays, the arena frame stands in for that redraw. It is counted from when the
         /// tint was PUT ON the sprite, not from the combatant's timer: a tint held back until the blow lands
         /// (WorldRuntime's deferred rungs) can be shown after that timer has run out, and counting from it flashed
-        /// it for one Unity frame. Ending it spends whatever is left of the timer, so the flag clears with it.
+        /// it for one Unity frame. Ending it spends whatever is left of the timer and clears the flag with it.
         /// </remarks>
         private static void EndRecoil(DirectionalSprite sprite, Combatant c) {
             if (sprite == null || sprite.HitRung == 0
@@ -100,8 +100,11 @@ namespace BakAgain.World.Encounters {
                 return;
             }
             sprite.SetTintRung(0);
-            while (c != null && c.HitReactionTimer > 0) {
-                (c.Flags, c.HitReactionTimer) = HitReaction.Tick(c.Flags, c.HitReactionTimer);
+            // Set, not ticked out: HitReaction.Tick leaves a timer alone without Knockback (a wholesale flag write can
+            // leave one), and ticking that to zero never ended.
+            if (c != null && c.HitReactionTimer > 0) {
+                c.Flags &= ~CombatantFlags.Knockback;
+                c.HitReactionTimer = 0;
             }
         }
 
