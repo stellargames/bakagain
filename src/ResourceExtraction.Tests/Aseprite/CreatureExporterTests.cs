@@ -402,26 +402,13 @@ public class CreatureExporterTests(ITestOutputHelper output) {
         var provider = new GeneralResourceProvider(game!);
         string full = TempDir(), refd = TempDir();
         try {
-            CreatureExporter.Export(provider, "21", full, rgba: true);   // MOR4_CS2 in its own colours
+            // Creature 21 is MOR4_CS2; the indexed export is in base colours (the game recolours indexed packages at draw time).
+            CreatureExporter.Export(provider, "21", full, rgba: false);
             CreatureExporter.Export(provider, "21", refd, rgba: false, byReference: true);
             (CreaturePackage p, _) = ReadPackage(Path.Combine(refd, "Creatures", "21"), "21");
-            Assert.Contains(p.FromOriginal.Values, r => r.SpriteKey.Contains("_CS", StringComparison.OrdinalIgnoreCase));
-            PackageIndexedSheet composed = Composed(provider, Path.Combine(refd, "Creatures", "21"), "21");
-            byte[] raw = Rgba(Path.Combine(full, "Creatures", "21", "21.png"));
-            var palette = Z01(provider);
-            int stride = 1 + 4 * composed.Width;
-            Assert.Equal(composed.Height * stride, raw.Length);
-            int wrong = 0;
-            for (int y = 0; y < composed.Height; y++) {
-                for (int x = 0; x < composed.Width; x++) {
-                    byte i = composed.Indices[y * composed.Width + x];
-                    int o = y * stride + 1 + 4 * x;
-                    (byte r, byte g, byte b) = palette[i];
-                    bool same = i == 0 ? raw[o + 3] == 0 : raw[o + 3] == 255 && raw[o] == r && raw[o + 1] == g && raw[o + 2] == b;
-                    wrong += same ? 0 : 1;
-                }
-            }
-            Assert.Equal(0, wrong);
+            Assert.All(p.FromOriginal.Values, r => Assert.DoesNotContain("_CS", r.SpriteKey, StringComparison.OrdinalIgnoreCase));
+            (_, IndexedImage fullSheet) = ReadPackage(Path.Combine(full, "Creatures", "21"), "21");
+            Assert.Equal(fullSheet.Indices, Composed(provider, Path.Combine(refd, "Creatures", "21"), "21").Indices);
         } finally {
             Directory.Delete(full, true);
             Directory.Delete(refd, true);

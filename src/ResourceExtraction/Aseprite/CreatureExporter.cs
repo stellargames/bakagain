@@ -48,8 +48,7 @@ public static class CreatureExporter {
         if (int.TryParse(setOrNumber, NumberStyles.None, CultureInfo.InvariantCulture, out int number)) {
             CreatureSprite c = creatures.FirstOrDefault(x => x.CreatureId == number)
                 ?? throw new ArgumentException($"Creature {number} has no bitmaps or no COMBAT.TBL entry.");
-            // By reference, a number is in its own colour set: the key names it, and the composer applies the LUT.
-            targets.Add((number.ToString(CultureInfo.InvariantCulture), c, rgba || byReference));
+            targets.Add((number.ToString(CultureInfo.InvariantCulture), c, rgba));
         } else {
             bool all = string.Equals(setOrNumber, "all", StringComparison.OrdinalIgnoreCase);
             var sets = creatures.GroupBy(c => SetOf(c.SpriteKeys[0]))
