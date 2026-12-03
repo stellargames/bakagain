@@ -185,13 +185,14 @@ public static class CreatureExporter {
         var sheet = new AsepriteSheet(frames, frameTags, new[] { new AsepriteSlice("anchor", keys) }, id + ".png", new SheetSize(sheetW, sheetH));
         File.WriteAllBytes(Path.Combine(dir, id + ".png"), png);
         File.WriteAllText(Path.Combine(dir, id + ".json"), AsepriteWriter.Write(sheet, rgba ? "RGBA8888" : "I8"));
-        File.WriteAllText(Path.Combine(dir, "creature.json"), CreatureJson(PixelSize(source, entry, creature), frameSizes, refs));
+        File.WriteAllText(Path.Combine(dir, "creature.json"), CreatureJson(PixelSize(source, entry, creature), frameSizes, refs,
+            source.Rules.Animations.Keys.Where(k => !tags.Any(t => t.Name.StartsWith(k.ToString().ToLowerInvariant() + "_"))).OrderBy(k => k).Select(k => k.ToString().ToLowerInvariant()).ToList()));
     }
 
     // {"Scale": 1, "PixelSize": median, "FrameSizes": {frame name: its face's own size}}: the original sizes each frame by
     // its own TBL SizeScale, 10-45% apart within one run, so one size per creature or per tag cannot reproduce it.
     private static string CreatureJson(double pixelSize, List<(string Name, double Size)> frameSizes,
-        List<(string Name, string Image, int X, int Y)> refs) {
+        List<(string Name, string Image, int X, int Y)> refs, List<string> playsIdle) {
         var ms = new MemoryStream();
         using (var w = new Utf8JsonWriter(ms, new JsonWriterOptions { Indented = true })) {
             w.WriteStartObject();
@@ -202,6 +203,11 @@ public static class CreatureExporter {
                 w.WriteNumber(name, size);
             }
             w.WriteEndObject();
+            if (playsIdle.Count > 0) {
+                w.WriteStartArray("PlaysIdle");
+                playsIdle.ForEach(w.WriteStringValue);
+                w.WriteEndArray();
+            }
             if (refs.Count > 0) {
                 w.WriteStartObject("FromOriginal");
                 foreach ((string name, string image, int x, int y) in refs) {

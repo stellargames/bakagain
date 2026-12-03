@@ -122,6 +122,11 @@ So five facings (`0` to `4`) mirror like the original creatures, and eight mirro
 writes the facings the original has: five for the idle, crossbow and wind-up, three (`0`, `2`, `4`)
 for the others.
 
+An animation your creature deliberately plays as its idle (the party's art has no wind-up, say) is listed in `creature.json`
+as `"PlaysIdle": ["windup", "cast"]` (animation names, any case). The game then plays the idle for it without the log
+warning from step 5. A name that is no animation is one warning; a listed animation that has tags is unaffected. The export
+writes this list for every animation it wrote no tag for.
+
 ### Timing
 
 - Each frame's **duration** in Aseprite is its time on screen, in milliseconds at Normal combat speed.

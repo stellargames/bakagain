@@ -332,6 +332,44 @@ public class CreatureExporterTests(ITestOutputHelper output) {
     private const string OneRef = "\"FromOriginal\": {\"GOB 1\": {\"Image\": \"GOB1#12\", \"At\": [3, 4]}}";
 
     [Fact]
+    public void PlaysIdleSilencesTheMissingAnimationWarning() {
+        CreaturePackage p = ReadFromOriginal("{\"Scale\": 1, \"PlaysIdle\": [\"Windup\"]}", indexed: false);
+        Assert.DoesNotContain(p.Warnings, w => w.Contains("Windup"));
+        Assert.Contains(p.Warnings, w => w.Contains("Cast has no tag"));
+    }
+
+    [Fact]
+    public void WithoutPlaysIdleAMissingAnimationStillWarns() =>
+        Assert.Contains(ReadFromOriginal("{\"Scale\": 1}", indexed: false).Warnings, w => w.Contains("Windup has no tag"));
+
+    [Fact]
+    public void AnUnknownPlaysIdleNameWarns() {
+        CreaturePackage p = ReadFromOriginal("{\"Scale\": 1, \"PlaysIdle\": [\"dance\"]}", indexed: false);
+        Assert.Single(p.Warnings, w => w.Contains("PlaysIdle") && w.Contains("'dance'"));
+    }
+
+    [SkippableFact]
+    public void TheExportedPartyMemberListsWhatItPlaysAsIdle() {
+        string? game = GameDir();
+        Skip.If(game == null, "OriginalGame/ not found");
+        string dir = TempDir();
+        try {
+            CreatureExporter.Export(new GeneralResourceProvider(game!), "LOK", dir, rgba: false);
+            string d = Path.Combine(dir, "Creatures", "LOK");
+            (CreaturePackage p, _) = ReadPackage(d, "LOK");
+            Assert.DoesNotContain(p.Warnings, w => w.Contains("has no tag"));
+            string[] listed = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(d, "creature.json")))
+                .RootElement.GetProperty("PlaysIdle").EnumerateArray().Select(e => e.GetString()!).ToArray();
+            string[] untagged = Enum.GetNames(typeof(CreatureAnimationKind))
+                .Where(k => !p.Tags.Keys.Any(t => t.StartsWith(k + "_", StringComparison.OrdinalIgnoreCase))).Select(k => k.ToLowerInvariant()).OrderBy(k => k).ToArray();
+            Assert.Equal(untagged, listed.OrderBy(k => k).ToArray());
+            Assert.NotEmpty(listed);
+        } finally {
+            Directory.Delete(dir, true);
+        }
+    }
+
+    [Fact]
     public void FromOriginalIsReadByFrameName() {
         CreaturePackage p = ReadFromOriginal("{\"Scale\": 1, " + OneRef + "}");
         Assert.Equal(new OriginalFrameRef("GOB1", 12, 3, 4), p.FromOriginal[1]);
