@@ -366,6 +366,8 @@ namespace BakAgain.World.Encounters {
         private int _hitRung;
         /// <summary>The hit colour this sprite is drawn in; 0 for none.</summary>
         internal int HitRung => _hitRung;
+        /// <summary>When (<c>Time.time</c>) the current hit colour was put on; the idle recoil counts from here.</summary>
+        internal float HitShownAt { get; private set; }
         // The rung the texture is built through: Classic's hit; always 0 in Enhanced.
         private int _tintRung;
 
@@ -390,6 +392,7 @@ namespace BakAgain.World.Encounters {
                 return;
             }
             _hitRung = rung;
+            HitShownAt = Time.time;
             if (GameOptions.Enhanced) {
                 SpellVfx.SetSpriteFlash(GetComponent<Renderer>(), HitFlash);
                 return;

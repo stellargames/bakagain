@@ -392,6 +392,27 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.AreSame(untinted, go.GetComponent<Renderer>().sharedMaterial.mainTexture, "the untinted picture");
         });
 
+        /// <summary>
+        /// A tint held back until the blow lands can be shown after the combatant's timer has run out; it still shows for
+        /// two arena frames, as the original's two redraws after the blow, and is gone after them.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ATintShownAfterItsTimerRanOutShowsForTwoArenaFrames([Values] bool enhanced) => UniTask.ToCoroutine(async () => {
+            (GameObject go, var c) = await StruckInIdleArenaAsync(enhanced, busy: false);
+            c.HitReactionTimer = 0;
+            c.Flags = 0;
+            Texture untinted = go.GetComponent<Renderer>().sharedMaterial.mainTexture;
+            go.GetComponent<DirectionalSprite>().SetTintRung(1);
+            float frame = (float)(1.0 / GameOptions.ArenaFramesPerSecond);
+            float shown = Time.time;
+            await UniTask.WaitUntil(() => Time.time - shown >= frame * 1.2f);
+            Assert.IsTrue(enhanced ? Flash(go).a > 0f : go.GetComponent<Renderer>().sharedMaterial.mainTexture != untinted,
+                "still shown one arena frame later");
+            await UniTask.WaitUntil(() => Time.time - shown >= frame * 2f + 0.05f);
+            Assert.AreEqual(0f, Flash(go).a, "no shader tint after two");
+            Assert.AreSame(untinted, go.GetComponent<Renderer>().sharedMaterial.mainTexture, "the untinted picture after two");
+        });
+
         /// <summary>During an action the recoil stays on its redraws: the idle clock does not count it down.</summary>
         [UnityTest]
         public IEnumerator AHitTintIsKeptForItsRedrawsWhileTheArenaIsBusy([Values] bool enhanced) => UniTask.ToCoroutine(async () => {

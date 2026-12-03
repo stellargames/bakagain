@@ -86,7 +86,9 @@ public static class HitReaction {
     /// <para><b>The faithful port is to advance this from the attack animation's own step</b>, so
     /// the recoil ends two steps after the hit whatever that animation costs. Recorded here rather
     /// than decided, because it is a rendering decision and the renderer does not exist yet.</para>
-    /// <para><b>Deliberately callerless.</b> WorldRuntime calls CombatRuntime.TickHitReactions after each arena redraw.</para>
+    /// <para><b>Deliberately callerless.</b> WorldRuntime calls CombatRuntime.TickHitReactions after each arena redraw.
+    /// While the arena is idle no redraw comes, and the original's input loop redraws on every pass (COMBAT.C:2504-2534),
+    /// so ArenaIdleAnimator stands in: it ends a shown tint two arena frames after it was put on (TASK-1173).</para>
     /// </remarks>
     public static bool TicksPerCombatViewRedraw => true;
 

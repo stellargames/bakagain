@@ -49,6 +49,13 @@ namespace BakAgain.World.Encounters {
                 return;
             }
 
+            // Every frame, not on the arena frame: a tint ends when its time is up (TASK-1173).
+            if (!(_busy?.Invoke() ?? false)) {
+                foreach (ArenaCombatant marker in GetComponentsInChildren<ArenaCombatant>()) {
+                    EndRecoil(marker.GetComponent<DirectionalSprite>(), _lookup(marker.RosterSlot, marker.PartyMember));
+                }
+            }
+
             // Whole ARENA FRAMES only: the original steps the gait once per drawn arena frame
             // (ArenaFrame, 50/3 a second), not per timer tick — stepping on the 59.17 Hz tick ran the idle
             // ~4x fast (TASK-768). A frame rate that outruns it must not step more than once.
@@ -60,12 +67,8 @@ namespace BakAgain.World.Encounters {
             _carried -= ticks;
 
             CreatureAnimationRules rules = BakAgain.Combat.CreatureAnimations.Rules;
-            bool idle = !(_busy?.Invoke() ?? false);
             foreach (ArenaCombatant marker in GetComponentsInChildren<ArenaCombatant>()) {
                 Combatant c = _lookup(marker.RosterSlot, marker.PartyMember);
-                if (idle && c != null) {
-                    EndRecoil(marker.GetComponent<DirectionalSprite>(), c, ticks);
-                }
                 if (c == null || c.IsDead || Broken.TryGetValue(c, out _)) {
                     continue;
                 }
@@ -80,24 +83,24 @@ namespace BakAgain.World.Encounters {
         }
 
         /// <summary>
-        /// The recoil a waiting fight still shows runs out on the arena frame (TASK-1173).
+        /// The recoil a waiting fight still shows runs out after two arena frames (TASK-1173).
         /// </summary>
         /// <remarks>
         /// The original redraws on every pass of the player's input loop (COMBAT.C:2504-2534, :2533), and each redraw
         /// ticks the recoil (combat_arena_tick_status_timers via world_render_with_overlay, WORLDHIT.C:492), so a tint
-        /// never stays while the game waits. The port redraws only on arena events; while nothing plays, this frame
-        /// stands in for that redraw: draw what the timer says, then tick. Only a tint already SHOWN is ticked, so a
-        /// blow the redraw has not drawn yet (or a deferred one, still in the swing) keeps both its ticks.
+        /// shows for the two redraws after its blow and never stays while the game waits. The port redraws only on
+        /// arena events; while nothing plays, the arena frame stands in for that redraw. It is counted from when the
+        /// tint was PUT ON the sprite, not from the combatant's timer: a tint held back until the blow lands
+        /// (WorldRuntime's deferred rungs) can be shown after that timer has run out, and counting from it flashed
+        /// it for one Unity frame. Ending it spends whatever is left of the timer, so the flag clears with it.
         /// </remarks>
-        private static void EndRecoil(DirectionalSprite sprite, Combatant c, int ticks) {
-            if (sprite == null || sprite.HitRung == 0) {
+        private static void EndRecoil(DirectionalSprite sprite, Combatant c) {
+            if (sprite == null || sprite.HitRung == 0
+                || Time.time - sprite.HitShownAt < HitReaction.Ticks / Core.GameOptions.ArenaFramesPerSecond) {
                 return;
             }
-            for (var i = 0; i < ticks; i++) {
-                if (c.HitReactionTimer <= 0) {
-                    sprite.SetTintRung(0);
-                    return;
-                }
+            sprite.SetTintRung(0);
+            while (c != null && c.HitReactionTimer > 0) {
                 (c.Flags, c.HitReactionTimer) = HitReaction.Tick(c.Flags, c.HitReactionTimer);
             }
         }
