@@ -94,12 +94,16 @@ namespace BakAgain.World.Encounters {
         /// indexed sheet only: Enhanced tints in the shader). Null texture when the sheet cannot be drawn.
         /// </summary>
         public async UniTask<(Texture2D Tex, Mesh Mesh, Vector3 Scale)> BuildPackageFrameAsync(int sheetFrame, int rung) {
-            Texture2D sheet = await _ctx.PackageSheetTextureAsync(_package, _colorSet, gameObject, rung);
-            if (sheet == null || sheetFrame < 0 || sheetFrame >= _package.Frames.Count) {
+            if (sheetFrame < 0 || sheetFrame >= _package.Frames.Count) {
+                return (null, null, default);
+            }
+            (Texture2D sheet, SheetRect rect) = await _ctx.PackageFrameTextureAsync(_package, sheetFrame, _colorSet, gameObject, rung);
+            if (sheet == null) {
                 return (null, null, default);
             }
             (Mesh mesh, Vector3 scale) = TblSpriteConverter.BuildBillboard(
-                _package.Frames[sheetFrame], CreatureAnimationResolver.FrameWorldPerSheetPixel(_package, sheetFrame, _worldPerSheetPixel),
+                _package.Frames[sheetFrame] with { SheetRect = rect },
+                CreatureAnimationResolver.FrameWorldPerSheetPixel(_package, sheetFrame, _worldPerSheetPixel),
                 sheet.width, sheet.height);
             _ctx.TrackMesh(mesh);
             return (sheet, mesh, scale);

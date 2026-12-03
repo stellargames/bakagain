@@ -230,9 +230,10 @@ namespace BakAgain.World {
             return tex;
         }
 
-        // Package sheets by (package, colour set, hit rung, always 0 in Enhanced); a full-colour sheet is one texture whatever the set. One
-        // build per key, shared by every asker while it runs and kept after, a failed decode or build (null) included.
-        private readonly Dictionary<(GameData.Resources.Animation.CreaturePackage, int, int), UniTaskCompletionSource<Texture2D>> _packageSheets = new();
+        // Package sheets by (package, colour set, hit rung, always 0 in Enhanced, frame: -1 the whole sheet, else the one
+        // frame a Classic hit shows); a full-colour sheet is one texture whatever the set. One build per key, shared by
+        // every asker while it runs and kept after, a failed decode or build (null) included.
+        private readonly Dictionary<(GameData.Resources.Animation.CreaturePackage, int, int, int), UniTaskCompletionSource<Texture2D>> _packageSheets = new();
         private readonly List<Texture2D> _packageTextures = new();
 
         /// <summary>
@@ -243,9 +244,26 @@ namespace BakAgain.World {
         /// (<see cref="Combat.CreaturePackages.SheetTexture"/>). Null when the sheet cannot be decoded or built; never faults.
         /// </summary>
         public UniTask<Texture2D> PackageSheetTextureAsync(GameData.Resources.Animation.CreaturePackage package,
-            int colorSet, GameObject owner, int fadeRung = 0) {
+            int colorSet, GameObject owner, int fadeRung = 0) =>
+            PackageTextureAsync(package, colorSet, owner, fadeRung, -1);
+
+        /// <summary>
+        /// The texture package frame <paramref name="frame"/> is drawn from, and where the frame is on it: the sheet, or
+        /// for a hit colour on an indexed sheet (Classic) that frame alone, so a flash does not build the sheet again.
+        /// </summary>
+        public async UniTask<(Texture2D Tex, GameData.Resources.Animation.SheetRect Rect)> PackageFrameTextureAsync(
+            GameData.Resources.Animation.CreaturePackage package, int frame, int colorSet, GameObject owner, int fadeRung) {
+            GameData.Resources.Animation.SheetRect rect = package.Frames[frame].SheetRect;
+            if (fadeRung % 5 == 0 || Palette == null || !Combat.CreaturePackages.DrawsAsIndices(package)) {
+                return (await PackageSheetTextureAsync(package, colorSet, owner, fadeRung), rect);
+            }
+            return (await PackageTextureAsync(package, colorSet, owner, fadeRung, frame), new GameData.Resources.Animation.SheetRect(0, 0, rect.W, rect.H));
+        }
+
+        private UniTask<Texture2D> PackageTextureAsync(GameData.Resources.Animation.CreaturePackage package,
+            int colorSet, GameObject owner, int fadeRung, int frame) {
             bool indexed = Palette != null && Combat.CreaturePackages.DrawsAsIndices(package);
-            var key = indexed ? (package, colorSet, fadeRung % 5) : (package, -1, 0);
+            var key = indexed ? (package, colorSet, fadeRung % 5, frame) : (package, -1, 0, -1);
             if (!_packageSheets.TryGetValue(key, out UniTaskCompletionSource<Texture2D> build)) {
                 build = new UniTaskCompletionSource<Texture2D>();
                 _packageSheets[key] = build;
@@ -254,12 +272,13 @@ namespace BakAgain.World {
             return build.Task;
         }
 
-        private async UniTaskVoid BuildPackageSheetAsync((GameData.Resources.Animation.CreaturePackage, int, int) key,
+        private async UniTaskVoid BuildPackageSheetAsync((GameData.Resources.Animation.CreaturePackage, int, int, int) key,
             UniTaskCompletionSource<Texture2D> build,
             GameData.Resources.Animation.CreaturePackage package, bool indexed, int colorSet, GameObject owner, int fadeRung) {
             try {
                 Color[] palette = indexed ? Faded(await RemappedPaletteAsync(colorSet, owner), fadeRung) : null;
-                Texture2D tex = Combat.CreaturePackages.SheetTexture(package, palette);
+                Texture2D tex = Combat.CreaturePackages.SheetTexture(package, palette,
+                    key.Item4 >= 0 ? package.Frames[key.Item4].SheetRect : (GameData.Resources.Animation.SheetRect?)null);
                 // Disposed while the palette loaded (the zone torn down): the cleared context would never destroy it.
                 if (!(_packageSheets.TryGetValue(key, out var current) && current == build)) {
                     if (tex != null) DestroyAsset(tex);

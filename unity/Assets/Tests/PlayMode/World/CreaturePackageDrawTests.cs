@@ -496,6 +496,28 @@ namespace BakAgain.Tests.PlayMode.World {
                 Assert.AreEqual(0f, Flash(go).a);
             });
 
+        /// <summary>
+        /// Classic's hit flash on a package builds the frame it shows, not the whole sheet again: a big sheet per colour
+        /// set and rung ran to hundreds of MB a fight (0.8.6 review). The same billboard, its UVs over the frame.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator InClassicAHitBuildsOnlyTheFrameItShows() => UniTask.ToCoroutine(async () => {
+            GameObject go = await StandingAsync("indexed", enhanced: false);
+            Bounds bounds = go.GetComponent<MeshFilter>().sharedMesh.bounds;
+            Vector3 scale = go.transform.localScale;
+            go.GetComponent<DirectionalSprite>().SetTintRung(1);
+            await UniTask.DelayFrame(3);
+
+            var tex = (Texture2D)go.GetComponent<Renderer>().sharedMaterial.mainTexture;
+            Assert.AreEqual((FrameW, FrameH), (tex.width, tex.height), "one frame");
+            Mesh mesh = go.GetComponent<MeshFilter>().sharedMesh;
+            Assert.AreEqual(bounds.size, mesh.bounds.size);
+            Assert.AreEqual(scale, go.transform.localScale);
+            Assert.AreEqual(0f, mesh.uv.Min(uv => Mathf.Min(uv.x, uv.y)), 1e-5f);
+            Assert.AreEqual(1f, mesh.uv.Max(uv => Mathf.Max(uv.x, uv.y)), 1e-5f);
+            Assert.AreEqual(1f / 255f, tex.GetPixel(FrameW / 2, FrameH / 2).r, 1e-3f, "the frame's own pens");
+        });
+
         [UnityTest]
         public IEnumerator ARedrawWithoutAHitLeavesASpellTint() => UniTask.ToCoroutine(async () => {
             GameObject go = await StandingAsync("original", enhanced: true);

@@ -227,12 +227,21 @@ namespace BakAgain.Combat {
         /// The sheet as a texture: through <paramref name="drawPalette"/> (the zone palette as the creature's colour set
         /// and hit colour leave it, pen 0 transparent) when given, else in full colour from the PNG. Point-sampled like the originals; a sheet drawn finer than the original (<c>Scale</c> &gt; 1)
         /// is drawn smaller than its pixels, so it is mipmapped and trilinear like an HD frame (<c>HdFrames</c>).
+        /// <paramref name="crop"/> takes that rect of an indexed sheet only.
         /// </summary>
-        public static Texture2D SheetTexture(CreaturePackage package, Color[] drawPalette) {
+        public static Texture2D SheetTexture(CreaturePackage package, Color[] drawPalette, SheetRect? crop = null) {
             bool smooth = package.Scale > 1f;
             Texture2D texture;
             if (drawPalette != null && package.IndexedSheet is { } sheet) {
                 var image = new BmImage(package.Id) { Width = sheet.Width, Height = sheet.Height, BitMapData = sheet.Indices };
+                if (crop is { } c) {
+                    // One frame of the sheet (a Classic hit colour): the reader keeps every frame on the sheet.
+                    var indices = new byte[c.W * c.H];
+                    for (int y = 0; y < c.H; y++) {
+                        System.Array.Copy(sheet.Indices, (c.Y + y) * sheet.Width + c.X, indices, y * c.W, c.W);
+                    }
+                    image = new BmImage(package.Id) { Width = c.W, Height = c.H, BitMapData = indices };
+                }
                 texture = image.ToTexture2D(drawPalette, transparentIndex0: true);
                 if (smooth) {
                     // The same pixels with a mip chain.
