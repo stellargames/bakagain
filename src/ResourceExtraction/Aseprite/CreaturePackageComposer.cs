@@ -27,7 +27,12 @@ public static class CreaturePackageComposer {
             if (frameIndex < 0 || frameIndex >= package.Frames.Count) {
                 throw Bad(package, $"names frame {frameIndex}, which does not exist");
             }
-            SheetRect rect = package.Frames[frameIndex].SheetRect;
+            PackageFrame frame = package.Frames[frameIndex];
+            SheetRect rect = frame.SheetRect;
+            // At is on the untrimmed canvas; a trimmed rect is not that canvas.
+            if (frame.SpriteSourceSize != new SheetRect(0, 0, frame.SourceSize.W, frame.SourceSize.H)) {
+                throw Bad(package, $"frame {frameIndex} names an original image but is trimmed (export with Trim off)");
+            }
             (string stem, int cs) = CreatureColorSet.ParseVariantKey(r.SpriteKey);
             ImageSet set = sets(stem) ?? throw Bad(package, $"names {r.SpriteKey}, which the game does not have");
             if (r.Index < 0 || r.Index >= set.Images.Count) {

@@ -26,8 +26,10 @@ public class CreaturePackageComposerTests {
     }
 
     // 8x8 sheet; frame 0 at rect (2,3,4,4).
-    private static CreaturePackage Package(string key, int atX = 1, int atY = 1, int index = 0) {
-        var frame = new PackageFrame(new SheetRect(2, 3, 4, 4), new SheetRect(0, 0, 4, 4), new SheetSize(4, 4), (0, 0), 1);
+    private static readonly PackageFrame Frame0 = new(new SheetRect(2, 3, 4, 4), new SheetRect(0, 0, 4, 4), new SheetSize(4, 4), (0, 0), 1);
+
+    private static CreaturePackage Package(string key, int atX = 1, int atY = 1, int index = 0, PackageFrame? frame = null) {
+        frame ??= Frame0;
         return new CreaturePackage("T") {
             Scale = 1, Frames = new[] { frame },
             IndexedSheet = new PackageIndexedSheet(8, 8, new byte[64], Pal),
@@ -67,6 +69,17 @@ public class CreaturePackageComposerTests {
     public void AnImageThatDoesNotFitIsInvalid() {
         Assert.Throws<InvalidDataException>(() => CreaturePackageComposer.Compose(Package("GOB1", atX: 3), _ => Set("GOB1"), _ => null));
         Assert.Throws<InvalidDataException>(() => CreaturePackageComposer.Compose(Package("GOB1", atY: -1), _ => Set("GOB1"), _ => null));
+    }
+
+    // At is on the untrimmed canvas; a trimmed frame's rect is not that canvas, so the paste would land off the anchor.
+    [Fact]
+    public void ATrimmedReferencedFrameIsInvalid() {
+        CreaturePackage Trimmed(PackageFrame t) => Package("GOB1", frame: t);
+        var e = Assert.Throws<InvalidDataException>(() => CreaturePackageComposer.Compose(
+            Trimmed(Frame0 with { SpriteSourceSize = new SheetRect(1, 0, 4, 4), SourceSize = new SheetSize(5, 4) }), _ => Set("GOB1"), _ => null));
+        Assert.Contains("Trim", e.Message);
+        Assert.Throws<InvalidDataException>(() => CreaturePackageComposer.Compose(
+            Trimmed(Frame0 with { SourceSize = new SheetSize(4, 6) }), _ => Set("GOB1"), _ => null));
     }
 
     [Fact]
