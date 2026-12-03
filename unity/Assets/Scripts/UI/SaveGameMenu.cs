@@ -180,6 +180,7 @@ namespace BakAgain.UI {
         // best-effort — if they don't exist yet, OnLoaderBuilt's reconcile pushes the same
         // model once they do.
         protected override void OnAfterShow() {
+            _saving = false;
             _activeField = 1;
             _selStart[1] = 0;
             _selEnd[1] = _text[1].Length;
@@ -217,6 +218,9 @@ namespace BakAgain.UI {
         // --- IActionHandler ---
 
         public void PrimaryAction(int actionId) {
+            if (_saving) {
+                return;
+            }
             switch (actionId) {
                 case ButtonSave:
                     DoSave();
@@ -260,14 +264,43 @@ namespace BakAgain.UI {
         // allocates a new slot.
         protected override void Activate() => DoSave();
 
+        // *** ONE SAVE PER PRESS, AND NOTHING ELSE WHILE IT RUNS (TASK-1176). *** The original's save
+        // blocks, so no second press can arrive. Here the screen stays live while the save awaits and
+        // through its fade-out: a second Save (a double click) fired Saved twice, and a Cancel in that
+        // window popped too, so the second Pop took the travel screen and left no screen at all. Set
+        // on the first press; cleared when the save stops short (a refusal or a failure, the screen
+        // stays) but NOT after a success: the screen is leaving. The next open clears it.
+        private bool _saving;
+
         private async void DoSave() {
+            if (_saving) {
+                return;
+            }
+            _saving = true;
+            bool saved = false;
+            try {
+                saved = await SaveFromBoxes();
+            } finally {
+                _saving = saved;
+            }
+            if (saved) {
+                // A save leaves the dialog AND the Options menu: MAINMENU.C:227-230 ends the menu with
+                // result 0, as its Cancel does, so play resumes (TASK-850). The menu that opened this
+                // owns that exit (and the world's music); not Close(), which would record the picker rows.
+                Saved?.Invoke();
+            }
+        }
+
+        // True when a game was written; false when a check refused it or the write failed (each
+        // showing its line).
+        private async UniTask<bool> SaveFromBoxes() {
             string dirName = _text[0].Trim();
             string gameName = _text[1];
 
             // 1. Directory-name FORMAT check first — only when a dir name was actually entered.
             if (!string.IsNullOrEmpty(dirName) && !_saves.IsValidDirectoryName(dirName)) {
                 await _dialogManager.ShowById(146); // "directory name...not valid...letters and numbers only..."
-                return;
+                return false;
             }
 
             // 2. Missing-name checks.
@@ -275,15 +308,15 @@ namespace BakAgain.UI {
             bool gameEmpty = string.IsNullOrEmpty(gameName);
             if (dirEmpty && gameEmpty) {
                 await _dialogManager.ShowById(153); // "...must enter a directory name, and a file name..."
-                return;
+                return false;
             }
             if (dirEmpty) {
                 await _dialogManager.ShowById(152); // "...must enter a directory name..."
-                return;
+                return false;
             }
             if (gameEmpty) {
                 await _dialogManager.ShowById(151); // "...must enter a file name for your saved game..."
-                return;
+                return false;
             }
 
             // Resolve the directory: an existing row matches case-insensitively
@@ -300,7 +333,7 @@ namespace BakAgain.UI {
                     // from "mkdir failed / disk full" (DDX 148) — the original shows whichever
                     // applies; 147 covers both since the service reports one failure signal.
                     await _dialogManager.ShowById(147);
-                    return;
+                    return false;
                 }
                 _directories = await _saves.ListDirectoriesAsync();
                 _loader.RefreshFilePicker(DirectoryPickerAction);
@@ -320,7 +353,7 @@ namespace BakAgain.UI {
                 slotIndex = _saves.LowestFreeSlotIndex(dirNameOnDisk);
                 if (slotIndex < 0) {
                     await _dialogManager.ShowById(149); // "...directory is full...remove a game...or create a new one."
-                    return;
+                    return false;
                 }
             }
 
@@ -329,16 +362,13 @@ namespace BakAgain.UI {
                 _logger.LogError("Save failed for '{Name}' (dir '{Dir}', slot {Slot}).",
                     gameName, dirNameOnDisk, slotIndex);
                 await _dialogManager.ShowById(150); // "...may not have enough free disk space."
-                return;
+                return false;
             }
 
             _logger.LogInformation("Saved '{Name}' (dir '{Dir}', slot {Slot}).",
                 gameName, dirNameOnDisk, slotIndex);
             RememberLast(existingDir?.DisplayName ?? dirName, gameName);
-            // A save leaves the dialog AND the Options menu: MAINMENU.C:227-230 ends the menu with
-            // result 0, as its Cancel does, so play resumes (TASK-850). The menu that opened this
-            // owns that exit (and the world's music); not Close(), which would record the picker rows.
-            Saved?.Invoke();
+            return true;
         }
 
         /// <summary>A game was written. The opener resumes play; the dialog does not close itself.</summary>
@@ -480,7 +510,11 @@ namespace BakAgain.UI {
 
         public void OnSubmit() => DoSave();
 
-        public void OnCancel() => Close();
+        public void OnCancel() {
+            if (!_saving) {
+                Close();
+            }
+        }
 
     }
 }

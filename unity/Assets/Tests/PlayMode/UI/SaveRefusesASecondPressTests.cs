@@ -1,0 +1,154 @@
+namespace BakAgain.Tests.PlayMode.UI {
+    using System.Collections;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Reflection;
+    using System.Text.RegularExpressions;
+    using BakAgain.Core.Services;
+    using BakAgain.ResourceManagement.Loaders;
+    using BakAgain.Tests.PlayMode.UI.Inventory;
+    using BakAgain.Tests.TestSupport;
+    using BakAgain.UI;
+    using BakAgain.UI.InputCore;
+    using Cysharp.Threading.Tasks;
+    using NUnit.Framework;
+    using UnityEngine;
+    using UnityEngine.TestTools;
+
+    /// <summary>
+    /// TASK-1176: once a save has started, the Save screen takes no more presses. A second Save (a double
+    /// click) or a Cancel while the first is still running used to run again — on success each run fires
+    /// <c>Saved</c> (Pop(2)) and the second popped the travel screen, leaving no screen at all. The original's
+    /// save blocks, so no second press can arrive (MAINMENU.C:227-230).
+    /// <para>The test scene has no session, so the real save fails and shows dialog 150; the fake dialog
+    /// manager holds that dialog open, which is the window the second press falls in.</para>
+    /// </summary>
+    [RequiresShippedGameData]
+    public class SaveRefusesASecondPressTests {
+        private const int ButtonSave = 193;
+        private const int ButtonCancel = 192;
+        private const BindingFlags Instance = BindingFlags.NonPublic | BindingFlags.Instance;
+
+        private static readonly FieldInfo SavesField = typeof(SaveLoadMenuBase).GetField("_saves", Instance);
+        private static readonly FieldInfo NavigatorField = typeof(SaveLoadMenuBase).GetField("_navigator", Instance);
+        private static readonly FieldInfo DialogsField = typeof(SaveGameMenu).GetField("_dialogManager", Instance);
+        private static readonly FieldInfo TextField = typeof(SaveGameMenu).GetField("_text", Instance);
+        private static readonly FieldInfo SavingField = typeof(SaveGameMenu).GetField("_saving", Instance);
+
+        private SaveGameMenu _screen;
+        private object _realSaves, _realNavigator, _realDialogs;
+
+        [TearDown]
+        public void TearDown() {
+            if (_screen != null) {
+                _screen.gameObject.SetActive(false);
+                SavesField.SetValue(_screen, _realSaves);
+                NavigatorField.SetValue(_screen, _realNavigator);
+                DialogsField.SetValue(_screen, _realDialogs);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ASecondSaveOrACancelWhileASaveRuns_IsIgnored() => UniTask.ToCoroutine(async () => {
+            var scope = Object.FindAnyObjectByType<VContainer.Unity.LifetimeScope>();
+            Assert.IsNotNull(scope, "the test scene's container");
+            _screen = (SaveGameMenu)scope.Container.Resolve(typeof(SaveGameMenu));
+            if (_screen.gameObject.activeSelf) {
+                _screen.gameObject.SetActive(false);
+            }
+            _realSaves = SavesField.GetValue(_screen);
+            _realNavigator = NavigatorField.GetValue(_screen);
+            _realDialogs = DialogsField.GetValue(_screen);
+            var nav = new NoOpNavigator();
+            var dialogs = new HoldingDialogs();
+            SavesField.SetValue(_screen, new OneDirectory());
+            NavigatorField.SetValue(_screen, nav);
+            DialogsField.SetValue(_screen, dialogs);
+
+            await OpenAsync();
+            var input = (IScreenInput)_screen;
+            using var failed = ExpectedLog.CaptureAll(new Regex("Save failed for 't1176'|SaveAsync: no active session"));
+
+            _screen.PrimaryAction(ButtonSave);
+            Assert.That(dialogs.Shown, Is.EqualTo(new[] { 150 }), "the first press ran the save (no session: dialog 150)");
+            _screen.PrimaryAction(ButtonSave);
+            input.OnSubmit();
+            _screen.PrimaryAction(ButtonCancel);
+            input.OnCancel();
+            Assert.That(dialogs.Shown, Is.EqualTo(new[] { 150 }), "a second Save while the first runs is ignored");
+            Assert.That(nav.Pops, Is.EqualTo(0), "a Cancel while the save runs does not close the screen");
+            Assert.That(failed.Lines.Count, Is.EqualTo(2), "one save attempt: " + string.Join(" | ", failed.Lines));
+
+            // The failure dismissed, the screen takes a Save again.
+            dialogs.Release();
+            await UniTask.Yield();
+            _screen.PrimaryAction(ButtonSave);
+            Assert.That(dialogs.Shown, Is.EqualTo(new[] { 150, 150 }), "after the failure a new Save is accepted");
+            dialogs.Release();
+            await UniTask.Yield();
+            _screen.PrimaryAction(ButtonCancel);
+            Assert.That(nav.Pops, Is.EqualTo(1), "and Cancel closes it again");
+
+            // A successful save leaves the guard set (the screen is leaving); the next open clears it.
+            SavingField.SetValue(_screen, true);
+            _screen.gameObject.SetActive(false);
+            await OpenAsync();
+            _screen.PrimaryAction(ButtonSave);
+            Assert.That(dialogs.Shown, Is.EqualTo(new[] { 150, 150, 150 }), "a reopened screen accepts Save");
+            dialogs.Release();
+            await UniTask.Yield();
+        });
+
+        private async UniTask OpenAsync() {
+            await _screen.ShowAsync(fade: false);
+            var loader = _screen.GetComponent<UserInterfaceLoader>();
+            float deadline = Time.realtimeSinceStartup + 15f;
+            while (Time.realtimeSinceStartup < deadline && !loader.IsBuilt) {
+                await UniTask.Yield();
+            }
+            await UniTask.Yield();
+            var text = (string[])TextField.GetValue(_screen);
+            text[0] = "D0";
+            text[1] = "t1176";
+        }
+
+        /// <summary>Holds every ShowById open until <see cref="Release"/>, recording the ids.</summary>
+        private sealed class HoldingDialogs : NoOpDialogs {
+            public readonly List<int> Shown = new();
+            private UniTaskCompletionSource<int> _open;
+
+            public override UniTask<int> ShowById(int id, System.Threading.CancellationToken ct = default) {
+                Shown.Add(id);
+                _open = new UniTaskCompletionSource<int>();
+                return _open.Task;
+            }
+
+            public void Release() => _open?.TrySetResult(DialogManager.NoDialogResult);
+        }
+
+        /// <summary>One empty directory, D0, with room for a game.</summary>
+        private sealed class OneDirectory : ISaveGameDirectoryService {
+            public string SaveRoot => Path.Combine(Path.GetTempPath(), "t1176-none");
+            public UniTask EnsureRootAsync() => UniTask.CompletedTask;
+            public UniTask<string> EnsureDefaultDirectoryAsync() => UniTask.FromResult("D0.G01");
+            public int LowestFreeSlotIndex(string directoryName) => 1;
+            public int LowestFreeDirectoryNumber() => -1;
+            public UniTask<string> CreateDirectoryAsync(string baseName) => UniTask.FromResult<string>(null);
+            public bool IsValidDirectoryName(string name) => true;
+
+            public UniTask<IReadOnlyList<SaveDirectoryInfo>> ListDirectoriesAsync() =>
+                UniTask.FromResult<IReadOnlyList<SaveDirectoryInfo>>(new List<SaveDirectoryInfo> {
+                    new SaveDirectoryInfo { Name = "D0.G01", DisplayName = "D0", Number = 1 },
+                });
+
+            public UniTask<IReadOnlyList<SaveSlotInfo>> ListSlotsAsync(string directoryName) =>
+                UniTask.FromResult<IReadOnlyList<SaveSlotInfo>>(new List<SaveSlotInfo>());
+
+            public UniTask<string> EnsureDirectoryAsync(string directoryName) => UniTask.FromResult<string>(null);
+            public string SlotFullPath(string directoryName, int slotIndex) => null;
+            public UniTask<bool> WriteSlotAsync(string fullPath, byte[] bytes) => UniTask.FromResult(false);
+            public UniTask DeleteSlotAsync(string fullPath) => UniTask.CompletedTask;
+            public UniTask DeleteDirectoryAsync(string directoryName) => UniTask.CompletedTask;
+        }
+    }
+}
