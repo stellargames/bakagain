@@ -2562,6 +2562,28 @@ namespace BakAgain.World {
             }
 
             _zoneSceneBuilder.Residency.Apply(_gameSession.PositionX, _gameSession.PositionY);
+            RedrawIfChunkChanged();
+        }
+
+        // *** EVERY MOVE ONTO ANOTHER CHUNK GETS ITS ACTORS, NOT ONLY A STEP. *** The original runs
+        // czone_resync_on_world_move after a step, a step's rollback, a nudge and a pit crossing
+        // (WORLDMOV.C:125, :138, :769; WORLDCRS.C:260), and a same-zone teleport or zone entry
+        // reloads the chunk's encounters at once (ZONE.C:216-236 via MODALSCR.C:90 and
+        // HOTSPOT.C:877). Here every one of those ends in the camera sync that raises Relocated;
+        // hanging this off Stepped alone left the old chunk's monsters up after a teleport until
+        // the first step (TASK-1171). Not before the zone's first draw (the build draws itself),
+        // and not over a fight, whose end redraws.
+        private bool RedrawIfChunkChanged() {
+            if (_drawnChunk == null || _hotspots == null || _hotspots.Combat?.Encounter != null) {
+                return false;
+            }
+            var chunk = (GameData.Resources.World.WorldPlacement.TileOf(_gameSession.PositionX),
+                GameData.Resources.World.WorldPlacement.TileOf(_gameSession.PositionY));
+            if (_drawnChunk == chunk) {
+                return false;
+            }
+            RedrawEncounterActorsAsync().Forget();
+            return true;
         }
 
         private void AdvanceRoamingActors(int parts) {
@@ -2569,10 +2591,7 @@ namespace BakAgain.World {
             // actors on every crossing (czone_resync_on_world_move -> czone_region_encounters_load,
             // CZONE.C:79-99). Nothing here did, so the monsters on screen stayed those of the chunk
             // the zone was loaded in (or the last fight's), and a new tile's roamers never appeared.
-            var chunk = (GameData.Resources.World.WorldPlacement.TileOf(_gameSession.PositionX),
-                GameData.Resources.World.WorldPlacement.TileOf(_gameSession.PositionY));
-            if (_drawnChunk != chunk && _hotspots != null && _hotspots.Combat?.Encounter == null) {
-                RedrawEncounterActorsAsync().Forget();
+            if (RedrawIfChunkChanged()) {
                 return;
             }
 
@@ -3105,6 +3124,7 @@ namespace BakAgain.World {
                 _partyMovement.Relocated -= ApplyTileResidency;
             }
             _partyMovement = null;
+            _drawnChunk = null;   // the next zone's build draws its own; a relocation before it must not
             DropCombatController();
             _hotspots = null;
 
