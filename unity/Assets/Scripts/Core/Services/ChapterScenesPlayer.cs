@@ -171,6 +171,22 @@ namespace BakAgain.Core.Services {
         }
 
         /// <summary>
+        /// World-loop exit value 2's scene: <c>gmain_play_chapter_cutscene(chapter, 3, 1)</c>
+        /// (GMAIN.C:756-758). No CHAPTER&lt;n&gt;.ADS has channel 3 (no card, no 1015), part 3 has no
+        /// book and no CHAPSONG entry, so all it shows is C&lt;n&gt;3.ADS -- in the shipped data only
+        /// C93, under the archway in chapter 9 (TASK-1175).
+        /// </summary>
+        public async UniTask PlayPartThreeAsync(int chapterNr) {
+            _logger.LogInformation("Playing chapter {Chapter} part-3 scene.", chapterNr);
+            await _navigator.Push((IScreen)_view);
+            try {
+                await _presenter.PlayCutsceneAsync($"C{chapterNr}3", _view);
+            } finally {
+                await _navigator.Pop();
+            }
+        }
+
+        /// <summary>
         /// A finished chapter's Contents replay puts its summary over the full map between the
         /// opening and the close (GMAIN.C:644-647 → <c>gmain_cutsc_play_fullmap_scene</c>). The
         /// original draws FULLMAP.SCX with no party marker.

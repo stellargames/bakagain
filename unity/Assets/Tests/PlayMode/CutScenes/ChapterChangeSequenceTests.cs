@@ -107,6 +107,43 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
         });
 
         /// <summary>
+        /// Item 1: world-loop exit value 2 (DIAL_Z30 @109569: ChangeParty, Teleport 38, Var17=2) is
+        /// mode 7 (WORLDLP.C:402-408): <c>gmain_play_chapter_cutscene(chapter, 3, 1)</c> plays
+        /// C93.ADS (GMAIN.C:756-758), the world reloads, and the entry's queued teleport is made by
+        /// the new loop's first pass (WORLDLP.C:94-95) -- after the scene. The port cleared the value
+        /// and drained the teleport first, so the scene never played.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ExitValueTwoPlaysPartThreeBeforeTheQueuedMove() => UniTask.ToCoroutine(async () => {
+            var loads = new Loads();
+            var presenter = new CutscenePresenter(NullLogger<CutscenePresenter>.Instance, loads,
+                null, null, null);
+            var scenes = new ChapterScenesPlayer(NullLogger<ChapterScenesPlayer>.Instance, presenter,
+                new NoView(), null, null, loads, new NoNavigation(), null, null);
+            var session = new BakAgain.Core.GameSession();
+            session.SetChapter(9);
+            var teleport = new GameData.Resources.Location.PendingTeleport();
+            var flow = new GameFlow(NullLogger<GameFlow>.Instance, new NoNavigation(), session, null, null,
+                scenes, null, null, null, null, null, null, null, null, null, teleport: teleport);
+            teleport.Queue(new GameData.Resources.Location.TeleportDestination {
+                Location = new GameData.Resources.Location.Location { ZoneNumber = 1 }, Id = 38,
+            });
+            session.ChapterTransitionPending = 2;
+
+            typeof(GameFlow).GetMethod("PumpWorldLoop", BindingFlags.NonPublic | BindingFlags.Instance)
+                .Invoke(flow, null);
+            FieldInfo busy = typeof(GameFlow).GetField("_busy", BindingFlags.NonPublic | BindingFlags.Instance);
+            float deadline = Time.realtimeSinceStartup + 5f;
+            while ((bool)busy.GetValue(flow) && Time.realtimeSinceStartup < deadline) {
+                await UniTask.Yield();
+            }
+
+            Assert.That(loads.Keys, Does.Contain("C93.ADS"), "chapter 9's part-3 scene never played");
+            Assert.That(teleport.HasAnything, Is.True, "the queued move was made before the scene");
+            Assert.That(session.ChapterTransitionPending, Is.EqualTo(0), "the request is taken");
+        });
+
+        /// <summary>
         /// Item 3: the chapter goal (DDX chapter + 293) is drawn before the map fades in, so both
         /// come up together (GMAIN.C:178 <c>dialog_play_record</c> then GMAIN.C:186
         /// <c>palette_fade_in</c>; StartGameOrLoadSave@0x20a7d then fadeIn@0x20aa7). The port showed it

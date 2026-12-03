@@ -14,8 +14,9 @@ namespace BakAgain.Tests.Editor.Core {
     /// first page writes Var 17, had chapter 5's scenes start under its remaining pages.
     /// </remarks>
     public class GameFlowWorldLoopTests {
-        // Request 2 is the exit that is not a chapter advance: the pump only clears it, so the test
-        // reaches the decision without a world, a navigator or a scene player.
+        // Request 2 is the exit that is not a chapter advance: the pump takes it at once and hands
+        // its scene to a flow (TASK-1175), so the test reads the decision off the cleared request
+        // without a world, a navigator or a scene player.
         private const byte NotAnAdvance = 2;
 
         private static (GameFlow Flow, GameSession Session) Build() {

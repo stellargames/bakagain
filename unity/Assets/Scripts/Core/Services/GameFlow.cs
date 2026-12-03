@@ -759,6 +759,19 @@ namespace BakAgain.Core.Services {
                 return;
             }
 
+            // *** EXIT VALUE 2 PLAYS ITS SCENE BEFORE THE QUEUED MOVE. *** Any value but 1 is mode 7
+            // (WORLDLP.C:402-408): gmain_play_chapter_cutscene(chapter, 3, 1) (GMAIN.C:756-758), then
+            // the world reloads and the new loop's first pass makes the move the same dialog queued
+            // (WORLDLP.C:94-95). DIAL_Z30 @109569 is the one writer: C93, then Teleport 38. The move
+            // below rebuilds the world itself, so it stands in for the reload (TASK-1175).
+            if (_session.ChapterTransitionPending != 0
+                && !ChapterTransition.Advances(_session.ChapterTransitionPending)) {
+                _session.ChapterTransitionPending = 0;
+                RunExclusive("ChapterPartThree", () => _scenes.PlayPartThreeAsync(_session.Chapter)).Forget();
+
+                return;
+            }
+
             // `modalscreen_pending_scene_trans` (MODALSCR.C:51), which the original's world loop
             // calls at the top of every pass while the record is set. A dialog that queued a move
             // with no location screen open — the sewer ladder, a tunnel — is drained here; one
@@ -800,13 +813,7 @@ namespace BakAgain.Core.Services {
 
             int request = _session.ChapterTransitionPending;
             if (!ChapterTransition.Advances(request)) {
-                // The other exit: it is not a chapter change, and leaving the flag set would have
-                // this fire again every frame. Nothing else is ported for it yet.
-                _session.ChapterTransitionPending = 0;
-                _logger.LogInformation(
-                    "World loop exit request {Request} is not a chapter advance; cleared.", request);
-
-                return;
+                return;   // taken above, before the queued move
             }
 
             if (ChapterTransition.EndsTheGame(_session.Chapter)) {
