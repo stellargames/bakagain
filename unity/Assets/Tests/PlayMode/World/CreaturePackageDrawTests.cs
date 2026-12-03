@@ -65,12 +65,7 @@ namespace BakAgain.Tests.PlayMode.World {
                 z01.Colors[i] = new GameData.Resources.Palette.Color((byte)i, (byte)i, (byte)i);
             }
             _provider.Register(CreaturePackages.ReferencePaletteKey, z01);
-            var palette = new Color[256];
-            for (int i = 0; i < 256; i++) {
-                palette[i] = new Color32((byte)i, (byte)i, (byte)i, 255);
-            }
-            _ctx = WorldEntityRenderContext.Create(palette, new WorldRenderProfile());
-            _ctx.ResourceProvider = _provider;
+            _ctx = NewContext();
             _parent = new GameObject(nameof(CreaturePackageDrawTests));
             _enhanced = GameOptions.Enhanced;
         }
@@ -430,7 +425,118 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.AreEqual(4, Enumerable.Range(1, 4).Select(SpellVfx.HitFlash).Where(c => c.a > 0).Distinct().Count(), "four colours");
         }
 
+        /// <summary>A package whose frames all name the original's images (<c>export-creature --by-reference</c>'s
+        /// shape) swings through the same pixels as one with those images pasted into its sheet.</summary>
+        [UnityTest]
+        public IEnumerator AByReferenceGoblinIsDrawnLikeTheOriginal() => UniTask.ToCoroutine(async () => {
+            _provider.Register("GOB1.BMX", Images("GOB1", SheetFrames, i => (byte)(i + 2)));
+            UsePackage(frameIndex: i => (byte)(i + 2));
+            (GameObject full, EncounterActorSpriteBuilder fullBuilder) = await BuildAsync(downed: false);
+            Color32[] want = SheetPixels(full);
+
+            CreaturePackages.Forget();
+            UseByReference(Enumerable.Range(0, SheetFrames).Select(i => (i, $"GOB1#{i}")));
+            (GameObject byRef, EncounterActorSpriteBuilder builder) = await BuildAsync(downed: false);
+
+            Assert.IsNotNull(byRef.GetComponent<DirectionalSprite>().Package, "drawn from the package");
+            CollectionAssert.AreEqual(want, SheetPixels(byRef), "the referenced frames are the original's pixels");
+            CollectionAssert.AreEqual(await SwingAsync(full, fullBuilder), await SwingAsync(byRef, builder), "the same swing");
+        });
+
+        [UnityTest]
+        public IEnumerator ABrokenReferenceDrawsTheOriginalAndLogsOnce() => UniTask.ToCoroutine(async () => {
+            UseByReference(new[] { (9, "GOB1#9999") });
+            ExpectedLog.Expect(LogType.Error, new Regex("^Creature package '7': .*GOB1#9999"));
+
+            (GameObject first, _) = await BuildAsync(downed: false);
+            (GameObject second, _) = await BuildAsync(downed: false);
+
+            Assert.IsNull(first.GetComponent<DirectionalSprite>().Package, "the original is drawn");
+            Assert.IsNull(second.GetComponent<DirectionalSprite>().Package, "and for the next actor too");
+            Assert.AreEqual(FrameW * 5, first.GetComponent<MeshRenderer>().sharedMaterial.mainTexture.width, "the original's bitmap");
+        });
+
+        /// <summary>Composing through a colour set copies the pixels: the ImageSet the original is drawn from is shared
+        /// (the provider hands out one instance), so recolouring it would recolour every original creature of the set.</summary>
+        [UnityTest]
+        public IEnumerator ComposingLeavesTheOriginalGoblinAlone() => UniTask.ToCoroutine(async () => {
+            _provider.Register("BNAMES.DAT", new CreatureBitmaps("BNAMES.DAT") {
+                Creatures = new List<CreatureSprite> {
+                    new() { CreatureId = Goblin, Name = "gob", SpriteKeys = new List<string> { "MOR4_CS2", "MOR5_CS2" } },
+                },
+            });
+            ImageSet mor4 = Images("MOR4", 27, i => (byte)(i + 2));
+            _provider.Register("MOR4.BMX", mor4);
+            _provider.Register("MOR5.BMX", Images("MOR5", 12));
+            var cs2 = new ColorRemapTable("CS2.DAT");
+            for (int i = 0; i < ColorRemapTable.Entries; i++) {
+                cs2.Lut[i] = (byte)(i + 100);
+            }
+            _provider.Register("CS2.DAT", cs2);
+            byte[][] before = mor4.Images.Select(img => (byte[])img.BitMapData.Clone()).ToArray();
+            (GameObject original, _) = await BuildAsync(downed: false);
+            Color32[] originalPixels = SheetPixels(original);
+
+            CreaturePackages.Forget();
+            UseByReference(Enumerable.Range(0, SheetFrames).Select(i => (i, $"MOR4_CS2#{i}")));
+            CreaturePackage package = await CreaturePackages.FindAsync(Goblin, _provider, _parent);
+            Assert.AreEqual(102, package.IndexedSheet.Indices[0], "control: frame 0 is MOR4#0 (pen 2) through CS2");
+
+            CreaturePackages.Forget();
+            _provider.RegisterMissing($"{Goblin}.CREATURE");
+            _ctx.Dispose();
+            _ctx = NewContext();
+            (GameObject after, _) = await BuildAsync(downed: false);
+
+            Assert.IsNull(after.GetComponent<DirectionalSprite>().Package, "control: drawn as the original");
+            for (int i = 0; i < before.Length; i++) {
+                CollectionAssert.AreEqual(before[i], mor4.Images[i].BitMapData, $"MOR4#{i} is not recoloured");
+            }
+            CollectionAssert.AreEqual(originalPixels, SheetPixels(after), "the original goblin draws its own pixels");
+        });
+
         // ---------------------------------------------------------------------------------------------------------
+
+        private WorldEntityRenderContext NewContext() {
+            var palette = new Color[256];
+            for (int i = 0; i < 256; i++) {
+                palette[i] = new Color32((byte)i, (byte)i, (byte)i, 255);
+            }
+            WorldEntityRenderContext ctx = WorldEntityRenderContext.Create(palette, new WorldRenderProfile());
+            ctx.ResourceProvider = _provider;
+            return ctx;
+        }
+
+        /// <summary>A package with an empty (pen 0) sheet whose frames name original images, as <c>--by-reference</c> writes.</summary>
+        private void UseByReference(IEnumerable<(int Frame, string Image)> refs) {
+            string fromOriginal = string.Join(",", refs.Select(r => $"\"f{r.Frame}\":{{\"Image\":\"{r.Image}\",\"At\":[0,0]}}"));
+            var palette = new (byte, byte, byte)[256];
+            for (int i = 0; i < 256; i++) {
+                palette[i] = ((byte)i, (byte)i, (byte)i);
+            }
+            _provider.Register($"{Goblin}.CREATURE", CreaturePackageReader.Read($"{Goblin}",
+                $"{{\"Scale\":1,\"Anchor\":[5,9],\"FromOriginal\":{{{fromOriginal}}}}}", Sheet(),
+                new IndexedImage(SheetFrames * FrameW, FrameH, new byte[SheetFrames * FrameW * FrameH], palette)));
+        }
+
+        private static Color32[] SheetPixels(GameObject go) =>
+            ((Texture2D)go.GetComponent<MeshRenderer>().sharedMaterial.mainTexture).GetPixels32();
+
+        private async UniTask<List<int>> SwingAsync(GameObject go, EncounterActorSpriteBuilder builder) {
+            var swing = go.AddComponent<AttackSwing>();
+            var seen = new List<int>();
+            UniTask play = swing.Play(_ctx, builder.AttackMeshesFor(Goblin), builder.AttackSetFor(Goblin), 0, Extent);
+            while (swing.Running) {
+                if (swing.CurrentFrame >= 0 && (seen.Count == 0 || seen[^1] != swing.CurrentFrame)) {
+                    seen.Add(swing.CurrentFrame);
+                }
+                await UniTask.Yield();
+            }
+            await play;
+            seen.Add(FrameOnScreen(go));
+            return seen;
+        }
+
 
         /// <summary>A goblin standing before a camera, its picture settled.</summary>
         private async UniTask<GameObject> StandingAsync(string art, bool enhanced) {
@@ -461,10 +567,10 @@ namespace BakAgain.Tests.PlayMode.World {
 
         private const string Creature = "{\"Scale\":1,\"Anchor\":[5,9]}";
 
-        private void UsePackage(string creature = Creature) {
+        private void UsePackage(string creature = Creature, System.Func<int, byte> frameIndex = null) {
             var indices = new byte[SheetFrames * FrameW * FrameH];
             for (int i = 0; i < indices.Length; i++) {
-                indices[i] = 1;
+                indices[i] = frameIndex?.Invoke(i % (SheetFrames * FrameW) / FrameW) ?? 1;
             }
             var palette = new (byte, byte, byte)[256];
             for (int i = 0; i < 256; i++) {
@@ -520,12 +626,12 @@ namespace BakAgain.Tests.PlayMode.World {
             new() { BitmapIndex = (ushort)bitmap, SizeScale = size, AnchorX = AnchorX, AnchorY = AnchorY };
 
         // Original frames at the canonical 5x6 per original pixel.
-        private static ImageSet Images(string id, int count) {
+        private static ImageSet Images(string id, int count, System.Func<int, byte> pen = null) {
             var set = new ImageSet(id);
             for (int i = 0; i < count; i++) {
                 var data = new byte[FrameW * 5 * FrameH * 6];
                 for (int p = 0; p < data.Length; p++) {
-                    data[p] = 1;
+                    data[p] = pen?.Invoke(i) ?? 1;
                 }
                 set.Images.Add(new BmImage($"{id}#{i}") { Width = FrameW * 5, Height = FrameH * 6, BitMapData = data });
             }

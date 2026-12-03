@@ -121,6 +121,12 @@ namespace BakAgain.Combat {
             foreach (string warning in package.Warnings) {
                 Logger.LogWarning("{Warning}", warning);
             }
+            if (package.FromOriginal.Count > 0) {
+                package = await ComposeAsync(package, provider, owner);
+                if (package == null) {
+                    return null;
+                }
+            }
             string why = $"it is not indexed with the game palette ({ReferencePaletteKey})";
             if (package.IndexedSheet != null) {
                 _reference ??= Shared(() => provider.LoadAssetAsync<PaletteResource>(ReferencePaletteKey, owner));
@@ -135,6 +141,32 @@ namespace BakAgain.Combat {
                     package.Id, why);
             }
             return package;
+        }
+
+        /// <summary>
+        /// The package with its <see cref="CreaturePackage.FromOriginal"/> frames filled from the player's own BMX sets
+        /// (through their colour sets), or null (logged) when a reference cannot be filled: the original is drawn.
+        /// </summary>
+        private static async UniTask<CreaturePackage> ComposeAsync(CreaturePackage package, IResourceProviderService provider, object owner) {
+            var sets = new Dictionary<string, ImageSet>(StringComparer.OrdinalIgnoreCase);
+            var luts = new Dictionary<int, byte[]>();
+            foreach (OriginalFrameRef r in package.FromOriginal.Values) {
+                (string stem, int cs) = ResourceExtraction.Imaging.CreatureColorSet.ParseVariantKey(r.SpriteKey);
+                if (!sets.ContainsKey(stem)) {
+                    sets[stem] = await provider.LoadAssetAsync<ImageSet>($"{stem}.BMX", owner);
+                }
+                if (cs >= 0 && !luts.ContainsKey(cs)) {
+                    luts[cs] = (await provider.LoadAssetAsync<ColorRemapTable>($"CS{cs}.DAT", owner))?.Lut;
+                }
+            }
+            try {
+                return package.WithIndexedSheet(ResourceExtraction.Aseprite.CreaturePackageComposer.Compose(package,
+                    stem => sets.TryGetValue(stem, out ImageSet set) ? set : null,
+                    cs => luts.TryGetValue(cs, out byte[] lut) ? lut : null));
+            } catch (System.IO.InvalidDataException e) {
+                Logger.LogError("Creature package '{Id}': {Message}", package.Id, e.Message);
+                return null;
+            }
         }
 
         /// <summary>
