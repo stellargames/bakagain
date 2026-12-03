@@ -629,8 +629,10 @@ namespace BakAgain.World.Encounters {
         }
 
         /// <summary>Tint a combatant for a number of combat frames, then clear it.</summary>
-        private void TintFor(Combatant c, Color tint, int frames) {
-            Renderer r = RendererOf(c);
+        private void TintFor(Combatant c, Color tint, int frames) => TintFor(RendererOf(c), tint, frames);
+
+        /// <summary>Tint a sprite for a number of combat frames, then clear it.</summary>
+        internal static void TintFor(Renderer r, Color tint, int frames) {
             if (r == null) {
                 return;
             }
@@ -638,8 +640,21 @@ namespace BakAgain.World.Encounters {
             ClearAfterAsync(r, frames).Forget();
         }
 
+        // Sprites with a timed spell tint still to clear. The clear is not awaited, so it can outlive Playing.
+        private static readonly Dictionary<Renderer, int> PendingTints = new();
+
+        /// <summary>Whether a spell's timed tint is still on this sprite: the idle recoil must not end it.</summary>
+        internal static bool TintPending(Renderer r) => r != null && PendingTints.ContainsKey(r);
+
         private static async UniTaskVoid ClearAfterAsync(Renderer r, int frames) {
-            await Frames(frames);
+            PendingTints[r] = PendingTints.TryGetValue(r, out int n) ? n + 1 : 1;
+            try {
+                await Frames(frames);
+            } finally {
+                if (--PendingTints[r] == 0) {
+                    PendingTints.Remove(r);
+                }
+            }
             EndSpellTint(r);
         }
 

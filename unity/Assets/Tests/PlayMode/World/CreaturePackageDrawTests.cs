@@ -439,6 +439,22 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.AreEqual(0, c.HitReactionTimer, "the timer is spent");
         });
 
+        /// <summary>
+        /// A spell's tint outlives its visual by a few frames (the clear is not awaited, so SpellVfx.Playing is already
+        /// false): ending the recoil under it must not wipe it (0.8.6 review). The hit's colour ends after it.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator EndingARecoilKeepsASpellTintStillShowing() => UniTask.ToCoroutine(async () => {
+            (GameObject go, _) = await StruckInIdleArenaAsync(enhanced: true, busy: false);
+            go.GetComponent<DirectionalSprite>().SetTintRung(1);
+            SpellVfx.TintFor(go.GetComponent<Renderer>(), Color.green, 10);   // ~0.6 s
+
+            await UniTask.Delay(350);
+            AssertSame(Color.green, Flash(go));
+            await UniTask.Delay(700);
+            Assert.AreEqual(0f, Flash(go).a, "both are gone after the spell's tint");
+        });
+
         private async UniTask<(GameObject, GameData.Resources.Combat.Combatant)> StruckInIdleArenaAsync(bool enhanced, bool busy) {
             GameObject go = await StandingAsync("original", enhanced);
             var arena = new GameObject("arena");

@@ -96,7 +96,9 @@ namespace BakAgain.World.Encounters {
         /// </remarks>
         private static void EndRecoil(DirectionalSprite sprite, Combatant c) {
             if (sprite == null || sprite.HitRung == 0
-                || Time.time - sprite.HitShownAt < HitReaction.Ticks / Core.GameOptions.ArenaFramesPerSecond) {
+                || Time.time - sprite.HitShownAt < HitReaction.Ticks / Core.GameOptions.ArenaFramesPerSecond
+                // Ending it clears the shader flash, a spell tint with it (Enhanced); it ends once that has.
+                || SpellVfx.TintPending(sprite.GetComponent<Renderer>())) {
                 return;
             }
             sprite.SetTintRung(0);
