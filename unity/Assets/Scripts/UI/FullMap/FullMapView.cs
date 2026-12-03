@@ -339,6 +339,16 @@ namespace BakAgain.UI.FullMap {
         /// </remarks>
         public void SetExitAffordance(System.Action onExit) => _onExit = onExit;
 
+        /// <summary>
+        /// What to draw over the map before it fades in, so both come up together: the chapter goal
+        /// is drawn on the black palette and one fade brings up both (GMAIN.C:178 then :186;
+        /// StartGameOrLoadSave@0x20a7d then fadeIn@0x20aa7). One-shot: the next show runs it and
+        /// clears it, so the player's own map never repeats a goal (TASK-1175).
+        /// </summary>
+        public void SetCaption(System.Action caption) => _caption = caption;
+
+        private System.Action _caption;
+
         /// <summary>REQ_FMAP, which describes the one widget this screen has.</summary>
         private const string ExitLayoutAddress = "REQ_FMAP.DAT";
 
@@ -446,6 +456,10 @@ namespace BakAgain.UI.FullMap {
             if (_exitButton != null) {
                 _exitButton.gameObject.SetActive(_onExit != null);
             }
+
+            System.Action caption = _caption;
+            _caption = null;
+            caption?.Invoke();
 
             float t0 = Time.unscaledTime;
             await FadeAsync(0f, 1f, fadeInSeconds);

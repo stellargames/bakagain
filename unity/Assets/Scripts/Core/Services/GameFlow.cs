@@ -629,10 +629,18 @@ namespace BakAgain.Core.Services {
             // takes it down once the world is ready. Set explicitly rather than left over from a
             // previous show, which is why the setter is called on both paths.
             _fullMap.SetExitAffordance(null);
-            await _navigator.Push(_fullMap);
+            // The goal text goes up BEFORE the map fades in, so the two appear together (GMAIN.C:178
+            // dialog_play_record, then :186 palette_fade_in). It used to wait for the fade AND the
+            // map's hold, two seconds of bare map (TASK-1175). Still awaited here, so a page that
+            // waits for the player holds the world build as before.
             int chapterDialogId = _session.Chapter + 293;
-            _logger.LogInformation("Showing chapter description dialog DDX {DialogId}.", chapterDialogId);
-            await _dialogManager.ShowById(chapterDialogId);
+            UniTask goal = UniTask.CompletedTask;
+            _fullMap.SetCaption(() => {
+                _logger.LogInformation("Showing chapter description dialog DDX {DialogId}.", chapterDialogId);
+                goal = _dialogManager.ShowById(chapterDialogId).AsUniTask();
+            });
+            await _navigator.Push(_fullMap);
+            await goal;
             // No Pop: see the remarks. The caller's EnterWorldCoreAsync swaps the map out once the
             // world behind it is built.
         }

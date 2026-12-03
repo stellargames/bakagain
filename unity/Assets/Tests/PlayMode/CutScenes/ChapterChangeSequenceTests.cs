@@ -105,5 +105,30 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
                 Object.DestroyImmediate(midiGo);
             }
         });
+
+        /// <summary>
+        /// Item 3: the chapter goal (DDX chapter + 293) is drawn before the map fades in, so both
+        /// come up together (GMAIN.C:178 <c>dialog_play_record</c> then GMAIN.C:186
+        /// <c>palette_fade_in</c>; StartGameOrLoadSave@0x20a7d then fadeIn@0x20aa7). The port showed it
+        /// after the fade and the hold, two seconds after the map.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TheGoalTextComesUpWithTheMapNotAfterIt() => UniTask.ToCoroutine(async () => {
+            var go = new GameObject("FullMap");
+            try {
+                BakAgain.UI.FullMap.FullMapView map = go.AddComponent<BakAgain.UI.FullMap.FullMapView>();
+                map.Construct(new Loads(), null, null);
+                var group = go.GetComponent<CanvasGroup>();
+                float? alphaAtCaption = null;
+                map.SetCaption(() => alphaAtCaption = group.alpha);
+
+                await map.ShowAsync();
+
+                Assert.That(alphaAtCaption, Is.Not.Null, "the goal text was never shown with the map");
+                Assert.That(alphaAtCaption.Value, Is.EqualTo(0f), "the goal text came up after the map");
+            } finally {
+                Object.DestroyImmediate(go);
+            }
+        });
     }
 }
