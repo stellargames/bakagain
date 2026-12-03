@@ -15,6 +15,14 @@ public static class CreaturePackageComposer {
     public static PackageIndexedSheet Compose(CreaturePackage package, Func<string, ImageSet?> sets, Func<int, byte[]?> colorSetLuts) {
         PackageIndexedSheet src = package.IndexedSheet ?? throw Bad(package, "has no indexed sheet");
         var sheet = src with { Indices = (byte[])src.Indices.Clone() };
+        // Aseprite's Merge Duplicates folds the (empty) referenced frames into one rect: each paste would overwrite the last.
+        foreach (int a in package.FromOriginal.Keys) {
+            foreach (int b in package.FromOriginal.Keys) {
+                if (a < b && a >= 0 && b < package.Frames.Count && Overlap(package.Frames[a].SheetRect, package.Frames[b].SheetRect)) {
+                    throw Bad(package, $"frames {a} and {b} name original images but overlap on the sheet (export with Merge Duplicates and Trim off)");
+                }
+            }
+        }
         foreach ((int frameIndex, OriginalFrameRef r) in package.FromOriginal) {
             if (frameIndex < 0 || frameIndex >= package.Frames.Count) {
                 throw Bad(package, $"names frame {frameIndex}, which does not exist");
@@ -46,6 +54,9 @@ public static class CreaturePackageComposer {
         }
         return sheet;
     }
+
+    private static bool Overlap(SheetRect a, SheetRect b) =>
+        a.X < b.X + b.W && b.X < a.X + a.W && a.Y < b.Y + b.H && b.Y < a.Y + a.H;
 
     private static InvalidDataException Bad(CreaturePackage p, string what) => new($"Creature package {p.Id} {what}.");
 }

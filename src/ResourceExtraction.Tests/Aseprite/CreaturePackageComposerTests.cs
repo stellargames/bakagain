@@ -75,4 +75,23 @@ public class CreaturePackageComposerTests {
         CreaturePackageComposer.Compose(p, _ => Set("GOB1"), _ => null);
         Assert.All(p.IndexedSheet!.Indices, b => Assert.Equal(0, b));
     }
+
+    // Aseprite's "Merge Duplicates" gives the empty referenced frames one shared rect; each paste would overwrite the last.
+    [Fact]
+    public void TwoReferencedFramesSharingSheetPixelsAreInvalid() {
+        var a = new PackageFrame(new SheetRect(0, 0, 4, 4), new SheetRect(0, 0, 4, 4), new SheetSize(4, 4), (0, 0), 1);
+        var b = new PackageFrame(new SheetRect(3, 3, 4, 4), new SheetRect(0, 0, 4, 4), new SheetSize(4, 4), (0, 0), 1);
+        CreaturePackage Two(PackageFrame second) => new("T") {
+            Scale = 1, Frames = new[] { a, second },
+            IndexedSheet = new PackageIndexedSheet(8, 8, new byte[64], Pal),
+            FromOriginal = new Dictionary<int, OriginalFrameRef> {
+                [0] = new OriginalFrameRef("GOB1", 0, 0, 0), [1] = new OriginalFrameRef("GOB1", 0, 0, 0),
+            },
+        };
+        var e = Assert.Throws<InvalidDataException>(() => CreaturePackageComposer.Compose(Two(b), _ => Set("GOB1"), _ => null));
+        Assert.Contains("Creature package T", e.Message);
+        Assert.Contains("overlap", e.Message);
+
+        CreaturePackageComposer.Compose(Two(b with { SheetRect = new SheetRect(4, 4, 4, 4) }), _ => Set("GOB1"), _ => null); // control: side by side
+    }
 }

@@ -232,7 +232,8 @@ around the edge. Recreate the tags with the names from the JSON's `frameTags`.
 
 - Layout: any sheet type. By rows is easy to read.
 - Borders: Border Padding and Shape Padding (or Spacing) of at least 2 times `Scale`.
-- Trim is allowed; the game places a trimmed frame by its `spriteSourceSize`.
+- Trim is allowed; the game places a trimmed frame by its `spriteSourceSize`. Not with `FromOriginal`
+  frames (see [below](#using-the-original-frames-without-shipping-them)): turn Trim off there.
 - Output: tick **JSON Data**, either **Hash** or **Array**. Under Meta, tick **Tags** and **Slices**.
 - Colour mode (Sprite → Color Mode): **Indexed** with the exported palette, to keep colour sets and
   Classic's hit flash. RGB gives a full-colour sheet.
@@ -272,9 +273,11 @@ frame empty in your sheet, and put your own pictures in the other frames.
 
 The rules:
 
-- The sheet must be indexed, and `Scale` must be 1.
+- The sheet must be indexed with the exported (game) palette, and `Scale` must be 1.
 - The frame must be big enough for the picture at `At`.
 - Every name and every `Image` must exist.
+- Export the sheet with **Trim off** and **Merge Duplicates off**. The `FromOriginal` frames are
+  empty, so Trim shrinks them to nothing and Merge Duplicates folds them all into one.
 
 If a rule is broken, the log shows one error naming the package, and the creature is drawn as the
 original.
