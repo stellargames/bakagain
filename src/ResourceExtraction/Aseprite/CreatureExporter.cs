@@ -35,7 +35,10 @@ public static class CreatureExporter {
     /// own colour set), or <c>all</c> (every drawing set). A set (and <c>all</c>) also writes <c>Creatures/&lt;n&gt;/</c> for each
     /// twin drawn from other bitmaps than the set's first creature (MOR4 for MOR3), so every creature is reproduced.
     /// <c>creature.json</c> carries each frame's own size (<c>FrameSizes</c>). Returns the folders written.</summary>
-    public static IReadOnlyList<string> Export(GeneralResourceProvider provider, string setOrNumber, string outDir, bool rgba) {
+    public static IReadOnlyList<string> Export(GeneralResourceProvider provider, string setOrNumber, string outDir, bool rgba, bool byReference = false) {
+        if (rgba && byReference) {
+            throw new ArgumentException("A by-reference package is indexed: --rgba and --by-reference do not combine.");
+        }
         var source = new Source(provider);
         List<CreatureSprite> creatures = source.Bitmaps.Creatures
             .Where(c => c.SpriteKeys.Count > 0 && source.EntryFor(c.CreatureId) != null)
@@ -45,7 +48,8 @@ public static class CreatureExporter {
         if (int.TryParse(setOrNumber, NumberStyles.None, CultureInfo.InvariantCulture, out int number)) {
             CreatureSprite c = creatures.FirstOrDefault(x => x.CreatureId == number)
                 ?? throw new ArgumentException($"Creature {number} has no bitmaps or no COMBAT.TBL entry.");
-            targets.Add((number.ToString(CultureInfo.InvariantCulture), c, rgba));
+            // By reference, a number is in its own colour set: the key names it, and the composer applies the LUT.
+            targets.Add((number.ToString(CultureInfo.InvariantCulture), c, rgba || byReference));
         } else {
             bool all = string.Equals(setOrNumber, "all", StringComparison.OrdinalIgnoreCase);
             var sets = creatures.GroupBy(c => SetOf(c.SpriteKeys[0]))
@@ -67,7 +71,7 @@ public static class CreatureExporter {
         foreach ((string id, CreatureSprite creature, bool ownColours) in targets) {
             string dir = Path.Combine(outDir, "Creatures", id);
             Directory.CreateDirectory(dir);
-            ExportOne(source, id, creature, ownColours, rgba, dir);
+            ExportOne(source, id, creature, ownColours, rgba, byReference, dir);
             written.Add(dir);
         }
         return written;
@@ -95,10 +99,11 @@ public static class CreatureExporter {
 
     private static IEnumerable<string> BaseStems(CreatureSprite c) => c.SpriteKeys.Select(k => CreatureColorSet.ParseVariantKey(k).baseStem);
 
-    /// <summary>A face's picture at original pixels and its own world units per original pixel.</summary>
-    private sealed record Picture(string Tag, AnimationRule Rule, SpriteBMeshFace Face, int W, int H, byte[] Pixels, double Size);
+    /// <summary>A face's picture at original pixels and its own world units per original pixel; <c>Key</c> and the face's
+    /// bitmap index name where it came from (the key carries the colour set when drawn in its own colours).</summary>
+    private sealed record Picture(string Tag, AnimationRule Rule, SpriteBMeshFace Face, int W, int H, byte[] Pixels, double Size, string Key);
 
-    private static void ExportOne(Source source, string id, CreatureSprite creature, bool ownColours, bool rgba, string dir) {
+    private static void ExportOne(Source source, string id, CreatureSprite creature, bool ownColours, bool rgba, bool byReference, string dir) {
         ZoneTableEntry entry = source.EntryFor(creature.CreatureId)!;
         IReadOnlyList<MeshRecord> meshes = entry.Dat.Lods[0].Meshes;
 
@@ -109,7 +114,9 @@ public static class CreatureExporter {
             if (mesh?.MeshFaces == null || creature.SpriteKeys.Count <= rule.Bitmap) {
                 continue;
             }
-            ImageSet set = source.Images(creature.SpriteKeys[rule.Bitmap], ownColours);
+            string key = creature.SpriteKeys[rule.Bitmap];
+            ImageSet set = source.Images(key, ownColours);
+            string imageKey = ownColours && CreatureColorSet.ParseVariantKey(key).colorSet >= 0 ? key : CreatureColorSet.ParseVariantKey(key).baseStem;
             int[] octants = rule.Facings == FacingRule.Five ? new[] { 0, 1, 2, 3, 4 } : new[] { 0, 2, 4 };
             foreach (int octant in octants) {
                 OriginalRun run = CreatureAnimationResolver.RunFor(source.Rules, kind, octant);
@@ -118,7 +125,7 @@ public static class CreatureExporter {
                     .Select(f => {
                         BmImage image = set.Images[f.BitmapIndex];
                         (byte[] px, int w, int h) = OriginalPixels(image);
-                        return new Picture(tag, rule, f, w, h, px, WorldPerOriginalPixel(f, entry, image));
+                        return new Picture(tag, rule, f, w, h, px, WorldPerOriginalPixel(f, entry, image), imageKey);
                     }).ToList();
                 if (pictures.Count > 0) {
                     tags.Add((tag, rule, pictures));
@@ -142,6 +149,7 @@ public static class CreatureExporter {
         var frameTags = new List<AsepriteTag>();
         var keys = new List<AsepriteSliceKey>();
         var frameSizes = new List<(string Name, double Size)>();
+        var refs = new List<(string Name, string Image, int X, int Y)>();
         var canvas = new SheetRect(0, 0, canvasW, canvasH);
         for (int row = 0; row < tags.Count; row++) {
             (string name, AnimationRule rule, List<Picture> pictures) = tags[row];
@@ -150,8 +158,12 @@ public static class CreatureExporter {
                 Picture p = pictures[col];
                 int cellX = Gap + col * (canvasW + Gap), cellY = Gap + row * (canvasH + Gap);
                 int left = cellX + pivotX - p.Face.AnchorX, top = cellY + pivotY - p.Face.AnchorY;
-                for (int y = 0; y < p.H; y++) {
-                    Array.Copy(p.Pixels, y * p.W, indices, (top + y) * sheetW + left, p.W);
+                if (byReference) {
+                    refs.Add(($"{id} {frames.Count}", $"{p.Key}#{p.Face.BitmapIndex}", pivotX - p.Face.AnchorX, pivotY - p.Face.AnchorY));
+                } else {
+                    for (int y = 0; y < p.H; y++) {
+                        Array.Copy(p.Pixels, y * p.W, indices, (top + y) * sheetW + left, p.W);
+                    }
                 }
                 keys.Add(new AsepriteSliceKey(frames.Count, canvas, (pivotX, pivotY)));
                 frameSizes.Add(($"{id} {frames.Count}", p.Size));
@@ -174,12 +186,13 @@ public static class CreatureExporter {
         var sheet = new AsepriteSheet(frames, frameTags, new[] { new AsepriteSlice("anchor", keys) }, id + ".png", new SheetSize(sheetW, sheetH));
         File.WriteAllBytes(Path.Combine(dir, id + ".png"), png);
         File.WriteAllText(Path.Combine(dir, id + ".json"), AsepriteWriter.Write(sheet, rgba ? "RGBA8888" : "I8"));
-        File.WriteAllText(Path.Combine(dir, "creature.json"), CreatureJson(PixelSize(source, entry, creature), frameSizes));
+        File.WriteAllText(Path.Combine(dir, "creature.json"), CreatureJson(PixelSize(source, entry, creature), frameSizes, refs));
     }
 
     // {"Scale": 1, "PixelSize": median, "FrameSizes": {frame name: its face's own size}}: the original sizes each frame by
     // its own TBL SizeScale, 10-45% apart within one run, so one size per creature or per tag cannot reproduce it.
-    private static string CreatureJson(double pixelSize, List<(string Name, double Size)> frameSizes) {
+    private static string CreatureJson(double pixelSize, List<(string Name, double Size)> frameSizes,
+        List<(string Name, string Image, int X, int Y)> refs) {
         var ms = new MemoryStream();
         using (var w = new Utf8JsonWriter(ms, new JsonWriterOptions { Indented = true })) {
             w.WriteStartObject();
@@ -190,6 +203,19 @@ public static class CreatureExporter {
                 w.WriteNumber(name, size);
             }
             w.WriteEndObject();
+            if (refs.Count > 0) {
+                w.WriteStartObject("FromOriginal");
+                foreach ((string name, string image, int x, int y) in refs) {
+                    w.WriteStartObject(name);
+                    w.WriteString("Image", image);
+                    w.WriteStartArray("At");
+                    w.WriteNumberValue(x);
+                    w.WriteNumberValue(y);
+                    w.WriteEndArray();
+                    w.WriteEndObject();
+                }
+                w.WriteEndObject();
+            }
             w.WriteEndObject();
         }
         return Encoding.UTF8.GetString(ms.ToArray()) + "\n";
