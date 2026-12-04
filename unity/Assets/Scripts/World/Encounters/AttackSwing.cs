@@ -128,21 +128,32 @@ namespace BakAgain.World.Encounters {
                 }
             }
             _ctx = ctx;
+            (System.Collections.Generic.List<Picture> pictures, bool flip) =
+                PicturesFor(gameObject, ctx, meshes, setName, octant, extent, slot);
+            return pictures.Count == 0 ? UniTask.CompletedTask : RunAsync(pictures, flip, runs);
+        }
+
+        /// <summary>The pictures <paramref name="slot"/>'s run shows on <paramref name="sprite"/> and whether it is
+        /// mirrored; none when there is no run to play.</summary>
+        internal static (System.Collections.Generic.List<Picture> Pictures, bool Flip) PicturesFor(GameObject sprite,
+            WorldEntityRenderContext ctx, System.Collections.Generic.IReadOnlyList<MeshRecord> meshes, string setName,
+            int octant, int extent, int slot) {
+            var none = new System.Collections.Generic.List<Picture>();
+            if (ctx == null) {
+                return (none, false);
+            }
             // A package creature plays its own tag for the slot's animation (TASK-1166).
-            if (GetComponent<DirectionalSprite>() is { Package: { } package } sprite) {
-                if (ctx == null) {
-                    return UniTask.CompletedTask;
-                }
+            if (sprite.GetComponent<DirectionalSprite>() is { Package: { } package } directional) {
                 CreatureAnimationResolver.PackageRun packageRun = CreatureAnimationResolver.RunFor(
                     package, KindOf(slot) ?? CreatureAnimationKind.Swing, octant);
-                return RunAsync(PackagePictures(sprite, packageRun), packageRun.Mirrored, runs);
+                return (PackagePictures(directional, packageRun), packageRun.Mirrored);
             }
             System.Collections.Generic.IReadOnlyList<SpriteBMeshFace> run = RunFaces(meshes, octant, slot);
-            if (ctx == null || run.Count == 0 || string.IsNullOrEmpty(setName)) {
-                return UniTask.CompletedTask;
+            if (run.Count == 0 || string.IsNullOrEmpty(setName)) {
+                return (none, false);
             }
             AnimationDuration duration = Rule(KindOf(slot) ?? CreatureAnimationKind.Swing).Duration;
-            return RunAsync(OriginalPictures(ctx, run, setName, extent, duration), FlipsFor(slot, octant), runs);
+            return (OriginalPictures(ctx, run, setName, extent, duration, sprite), FlipsFor(slot, octant));
         }
 
         /// <summary>
@@ -161,8 +172,9 @@ namespace BakAgain.World.Encounters {
             }
         }
 
-        private System.Collections.Generic.List<Picture> OriginalPictures(WorldEntityRenderContext ctx,
-            System.Collections.Generic.IReadOnlyList<SpriteBMeshFace> run, string setName, int extent, AnimationDuration duration) {
+        private static System.Collections.Generic.List<Picture> OriginalPictures(WorldEntityRenderContext ctx,
+            System.Collections.Generic.IReadOnlyList<SpriteBMeshFace> run, string setName, int extent, AnimationDuration duration,
+            GameObject gameObject) {
             var pictures = new System.Collections.Generic.List<Picture>();
             foreach (SpriteBMeshFace face in run) {
                 pictures.Add(new Picture(face.BitmapIndex, async _ => {

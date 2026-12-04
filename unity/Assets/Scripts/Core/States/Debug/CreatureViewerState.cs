@@ -7,6 +7,7 @@ namespace BakAgain.Core.States.Debug {
     using BakAgain.World.Encounters;
     using BakAgain.World.Rendering;
     using Cysharp.Threading.Tasks;
+    using GameData.Resources.Animation;
     using GameData.Resources.Combat;
     using GameData.Resources.Palette;
     using GameData.Resources.World;
@@ -315,50 +316,68 @@ namespace BakAgain.Core.States.Debug {
             _camera.transform.LookAt(centre);
             Labels(step, size);
             _title.text = $"{id} {name}  ({_index + 1}/{_creatures.Count})  grid  Z{_zone:D2}";
-            LoopGridAsync(run, parents, id).Forget();
+            for (int r = 0; r < GridRows.Length; r++) {
+                for (int f = 0; f < Facings; f++) {
+                    if (parents[r, f] != null && GridRows[r].Slot is var slot && slot != IdleRow && slot != WalkRow) {
+                        PingPongCell(parents[r, f].transform.GetChild(0).gameObject, id, slot);
+                    }
+                }
+            }
         }
 
-        /// <summary>The attacks together, then the deaths: a collapse waits for every swing to end (as the body
-        /// waits for the killing blow in a fight), so the two cannot overlap.</summary>
-        private async UniTaskVoid LoopGridAsync(int run, GameObject[,] parents, int id) {
-            IReadOnlyList<MeshRecord> meshes = _builder.AttackMeshesFor(id);
-            while (run == _gridRun) {
-                var playing = new List<UniTask>();
-                for (int r = 0; r < GridRows.Length; r++) {
-                    for (int f = 0; f < Facings; f++) {
-                        int slot = GridRows[r].Slot;
-                        if (parents[r, f] == null || slot < 0 || parents[r, f].transform.childCount == 0) {
-                            continue;
-                        }
-                        GameObject actor = parents[r, f].transform.GetChild(0).gameObject;
-                        string set = _builder.AttackSetFor(id, slot);
-                        if (meshes != null && set != null && actor.GetComponent<DirectionalSprite>() is { } sprite
-                            && actor.GetComponent<ArenaCombatant>() is { } marker) {
-                            playing.Add(actor.AddComponent<AttackSwing>().Play(_ctx, meshes, set, sprite.CurrentOctant,
-                                marker.Extent, slot));
-                        }
-                    }
+        /// <summary>Plays a cell's attack or death run forward and back, over and over, at its own frame times: every
+        /// frame comes round again without waiting for the fight's turn rules (TASK-1212).</summary>
+        private void PingPongCell(GameObject actor, int id, int slot) {
+            var sprite = actor.GetComponent<DirectionalSprite>();
+            List<AttackSwing.Picture> pictures;
+            bool? flip;
+            if (slot == DeathRow) {
+                var corpse = actor.GetComponent<ArenaCorpse>();
+                if (sprite?.Package is { } package) {
+                    CreatureAnimationResolver.PackageRun run =
+                        CreatureAnimationResolver.RunFor(package, CreatureAnimationKind.Death, sprite.CurrentOctant);
+                    (pictures, flip) = (AttackSwing.PackagePictures(sprite, run), run.Mirrored);
+                } else if (corpse != null) {
+                    (pictures, flip) = (DeathCollapse.OriginalPictures(_ctx, corpse.Face, corpse.SetName,
+                        corpse.CollapseLastFrame, corpse.Extent, actor), null);
+                } else {
+                    return;
                 }
-                await UniTask.WhenAll(playing);
-                await UniTask.Delay(600);
-                playing.Clear();
-                for (int f = 0; f < Facings && run == _gridRun; f++) {
-                    Transform cell = parents[GridRows.Length - 1, f]?.transform;
-                    if (cell != null && cell.childCount > 0 && cell.GetChild(0).GetComponent<ArenaCorpse>() is { } corpse) {
-                        playing.Add(corpse.gameObject.AddComponent<DeathCollapse>().Play(_ctx, corpse.Face, corpse.SetName,
-                            corpse.CollapseLastFrame, corpse.Extent));
-                    }
+            } else {
+                var marker = actor.GetComponent<ArenaCombatant>();
+                if (sprite == null || marker == null) {
+                    return;
                 }
-                await UniTask.WhenAll(playing);
-                await UniTask.Delay(1000);
-                // A fallen body stays down: build it standing-to-fall again for the next pass.
-                for (int f = 0; f < Facings && run == _gridRun; f++) {
-                    Transform cell = parents[GridRows.Length - 1, f]?.transform;
-                    if (cell != null && cell.childCount > 0) {
-                        GameObject body = cell.GetChild(0).gameObject;
-                        body.transform.SetParent(null);
-                        Object.Destroy(body);
-                        await BuildCellAsync(cell, id, f, downed: true);
+                (List<AttackSwing.Picture> attack, bool mirrored) = AttackSwing.PicturesFor(actor, _ctx,
+                    _builder.AttackMeshesFor(id), _builder.AttackSetFor(id, slot), sprite.CurrentOctant, marker.Extent, slot);
+                (pictures, flip) = (attack, mirrored);
+            }
+            actor.AddComponent<PingPong>().RunAsync(pictures, flip, _ctx).Forget();
+        }
+
+        /// <summary>Shows a run's pictures 0..n-1..0.. on its sprite, each for its own time.</summary>
+        private sealed class PingPong : MonoBehaviour {
+            public async UniTaskVoid RunAsync(List<AttackSwing.Picture> pictures, bool? flip, WorldEntityRenderContext ctx) {
+                var filter = GetComponent<MeshFilter>();
+                var shown = GetComponent<MeshRenderer>();
+                if (pictures.Count == 0 || filter == null || shown == null) {
+                    return;
+                }
+                for (int i = 0, step = 1; this != null; i += step) {
+                    (Texture2D tex, Mesh mesh, Vector3 scale) = await pictures[i].Build(0);
+                    if (this == null) {
+                        return;
+                    }
+                    if (tex != null && mesh != null) {
+                        filter.sharedMesh = mesh;
+                        shown.sharedMaterial = ctx.GetSpriteMaterial(tex);
+                        shown.enabled = true;
+                        bool mirrored = flip ?? transform.localScale.x < 0f;
+                        transform.localScale = new Vector3(mirrored ? -Mathf.Abs(scale.x) : Mathf.Abs(scale.x), scale.y, scale.z);
+                    }
+                    await UniTask.Delay(System.TimeSpan.FromSeconds(pictures[i].Seconds(false)));
+                    if (i + step < 0 || i + step >= pictures.Count) {
+                        step = pictures.Count > 1 ? -step : 0;
                     }
                 }
             }

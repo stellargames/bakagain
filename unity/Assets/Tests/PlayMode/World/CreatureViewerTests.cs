@@ -82,8 +82,24 @@ namespace BakAgain.Tests.PlayMode.World {
             Transform grid = GameObject.Find("CreatureViewerGrid").transform;
             Assert.That(grid.childCount, Is.GreaterThanOrEqualTo(3 * 8), "idle, walk and death at least, in 8 facings");
             Assert.AreEqual(0, grid.childCount % 8, "every row has all 8 facings");
-            await UniTask.DelayFrame(10);
-            Assert.That(grid.GetComponentsInChildren<AttackSwing>().Length, Is.GreaterThanOrEqualTo(8), "the attack rows play");
+            // Every attack and death cell loops its own run: each shows more than one picture within a few seconds.
+            var seen = new System.Collections.Generic.Dictionary<Transform, System.Collections.Generic.HashSet<Mesh>>();
+            until = Time.realtimeSinceStartup + 4f;
+            while (Time.realtimeSinceStartup < until) {
+                foreach (Transform cell in grid) {
+                    if (!cell.name.StartsWith("Idle") && !cell.name.StartsWith("Walk") && cell.childCount > 0) {
+                        if (!seen.TryGetValue(cell, out var meshes)) {
+                            seen[cell] = meshes = new System.Collections.Generic.HashSet<Mesh>();
+                        }
+                        meshes.Add(cell.GetChild(0).GetComponent<MeshFilter>().sharedMesh);
+                    }
+                }
+                await UniTask.Yield();
+            }
+            Assert.That(seen.Count, Is.GreaterThanOrEqualTo(8), "the death row at least");
+            foreach (var cell in seen) {
+                Assert.That(cell.Value.Count, Is.GreaterThan(1), $"'{cell.Key.name}' plays its run");
+            }
             Click("Grid on/off");
             await UniTask.DelayFrame(10);
             Assert.IsNull(GameObject.Find("CreatureViewerGrid"), "off again: back to one creature");

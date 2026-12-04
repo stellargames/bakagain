@@ -103,18 +103,23 @@ namespace BakAgain.World.Encounters {
         // A package run's own mirror (as AttackSwing's); null for the originals, which keep the builder's.
         private bool? _runMirrored;
 
-        private System.Collections.Generic.List<AttackSwing.Picture> OriginalPictures() {
+        private System.Collections.Generic.List<AttackSwing.Picture> OriginalPictures() =>
+            OriginalPictures(_ctx, _face, _setName, _lastFrame, _extent, gameObject);
+
+        /// <summary>The original death run's pictures: <see cref="FramesFor"/> of the creature's set through the body's face.</summary>
+        internal static System.Collections.Generic.List<AttackSwing.Picture> OriginalPictures(WorldEntityRenderContext ctx,
+            SpriteBMeshFace face, string setName, int lastFrame, int extent, GameObject owner) {
             AnimationDuration duration = DeathRule.Duration;
             var pictures = new System.Collections.Generic.List<AttackSwing.Picture>();
-            foreach (int index in FramesFor(_lastFrame)) {
+            foreach (int index in FramesFor(lastFrame)) {
                 pictures.Add(new AttackSwing.Picture(index, async rung => {
-                    Texture2D tex = await _ctx.LoadSpriteTextureAsync($"{_setName}#{index}", gameObject, rung);
-                    if (tex == null || this == null || _ctx == null) {
+                    Texture2D tex = await ctx.LoadSpriteTextureAsync($"{setName}#{index}", owner, rung);
+                    if (tex == null || owner == null) {
                         return (tex, null, default);
                     }
                     (Mesh mesh, Vector3 scale) = TblSpriteConverter.BuildBillboard(
-                        _face, Mathf.Abs(_extent), tex.width, tex.height);
-                    _ctx.TrackMesh(mesh);
+                        face, Mathf.Abs(extent), tex.width, tex.height);
+                    ctx.TrackMesh(mesh);
                     return (tex, mesh, scale);
                 }, first => AttackSwing.StepSeconds(duration, first)));
             }
