@@ -280,6 +280,11 @@ namespace BakAgain.UI {
             bool saved = false;
             try {
                 saved = await SaveFromBoxes();
+            } catch (Exception e) {
+                // An async void press must not throw: the original shows its line and keeps the
+                // screen (MAINMENU.C:931-933, 971-973), and so must a refused mkdir or listing here.
+                _logger.LogError(e, "Save failed with an exception.");
+                await _dialogManager.ShowById(150); // "...may not have enough free disk space."
             } finally {
                 _saving = saved;
             }

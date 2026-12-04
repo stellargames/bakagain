@@ -99,7 +99,44 @@ namespace BakAgain.Tests.PlayMode.UI {
             await UniTask.Yield();
         });
 
-        private async UniTask OpenAsync() {
+        /// <summary>TASK-1185: a save that THROWS (here a new directory the disk refuses) escaped the
+        /// async void press handler: no dialog, and the guard stayed set, so Save was dead until the screen
+        /// was reopened. The original shows its line and keeps the screen (MAINMENU.C:931-933, 971-973).</summary>
+        [UnityTest]
+        public IEnumerator ASaveThatThrows_ShowsTheFailureLineAndKeepsTheScreen() => UniTask.ToCoroutine(async () => {
+            var scope = Object.FindAnyObjectByType<VContainer.Unity.LifetimeScope>();
+            Assert.IsNotNull(scope, "the test scene's container");
+            _screen = (SaveGameMenu)scope.Container.Resolve(typeof(SaveGameMenu));
+            if (_screen.gameObject.activeSelf) {
+                _screen.gameObject.SetActive(false);
+            }
+            _realSaves = SavesField.GetValue(_screen);
+            _realNavigator = NavigatorField.GetValue(_screen);
+            _realDialogs = DialogsField.GetValue(_screen);
+            var nav = new NoOpNavigator();
+            var dialogs = new HoldingDialogs();
+            SavesField.SetValue(_screen, new OneDirectory { CreateFails = new System.UnauthorizedAccessException("read-only") });
+            NavigatorField.SetValue(_screen, nav);
+            DialogsField.SetValue(_screen, dialogs);
+
+            await OpenAsync("NEWDIR");
+            using var failed = ExpectedLog.CaptureAll(new Regex("read-only"));
+
+            _screen.PrimaryAction(ButtonSave);
+            await UniTask.Yield();
+            Assert.That(dialogs.Shown, Is.EqualTo(new[] { 150 }), "the failure line is shown");
+            Assert.That(nav.Pops, Is.EqualTo(0), "the screen stays");
+            dialogs.Release();
+            await UniTask.Yield();
+            _screen.PrimaryAction(ButtonSave);
+            await UniTask.Yield();
+            Assert.That(dialogs.Shown, Is.EqualTo(new[] { 150, 150 }), "and takes a Save again");
+            dialogs.Release();
+            await UniTask.Yield();
+            Assert.That(failed.Lines.Count, Is.EqualTo(2), "each failure logged once: " + string.Join(" | ", failed.Lines));
+        });
+
+        private async UniTask OpenAsync(string dir = "D0") {
             await _screen.ShowAsync(fade: false);
             var loader = _screen.GetComponent<UserInterfaceLoader>();
             float deadline = Time.realtimeSinceStartup + 15f;
@@ -108,7 +145,7 @@ namespace BakAgain.Tests.PlayMode.UI {
             }
             await UniTask.Yield();
             var text = (string[])TextField.GetValue(_screen);
-            text[0] = "D0";
+            text[0] = dir;
             text[1] = "t1176";
         }
 
@@ -133,7 +170,10 @@ namespace BakAgain.Tests.PlayMode.UI {
             public UniTask<string> EnsureDefaultDirectoryAsync() => UniTask.FromResult("D0.G01");
             public int LowestFreeSlotIndex(string directoryName) => 1;
             public int LowestFreeDirectoryNumber() => -1;
-            public UniTask<string> CreateDirectoryAsync(string baseName) => UniTask.FromResult<string>(null);
+            public System.Exception CreateFails;
+
+            public UniTask<string> CreateDirectoryAsync(string baseName) =>
+                CreateFails != null ? UniTask.FromException<string>(CreateFails) : UniTask.FromResult<string>(null);
             public bool IsValidDirectoryName(string name) => true;
 
             public UniTask<IReadOnlyList<SaveDirectoryInfo>> ListDirectoriesAsync() =>
