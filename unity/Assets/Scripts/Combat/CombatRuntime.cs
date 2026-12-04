@@ -5143,7 +5143,11 @@ namespace BakAgain.Combat {
             Grid.SetOccupied(combatant.X, combatant.Y, false);
             combatant.X = x;
             combatant.Y = y;
-            Grid.SetOccupied(x, y, true);
+            // A walk re-applies its end through here after a hazard on the way may have killed the
+            // walker, and a dead occupant never blocks (CMBTGRID.C:114-119; TASK-1189).
+            if (!combatant.IsDead) {
+                Grid.SetOccupied(x, y, true);
+            }
         }
 
         /// <summary>Whether a tile holds a LIVING combatant — cannon line-of-sight cover.</summary>

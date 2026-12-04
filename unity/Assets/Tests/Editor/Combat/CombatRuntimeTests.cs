@@ -564,6 +564,25 @@ namespace BakAgain.Tests.Editor.Combat {
         }
 
         [Test]
+        public void AWalkerKilledByCrystalGroundDoesNotBlockTheCellItDiedOn() {
+            // TASK-1189: the walk resets the actor to its start and re-applies the end through
+            // MoveTo, which marked the death cell occupied again after Kill had freed it. A dead
+            // occupant never blocks in the original (combatgrid_tile_blockd_cmbt, CMBTGRID.C:114-119),
+            // and measured there the dead walker's tile reads occupant 0.
+            (CombatRuntime runtime, Combatant _, Combatant monster) = MeleeFight();
+            runtime.Grid.SetTerrain(4, 4, CombatTerrain.Crystal);
+            runtime.Grid.SetTerrain(4, 5, CombatTerrain.Crystal);
+            (int startX, int startY) = (monster.X, monster.Y);
+
+            runtime.ResolveEnemyTurn(monster, Melee(), _ => 0);
+
+            Assert.IsTrue(monster.IsDead, "sanity: the crystal killed it");
+            Assert.AreNotEqual((startX, startY), (monster.X, monster.Y), "sanity: it died away from its start");
+            Assert.IsFalse(runtime.Grid.IsBlocked(monster.X, monster.Y), "the cell it died on is free");
+            Assert.IsFalse(runtime.Grid.IsBlocked(startX, startY), "and so is the cell it left");
+        }
+
+        [Test]
         public void AWalkThatStopsShortKeepsItsTargetAndDoesNotSwing() {
             // *** ONLY A REFUSED LAST STEP DROPS THE TARGET. *** combataipath_select_target ends
             // `if (target && not-at-dest && walk_path(actor, 0) == 0) target = 0;` (CMBTAI.C:373-377),
