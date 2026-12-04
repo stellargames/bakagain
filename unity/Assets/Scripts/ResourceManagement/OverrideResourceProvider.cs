@@ -9,6 +9,7 @@ namespace BakAgain.ResourceManagement {
     using System;
     using System.Collections.Generic;
     using System.IO;
+    using System.Linq;
     using UnityEngine;
     using UnityEngine.ResourceManagement.ResourceLocations;
     using UnityEngine.ResourceManagement.ResourceProviders;
@@ -289,8 +290,14 @@ namespace BakAgain.ResourceManagement {
 
         /// <summary>The optional sidecar of an override PNG (<c>&lt;i&gt;.json</c> beside <c>&lt;i&gt;.png</c>), or null.</summary>
         internal static MetaData? ReadMetaData(string pngPath) {
-            string jsonPath = pngPath.Replace(".png", ".json");
-            return File.Exists(jsonPath) ? JsonConvert.DeserializeObject<MetaData>(File.ReadAllText(jsonPath)) : null;
+            // Case-insensitive like the PNG lookup itself: "0.PNG" once read itself as JSON (TASK-1202).
+            string name = Path.GetFileNameWithoutExtension(pngPath) + ".json";
+            string dir = Path.GetDirectoryName(pngPath);
+            string jsonPath = Directory.Exists(dir)
+                ? Directory.EnumerateFiles(dir).FirstOrDefault(f =>
+                    string.Equals(Path.GetFileName(f), name, StringComparison.OrdinalIgnoreCase))
+                : null;
+            return jsonPath != null ? JsonConvert.DeserializeObject<MetaData>(File.ReadAllText(jsonPath)) : null;
         }
 
         internal struct MetaData {

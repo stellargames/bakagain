@@ -32,6 +32,19 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
         }
 
         [Test]
+        public void AnUpperCasePngFindsItsSidecarAndNeverReadsItselfAsJson() {
+            // TASK-1202: "0.PNG".Replace(".png", ".json") is "0.PNG", so the PNG was parsed as JSON.
+            _dir = Path.Combine(Path.GetTempPath(), "bak-t1202-" + System.Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(_dir);
+            string png = Path.Combine(_dir, "0.PNG");
+            File.WriteAllBytes(png, Png(4, 4));
+            Assert.IsNull(OverrideResourceProvider.ReadMetaData(png), "no sidecar: none read");
+
+            File.WriteAllText(Path.Combine(_dir, "0.JSON"), "{\"Width\":42}");
+            Assert.AreEqual(42, OverrideResourceProvider.ReadMetaData(png)?.Width, "an upper-case sidecar is found");
+        }
+
+        [Test]
         public void AnHdOverrideIsSmoothlyFiltered() {
             _texture = OverrideResourceProvider.DecodeOverride("BICONS1.BMX#4", Png(330, 336), displayWidth: 165f);
             Assert.AreEqual(FilterMode.Trilinear, _texture.filterMode);
