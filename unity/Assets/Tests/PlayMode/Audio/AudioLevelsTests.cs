@@ -104,6 +104,22 @@ namespace BakAgain.Tests.PlayMode.Audio {
             foreach (float v in _midi.SfxPlayerVolumes) Assert.AreEqual(0.3f, v, 0.001f, "every MIDI effect player");
         }
 
+        /// <summary>TASK-1205: each play made a new AudioClip and none was destroyed, so native memory
+        /// grew with every hammer strike over a session.</summary>
+        [Test]
+        public void ReplayingOneSampleReusesItsClip() {
+            var strike = new AudioResource("65") { Name = "SWORD2" };
+            strike.Variants[0x00] = new AudioDataResource { WavData = Riff(11025, 2205) };
+            strike.Variants[0x07] = strike.Variants[0x00];
+            _midi.PlaySfx(strike);
+            int after1 = Resources.FindObjectsOfTypeAll<AudioClip>().Length;
+
+            for (int i = 0; i < 5; i++) _midi.PlaySfx(strike);
+
+            Assert.AreEqual(after1, Resources.FindObjectsOfTypeAll<AudioClip>().Length,
+                "five more plays of one sample make no new clips");
+        }
+
         /// <summary>The game's own songs, each a few frames late, as a slow disk would be.</summary>
         private sealed class SlowSongs : BakAgain.ResourceManagement.IResourceProviderService {
             private readonly BakAgain.ResourceManagement.IResourceProviderService _real;

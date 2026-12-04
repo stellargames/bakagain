@@ -111,6 +111,10 @@ namespace BakAgain.Audio {
         }
 
         private void OnDestroy() {
+            foreach (AudioClip clip in _sampleClips.Values) {
+                BakAgain.Utility.UnityObjectUtil.Destroy(clip);
+            }
+            _sampleClips.Clear();
             AudioLevels.Changed -= ApplyLevels;
             if (_preferences != null) {
                 _preferences.Changed -= OnPreferencesChanged;
@@ -313,14 +317,21 @@ namespace BakAgain.Audio {
             }
             _sampleSource.volume = AudioLevels.Sound;
 
-            AudioClip clip = AudioClip.Create(audioResource.Name ?? audioResource.Id.ToString(),
-                pcm.Samples.Length / pcm.Channels, pcm.Channels, pcm.SampleRate, stream: false);
-            clip.SetData(pcm.Samples, 0);
+            // One clip per sample, reused: a clip per play was never destroyed (TASK-1205).
+            if (!_sampleClips.TryGetValue(audioResource.Id, out AudioClip clip) || clip == null) {
+                clip = AudioClip.Create(audioResource.Name ?? audioResource.Id.ToString(),
+                    pcm.Samples.Length / pcm.Channels, pcm.Channels, pcm.SampleRate, stream: false);
+                clip.SetData(pcm.Samples, 0);
+                _sampleClips[audioResource.Id] = clip;
+            }
             _sampleSource.PlayOneShot(clip);
             _sampleEnds[audioResource.Id] = Time.realtimeSinceStartup + clip.length;
             _logger.LogInformation("Playing SAMPLE: {SfxName} (ID: {SfxId}), {Samples} samples at {Rate} Hz",
                 audioResource.Name, audioResource.Id, pcm.Samples.Length, pcm.SampleRate);
         }
+
+        /// <summary>Each sample's clip, by sound id, built on its first play.</summary>
+        private readonly System.Collections.Generic.Dictionary<string, AudioClip> _sampleClips = new();
 
         /// <summary>The one AudioSource digitised samples are mixed through.</summary>
         private AudioSource _sampleSource;
