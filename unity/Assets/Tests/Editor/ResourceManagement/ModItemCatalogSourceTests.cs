@@ -95,6 +95,23 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
             }
         }
 
+        /// <summary>Valid JSON whose field has the wrong type (TASK-1194): the merge's ToObject threw
+        /// out of FromLayers and stopped every New Game and Load while the mod was active.</summary>
+        [Test]
+        public void AWronglyTypedField_IsSkipped_AndItsNeighbourStillApplies() {
+            using (var overrides = new TempOverrideDirectory()) {
+                overrides.Write(ModItemCatalogSource.Directory, "aaa-typo.json",
+                    "{\"Number\":3,\"Price\":\"cheap\"}");
+                overrides.Write(ModItemCatalogSource.Directory, "zzz-good.json",
+                    "{\"Number\":3,\"Name\":\"Survivor\"}");
+                ExpectedLog.Expect(UnityEngine.LogType.Warning, "could not be applied");
+
+                ObjectInfo item = Fold(Shipped()).GetById(ShippedNumber);
+                Assert.AreEqual("Survivor", item.Name, "the good document still applies");
+                Assert.AreEqual(ShippedPrice, item.Price, "and the bad one changed nothing");
+            }
+        }
+
         /// <summary>Without a Number there is nothing to key on, and it cannot be inferred from the
         /// file name — so the document is skipped rather than guessed at.</summary>
         [Test]

@@ -134,8 +134,18 @@ namespace BakAgain.ResourceManagement {
                 // overriding go through one code path. The id is the archive's own resource id and
                 // an added item belongs to no archive entry.
                 : new ObjectInfo(string.Empty);
-            var merged = (ObjectInfo)OverrideJsonMerge.OntoBaseline(
-                document.ToString(), baselineItem, typeof(ObjectInfo), new JsonSerializerSettings());
+            ObjectInfo merged;
+            try {
+                merged = (ObjectInfo)OverrideJsonMerge.OntoBaseline(
+                    document.ToString(), baselineItem, typeof(ObjectInfo), new JsonSerializerSettings());
+            } catch (JsonException ex) {
+                // Valid JSON with a wrongly typed field ("Price": "cheap") throws in the merge's
+                // ToObject; uncaught it stopped every New Game and Load (TASK-1194).
+                ConditionalLoggingExtensions.LogWarning(log,
+                    "Item override {Number} in {File} could not be applied ({Reason}); skipped.",
+                    id, file, ex.Message);
+                return null;
+            }
             if (merged == null) {
                 return null;
             }
