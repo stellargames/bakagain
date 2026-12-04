@@ -252,7 +252,8 @@ namespace BakAgain.UI {
             window.Add(scroller);
 
             float y = 0f;
-            foreach (CreditLine line in credits.Lines) {
+            // The remake's own credits open the scroll; the original team's follow as shipped.
+            foreach (CreditLine line in System.Linq.Enumerable.Concat(BakAgainCredits.Lines, credits.Lines)) {
                 if (line.RareReveal && !revealRare) {
                     continue; // collapsed to zero height except on the rare pass
                 }
