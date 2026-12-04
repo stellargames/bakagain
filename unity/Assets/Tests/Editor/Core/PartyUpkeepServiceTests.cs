@@ -85,6 +85,20 @@ namespace BakAgain.Tests.Editor.Core {
         }
 
         [Test]
+        public void ALoadedGameDropsTheAnnouncementsTheOldOneQueued() {
+            // TASK-1201: a queued "felt ill" outlived a restore and played in the loaded game, writing
+            // the old game's actor and count into its globals. The original plays them inside the hourly
+            // tick (GSTATE.C:351-356), so none can be pending across a load.
+            ConditionEngine.Apply(_session.ConditionsOf(1), ActorCondition.Poisoned, 20);
+            _clock.AdvanceHours(1);
+            Assert.That(_upkeep.PendingAnnouncements, Is.Not.Empty, "sanity: one is queued");
+
+            _clock.LoadTimers(null, 0);   // what every New Game and Load runs after GameSession.Initialize
+
+            Assert.That(_upkeep.PendingAnnouncements, Is.Empty);
+        }
+
+        [Test]
         public void NearDeathOnEveryMemberPutsThePartyDown_AndHealingOneLiftsIt() {
             // TASK-505: the hourly and daily upkeep write Near-death through ConditionEngine.Apply and
             // nothing recomputed the party-down byte there, so a party that collapsed while camping

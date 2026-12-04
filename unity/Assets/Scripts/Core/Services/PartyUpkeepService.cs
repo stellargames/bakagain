@@ -27,6 +27,14 @@ namespace BakAgain.Core.Services {
             _logger = logger;
             _clock.HourElapsed += OnHourElapsed;
             _clock.DayElapsed += OnDayElapsed;
+            _clock.TimersLoaded += OnGameLoaded;
+        }
+
+        // The original plays these inside the hourly tick (GSTATE.C:351-356), so none outlives a
+        // load; queued here, one would name the old game's member in the new one (TASK-1201).
+        private void OnGameLoaded() {
+            _announcements.Clear();
+            _batchFired = false;
         }
 
         /// <summary>
@@ -353,6 +361,7 @@ namespace BakAgain.Core.Services {
         public void Dispose() {
             _clock.HourElapsed -= OnHourElapsed;
             _clock.DayElapsed -= OnDayElapsed;
+            _clock.TimersLoaded -= OnGameLoaded;
         }
     }
 }
