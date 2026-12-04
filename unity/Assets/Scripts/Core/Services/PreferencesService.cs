@@ -159,7 +159,7 @@ namespace BakAgain.Core.Services {
         private void Save() {
             try {
                 string json = JsonConvert.SerializeObject(Current, Formatting.Indented);
-                File.WriteAllText(FilePath, json);
+                GameData.SafeFile.WriteAllText(FilePath, json); // a torn file would reset every preference
                 _logger.LogInformation("Saved preferences to {Path}.", FilePath);
             } catch (Exception e) {
                 _logger.LogError(e, "Failed to save preferences to {Path}.", FilePath);

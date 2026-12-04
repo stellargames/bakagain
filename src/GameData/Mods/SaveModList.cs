@@ -41,20 +41,7 @@ public static class SaveModList {
         var doc = new Document {
             Mods = active.Select(m => (Entry?)new Entry { Id = m.Manifest.Id, Version = m.Manifest.Version.ToString(), Modes = m.Manifest.Modes.Select(x => (string?)x.ToString().ToLowerInvariant()).ToList() }).ToList(),
         };
-        // Written beside, then moved over, so a crash never leaves a half-written sidecar.
-        string path = SidecarPath(savePath);
-        string tmp = path + ".tmp";
-        try {
-            File.WriteAllText(tmp, JsonSerializer.Serialize(doc, Options));
-            if (File.Exists(path)) File.Replace(tmp, path, null);
-            else File.Move(tmp, path);
-        } catch {
-            try {
-                File.Delete(tmp);
-            } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
-            }
-            throw;
-        }
+        SafeFile.WriteAllText(SidecarPath(savePath), JsonSerializer.Serialize(doc, Options));
     }
 
     /// <summary>Empty when there is no sidecar or it is unreadable; entries without an id or version are dropped.</summary>

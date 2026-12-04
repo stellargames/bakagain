@@ -292,16 +292,17 @@ namespace BakAgain.Core.Services {
         public string SlotFullPath(string directoryName, int slotIndex) =>
             Path.Combine(SaveRoot, directoryName, string.Format(SaveSlotFileNameFormat, slotIndex));
 
-        public async UniTask<bool> WriteSlotAsync(string fullPath, byte[] bytes) {
+        public UniTask<bool> WriteSlotAsync(string fullPath, byte[] bytes) {
             try {
                 string directoryName = Path.GetDirectoryName(fullPath);
                 Directory.CreateDirectory(directoryName);
-                await File.WriteAllBytesAsync(fullPath, bytes);
+                // Never over the old save in place: cut off mid-write, that loses the old game too.
+                GameData.SafeFile.WriteAllBytes(fullPath, bytes);
                 _logger.LogInformation("Wrote save {Path} ({Bytes} bytes).", fullPath, bytes.Length);
-                return true;
+                return UniTask.FromResult(true);
             } catch (Exception e) {
                 _logger.LogError(e, "Failed to write save {Path}.", fullPath);
-                return false;
+                return UniTask.FromResult(false);
             }
         }
 

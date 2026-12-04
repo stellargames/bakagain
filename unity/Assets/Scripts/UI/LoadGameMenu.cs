@@ -75,7 +75,23 @@ namespace BakAgain.UI {
 
         protected override void Activate() => DoRestore();
 
+        // A second Enter while the first restore loads reached the busy GameFlow, which refused it, and
+        // this screen then logged a "Restore failed" that never happened. Same guard as SaveGameMenu.DoSave.
+        private bool _restoring;
+
         private async void DoRestore() {
+            if (_restoring) {
+                return;
+            }
+            _restoring = true;
+            try {
+                await RestoreSelected();
+            } finally {
+                _restoring = false;
+            }
+        }
+
+        private async UniTask RestoreSelected() {
             if (_selectedSlot < 0 || _selectedSlot >= _slots.Count) {
                 // "no game selected" — MAINMENU.C:529-531 (TASK-804).
                 await _dialogManager.ShowById(0x8b).AsTask();

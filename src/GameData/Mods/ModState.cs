@@ -25,6 +25,7 @@ public static class ModStateFile {
     public static void Write(string path, IEnumerable<ModStateEntry> entries) {
         string? dir = Path.GetDirectoryName(path);
         if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-        File.WriteAllText(path, JsonSerializer.Serialize(entries, Options));
+        // A torn mods.json reads as empty, which would switch every installed mod on.
+        SafeFile.WriteAllText(path, JsonSerializer.Serialize(entries, Options));
     }
 }
