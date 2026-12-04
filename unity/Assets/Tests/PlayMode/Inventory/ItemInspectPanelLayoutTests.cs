@@ -33,6 +33,7 @@ namespace BakAgain.Tests.PlayMode.Inventory {
     /// given. <see cref="Inset"/> asserts both of those preconditions rather than assuming
     /// them.</para>
     /// </summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class ItemInspectPanelLayoutTests {
         private readonly List<Object> _scratch = new List<Object>();
         private GameObject _go;

@@ -34,6 +34,7 @@ namespace BakAgain.Tests.PlayMode.UI {
     /// only the negative control exposed them, which is why they are described here instead of
     /// committed.</para>
     /// </remarks>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class DialogPanelTornDownDuringTheOpenWipeTests {
         private static readonly Rect AnyRect = new Rect(10f, 10f, 200f, 60f);
 

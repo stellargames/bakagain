@@ -18,6 +18,7 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
     /// duration is reset to the shipped one. The real locator and the real provider step, as in
     /// <see cref="CombatAffinityOverrideTests"/>.
     /// </summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class CreatureAnimationOverrideTests {
         private TempOverrideDirectory _overrides;
 

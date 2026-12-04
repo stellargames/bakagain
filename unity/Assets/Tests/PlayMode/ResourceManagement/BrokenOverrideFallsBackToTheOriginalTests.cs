@@ -15,6 +15,7 @@ namespace BakAgain.Tests.PlayMode.ResourceManagement {
     /// fails to load (here a truncated PNG) used to fail the load outright and blank the image. It now
     /// serves the game's own asset. Real Addressables and both real locators; needs the game data.
     /// </summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class BrokenOverrideFallsBackToTheOriginalTests {
         [SetUp]
         public void RequireShippedGameData() {

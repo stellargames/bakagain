@@ -23,6 +23,7 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
     /// Name-only assertion passes with the merge baseline thrown away. Price is the field that
     /// tells the two apart, which is the whole reason OverrideJsonMerge exists.</para>
     /// </summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class ModItemCatalogSourceTests {
         private const int ShippedNumber = 3;
         private const int ShippedPrice = 250;

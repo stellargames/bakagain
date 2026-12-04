@@ -15,6 +15,7 @@ namespace BakAgain.Tests.Editor.World {
     /// A mod's HD billboard frames (mod system spec 4.2, HD billboard extension): which files a frame
     /// key finds, the sun variants, the sidecar's variation, and mips that keep a cut-out's coverage.
     /// </summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class HdFramesTests {
         private TempOverrideDirectory _mods;
 

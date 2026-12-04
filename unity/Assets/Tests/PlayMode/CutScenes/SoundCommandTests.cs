@@ -26,6 +26,7 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
     /// through, and a command dropped from it fails differently from one that runs and does
     /// nothing.</para>
     /// </summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class SoundCommandTests {
         private GameObject _host;
         private CutsceneState _state;

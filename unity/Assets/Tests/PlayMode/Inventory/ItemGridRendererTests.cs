@@ -34,6 +34,7 @@ namespace BakAgain.Tests.PlayMode.Inventory {
     /// is verified in-Editor) — <c>Render</c> is called with a null resources argument, which the
     /// renderer treats as "skip the icon load".</para>
     /// </summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class ItemGridRendererTests {
         private readonly List<GameObject> _spawned = new();
         private readonly List<Object> _scratchAssets = new();

@@ -21,6 +21,7 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
     /// snap the picture back to full colour — the change looks like a tidy-up and is a visible
     /// regression, which is why it is pinned here.
     /// </remarks>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class FadeCommandTests {
         private const int FullPalette = 256;
 

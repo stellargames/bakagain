@@ -15,6 +15,7 @@ namespace BakAgain.Tests.PlayMode.World {
     /// other combatant: the animator walks all of them in one loop, and an exception there froze the whole arena
     /// (TASK-1166 final review). The reader now refuses such a package; this guards the loop itself.
     /// </summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class IdleSurvivesABadPackageTests {
         [UnityTest]
         public IEnumerator ABrokenPackageActorDoesNotFreezeTheOthers() {

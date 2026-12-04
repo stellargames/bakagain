@@ -24,6 +24,7 @@ namespace BakAgain.Tests.PlayMode.Inventory {
     /// numbers baked in — is pinned separately by
     /// <see cref="Walk_ReadsItsGeometryFromTheLayout_NotFromConstants"/>.</para>
     /// </summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class ItemStatsTextTests {
         private static ObjectInfo Obj(ObjectType type, int swingDmg = 0, int thrustDmg = 0,
             int swingAcc = 0, int thrustAcc = 0, Race race = 0, int equipMask = 0) =>

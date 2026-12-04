@@ -7,6 +7,7 @@ namespace BakAgain.Tests.Editor.UI {
     using UnityEngine.TestTools;
     using UnityEngine.UIElements;
 
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class LayoutApplierTests {
         [Test]
         public void ToStyleLength_PxBecomesPixelUnit() {

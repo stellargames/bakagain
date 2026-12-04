@@ -10,6 +10,7 @@ namespace BakAgain.Tests.Editor.Core {
     /// The session half of the discard-to-ground path (task-47): resolving where a dropped item
     /// goes, and keeping the location index honest as pool slots are claimed and released.
     /// </summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     [TestFixture]
     public class GameSessionGroundDropTests {
         private const SaveGameContainerDataType PoolFlags =

@@ -11,6 +11,7 @@ namespace BakAgain.Tests.PlayMode.UI.Localization {
     /// <summary>
     /// A PO pack in the override folder reaches the UI strings through the real loader (TASK-773).
     /// </summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class LanguagePackLoadTests {
         private string _dir;
         private string _savedLanguage;

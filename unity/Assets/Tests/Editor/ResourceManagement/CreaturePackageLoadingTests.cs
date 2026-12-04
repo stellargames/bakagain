@@ -23,6 +23,7 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
     /// from that drawing set. The real locator and the real provider step, as in
     /// <see cref="CreatureAnimationOverrideTests"/>; the packages are synthetic (a 2x1 sheet made here).
     /// </summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class CreaturePackageLoadingTests {
         private TempOverrideDirectory _overrides;
         private ExpectedLog.Capture _packageNotes;

@@ -30,6 +30,7 @@ namespace BakAgain.Tests.PlayMode.World {
     /// "goblin" (creature 7): a COMBAT.TBL entry whose frames are 10x10 original pixels with the feet at (5, 9), and a
     /// package whose 10x10 frames have the same anchor, so the two must stand on the same spot at the same size.
     /// </summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class CreaturePackageDrawTests {
         private const int Goblin = 7;
         private const int FrameW = 10, FrameH = 10, AnchorX = 5, AnchorY = 9, Extent = 64;
@@ -588,7 +589,7 @@ namespace BakAgain.Tests.PlayMode.World {
         [UnityTest]
         public IEnumerator ABrokenReferenceDrawsTheOriginalAndLogsOnce() => UniTask.ToCoroutine(async () => {
             UseByReference(new[] { (9, "GOB1#9999") });
-            ExpectedLog.Expect(LogType.Error, new Regex("^Creature package '7': .*GOB1#9999"));
+            ExpectedLog.Expect(LogType.Error, new Regex("Creature package '7': .*image 9999 of GOB1"));
 
             (GameObject first, _) = await BuildAsync(downed: false);
             (GameObject second, _) = await BuildAsync(downed: false);
@@ -596,6 +597,7 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.IsNull(first.GetComponent<DirectionalSprite>().Package, "the original is drawn");
             Assert.IsNull(second.GetComponent<DirectionalSprite>().Package, "and for the next actor too");
             Assert.AreEqual(FrameW * 5, first.GetComponent<MeshRenderer>().sharedMaterial.mainTexture.width, "the original's bitmap");
+            Assert.IsFalse(_packageNotes.Lines.Exists(l => l.Contains("image 9999 of GOB1")), "logged once, not again for the second actor");
         });
 
         /// <summary>A by-reference package whose PNG palette is not the game's would draw the game's pens through the
@@ -604,7 +606,7 @@ namespace BakAgain.Tests.PlayMode.World {
         public IEnumerator AByReferencePackageWithoutTheGamePaletteDrawsTheOriginal() => UniTask.ToCoroutine(async () => {
             _provider.Register("GOB1.BMX", Images("GOB1", SheetFrames, i => (byte)(i + 2)));
             UseByReference(Enumerable.Range(0, SheetFrames).Select(i => (i, $"GOB1#{i}")), gamePalette: false);
-            ExpectedLog.Expect(LogType.Error, new Regex("^Creature package '7': .*game palette"));
+            ExpectedLog.Expect(LogType.Error, new Regex("Creature package '7': .*game palette"));
 
             (GameObject first, _) = await BuildAsync(downed: false);
             (GameObject second, _) = await BuildAsync(downed: false);
@@ -612,6 +614,7 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.IsNull(first.GetComponent<DirectionalSprite>().Package, "the original is drawn");
             Assert.IsNull(second.GetComponent<DirectionalSprite>().Package, "and for the next actor too");
             Assert.AreEqual(FrameW * 5, first.GetComponent<MeshRenderer>().sharedMaterial.mainTexture.width, "the original's bitmap");
+            Assert.IsFalse(_packageNotes.Lines.Exists(l => l.Contains("game palette")), "logged once, not again for the second actor");
         });
 
         /// <summary>Composing through a colour set copies the pixels: the ImageSet the original is drawn from is shared

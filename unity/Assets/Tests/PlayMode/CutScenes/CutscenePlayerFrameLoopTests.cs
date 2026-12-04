@@ -21,6 +21,7 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
     /// to the state the way a real command would. That is the whole seam: the loop's job is to
     /// decide the ORDER, and the order is exactly what the recording shows.</para>
     /// </remarks>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class CutscenePlayerFrameLoopTests {
         /// <summary>Records the frames it processed, and can act on the state per frame.</summary>
         private sealed class ScriptedProcessor : ICutsceneFrameProcessor {

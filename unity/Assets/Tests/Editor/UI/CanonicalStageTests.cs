@@ -10,6 +10,7 @@ namespace BakAgain.Tests.Editor.UI {
     using UnityEngine.TestTools;
     using UnityEngine.UIElements;
 
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class CanonicalStageTests {
         [Test]
         public void Contain_GivesAFixedBoxOfTheFramesDimensions_FlexCentered() {

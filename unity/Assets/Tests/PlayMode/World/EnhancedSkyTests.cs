@@ -13,6 +13,7 @@ namespace BakAgain.Tests.PlayMode.World {
     /// The Enhanced sky's switches (spec 2026-10-15-enhanced-sky-design): what exists with Sky and
     /// Lighting on or off, over the map, underground, and after the zone is torn down.
     /// </summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class EnhancedSkyTests {
         private static readonly int SunTintId = Shader.PropertyToID("_BakSunTint");
         private static long At(int hour) => hour * (long)GameTime.UnitsPerHour;

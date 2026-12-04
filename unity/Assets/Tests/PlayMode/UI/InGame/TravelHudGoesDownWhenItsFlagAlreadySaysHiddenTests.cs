@@ -17,6 +17,7 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
     /// <para>Measured in Romney 2026-09-23: <c>active=True IsVisible=False</c>, and in that state
     /// the location screen (sortingOrder -3) draws behind the HUD (-2).</para>
     /// </remarks>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     [TestFixture]
     public class TravelHudGoesDownWhenItsFlagAlreadySaysHiddenTests {
         private GameObject _go;

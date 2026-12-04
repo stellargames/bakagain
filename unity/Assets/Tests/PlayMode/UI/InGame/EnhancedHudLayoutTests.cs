@@ -21,6 +21,7 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
     /// <see cref="WorldViewportView"/> — the arrangement the travel screen has in full-screen.
     /// </summary>
     /// <remarks>Run at 16:9 desktop, the owner's 20:9 phone (SM-A525F) and 4:3 (TASK-939/940).</remarks>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     [RequiresShippedGameData]
     [TestFixture(1920u, 1080u)]
     [TestFixture(2400u, 1080u)]

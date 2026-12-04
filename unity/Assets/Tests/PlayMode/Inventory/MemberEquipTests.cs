@@ -19,6 +19,7 @@ namespace BakAgain.Tests.PlayMode.Inventory {
     ///     equip Armor + Staff; a non-caster Armor + Sword + Crossbow.
     /// Both are pure functions so they can be pinned here without a live REQ build.
     /// </summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class MemberEquipTests {
         // The shipped geometry. The hit-test tests below assert against the real box because the
         // original's edge behaviour is what they exist to pin; the reflow test uses a synthetic

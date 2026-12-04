@@ -6,6 +6,7 @@ namespace BakAgain.Tests.PlayMode.UI.Navigation {
     using NUnit.Framework;
     using UnityEngine.TestTools;
 
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class ScreenNavigatorTests {
         private sealed class RecordingScreen : IScreen {
             private readonly List<string> _log;

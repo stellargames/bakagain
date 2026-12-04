@@ -14,6 +14,7 @@ namespace BakAgain.Tests.Editor.UI {
     using Templates = GameData.Resources.Text.UiTemplates;
 
     /// <summary>The Mods screen's draft (mod system spec 4.6): nothing changes on disk until Save.</summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class ModsScreenTests {
         private TempOverrideDirectory _dev;
         private EnhancedPrefsStash _enhanced;

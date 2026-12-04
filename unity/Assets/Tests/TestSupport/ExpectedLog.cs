@@ -1,5 +1,3 @@
-[assembly: BakAgain.Tests.TestSupport.CheckExpectedLog]
-
 namespace BakAgain.Tests.TestSupport {
     using System;
     using System.Collections.Generic;
@@ -7,6 +5,7 @@ namespace BakAgain.Tests.TestSupport {
     using NUnit.Framework;
     using NUnit.Framework.Interfaces;
     using UnityEngine;
+    using UnityEngine.TestTools;
     using Object = UnityEngine.Object;
 
     /// <summary>
@@ -18,8 +17,8 @@ namespace BakAgain.Tests.TestSupport {
     /// errors on 2026-10-26 — and a real one hid among them (owner: errors are never noise;
     /// TASK-1004). This installs one handler on <c>Debug.unityLogger</c>, which the game's
     /// <c>LogManager</c> writes through too: a line matching the next pending expectation of its type
-    /// is swallowed, everything else passes on unchanged. <see cref="CheckExpectedLogAttribute"/>
-    /// fails a test whose expected line never came, which is what LogAssert.Expect gave us.
+    /// is swallowed, everything else passes on unchanged. <see cref="CheckExpectedLogAttribute"/>, on the
+    /// fixture, fails a test whose expected line never came, which is what LogAssert.Expect gave us.
     /// </remarks>
     public static class ExpectedLog {
         private static readonly List<(LogType Type, Regex Pattern)> Pending = new();
@@ -29,9 +28,20 @@ namespace BakAgain.Tests.TestSupport {
 
         /// <summary>Expects one line of <paramref name="type"/> matching <paramref name="pattern"/>.</summary>
         public static void Expect(LogType type, Regex pattern) {
+            RequireTheCheck();
             Install();
             lock (Gate) {
                 Pending.Add((type, pattern));
+            }
+        }
+
+        // Without the attribute on the fixture nothing fails a line that never came (TASK-1169).
+        private static void RequireTheCheck() {
+            string fixture = TestContext.CurrentContext?.Test?.ClassName;
+            Type type = fixture == null ? null : typeof(ExpectedLog).Assembly.GetType(fixture);
+            if (type != null && !Attribute.IsDefined(type, typeof(CheckExpectedLogAttribute), true)) {
+                throw new InvalidOperationException(
+                    $"{type.Name} uses ExpectedLog.Expect without [CheckExpectedLog]: a missing line would pass.");
             }
         }
 
@@ -121,18 +131,22 @@ namespace BakAgain.Tests.TestSupport {
     }
 
     /// <summary>Fails a test that expected a line through <see cref="ExpectedLog"/> and never got it.</summary>
-    [AttributeUsage(AttributeTargets.Assembly)]
-    public sealed class CheckExpectedLogAttribute : Attribute, ITestAction {
-        public ActionTargets Targets => ActionTargets.Test;
+    /// <remarks>Unity's PlayMode runner does not run an assembly-level NUnit <c>ITestAction</c>, so the
+    /// check never ran and a missing line passed (TASK-1169); <c>IOuterUnityTestAction</c> is what it runs.</remarks>
+    [AttributeUsage(AttributeTargets.Class, Inherited = true)]
+    public sealed class CheckExpectedLogAttribute : Attribute, IOuterUnityTestAction {
+        public System.Collections.IEnumerator BeforeTest(ITest test) {
+            ExpectedLog.TakeUnmet();
+            yield break;
+        }
 
-        public void BeforeTest(ITest test) => ExpectedLog.TakeUnmet();
-
-        public void AfterTest(ITest test) {
+        public System.Collections.IEnumerator AfterTest(ITest test) {
             List<(LogType Type, Regex Pattern)> unmet = ExpectedLog.TakeUnmet();
             if (unmet.Count > 0) {
                 Assert.Fail("expected log line(s) never came: "
                     + string.Join(" | ", unmet.ConvertAll(u => u.Type + " /" + u.Pattern + "/")));
             }
+            yield break;
         }
     }
 }

@@ -17,6 +17,7 @@ namespace BakAgain.Tests.PlayMode.UI.Navigation {
     /// rather than at the two places that compute "the screen changed" — both are synchronous, so
     /// neither can hold a transition open while the screen darkens.
     /// </remarks>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class ScreenNavigatorFadeTests {
         private sealed class RecordingFade : IScreenFade {
             public readonly List<string> Calls = new List<string>();

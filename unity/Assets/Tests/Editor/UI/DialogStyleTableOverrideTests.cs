@@ -26,6 +26,7 @@ namespace BakAgain.Tests.Editor.UI {
     /// <i>percent</i>). Every assertion carries its unit, because a unit-blind assertion passes
     /// against a wrong unit and this project has shipped that defect four times.</para>
     /// </summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class DialogStyleTableOverrideTests {
         // Shipped row 2 — the default fallback style, the one most dialogs render with.
         private const int ShippedRow = 2;

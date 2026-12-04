@@ -12,6 +12,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
     /// and back, a drop finds a moved portrait from the sheet, and the touch rule and the verbs behave
     /// as designed. The rules themselves stay in the faithful code these call.
     /// </summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class EnhancedInventoryLayoutTests {
         private const BindingFlags Any = BindingFlags.NonPublic | BindingFlags.Instance;
         private static readonly string[] Chrome =

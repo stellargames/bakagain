@@ -15,6 +15,7 @@ namespace BakAgain.Tests.PlayMode.UI {
     using UnityEngine.UIElements;
 
     /// <summary>What a pick does (TASK-1014): a desktop folder, zip or installer, and what the Android copy staged.</summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class SetupWizardPickTests {
         private static readonly string Original = Path.Combine(Application.persistentDataPath, "original");
         private static readonly string Stash = Original + "-stashed-by-test";

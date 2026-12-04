@@ -21,6 +21,7 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
     /// Installed mods as override layers (mod system spec 4.4): the inbox install, the lookup order
     /// and the bottom-up merge of partial documents.
     /// </summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class ModLayersTests {
         private TempOverrideDirectory _dev;
         private EnhancedPrefsStash _enhanced;

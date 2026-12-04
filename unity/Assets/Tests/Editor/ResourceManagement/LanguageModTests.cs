@@ -10,6 +10,7 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
     using UnityEngine.TestTools;
 
     /// <summary>A language pack installed as a <c>language</c> mod is offered and applied like a dev-folder pack (mod system spec 4.5).</summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class LanguageModTests {
         private const string Po = "msgid \"\"\nmsgstr \"\"\n\"Language: xx\\n\"\n\nmsgctxt \"k\"\nmsgid \"a\"\nmsgstr \"b\"\n";
 
