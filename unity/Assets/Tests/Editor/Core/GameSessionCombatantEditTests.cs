@@ -79,6 +79,18 @@ namespace BakAgain.Tests.Editor.Core {
         }
 
         [Test]
+        public void ARetreatsCellsAreWhereTheNextFightFieldsTheEnemy() {
+            // TASK-1183: re-engaging in the same session fielded the enemy on its LOADED cell while the
+            // save held the retreat's. The original reads the one TEMP.GAM record for both (CBENC.C:76-79).
+            var session = new GameSession();
+            session.SetRosterActorForTest(400, Stats(9), creatureType: 9, gridX: 2, gridY: 4);
+
+            session.StageCombatantEdits(new[] { new DirtyCombatantEdit(400, Record(0)) });   // stood at (6,7)
+
+            Assert.AreEqual((6, 7), session.GridPositionOf(400));
+        }
+
+        [Test]
         public void ReadingTheEditsDoesNotConsumeThem() {
             // *** Deliberately not cleared, like DirtyGlobalFlags. *** The writer patches these onto
             // a CLONE of the backing body every time, so re-applying the same record is a no-op —

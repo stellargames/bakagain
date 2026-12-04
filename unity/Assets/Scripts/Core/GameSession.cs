@@ -331,7 +331,6 @@ namespace BakAgain.Core {
 
         // Where each actor stood on the combat grid when the fight was saved. Flattened alongside
         // the creature types for the same reason: one small array beats keeping 1730 parsed records.
-        private (byte X, byte Y)[] _gridPositions = Array.Empty<(byte, byte)>();
 
         // Encounter number -> the actor slots that encounter fields. Section 1's 700 enemy-party
         // records; the extractor has already dropped the -1 fillers.
@@ -426,10 +425,10 @@ namespace BakAgain.Core {
         /// Desired rather than final: two actors can share a saved tile, and terrain can block one,
         /// so the placement pass resolves it. See <c>CombatPlacement.FindTile</c>.
         /// </remarks>
+        // Read off the live record, which a fight's write-back updates (StageCombatantEdits): one
+        // TEMP.GAM in the original, so a re-engage fields the enemy where the last fight left it (TASK-1183).
         public (int X, int Y) GridPositionOf(int actorSlot) =>
-            actorSlot >= 0 && actorSlot < _gridPositions.Length
-                ? (_gridPositions[actorSlot].X, _gridPositions[actorSlot].Y)
-                : (0, 0);
+            CombatRecordOf(actorSlot) is { } record ? (record.XOnGrid, record.YOnGrid) : (0, 0);
 
         /// <summary>
         /// The creature class of an actor the roster names — <see cref="Combatant.ClassId"/>'s value.
@@ -1113,11 +1112,8 @@ namespace BakAgain.Core {
             _combatantEdits = null;
 
             _creatureTypes = new int[_combatActors.Length];
-            _gridPositions = new (byte, byte)[_combatActors.Length];
             for (int i = 0; i < _combatActors.Length; i++) {
                 _creatureTypes[i] = _combatActors[i]?.CreatureType ?? 0;
-                _gridPositions[i] = ((byte)(_combatActors[i]?.XOnGrid ?? 0),
-                    (byte)(_combatActors[i]?.YOnGrid ?? 0));
             }
             Source = source;
             _backingBody = saveGame.TempGameData ?? Array.Empty<byte>();
@@ -2963,14 +2959,8 @@ namespace BakAgain.Core {
                 Array.Copy(_creatureTypes, grownTypes, _creatureTypes.Length);
                 _creatureTypes = grownTypes;
             }
-            if (actorSlot >= _gridPositions.Length) {
-                var grownPos = new (byte, byte)[actorSlot + 1];
-                Array.Copy(_gridPositions, grownPos, _gridPositions.Length);
-                _gridPositions = grownPos;
-            }
             _rosterStats[actorSlot] = stats;
             _creatureTypes[actorSlot] = creatureType;
-            _gridPositions[actorSlot] = (gridX, gridY);
 
             // *** THE COMBAT RECORD TOO, because that is where "is it dead" lives. ***
             // RosterActorIsFlaggedDead reads CombatStatus (the CombatantState flags byte), which is
