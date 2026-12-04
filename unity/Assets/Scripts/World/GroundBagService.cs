@@ -130,12 +130,24 @@ namespace BakAgain.World {
                 container.HeaderDirty = true;
             }
 
+            // Claimed before the model loads: a Despawn or a zone change during the await removes the
+            // claim, and the late object is then destroyed rather than left untracked (TASK-1207).
+            ZoneContext zone = _zone;
+            _spawned[container] = null;
             Vector3 position = BakCoordinateConverter.ConvertPosition(container.X, container.Y, 0);
             GameObject go = await WorldEntityBuilder.Build(
                 entry, typeId, position, Quaternion.identity,
-                _zone.Parent, _zone.Parent, _zone.RenderContext, _zone.ModelLoader);
+                zone.Parent, zone.Parent, zone.RenderContext, zone.ModelLoader);
 
+            bool stillWanted = _zone == zone && _spawned.TryGetValue(container, out GameObject claim) && claim == null;
+            if (!stillWanted) {
+                if (go != null) {
+                    Object.Destroy(go);
+                }
+                return;
+            }
             if (go == null) {
+                _spawned.Remove(container);
                 _logger.LogWarning("{Prefix} entity at ({X}, {Y}) in zone {Zone} was not renderable.",
                     namePrefix, container.X, container.Y, container.Zone);
                 return;
