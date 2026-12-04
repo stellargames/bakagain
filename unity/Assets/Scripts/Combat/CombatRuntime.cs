@@ -6221,6 +6221,13 @@ namespace BakAgain.Combat {
 
                 Combatant next = Encounter.PickNext();
                 if (next == null) {
+                    // Nobody at all could be picked, the last enemy held too: the advance returns
+                    // with no actor and the defeat test counts a held member as down (COMBAT.C:
+                    // 1449-1456, 2576-2587). Returning with the fight on left the arena up with no
+                    // menu (TASK-1199).
+                    if (!Encounter.IsOver() && !Encounter.PartyCanAct()) {
+                        Encounter.PartyOutOfAction = true;
+                    }
                     return null;
                 }
 

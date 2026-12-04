@@ -1333,6 +1333,22 @@ namespace BakAgain.Tests.Editor.Combat {
             Assert.AreEqual(before, member.Health + member.Stamina, "the skin still held when the poison ticked");
         }
 
+        /// <summary>TASK-1199: with the last enemy held too, the first round boundary's pick finds nobody
+        /// at all; the advance returned null with the fight not over, and the arena stood with no menu.
+        /// The original counts a held member as down there (COMBAT.C:1449-1456, 2576-2587).</summary>
+        [Test]
+        public void APartyHeldWholeLosesEvenWhenTheEnemyIsHeldToo() {
+            (CombatRuntime runtime, Combatant member, Combatant monster) = MeleeFight();
+            monster.X = member.X + 4;
+            runtime.Encounter.Effects.Register(member, GameData.Resources.Spells.SpellIds.DespairThyEyes, 2, 50);
+            runtime.Encounter.Effects.Register(monster, GameData.Resources.Spells.SpellIds.GriefOfAThousandNights, 2, 50);
+            Assert.IsTrue(member.Incapacitated && monster.Incapacitated, "the control: both sides held");
+
+            Assert.IsNull(runtime.AdvanceToPartyTurn(resolveEnemyTurn: _ => { }));
+
+            Assert.IsTrue(runtime.Encounter.IsOver(), "nobody in the party can act: the fight is lost");
+        }
+
         [Test]
         public void TheOutgoingMembersTurnIsDrawnBeforeTheNextActorGoes() {
             (CombatRuntime runtime, Combatant member, Combatant monster) = MeleeFight();
