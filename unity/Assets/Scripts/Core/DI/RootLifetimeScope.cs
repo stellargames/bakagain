@@ -292,6 +292,7 @@ namespace BakAgain.Core.DI {
             builder.Register<BookTestState>(Lifetime.Singleton);
             builder.Register<WorldTestState>(Lifetime.Singleton);
             builder.Register<ModelDebugState>(Lifetime.Singleton);
+            builder.Register<CreatureViewerState>(Lifetime.Singleton);
             builder.Register<TestCutsceneState>(Lifetime.Singleton);
             builder.Register<PlayCutsceneState>(Lifetime.Singleton);
 #endif

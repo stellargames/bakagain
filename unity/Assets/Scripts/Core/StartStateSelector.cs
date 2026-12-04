@@ -42,7 +42,8 @@ namespace BakAgain.Core {
         public StartStateSelector(ILogger<StartStateSelector> logger, IGameFlow flow, ISaveGameDirectoryService saves
 #if UNITY_EDITOR
             , BookTestState bookTest, TestCutsceneState testCutscene,
-            ModelDebugState modelDebug, WorldTestState worldTest, PlayCutsceneState playCutscene
+            ModelDebugState modelDebug, WorldTestState worldTest, PlayCutsceneState playCutscene,
+            CreatureViewerState creatureViewer
 #endif
             ) {
             _logger = logger;
@@ -59,6 +60,7 @@ namespace BakAgain.Core {
                 new Entry("[dbg] Cutscene Test", "TestCutsceneState", testCutscene.RunAsync),
                 new Entry("[dbg] Play Cutscene", "PlayCutsceneState", playCutscene.RunAsync),
                 new Entry("[dbg] Model Debug", "ModelDebugState", modelDebug.RunAsync),
+                new Entry("[dbg] Creature Viewer", "CreatureViewerState", creatureViewer.RunAsync),
                 new Entry("[dbg] World Test", "WorldTestState", worldTest.RunAsync),
 #endif
             };

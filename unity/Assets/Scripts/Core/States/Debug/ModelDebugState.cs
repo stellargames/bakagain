@@ -120,11 +120,7 @@ namespace BakAgain.Core.States.Debug {
             // The runtime has no uGUI EventSystem (UI is UI Toolkit; TASK-803 found the same with
             // the full map's Exit button), so without one every button on this panel is dead.
             // The viewer is an Editor-only debug state, so it brings its own.
-            if (UnityEngine.EventSystems.EventSystem.current == null) {
-                new GameObject("ModelDebugEventSystem", typeof(UnityEngine.EventSystems.EventSystem),
-                    typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule))
-                    .transform.SetParent(canvasGO.transform, false);
-            }
+            BakAgain.UI.InputCore.InputCoreInstaller.EnsureUguiEventSystem(canvasGO.transform, "ModelDebugEventSystem");
 
             // Background panel
             var panelGO = new GameObject("Panel");

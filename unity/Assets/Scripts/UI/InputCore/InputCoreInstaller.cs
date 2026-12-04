@@ -7,6 +7,17 @@ namespace BakAgain.UI.InputCore {
     // tests, so the wiring is verified without loading a scene. Registers the ownership stack + intent
     // seam, the agent/test UiDriver hook, the action-map context, and the device InputAdapter.
     public static class InputCoreInstaller {
+        /// <summary>
+        /// Gives a uGUI debug panel the EventSystem the runtime lacks (its UI is UI Toolkit), parented to
+        /// the panel. Debug states only: the game's own screens never need one.
+        /// </summary>
+        public static void EnsureUguiEventSystem(UnityEngine.Transform parent, string name) {
+            if (UnityEngine.EventSystems.EventSystem.current == null) {
+                new UnityEngine.GameObject(name, typeof(UnityEngine.EventSystems.EventSystem),
+                    typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule)).transform.SetParent(parent, false);
+            }
+        }
+
         /// <summary>Registers the input core. <paramref name="pointerOverride"/>/<paramref name="gameplayOverride"/>
         /// are an optional test/agent seam: when supplied, that instance is registered for
         /// <see cref="IPointer"/>/<see cref="IGameplayInput"/> (and becomes the resolved

@@ -1,0 +1,332 @@
+namespace BakAgain.Core.States.Debug {
+    using System.Collections.Generic;
+    using System.Linq;
+    using BakAgain.ResourceManagement;
+    using BakAgain.ResourceManagement.Converters;
+    using BakAgain.World;
+    using BakAgain.World.Encounters;
+    using BakAgain.World.Rendering;
+    using Cysharp.Threading.Tasks;
+    using GameData.Resources.Combat;
+    using GameData.Resources.Palette;
+    using GameData.Resources.World;
+    using Microsoft.Extensions.Logging;
+    using TMPro;
+    using UnityEngine;
+    using UnityEngine.UI;
+    using Color = UnityEngine.Color;
+
+    /// <summary>
+    /// Every creature, every animation, through the arena's own drawing path, with whatever mods are active
+    /// (TASK-1210): for checking the Smooth Animation mod's in-between frames and the sprite shaders.
+    /// </summary>
+    public class CreatureViewerState {
+        private const int Zone = 1;
+        private const float GaitSeconds = 0.12f;
+
+        private readonly ILogger<CreatureViewerState> _logger;
+        private readonly IResourceProviderService _resources;
+
+        private Camera _camera;
+        private GameObject _root;
+        private WorldEntityRenderContext _ctx;
+        private EncounterActorSpriteBuilder _builder;
+        private SpellVfx _vfx;
+        private List<(int Id, string Name)> _creatures = new();
+        private int _index;
+        private short _facing;
+        private GameObject _actor;
+        private GameObject _source;
+        private readonly Combatant _target = new();
+        private readonly Combatant _caster = new();
+        private string _mode = "Idle";
+        private bool _paused;
+        private float _nextGait;
+        private TextMeshProUGUI _title;
+        private TextMeshProUGUI _readout;
+
+        public CreatureViewerState(ILogger<CreatureViewerState> logger, IResourceProviderService resources) {
+            _logger = logger;
+            _resources = resources;
+        }
+
+        public async UniTask RunAsync() {
+            foreach (Camera cam in Camera.allCameras) {
+                cam.enabled = false;
+            }
+            _camera = new GameObject("CreatureViewerCamera").AddComponent<Camera>();
+            _camera.tag = "MainCamera";
+            _camera.clearFlags = CameraClearFlags.SolidColor;
+            _camera.backgroundColor = new Color(0.25f, 0.3f, 0.25f);
+            _camera.nearClipPlane = 0.1f;
+            _root = new GameObject("CreatureViewerRoot");
+            _source = new GameObject("SpellSource");
+            _source.transform.SetParent(_root.transform);
+
+            PaletteResource palette = await _resources.LoadAssetAsync<PaletteResource>($"Z{Zone:D2}.PAL", _root);
+            _ctx = WorldEntityRenderContext.Create(palette.Colors.ToUnity(), new WorldRenderProfile());
+            _ctx.ResourceProvider = _resources;
+            _builder = new EncounterActorSpriteBuilder(_resources, _logger);
+            _vfx = new SpellVfx(c => c == _target ? _actor?.transform : _source.transform, () => _root.transform,
+                () => _ctx.Palette, () => _camera,
+                (id, parent) => _builder.BuildEffectSpriteAsync(id, Zone, parent, _ctx, _root),
+                () => Quaternion.identity, (who, cells) => new List<Vector3>());
+
+            var bitmaps = await _resources.LoadAssetAsync<GameData.Resources.Creature.CreatureBitmaps>("BNAMES.DAT", _root);
+            _creatures = bitmaps.Creatures.Select(c => (c.CreatureId, c.Name)).OrderBy(c => c.CreatureId).ToList();
+            BuildUi();
+            _root.AddComponent<Ticker>().Tick = Tick;
+            await ShowAsync();
+        }
+
+        // ---- the creature -----------------------------------------------------------------------------------------
+
+        private async UniTask ShowAsync(bool downed = false) {
+            if (_actor != null) {
+                Object.Destroy(_actor);
+            }
+            if (_creatures.Count == 0) {
+                return;
+            }
+            (int id, string name) = _creatures[_index];
+            var placed = new[] { new EncounterActorPlacement.Placed(0, id, 0, 0, _facing, roams: false, downed: downed) };
+            int before = _root.transform.childCount;
+            if (await _builder.BuildAsync(placed, _root.transform, _ctx, _camera, _root, arena: true) == 0) {
+                _title.text = $"{id} {name}: not drawn (see the log)";
+                _actor = null;
+                return;
+            }
+            _actor = _root.transform.GetChild(before).gameObject;
+            Frame();
+            _title.text = $"{id} {name}  ({_index + 1}/{_creatures.Count})"
+                + (_actor.GetComponent<DirectionalSprite>()?.Package != null ? "  [package]" : "  [original]");
+        }
+
+        private void Frame() {
+            Bounds b = _actor.GetComponent<Renderer>().bounds;
+            float d = Mathf.Max(b.size.y, b.size.x) * 1.2f + 0.5f;
+            Vector3 centre = b.center;
+            _camera.transform.position = centre + new Vector3(0f, 0f, -d);
+            _camera.transform.LookAt(centre);
+            _source.transform.position = centre + new Vector3(-d * 0.6f, 0f, 0f);
+        }
+
+        private DirectionalSprite Sprite => _actor != null ? _actor.GetComponent<DirectionalSprite>() : null;
+
+        private void Turn(int eighths) {
+            _facing = unchecked((short)(_facing + eighths * 0x2000));
+            if (Sprite is { } s) {
+                (long x, long y, short _) = s.RecordedPose;
+                s.SetPose(x, y, _facing);
+            }
+        }
+
+        private void Tick() {
+            if (_paused || Sprite is not { } s || Time.unscaledTime < _nextGait) {
+                Readout();
+                return;
+            }
+            _nextGait = Time.unscaledTime + GaitSeconds;
+            if (_mode == "Idle") {
+                s.AdvanceGait();
+            } else if (_mode == "Walk") {
+                s.WalkStep();
+            }
+            Readout();
+        }
+
+        private void Step() {
+            if (Sprite is not { } s) {
+                return;
+            }
+            if (_mode == "Walk") {
+                s.WalkStep();
+            } else if (_mode == "Idle") {
+                s.AdvanceGait();
+            } else {
+                // A swing or a fall runs on scaled time: let one frame through.
+                StepScaledAsync().Forget();
+            }
+        }
+
+        private static async UniTaskVoid StepScaledAsync() {
+            Time.timeScale = 1f;
+            await UniTask.Yield(PlayerLoopTiming.PostLateUpdate);
+            Time.timeScale = 0f;
+        }
+
+        private void Pause() {
+            _paused = !_paused;
+            Time.timeScale = _paused ? 0f : 1f;
+        }
+
+        private async UniTaskVoid AttackAsync(int slot, string label) {
+            if (_actor == null) {
+                return;
+            }
+            _mode = label;
+            (int id, _) = _creatures[_index];
+            string set = _builder.AttackSetFor(id, slot);
+            IReadOnlyList<MeshRecord> meshes = _builder.AttackMeshesFor(id);
+            var marker = _actor.GetComponent<ArenaCombatant>();
+            if (set == null || meshes == null || marker == null) {
+                _readout.text = $"{label}: this creature has none";
+                return;
+            }
+            await _actor.AddComponent<AttackSwing>().Play(_ctx, meshes, set, Sprite.CurrentOctant, marker.Extent, slot);
+            _mode = "Idle";
+        }
+
+        private async UniTaskVoid DeathAsync() {
+            await ShowAsync(downed: true);
+            if (_actor == null || _actor.GetComponent<ArenaCorpse>() is not { } corpse) {
+                _readout.text = "Death: no body drawn for this creature";
+                return;
+            }
+            _mode = "Death";
+            await _actor.AddComponent<DeathCollapse>().Play(_ctx, corpse.Face, corpse.SetName,
+                corpse.CollapseLastFrame, corpse.Extent);
+        }
+
+        private void Readout() {
+            if (_readout == null) {
+                return;
+            }
+            DirectionalSprite s = Sprite;
+            AttackSwing swing = _actor != null ? _actor.GetComponent<AttackSwing>() : null;
+            DeathCollapse fall = _actor != null ? _actor.GetComponent<DeathCollapse>() : null;
+            _readout.text = $"{_mode}{(_paused ? " (paused)" : "")}  facing {(ushort)_facing / 0x2000}\n"
+                + (s == null ? "" : $"octant {s.CurrentOctant}  gait frame {s.GaitFrame}  package frame {s.PackageFrameShown}\n")
+                + (swing != null && swing.Running ? $"swing frame {swing.CurrentFrame}\n" : "")
+                + (fall != null ? $"fall rung {fall.CurrentRung}\n" : "")
+                + $"{(GameOptions.Enhanced ? "Enhanced" : "Classic")}";
+        }
+
+        // ---- effects ----------------------------------------------------------------------------------------------
+
+        private void Hit(int rung) => Sprite?.SetTintRung(rung);
+
+        private void Spell(SpellVisual visual) {
+            if (_actor != null) {
+                _vfx.Enqueue(visual, _caster, _target);
+            }
+        }
+
+        private LingeringSpellVfx _lingering;
+
+        private void Linger(LingeringVisualKind kind) {
+            if (_lingering != null) {
+                Object.Destroy(_lingering);
+            }
+            if (_actor != null && kind != LingeringVisualKind.None) {
+                _lingering = _vfx.Attach(_actor.transform, new LingeringVisual(kind, SpellVisuals.HaloSparkleColour));
+            }
+        }
+
+        // ---- UI ---------------------------------------------------------------------------------------------------
+
+        private void BuildUi() {
+            var canvasGo = new GameObject("CreatureViewerUI");
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 1000;
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            canvasGo.AddComponent<GraphicRaycaster>();
+            BakAgain.UI.InputCore.InputCoreInstaller.EnsureUguiEventSystem(canvasGo.transform, "CreatureViewerEventSystem");
+            Transform c = canvasGo.transform;
+            Panel(c, 0f, 0f, 0.26f, 1f);
+            _title = Text(c, "", 20, 0.01f, 0.93f, 0.25f, 0.99f);
+            _readout = Text(c, "", 14, 0.01f, 0.80f, 0.25f, 0.92f);
+
+            float y = 0.74f;
+            Row(c, ref y, ("< Prev", () => { _index = (_index + _creatures.Count - 1) % _creatures.Count; ShowAsync().Forget(); }),
+                ("Next >", () => { _index = (_index + 1) % _creatures.Count; ShowAsync().Forget(); }));
+            Row(c, ref y, ("<< -10", () => { _index = (_index + _creatures.Count - 10 % _creatures.Count) % _creatures.Count; ShowAsync().Forget(); }),
+                ("+10 >>", () => { _index = (_index + 10) % _creatures.Count; ShowAsync().Forget(); }));
+            Row(c, ref y, ("Turn left", () => Turn(1)), ("Turn right", () => Turn(-1)));
+            Row(c, ref y, ("Idle", () => { _mode = "Idle"; ShowAsync().Forget(); }), ("Walk", () => _mode = "Walk"));
+            Row(c, ref y, ("Swing", () => AttackAsync(CombatAnimSlot.Swing, "Swing").Forget()),
+                ("Thrust", () => AttackAsync(CombatAnimSlot.Thrust, "Thrust").Forget()));
+            Row(c, ref y, ("Crossbow", () => AttackAsync(CombatAnimSlot.Crossbow, "Crossbow").Forget()),
+                ("Windup", () => AttackAsync(CombatAnimSlot.Windup, "Windup").Forget()));
+            Row(c, ref y, ("Cast", () => AttackAsync(CombatAnimSlot.CastSwing, "Cast").Forget()), ("Death", () => DeathAsync().Forget()));
+            Row(c, ref y, ("Play/Pause", Pause), ("Step", Step));
+            Row(c, ref y, ("Classic/Enhanced", () => { GameOptions.Enhanced = !GameOptions.Enhanced; ShowAsync().Forget(); }),
+                ("Reset", () => { Time.timeScale = 1f; _paused = false; Linger(LingeringVisualKind.None); ShowAsync().Forget(); }));
+            y -= 0.01f;
+            Row(c, ref y, ("Hit 1", () => Hit(1)), ("Hit 2", () => Hit(2)), ("Hit 3", () => Hit(3)), ("Hit 4", () => Hit(4)));
+            Row(c, ref y, ("Hit off", () => Hit(0)), ("Flash", () => SpellVfx.SetWorldFlash(Color.white, 0.6f)),
+                ("Flash off", () => SpellVfx.SetWorldFlash(Color.clear, 0f)));
+            Row(c, ref y, ("Sparks", () => Spell(new SpellVisual(SpellVisualKind.SparkBurst, Spread: 8, Tint: 1))),
+                ("Pal flash", () => Spell(new SpellVisual(SpellVisualKind.PaletteFlash, Colour: 0xd0))),
+                ("Storm", () => Spell(new SpellVisual(SpellVisualKind.StormFlash, Colour: SpellVisuals.StormFlashColour))));
+            Row(c, ref y, ("Knockback", () => Spell(new SpellVisual(SpellVisualKind.KnockbackSweep, Spread: 3))),
+                ("Vortex", () => Spell(new SpellVisual(SpellVisualKind.FluxVortex))),
+                ("Blast", () => Spell(new SpellVisual(SpellVisualKind.ParticleBlast, Colour: SpellVisuals.FirestormColour))));
+            Row(c, ref y, ("Whirlwind", () => Spell(new SpellVisual(SpellVisualKind.Whirlwind))),
+                ("Hop burst", () => Spell(new SpellVisual(SpellVisualKind.HopBurst))),
+                ("Rebound", () => Spell(new SpellVisual(SpellVisualKind.Rebound))));
+            Row(c, ref y, ("Bolts", () => Linger(LingeringVisualKind.Lightning)), ("Wire box", () => Linger(LingeringVisualKind.WireBox)),
+                ("Sparkle", () => Linger(LingeringVisualKind.Sparkle)), ("Halo", () => Linger(LingeringVisualKind.Halo)));
+            Row(c, ref y, ("Linger off", () => Linger(LingeringVisualKind.None)));
+        }
+
+        private const float RowHeight = 0.045f;
+
+        private static void Row(Transform parent, ref float top, params (string Label, UnityEngine.Events.UnityAction OnClick)[] buttons) {
+            float width = 0.24f / buttons.Length;
+            for (int i = 0; i < buttons.Length; i++) {
+                float x = 0.01f + i * width;
+                Button(parent, buttons[i].Label, x, top - RowHeight + 0.005f, x + width - 0.004f, top, buttons[i].OnClick);
+            }
+            top -= RowHeight;
+        }
+
+        private static void Panel(Transform parent, float x0, float y0, float x1, float y1) {
+            var go = new GameObject("Panel", typeof(Image));
+            go.transform.SetParent(parent, false);
+            go.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.8f);
+            Place(go, x0, y0, x1, y1);
+        }
+
+        private static TextMeshProUGUI Text(Transform parent, string text, int size, float x0, float y0, float x1, float y1) {
+            var go = new GameObject("Text");
+            go.transform.SetParent(parent, false);
+            var tmp = go.AddComponent<TextMeshProUGUI>();
+            tmp.text = text;
+            tmp.fontSize = size;
+            tmp.color = Color.white;
+            tmp.alignment = TextAlignmentOptions.TopLeft;
+            Place(go, x0, y0, x1, y1);
+            return tmp;
+        }
+
+        private static void Button(Transform parent, string label, float x0, float y0, float x1, float y1,
+            UnityEngine.Events.UnityAction onClick) {
+            var go = new GameObject(label + "Button", typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            go.GetComponent<Image>().color = new Color(0.22f, 0.22f, 0.28f, 0.95f);
+            go.GetComponent<Button>().onClick.AddListener(onClick);
+            Place(go, x0, y0, x1, y1);
+            TextMeshProUGUI text = Text(go.transform, label, 13, 0f, 0f, 1f, 1f);
+            text.alignment = TextAlignmentOptions.Center;
+        }
+
+        private static void Place(GameObject go, float x0, float y0, float x1, float y1) {
+            var rect = go.GetComponent<RectTransform>() ?? go.AddComponent<RectTransform>();
+            rect.anchorMin = new Vector2(x0, y0);
+            rect.anchorMax = new Vector2(x1, y1);
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+
+        /// <summary>Calls back every frame, for the gait clock.</summary>
+        private sealed class Ticker : MonoBehaviour {
+            public System.Action Tick;
+
+            private void Update() => Tick?.Invoke();
+        }
+    }
+}
