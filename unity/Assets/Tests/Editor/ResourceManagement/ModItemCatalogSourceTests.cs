@@ -125,6 +125,18 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
             }
         }
 
+        /// <summary>A Number too large for an int threw OverflowException and stopped every load
+        /// (TASK-1198).</summary>
+        [Test]
+        public void AnOutOfRangeNumber_IsSkipped() {
+            using (var overrides = new TempOverrideDirectory()) {
+                overrides.Write(ModItemCatalogSource.Directory, "big.json", "{\"Number\":9999999999,\"Name\":\"x\"}");
+                ExpectedLog.Expect(UnityEngine.LogType.Warning, "has no integer Number");
+
+                Assert.AreEqual("Shipped Blade", Fold(Shipped()).GetById(ShippedNumber).Name);
+            }
+        }
+
         /// <summary>No authored documents means NO mod source at all — not an empty one, which
         /// would appear in provenance as having been consulted.</summary>
         [Test]

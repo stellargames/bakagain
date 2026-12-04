@@ -90,14 +90,23 @@ namespace BakAgain.Core.Services {
                 return UniTask.FromResult(false);
             }
 
-            _session.Initialize(saveGame, GameSessionSource.LoadSave);
-            RestoreTimers(saveGame);
-            return FinishLoadFromFileAsync(filePath);   // loads OBJFIXED too, see the tail
+            return FinishLoadFromFileAsync(filePath, saveGame);   // loads OBJFIXED too, see the tail
         }
 
-        private async UniTask<bool> FinishLoadFromFileAsync(string filePath) {
+        /// <remarks>
+        /// <b>The session switches LAST.</b> Every load here can fail or throw (a mod item is read
+        /// from disk), and a restore that fails after <c>Initialize</c> left the running game's world
+        /// with the other save's party, position and gold, which the next save wrote (TASK-1198).
+        /// These catalogs are save-independent, so loading them first changes nothing else.
+        /// </remarks>
+        private async UniTask<bool> FinishLoadFromFileAsync(string filePath, SaveGame saveGame) {
             try {
-                if (!await LoadObjectInfoAsync()) {
+                try {
+                    if (!await LoadObjectInfoAsync()) {
+                        return false;
+                    }
+                } catch (Exception ex) {
+                    _logger.LogError(ex, "Exception building the item catalog; {Path} not loaded.", filePath);
                     return false;
                 }
 
@@ -109,6 +118,8 @@ namespace BakAgain.Core.Services {
                 await LoadFixedObjectsAsync();
                 await UiStringLoader.InstallAsync(_resources, _logger);
 
+                _session.Initialize(saveGame, GameSessionSource.LoadSave);
+                RestoreTimers(saveGame);
                 _logger.LogInformation(
                     "GameSession hydrated from {Path}: chapter {Chapter}, zone {Zone}, " +
                     "world ({WX},{WY}), gold {Gold}.",

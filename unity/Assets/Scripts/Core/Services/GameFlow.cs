@@ -500,8 +500,16 @@ namespace BakAgain.Core.Services {
                 // fullmap + chapter dialog as a new game, but skips the chapter scenes and
                 // go_to_chapter — the loaded save already carries full state.
                 await LeaveCurrentAsync();
-                await ShowMapAndChapterDialogAsync();
-                await EnterWorldCoreAsync();
+                try {
+                    await ShowMapAndChapterDialogAsync();
+                    await EnterWorldCoreAsync();
+                } catch (Exception e) {
+                    // The old game is already gone: back out to the main menu rather than leave
+                    // nothing on screen (TASK-1198).
+                    _logger.LogError(e, "Error entering the loaded game; returning to the main menu.");
+                    await ShowMainMenuCore();
+                    return false;
+                }
                 return true;
             } catch (Exception e) {
                 _logger.LogError(e, "Error in flow LoadSave");

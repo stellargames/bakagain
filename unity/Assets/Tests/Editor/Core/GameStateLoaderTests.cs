@@ -218,6 +218,28 @@ namespace BakAgain.Tests.Editor.Core {
             Assert.That(_session.MapMarkerIcon, Is.EqualTo(22));
         }
 
+        /// <summary>TASK-1198: a restore that failed after hydration left the running game's world
+        /// with the other save's party, position and gold; the next save wrote the mix.</summary>
+        [Test]
+        public void LoadFromFileAsync_ThatFails_LeavesTheRunningGameUntouched() {
+            BakAgain.Tests.TestSupport.ShippedGameData.RequireOrIgnore();
+            string save = System.IO.Path.Combine(BakAgain.ResourceManagement.BakResourceSettings.GamePath,
+                "GAMES", "dir.G01", "SAVE00.GAM");
+            if (!System.IO.File.Exists(save)) {
+                Assert.Ignore("needs GAMES/dir.G01/SAVE00.GAM");
+            }
+            _session.Initialize(new SaveGameBuilder().WithZone(1).WithPartyGold(296).Build(),
+                GameSessionSource.LoadSave);
+            var noCatalog = new FakeResourceProviderService();   // OBJINFO.DAT missing: the load fails
+            var loader = new GameStateLoader(noCatalog, _session, new NullLogger<GameStateLoader>(), new GameClock(_session));
+
+            bool loaded = loader.LoadFromFileAsync(save).AsTask().Result;
+
+            Assert.That(loaded, Is.False);
+            Assert.That((_session.CurrentZone, _session.PartyGold), Is.EqualTo(((byte)1, 296)),
+                "still the running game, not the save that failed to load");
+        }
+
         [Test]
         public void LoadFromSaveAsync_ThrowsArgumentException_ForEmptyKey() {
             Assert.Throws<ArgumentException>(
