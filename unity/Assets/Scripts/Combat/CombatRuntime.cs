@@ -3533,8 +3533,9 @@ namespace BakAgain.Combat {
             if (SpellCastRoutines.DrainKillsOutright(target.ClassId, current, requestedDrain)) {
                 // A Wind Elemental IS the attribute this spell steals — a hard-coded creature check
                 // inside the routine, and the caster gains nothing from the kill because the routine
-                // returns there.
-                target.Flags |= CombatantFlags.Dead;
+                // returns there. The full death, as CSPELL.C:1235-1236's combat_arena_actor_die(target, 1):
+                // the Dead flag alone left the cell blocked and no death recorded (TASK-1196).
+                KillAndSettle(target);
 
                 return;
             }

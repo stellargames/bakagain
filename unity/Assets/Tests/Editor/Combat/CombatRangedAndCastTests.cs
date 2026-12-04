@@ -1205,6 +1205,24 @@ namespace BakAgain.Tests.Editor.Combat {
                 spellId: OrdinarySpell, power: 4, AlwaysLow));
             Assert.Less(Pool(member), before, "and the caster is still billed for it");
         }
+        /// <summary>TASK-1196: a Wind Elemental drained of all its Strength dies outright, through the
+        /// full death routine (CSPELL.C:1235-1236, combat_arena_actor_die(target, 1)). The port only set
+        /// the Dead flag: its cell stayed blocked and no death was recorded.</summary>
+        [Test]
+        public void ADrainedWindElementalDiesTheWholeWay() {
+            var (runtime, _, member, monster) = Fight((CrossbowId, 100));
+            monster.ClassId = GameData.Resources.Spells.SpellCastRoutines.WindElementalCreatureType;
+            runtime.StatsFor(monster)[(int)ActorAttribute.Strength].Base = 1;
+            Assert.IsTrue(runtime.Grid.IsOccupied(monster.X, monster.Y), "control: alive, it blocks its cell");
+
+            Assert.IsTrue(runtime.ResolveCast(member, monster, DrainSpell(),
+                spellId: SpellIds.StrengthDrain, power: 4, AlwaysLow));
+
+            Assert.IsTrue(monster.IsDead, "the fixture: the drain killed it");
+            Assert.IsFalse(runtime.Grid.IsOccupied(monster.X, monster.Y), "its cell is freed");
+            Assert.IsNotNull(runtime.LastDeath, "and its death is settled");
+        }
+
         [Test]
         public void StrengthDrainMovesStrengthFromTheTargetToTheCASTER() {
             // *** THE SECOND HALF IS INVISIBLE FROM THE SPELL RECORD. *** The record, the
