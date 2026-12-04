@@ -4585,8 +4585,9 @@ namespace BakAgain.UI.Inventory {
             // asks (TASK-625); asking it after the offer quoted a price to a buyer who could not
             // take the goods, and then showed a party member "waving off" the item (TASK-1093).
             if (!GameData.Resources.Shop.ShopPurchase.IsCounterDrink(item.ObjectId)
-                && !InventoryTransfer.HasRoomFor(target,
-                    GameData.Resources.Shop.ShopPurchase.Delivered(item), _gameSession.ObjectInfo)) {
+                && !GameData.Resources.Shop.ShopStock.BuyerCanTake(target,
+                    GameData.Resources.Shop.ShopPurchase.Delivered(item), _gameSession.ObjectInfo,
+                    IsMemberCaster(target))) {
                 ShowVar0Message(NoRoomDialogId, 0);
                 DeselectItem();
                 RenderCurrent();
@@ -4727,7 +4728,7 @@ namespace BakAgain.UI.Inventory {
 
             if (!GameData.Resources.Shop.ShopStock.Buy(
                     _displayed, target, item, _gameSession.ObjectInfo, price, ref gold, delivered,
-                        Core.GameOptions.RestoreShopBuybackBug)) {
+                        Core.GameOptions.RestoreShopBuybackBug, IsMemberCaster(target))) {
                 return;
             }
             _gameSession.PartyGold = gold;

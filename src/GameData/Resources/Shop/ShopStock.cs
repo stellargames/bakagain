@@ -169,9 +169,24 @@ public static class ShopStock {
     /// DELIVERED item that has to fit.
     /// </param>
     /// <param name="restoreBuybackBug">The original's buy-back: a bought-in item stays as stock.</param>
+    /// <summary>
+    /// Whether the buyer can take the purchase: an item they would wear on arrival needs no room in
+    /// the pack, only a free count slot. The original's buy asks cmbinv_actor_classify_pickup
+    /// (SHOP.C:128), which answers "auto-equip" before any space test (CMBINV.C:719-721), and the
+    /// pickup then sets the equipped bit (TASK-1200). <see cref="InventoryTransfer.Plan"/> does the same.
+    /// </summary>
+    public static bool BuyerCanTake(RuntimeContainer buyer, RuntimeItem delivered, ObjectInfoSet? objects,
+        bool buyerIsCaster) =>
+        WearsOnArrival(buyer, delivered, objects, buyerIsCaster)
+        || InventoryTransfer.HasRoomFor(buyer, delivered, objects);
+
+    private static bool WearsOnArrival(RuntimeContainer buyer, RuntimeItem delivered, ObjectInfoSet? objects,
+        bool buyerIsCaster) =>
+        InventoryEquip.CanAutoEquip(buyer, delivered, buyerIsCaster, objects) && buyer.Items.Count < buyer.Capacity;
+
     public static bool Buy(RuntimeContainer shop, RuntimeContainer buyer, RuntimeItem item,
         ObjectInfoSet? objects, long price, ref int partyGold, RuntimeItem? delivered = null,
-        bool restoreBuybackBug = false) {
+        bool restoreBuybackBug = false, bool? buyerIsCaster = null) {
         if (shop == null || buyer == null || item == null || price < 0 || partyGold < price) {
             return false;
         }
@@ -182,7 +197,9 @@ public static class ShopStock {
         // already carry even after CompletePurchaseAsync had allowed it, and the sale ended here
         // with nothing moved and nothing charged. The delivery below ADDS then consolidates, which
         // is exactly how the merge lands, so the budget was never the right question (TASK-625).
-        if (!InventoryTransfer.HasRoomFor(buyer, handedOver, objects)) {
+        // Null: no member is the buyer yet (the share path's scratch holder), so nothing is worn.
+        bool wears = buyerIsCaster is bool caster && WearsOnArrival(buyer, handedOver, objects, caster);
+        if (!wears && !InventoryTransfer.HasRoomFor(buyer, handedOver, objects)) {
             return false;
         }
 
@@ -207,6 +224,9 @@ public static class ShopStock {
             shop.Dirty = true;
         }
 
+        if (wears) {
+            given.ItemFlags = (ushort)(given.ItemFlags | (ushort)ItemFlags.Equipped);
+        }
         buyer.Items.Add(given);
         InventoryOrder.Consolidate(buyer, objects,
             buyer.ContainerType == GameData.Resources.Data.SaveGameContainerType.Inventory);

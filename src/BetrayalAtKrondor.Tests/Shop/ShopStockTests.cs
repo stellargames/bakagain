@@ -46,6 +46,55 @@ public class ShopStockTests {
 
     private static RuntimeItem Owned(int objectId) => new RuntimeItem((byte)objectId, 1, 0);
 
+    // TASK-1200: armour the buyer would wear on arrival needs no room in the pack. The original's buy
+    // asks classify_pickup (SHOP.C:128), which answers auto-equip before any space test
+    // (CMBINV.C:719-721), and the pickup sets the equipped bit. The port asked only HasRoomFor.
+    private static ObjectInfoSet WithArmour(out int armourId) {
+        armourId = OtherId + 1;
+        var items = new List<ObjectInfo>(Objects().Items) {
+            new ObjectInfo("test") { Number = armourId, Price = 100, ObjectType = ObjectType.Armor, MaxAmount = 1 },
+        };
+        return new ObjectInfoSet("OBJINFO.DAT", items);
+    }
+
+    private static RuntimeContainer FullPack() {
+        var pack = new RuntimeContainer { Capacity = 30, ContainerType = SaveGameContainerType.Inventory };
+        for (var i = 0; i < 20; i++) {
+            pack.Items.Add(Owned(CheapId));
+        }
+        return pack;
+    }
+
+    [Fact]
+    public void ArmourTheBuyerWouldWearIsSoldIntoAFullPackAndWorn() {
+        ObjectInfoSet objects = WithArmour(out int armourId);
+        RuntimeContainer pack = FullPack();
+        RuntimeItem armour = Owned(armourId);
+        Assert.False(InventoryTransfer.HasRoomFor(pack, armour, objects));   // the control: no room in the pack
+        int gold = 1000;
+
+        Assert.True(ShopStock.BuyerCanTake(pack, armour, objects, buyerIsCaster: false));
+        Assert.True(ShopStock.Buy(Shop(4, Stocked(armourId)), pack, Stocked(armourId), objects, 100, ref gold,
+            buyerIsCaster: false));
+
+        RuntimeItem bought = pack.Items.Find(i => i.ObjectId == armourId)!;
+        Assert.NotEqual(0, bought.ItemFlags & (ushort)ItemFlags.Equipped);
+        Assert.Equal(900, gold);
+    }
+
+    [Fact]
+    public void ArmourBoughtOverArmourAlreadyWornStillNeedsRoom() {
+        ObjectInfoSet objects = WithArmour(out int armourId);
+        RuntimeContainer pack = FullPack();
+        pack.Items.Add(new RuntimeItem((byte)armourId, 1, (ushort)ItemFlags.Equipped));
+        int gold = 1000;
+
+        Assert.False(ShopStock.BuyerCanTake(pack, Owned(armourId), objects, buyerIsCaster: false));
+        Assert.False(ShopStock.Buy(Shop(4, Stocked(armourId)), pack, Stocked(armourId), objects, 100, ref gold,
+            buyerIsCaster: false));
+        Assert.Equal(1000, gold);
+    }
+
     [Fact]
     public void AShopWithRoomExtendsItsStock() {
         RuntimeContainer shop = Shop(4, Stocked(CheapId));
