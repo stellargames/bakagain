@@ -5800,8 +5800,11 @@ using GameData.Resources.Scene;
                         Combat.Encounter.EnemiesAlive(), Combat.Encounter.PartyAlive()))) {
                 rest = null;   // only a won fight lets the pass go on
             }
-            SettleEncounter(Combat.Encounter);
+            // The fight's actors are saved BEFORE the settle: its completion re-arms some encounters, and
+            // the original re-arms after the fight has written its dead (CBENC.C:182-186, then HOTSPOT.C:568-569).
+            // The other way round wrote the dead over the heal, and every later fight was won on entry (forum p152).
             StageCombatantEdits();
+            SettleEncounter(Combat.Encounter);
             Combat.Leave();
             if (outcomeLine.HasValue && _dialogs != null) {
                 // The fight's music plays on under the line; the world's comes back after it

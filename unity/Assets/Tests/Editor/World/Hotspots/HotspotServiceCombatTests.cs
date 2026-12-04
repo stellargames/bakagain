@@ -1447,6 +1447,40 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
                 "and the activate pass now refuses it");
         }
 
+        /// <summary>
+        /// Forum p152: the encounter north of Harlech (0x14f, 335) re-arms when beaten, and every fight after
+        /// the first was won on entry. The original saves the fight's actors when the fight ends
+        /// (combatenc_release_actors, CBENC.C:182-186) and re-arms after it returns (HOTSPOT.C:568-569,
+        /// evtcond_dispatch_key_to_handler); the port re-armed first and then wrote the dead back over it.
+        /// </summary>
+        [Test]
+        public void AReArmingEncounterIsAliveAndWholeAfterItIsBeaten() {
+            long rearming = 0x14f;
+            Assume.That(GameData.Resources.World.EncounterCompletion.ReArmsWhenDefeated(rearming));
+            Rig rig = Build(encounter: rearming);
+            rig.Service.StartCombat(CombTrigger());
+            foreach (Combatant enemy in rig.Service.Combat.Encounter.Enemies) {
+                rig.Service.Combat.Encounter.Kill(enemy);
+            }
+            rig.Service.EndCombatForTest();
+
+            Assert.IsFalse(rig.Session.RosterActorIsFlaggedDead(RosterSlot), "the monster stands again");
+            ActorStat health = rig.Session.RosterStatsOf(RosterSlot)[(int)ActorAttribute.Health];
+            Assert.AreEqual(health.Max, health.Base, "at full health");
+        }
+
+        [Test]
+        public void AnOrdinaryEncounterStaysDeadAfterItIsBeaten() {
+            Rig rig = Build();
+            rig.Service.StartCombat(CombTrigger());
+            foreach (Combatant enemy in rig.Service.Combat.Encounter.Enemies) {
+                rig.Service.Combat.Encounter.Kill(enemy);
+            }
+            rig.Service.EndCombatForTest();
+
+            Assert.IsTrue(rig.Session.RosterActorIsFlaggedDead(RosterSlot));
+        }
+
         private sealed class OrderedDialogs : BakAgain.Tests.PlayMode.UI.Inventory.NoOpDialogs {
             public readonly List<int> Shown = new();
             public override Cysharp.Threading.Tasks.UniTask<int> ShowById(int id,
