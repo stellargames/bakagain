@@ -101,37 +101,26 @@ namespace BakAgain.UI.Navigation {
         /// <inheritdoc />
         public UniTask PopUnfaded() => PopCore(fade: false);
 
-        private UniTask PopCore(bool fade, int count = 1) => Serialize(() => TransitionAsync(fade,
-            _stack.Count > count ? _stack[_stack.Count - 1 - count].Screen : null, () => {
-            bool tookBase = false;
-            for (int i = 0; i < count && _stack.Count > 0; i++) {
-                tookBase |= _stack[_stack.Count - 1].IsBase;
-                _stack.RemoveAt(_stack.Count - 1);
+        private UniTask PopCore(bool fade, int count = 1) => Serialize(() => {
+            // *** A POP NEVER REMOVES A BASE SCREEN. *** There is always one under whatever opened
+            // -- the travel HUD in the world, the main menu outside it -- and only Clear, ResetTo
+            // and Replace take it away. A second Escape that lands while the menu above it is still
+            // fading out used to pop the HUD as well and leave nothing shown (TASK-1191, the shape
+            // TASK-569 recorded twice). The original cannot do it: its menus are modal loops and its
+            // world loop has no Escape case (WORLDLP.C). A screen PUSHED onto an empty stack is not
+            // a base, so popping it back to empty stays legitimate (TASK-635).
+            int pops = 0;
+            while (pops < count && _stack.Count - pops > 0 && !_stack[_stack.Count - 1 - pops].IsBase) {
+                pops++;
             }
-            // *** POPPING THE LAST SCREEN IS NEVER LEGITIMATE, AND IT IS SILENT. *** There is always
-            // a base screen under whatever opened -- the travel HUD in the world, the main menu
-            // outside it -- so a pop that empties the stack means somebody popped what they did not
-            // push. The result is a game with NO screen shown at all while the world keeps running:
-            // TASK-569 records it twice, and both times it was noticed much later, by `camp`
-            // refusing because it could not find the (disabled) InGameScreen.
-            //
-            // A stack trace HERE is the whole diagnosis, and the reason it is worth a line: the
-            // defect leaves no trace of its own, the state afterwards names only the symptom, and
-            // three separate candidates have been raised by reading the code and two of them killed
-            // the same way. Rare enough to cost nothing -- a pop is a screen transition, and this
-            // fires only on the pathological one.
-            //
-            // *** ONLY WHEN THE POP TOOK A BASE. *** A screen that was PUSHED onto an empty stack
-            // belongs to the caller that pushed it, and popping it back to empty is that caller
-            // finishing: ChapterScenesPlayer pushes its cutscene after GoToChapter has cleared the
-            // travel HUD, and warned on every chapter change for it (TASK-635). The defect is
-            // removing a screen installed by ResetTo -- the travel HUD, the main menu.
-            if (_stack.Count == 0 && tookBase) {
-                Debug.LogWarning("ScreenNavigator: Pop emptied the stack -- nothing will be shown. "
-                    + "Whoever called this popped a screen it did not push (TASK-569).\n"
-                    + new System.Diagnostics.StackTrace(true));
+            if (pops == 0) {
+                return UniTask.CompletedTask;
             }
-        }));
+            return TransitionAsync(fade,
+                _stack.Count > pops ? _stack[_stack.Count - 1 - pops].Screen : null, () => {
+                    _stack.RemoveRange(_stack.Count - pops, pops);
+                });
+        });
 
         public UniTask Replace(IScreen screen) => Serialize(() => TransitionAsync(fade: true, screen, () => {
             bool wasBase = false;

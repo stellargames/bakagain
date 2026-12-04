@@ -41,13 +41,30 @@ namespace BakAgain.Tests.PlayMode.UI.Navigation {
         });
 
         [UnityTest]
-        public IEnumerator PoppingTheBaseScreenWarns() => UniTask.ToCoroutine(async () => {
-            // TASK-569's defect: a pop that removes the screen ResetTo installed.
+        public IEnumerator PoppingTheBaseScreenIsRefused() => UniTask.ToCoroutine(async () => {
+            // TASK-569's defect: a pop that removes the screen ResetTo installed. Refused (TASK-1191).
             var nav = new ScreenNavigator();
-            await nav.ResetTo(new RecordingScreen("travel", new List<string>()));
-            BakAgain.Tests.TestSupport.ExpectedLog.Expect(UnityEngine.LogType.Warning,
-                new System.Text.RegularExpressions.Regex("Pop emptied the stack"));
+            var travel = new RecordingScreen("travel", new List<string>());
+            await nav.ResetTo(travel);
             await nav.Pop();
+            Assert.AreSame(travel, nav.Current);
+            Assert.IsTrue(travel.Shown);
+        });
+
+        [UnityTest]
+        public IEnumerator ASecondCancelDuringTheMenusCloseLeavesTheHud() => UniTask.ToCoroutine(async () => {
+            // TASK-1191: in game, Options then Esc Esc a frame apart. Both pops are queued before
+            // the first has finished; the second used to take the travel HUD and show nothing.
+            var nav = new ScreenNavigator();
+            var travel = new RecordingScreen("travel", new List<string>());
+            var menu = new RecordingScreen("menu", new List<string>());
+            await nav.ResetTo(travel);
+            await nav.Push(menu);
+            UniTask first = nav.Pop();
+            UniTask second = nav.Pop();
+            await UniTask.WhenAll(first, second);
+            Assert.AreSame(travel, nav.Current, "the HUD is still the screen shown");
+            Assert.IsTrue(travel.Shown && !menu.Shown);
         });
 
         [UnityTest]
@@ -69,12 +86,7 @@ namespace BakAgain.Tests.PlayMode.UI.Navigation {
                 await nav.Pop();
                 Assert.AreEqual(0, warnings, "popping your own pushed screen is not TASK-569");
 
-                // Control: the real defect is still reported (ExpectedLog swallows the line it expects,
-                // so it no longer reaches the counter).
-                await nav.ResetTo(new RecordingScreen("travel", new List<string>()));
-                BakAgain.Tests.TestSupport.ExpectedLog.Expect(UnityEngine.LogType.Warning,
-                    new System.Text.RegularExpressions.Regex("Pop emptied the stack"));
-                await nav.Pop();   // the expectation fails the test if the warning does not come
+                Assert.IsNull(nav.Current, "the caller's own screen came off");
             } finally {
                 UnityEngine.Application.logMessageReceived -= Count;
             }
@@ -174,19 +186,12 @@ namespace BakAgain.Tests.PlayMode.UI.Navigation {
 
                 // Each opener closes what it opened.
                 await nav.Pop();
-                // The second pop empties the stack, which the navigator now reports with a stack
-                // trace -- that warning IS the TASK-569 instrument, and expecting it here is what
-                // proves it fires on this shape.
-                BakAgain.Tests.TestSupport.ExpectedLog.Expect(UnityEngine.LogType.Warning, new System.Text.RegularExpressions.Regex(
-                    "Pop emptied the stack"));
+                // Two pushes of one singleton collapse to a single entry, so the second pop would
+                // take the travel screen underneath; since TASK-1191 a pop never removes a base.
                 await nav.Pop();
 
-                Assert.IsNull(nav.Current,
-                    "two pushes of one singleton collapse to a single entry, so the second pop takes "
-                    + "the screen UNDERNEATH -- the travel screen -- and nothing is left shown");
-                Assert.IsFalse(travel.Shown,
-                    "and the travel screen is disabled with nothing replacing it, which is the state "
-                    + "TASK-569 reports after a fight");
+                Assert.AreSame(travel, nav.Current, "the base survives the extra pop");
+                Assert.IsTrue(travel.Shown);
             });
 
         /// <summary>The control: two DIFFERENT screens balance exactly.</summary>
