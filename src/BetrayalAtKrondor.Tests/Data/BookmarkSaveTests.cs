@@ -41,13 +41,6 @@ public class BookmarkSaveTests {
     }
 
     [Fact]
-    public void THEVERIFYPROMPTISONBYDEFAULT() {
-        // g_cfgBookmarkVerify = TRUE (CFGPARSE.C:41); only a KRONDOR.CFG token turns it off, and the
-        // port reads no such file.
-        Assert.True(BookmarkSave.VerifiesByDefault);
-    }
-
-    [Fact]
     public void ONLYTHREESCANCODESACCEPTTheVerifyPrompt() {
         // Not any-key. Enter plus two others; everything else declines.
         Assert.True(BookmarkSave.VerifyAccepts(0x1c));

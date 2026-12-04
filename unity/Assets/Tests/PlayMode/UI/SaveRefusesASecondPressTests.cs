@@ -170,6 +170,58 @@ namespace BakAgain.Tests.PlayMode.UI {
             await UniTask.Yield();
         });
 
+        /// <summary>TASK-1177 row 5: both boxes lose their trailing spaces before any check, as the original's
+        /// dlgwidget_dialog_rstrip_widgets does (UI/DLGWIDG.C:285-297, called at MAINMENU.C:905): "Day3 " overwrites
+        /// "Day3", an all-spaces name is "no file name" (151), and a leading space is not trimmed, so the directory
+        /// name fails the format check (146; the original's validator forbids ' ', MAINMENU.C:1347).</summary>
+        [UnityTest]
+        public IEnumerator TrailingSpacesAreStripped_ALeadingSpaceIsRefused() => UniTask.ToCoroutine(async () => {
+            var scope = Object.FindAnyObjectByType<VContainer.Unity.LifetimeScope>();
+            Assert.IsNotNull(scope, "the test scene's container");
+            _screen = (SaveGameMenu)scope.Container.Resolve(typeof(SaveGameMenu));
+            if (_screen.gameObject.activeSelf) {
+                _screen.gameObject.SetActive(false);
+            }
+            _realSaves = SavesField.GetValue(_screen);
+            _realNavigator = NavigatorField.GetValue(_screen);
+            _realDialogs = DialogsField.GetValue(_screen);
+            var dialogs = new HoldingDialogs();
+            var saves = new OneDirectory();
+            saves.Slots.Add(new SaveSlotInfo { FileName = "SAVE05.GAM", DisplayName = "Day3", SlotIndex = 5, IsValid = true });
+            SavesField.SetValue(_screen, saves);
+            NavigatorField.SetValue(_screen, new NoOpNavigator());
+            DialogsField.SetValue(_screen, dialogs);
+            var text = (string[])TextField.GetValue(_screen);
+
+            await OpenAsync();
+            text[0] = "D0  ";
+            text[1] = "Day3 ";
+            using (var failed = ExpectedLog.CaptureAll(new Regex("Save failed for|SaveAsync: no active session"))) {
+                _screen.PrimaryAction(ButtonSave);
+                await UniTask.Yield();
+                Assert.That(string.Join(" | ", failed.Lines), Does.Contain("Save failed for 'Day3' (dir 'D0.G01', slot 5)"),
+                    "'Day3 ' is 'Day3': its slot is overwritten, not a new one taken");
+            }
+            dialogs.Release();
+            await UniTask.Yield();
+
+            text[0] = "D0";
+            text[1] = "   ";
+            _screen.PrimaryAction(ButtonSave);
+            await UniTask.Yield();
+            Assert.That(dialogs.Shown[dialogs.Shown.Count - 1], Is.EqualTo(151), "an all-spaces name is no name");
+            dialogs.Release();
+            await UniTask.Yield();
+
+            text[0] = " D0";
+            text[1] = "Day3";
+            _screen.PrimaryAction(ButtonSave);
+            await UniTask.Yield();
+            Assert.That(dialogs.Shown[dialogs.Shown.Count - 1], Is.EqualTo(146), "a leading space is not a valid directory name");
+            dialogs.Release();
+            await UniTask.Yield();
+        });
+
         private async UniTask OpenAsync(string dir = "D0") {
             await _screen.ShowAsync(fade: false);
             var loader = _screen.GetComponent<UserInterfaceLoader>();
@@ -209,15 +261,17 @@ namespace BakAgain.Tests.PlayMode.UI {
 
             public UniTask<string> CreateDirectoryAsync(string baseName) =>
                 CreateFails != null ? UniTask.FromException<string>(CreateFails) : UniTask.FromResult<string>(null);
-            public bool IsValidDirectoryName(string name) => true;
+            public bool IsValidDirectoryName(string name) => name.Length > 0 && System.Linq.Enumerable.All(name, char.IsLetterOrDigit);
 
             public UniTask<IReadOnlyList<SaveDirectoryInfo>> ListDirectoriesAsync() =>
                 UniTask.FromResult<IReadOnlyList<SaveDirectoryInfo>>(new List<SaveDirectoryInfo> {
                     new SaveDirectoryInfo { Name = "D0.G01", DisplayName = "D0", Number = 1 },
                 });
 
+            public readonly List<SaveSlotInfo> Slots = new();
+
             public UniTask<IReadOnlyList<SaveSlotInfo>> ListSlotsAsync(string directoryName) =>
-                UniTask.FromResult<IReadOnlyList<SaveSlotInfo>>(new List<SaveSlotInfo>());
+                UniTask.FromResult<IReadOnlyList<SaveSlotInfo>>(Slots);
 
             public UniTask<string> EnsureDirectoryAsync(string directoryName) => UniTask.FromResult<string>(null);
             public string SlotFullPath(string directoryName, int slotIndex) => null;

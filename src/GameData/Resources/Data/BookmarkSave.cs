@@ -59,12 +59,6 @@ public static class BookmarkSave {
     /// </remarks>
     public static bool ReportsWriteFailure => true;
 
-    /// <summary>
-    /// Whether the verify prompt runs: <c>g_cfgBookmarkVerify</c>, TRUE unless KRONDOR.CFG turns it off
-    /// (CFGPARSE.C:41, 86). The port reads no such file, so it is always on.
-    /// </summary>
-    public static bool VerifiesByDefault => true;
-
     // ---- the optional confirmation ---------------------------------------------------------------
 
     /// <summary>Prompt shown when the verify preference is on.</summary>

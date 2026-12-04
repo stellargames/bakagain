@@ -994,7 +994,9 @@ namespace BakAgain.UI.InGame {
         /// action 0x30. The rules (slot, header name, dialogs) are <see cref="BookmarkSave"/>.
         /// </summary>
         private async void SaveBookmark() {
+            // The verify prompt is resource.cfg's "bookmarkverify", on unless set to 0 (CFGPARSE.C:41, 86).
             await SaveBookmarkFlow(_dialogManager, _gameSession != null && _gameSession.HasSaveLocation,
+                BakAgain.ResourceManagement.BakResourceSettings.ResourceConfig.BookmarkVerify,
                 async () => {
                     bool ok = await _saveGameService.SaveAsync(
                         _gameSession.CurrentSaveDirectory, BookmarkSave.Slot, BookmarkSave.HeaderName);
@@ -1014,12 +1016,12 @@ namespace BakAgain.UI.InGame {
         /// it could not be saved).
         /// </summary>
         internal static async UniTask SaveBookmarkFlow(BakAgain.UI.IDialogManager dialogs, bool hasSaveDirectory,
-            System.Func<UniTask<bool>> write) {
+            bool verify, System.Func<UniTask<bool>> write) {
             if (!BookmarkSave.CanSave(hasSaveDirectory)) {
                 await dialogs.ShowById(BookmarkSave.NoSlotDialog);
                 return;
             }
-            if (BookmarkSave.VerifiesByDefault) {
+            if (verify) {
                 if (!await dialogs.ShowAcceptOrCancelById(BookmarkSave.VerifyPromptDialog)) {
                     // Drawn without a wait and left on screen until the world next repaints, which
                     // without input is never: measured on c740, still up seconds later. Shown here

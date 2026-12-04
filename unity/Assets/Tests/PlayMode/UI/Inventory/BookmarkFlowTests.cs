@@ -34,7 +34,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
         public IEnumerator AGoodWriteIsSilent_AfterTheVerifyPrompt() => UniTask.ToCoroutine(async () => {
             var d = new Recording { Accept = true };
             bool wrote = false;
-            await BakAgain.UI.InGame.InGameScreen.SaveBookmarkFlow(d, true, () => { wrote = true; return UniTask.FromResult(true); });
+            await BakAgain.UI.InGame.InGameScreen.SaveBookmarkFlow(d, true, true, () => { wrote = true; return UniTask.FromResult(true); });
             Assert.IsTrue(wrote);
             CollectionAssert.AreEqual(new[] { "ask " + 0x14c, "display " + 0x14e }, d.Calls);
         });
@@ -42,7 +42,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
         [UnityTest]
         public IEnumerator OnlyAFailedWriteSaysSo() => UniTask.ToCoroutine(async () => {
             var d = new Recording { Accept = true };
-            await BakAgain.UI.InGame.InGameScreen.SaveBookmarkFlow(d, true, () => UniTask.FromResult(false));
+            await BakAgain.UI.InGame.InGameScreen.SaveBookmarkFlow(d, true, true, () => UniTask.FromResult(false));
             CollectionAssert.AreEqual(new[] { "ask " + 0x14c, "display " + 0x14e, "show " + 0x90 }, d.Calls);
         });
 
@@ -50,15 +50,26 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
         public IEnumerator DecliningTheVerifyPromptWritesNothing() => UniTask.ToCoroutine(async () => {
             var d = new Recording { Accept = false };
             bool wrote = false;
-            await BakAgain.UI.InGame.InGameScreen.SaveBookmarkFlow(d, true, () => { wrote = true; return UniTask.FromResult(true); });
+            await BakAgain.UI.InGame.InGameScreen.SaveBookmarkFlow(d, true, true, () => { wrote = true; return UniTask.FromResult(true); });
             Assert.IsFalse(wrote);
             CollectionAssert.AreEqual(new[] { "ask " + 0x14c, "show " + 0x14d }, d.Calls);
+        });
+
+        /// <summary>TASK-1177 row 11: resource.cfg's "bookmarkverify = 0" skips the prompt (MAINMENU.C:1450-1499 tests
+        /// g_cfgBookmarkVerify, CFGPARSE.C:86): the bookmark is written at once, silently.</summary>
+        [UnityTest]
+        public IEnumerator VerifyOff_WritesWithoutAsking() => UniTask.ToCoroutine(async () => {
+            var d = new Recording { Accept = false };
+            bool wrote = false;
+            await BakAgain.UI.InGame.InGameScreen.SaveBookmarkFlow(d, true, false, () => { wrote = true; return UniTask.FromResult(true); });
+            Assert.IsTrue(wrote);
+            CollectionAssert.IsEmpty(d.Calls);
         });
 
         [UnityTest]
         public IEnumerator NoDirectoryRefusesBeforeAsking() => UniTask.ToCoroutine(async () => {
             var d = new Recording { Accept = true };
-            await BakAgain.UI.InGame.InGameScreen.SaveBookmarkFlow(d, false, () => UniTask.FromResult(true));
+            await BakAgain.UI.InGame.InGameScreen.SaveBookmarkFlow(d, false, true, () => UniTask.FromResult(true));
             CollectionAssert.AreEqual(new[] { "show " + BookmarkSave.NoSlotDialog }, d.Calls);
         });
     }

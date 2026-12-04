@@ -299,8 +299,11 @@ namespace BakAgain.UI {
         // True when a game was written; false when a check refused it or the write failed (each
         // showing its line).
         private async UniTask<bool> SaveFromBoxes() {
-            string dirName = _text[0].Trim();
-            string gameName = _text[1];
+            // Both boxes lose their TRAILING spaces first, as the original's dlgwidget_dialog_rstrip_widgets does
+            // (UI/DLGWIDG.C:285-297, MAINMENU.C:905): "Day3 " is "Day3", all spaces is empty. A leading space
+            // stays, so the format check below refuses it as the original's validator does (MAINMENU.C:1347).
+            string dirName = _text[0] = _text[0].TrimEnd(' ');
+            string gameName = _text[1] = _text[1].TrimEnd(' ');
 
             // 1. Directory-name FORMAT check first — only when a dir name was actually entered.
             if (!string.IsNullOrEmpty(dirName) && !_saves.IsValidDirectoryName(dirName)) {
