@@ -136,6 +136,40 @@ namespace BakAgain.Tests.PlayMode.UI {
             Assert.That(failed.Lines.Count, Is.EqualTo(2), "each failure logged once: " + string.Join(" | ", failed.Lines));
         });
 
+        /// <summary>TASK-1185: a new directory the disk refuses is "could not be created" (148), not
+        /// "no more slots" (147), which is only for when every number is taken (MAINMENU.C:926-933).</summary>
+        [UnityTest]
+        public IEnumerator ADirectoryTheDiskRefuses_SaysSoAndNotThatTheSlotsAreFull() => UniTask.ToCoroutine(async () => {
+            var scope = Object.FindAnyObjectByType<VContainer.Unity.LifetimeScope>();
+            Assert.IsNotNull(scope, "the test scene's container");
+            _screen = (SaveGameMenu)scope.Container.Resolve(typeof(SaveGameMenu));
+            if (_screen.gameObject.activeSelf) {
+                _screen.gameObject.SetActive(false);
+            }
+            _realSaves = SavesField.GetValue(_screen);
+            _realNavigator = NavigatorField.GetValue(_screen);
+            _realDialogs = DialogsField.GetValue(_screen);
+            var dialogs = new HoldingDialogs();
+            var saves = new OneDirectory { FreeDirectoryNumber = 2 };
+            SavesField.SetValue(_screen, saves);
+            NavigatorField.SetValue(_screen, new NoOpNavigator());
+            DialogsField.SetValue(_screen, dialogs);
+
+            await OpenAsync("NEWDIR");
+            _screen.PrimaryAction(ButtonSave);
+            await UniTask.Yield();
+            Assert.That(dialogs.Shown, Is.EqualTo(new[] { 148 }), "a free number and a failed mkdir: 148");
+            dialogs.Release();
+            await UniTask.Yield();
+
+            saves.FreeDirectoryNumber = -1;
+            _screen.PrimaryAction(ButtonSave);
+            await UniTask.Yield();
+            Assert.That(dialogs.Shown, Is.EqualTo(new[] { 148, 147 }), "no free number: 147");
+            dialogs.Release();
+            await UniTask.Yield();
+        });
+
         private async UniTask OpenAsync(string dir = "D0") {
             await _screen.ShowAsync(fade: false);
             var loader = _screen.GetComponent<UserInterfaceLoader>();
@@ -169,7 +203,8 @@ namespace BakAgain.Tests.PlayMode.UI {
             public UniTask EnsureRootAsync() => UniTask.CompletedTask;
             public UniTask<string> EnsureDefaultDirectoryAsync() => UniTask.FromResult("D0.G01");
             public int LowestFreeSlotIndex(string directoryName) => 1;
-            public int LowestFreeDirectoryNumber() => -1;
+            public int FreeDirectoryNumber = -1;
+            public int LowestFreeDirectoryNumber() => FreeDirectoryNumber;
             public System.Exception CreateFails;
 
             public UniTask<string> CreateDirectoryAsync(string baseName) =>

@@ -163,7 +163,7 @@ namespace BakAgain.Core.Services {
                 Directory.CreateDirectory(Path.Combine(SaveRoot, folder));
                 _logger.LogInformation("Created save directory {Folder} under {Path}.", folder, SaveRoot);
                 return folder;
-            } catch (IOException e) {
+            } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
                 _logger.LogError(e, "Failed to create save directory {Folder} under {Path}.", folder, SaveRoot);
                 return null;
             }

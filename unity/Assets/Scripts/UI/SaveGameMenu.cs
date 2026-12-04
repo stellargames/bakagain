@@ -334,10 +334,9 @@ namespace BakAgain.UI {
             } else {
                 string created = await _saves.CreateDirectoryAsync(dirName);
                 if (created == null) {
-                    // CreateDirectoryAsync doesn't distinguish "all 21 slots taken" (DDX 147)
-                    // from "mkdir failed / disk full" (DDX 148) — the original shows whichever
-                    // applies; 147 covers both since the service reports one failure signal.
-                    await _dialogManager.ShowById(147);
+                    // No free number is "no more slots" (147); a failed mkdir is "could not be
+                    // created... disk space" (148), as MAINMENU.C:926-933 tells them apart.
+                    await _dialogManager.ShowById(_saves.LowestFreeDirectoryNumber() < 0 ? 147 : 148);
                     return false;
                 }
                 _directories = await _saves.ListDirectoriesAsync();
