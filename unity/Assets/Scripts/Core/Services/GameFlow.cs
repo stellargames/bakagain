@@ -330,8 +330,10 @@ namespace BakAgain.Core.Services {
 
             BeginChapterStart(chapter);
             if (!await _gameStateLoader.ApplyChapterStartAsync(chapter)) {
-                _logger.LogError("Chapter {Chapter} data failed to apply; staying where we are.",
+                // The old world is already gone: the main menu, as StartNewGame does (TASK-1204).
+                _logger.LogError("Chapter {Chapter} data failed to apply; returning to the main menu.",
                     chapter);
+                await ShowMainMenuCore();
                 return;
             }
 
