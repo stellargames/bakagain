@@ -4123,7 +4123,9 @@ namespace BakAgain.Combat {
             }
             fallen.Flags = SlayerRevival.FlagsAfterRising(fallen.Flags);
             fallen.RevivalCountdown = SlayerRevival.NoCountdown;
-            MoveTo(fallen, fallen.X, fallen.Y);   // it occupies its tile again
+            // It occupies its tile again (CACTOR.C:282-289 writes it back; CBTAIACT.C:284). MoveTo
+            // would return early: the tile has not changed (TASK-1195).
+            Grid?.SetOccupied(fallen.X, fallen.Y, true);
 
             if (_logger != null) {
                 LoggerExtensions.LogInformation(_logger,

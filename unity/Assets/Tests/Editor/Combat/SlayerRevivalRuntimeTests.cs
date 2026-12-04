@@ -101,6 +101,25 @@ namespace BakAgain.Tests.Editor.Combat {
             Assert.IsFalse(hawk.IsDead);
         }
 
+        /// <summary>TASK-1195: the rise put the creature back with MoveTo onto the tile it already had,
+        /// which returns early, so the cell its death freed stayed free and another actor could walk onto
+        /// the risen Slayer. The original writes it back into its tile (CACTOR.C:282-289, V102CD branch;
+        /// called from CBTAIACT.C:284).</summary>
+        [Test]
+        public void TheRisenCreatureHoldsItsCellAgain() {
+            var (runtime, fight) = Fight();
+            Combatant hawk = Nighthawk(fight);
+            Assert.IsTrue(runtime.Grid.IsOccupied(hawk.X, hawk.Y), "control: alive, it holds its cell");
+            hawk.RevivalCountdown = 0;
+            hawk.Health = 0;
+            hawk.Flags = CombatantFlags.Dead;
+            runtime.Grid.SetOccupied(hawk.X, hawk.Y, false);   // as its death frees it
+
+            Assert.AreEqual(1, runtime.TickSlayerRevivals(), "the fixture: it rises");
+
+            Assert.IsTrue(runtime.Grid.IsOccupied(hawk.X, hawk.Y), "risen, it blocks its cell again");
+        }
+
         [Test]
         public void NothingRisesWithoutARisenBlackSlayerAlreadyInTheFight() {
             // SweepRuns: an encounter carrying only the transforming creature never sees a single
