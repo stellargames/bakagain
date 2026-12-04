@@ -648,14 +648,20 @@ namespace BakAgain.World.Encounters {
 
         private static async UniTaskVoid ClearAfterAsync(Renderer r, int frames) {
             PendingTints[r] = PendingTints.TryGetValue(r, out int n) ? n + 1 : 1;
+            bool last;
             try {
                 await Frames(frames);
             } finally {
-                if (--PendingTints[r] == 0) {
+                last = --PendingTints[r] == 0;
+                if (last) {
                     PendingTints.Remove(r);
                 }
             }
-            EndSpellTint(r);
+            // One tint per combatant, the newest showing, ended with the sequence (CSPELL.C:470-483):
+            // an earlier timer must not take a later tint off.
+            if (last) {
+                EndSpellTint(r);
+            }
         }
 
         /// <summary>Takes a spell's tint off, back to the sprite's own hit flash: a hit's can start before a spell's ends.</summary>

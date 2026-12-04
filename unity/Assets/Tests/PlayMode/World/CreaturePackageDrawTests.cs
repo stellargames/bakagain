@@ -455,6 +455,27 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.AreEqual(0f, Flash(go).a, "both are gone after the spell's tint");
         });
 
+        /// <summary>
+        /// TASK-1184: two timed spell tints on one sprite. The first timer to finish took the tint off while the
+        /// second still counted, so the newer colour vanished early. The original keeps one tint per combatant, the
+        /// newest wins, and it ends with the sequence (CSPELL.C:470-483): it holds until the LAST timer ends.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator AnEarlierTintEndingLeavesTheNewerOneShowing() => UniTask.ToCoroutine(async () => {
+            (GameObject go, _) = await StruckInIdleArenaAsync(enhanced: true, busy: false);
+            go.GetComponent<DirectionalSprite>().SetTintRung(0);
+            Renderer r = go.GetComponent<Renderer>();
+            SpellVfx.TintFor(r, Color.green, 4);    // ~0.25 s
+            SpellVfx.TintFor(r, Color.red, 16);     // ~1 s
+
+            await UniTask.Delay(550);
+            AssertSame(Color.red, Flash(go));
+            Assert.IsTrue(SpellVfx.TintPending(r), "the newer tint is still pending");
+            await UniTask.Delay(900);
+            Assert.AreEqual(0f, Flash(go).a, "gone once the last timer ends");
+            Assert.IsFalse(SpellVfx.TintPending(r));
+        });
+
         private async UniTask<(GameObject, GameData.Resources.Combat.Combatant)> StruckInIdleArenaAsync(bool enhanced, bool busy) {
             GameObject go = await StandingAsync("original", enhanced);
             var arena = new GameObject("arena");
