@@ -133,6 +133,11 @@ namespace BakAgain.World.Encounters {
         /// Arena frames a package actor's standing picture holds (<see cref="CreatureAnimationResolver.PackageFrameTicks"/>
         /// for the idle frame now shown); the idle animator's delay for a package actor.
         /// </summary>
+        /// <summary>How many positions the standing idle loops over: the package's idle run, else the gait's.</summary>
+        public int IdleLoopLength => _package == null
+            ? EncounterActorPose.WalkFrames
+            : CreatureAnimationResolver.RunFor(_package, CreatureAnimationKind.Idle, CurrentOctant).FrameIndices.Count;
+
         public int PackageIdleTicks(int roll, bool first) {
             CreatureAnimationResolver.PackageRun run =
                 CreatureAnimationResolver.RunFor(_package, CreatureAnimationKind.Idle, CurrentOctant);

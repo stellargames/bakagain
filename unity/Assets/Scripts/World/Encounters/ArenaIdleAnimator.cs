@@ -123,10 +123,13 @@ namespace BakAgain.World.Encounters {
             // A package actor's delays are its idle tag's (PackageFrameTicks; TASK-1166).
             bool package = sprite.Package != null;
             if (c.AnimDelay == 0) {
-                // The first step's delay: the idle rule's First (7 shipped), once (TASK-1166).
-                c.AnimDelay = package
-                    ? sprite.PackageIdleTicks(_rnd(int.MaxValue), first: true)
-                    : CreatureAnimationStep.FirstGaitDelay(rules, () => _rnd(int.MaxValue));
+                // The fight's first step starts at a random phase, so the creatures do not idle in lockstep:
+                // frame + RND(3) and a random tick counter (combat_actor_anim_rand_phase, CACTOR.C:1921-1940; TASK-1168).
+                sprite.SeedGait(System.Math.Min(_rnd(3), sprite.IdleLoopLength - 1), advancing: true);
+                c.GaitFrame = sprite.GaitFrame;
+                c.GaitAdvancing = true;
+                c.AnimDelay = FirstDelay(sprite, package, rules);
+                c.AnimTick = _rnd(c.AnimDelay);
             }
             for (var i = 0; i < ticks; i++) {
                 c.AnimTick++;
@@ -137,10 +140,16 @@ namespace BakAgain.World.Encounters {
                 c.GaitFrame = sprite.GaitFrame;
                 c.GaitAdvancing = sprite.GaitAdvancing;
                 c.AnimTick = CreatureAnimationStep.TickCounterAfterAdvance;
-                c.AnimDelay = package
-                    ? sprite.PackageIdleTicks(_rnd(int.MaxValue), first: false)
+                // Back at the bottom the original restarts the idle, which puts the first delay on that frame
+                // again (CACTOR.C:868-871 -> combat_actor_anim0_if_not_dead, loop_count 7; TASK-1168).
+                c.AnimDelay = sprite.GaitFrame == 0 ? FirstDelay(sprite, package, rules)
+                    : package ? sprite.PackageIdleTicks(_rnd(int.MaxValue), first: false)
                     : CreatureAnimationStep.NextGaitDelay(rules, _rnd(int.MaxValue));
             }
         }
+
+        private int FirstDelay(DirectionalSprite sprite, bool package, CreatureAnimationRules rules) => package
+            ? sprite.PackageIdleTicks(_rnd(int.MaxValue), first: true)
+            : CreatureAnimationStep.FirstGaitDelay(rules, () => _rnd(int.MaxValue));
     }
 }
