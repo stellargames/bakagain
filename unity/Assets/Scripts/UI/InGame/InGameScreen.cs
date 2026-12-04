@@ -920,6 +920,27 @@ namespace BakAgain.UI.InGame {
         private bool _followRoadOn;
 
         /// <summary>
+        /// Greys the bookmark out while the game has no save directory, as the original does on every redraw of the
+        /// travel screen (WORLDLP.C:120-124: REQ_MAIN entry 7, action 0x30, gated on !g_wSaveSlotDirValid). The port's
+        /// "has a directory" is <see cref="GameSession.HasSaveLocation"/> (TASK-855), set by the first save or a
+        /// restore. Edge-triggered from a null seed, so the opening state is always applied (TASK-1177 row 3).
+        /// </summary>
+        private void RefreshBookmarkState() {
+            if (_loader == null || !_loader.IsBuilt) {
+                return;
+            }
+            bool usable = _gameSession != null && _gameSession.HasSaveLocation;
+            if (usable == _bookmarkUsable) {
+                return;
+            }
+            _bookmarkUsable = usable;
+            _loader.SetEntryState(ActionBookmark, visible: true, navigable: usable);
+            _loader.SetEntryGate(ActionBookmark, !usable);
+        }
+
+        private bool? _bookmarkUsable;
+
+        /// <summary>
         /// Holds the encamp button in its highlighted frame for as long as the camp panel is up.
         /// </summary>
         /// <remarks>
@@ -1081,6 +1102,7 @@ namespace BakAgain.UI.InGame {
             // operations and three global shader writes.
             _lighting?.Refresh();
             RefreshFollowRoadState();
+            RefreshBookmarkState();
             RefreshEncampButtonFace();
             // A fight starting or ending, or the option changing on Preferences OK.
             if (_worldView != null && WantFullScreen() != _fullScreenShown) {
