@@ -61,17 +61,22 @@ namespace BakAgain.Tests.PlayMode.World {
             while (SpellVfx.Draining > 0 && Time.realtimeSinceStartup < until) {
                 await UniTask.Yield();
             }
+            // An attack loops, so Play/Pause and Step have something to act on (a swing played once held its last
+            // picture and froze the idle too).
             Click("Swing");
-            until = Time.realtimeSinceStartup + 10f;
-            await UniTask.DelayFrame(2);
-            while (root.GetComponentInChildren<AttackSwing>() is { Running: true } && Time.realtimeSinceStartup < until) {
-                await UniTask.Yield();
-            }
-            Assert.Less(Time.realtimeSinceStartup, until, "the swing ends");
+            Assert.That(await PicturesOver(root, 3f), Is.GreaterThan(1), "the swing keeps playing");
+            Click("Play/Pause");
+            await UniTask.DelayFrame(3);
+            Assert.AreEqual(1, await PicturesOver(root, 1f), "paused, it holds one picture");
+            Mesh before = Shown(root);
+            Click("Step");
+            await UniTask.DelayFrame(5);
+            Assert.AreNotSame(before, Shown(root), "Step shows the next picture");
+            Click("Play/Pause");
 
             Click("Death");
             await UniTask.DelayFrame(10);
-            Assert.IsNotNull(root.GetComponentInChildren<DeathCollapse>(), "Death plays the collapse on a body");
+            Assert.That(await PicturesOver(root, 3f), Is.GreaterThan(1), "Death loops the fall");
             // Grid mode (TASK-1212): every animation row in all 8 facings, the swings playing.
             Click("Grid on/off");
             until = Time.realtimeSinceStartup + 20f;
@@ -102,11 +107,9 @@ namespace BakAgain.Tests.PlayMode.World {
             }
             // Clicking a cell opens that animation in that facing in the single view.
             Click("Swing 3");
-            until = Time.realtimeSinceStartup + 10f;
-            while (GameObject.Find("CreatureViewerGrid") != null || root.GetComponentInChildren<AttackSwing>() == null) {
-                Assert.Less(Time.realtimeSinceStartup, until, "the single view opens swinging");
-                await UniTask.Yield();
-            }
+            await UniTask.DelayFrame(10);
+            Assert.IsNull(GameObject.Find("CreatureViewerGrid"), "the single view");
+            Assert.That(await PicturesOver(root, 3f), Is.GreaterThan(1), "it opens swinging, looping");
             StringAssert.StartsWith("Swing", Readout());
             StringAssert.Contains("facing 3", Readout());
             Assert.IsNull(GameObject.Find("Idle 0Button"), "the grid's cell buttons are gone");
@@ -114,6 +117,21 @@ namespace BakAgain.Tests.PlayMode.World {
 
         private static string Title() =>
             GameObject.Find("CreatureViewerUI").GetComponentsInChildren<TextMeshProUGUI>()[0].text;
+
+        private static Mesh Shown(Transform root) => root.GetComponentInChildren<DirectionalSprite>().GetComponent<MeshFilter>().sharedMesh;
+
+        /// <summary>How many different pictures the single view's sprite shows over <paramref name="seconds"/>.</summary>
+        private static async UniTask<int> PicturesOver(Transform root, float seconds) {
+            var seen = new System.Collections.Generic.HashSet<Mesh>();
+            float until = Time.realtimeSinceStartup + seconds;
+            while (Time.realtimeSinceStartup < until) {
+                if (root.GetComponentInChildren<DirectionalSprite>() != null) {
+                    seen.Add(Shown(root));
+                }
+                await UniTask.Yield();
+            }
+            return seen.Count;
+        }
 
         private static string Readout() =>
             GameObject.Find("CreatureViewerUI").GetComponentsInChildren<TextMeshProUGUI>()[1].text;

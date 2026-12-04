@@ -90,7 +90,8 @@ namespace BakAgain.Core.States.Debug {
             _zone = _zone % Zones + 1;
             WorldEntityRenderContext old = _ctx;
             await UsePaletteAsync();
-            await ShowAsync();
+            Redraw();
+            await UniTask.Yield();
             old.Dispose();
         }
 
@@ -143,6 +144,9 @@ namespace BakAgain.Core.States.Debug {
                 (long x, long y, short _) = s.RecordedPose;
                 s.SetPose(x, y, _facing);
             }
+            if (_slot is { } slot) {
+                PlayAsync(slot, _mode).Forget();
+            }
         }
 
         private void Tick() {
@@ -182,8 +186,9 @@ namespace BakAgain.Core.States.Debug {
                 s.WalkStep();
             } else if (_mode == "Idle") {
                 s.AdvanceGait();
+            } else if (_actor.GetComponent<PingPong>() is { } loop) {
+                loop.Next();
             } else {
-                // A swing or a fall runs on scaled time: let one frame through.
                 StepScaledAsync().Forget();
             }
         }
@@ -199,32 +204,41 @@ namespace BakAgain.Core.States.Debug {
             Time.timeScale = _paused ? 0f : 1f;
         }
 
-        private async UniTaskVoid AttackAsync(int slot, string label) {
+        // The animation the single view loops (a grid row's slot), or null for idle/walk.
+        private int? _slot;
+
+        /// <summary>Loops <paramref name="slot"/>'s run (an attack, or <see cref="DeathRow"/>) forward and back on the
+        /// single view, so Play/Pause and Step act on it: a swing played once would end holding its last picture,
+        /// which stops the idle gait too (DirectionalSprite's LateUpdate).</summary>
+        private async UniTaskVoid PlayAsync(int slot, string label) {
+            await ShowAsync(downed: slot == DeathRow);
             if (_actor == null) {
                 return;
             }
-            _mode = label;
             (int id, _) = _creatures[_index];
-            string set = _builder.AttackSetFor(id, slot);
-            IReadOnlyList<MeshRecord> meshes = _builder.AttackMeshesFor(id);
-            var marker = _actor.GetComponent<ArenaCombatant>();
-            if (set == null || meshes == null || marker == null) {
+            if (!PingPongCell(_actor, id, slot)) {
                 _readout.text = $"{label}: this creature has none";
+                _slot = null;
+                _mode = "Idle";
                 return;
             }
-            await _actor.AddComponent<AttackSwing>().Play(_ctx, meshes, set, Sprite.CurrentOctant, marker.Extent, slot);
-            _mode = "Idle";
+            _slot = slot;
+            _mode = label;
         }
 
-        private async UniTaskVoid DeathAsync() {
-            await ShowAsync(downed: true);
-            if (_actor == null || _actor.GetComponent<ArenaCorpse>() is not { } corpse) {
-                _readout.text = "Death: no body drawn for this creature";
-                return;
+        /// <summary>Rebuilds the view (another creature, palette or mode), keeping a looping animation going.</summary>
+        private void Redraw() {
+            if (_slot is { } slot && !_grid) {
+                PlayAsync(slot, _mode).Forget();
+            } else {
+                ShowAsync().Forget();
             }
-            _mode = "Death";
-            await _actor.AddComponent<DeathCollapse>().Play(_ctx, corpse.Face, corpse.SetName,
-                corpse.CollapseLastFrame, corpse.Extent);
+        }
+
+        private void Still(string mode) {
+            _slot = null;
+            _mode = mode;
+            ShowAsync().Forget();
         }
 
         private void Readout() {
@@ -328,7 +342,7 @@ namespace BakAgain.Core.States.Debug {
 
         /// <summary>Plays a cell's attack or death run forward and back, over and over, at its own frame times: every
         /// frame comes round again without waiting for the fight's turn rules (TASK-1212).</summary>
-        private void PingPongCell(GameObject actor, int id, int slot) {
+        private bool PingPongCell(GameObject actor, int id, int slot) {
             var sprite = actor.GetComponent<DirectionalSprite>();
             List<AttackSwing.Picture> pictures;
             bool? flip;
@@ -342,45 +356,74 @@ namespace BakAgain.Core.States.Debug {
                     (pictures, flip) = (DeathCollapse.OriginalPictures(_ctx, corpse.Face, corpse.SetName,
                         corpse.CollapseLastFrame, corpse.Extent, actor), null);
                 } else {
-                    return;
+                    return false;
                 }
             } else {
                 var marker = actor.GetComponent<ArenaCombatant>();
                 if (sprite == null || marker == null) {
-                    return;
+                    return false;
                 }
                 (List<AttackSwing.Picture> attack, bool mirrored) = AttackSwing.PicturesFor(actor, _ctx,
                     _builder.AttackMeshesFor(id), _builder.AttackSetFor(id, slot), sprite.CurrentOctant, marker.Extent, slot);
                 (pictures, flip) = (attack, mirrored);
             }
-            actor.AddComponent<PingPong>().RunAsync(pictures, flip, _ctx).Forget();
+            if (pictures.Count == 0) {
+                return false;
+            }
+            actor.AddComponent<PingPong>().Run(pictures, flip, _ctx);
+            return true;
         }
 
-        /// <summary>Shows a run's pictures 0..n-1..0.. on its sprite, each for its own time.</summary>
+        /// <summary>Shows a run's pictures 0..n-1..0.. on its sprite, each for its own time (scaled time, so Pause
+        /// freezes it); <see cref="Next"/> moves on one picture.</summary>
         private sealed class PingPong : MonoBehaviour {
-            public async UniTaskVoid RunAsync(List<AttackSwing.Picture> pictures, bool? flip, WorldEntityRenderContext ctx) {
-                var filter = GetComponent<MeshFilter>();
-                var shown = GetComponent<MeshRenderer>();
-                if (pictures.Count == 0 || filter == null || shown == null) {
+            private List<AttackSwing.Picture> _pictures;
+            private bool? _flip;
+            private WorldEntityRenderContext _ctx;
+            private int _index = -1, _step = 1;
+            private float _left;
+            private bool _building;
+
+            public void Run(List<AttackSwing.Picture> pictures, bool? flip, WorldEntityRenderContext ctx) {
+                (_pictures, _flip, _ctx) = (pictures, flip, ctx);
+                Next();
+            }
+
+            public void Next() {
+                if (_building || _pictures == null) {
                     return;
                 }
-                for (int i = 0, step = 1; this != null; i += step) {
-                    (Texture2D tex, Mesh mesh, Vector3 scale) = await pictures[i].Build(0);
-                    if (this == null) {
-                        return;
-                    }
-                    if (tex != null && mesh != null) {
-                        filter.sharedMesh = mesh;
-                        shown.sharedMaterial = ctx.GetSpriteMaterial(tex);
-                        shown.enabled = true;
-                        bool mirrored = flip ?? transform.localScale.x < 0f;
-                        transform.localScale = new Vector3(mirrored ? -Mathf.Abs(scale.x) : Mathf.Abs(scale.x), scale.y, scale.z);
-                    }
-                    await UniTask.Delay(System.TimeSpan.FromSeconds(pictures[i].Seconds(false)));
-                    if (i + step < 0 || i + step >= pictures.Count) {
-                        step = pictures.Count > 1 ? -step : 0;
-                    }
+                if (_index >= 0 && (_index + _step < 0 || _index + _step >= _pictures.Count)) {
+                    _step = _pictures.Count > 1 ? -_step : 0;
                 }
+                _index = Mathf.Max(0, _index + _step);
+                ShowAsync(_pictures[_index]).Forget();
+            }
+
+            private void Update() {
+                if (!_building && _pictures != null && (_left -= Time.deltaTime) <= 0f) {
+                    Next();
+                }
+            }
+
+            private async UniTaskVoid ShowAsync(AttackSwing.Picture picture) {
+                _building = true;
+                (Texture2D tex, Mesh mesh, Vector3 scale) = await picture.Build(0);
+                if (this == null) {
+                    return;
+                }
+                _building = false;
+                _left = picture.Seconds(false);
+                if (tex == null || mesh == null) {
+                    return;
+                }
+                var filter = GetComponent<MeshFilter>();
+                var shown = GetComponent<MeshRenderer>();
+                filter.sharedMesh = mesh;
+                shown.sharedMaterial = _ctx.GetSpriteMaterial(tex);
+                shown.enabled = true;
+                bool mirrored = _flip ?? transform.localScale.x < 0f;
+                transform.localScale = new Vector3(mirrored ? -Mathf.Abs(scale.x) : Mathf.Abs(scale.x), scale.y, scale.z);
             }
         }
 
@@ -430,15 +473,12 @@ namespace BakAgain.Core.States.Debug {
             _grid = false;
             _facing = unchecked((short)(facing * 0x2000));
             int slot = GridRows[row].Slot;
-            if (slot == DeathRow) {
-                DeathAsync().Forget();
-                return;
+            if (slot == IdleRow || slot == WalkRow) {
+                Still(GridRows[row].Label);
+            } else {
+                PlayAsync(slot, GridRows[row].Label).Forget();
             }
-            _mode = slot == WalkRow ? "Walk" : "Idle";
-            await ShowAsync();
-            if (slot >= 0) {
-                AttackAsync(slot, GridRows[row].Label).Forget();
-            }
+            await UniTask.CompletedTask;
         }
 
         private void Label(Transform canvas, string text, float x, float y) {
@@ -492,22 +532,22 @@ namespace BakAgain.Core.States.Debug {
             _readout = Text(c, "", 14, 0.01f, 0.80f, 0.25f, 0.92f);
 
             float y = 0.74f;
-            Row(c, ref y, ("< Prev", () => { _index = (_index + _creatures.Count - 1) % _creatures.Count; ShowAsync().Forget(); }),
-                ("Next >", () => { _index = (_index + 1) % _creatures.Count; ShowAsync().Forget(); }));
-            Row(c, ref y, ("<< -10", () => { _index = (_index + _creatures.Count - 10 % _creatures.Count) % _creatures.Count; ShowAsync().Forget(); }),
-                ("+10 >>", () => { _index = (_index + 10) % _creatures.Count; ShowAsync().Forget(); }));
+            Row(c, ref y, ("< Prev", () => { _index = (_index + _creatures.Count - 1) % _creatures.Count; Redraw(); }),
+                ("Next >", () => { _index = (_index + 1) % _creatures.Count; Redraw(); }));
+            Row(c, ref y, ("<< -10", () => { _index = (_index + _creatures.Count - 10 % _creatures.Count) % _creatures.Count; Redraw(); }),
+                ("+10 >>", () => { _index = (_index + 10) % _creatures.Count; Redraw(); }));
             Row(c, ref y, ("Zone palette", () => NextZoneAsync().Forget()),
-                ("Grid on/off", () => { _grid = !_grid; ShowAsync().Forget(); }));
+                ("Grid on/off", () => { _grid = !_grid; Still("Idle"); }));
             Row(c, ref y, ("Turn left", () => Turn(1)), ("Turn right", () => Turn(-1)));
-            Row(c, ref y, ("Idle", () => { _mode = "Idle"; ShowAsync().Forget(); }), ("Walk", () => _mode = "Walk"));
-            Row(c, ref y, ("Swing", () => AttackAsync(CombatAnimSlot.Swing, "Swing").Forget()),
-                ("Thrust", () => AttackAsync(CombatAnimSlot.Thrust, "Thrust").Forget()));
-            Row(c, ref y, ("Crossbow", () => AttackAsync(CombatAnimSlot.Crossbow, "Crossbow").Forget()),
-                ("Windup", () => AttackAsync(CombatAnimSlot.Windup, "Windup").Forget()));
-            Row(c, ref y, ("Cast", () => AttackAsync(CombatAnimSlot.CastSwing, "Cast").Forget()), ("Death", () => DeathAsync().Forget()));
+            Row(c, ref y, ("Idle", () => Still("Idle")), ("Walk", () => Still("Walk")));
+            Row(c, ref y, ("Swing", () => PlayAsync(CombatAnimSlot.Swing, "Swing").Forget()),
+                ("Thrust", () => PlayAsync(CombatAnimSlot.Thrust, "Thrust").Forget()));
+            Row(c, ref y, ("Crossbow", () => PlayAsync(CombatAnimSlot.Crossbow, "Crossbow").Forget()),
+                ("Windup", () => PlayAsync(CombatAnimSlot.Windup, "Windup").Forget()));
+            Row(c, ref y, ("Cast", () => PlayAsync(CombatAnimSlot.CastSwing, "Cast").Forget()), ("Death", () => PlayAsync(DeathRow, "Death").Forget()));
             Row(c, ref y, ("Play/Pause", Pause), ("Step", Step));
-            Row(c, ref y, ("Classic/Enhanced", () => { GameOptions.Enhanced = !GameOptions.Enhanced; ShowAsync().Forget(); }),
-                ("Reset", () => { Time.timeScale = 1f; _paused = false; Linger(LingeringVisualKind.None); ShowAsync().Forget(); }));
+            Row(c, ref y, ("Classic/Enhanced", () => { GameOptions.Enhanced = !GameOptions.Enhanced; Redraw(); }),
+                ("Reset", () => { Time.timeScale = 1f; _paused = false; Linger(LingeringVisualKind.None); Still("Idle"); }));
             y -= 0.01f;
             Row(c, ref y, ("Hit 1", () => Hit(1)), ("Hit 2", () => Hit(2)), ("Hit 3", () => Hit(3)), ("Hit 4", () => Hit(4)));
             Row(c, ref y, ("Hit off", () => Hit(0)), ("Flash", () => SpellVfx.SetWorldFlash(Color.white, 0.6f)),
