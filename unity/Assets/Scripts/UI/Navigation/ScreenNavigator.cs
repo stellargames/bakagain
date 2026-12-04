@@ -144,11 +144,15 @@ namespace BakAgain.UI.Navigation {
             if (fade && await Book.BookPageCurl.TryTurnAsync(incoming, ChangeAsync)) {
                 return;
             }
-            if (fade) {
-                await Fade.FadeOutAsync();
+            if (!fade) {
+                await ChangeAsync();
+                return;
             }
-            await ChangeAsync();
-            if (fade) {
+            await Fade.FadeOutAsync();
+            try {
+                await ChangeAsync();
+            } finally {
+                // A screen that throws while shown must not leave the cover black (TASK-1203).
                 await Fade.FadeInAsync();
             }
         }

@@ -52,6 +52,30 @@ namespace BakAgain.Tests.PlayMode.UI.Navigation {
             }
         }
 
+        private sealed class ThrowingScreen : IScreen {
+            public UniTask ShowAsync() => throw new System.InvalidOperationException("t1203 load failed");
+            public UniTask HideAsync() => UniTask.CompletedTask;
+        }
+
+        /// <summary>TASK-1203: a screen that throws while being shown left the fade cover black.</summary>
+        [UnityTest]
+        public IEnumerator AScreenThatThrowsWhileShownStillClearsTheFade() =>
+            UniTask.ToCoroutine(async () => {
+                var fade = new RecordingFade();
+                var navigator = new ScreenNavigator { Fade = fade };
+
+                BakAgain.Tests.TestSupport.ExpectedLog.Expect(LogType.Exception, "t1203 load failed");
+                System.Exception thrown = null;
+                try {
+                    await navigator.Push(new ThrowingScreen());
+                } catch (System.Exception e) {
+                    thrown = e;
+                }
+
+                Assert.IsNotNull(thrown, "sanity: the failure still reaches the caller");
+                Assert.AreEqual("in", fade.Calls[fade.Calls.Count - 1], "the cover is lifted anyway");
+            });
+
         [UnityTest]
         public IEnumerator APushDarkensBeforeTheSwapAndClearsAfterIt() =>
             UniTask.ToCoroutine(async () => {
