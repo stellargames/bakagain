@@ -1107,8 +1107,10 @@ namespace BakAgain.Core {
             // staged after it, and the next save wrote that kill into a file whose own timeline had
             // never fought them. The victims come back at zero health with no CAF_DEAD, which
             // EnemiesAlive counts as living, and the encounter can then never be won or left
-            // (TASK-619; the symptom is TASK-618's).
+            // (TASK-619; the symptom is TASK-618's). The combat records leaked the same way and wrote
+            // CAF_DEAD for enemies the loaded save never fought (TASK-1190).
             _rosterActorEdits = null;
+            _combatantEdits = null;
 
             _creatureTypes = new int[_combatActors.Length];
             _gridPositions = new (byte, byte)[_combatActors.Length];

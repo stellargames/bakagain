@@ -47,6 +47,33 @@ namespace BakAgain.Tests.Editor.Core {
         }
 
         /// <summary>
+        /// The combat-table half of the same leak (TASK-1190): a kill's CAF_DEAD record staged before
+        /// a load was written into the loaded timeline's next save, marking enemies dead that it never
+        /// fought. The original cannot: <c>savegame_read</c> (SAVEGAME.C:78) copies the whole body over
+        /// TEMP.GAM, where the fight wrote those records (CBENC.C:127).
+        /// </summary>
+        [Test]
+        public void ALoadDiscardsCombatRecordsStagedAgainstThePreviousSave() {
+            var session = new GameSession();
+            session.Initialize(new SaveGameBuilder().Build(), GameSessionSource.LoadSave);
+
+            var dead = new SaveGameCombatData(
+                targetActorPointer: 0, creatureType: 18, xOnGrid: 2, yOnGrid: 7, targetXOnGrid: 0,
+                targetYOnGrid: 0, combatStatus: 0x03, animEffectType: 0, activeSpellEffectSlot: 0,
+                unusedPadding: 0, animDurationTimer: 0, monsterSpellAbility: 0, meleeAttackType: 0,
+                rangedAttackType: 0, movementAiType: 0, preferredArrowType: -1, lastSpellSymbolFile: 0,
+                floatingDamageValue: 0, floatingDamageTimer: -1);
+            session.StageCombatantEdits(new[] { new DirtyCombatantEdit(4, dead), new DirtyCombatantEdit(5, dead) });
+            Assert.AreEqual(2, session.DirtyCombatantEdits.Count,
+                "sanity: the kills must actually be staged, or this test proves nothing");
+
+            session.Initialize(new SaveGameBuilder().Build(), GameSessionSource.LoadSave);
+
+            Assert.IsEmpty(session.DirtyCombatantEdits,
+                "combat records staged before a load must not be written into the loaded timeline's saves");
+        }
+
+        /// <summary>
         /// The control: the reset must not break staging itself.
         /// </summary>
         /// <remarks>
