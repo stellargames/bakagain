@@ -56,8 +56,13 @@ namespace BakAgain.Tests.PlayMode.World {
                 Click(button);
                 await UniTask.DelayFrame(3);
             }
-            Click("Swing");
+            // Let the spell effects end before a rebuild pulls the sprite out from under them.
             float until = Time.realtimeSinceStartup + 10f;
+            while (SpellVfx.Draining > 0 && Time.realtimeSinceStartup < until) {
+                await UniTask.Yield();
+            }
+            Click("Swing");
+            until = Time.realtimeSinceStartup + 10f;
             await UniTask.DelayFrame(2);
             while (root.GetComponentInChildren<AttackSwing>() is { Running: true } && Time.realtimeSinceStartup < until) {
                 await UniTask.Yield();
@@ -67,11 +72,21 @@ namespace BakAgain.Tests.PlayMode.World {
             Click("Death");
             await UniTask.DelayFrame(10);
             Assert.IsNotNull(root.GetComponentInChildren<DeathCollapse>(), "Death plays the collapse on a body");
-            // Let the spell effects end before teardown pulls the sprites out from under them.
-            until = Time.realtimeSinceStartup + 10f;
-            while (SpellVfx.Draining > 0 && Time.realtimeSinceStartup < until) {
+            // Grid mode (TASK-1212): every animation row in all 8 facings, the swings playing.
+            Click("Grid on/off");
+            until = Time.realtimeSinceStartup + 20f;
+            while (GameObject.Find("CreatureViewerGrid") == null || !Title().Contains("grid")) {
+                Assert.Less(Time.realtimeSinceStartup, until, "the grid is built");
                 await UniTask.Yield();
             }
+            Transform grid = GameObject.Find("CreatureViewerGrid").transform;
+            Assert.That(grid.childCount, Is.GreaterThanOrEqualTo(3 * 8), "idle, walk and death at least, in 8 facings");
+            Assert.AreEqual(0, grid.childCount % 8, "every row has all 8 facings");
+            await UniTask.DelayFrame(10);
+            Assert.That(grid.GetComponentsInChildren<AttackSwing>().Length, Is.GreaterThanOrEqualTo(8), "the attack rows play");
+            Click("Grid on/off");
+            await UniTask.DelayFrame(10);
+            Assert.IsNull(GameObject.Find("CreatureViewerGrid"), "off again: back to one creature");
         });
 
         private static string Title() =>

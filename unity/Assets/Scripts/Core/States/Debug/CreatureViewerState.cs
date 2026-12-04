@@ -99,6 +99,11 @@ namespace BakAgain.Core.States.Debug {
             if (_actor != null) {
                 Object.Destroy(_actor);
             }
+            ClearGrid();
+            if (_grid) {
+                await ShowGridAsync();
+                return;
+            }
             if (_creatures.Count == 0) {
                 return;
             }
@@ -118,6 +123,7 @@ namespace BakAgain.Core.States.Debug {
         }
 
         private void Frame() {
+            _camera.rect = new Rect(0f, 0f, 1f, 1f);
             Bounds b = _actor.GetComponent<Renderer>().bounds;
             // Beyond the near-sprite fade (it dithers a sprite away inside _BakSpriteNearShow); the lens frames it.
             float d = Shader.GetGlobalFloat("_BakSpriteNearShow") + 5f;
@@ -139,6 +145,21 @@ namespace BakAgain.Core.States.Debug {
         }
 
         private void Tick() {
+            if (_grid) {
+                if (!_paused && Time.unscaledTime >= _nextGait) {
+                    _nextGait = Time.unscaledTime + GaitSeconds;
+                    foreach ((GameObject cell, int row) in _cells) {
+                        if (cell != null && cell.GetComponentInChildren<DirectionalSprite>() is { } g) {
+                            if (GridRows[row].Slot == IdleRow) {
+                                g.AdvanceGait();
+                            } else if (GridRows[row].Slot == WalkRow) {
+                                g.WalkStep();
+                            }
+                        }
+                    }
+                }
+                return;
+            }
             if (_paused || Sprite is not { } s || Time.unscaledTime < _nextGait) {
                 Readout();
                 return;
@@ -219,9 +240,165 @@ namespace BakAgain.Core.States.Debug {
                 + $"{(GameOptions.Enhanced ? "Enhanced" : "Classic")}";
         }
 
+        // ---- the grid: one creature, every animation (rows) in every facing (columns), looping (TASK-1212) ---------
+
+        private const int IdleRow = -1;
+        private const int WalkRow = -2;
+        private const int DeathRow = -3;
+        private const int Facings = 8;
+
+        private static readonly (string Label, int Slot)[] GridRows = {
+            ("Idle", IdleRow), ("Walk", WalkRow), ("Swing", CombatAnimSlot.Swing), ("Thrust", CombatAnimSlot.Thrust),
+            ("Crossbow", CombatAnimSlot.Crossbow), ("Windup", CombatAnimSlot.Windup), ("Cast", CombatAnimSlot.CastSwing),
+            ("Death", DeathRow),
+        };
+
+        private bool _grid;
+        private int _gridRun;
+        private GameObject _gridRoot;
+        private readonly List<(GameObject Cell, int Row)> _cells = new();
+        private readonly List<GameObject> _labels = new();
+
+        private void ClearGrid() {
+            _gridRun++;
+            if (_gridRoot != null) {
+                Object.Destroy(_gridRoot);
+            }
+            foreach (GameObject label in _labels) {
+                Object.Destroy(label);
+            }
+            _cells.Clear();
+            _labels.Clear();
+        }
+
+        private async UniTask ShowGridAsync() {
+            int run = _gridRun;
+            (int id, string name) = _creatures[_index];
+            _gridRoot = new GameObject("CreatureViewerGrid");
+            _gridRoot.transform.SetParent(_root.transform, false);
+            var parents = new GameObject[GridRows.Length, Facings];
+            float size = 0f;
+            for (int r = 0; r < GridRows.Length; r++) {
+                bool has = GridRows[r].Slot < 0 || _builder.AttackSetFor(id, GridRows[r].Slot) != null;
+                for (int f = 0; f < Facings && has; f++) {
+                    var parent = new GameObject($"{GridRows[r].Label} {f}");
+                    parent.transform.SetParent(_gridRoot.transform, false);
+                    GameObject actor = await BuildCellAsync(parent.transform, id, f, GridRows[r].Slot == DeathRow);
+                    if (run != _gridRun) {
+                        return;
+                    }
+                    if (actor == null) {
+                        Object.Destroy(parent);
+                        continue;
+                    }
+                    Bounds b = actor.GetComponent<Renderer>().bounds;
+                    size = Mathf.Max(size, b.size.y, b.size.x * 0.7f);
+                    parents[r, f] = parent;
+                    _cells.Add((parent, r));
+                }
+            }
+            // Every cell is built at the origin, so each sees the camera from the same side; then laid out.
+            float step = size * 1.1f;
+            for (int r = 0; r < GridRows.Length; r++) {
+                for (int f = 0; f < Facings; f++) {
+                    if (parents[r, f] != null) {
+                        parents[r, f].transform.localPosition = new Vector3((f - (Facings - 1) / 2f) * step, -r * step, 0f);
+                    }
+                }
+            }
+            // Right of the panel, beyond the near-sprite fade.
+            _camera.rect = new Rect(0.26f, 0f, 0.74f, 1f);
+            float d = Shader.GetGlobalFloat("_BakSpriteNearShow") + 5f + GridRows.Length * step;
+            Vector3 centre = new(0f, -(GridRows.Length - 1) / 2f * step + size / 2f, 0f);
+            _camera.fieldOfView = 2f * Mathf.Atan(GridRows.Length * step * 0.55f / d) * Mathf.Rad2Deg;
+            _camera.transform.position = centre + new Vector3(0f, 0f, -d);
+            _camera.transform.LookAt(centre);
+            Labels(step, size);
+            _title.text = $"{id} {name}  ({_index + 1}/{_creatures.Count})  grid  Z{_zone:D2}";
+            LoopGridAsync(run, parents, id).Forget();
+        }
+
+        /// <summary>The attacks together, then the deaths: a collapse waits for every swing to end (as the body
+        /// waits for the killing blow in a fight), so the two cannot overlap.</summary>
+        private async UniTaskVoid LoopGridAsync(int run, GameObject[,] parents, int id) {
+            IReadOnlyList<MeshRecord> meshes = _builder.AttackMeshesFor(id);
+            while (run == _gridRun) {
+                var playing = new List<UniTask>();
+                for (int r = 0; r < GridRows.Length; r++) {
+                    for (int f = 0; f < Facings; f++) {
+                        int slot = GridRows[r].Slot;
+                        if (parents[r, f] == null || slot < 0 || parents[r, f].transform.childCount == 0) {
+                            continue;
+                        }
+                        GameObject actor = parents[r, f].transform.GetChild(0).gameObject;
+                        string set = _builder.AttackSetFor(id, slot);
+                        if (meshes != null && set != null && actor.GetComponent<DirectionalSprite>() is { } sprite
+                            && actor.GetComponent<ArenaCombatant>() is { } marker) {
+                            playing.Add(actor.AddComponent<AttackSwing>().Play(_ctx, meshes, set, sprite.CurrentOctant,
+                                marker.Extent, slot));
+                        }
+                    }
+                }
+                await UniTask.WhenAll(playing);
+                await UniTask.Delay(600);
+                playing.Clear();
+                for (int f = 0; f < Facings && run == _gridRun; f++) {
+                    Transform cell = parents[GridRows.Length - 1, f]?.transform;
+                    if (cell != null && cell.childCount > 0 && cell.GetChild(0).GetComponent<ArenaCorpse>() is { } corpse) {
+                        playing.Add(corpse.gameObject.AddComponent<DeathCollapse>().Play(_ctx, corpse.Face, corpse.SetName,
+                            corpse.CollapseLastFrame, corpse.Extent));
+                    }
+                }
+                await UniTask.WhenAll(playing);
+                await UniTask.Delay(1000);
+                // A fallen body stays down: build it standing-to-fall again for the next pass.
+                for (int f = 0; f < Facings && run == _gridRun; f++) {
+                    Transform cell = parents[GridRows.Length - 1, f]?.transform;
+                    if (cell != null && cell.childCount > 0) {
+                        GameObject body = cell.GetChild(0).gameObject;
+                        body.transform.SetParent(null);
+                        Object.Destroy(body);
+                        await BuildCellAsync(cell, id, f, downed: true);
+                    }
+                }
+            }
+        }
+
+        private async UniTask<GameObject> BuildCellAsync(Transform parent, int id, int facing, bool downed) {
+            var placed = new[] {
+                new EncounterActorPlacement.Placed(0, id, 0, 0, unchecked((short)(facing * 0x2000)), roams: false, downed: downed),
+            };
+            return await _builder.BuildAsync(placed, parent, _ctx, _camera, _root, arena: true) == 0 || parent == null
+                ? null : parent.GetChild(parent.childCount - 1).gameObject;
+        }
+
+        private void Labels(float step, float size) {
+            Transform canvas = _title.canvas.transform;
+            for (int r = 0; r < GridRows.Length; r++) {
+                Vector3 at = _camera.WorldToScreenPoint(new Vector3(-Facings / 2f * step, -r * step + size / 2f, 0f));
+                Label(canvas, GridRows[r].Label, at.x / Screen.width - 0.06f, at.y / Screen.height);
+            }
+            for (int f = 0; f < Facings; f++) {
+                Vector3 at = _camera.WorldToScreenPoint(new Vector3((f - (Facings - 1) / 2f) * step, size * 1.05f, 0f));
+                Label(canvas, $"facing {f}", at.x / Screen.width - 0.025f, at.y / Screen.height);
+            }
+        }
+
+        private void Label(Transform canvas, string text, float x, float y) {
+            TextMeshProUGUI label = Text(canvas, text, 14, x, y - 0.015f, x + 0.06f, y + 0.015f);
+            _labels.Add(label.gameObject);
+        }
+
         // ---- effects ----------------------------------------------------------------------------------------------
 
-        private void Hit(int rung) => Sprite?.SetTintRung(rung);
+        private void Hit(int rung) {
+            Sprite?.SetTintRung(rung);
+            foreach ((GameObject cell, int _) in _cells) {
+                if (cell != null && cell.GetComponentInChildren<DirectionalSprite>() is { } g) {
+                    g.SetTintRung(rung);
+                }
+            }
+        }
 
         private void Spell(SpellVisual visual) {
             if (_actor != null) {
@@ -262,7 +439,8 @@ namespace BakAgain.Core.States.Debug {
                 ("Next >", () => { _index = (_index + 1) % _creatures.Count; ShowAsync().Forget(); }));
             Row(c, ref y, ("<< -10", () => { _index = (_index + _creatures.Count - 10 % _creatures.Count) % _creatures.Count; ShowAsync().Forget(); }),
                 ("+10 >>", () => { _index = (_index + 10) % _creatures.Count; ShowAsync().Forget(); }));
-            Row(c, ref y, ("Zone palette", () => NextZoneAsync().Forget()));
+            Row(c, ref y, ("Zone palette", () => NextZoneAsync().Forget()),
+                ("Grid on/off", () => { _grid = !_grid; ShowAsync().Forget(); }));
             Row(c, ref y, ("Turn left", () => Turn(1)), ("Turn right", () => Turn(-1)));
             Row(c, ref y, ("Idle", () => { _mode = "Idle"; ShowAsync().Forget(); }), ("Walk", () => _mode = "Walk"));
             Row(c, ref y, ("Swing", () => AttackAsync(CombatAnimSlot.Swing, "Swing").Forget()),

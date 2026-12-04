@@ -35,6 +35,10 @@ namespace BakAgain.World.Encounters {
 
         private void LateUpdate() => Follow();
 
+        // Physics syncs transforms after FixedUpdate; a swing's picture can flip the sign after LateUpdate (it resumes
+        // from an async build), so the box follows here too or PhysX sees it mirrored (TASK-1212).
+        private void FixedUpdate() => Follow();
+
         private void Follow() {
             float sign = transform.parent != null && transform.parent.localScale.x < 0f ? -1f : 1f;
             if (sign == _sign || _box == null) {
