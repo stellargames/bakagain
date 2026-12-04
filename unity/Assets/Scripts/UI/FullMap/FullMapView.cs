@@ -404,6 +404,10 @@ namespace BakAgain.UI.FullMap {
         public UniTask HideAsync() => Hide();
 
         private async UniTask Show(bool showMarker, float xPercent, float yPercent, int iconIndex) {
+            // Taken now, not where it is shown: a show that fails on the way must not leave the chapter
+            // goal queued for the next time the player opens the map (0.8.7 range review).
+            System.Action caption = _caption;
+            _caption = null;
             _logger.LogInformation(
                 "FullMap show: marker={ShowMarker} icon={Icon} at ({X}%,{Y}%)",
                 showMarker, iconIndex, xPercent, yPercent);
@@ -457,8 +461,6 @@ namespace BakAgain.UI.FullMap {
                 _exitButton.gameObject.SetActive(_onExit != null);
             }
 
-            System.Action caption = _caption;
-            _caption = null;
             caption?.Invoke();
 
             float t0 = Time.unscaledTime;

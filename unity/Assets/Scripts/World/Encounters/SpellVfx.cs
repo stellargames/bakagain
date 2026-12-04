@@ -851,8 +851,12 @@ namespace BakAgain.World.Encounters {
         // sprite is lifted out of the arena before the redraw clears it (WorldRuntime.DrawCombatantsAsync):
         // they go with it, or they die with the old arena and Update throws every frame (TASK-1182).
         private void OnTransformParentChanged() {
-            _cloud?.Root.SetParent(transform.parent, worldPositionStays: true);
-            _halo?.Root.SetParent(transform.parent, worldPositionStays: true);
+            if (_cloud != null && _cloud.Root) {
+                _cloud.Root.SetParent(transform.parent, worldPositionStays: true);
+            }
+            if (_halo != null && _halo.Root) {
+                _halo.Root.SetParent(transform.parent, worldPositionStays: true);
+            }
         }
 
         private void OnDestroy() {

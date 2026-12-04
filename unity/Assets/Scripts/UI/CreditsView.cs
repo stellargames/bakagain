@@ -129,6 +129,13 @@ namespace BakAgain.UI {
             // to the faithful defaults (CreditsLayout's own field initializers reproduce the
             // original geometry) rather than requiring every override to restate the whole block.
             _layout = credits.Layout ?? new CreditsLayout();
+            // The remake's own credits open the scroll; the original team's follow as shipped.
+            // A copy: the cached CRED.DAT is shared and shown again on every attract cycle.
+            credits = new CreditsData(credits.Id) {
+                Frame = credits.Frame, Title = credits.Title, Layout = credits.Layout,
+                Lines = new System.Collections.Generic.List<CreditLine>(
+                    System.Linq.Enumerable.Concat(BakAgainCredits.Lines, credits.Lines)),
+            };
 
             bool revealRare = cycleIndex % RareCycle == RareCyclePhase;
 
@@ -252,8 +259,7 @@ namespace BakAgain.UI {
             window.Add(scroller);
 
             float y = 0f;
-            // The remake's own credits open the scroll; the original team's follow as shipped.
-            foreach (CreditLine line in System.Linq.Enumerable.Concat(BakAgainCredits.Lines, credits.Lines)) {
+            foreach (CreditLine line in credits.Lines) {
                 if (line.RareReveal && !revealRare) {
                     continue; // collapsed to zero height except on the rare pass
                 }
