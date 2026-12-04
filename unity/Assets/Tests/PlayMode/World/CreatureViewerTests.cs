@@ -100,13 +100,23 @@ namespace BakAgain.Tests.PlayMode.World {
             foreach (var cell in seen) {
                 Assert.That(cell.Value.Count, Is.GreaterThan(1), $"'{cell.Key.name}' plays its run");
             }
-            Click("Grid on/off");
-            await UniTask.DelayFrame(10);
-            Assert.IsNull(GameObject.Find("CreatureViewerGrid"), "off again: back to one creature");
+            // Clicking a cell opens that animation in that facing in the single view.
+            Click("Swing 3");
+            until = Time.realtimeSinceStartup + 10f;
+            while (GameObject.Find("CreatureViewerGrid") != null || root.GetComponentInChildren<AttackSwing>() == null) {
+                Assert.Less(Time.realtimeSinceStartup, until, "the single view opens swinging");
+                await UniTask.Yield();
+            }
+            StringAssert.StartsWith("Swing", Readout());
+            StringAssert.Contains("facing 3", Readout());
+            Assert.IsNull(GameObject.Find("Idle 0Button"), "the grid's cell buttons are gone");
         });
 
         private static string Title() =>
             GameObject.Find("CreatureViewerUI").GetComponentsInChildren<TextMeshProUGUI>()[0].text;
+
+        private static string Readout() =>
+            GameObject.Find("CreatureViewerUI").GetComponentsInChildren<TextMeshProUGUI>()[1].text;
 
         private static void Click(string label) {
             Button button = GameObject.Find("CreatureViewerUI").GetComponentsInChildren<Button>()

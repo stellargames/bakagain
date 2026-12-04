@@ -315,6 +315,7 @@ namespace BakAgain.Core.States.Debug {
             _camera.transform.position = centre + new Vector3(0f, 0f, -d);
             _camera.transform.LookAt(centre);
             Labels(step, size);
+            Pickers(parents, step, size);
             _title.text = $"{id} {name}  ({_index + 1}/{_creatures.Count})  grid  Z{_zone:D2}";
             for (int r = 0; r < GridRows.Length; r++) {
                 for (int f = 0; f < Facings; f++) {
@@ -400,6 +401,43 @@ namespace BakAgain.Core.States.Debug {
             for (int f = 0; f < Facings; f++) {
                 Vector3 at = _camera.WorldToScreenPoint(new Vector3((f - (Facings - 1) / 2f) * step, size * 1.05f, 0f));
                 Label(canvas, $"facing {f}", at.x / Screen.width - 0.025f, at.y / Screen.height);
+            }
+        }
+
+        /// <summary>An invisible button over every cell: a click opens that animation, in that facing, in the single view.</summary>
+        private void Pickers(GameObject[,] parents, float step, float size) {
+            Transform canvas = _title.canvas.transform;
+            for (int r = 0; r < GridRows.Length; r++) {
+                for (int f = 0; f < Facings; f++) {
+                    if (parents[r, f] == null) {
+                        continue;
+                    }
+                    Vector3 centre = parents[r, f].transform.position + new Vector3(0f, size / 2f, 0f);
+                    Vector3 lo = _camera.WorldToScreenPoint(centre - new Vector3(step, step, 0f) / 2f);
+                    Vector3 hi = _camera.WorldToScreenPoint(centre + new Vector3(step, step, 0f) / 2f);
+                    int row = r, facing = f;
+                    Button(canvas, $"{GridRows[r].Label} {f}", lo.x / Screen.width, lo.y / Screen.height,
+                        hi.x / Screen.width, hi.y / Screen.height, () => OpenCellAsync(row, facing).Forget());
+                    GameObject picker = canvas.GetChild(canvas.childCount - 1).gameObject;
+                    picker.GetComponent<Image>().color = Color.clear;
+                    picker.GetComponentInChildren<TextMeshProUGUI>().text = "";
+                    _labels.Add(picker);
+                }
+            }
+        }
+
+        private async UniTaskVoid OpenCellAsync(int row, int facing) {
+            _grid = false;
+            _facing = unchecked((short)(facing * 0x2000));
+            int slot = GridRows[row].Slot;
+            if (slot == DeathRow) {
+                DeathAsync().Forget();
+                return;
+            }
+            _mode = slot == WalkRow ? "Walk" : "Idle";
+            await ShowAsync();
+            if (slot >= 0) {
+                AttackAsync(slot, GridRows[row].Label).Forget();
             }
         }
 
