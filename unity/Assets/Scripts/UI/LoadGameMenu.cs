@@ -121,6 +121,10 @@ namespace BakAgain.UI {
             if (!ok) {
                 _logger.LogError("Restore failed for '{Name}' ({Path}). Staying on screen.",
                     slot.DisplayName, slot.FullPath);
+                // The original tells it with 0x13b, "An important data file could not be created!" (GMAIN.C:189-190),
+                // then drops to the title because its old game is already gone. Here the old game survives a
+                // failed read, so the player stays on Restore (TASK-1177 row 10).
+                await _dialogManager.ShowById(0x13b).AsTask();
                 return;
             }
             _logger.LogInformation("Restored '{Name}' (chapter {Chapter}).",

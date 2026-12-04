@@ -1,7 +1,9 @@
 namespace BakAgain.Tests.PlayMode.UI {
     using System.Collections;
     using System.Reflection;
+    using System.Collections.Generic;
     using BakAgain.Core.Services;
+    using BakAgain.Tests.PlayMode.UI.Inventory;
     using BakAgain.UI;
     using BakAgain.UI.InputCore;
     using Cysharp.Threading.Tasks;
@@ -45,6 +47,7 @@ namespace BakAgain.Tests.PlayMode.UI {
             var flow = new HeldFlow();
             typeof(LoadGameMenu).GetField("_flow", Instance).SetValue(screen, flow);
             typeof(LoadGameMenu).GetField("_logger", Instance).SetValue(screen, NullLogger.Instance);
+            typeof(LoadGameMenu).GetField("_dialogManager", Instance).SetValue(screen, new Recording());
             var slot = new SaveSlotInfo { FileName = "SAVE01.GAM", FullPath = "/no/such/dir/SAVE01.GAM", DisplayName = "t", IsValid = true };
             typeof(SaveLoadMenuBase).GetField("_slots", Instance).SetValue(screen, new[] { slot });
             typeof(SaveLoadMenuBase).GetField("_selectedSlot", Instance).SetValue(screen, 0);
@@ -61,6 +64,38 @@ namespace BakAgain.Tests.PlayMode.UI {
             flow.Finish(false);
             await UniTask.Yield();
         });
+
+        /// <summary>TASK-1177 row 10: a save that cannot be read says so, with the original's 0x13b (DIAL_Z00 315,
+        /// GMAIN.C:189-190), where the port used to stay on the Restore screen without a word. The port keeps the
+        /// player on Restore with the old game intact; the original, whose game is already gone, drops to the title.</summary>
+        [UnityTest]
+        public IEnumerator AFailedRestore_SaysTheDataFileCouldNotBeRead() => UniTask.ToCoroutine(async () => {
+            _go = new GameObject("LoadGameMenu");
+            _go.SetActive(false);
+            var screen = _go.AddComponent<LoadGameMenu>();
+            var flow = new HeldFlow();
+            var dialogs = new Recording();
+            typeof(LoadGameMenu).GetField("_flow", Instance).SetValue(screen, flow);
+            typeof(LoadGameMenu).GetField("_logger", Instance).SetValue(screen, NullLogger.Instance);
+            typeof(LoadGameMenu).GetField("_dialogManager", Instance).SetValue(screen, dialogs);
+            var slot = new SaveSlotInfo { FileName = "SAVE01.GAM", FullPath = "/no/such/dir/SAVE01.GAM", DisplayName = "t", IsValid = true };
+            typeof(SaveLoadMenuBase).GetField("_slots", Instance).SetValue(screen, new[] { slot });
+            typeof(SaveLoadMenuBase).GetField("_selectedSlot", Instance).SetValue(screen, 0);
+
+            ((IScreenInput)screen).OnSubmit();
+            flow.Finish(false);
+            await UniTask.Yield();
+            Assert.That(dialogs.Shown, Is.EqualTo(new[] { 315 }), "the failure is told, as the original's 0x13b");
+        });
+
+        private sealed class Recording : NoOpDialogs {
+            public readonly List<int> Shown = new();
+
+            public override UniTask<int> ShowById(int id, System.Threading.CancellationToken ct = default) {
+                Shown.Add(id);
+                return UniTask.FromResult(0);
+            }
+        }
 
         /// <summary>A flow whose LoadSave stays pending until <see cref="Finish"/>.</summary>
         private sealed class HeldFlow : IGameFlow {
