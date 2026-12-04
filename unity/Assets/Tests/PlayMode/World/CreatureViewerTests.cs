@@ -105,6 +105,15 @@ namespace BakAgain.Tests.PlayMode.World {
             foreach (var cell in seen) {
                 Assert.That(cell.Value.Count, Is.GreaterThan(1), $"'{cell.Key.name}' plays its run");
             }
+            // Every cell names the picture it shows, so a bad frame can be reported exactly.
+            TMP_Text tag = GameObject.Find("Swing 3Button").GetComponentInChildren<TMP_Text>();
+            StringAssert.IsMatch(@"(#|bmp |gait )\d+$", tag.text, "the cell's frame id");
+            Click("Play/Pause");
+            string held = tag.text;
+            Click("Step");
+            await UniTask.DelayFrame(5);
+            Assert.AreNotEqual(held, tag.text, "Step moves the paused grid on a picture");
+            Click("Play/Pause");
             // Clicking a cell opens that animation in that facing in the single view.
             Click("Swing 3");
             await UniTask.DelayFrame(10);
@@ -112,6 +121,7 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.That(await PicturesOver(root, 3f), Is.GreaterThan(1), "it opens swinging, looping");
             StringAssert.StartsWith("Swing", Readout());
             StringAssert.Contains("facing 3", Readout());
+            StringAssert.IsMatch(@"frame (\S+ #|bmp |gait )\d+", Readout(), "the single view names its frame");
             Assert.IsNull(GameObject.Find("Idle 0Button"), "the grid's cell buttons are gone");
         });
 

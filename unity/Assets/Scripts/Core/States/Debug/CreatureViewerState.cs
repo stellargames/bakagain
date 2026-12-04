@@ -120,7 +120,7 @@ namespace BakAgain.Core.States.Debug {
             _actor = _root.transform.GetChild(before).gameObject;
             Frame();
             _title.text = $"{id} {name}  ({_index + 1}/{_creatures.Count})"
-                + (_actor.GetComponent<DirectionalSprite>()?.Package != null ? "  [package]" : "  [original]")
+                + (_actor.GetComponent<DirectionalSprite>()?.Package is { } package ? $"  [package {package.Id}]" : "  [original]")
                 + $"  Z{_zone:D2}";
         }
 
@@ -154,13 +154,12 @@ namespace BakAgain.Core.States.Debug {
                 if (!_paused && Time.unscaledTime >= _nextGait) {
                     _nextGait = Time.unscaledTime + GaitSeconds;
                     foreach ((GameObject cell, int row) in _cells) {
-                        if (cell != null && cell.GetComponentInChildren<DirectionalSprite>() is { } g) {
-                            if (GridRows[row].Slot == IdleRow) {
-                                g.AdvanceGait();
-                            } else if (GridRows[row].Slot == WalkRow) {
-                                g.WalkStep();
-                            }
-                        }
+                        StepCell(cell, row);
+                    }
+                }
+                foreach ((GameObject cell, TextMeshProUGUI tag) in _frameTags) {
+                    if (cell != null && tag != null && cell.GetComponentInChildren<DirectionalSprite>() is { } g) {
+                        tag.text = FrameId(g);
                     }
                 }
                 return;
@@ -178,7 +177,34 @@ namespace BakAgain.Core.States.Debug {
             Readout();
         }
 
+        private void StepCell(GameObject cell, int row) {
+            if (cell == null || cell.GetComponentInChildren<DirectionalSprite>() is not { } g) {
+                return;
+            }
+            if (GridRows[row].Slot == IdleRow) {
+                g.AdvanceGait();
+            } else if (GridRows[row].Slot == WalkRow) {
+                g.WalkStep();
+            } else if (g.GetComponent<PingPong>() is { } loop) {
+                loop.Next();
+            }
+        }
+
+        /// <summary>The picture a sprite shows, by a name that finds it again: a package's sheet frame (the Aseprite frame
+        /// number), else the original's bitmap or gait frame.</summary>
+        private static string FrameId(DirectionalSprite s) {
+            int shown = s.GetComponent<PingPong>() is { CurrentId: >= 0 } loop ? loop.CurrentId : s.PackageFrameShown;
+            return s.Package != null ? $"{s.Package.Id} #{shown}"
+                : s.GetComponent<PingPong>() is { CurrentId: >= 0 } ? $"bmp {shown}" : $"gait {s.GaitFrame}";
+        }
+
         private void Step() {
+            if (_grid) {
+                foreach ((GameObject cell, int row) in _cells) {
+                    StepCell(cell, row);
+                }
+                return;
+            }
             if (Sprite is not { } s) {
                 return;
             }
@@ -249,7 +275,7 @@ namespace BakAgain.Core.States.Debug {
             AttackSwing swing = _actor != null ? _actor.GetComponent<AttackSwing>() : null;
             DeathCollapse fall = _actor != null ? _actor.GetComponent<DeathCollapse>() : null;
             _readout.text = $"{_mode}{(_paused ? " (paused)" : "")}  facing {(ushort)_facing / 0x2000}\n"
-                + (s == null ? "" : $"octant {s.CurrentOctant}  gait frame {s.GaitFrame}  package frame {s.PackageFrameShown}\n")
+                + (s == null ? "" : $"frame {FrameId(s)}\noctant {s.CurrentOctant}  gait frame {s.GaitFrame}\n")
                 + (swing != null && swing.Running ? $"swing frame {swing.CurrentFrame}\n" : "")
                 + (fall != null ? $"fall rung {fall.CurrentRung}\n" : "")
                 + $"{(GameOptions.Enhanced ? "Enhanced" : "Classic")}";
@@ -273,6 +299,7 @@ namespace BakAgain.Core.States.Debug {
         private GameObject _gridRoot;
         private readonly List<(GameObject Cell, int Row)> _cells = new();
         private readonly List<GameObject> _labels = new();
+        private readonly List<(GameObject Cell, TextMeshProUGUI Tag)> _frameTags = new();
 
         private void ClearGrid() {
             _gridRun++;
@@ -284,6 +311,7 @@ namespace BakAgain.Core.States.Debug {
             }
             _cells.Clear();
             _labels.Clear();
+            _frameTags.Clear();
         }
 
         private async UniTask ShowGridAsync() {
@@ -384,6 +412,9 @@ namespace BakAgain.Core.States.Debug {
             private float _left;
             private bool _building;
 
+            /// <summary>The picture on screen: a package's sheet frame, else the original's bitmap index; -1 before the first.</summary>
+            public int CurrentId { get; private set; } = -1;
+
             public void Run(List<AttackSwing.Picture> pictures, bool? flip, WorldEntityRenderContext ctx) {
                 (_pictures, _flip, _ctx) = (pictures, flip, ctx);
                 Next();
@@ -422,6 +453,7 @@ namespace BakAgain.Core.States.Debug {
                 filter.sharedMesh = mesh;
                 shown.sharedMaterial = _ctx.GetSpriteMaterial(tex);
                 shown.enabled = true;
+                CurrentId = picture.Id;
                 bool mirrored = _flip ?? transform.localScale.x < 0f;
                 transform.localScale = new Vector3(mirrored ? -Mathf.Abs(scale.x) : Mathf.Abs(scale.x), scale.y, scale.z);
             }
@@ -463,7 +495,12 @@ namespace BakAgain.Core.States.Debug {
                         hi.x / Screen.width, hi.y / Screen.height, () => OpenCellAsync(row, facing).Forget());
                     GameObject picker = canvas.GetChild(canvas.childCount - 1).gameObject;
                     picker.GetComponent<Image>().color = Color.clear;
-                    picker.GetComponentInChildren<TextMeshProUGUI>().text = "";
+                    TextMeshProUGUI tag = picker.GetComponentInChildren<TextMeshProUGUI>();
+                    tag.text = "";
+                    tag.fontSize = 12;
+                    tag.alignment = TextAlignmentOptions.Bottom;
+                    tag.raycastTarget = false;
+                    _frameTags.Add((parents[r, f], tag));
                     _labels.Add(picker);
                 }
             }
