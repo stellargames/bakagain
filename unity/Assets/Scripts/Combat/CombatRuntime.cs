@@ -372,6 +372,7 @@ namespace BakAgain.Combat {
                     }
                     RecoverSinceLastFought(stats, encounterNumber);
                     (int X, int Y) saved = _session.GridPositionOf(actorSlot);
+                    bool savedDead = _session.RosterActorIsFlaggedDead(actorSlot);
                     var enemy = new Combatant {
                         PartySlot = 0,
                         ClassId = _session.CreatureTypeOf(actorSlot),
@@ -383,8 +384,13 @@ namespace BakAgain.Combat {
                         // *** A SAVED CORPSE IS FIELDED DEAD (TASK-1061). *** The original copies the
                         // whole saved CombatantState into the arena (CBENC.C:78-79), so an enemy killed
                         // in an earlier attempt keeps CAF_DEAD: inert, and not needed for the win.
-                        Flags = CombatantFlags.Ready | (_session.RosterActorIsFlaggedDead(actorSlot)
-                            ? CombatantFlags.Dead : CombatantFlags.None),
+                        Flags = CombatantFlags.Ready | (savedDead ? CombatantFlags.Dead : CombatantFlags.None),
+                        // *** ITS FALL WAS SHOWN IN THE EARLIER ATTEMPT (TASK-1181). *** The original never
+                        // replays it: entry sets a dead enemy's anim to the death run's LAST frame
+                        // (COMBAT.C:143-144, CACTOR.C:1962-1963, 1883-1885), and outside a trap grid it is
+                        // neither placed nor registered as a body (CACTOR.C:145-156), so nothing draws it
+                        // (CACTOR.C:1305-1320, 1346-1372). Shown + no death outcome = not drawn here either.
+                        DeathShown = savedDead,
                         // The rows this actor walks, as rolled for it (TASK-528).
                         AiPatterns = _session.AiPatternsOf(actorSlot),
                     };
