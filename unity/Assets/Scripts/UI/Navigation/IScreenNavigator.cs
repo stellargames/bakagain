@@ -71,6 +71,10 @@ namespace BakAgain.UI.Navigation {
         /// </summary>
         UniTask PushUnfaded(IScreen screen) => Push(screen);
 
+        /// <summary><see cref="ResetTo"/> without the screen fade: the new base comes up under whatever cover
+        /// is on screen, for a caller that lifts it itself (TASK-1178).</summary>
+        UniTask ResetToUnfaded(IScreen root) => ResetTo(root);
+
         /// <summary><see cref="Pop"/> without the screen fade; see <see cref="PushUnfaded"/>.</summary>
         UniTask PopUnfaded() => Pop();
 

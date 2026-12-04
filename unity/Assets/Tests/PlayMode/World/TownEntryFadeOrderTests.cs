@@ -121,6 +121,34 @@ namespace BakAgain.Tests.PlayMode.World {
             });
 
         /// <summary>
+        /// TASK-1178 row 11: a hotspot that closes the chapter (Romney GDS6A hotspot 0, chapter 2) leaves the
+        /// screen dark. The original goes from the town to black to C22 and never draws the world; the port faded
+        /// the world in for ~2.7 s first. GameFlow.FinishChapter lifts the dark once the scenes take over.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator LeavingToCloseTheChapterStaysDark() =>
+            UniTask.ToCoroutine(async () => {
+                InGameScreen hud = TravelHud();
+                var fade = new RecordingFade();
+                var session = new BakAgain.Core.GameSession();
+                LocationScenePlayer player = Player(fade, new MomentRecordingDialogs(fade, _hudGo),
+                    Resolver(hud, session: session), teleport: null, session: session);
+                try {
+                    UniTask run = player.RunAsync(1, 1);
+                    await Until(() => fade.Events.Contains("in"), "the town never faded in");
+                    fade.Events.Clear();
+
+                    session.ChapterTransitionPending = 1;
+                    Choose(player, 0);
+                    await run;
+                    Assert.That(fade.Events, Is.EqualTo(new[] { "out", "covered" }),
+                        "the town fades out and nothing fades the world back in");
+                } finally {
+                    player.Hide();
+                }
+            });
+
+        /// <summary>
         /// A hotspot dialog that precedes a sub-scene change stays drawn until the cut (TASK-914).
         /// </summary>
         /// <remarks>
@@ -1152,9 +1180,13 @@ namespace BakAgain.Tests.PlayMode.World {
         }
 
         private static VContainer.IObjectResolver Resolver(InGameScreen hud,
-            BakAgain.Core.Services.IGameFlow flow = null, IScreenFade fade = null) {
+            BakAgain.Core.Services.IGameFlow flow = null, IScreenFade fade = null,
+            BakAgain.Core.GameSession session = null) {
             var builder = new VContainer.ContainerBuilder();
             builder.RegisterInstance(hud);
+            if (session != null) {
+                builder.RegisterInstance(session);
+            }
             if (fade != null) {
                 builder.RegisterInstance(fade).As<IScreenFade>();
             }

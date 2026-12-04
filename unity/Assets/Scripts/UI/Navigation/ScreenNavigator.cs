@@ -42,7 +42,12 @@ namespace BakAgain.UI.Navigation {
 
         public IScreen Current => _stack.Count > 0 ? _stack[_stack.Count - 1].Screen : null;
 
-        public UniTask ResetTo(IScreen root) => Serialize(() => TransitionAsync(fade: true, root, () => {
+        public UniTask ResetTo(IScreen root) => ResetCore(root, fade: true);
+
+        /// <inheritdoc />
+        public UniTask ResetToUnfaded(IScreen root) => ResetCore(root, fade: false);
+
+        private UniTask ResetCore(IScreen root, bool fade) => Serialize(() => TransitionAsync(fade, root, () => {
             _stack.Clear();
             AddTop(root);
             _stack[_stack.Count - 1].IsBase = true;

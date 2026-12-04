@@ -315,6 +315,10 @@ namespace BakAgain.Core.Services {
         private UniTask FinishChapter(int finished) => RunExclusive(nameof(FinishChapter), async () => {
             _session.ChapterTransitionPending = 0;
             await LeaveCurrentAsync();
+            // A location that closed the chapter left the screen dark (LocationScenePlayer; TASK-1178 row 11),
+            // and the scenes come up through the navigator, which does not fade: lift it once the world is
+            // gone. Nothing to do when the chapter closed from the world.
+            await _screenFade.FadeInAsync();
             await _scenes.PlayAsync(finished, ChapterScenesMode.EndOnly);
             if (ChapterTransition.EndsTheGame(finished)) {
                 await ShowMainMenuCore();
@@ -876,6 +880,16 @@ namespace BakAgain.Core.Services {
             // the whole run-up to the closing scenes, where the original shows the world without it
             // (TASK-725).
             _dialogManager.ClearDialog();
+            // *** A QUEUED SCENE IS DRAWN BEFORE THE WORLD IS. *** The world loop's first pass runs
+            // modalscreen_pending_scene_trans (WORLDLP.C:94-95) before its first draw (:102-143), so a
+            // chapter that opens inside a location (chapter 2's GDS2B) goes from the map, faded out, straight
+            // to it. The travel screen still goes up -- its update pumps the loop that runs the scene --
+            // but under the dark; the scene's own arrival fade lifts it (TASK-1178 row 7).
+            if (_teleport is { HasScene: true }) {
+                await _screenFade.FadeOutAsync();
+                await _navigator.ResetToUnfaded(TravelScreen);
+                return;
+            }
             await _navigator.ResetTo(TravelScreen);
         }
 

@@ -238,7 +238,13 @@ namespace BakAgain.World.Scenes {
                             await ApplyTeleportAsync(destination);
                         }
                     } finally {
-                        await Fade.FadeInAsync();
+                        // *** A CHAPTER CLOSING FROM HERE STAYS DARK. *** The original goes from the
+                        // location to black to the chapter's closing scenes, and never draws the world
+                        // (Romney GDS6A, chapter 2; TASK-1178 row 11). The world loop the restored
+                        // travel screen pumps plays them, and their first screen lifts the dark.
+                        if (!ChapterClosing()) {
+                            await Fade.FadeInAsync();
+                        }
                         IsOpen = false;
                     }
                 }
@@ -264,6 +270,11 @@ namespace BakAgain.World.Scenes {
         }
 
         private int? _pendingTransition;
+
+        /// <summary>The chapter is closing: the world loop plays its closing scenes next (GameFlow.FinishChapter,
+        /// which lifts the dark).</summary>
+        private bool ChapterClosing() => ResolveOptional<Core.GameSession>() is { ChapterTransitionPending: var request }
+            && request != 0 && GameData.Resources.GameState.ChapterTransition.Advances(request);
 
         /// <summary>
         /// Music through the shared player, or nothing when no player is registered — a player built

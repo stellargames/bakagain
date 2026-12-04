@@ -106,6 +106,18 @@ namespace BakAgain.Tests.PlayMode.UI.Navigation {
             Assert.AreEqual(4, CountOf(fade.Calls, "in"));
         });
 
+        /// <summary>TASK-1178: the travel screen goes up under the dark a chapter's map left, for a queued
+        /// location scene that lifts it with its own arrival fade.</summary>
+        [UnityTest]
+        public IEnumerator ResetToUnfaded_ShowsTheBaseWithoutAFade() => UniTask.ToCoroutine(async () => {
+            var fade = new RecordingFade();
+            var navigator = new ScreenNavigator { Fade = fade };
+
+            await navigator.ResetToUnfaded(new StubScreen(fade, "a"));
+
+            Assert.That(fade.Calls, Is.EqualTo(new[] { "show:a" }));
+        });
+
         [UnityTest]
         public IEnumerator ClearDoesNotFade_BecauseTheResetThatFollowsIt_Does() =>
             UniTask.ToCoroutine(async () => {
