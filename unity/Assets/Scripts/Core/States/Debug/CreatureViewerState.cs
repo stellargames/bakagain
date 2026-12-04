@@ -21,7 +21,8 @@ namespace BakAgain.Core.States.Debug {
     /// (TASK-1210): for checking the Smooth Animation mod's in-between frames and the sprite shaders.
     /// </summary>
     public class CreatureViewerState {
-        private const int Zone = 1;
+        private const int Zones = 12;
+        private int _zone = 1;
         private const float GaitSeconds = 0.12f;
 
         private readonly ILogger<CreatureViewerState> _logger;
@@ -63,13 +64,11 @@ namespace BakAgain.Core.States.Debug {
             _source = new GameObject("SpellSource");
             _source.transform.SetParent(_root.transform);
 
-            PaletteResource palette = await _resources.LoadAssetAsync<PaletteResource>($"Z{Zone:D2}.PAL", _root);
-            _ctx = WorldEntityRenderContext.Create(palette.Colors.ToUnity(), new WorldRenderProfile());
-            _ctx.ResourceProvider = _resources;
+            await UsePaletteAsync();
             _builder = new EncounterActorSpriteBuilder(_resources, _logger);
             _vfx = new SpellVfx(c => c == _target ? _actor?.transform : _source.transform, () => _root.transform,
                 () => _ctx.Palette, () => _camera,
-                (id, parent) => _builder.BuildEffectSpriteAsync(id, Zone, parent, _ctx, _root),
+                (id, parent) => _builder.BuildEffectSpriteAsync(id, _zone, parent, _ctx, _root),
                 () => Quaternion.identity, (who, cells) => new List<Vector3>());
 
             var bitmaps = await _resources.LoadAssetAsync<GameData.Resources.Creature.CreatureBitmaps>("BNAMES.DAT", _root);
@@ -77,6 +76,21 @@ namespace BakAgain.Core.States.Debug {
             BuildUi();
             _root.AddComponent<Ticker>().Tick = Tick;
             await ShowAsync();
+        }
+
+        /// <summary>A creature takes its colours from the zone it is fought in, so the zone is a choice here.</summary>
+        private async UniTask UsePaletteAsync() {
+            PaletteResource palette = await _resources.LoadAssetAsync<PaletteResource>($"Z{_zone:D2}.PAL", _root);
+            _ctx = WorldEntityRenderContext.Create(palette.Colors.ToUnity(), new WorldRenderProfile());
+            _ctx.ResourceProvider = _resources;
+        }
+
+        private async UniTaskVoid NextZoneAsync() {
+            _zone = _zone % Zones + 1;
+            WorldEntityRenderContext old = _ctx;
+            await UsePaletteAsync();
+            await ShowAsync();
+            old.Dispose();
         }
 
         // ---- the creature -----------------------------------------------------------------------------------------
@@ -99,16 +113,19 @@ namespace BakAgain.Core.States.Debug {
             _actor = _root.transform.GetChild(before).gameObject;
             Frame();
             _title.text = $"{id} {name}  ({_index + 1}/{_creatures.Count})"
-                + (_actor.GetComponent<DirectionalSprite>()?.Package != null ? "  [package]" : "  [original]");
+                + (_actor.GetComponent<DirectionalSprite>()?.Package != null ? "  [package]" : "  [original]")
+                + $"  Z{_zone:D2}";
         }
 
         private void Frame() {
             Bounds b = _actor.GetComponent<Renderer>().bounds;
-            float d = Mathf.Max(b.size.y, b.size.x) * 1.2f + 0.5f;
+            // Beyond the near-sprite fade (it dithers a sprite away inside _BakSpriteNearShow); the lens frames it.
+            float d = Shader.GetGlobalFloat("_BakSpriteNearShow") + 5f;
+            _camera.fieldOfView = 2f * Mathf.Atan(Mathf.Max(b.size.y, b.size.x * 0.6f) * 0.75f / d) * Mathf.Rad2Deg;
             Vector3 centre = b.center;
             _camera.transform.position = centre + new Vector3(0f, 0f, -d);
             _camera.transform.LookAt(centre);
-            _source.transform.position = centre + new Vector3(-d * 0.6f, 0f, 0f);
+            _source.transform.position = centre + new Vector3(-Mathf.Max(b.size.y, b.size.x), 0f, 0f);
         }
 
         private DirectionalSprite Sprite => _actor != null ? _actor.GetComponent<DirectionalSprite>() : null;
@@ -245,6 +262,7 @@ namespace BakAgain.Core.States.Debug {
                 ("Next >", () => { _index = (_index + 1) % _creatures.Count; ShowAsync().Forget(); }));
             Row(c, ref y, ("<< -10", () => { _index = (_index + _creatures.Count - 10 % _creatures.Count) % _creatures.Count; ShowAsync().Forget(); }),
                 ("+10 >>", () => { _index = (_index + 10) % _creatures.Count; ShowAsync().Forget(); }));
+            Row(c, ref y, ("Zone palette", () => NextZoneAsync().Forget()));
             Row(c, ref y, ("Turn left", () => Turn(1)), ("Turn right", () => Turn(-1)));
             Row(c, ref y, ("Idle", () => { _mode = "Idle"; ShowAsync().Forget(); }), ("Walk", () => _mode = "Walk"));
             Row(c, ref y, ("Swing", () => AttackAsync(CombatAnimSlot.Swing, "Swing").Forget()),
