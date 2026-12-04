@@ -3187,6 +3187,13 @@ using GameData.Resources.Scene;
                 _autoResolveBail = true;
             }
 
+            // The Classic menu stays up while enemy turns play out; the original reads it only once a
+            // party member is current (COMBAT.C:1445-1456 runs encounter turns in its own loop). A press
+            // then acted on the monster (TASK-1197).
+            if (!acting.IsPartyMember) {
+                return;
+            }
+
             // Rest and Defend are DIFFERENT actions on different menu ids (19 and 32), and this used
             // to answer Defend by resting. Resting heals and sets DefendCommand, which feeds nothing;
             // defending sets Parry, which MeleeHits already reads. So Defend had no effect at all and

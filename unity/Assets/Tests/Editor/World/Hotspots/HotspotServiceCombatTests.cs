@@ -385,6 +385,28 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             return (rig, fight, fight.Current);
         }
 
+        /// <summary>TASK-1197: the Classic menu stays up while enemy turns play out, and a press then acted
+        /// on the monster whose turn it was (Defend gave it Parry, Rest healed it). The original reads the
+        /// menu only once a party member is current: combat_arena_advance_turn runs every encounter
+        /// actor's turn inside its own loop (COMBAT.C:1445-1456).</summary>
+        [Test]
+        public void APressDuringAnEnemysTurnDoesNothingToTheEnemy() {
+            Rig rig = Build(start: new GameData.Resources.Config.StartData("START.DAT") { CombatGridCellSize = 300 });
+            Assert.IsTrue(rig.Service.StartCombat(CombTrigger()));
+            CombatEncounter fight = rig.Service.Combat.Encounter;
+            for (int i = 0; i < 8 && (fight.Current == null || fight.Current.IsPartyMember); i++) {
+                fight.EndTurn();
+                fight.PickNext();
+            }
+            Combatant enemy = fight.Current;
+            Assert.IsFalse(enemy?.IsPartyMember ?? true, "the fixture needs an enemy's turn");
+            enemy.Flags &= ~CombatantFlags.Parry;
+
+            rig.Service.OnCombatCommandForTest(CombatCommands.Command.Defend, CombatCommands.DefendId);
+
+            Assert.AreEqual((CombatantFlags)0, enemy.Flags & CombatantFlags.Parry, "the enemy was not made to defend");
+        }
+
         private static int Edges(Rig rig, BakAgain.World.Encounters.ArenaOverlayKind kind) =>
             System.Linq.Enumerable.Count(rig.Service.ActingCellSegments(), s => s.Kind == kind);
 
