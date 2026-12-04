@@ -878,7 +878,15 @@ using GameData.Resources.Scene;
 
                 Core.Services.IGameFlow flow = _flowAccessor?.Invoke();
                 if (flow != null) {
-                    await flow.TransitionTo(record.Location);
+                    GameData.Resources.Location.ZoneTransitionKind wanted = GameData.Resources.Location.ZoneTransition.KindOf(record.Location,
+                        _session.CurrentZone, _session.WorldX, _session.WorldY, _session.Rotation);
+                    // None for a move that was needed: GameFlow was busy or the zone failed to load.
+                    // The party did not cross, so the border stays offered (TASK-1206); the original's
+                    // crossing cannot fail like this.
+                    if (await flow.TransitionTo(record.Location) == GameData.Resources.Location.ZoneTransitionKind.None
+                        && wanted != GameData.Resources.Location.ZoneTransitionKind.None) {
+                        return;
+                    }
                 }
 
                 HotspotRules.ApplyOnFire(this, trigger);

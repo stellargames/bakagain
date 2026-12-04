@@ -54,10 +54,14 @@ namespace BakAgain.Tests.PlayMode.World {
             public MovementData MovementData;
             public FakePreferencesService Prefs;
             public (int X, int Y, long Ticks)? AtCrossing;
+            public bool Refuse;   // GameFlow busy, or the zone failed to load: nothing moves
 
             // The crossing: the session is placed in the new zone and a new movement is built for it,
             // as GameFlow.TransitionTo -> WorldRuntime.BuildAsync does. The destination is underground.
             public UniTask<ZoneTransitionKind> TransitionTo(Location destination) {
+                if (Refuse) {
+                    return UniTask.FromResult(ZoneTransitionKind.None);
+                }
                 AtCrossing = (Session.PositionX, Session.PositionY, Clock.Ticks);
                 Session.CurrentZone = (byte)destination.ZoneNumber;
                 Movement = new PartyMovement(Session, MovementData, Prefs, camera: null, cameraHeightZ: 0,
@@ -76,7 +80,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         // Zone 1's east border as shipped (T011510 Zone#7: x 36, y 14..24), moved to column 14 of a
         // one-chunk world. The record is DEF_ZONE 0's shape: a prompt and no arrival message.
-        private static Rig Build() {
+        private static Rig Build(byte fireOnce = 0) {
             var rig = new Rig {
                 Session = new GameSession { PositionX = C(13), PositionY = C(20), Rotation = East, CurrentZone = 1 },
                 Dialogs = new HeldConfirm(),
@@ -103,7 +107,7 @@ namespace BakAgain.Tests.PlayMode.World {
             rig.Hotspots.SetZoneForTest(1,
                 byChunk: new Dictionary<(int x, int y), List<TileEventTrigger>> {
                     [(0, 0)] = new List<TileEventTrigger> {
-                        new TileEventTrigger { Type = TileEventType.Zone, EntryNumber = 0, StartX = 14, EndX = 14, StartY = 14, EndY = 24 },
+                        new TileEventTrigger { Type = TileEventType.Zone, EntryNumber = 0, StartX = 14, EndX = 14, StartY = 14, EndY = 24, FireOnce = fireOnce },
                     },
                 },
                 zoneDef: new DefFamilyFile<DefZoneEntry>("DEF_ZONE.DAT", new List<DefRecord<DefZoneEntry>> {
@@ -153,6 +157,30 @@ namespace BakAgain.Tests.PlayMode.World {
                 "it is charged once, after, at the rate of the zone the party is now in (WORLDLP.C:192-197)");
         }
     
+        // TASK-1206: a once-only border whose crossing did not happen (GameFlow busy, or the zone failed
+        // to load) was marked done anyway, so it was never offered again on that save.
+        [Test]
+        public void AOnceOnlyBorderThatDidNotCrossIsNotMarkedDone() {
+            Rig rig = Build(fireOnce: 1);
+            rig.Refuse = true;
+            rig.Movement.MoveForward();
+            rig.Dialogs.Answer.TrySetResult(true);
+
+            Assert.IsNull(rig.AtCrossing, "the fixture: nothing crossed");
+            Assert.AreEqual(0, rig.Hotspots.ReadGlobal(rig.Hotspots.DoneFlagKey(0)), "still offered next time");
+        }
+
+        [Test]
+        public void AOnceOnlyBorderThatCrossedIsMarkedDone() {
+            Rig rig = Build(fireOnce: 1);
+            int doneKey = rig.Hotspots.DoneFlagKey(0);
+            rig.Movement.MoveForward();
+            rig.Dialogs.Answer.TrySetResult(true);
+
+            Assert.IsNotNull(rig.AtCrossing, "the fixture: it crossed");
+            Assert.AreEqual(1, rig.Session.GetGlobalValue(doneKey), "the control: a real crossing still marks it");
+        }
+
         // Owner, 2026-11-01: out of the mines by the stairs and straight back in gave "must not be important".
         // The crossing marked hotspot 0 as tried AFTER the zone change, i.e. the way back in the zone just
         // entered; the original's enter_zone sets no tried flag (HOTSPOT.C:863-887).
