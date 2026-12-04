@@ -195,8 +195,67 @@ namespace BakAgain.ResourceManagement {
 
         /// <inheritdoc />
         public override void Provide(ProvideHandle provideHandle) {
-            InternalOp.Start(provideHandle);
+            try {
+                InternalOp.Start(provideHandle);
+            } catch (Exception e) {
+                FallBack(provideHandle, e);
+            }
         }
+
+        private static void CompleteOrFallBack(ProvideHandle provideHandle, object result, string what) {
+            if (result != null) {
+                provideHandle.Complete(result, true, null);
+            } else {
+                FallBack(provideHandle, new Exception($"{what} failed to load for location {provideHandle.Location.PrimaryKey}."));
+            }
+        }
+
+        /// <summary>The original assets served in place of a broken override, by asset, so Release
+        /// hands each back to its own provider instead of destroying it.</summary>
+        private static readonly Dictionary<object, UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle> Fallbacks = new();
+
+        /// <summary>
+        /// A broken override (a truncated PNG, a malformed sidecar or .json) serves the game's own asset
+        /// for the key, not nothing (TASK-1208): the override locator claims a key before the archive's,
+        /// so without this a mod typo blanked a background, sprite or dialog.
+        /// </summary>
+        private static void FallBack(ProvideHandle provideHandle, Exception reason) {
+            IResourceLocation location = provideHandle.Location;
+            IResourceLocation original = null;
+            foreach (UnityEngine.AddressableAssets.ResourceLocators.IResourceLocator locator in UnityEngine.AddressableAssets.Addressables.ResourceLocators) {
+                if (locator is BakResourceLocator
+                    && locator.Locate(location.PrimaryKey, location.ResourceType, out IList<IResourceLocation> found)
+                    && found.Count > 0) {
+                    original = found[0];
+                    break;
+                }
+            }
+            if (original == null) {
+                provideHandle.Complete<object>(null, false, reason);
+                return;
+            }
+            Logger.LogWarning("Override {Key} could not be loaded ({Reason}); the original is used.",
+                location.PrimaryKey, reason.Message);
+            var inner = (UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle)ProvideTypedMethod
+                .MakeGenericMethod(location.ResourceType)
+                .Invoke(null, new object[] { provideHandle.ResourceManager, original });
+            inner.Completed += op => {
+                if (op.Status == UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationStatus.Succeeded && op.Result != null) {
+                    Fallbacks[op.Result] = op;
+                    provideHandle.Complete(op.Result, true, null);
+                } else {
+                    provideHandle.Complete<object>(null, false, reason);
+                }
+            };
+        }
+
+        private static readonly System.Reflection.MethodInfo ProvideTypedMethod =
+            typeof(OverrideResourceProvider).GetMethod(nameof(ProvideTyped),
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+
+        private static UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle ProvideTyped<T>(
+            UnityEngine.ResourceManagement.ResourceManager manager, IResourceLocation location) =>
+            manager.ProvideResource<T>(location);
 
         /// <summary>
         /// Destroys the textures, text assets and fonts this provider created when Addressables releases
@@ -205,6 +264,12 @@ namespace BakAgain.ResourceManagement {
         /// accumulating in native memory.
         /// </summary>
         public override void Release(IResourceLocation location, object asset) {
+            if (asset != null && Fallbacks.Remove(asset, out UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle original)) {
+                if (original.IsValid()) {
+                    original.Release();
+                }
+                return;
+            }
             switch (asset) {
                 case IndexedTexture indexedTexture:
                     UnityObjectUtil.Destroy(indexedTexture.DirectTexture);
@@ -230,7 +295,7 @@ namespace BakAgain.ResourceManagement {
         private static void LoadTexture(ProvideHandle provideHandle) {
             Texture2D texture = LoadTextureInternal(provideHandle);
 
-            provideHandle.Complete(texture, texture != null, texture != null ? null : new Exception($"Texture failed to load for location {provideHandle.Location.PrimaryKey}."));
+            CompleteOrFallBack(provideHandle, texture, "Texture");
         }
 
         private static void LoadIndexedTexture(ProvideHandle provideHandle) {
@@ -238,7 +303,7 @@ namespace BakAgain.ResourceManagement {
             Vector2 scale = LoadScaleInternal(provideHandle);
             var image = texture ? new IndexedTexture(texture, scale) : null;
 
-            provideHandle.Complete(image, image != null, image != null ? null : new Exception($"Texture failed to load for location {provideHandle.Location.PrimaryKey}."));
+            CompleteOrFallBack(provideHandle, image, "Texture");
         }
 
         private static Vector2 LoadScaleInternal(ProvideHandle provideHandle) {
@@ -352,7 +417,7 @@ namespace BakAgain.ResourceManagement {
                 ? Converters.SpriteUnityConverter.CreateSprite(texture, displayWidth)
                 : null;
 
-            provideHandle.Complete(sprite, sprite != null, sprite != null ? null : new Exception($"Sprite failed to load for location {provideHandle.Location.PrimaryKey}."));
+            CompleteOrFallBack(provideHandle, sprite, "Sprite");
         }
 
         private abstract class InternalOp {
@@ -362,7 +427,7 @@ namespace BakAgain.ResourceManagement {
                 }
                 string path = provideHandle.ResourceManager.TransformInternalId(provideHandle.Location);
                 if (string.IsNullOrEmpty(path) || !File.Exists(path)) {
-                    Logger.LogWarning("Override image '{Path}' not found.", path);
+                    FallBack(provideHandle, new FileNotFoundException($"Override '{path}' not found."));
                     return;
                 }
 
@@ -397,12 +462,11 @@ namespace BakAgain.ResourceManagement {
                 object result = LoadOverrideObject(
                     path, provideHandle.Location.ResourceType, provideHandle.Location.PrimaryKey);
                 // A broken creature package has logged its one error; served as nothing, the creature draws as the original.
-                bool served = result != null || provideHandle.Location.ResourceType == typeof(GameData.Resources.Animation.CreaturePackage);
-                provideHandle.Complete(result, served,
-                    served
-                        ? null
-                        : new Exception(
-                            $"Object failed to load for location {provideHandle.Location.PrimaryKey}."));
+                if (result == null && provideHandle.Location.ResourceType == typeof(GameData.Resources.Animation.CreaturePackage)) {
+                    provideHandle.Complete(result, true, null);
+                    return;
+                }
+                CompleteOrFallBack(provideHandle, result, "Object");
             }
         }
     }
