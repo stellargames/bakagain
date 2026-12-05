@@ -1429,6 +1429,25 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             Assert.AreEqual(1, redraws);
         }
 
+        /// <summary>A fled Comb fight turns road travel off; a won one does not (HOTSPOT.C:560 runs
+        /// worldloop_party_move_done_clr only on the flight branch; TASK-1219).</summary>
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        public void RoadTravelIsOffAfterAFlight_AndKeptAfterAWin(bool flee, bool travellingAfter) {
+            Rig rig = Build(roll: 0);
+            rig.Session.IsAutoTravelling = true;
+            rig.Service.StartCombat(CombTrigger());
+            if (flee) {
+                rig.Service.ResolveRetreatForTest(rig.Service.Combat.Encounter.Party[0]);
+            } else {
+                foreach (Combatant enemy in rig.Service.Combat.Encounter.Enemies) {
+                    rig.Service.Combat.Encounter.Kill(enemy);
+                }
+                rig.Service.EndCombatForTest();
+            }
+            Assert.AreEqual(travellingAfter, rig.Session.IsAutoTravelling);
+        }
+
         [Test]
         public void AWONFightMarksTheEncounterFOUGHT() {
             // *** The flag the activate pass has always read and nothing ever wrote. *** Without it

@@ -462,8 +462,8 @@ namespace BakAgain.World {
                 // `worldmove_party_attempt_move`'s L_fail is shared by the walking and the
                 // road-following branches, and the `mode == 1` sweep that follows is what puts the
                 // party back on the road. Nothing there touches `nWorldStepPending`: the only
-                // writers that clear it are the button (`worldloop_party_move_done_clr`) and the
-                // step-speed change at WORLDMOV.C:72.
+                // writers that clear it are `worldloop_party_move_done_clr` (the button, a fled fight and the end of a
+                // trap fight, HOTSPOT.C:560/:833; TASK-1219) and the step-speed change at WORLDMOV.C:72.
                 //
                 // Measured 2026-09-12 at (671200, 823200), a save parked on a DIAGONAL road: the
                 // original refuses the press at heading 0, turns to the diagonal, and the next

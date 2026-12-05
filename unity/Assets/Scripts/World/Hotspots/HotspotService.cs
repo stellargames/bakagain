@@ -3354,6 +3354,9 @@ using GameData.Resources.Scene;
             // testing. The damage half does not care about order; this half does.
             StageCombatantEdits();
             RelocateAfterFlight(_fightingTrigger);
+            // A flight stops road travel: the original's flight branch runs worldloop_party_move_done_clr
+            // (HOTSPOT.C:560 for a Comb, :833 for a trap), which drops the follow-road toggle (TASK-1219).
+            _session.IsAutoTravelling = false;
             ForgetFight();
             _afterFight = null;   // a flight halts the pass for good (HOTSPOT.C:533)
             Combat.Leave();
@@ -5792,6 +5795,11 @@ using GameData.Resources.Scene;
                 return false;
             }
 
+            // A trap fight that ends stops road travel whatever its outcome (HOTSPOT.C:827-833); a won Comb
+            // fight keeps it (only its flight branch clears it, :560; TASK-1219).
+            if (_fightingTrigger?.Type == TileEventType.Trap) {
+                _session.IsAutoTravelling = false;
+            }
             int? outcomeLine = PrepareOutcomeLine(Combat.Encounter);
             var rest = _afterFight;
             _afterFight = null;
