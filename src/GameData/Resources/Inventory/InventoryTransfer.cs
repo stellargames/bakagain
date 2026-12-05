@@ -265,6 +265,19 @@ public static class InventoryTransfer {
         return Distribute(plan.Source, plan.ItemIndex, recipients, plan.Objects, conditionsOf);
     }
 
+    /// <summary>Whether "Share with party" has anyone to give to: a recipient needs room in its
+    /// slot budget, a merge into a stack it carries does not count (CMBINV.C:836-842). A shop asks
+    /// this before it charges (TASK-1193).</summary>
+    public static bool CanDistribute(RuntimeItem item, IReadOnlyList<RuntimeContainer> recipients,
+        ObjectInfoSet? objects) {
+        foreach (RuntimeContainer r in recipients) {
+            if (r != null && CanFit(r, item, objects)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static Result Distribute(RuntimeContainer source, int itemIndex,
         IReadOnlyList<RuntimeContainer> recipients, ObjectInfoSet? objects,
         Func<RuntimeContainer, ActorConditions?>? conditionsOf = null) {
@@ -273,14 +286,14 @@ public static class InventoryTransfer {
             return Result.Blocked;
         }
         RuntimeItem item = source.Items[itemIndex];
+        if (!CanDistribute(item, recipients, objects)) {
+            return Result.DoesNotFit;
+        }
         int recipientCount = 0;
         foreach (RuntimeContainer r in recipients) {
             if (r != null && CanFit(r, item, objects)) {
                 recipientCount++;
             }
-        }
-        if (recipientCount == 0) {
-            return Result.DoesNotFit;
         }
         RuntimeItem copy = item.Clone();
         int remaining = copy.Variable;

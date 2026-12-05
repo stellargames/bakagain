@@ -218,6 +218,15 @@ public class InventoryStackTests {
 
     // --- Share / Distribute (spec §15) ---
 
+    // TASK-1193: a member whose slot budget is full is no recipient, even when he carries a stack
+    // the goods would merge into; the shop asks this before it charges.
+    [Fact] public void CanDistribute_IsFalseWhenEveryRecipientIsFullBySlots() {
+        RuntimeContainer full = FullMemberWithStack(Rations, 6, out ObjectInfoSet objs);
+        var bought = new RuntimeItem(Rations, 3, 0);
+        Assert.False(InventoryTransfer.CanDistribute(bought, new[] { full }, objs));
+        Assert.True(InventoryTransfer.CanDistribute(bought, new[] { full, Member() }, objs));
+    }
+
     [Fact] public void Distribute_SplitsProgressively() {
         // distributeStackToParty: portion = remaining * assigned / recipients.
         // 7 rations over 3 members -> 7*1/3=2, then 5*2/3=3, then 2*3/3=2.

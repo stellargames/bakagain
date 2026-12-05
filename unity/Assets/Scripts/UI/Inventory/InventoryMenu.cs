@@ -4705,10 +4705,21 @@ namespace BakAgain.UI.Inventory {
             int gold = _gameSession.PartyGold;
 
             if (share) {
+                // *** NO RECIPIENT, NO CHARGE (TASK-1193, a deliberate fix). *** The room check above
+                // passes on a merge into the buyer's own stack, but Share gives only to members
+                // with free slots; with none, the original takes the gold and delivers nothing
+                // (SHOP.C:139, CMBINV.C:836-842). Refused here before anything is charged.
+                if (!InventoryTransfer.CanDistribute(delivered, ActiveMemberContainers(),
+                        _gameSession.ObjectInfo)) {
+                    ShowVar0Message(NoRoomDialogId, 0);
+                    DeselectItem();
+                    RenderCurrent();
+
+                    return;
+                }
                 // Distributed out of a scratch holder rather than out of the receiving pack: a
                 // member who already carries the same object would otherwise have HIS stack merged
-                // into the purchase and spread around with it. The room check above has already
-                // found one member with space, so Distribute cannot come back empty-handed.
+                // into the purchase and spread around with it.
                 var holder = new RuntimeContainer {
                     Capacity = 2,
                     ContainerType = GameData.Resources.Data.SaveGameContainerType.Inventory,
