@@ -355,6 +355,30 @@ namespace BakAgain.Tests.Editor.Core {
 
         /// <summary>Looting must not start writing headers: that path is unchanged and its edits
         /// stay item-only.</summary>
+        /// <summary>A party pack is written on every save, changed or not, as the original's
+        /// mainmenu_save_party_to_tmp does; an untouched chest still is not (TASK-1224).</summary>
+        [Test]
+        public void CollectDirtyContainerEdits_AlwaysWritesAPartyPack() {
+            var slots = new SaveGameInventoryItemData[24];
+            slots[0] = new SaveGameInventoryItemData(60, 3, 0);
+            var pack = new SaveGameContainerData(
+                new SaveGameContainerLocationData(zone: 0, minChapter: 0, maxChapter: 9,
+                    worldItemId: 0, x: 0, y: 0, actorNumber: 1),
+                SaveGameContainerType.Inventory, 1, 24, 0, slots,
+                null, null, null, null, null, null);
+            var session = new GameSession();
+            session.SetZoneContainersForTest(new SaveGameZoneContainerStateData(new[] {
+                new SaveGameZoneContainerEntryData(0, 0, new[] { pack }),
+                new SaveGameZoneContainerEntryData(3, 0, new[] { Chest(500, 600) }),
+            }), chapter: 1);
+            session.GetActorInventory(0).Items[0] = new RuntimeItem(60, 2, 0);   // a charge spent, not marked
+
+            IReadOnlyList<DirtyContainerEdit> edits = session.CollectDirtyContainerEdits();
+
+            Assert.AreEqual(1, edits.Count, "the pack, and not the untouched chest");
+            Assert.AreEqual(2, edits[0].LiveItemBytes[1], "with the spent charge");
+        }
+
         [Test]
         public void CollectDirtyContainerEdits_PlainLootingStillPatchesItemsOnly() {
             GameSession session = SessionWith(Chest(500, 600));

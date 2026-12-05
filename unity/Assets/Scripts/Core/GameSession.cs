@@ -1459,8 +1459,16 @@ namespace BakAgain.Core {
 
         public IReadOnlyList<DirtyContainerEdit> CollectDirtyContainerEdits() {
             var edits = new List<DirtyContainerEdit>();
+            // The original flushes the six party packs, the shared inventory and the ground pile on
+            // every save, changed or not (mainmenu_save_party_to_tmp, MAINMENU.C:1502-1516). A spent
+            // charge that did not mark its pack (the Crystal Staff, the Wooden Chest) came back on a
+            // reload otherwise (TASK-1224).
+            var alwaysWritten = new HashSet<RuntimeContainer> { SharedKeysInventory, GroundPile };
+            for (int i = 0; i < 6; i++) {
+                alwaysWritten.Add(GetActorInventory(i));
+            }
             foreach (var rec in _runtimeContainerRecords) {
-                if (!rec.Runtime.Dirty && !rec.Runtime.HeaderDirty) {
+                if (!rec.Runtime.Dirty && !rec.Runtime.HeaderDirty && !alwaysWritten.Contains(rec.Runtime)) {
                     continue;
                 }
 
