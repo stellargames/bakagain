@@ -83,8 +83,13 @@ namespace BakAgain.UI {
         /// Starving 5 / Near-death 95) and only 72 here — TASK-552. A rest that still hits this
         /// bound is a defect in upkeep, not a party that needs more sleep, so it logs an error
         /// rather than a warning.</para>
+        ///
+        /// <para>At <b>720</b> (30 days) it was reachable too (TASK-1222): Near-death drops once a day by
+        /// <c>(rank - 100) / 10 - 1</c> (GSTATE.C:390-400), so a member at 100 needs 30 days to clear it
+        /// without Healing, and the rest then still has to reach 80%. A year is past any rest upkeep can
+        /// produce.</para>
         /// </remarks>
-        public const int RestSpinGuardHours = 24 * 30;
+        public const int RestSpinGuardHours = 24 * 365;
 
         private ILogger _logger;
         private IDialogManager _dialogManager;
