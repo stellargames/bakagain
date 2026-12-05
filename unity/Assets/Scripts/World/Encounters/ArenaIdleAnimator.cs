@@ -3,6 +3,8 @@ namespace BakAgain.World.Encounters {
     using GameData.Resources.Combat;
     using System;
     using System.Runtime.CompilerServices;
+    using System.Collections.Generic;
+    using System.Linq;
     using UnityEngine;
 
     /// <summary>
@@ -67,9 +69,11 @@ namespace BakAgain.World.Encounters {
             _carried -= ticks;
 
             CreatureAnimationRules rules = BakAgain.Combat.CreatureAnimations.Rules;
-            foreach (ArenaCombatant marker in GetComponentsInChildren<ArenaCombatant>()) {
+            var standIns = new List<ArenaCombatant>(DeathCollapse.StandIns());
+            foreach (ArenaCombatant marker in GetComponentsInChildren<ArenaCombatant>().Concat(standIns)) {
                 Combatant c = _lookup(marker.RosterSlot, marker.PartyMember);
-                if (c == null || c.IsDead || Broken.TryGetValue(c, out _)) {
+                // A stand-in's combatant is already dead in the model; it breathes until its blow lands.
+                if (c == null || (c.IsDead && !standIns.Contains(marker)) || Broken.TryGetValue(c, out _)) {
                     continue;
                 }
                 try {

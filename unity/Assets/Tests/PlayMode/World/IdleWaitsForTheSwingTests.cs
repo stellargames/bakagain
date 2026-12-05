@@ -45,6 +45,52 @@ namespace BakAgain.Tests.PlayMode.World {
         }
 
         /// <summary>
+        /// A victim killed by a shot still in the air goes on breathing until it lands. The original
+        /// redraws, and so steps, every actor through the flight (WORLDHIT.C:696, CACTOR.C:1324 ->
+        /// WORLDHIT.C:450) and kills only after it; the port froze the stand-in at the shot, which told
+        /// the player the shot would kill (TASK-1227, forum p155).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator AKilledTargetsStandIn_BreathesUntilItsBlowLands() {
+            const System.Reflection.BindingFlags Any = System.Reflection.BindingFlags.NonPublic
+                | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static;
+            var arena = new GameObject("arena");
+            var standIn = new GameObject("standIn");
+            var body = new GameObject("body");
+            DeathCollapse fall = null;
+            try {
+                var c = new Combatant { AnimDelay = 3, Flags = CombatantFlags.Dead };
+                Assert.IsTrue(c.IsDead, "the model already has it dead");
+                arena.AddComponent<ArenaIdleAnimator>().Bind((slot, party) => c, n => 0);
+                standIn.AddComponent<ArenaCombatant>().RosterSlot = 0;   // kept out of the arena's clear
+                standIn.AddComponent<DirectionalSprite>();
+
+                int before = c.AnimTick;
+                float until = Time.realtimeSinceStartup + 1.5f;
+                while (Time.realtimeSinceStartup < until) {
+                    yield return null;
+                }
+                Assert.AreEqual(before, c.AnimTick, "control: a dead combatant's sprite alone is not stepped");
+
+                fall = body.AddComponent<DeathCollapse>();
+                typeof(DeathCollapse).GetField("_standIn", Any).SetValue(fall, standIn);
+                typeof(DeathCollapse).GetMethod("EnterLine", Any).Invoke(null, new object[] { fall });
+                until = Time.realtimeSinceStartup + 1.5f;
+                while (Time.realtimeSinceStartup < until) {
+                    yield return null;
+                }
+                Assert.AreNotEqual(before, c.AnimTick, "the stand-in breathes while its fall waits");
+            } finally {
+                if (fall != null) {
+                    typeof(DeathCollapse).GetMethod("LeaveLine", Any).Invoke(null, new object[] { fall });
+                }
+                Object.DestroyImmediate(arena);
+                Object.DestroyImmediate(standIn);
+                Object.DestroyImmediate(body);
+            }
+        }
+
+        /// <summary>
         /// The swing's last picture holds until the turn is handed on: a non-0 animation slot ends on
         /// its end frame and stays (CACTOR.C:862-864), released only when the next turn redraws the
         /// attacker (COMBAT.C:1434-1439). The port snapped back to standing as the swing ended, before

@@ -150,6 +150,17 @@ namespace BakAgain.World.Encounters {
 
         internal static void EnterLine(DeathCollapse fall) => Line.Add(fall);
 
+        /// <summary>The living sprites still standing in for a body whose blow has not landed. They go on
+        /// breathing: the original redraws, and so steps, every actor through the flight (WORLDHIT.C:696,
+        /// CACTOR.C:1324 -> WORLDHIT.C:450), and the victim dies only in apply_damage after it (TASK-1227).</summary>
+        internal static System.Collections.Generic.IEnumerable<ArenaCombatant> StandIns() {
+            foreach (DeathCollapse fall in Line) {
+                if (fall != null && fall._standIn != null && fall._standIn.GetComponent<ArenaCombatant>() is { } marker) {
+                    yield return marker;
+                }
+            }
+        }
+
         internal static void LeaveLine(DeathCollapse fall) => Line.Remove(fall);
 
         internal static bool IsFirstInLine(DeathCollapse fall) {

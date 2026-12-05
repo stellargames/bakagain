@@ -772,15 +772,20 @@ namespace BakAgain.World {
         }
 
         /// <summary>Recoil rungs held back until the blow lands (TASK-1100 D5).</summary>
-        private readonly List<(Encounters.DirectionalSprite Sprite, int Rung)> _deferredTints = new();
+        private readonly List<(Encounters.DirectionalSprite Sprite, int Rung, (int Slot, bool Party) Who)> _deferredTints = new();
 
         private void FloatDamageNumbers() {
-            foreach ((Encounters.DirectionalSprite sprite, int rung) in _deferredTints) {
-                if (sprite != null) {
-                    sprite.SetTintRung(rung);
+            // A target whose bolt is still in the air keeps its tint until the landing, like its number:
+            // the original applies the hit after world_rndr_ranged_attack_anim (CBTAITRN.C:139-168; TASK-1227).
+            _deferredTints.RemoveAll(t => {
+                if (_landing.Contains(t.Who)) {
+                    return false;
                 }
-            }
-            _deferredTints.Clear();
+                if (t.Sprite != null) {
+                    t.Sprite.SetTintRung(t.Rung);
+                }
+                return true;
+            });
             Color[] palette = _zoneSceneBuilder?.RenderContext?.Palette;
             BakAgain.UI.InGame.InGameScreen screen =
                 Object.FindAnyObjectByType<BakAgain.UI.InGame.InGameScreen>();
@@ -1703,7 +1708,7 @@ namespace BakAgain.World {
                     sprite?.SeedGait(c.GaitFrame, c.GaitAdvancing);
                     int rung = c.HitReactionTimer > 0 ? c.HitReactionRemap : 0;
                     if (blowToPlay && rung != 0 && sprite != null) {
-                        _deferredTints.Add((sprite, rung));
+                        _deferredTints.Add((sprite, rung, (marker.RosterSlot, marker.PartyMember)));
                         continue;
                     }
                     // *** THE RECOIL, DRAWN. *** A struck combatant flashes in a hit colour for the two
