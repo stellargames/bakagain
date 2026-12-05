@@ -166,6 +166,14 @@ namespace BakAgain.World.Interaction {
                     if (runtime != null && _inventoryMenu != null && _navigator != null) {
                         // No "robbed while away?" here: wcursor_click_fixedobj_full (WCURSOR.C:259-385)
                         // never calls actorspawn_npc_prox_periodic (TASK-1104).
+                        // The inventory screen writes the container's open event as it comes up, on every
+                        // container with a hotspot subrecord (CMBINV.C:249-254). The chest path writes it too; the zone-3
+                        // house1 shelf, opened through its dialog (flag 2), sets 7993 only here (TASK-1216).
+                        int openEvent = ContainerInteractionHandler.OpenEventKeyOf(
+                            _session.GetContainerAt(_session.CurrentZone, bakX, bakY));
+                        if (openEvent != 0) {
+                            _session.SetGlobalFlag(openEvent, true);
+                        }
                         _inventoryMenu.SetContainer(runtime, entity.EntityType);
                         await _navigator.Push(_inventoryMenu);
                     }

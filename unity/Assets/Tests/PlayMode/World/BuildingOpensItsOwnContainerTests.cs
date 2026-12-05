@@ -42,7 +42,7 @@ namespace BakAgain.Tests.PlayMode.World {
             public UniTask Clear() => UniTask.CompletedTask;
         }
 
-        private static SaveGameContainerData Inn() {
+        private static SaveGameContainerData Inn(int openEvent = 0) {
             var items = new SaveGameInventoryItemData[6];
             items[0] = new SaveGameInventoryItemData(72, 7, 0); // Rations x7
             return new SaveGameContainerData(
@@ -59,7 +59,8 @@ namespace BakAgain.Tests.PlayMode.World {
                 shopData: new SaveGameContainerShopData(0, 10, 0, 10, 40, 30, 0, 0, 0, 0, 0, 0, 0, 0,
                     GameData
 .ShopItemCategories.Miscellaneous),
-                encounterData: null, timestamp: 0, globalStateIndex: null);
+                encounterData: openEvent == 0 ? null : new SaveGameContainerEncounterData(0, openEvent, 0, 0, 0, 0, 0),
+                timestamp: 0, globalStateIndex: null);
         }
 
         [UnityTest]
@@ -103,6 +104,49 @@ namespace BakAgain.Tests.PlayMode.World {
                 Assert.AreSame(session.GetLiveContainerAt(1, InnX, InnY), bound,
                     "the container is the clicked building's own record");
                 Assert.IsTrue(bound.IsShop, "a container with a shop subrecord opens as its shop");
+            } finally {
+                Object.DestroyImmediate(entity.gameObject);
+                Object.DestroyImmediate(menuGo);
+                Object.DestroyImmediate(panelSettings);
+            }
+        });
+
+        /// <summary>
+        /// Opening a building's shelf writes its open event, as every inventory screen does on a
+        /// container with a hotspot subrecord (CMBINV.C:249-254). The port wrote it only from the
+        /// chest path, so the zone-3 house1 shelf never set 7993, which DIAL_Z19 and DIAL_Z30 read
+        /// (TASK-1216).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator OpeningABuildingsShelf_WritesItsOpenEvent() => UniTask.ToCoroutine(async () => {
+            const int openEvent = 7993;
+            var session = new GameSession();
+            session.SetZoneContainersForTest(new SaveGameZoneContainerStateData(new[] {
+                new SaveGameZoneContainerEntryData(1, 0, new[] { Inn(openEvent) }),
+            }), chapter: 1);
+            session.CurrentZone = 1;
+            var menuGo = new GameObject("InventoryMenuUnderTest");
+            var panelSettings = BakAgain.Tests.TestSupport.TestPanelSettings.Create();
+            var entity = new GameObject("house").AddComponent<WorldEntity>();
+            try {
+                menuGo.AddComponent<UIDocument>().panelSettings = panelSettings;
+                var menu = menuGo.AddComponent<InventoryMenu>();
+                menu.Construct(session, new Stubs.NoOpResources(), new Stubs.NoOpNavigator(),
+                    new BakAgain.Core.Services.DialogExecutor(
+                        new Microsoft.Extensions.Logging.Abstractions.NullLogger<
+                            BakAgain.Core.Services.DialogExecutor>(),
+                        session, new BakAgain.Core.Services.GameClock(session)),
+                    new Stubs.NoOpDialogs());
+                entity.Behavior = "building";
+                entity.EntityType = GameData.Resources.World.WorldEntityType.Building;
+                entity.Interaction = new InteractionProfile();
+                entity.transform.position = BakCoordinateConverter.ConvertPosition(InnX, InnY, 0);
+                Assert.AreNotEqual(1, session.GetGlobalValue(openEvent) ?? 0, "clear before the open");
+
+                await new BuildingInteractionHandler(session, new Stubs.NoOpDialogs(), menu, new RecordingNavigator())
+                    .HandleAsync(entity, isPrimary: true);
+
+                Assert.AreEqual(1, session.GetGlobalValue(openEvent), "the open event is written");
             } finally {
                 Object.DestroyImmediate(entity.gameObject);
                 Object.DestroyImmediate(menuGo);
