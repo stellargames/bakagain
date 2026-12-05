@@ -133,6 +133,8 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
             using (var overrides = new TempOverrideDirectory()) {
                 overrides.Write(ModItemCatalogSource.Directory, "big.json", "{\"Number\":9999999999,\"Name\":\"x\"}");
                 ExpectedLog.Expect(UnityEngine.LogType.Warning, "has no integer Number");
+                overrides.Write(ModItemCatalogSource.Directory, "bigger.json", "{\"Number\":99999999999999999999,\"Name\":\"x\"}");
+                ExpectedLog.Expect(UnityEngine.LogType.Warning, "has no integer Number");
 
                 Assert.AreEqual("Shipped Blade", Fold(Shipped()).GetById(ShippedNumber).Name);
             }

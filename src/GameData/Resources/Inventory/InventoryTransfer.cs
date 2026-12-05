@@ -205,6 +205,10 @@ public static class InventoryTransfer {
                     // reaches here with less than the headroom, and the original's headroom-only
                     // picker then created items (TASK-1192, a deliberate fix).
                     int cap = System.Math.Min(rec.MaxAmount - t.Variable, item.Variable);
+                    if (cap <= 0) {
+                        plan.Immediate = Result.DoesNotFit; // an empty stack (a broken save) is not deleted by a 0 top-up
+                        return plan;
+                    }
                     plan.TopUpIndex = i;
                     plan.IsTopUp = true;
                     if (cap >= 2) {

@@ -135,9 +135,18 @@ namespace BakAgain.World {
             ZoneContext zone = _zone;
             _spawned[container] = null;
             Vector3 position = BakCoordinateConverter.ConvertPosition(container.X, container.Y, 0);
-            GameObject go = await WorldEntityBuilder.Build(
-                entry, typeId, position, Quaternion.identity,
-                zone.Parent, zone.Parent, zone.RenderContext, zone.ModelLoader);
+            GameObject go;
+            try {
+                go = await WorldEntityBuilder.Build(
+                    entry, typeId, position, Quaternion.identity,
+                    zone.Parent, zone.Parent, zone.RenderContext, zone.ModelLoader);
+            } catch {
+                // A failed build must not leave its claim behind, or the bag never spawns in this zone.
+                if (_spawned.TryGetValue(container, out GameObject held) && held == null) {
+                    _spawned.Remove(container);
+                }
+                throw;
+            }
 
             bool stillWanted = _zone == zone && _spawned.TryGetValue(container, out GameObject claim) && claim == null;
             if (!stillWanted) {

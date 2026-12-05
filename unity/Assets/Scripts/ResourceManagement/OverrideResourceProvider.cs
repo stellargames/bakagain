@@ -211,8 +211,9 @@ namespace BakAgain.ResourceManagement {
         }
 
         /// <summary>The original assets served in place of a broken override, by asset, so Release
-        /// hands each back to its own provider instead of destroying it.</summary>
-        private static readonly Dictionary<object, UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle> Fallbacks = new();
+        /// hands each back to its own provider instead of destroying it. A list: two fallbacks can
+        /// resolve to the same cached original.</summary>
+        private static readonly Dictionary<object, List<UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle>> Fallbacks = new();
 
         /// <summary>
         /// A broken override (a truncated PNG, a malformed sidecar or .json) serves the game's own asset
@@ -241,7 +242,10 @@ namespace BakAgain.ResourceManagement {
                 .Invoke(null, new object[] { provideHandle.ResourceManager, original });
             inner.Completed += op => {
                 if (op.Status == UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationStatus.Succeeded && op.Result != null) {
-                    Fallbacks[op.Result] = op;
+                    if (!Fallbacks.TryGetValue(op.Result, out var handles)) {
+                        Fallbacks[op.Result] = handles = new List<UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle>();
+                    }
+                    handles.Add(op);
                     provideHandle.Complete(op.Result, true, null);
                 } else {
                     provideHandle.Complete<object>(null, false, reason);
@@ -264,7 +268,12 @@ namespace BakAgain.ResourceManagement {
         /// accumulating in native memory.
         /// </summary>
         public override void Release(IResourceLocation location, object asset) {
-            if (asset != null && Fallbacks.Remove(asset, out UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle original)) {
+            if (asset != null && Fallbacks.TryGetValue(asset, out var handles)) {
+                UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle original = handles[^1];
+                handles.RemoveAt(handles.Count - 1);
+                if (handles.Count == 0) {
+                    Fallbacks.Remove(asset);
+                }
                 if (original.IsValid()) {
                     original.Release();
                 }

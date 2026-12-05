@@ -119,8 +119,8 @@ namespace BakAgain.ResourceManagement {
             ILogger log = logger ?? LogManager.LoggerFactory.CreateLogger(nameof(ModItemCatalogSource));
             JToken number = document["Number"];
             // Out of int range threw an OverflowException out of the catalog build (TASK-1198).
-            if (number == null || number.Type != JTokenType.Integer
-                || (long)number < int.MinValue || (long)number > int.MaxValue) {
+            // A number past long arrives as a BigInteger, which a (long) cast would throw on.
+            if (number is not JValue { Value: long n } || n < int.MinValue || n > int.MaxValue) {
                 // *** Without a Number there is nothing to key on. *** It cannot be inferred from
                 // the file name or position: an override addresses one shipped item and the item id
                 // is the only thing that says which.

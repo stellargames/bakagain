@@ -125,7 +125,7 @@ namespace BakAgain.World.Encounters {
             if (c.AnimDelay == 0) {
                 // The fight's first step starts at a random phase, so the creatures do not idle in lockstep:
                 // frame + RND(3) and a random tick counter (combat_actor_anim_rand_phase, CACTOR.C:1921-1940; TASK-1168).
-                sprite.SeedGait(System.Math.Min(_rnd(3), sprite.IdleLoopLength - 1), advancing: true);
+                sprite.SeedGait(System.Math.Max(0, System.Math.Min(_rnd(3), sprite.IdleLoopLength - 1)), advancing: true);
                 c.GaitFrame = sprite.GaitFrame;
                 c.GaitAdvancing = true;
                 c.AnimDelay = FirstDelay(sprite, package, rules);

@@ -208,6 +208,16 @@ public class InventoryStackTests {
         Assert.Empty(src.Items);
     }
 
+    [Fact] public void TopUp_OfAnEmptyStackIntoACountFullContainer_KeepsIt() {
+        RuntimeContainer dst = Corpse(new RuntimeItem(Torches, 1, 0), new RuntimeItem(Rations, 1, 0));
+        dst.Capacity = 2;
+        var src = Member(new RuntimeItem(Rations, 0, 0));
+        int gold = 0;
+        var plan = InventoryTransfer.Plan(src, 0, dst, Objs(), ref gold);
+        Assert.Equal(InventoryTransfer.Result.DoesNotFit, plan.Immediate);
+        Assert.Single(src.Items);
+    }
+
     [Fact] public void FullDestination_NoSameKindStack_DoesNotFit() {
         RuntimeContainer dst = FullMemberWithStack(Rations, 10, out ObjectInfoSet objs); // stack already full
         var src = Corpse(new RuntimeItem(Rations, 3, 0));
