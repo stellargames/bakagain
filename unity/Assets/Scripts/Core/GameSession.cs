@@ -1236,8 +1236,48 @@ namespace BakAgain.Core {
             DialogsPlaying = 0;   // no play survives a load or a clear
             EventActor = -1;
 
+            RearmStrandedEncounters();
+
             IsActive = true;
             PartyCompositionChanged?.Invoke();
+        }
+
+        /// <summary>
+        /// Re-arms every encounter the save left with an all-dead roster and its fought flag clear
+        /// (TASK-1214, a port-only repair): old port builds wrote that state, and the fight then opened
+        /// and was won on entry (forum p152). Health to full and status 1, as a completion re-arm does;
+        /// the hotspot flags are untouched, since the fight was never won.
+        /// </summary>
+        private void RearmStrandedEncounters() {
+            var actorEdits = new List<DirtyRosterActorEdit>();
+            var combatEdits = new List<DirtyCombatantEdit>();
+            var repaired = new List<int>();
+            foreach (KeyValuePair<int, List<short>> encounter in _encounterRosters) {
+                if (!GameData.Resources.World.EncounterRearm.IsStranded(encounter.Value,
+                        RosterActorIsFlaggedDead,
+                        (GetGlobalValue(BakAgain.World.Hotspots.HotspotRules.EncounterFoughtKey(encounter.Key)) ?? 0) != 0)) {
+                    continue;
+                }
+                repaired.Add(encounter.Key);
+                foreach (short slot in encounter.Value) {
+                    if (slot < 0) {
+                        continue;
+                    }
+                    ActorStat[] stats = RosterStatsOf(slot);
+                    if (GameData.Resources.World.EncounterRearm.HealToFull(stats)) {
+                        actorEdits.Add(new DirtyRosterActorEdit(slot, stats));
+                    }
+                    combatEdits.Add(new DirtyCombatantEdit(slot,
+                        GameData.Resources.World.EncounterRearm.WithStatusReset(CombatRecordOf(slot))));
+                }
+            }
+            if (repaired.Count == 0) {
+                return;
+            }
+            StageRosterActorEdits(actorEdits);
+            StageCombatantEdits(combatEdits);
+            UnityEngine.Debug.Log($"Save repair: {repaired.Count} encounter(s) saved dead but not fought re-armed: "
+                + string.Join(",", repaired));
         }
 
         /// <summary>

@@ -61,6 +61,34 @@ public static class EncounterRearm {
         return true;
     }
 
+    /// <summary>
+    /// Whether a saved encounter is STRANDED: every actor in its roster carries CAF_DEAD, yet its
+    /// fought flag is clear. The original never writes that state (no shipped or original-made save
+    /// holds one, 326 scanned); old port builds did, and such a fight then opened and was won on entry
+    /// (forum p152: 22 of them in one save). The port re-arms these on load (TASK-1214, a port-only
+    /// repair).
+    /// </summary>
+    /// <param name="roster">The encounter's actor slots; negative entries are empty.</param>
+    /// <param name="isDead">Whether an actor slot carries CAF_DEAD.</param>
+    /// <param name="fought">The encounter's fought flag (global 5220 + encounter).</param>
+    public static bool IsStranded(System.Collections.Generic.IReadOnlyList<short>? roster,
+        System.Func<int, bool> isDead, bool fought) {
+        if (fought || roster == null) {
+            return false;
+        }
+        bool any = false;
+        foreach (short slot in roster) {
+            if (slot < 0) {
+                continue;
+            }
+            if (!isDead(slot)) {
+                return false;
+            }
+            any = true;
+        }
+        return any;
+    }
+
     /// <summary>The combat record a re-armed actor takes: its own, with the status reset.</summary>
     /// <remarks>
     /// Grid position and target are deliberately carried over rather than cleared — the original

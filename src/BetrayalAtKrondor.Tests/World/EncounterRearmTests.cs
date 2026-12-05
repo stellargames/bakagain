@@ -104,4 +104,17 @@ public class EncounterRearmTests {
         Assert.True(EncounterCompletion.ReArmsWhenDefeated(0x1ae));
         Assert.False(EncounterCompletion.ReArmsWhenDefeated(5));
     }
+
+    // TASK-1214: all dead + not fought is stranded; one live actor, the fought flag, or an empty
+    // roster is not.
+    [Fact]
+    public void IsStranded_OnlyWhenEveryRosterActorIsDeadAndTheFightIsNotFought() {
+        short[] roster = { 10, 11, -1 };
+        System.Func<int, bool> allDead = _ => true;
+        Assert.True(EncounterRearm.IsStranded(roster, allDead, fought: false));
+        Assert.False(EncounterRearm.IsStranded(roster, allDead, fought: true));
+        Assert.False(EncounterRearm.IsStranded(roster, slot => slot == 10, fought: false));
+        Assert.False(EncounterRearm.IsStranded(new short[] { -1 }, allDead, fought: false));
+        Assert.False(EncounterRearm.IsStranded(null, allDead, fought: false));
+    }
 }
