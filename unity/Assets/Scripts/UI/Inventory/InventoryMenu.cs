@@ -1306,6 +1306,8 @@ namespace BakAgain.UI.Inventory {
                     : () => _clock.ExpireTimers(GameData.Resources.Dialog.Actions.TimerType.Light,
                         GameData.Resources.Inventory.ItemLight.TimerKey)) {
                 Chapter = _gameSession.Chapter,
+                SkillImproved = () => _gameSession.PartyDirtyFlags |=
+                    GameData.Resources.Character.CharacterSheetRow.ImprovedDirtyBit,
                 Zone = _gameSession.CurrentZone,
                 InCombat = InCombat,
                 // The Cup of Rlnn Skr reaches Owyn and Pug by character, in the party or not.

@@ -64,10 +64,11 @@ public static class ItemStatEffects {
     /// <param name="readFlag">Reads a save-state flag.</param>
     /// <param name="writeFlag">Writes a save-state flag.</param>
     /// <param name="rnd">Returns a value in <c>[0, n)</c>.</param>
+    /// <param name="improved">Called when a rating rose (the party-dirty bit).</param>
     /// <returns>True when at least one attribute was raised.</returns>
     public static bool Apply(
         ActorStat[] stats, int partySlot, RuntimeItem item, ObjectInfo record,
-        Func<int, int> readFlag, Action<int, int> writeFlag, Func<int, int> rnd) {
+        Func<int, int> readFlag, Action<int, int> writeFlag, Func<int, int> rnd, Action? improved = null) {
         if (stats == null) {
             throw new ArgumentNullException(nameof(stats));
         }
@@ -93,7 +94,7 @@ public static class ItemStatEffects {
             // First read: full value, no roll, and the flag is set so it never pays out twice.
             writeFlag(key, 1);
             ApplyToMaskedAttributes(stats, record.EffectArgA,
-                (long)record.EffectArgB << 8, StatChangeMode.Absolute, partySlot, writeFlag);
+                (long)record.EffectArgB << 8, StatChangeMode.Absolute, partySlot, readFlag, writeFlag, improved);
             return true;
         }
 
@@ -103,12 +104,13 @@ public static class ItemStatEffects {
             return false;
         }
         ApplyToMaskedAttributes(stats, record.EffectArgA,
-            record.EffectDurationHours, StatChangeMode.PercentOfRemaining, partySlot, writeFlag);
+            record.EffectDurationHours, StatChangeMode.PercentOfRemaining, partySlot, readFlag, writeFlag, improved);
         return true;
     }
 
     private static void ApplyToMaskedAttributes(ActorStat[] stats, int mask, long delta,
-        StatChangeMode mode, int partySlot, Action<int, int> writeFlag) {
+        StatChangeMode mode, int partySlot, Func<int, int> readFlag, Action<int, int> writeFlag,
+        Action? improved) {
         for (var i = 0; i < AttributeBits; i++) {
             if ((mask & (1 << i)) == 0) {
                 continue;
@@ -117,7 +119,10 @@ public static class ItemStatEffects {
                 // The sheet mark rides with the change, as stat_combatant_modify does it
                 // (STAT.C:300-307); partySlot is already gated to a party member above.
                 Character.CharacterSheetRow.MarkChanged(writeFlag, partySlot, (ActorAttribute)i,
-                    StatEngine.Modify(stats[i], (ActorAttribute)i, delta, mode));
+                    StatEngine.Modify(stats[i], (ActorAttribute)i, delta, mode,
+                        // A skill marked for study rises faster here too: stat_combatant_modify adds
+                        // the bonus in every mode (STAT.C:270-273; TASK-1225).
+                        Character.SkillEmphasis.BonusFor(readFlag, partySlot - 1, i, isPartyMember: true)), improved);
             }
         }
     }

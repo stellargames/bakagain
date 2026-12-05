@@ -124,11 +124,14 @@ public static class CharacterSheetRow {
     /// is <c>partySlot - 1</c> (STAT.C:107, :196).</para>
     /// </remarks>
     public static void MarkChanged(Action<int, int>? writeFlag, int partySlot,
-        ActorAttribute attribute, StatEngine.StatChange change) {
+        ActorAttribute attribute, StatEngine.StatChange change, Action? improved = null) {
         if (writeFlag == null || partySlot < 1 || !change.SignalsImprovement) {
             return;
         }
         writeFlag(ChangedFlagFor(partySlot - 1, (int)attribute), 1);
+        if (change.Increased) {
+            improved?.Invoke();   // bPartyDirtyFlags |= 1 (STAT.C:304-306)
+        }
     }
 
     /// <summary>Which pen a name takes.</summary>

@@ -37,6 +37,10 @@ public sealed class ItemUseContext {
     /// <summary>The chapter being played (<c>g_gameState.nChapter</c>).</summary>
     public int Chapter { get; set; }
 
+    /// <summary>A rating rose: <c>bPartyDirtyFlags |= 1</c>, so the travel screen announces it once the
+    /// pack closes (STAT.C:304-306, EVTCOND.C:335-360; TASK-1225).</summary>
+    public Action? SkillImproved { get; set; }
+
     /// <summary>In a fight: clear <c>CAF_POISON</c> on the acting combatant (ITEMUSE.C:195-197) —
     /// the flag the arena's poison tick reads, which the condition alone does not reach.</summary>
     public Action? ClearCombatPoison { get; set; }
@@ -394,7 +398,7 @@ public static class InventoryUse {
                 }
                 // IsUsable (checked above) requires Stats != null.
                 ItemStatEffects.Apply(context.Stats!, context.PartySlot, source, rec,
-                    context.ReadFlag, context.WriteFlag, context.Random);
+                    context.ReadFlag, context.WriteFlag, context.Random, context.SkillImproved);
                 // Outcome 1 REGARDLESS of whether the effect applied: the original sets it
                 // unconditionally, so the read is spent — charge consumed, "used" record played —
                 // even when the repeat-read roll fails. You pay for the reading, not the learning.
@@ -955,7 +959,7 @@ public static class InventoryUse {
     private static void MarkOnTheSheet(ItemUseContext context, ActorAttribute attribute,
         StatEngine.StatChange change) {
         Character.CharacterSheetRow.MarkChanged(context?.WriteFlag, context?.PartySlot ?? 0,
-            attribute, change);
+            attribute, change, context?.SkillImproved);
     }
 
     private static Func<int, int>? PartyEffectsFor(ItemUseContext? context, ActorAttribute attribute) {

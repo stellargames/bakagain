@@ -78,6 +78,34 @@ public class ItemStatEffectsTests {
     }
 
     [Fact]
+    public void ASkillMarkedForStudyRisesFasterFromABook() {
+        // stat_combatant_modify adds the study bonus in every mode (STAT.C:270-273; TASK-1225):
+        // +3 with Scouting the only marked rating is 3 * 1.5 = 4.5, so 24 and a half point kept.
+        ActorStat[] stats = Stats(scouting: 20);
+        var flags = new Flags();
+        flags.Write(SkillEmphasis.FlagFor(0, (int)ActorAttribute.Scouting), 1);
+
+        ItemStatEffects.Apply(stats, 1, Item(), Book(firstAmount: 3), flags.Read, flags.Write, _ => 0);
+
+        Assert.Equal(24, stats[(int)ActorAttribute.Scouting].Base);
+    }
+
+    [Fact]
+    public void ARiseFromABookRaisesThePartyNotice() {
+        // bPartyDirtyFlags |= 1 when a rating rises (STAT.C:304-306), so the travel screen
+        // announces it (TASK-1225); a read that raises nothing does not.
+        var flags = new Flags();
+        int raised = 0;
+        ItemStatEffects.Apply(Stats(scouting: 20), 1, Item(), Book(firstAmount: 3),
+            flags.Read, flags.Write, _ => 0, () => raised++);
+        Assert.Equal(1, raised);
+
+        ItemStatEffects.Apply(Stats(scouting: 100), 1, Item(), Book(firstAmount: 3),
+            new Flags().Read, new Flags().Write, _ => 0, () => raised++);
+        Assert.Equal(1, raised);
+    }
+
+    [Fact]
     public void AndRecordsThatThisCharacterHasReadIt() {
         ActorStat[] stats = Stats();
         var flags = new Flags();
