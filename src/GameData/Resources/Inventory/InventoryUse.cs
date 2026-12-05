@@ -424,8 +424,9 @@ public static class InventoryUse {
                 // *** A TORCH IN THE NAPHTHA CAVERNS. *** Chapter 4, zone 11: out of a fight the
                 // record plays the explosion and itself ends the party (it sets Var 16 = 2); in one
                 // the torch is simply put away. Neither lights it or spends it (ITEMUSE.C:370-376).
+                // Both arms return before the tail, so no use sound (TASK-1226 D7).
                 if (source.ObjectId == InventoryConsume.TorchObjectId && context.Chapter == 4 && context.Zone == 11) {
-                    return new ItemUseResult(ItemUseOutcome.Handled,
+                    return new ItemUseResult(ItemUseOutcome.Returned,
                         context.InCombat ? NotNowRecord : NaphthaExplosionRecord, source.ObjectId, false);
                 }
                 source.ItemFlags |= (ushort)ItemFlags.Lit;
@@ -854,7 +855,7 @@ public static class InventoryUse {
         ObjectInfo rec, ItemUseContext context) {
         // Use() returns NotPorted before calling here when StatModifiers is null.
         Character.ActorStatModifiers.Slot[] slots = context.StatModifiers!;
-        Character.ActorStatModifiers.SweepExpired(slots, inCombat: false, context.GameTime);
+        Character.ActorStatModifiers.SweepExpired(slots, context.InCombat, context.GameTime);   // STAT.C:33-36 (TASK-1226 D10)
 
         int statMask = rec.EffectArgB;
         if (Character.ActorStatModifiers.ItemModifierIsBlocked(slots, statMask)) {

@@ -1308,9 +1308,7 @@ namespace BakAgain.UI.Inventory {
                 lightItem: _clock == null ? (System.Action<long>)null
                     : ticks => _clock.ScheduleTimer(GameData.Resources.Dialog.Actions.TimerType.Light,
                         GameData.Resources.Inventory.ItemLight.TimerKey, ticks, replaceExisting: true),
-                extinguishItemLight: _clock == null ? (System.Action)null
-                    : () => _clock.ExpireTimers(GameData.Resources.Dialog.Actions.TimerType.Light,
-                        GameData.Resources.Inventory.ItemLight.TimerKey)) {
+                extinguishItemLight: _clock == null ? (System.Action)null : _clock.ExtinguishItemLight) {
                 Chapter = _gameSession.Chapter,
                 SkillImproved = () => _gameSession.PartyDirtyFlags |=
                     GameData.Resources.Character.CharacterSheetRow.ImprovedDirtyBit,

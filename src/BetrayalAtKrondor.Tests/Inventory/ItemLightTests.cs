@@ -73,12 +73,15 @@ public class ItemLightTests {
 
         ItemUseResult result = InventoryUse.Use(pack, 0, InventoryUse.NoTarget, Objects(), context);
         Assert.Equal(0x1b776e, result.DialogId);
+        // Both arms return before the tail, so no use sound (TASK-1226 D7).
+        Assert.False(ItemUseSound.Sounds(result.Outcome));
         Assert.Equal(-1L, clock.LitFor);
         Assert.Equal(0, pack.Items[0].ItemFlags & (ushort)ItemFlags.Lit);
 
         context.InCombat = true;
         result = InventoryUse.Use(pack, 0, InventoryUse.NoTarget, Objects(), context);
         Assert.Equal(0x1b7770, result.DialogId);
+        Assert.False(ItemUseSound.Sounds(result.Outcome));
         Assert.Equal(2, pack.Items[0].Variable);
 
         context.Zone = 12;   // anywhere else it lights as usual
@@ -116,6 +119,19 @@ public class ItemLightTests {
         Assert.True(ItemLight.BurnDown(pack));
         Assert.Equal(2, pack.Items[0].Variable);
         Assert.Equal(0, pack.Items[0].ItemFlags & (ushort)ItemFlags.Lit);
+    }
+
+    [Fact]
+    public void TheLastTorchBurnsAway_AndTheLastItemTakesItsPlace() {
+        // cmbinv_actor_inv_remove_item swaps the last item in (CMBINV.C:735-743; TASK-1226 D5).
+        var pack = new RuntimeContainer();
+        pack.Items.Add(new RuntimeItem(Torch, 1, (ushort)ItemFlags.Lit));
+        pack.Items.Add(new RuntimeItem(10, 0, 0));
+        pack.Items.Add(new RuntimeItem(11, 0, 0));
+
+        ItemLight.BurnDown(pack);
+
+        Assert.Equal(new byte[] { 11, 10 }, pack.Items.ConvertAll(i => i.ObjectId).ToArray());
     }
 
     [Fact]

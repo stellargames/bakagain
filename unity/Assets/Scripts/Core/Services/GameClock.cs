@@ -165,6 +165,19 @@ namespace BakAgain.Core.Services {
             }
         }
 
+        /// <summary>
+        /// Using a lit light puts it out: its timer is zeroed and ticked, then the party's lights burn
+        /// down regardless (ITEMUSE.C:358-367). So a lit item whose timer is gone is still put out and
+        /// spent; with a timer the tick already burnt it down and the second pass finds nothing lit,
+        /// as in the original (TASK-1226 D6).
+        /// </summary>
+        public void ExtinguishItemLight() {
+            ExpireTimers(TimerType.Light, GameData.Resources.Inventory.ItemLight.TimerKey);
+            foreach (byte member in _session.ActivePartyIndices ?? System.Array.Empty<byte>()) {
+                GameData.Resources.Inventory.ItemLight.BurnDown(_session.GetActorInventory(member));
+            }
+        }
+
         private void ApplySpellFlag(TimerType type, int key, long remaining) {
             if (type != TimerType.Spell) {
                 return;

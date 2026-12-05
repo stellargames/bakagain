@@ -237,6 +237,31 @@ namespace BakAgain.Tests.Core {
                 session.PaletteEventMask);
         }
 
+        /// <summary>TASK-1226 D6: putting out a light burns down even with no timer left, as the
+        /// original's unconditional itemuse_party_tick_temporary does (ITEMUSE.C:358-367); and with a
+        /// timer, the torch is spent once, not twice.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void PuttingOutALitTorch_SpendsOneUse_TimerOrNot(bool timer) {
+            var session = new GameSession();
+            session.SetActiveParty(1, new byte[] { 0 });
+            var pack = new GameData.Resources.Inventory.RuntimeContainer { Capacity = 20 };
+            pack.Items.Add(new GameData.Resources.Inventory.RuntimeItem(
+                (byte)GameData.Resources.Inventory.InventoryConsume.TorchObjectId, 3,
+                (ushort)GameData.ItemFlags.Lit));
+            session.SetActorInventoryForTest(0, pack);
+            var clock = new GameClock(session);
+            if (timer) {
+                clock.ScheduleTimer(TimerType.Light, GameData.Resources.Inventory.ItemLight.TimerKey, 0x708);
+            }
+
+            clock.ExtinguishItemLight();
+
+            Assert.AreEqual(0, pack.Items[0].ItemFlags & (ushort)GameData.ItemFlags.Lit, "put out");
+            Assert.AreEqual(2, pack.Items[0].Variable, "one use spent");
+            Assert.IsFalse(clock.HasTimer(TimerType.Light, GameData.Resources.Inventory.ItemLight.TimerKey));
+        }
+
         [Test]
         public void LightTimer_StillExpiresWithoutAHook() {
             // Light's palette fade belongs to the torch task; until then it must at least count

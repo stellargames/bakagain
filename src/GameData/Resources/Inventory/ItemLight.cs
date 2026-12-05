@@ -46,7 +46,8 @@ public static class ItemLight {
                 item.ItemFlags &= unchecked((ushort)~(ushort)ItemFlags.Lit);
                 changed = true;
                 if (item.Variable-- <= 1) {
-                    pack.Items.RemoveAt(i);
+                    // Swap-with-last, as cmbinv_actor_inv_remove_item does (CMBINV.C:735-743; TASK-1226 D5).
+                    InventoryTransfer.RemoveAt(pack, i);
                     i--;
                 }
             } else if (item.ObjectId == RingOfPrandurObjectId) {

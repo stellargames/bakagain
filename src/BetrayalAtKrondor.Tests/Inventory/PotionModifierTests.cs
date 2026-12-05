@@ -107,4 +107,21 @@ public class PotionModifierTests {
         Assert.Equal(ItemUseOutcome.Handled, result.Outcome);
         Assert.Empty(pack.Items);
     }
+
+    [Fact]
+    public void InAFight_ALapsedCombatOnlyModifierDoesNotBlockADrinkEither() {
+        // STAT.C:33-36 expires a combat-only slot only while g_wInCombatMode, and the potion's sweep
+        // runs in the mode the screen was opened in (TASK-1226 D10).
+        (RuntimeContainer pack, ItemUseContext ctx, ActorStatModifiers.Slot[] slots) =
+            Drinker(gameTime: 100000);
+        slots[0] = new ActorStatModifiers.Slot(
+            (int)(ActorStatModifiers.ModifierFlags.Expires | ActorStatModifiers.ModifierFlags.CombatOnly),
+            DefenseMask, 25, 0, 10);
+        ctx.InCombat = true;
+
+        ItemUseResult result = InventoryUse.Use(pack, 0, -1, Catalog(), ctx);
+
+        Assert.Equal(ItemUseOutcome.Handled, result.Outcome);
+        Assert.Empty(pack.Items);
+    }
 }
