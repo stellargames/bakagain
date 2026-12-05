@@ -337,6 +337,12 @@ namespace BakAgain.UI.Inventory {
             _lootMember = 0;
             _container = container;
             _displayed = container;
+            // Opening is a touch: the entry merge sets needsFlush whether or not anything moved
+            // (CMBINV.C:245 -> :581), and the flush stamps the last-touch time (ACTSPAWN.C:151-158).
+            // A chest only looked at kept stamp 0 and could never be robbed (TASK-1220).
+            if (container != null) {
+                container.Dirty = true;
+            }
             NoteKeeperKind();
             // A shop's detail window is the "Shop" sign, whatever the world item behind it is —
             // the container-type case the original resolves BEFORE the world-item switch.

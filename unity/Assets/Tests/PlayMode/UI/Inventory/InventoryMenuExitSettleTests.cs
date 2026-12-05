@@ -106,6 +106,25 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
             return menu;
         }
 
+        /// <summary>Opening a container only to look stamps its last-touch time: the entry merge sets
+        /// needsFlush whatever moved (CMBINV.C:245, :581) and the flush stamps it (ACTSPAWN.C:151-158;
+        /// TASK-1220). A chest left at stamp 0 could never be robbed.</summary>
+        [Test]
+        public void OpeningAContainer_StampsItsLastTouchTime() {
+            var chest = new RuntimeContainer {
+                Capacity = 6, ContainerType = SaveGameContainerType.Chest,
+                DataTypes = SaveGameContainerDataType.Timestamp, Timestamp = 0,
+                TouchClock = () => 777,
+            };
+            chest.Items.Add(new RuntimeItem(48, 1, 0));
+            InventoryMenu menu = BuildMenu(SessionWith(FreeSlot()), new RecordingBagSpawner());
+
+            menu.SetContainer(chest, WorldEntityType.Container);
+
+            Assert.IsTrue(chest.Dirty);
+            Assert.AreEqual(777, chest.Timestamp);
+        }
+
         /// <summary>The bug this file exists for: take everything out of a dropped bag, leave the
         /// screen, and the bag must be gone — record freed, spot empty, entity despawned.</summary>
         [UnityTest]
