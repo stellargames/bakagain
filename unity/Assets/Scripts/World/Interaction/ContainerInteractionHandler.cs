@@ -185,7 +185,9 @@ namespace BakAgain.World.Interaction {
                 if (container?.Unlocked == true) {
                     await _dialog.ShowById(isPrimary ? DdxOpenPrimary : DdxExamineOpen);
                     if (isPrimary && _inventoryMenu != null) {
-                        TryOpenLoot(zone, bakX, bakY, entity.EntityType, chestMessage: true);
+                        // Still the lock arm, which never asks "robbed while away?" (IDA handle_Container
+                        // case 2 @0x77469 skips the only call @0x774ab; TASK-1216).
+                        TryOpenLoot(zone, bakX, bakY, entity.EntityType, chestMessage: true, robberyRoll: false);
                     }
 
                     return;

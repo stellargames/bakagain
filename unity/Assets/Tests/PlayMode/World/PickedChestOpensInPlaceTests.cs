@@ -136,6 +136,29 @@ namespace BakAgain.Tests.PlayMode.World {
         }
 
         /// <summary>
+        /// Re-opening a chest the party picked open this session asks no "robbed while away?": the
+        /// original's lock arm never runs the theft roll (WCURSOR.C:603-608, IDA handle_Container case 2
+        /// @0x77469 skips the only call @0x774ab), and the port's stays-unlocked choice (TASK-1103) re-enters
+        /// it as a plain open, which did roll (TASK-1216).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator AReopenedPickedChestIsNotRobbed() => UniTask.ToCoroutine(async () => {
+            (InventoryMenu menu, GameSession session, Hud hud, ScreenNavigator navigator, YesDialogs _) = await OpenTheLockAsync();
+            await navigator.Pop();
+            session.GetLiveContainerAt(7, ChestX, ChestY).Unlocked = true;
+            int rolls = 0;
+            session.ExposeStashOnOpen = _ => rolls++;
+
+            var handler = new ContainerInteractionHandler(session, new YesDialogs(), menu, navigator,
+                puzzles: null, clock: null, explode: null);
+            await handler.HandleAsync(_entityGo.GetComponent<WorldEntity>(), isPrimary: true);
+            for (int i = 0; i < 5; i++) { await UniTask.Yield(); }
+
+            Assert.AreEqual(SaveGameContainerType.Chest, menu.DisplayedContainer?.ContainerType, "control: the loot opened");
+            Assert.AreEqual(0, rolls, "no theft roll on a picked chest");
+        });
+
+        /// <summary>
         /// The verdict pause is modal: PICKLOCK.C:116-118 busy-waits 0xaf ticks and then shows the
         /// verdict before any input is read again, so Exit during the pause does nothing. The port
         /// let it close the screen and lose the attempt (TASK-1104 row 8).
