@@ -296,9 +296,9 @@ namespace BakAgain.World.Hotspots {
                 return false;
             }
 
-            // Slipping past consumes the hotspot the same way any fired one is consumed, or the
-            // party would be re-offered the roll on every step across the tile.
-            HotspotRules.ApplyOnFire(_host, trigger);
+            // No post event: the original's won roll trains Stealth and returns (HOTSPOT.C:486-489), so the
+            // encounter stays armed and every later step through it rolls again (TASK-946). The flag is the
+            // fight's outcome; writing it here removed traps and lifted walls gated on it (TASK-1217).
             return true;
         }
 

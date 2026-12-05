@@ -632,6 +632,22 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         }
 
         [Test]
+        public void SlippingPast_WritesNoPostEvent() {
+            // The original's won roll trains Stealth and returns (HOTSPOT.C:486-489, IDA 0x74172-0x74181):
+            // no post-event flag, which is the fight's OUTCOME. Writing it here removed traps for good
+            // (T081111 Trap 171) and lifted walls gated on it (T032015; TASK-1217).
+            var host = new FakeHost { SneaksPast = true };
+            var comb = new TileEventTrigger {
+                Type = TileEventType.Comb, OnFire = new SetFlagEffect { Flag = 8100, Set = true },
+            };
+
+            HotspotDispatchResult result = new HotspotDispatcher(host).Dispatch(new[] { comb }, new[] { 0 });
+
+            Assert.AreEqual(1, result.SlippedPast, "control: the party slipped past");
+            Assert.IsFalse(host.Globals.ContainsKey(8100), "no post event for a fight that never happened");
+        }
+
+        [Test]
         public void Comb_PassesTheSCOUTEDFlagToTheRoll_NotTheScoutTRIEDOne() {
             // The two flags sit ten apart and mean different things: 5200 says a roll happened, 5210
             // says it succeeded. Only the second earns the sneak-past attempt, so reading the wrong
