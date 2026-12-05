@@ -615,6 +615,7 @@ using GameData.Resources.Scene;
 
             // Crossing onto another chunk re-arms its hotspots. Done before the early return so
             // that walking out over empty ground still counts as having left.
+            (int x, int y)? chunkBefore = _encounterChunk;
             ResyncEncounterChunk(worldX, worldY);
             if (_lastChunk != chunk) {
                 _lastChunk = chunk;
@@ -649,10 +650,13 @@ using GameData.Resources.Scene;
             BakAgain.World.PartyMovement.HeldStep turnedBack = null;
             // A gate or border asks from the forward cell and puts the step back itself (its prompt
             // is inside the original's activate pass, HOTSPOT.C:618, :839-860).
-            if (!keep && Pending.Count > 0 && !Pending.Exists(i =>
+            if (!keep && !Pending.Exists(i =>
                     triggers[i].Type is TileEventType.Town or TileEventType.Bkgr or TileEventType.Zone)) {
                 turnedBack = mover?.HoldStep();
                 turnedBack?.RollBack();
+                if (turnedBack != null) {
+                    UndoChunkCrossing(chunkBefore);
+                }
             }
             int holds = mover?.HoldsTaken ?? 0;
             if (Pending.Count > 0) {
@@ -6648,6 +6652,37 @@ using GameData.Resources.Scene;
         /// redraw both call it; a second leave of the same chunk would write its roamers, by then owed
         /// a placement, Removed (TASK-1171).
         /// </remarks>
+        /// <summary>
+        /// A step that crossed onto another chunk was turned back. The original resyncs once more after
+        /// restoring the position (WORLDMOV.C:135): the chunk it came from is loaded again, and the one
+        /// it never really entered is not written off. Leaving that one now would write its unplaced
+        /// actors Removed (EncounterObjectStates.LeaveChunk), so it is simply no longer current, and the
+        /// chunk the party is back on is re-placed by the next draw (TASK-1218 D4).
+        /// </summary>
+        private void UndoChunkCrossing((int x, int y)? chunkBefore) {
+            if (_session == null || chunkBefore == null) {
+                return;
+            }
+            var back = (x: Floor(_session.PositionX, ChunkSize), y: Floor(_session.PositionY, ChunkSize));
+            if (_encounterChunk == back || chunkBefore != back) {
+                return;
+            }
+            _encounterChunk = back;
+            _lastChunk = back;
+            _placedChunk = null;
+            _placedActors = null;
+            _chunkRedrawOwed = true;
+        }
+
+        private bool _chunkRedrawOwed;
+
+        /// <summary>True once after <see cref="UndoChunkCrossing"/>: the chunk on screen must be placed again.</summary>
+        internal bool TakeChunkRedrawOwed() {
+            bool owed = _chunkRedrawOwed;
+            _chunkRedrawOwed = false;
+            return owed;
+        }
+
         internal bool ResyncEncounterChunk() =>
             _session != null && ResyncEncounterChunk(_session.PositionX, _session.PositionY);
 

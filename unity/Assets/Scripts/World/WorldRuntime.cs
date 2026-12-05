@@ -2578,7 +2578,8 @@ namespace BakAgain.World {
             }
             var chunk = (GameData.Resources.World.WorldPlacement.TileOf(_gameSession.PositionX),
                 GameData.Resources.World.WorldPlacement.TileOf(_gameSession.PositionY));
-            if (_drawnChunk == chunk) {
+            // A crossing turned back left the chunk on screen and must place it again (TASK-1218 D4).
+            if (_drawnChunk == chunk && !_hotspots.TakeChunkRedrawOwed()) {
                 return false;
             }
             _hotspots.ResyncEncounterChunk();   // leave the old chunk first, as the step's pass does

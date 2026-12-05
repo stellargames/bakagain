@@ -35,6 +35,51 @@ namespace BakAgain.Tests.PlayMode.World {
             }
         }
 
+        /// <summary>D4: a step east onto the next chunk, turned back by a block on its first cell. The
+        /// original resyncs after the restore (WORLDMOV.C:135); the port left the new chunk current with
+        /// none of its actors placed, and the next step wrote them all Removed.</summary>
+        [Test]
+        public void ACrossingTurnedBack_LeavesTheOldChunkCurrentAndRedrawsIt() {
+            var session = new GameSession { PositionX = C(39), PositionY = C(20), Rotation = East };
+            var clock = new GameClock(session);
+            var records = new List<ProximityRecord> {
+                new(TownGateStepTests.Entry(0, 32000), 32000, 32000, 0, 0),
+                new(TownGateStepTests.Entry(0, 32000), 96000, 32000, 0, 0),
+            };
+            for (int x = 37; x <= 42; x++) {
+                records.Add(new ProximityRecord(TownGateStepTests.Entry(1, 700), C(x), C(20), 0, 0));
+            }
+            var prefs = new FakePreferencesService();
+            prefs.Current.StepSize = StepSize.Large;
+            PartyMovement movement = null;
+            var hotspots = new HotspotService(null, null, session, new NoOpDialogs(), movementAccessor: () => movement);
+            movement = new PartyMovement(session,
+                new MovementData("MOVEMENT.DAT") {
+                    StepDistances = new[] { 400, 800, 1600 },
+                    TurnAngles = new[] { 0x1000, 0x2000, 0x4000 },
+                    SecondsPerStep = new[] { 60, 120, 240 },
+                },
+                prefs, camera: null, cameraHeightZ: 0, cameraPitch: 0,
+                collision: new ProximityWorld(records, TownGateStepTests.AlwaysDraw()),
+                hotspotPass: hotspots.ActivateAtPartyPosition, clock: clock);
+            hotspots.SetZoneForTest(1,
+                byChunk: new Dictionary<(int x, int y), List<TileEventTrigger>> {
+                    [(0, 0)] = new List<TileEventTrigger>(),
+                    [(1, 0)] = new List<TileEventTrigger> {
+                        new TileEventTrigger { Type = TileEventType.Bloc, EntryNumber = 0, StartX = 0, EndX = 0, StartY = 20, EndY = 20, Repeatable = 1 },
+                    },
+                });
+            hotspots.ActivateAtPartyPosition(session.PositionX, session.PositionY);   // the party is on chunk (0,0)
+            Assert.IsFalse(hotspots.TakeChunkRedrawOwed(), "control: nothing owed before the step");
+
+            movement.MoveForward();
+
+            Assert.AreEqual((C(39), C(20)), (session.PositionX, session.PositionY), "the block turned the step back");
+            Assert.IsTrue(hotspots.TakeChunkRedrawOwed(), "the chunk the party is back on is placed again");
+            Assert.IsFalse(hotspots.ResyncEncounterChunk(),
+                "and it is current again, so the chunk never entered is not left (its actors not written off)");
+        }
+
         [Test]
         public void ASpeechQueuedOnATurnedBackStep_IsSpokenFromWhereThePartyStood() {
             var session = new GameSession { PositionX = C(13), PositionY = C(20), Rotation = East };
