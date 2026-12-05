@@ -392,6 +392,12 @@ namespace BakAgain.Core {
         /// so a gap in OUR parse must not masquerade as a dead monster. The placement still has to
         /// find a template before it draws anything.</para>
         /// </remarks>
+        /// <summary>The roster actor's saved combat flags (<c>CombatantState</c> byte 8), 0 when there is no record.</summary>
+        public byte RosterCombatStatusOf(int actorSlot) =>
+            actorSlot >= 0 && actorSlot < _combatActors.Length && _combatActors[actorSlot] != null
+                ? _combatActors[actorSlot].CombatStatus
+                : (byte)0;
+
         public bool RosterActorIsFlaggedDead(int actorSlot) {
             if (actorSlot < 0 || actorSlot >= _combatActors.Length) {
                 return false;

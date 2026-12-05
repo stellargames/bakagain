@@ -36,17 +36,25 @@ public class CombatStatePersistenceTests {
     }
 
     // Owner, 2026-11-01: a beaten roaming moredhel walked again after a zone change. The fight must write
-    // CAF_DEAD back (COMBAT.C:278), which the zone-entry re-seed reads (RGNENC.C:199-207); the rest of the
-    // status byte is the record's own.
+    // CAF_DEAD back (COMBAT.C:278), which the zone-entry re-seed reads (RGNENC.C:199-207).
     [Fact]
     public void AKilledFoesRecordIsMarkedDead_ALivingOnesIsNot() {
         SaveGameCombatData before = Existing();   // status 5: bit 0x02 clear
         SaveGameCombatData dead = CombatStatePersistence.WithLiveState(
             before, new Combatant { Flags = CombatantFlags.Dead });
-        Assert.Equal(5 | (int)CombatantFlags.Dead, dead.CombatStatus);
+        Assert.Equal((int)CombatantFlags.Dead, dead.CombatStatus & (int)CombatantFlags.Dead);
         SaveGameCombatData alive = CombatStatePersistence.WithLiveState(before, new Combatant());
-        Assert.Equal(5, alive.CombatStatus);
+        Assert.Equal(0, alive.CombatStatus & (int)CombatantFlags.Dead);
         Assert.Equal(5 | (int)CombatantFlags.Dead, CombatStatePersistence.MarkedDead(before).CombatStatus);
+    }
+
+    // TASK-1221: the original writes the whole CombatantState (CBENC.C:115) and reads it back on the next
+    // fight (CBENC.C:75-78), so a routed or poisoned enemy stays so after the party flees.
+    [Fact]
+    public void TheWholeFlagsByteIsWritten_FleeingAndPoisonedIncluded() {
+        SaveGameCombatData after = CombatStatePersistence.WithLiveState(
+            Existing(), new Combatant { Flags = CombatantFlags.Fleeing | CombatantFlags.Poisoned });
+        Assert.Equal((int)(CombatantFlags.Fleeing | CombatantFlags.Poisoned), after.CombatStatus);
     }
 
     [Fact]

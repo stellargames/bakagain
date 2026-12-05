@@ -6142,23 +6142,6 @@ using GameData.Resources.Scene;
             return -1;
         }
 
-        /// <summary>
-        /// The script hook a handful of encounters carry — <c>evtcond_dispatch_key_to_handler</c>.
-        /// </summary>
-        /// <remarks>
-        /// <b>Called AFTER the fought flag is written, and that is load-bearing.</b> The group gates
-        /// read the fought flags of every member including the one just beaten, so running this
-        /// first makes the last kill of a group look like the second-to-last and the group flag is
-        /// never earned by anything.
-        ///
-        /// <para><b>The re-arm arm is NOT wired, and cannot be usefully.</b> Eleven encounters put
-        /// themselves back through the full reset, whose last step reloads the creature group —
-        /// and defeating an encounter kills every actor on its roster
-        /// (<see cref="GameData.Resources.World.EncounterDefeat"/>), so clearing the flags without
-        /// that reload gives an encounter that arms again and then fields nobody. That reads as a
-        /// broken record rather than a respawn, and it is strictly worse than leaving the eleven
-        /// beaten. Logged instead, so the gap is visible where it happens.</para>
-        /// </remarks>
         /// <summary>A beaten encounter's own line, played once the arena has been left.</summary>
         private uint _afterFightDialog;
 

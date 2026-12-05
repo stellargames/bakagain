@@ -384,7 +384,10 @@ namespace BakAgain.Combat {
                         // *** A SAVED CORPSE IS FIELDED DEAD (TASK-1061). *** The original copies the
                         // whole saved CombatantState into the arena (CBENC.C:78-79), so an enemy killed
                         // in an earlier attempt keeps CAF_DEAD: inert, and not needed for the win.
-                        Flags = CombatantFlags.Ready | (savedDead ? CombatantFlags.Dead : CombatantFlags.None),
+                        // The rest of the saved flags come with it: an enemy that was running or
+                        // poisoned when the party fled still is (TASK-1221).
+                        Flags = CombatantFlags.Ready | (CombatantFlags)_session.RosterCombatStatusOf(actorSlot)
+                            | (savedDead ? CombatantFlags.Dead : CombatantFlags.None),
                         // *** ITS FALL WAS SHOWN IN THE EARLIER ATTEMPT (TASK-1181). *** The original never
                         // replays it: entry sets a dead enemy's anim to the death run's LAST frame
                         // (COMBAT.C:143-144, CACTOR.C:1962-1963, 1883-1885), and outside a trap grid it is

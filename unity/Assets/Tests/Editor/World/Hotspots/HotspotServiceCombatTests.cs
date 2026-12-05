@@ -1448,6 +1448,25 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             Assert.AreEqual(travellingAfter, rig.Session.IsAutoTravelling);
         }
 
+        /// <summary>TASK-1221: the original writes each enemy's whole CombatantState when the party gets
+        /// away (CBENC.C:115) and reads it back on the next fight (CBENC.C:75-78), so a routed or
+        /// poisoned enemy stays so. The port kept only Dead.</summary>
+        [Test]
+        public void AnEnemyRunningAndPoisonedWhenThePartyFled_IsStillBothNextFight() {
+            Rig rig = Build(roll: 0);
+            rig.Service.StartCombat(CombTrigger());
+            Combatant enemy = rig.Service.Combat.Encounter.Enemies[0];
+            const CombatantFlags kept = CombatantFlags.Fleeing | CombatantFlags.Poisoned;
+            Assert.AreEqual(CombatantFlags.None, enemy.Flags & kept, "control: it starts neither");
+            enemy.Flags |= kept;
+
+            rig.Service.ResolveRetreatForTest(rig.Service.Combat.Encounter.Party[0]);
+            Assert.IsNull(rig.Service.Combat.Encounter, "the party got away");
+            rig.Service.StartCombat(CombTrigger());
+
+            Assert.AreEqual(kept, rig.Service.Combat.Encounter.Enemies[0].Flags & kept);
+        }
+
         [Test]
         public void AWONFightMarksTheEncounterFOUGHT() {
             // *** The flag the activate pass has always read and nothing ever wrote. *** Without it

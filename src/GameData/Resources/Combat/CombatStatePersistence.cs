@@ -61,7 +61,10 @@ public static class CombatStatePersistence {
             (byte)combatant.Y,
             target != null ? (byte)target.X : existing.TargetXOnGrid,
             target != null ? (byte)target.Y : existing.TargetYOnGrid,
-            WithDead(existing.CombatStatus, combatant.IsDead),
+            // The whole flags byte, as combatenc_persist_actors_to_temp writes the whole record
+            // (CBENC.C:115): a routed enemy keeps running and a poisoned one keeps losing health in the
+            // next fight (CBENC.C:75-78 reads it back; TASK-1221).
+            (byte)combatant.Flags,
             existing.AnimEffectType,
             existing.ActiveSpellEffectSlot,
             existing.UnusedPadding,
