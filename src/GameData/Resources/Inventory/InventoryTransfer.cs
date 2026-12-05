@@ -201,14 +201,17 @@ public static class InventoryTransfer {
             for (int i = 0; i < target.Items.Count; i++) {
                 RuntimeItem t = target.Items[i];
                 if (t.ObjectId == item.ObjectId && t.Variable < rec.MaxAmount) {
-                    int headroom = rec.MaxAmount - t.Variable;
+                    // Capped at what is carried as well as the headroom: a count-full container
+                    // reaches here with less than the headroom, and the original's headroom-only
+                    // picker then created items (TASK-1192, a deliberate fix).
+                    int cap = System.Math.Min(rec.MaxAmount - t.Variable, item.Variable);
                     plan.TopUpIndex = i;
                     plan.IsTopUp = true;
-                    if (headroom >= 2) {
-                        plan.MaxQuantity = headroom;
-                        return plan; // picker capped at the headroom, no Share
+                    if (cap >= 2) {
+                        plan.MaxQuantity = cap;
+                        return plan; // picker capped, no Share
                     }
-                    plan.Immediate = TopUp(plan, headroom); // a 1-headroom tops up unasked
+                    plan.Immediate = TopUp(plan, cap); // a 1-cap tops up unasked
                     return plan;
                 }
             }
@@ -451,8 +454,9 @@ public static class InventoryTransfer {
     }
 
     // The top-up path (pickupItem @0x558c2, CMBINV.C:980-995): bump the destination stack
-    // (clamped to bMax_stack) and reduce the source — which is NEVER removed here; giving
-    // everything leaves 1 behind, the original's own quirk.
+    // (clamped to bMax_stack) and reduce the source. The original never removes the source here
+    // (giving everything leaves 1 behind); the port removes it, since its quantity is capped at
+    // what is carried (TASK-1192).
     private static Result TopUp(TransferPlan plan, int quantity) {
         RuntimeItem item = plan.Source.Items[plan.ItemIndex];
         if (plan.TopUpIndex < 0 || plan.TopUpIndex >= plan.Target.Items.Count) {
@@ -460,14 +464,12 @@ public static class InventoryTransfer {
         }
         RuntimeItem stack = plan.Target.Items[plan.TopUpIndex];
         int max = plan.Objects?.GetById(item.ObjectId)?.MaxAmount ?? 1;
-        if (item.Variable < quantity) {
-            item.Variable = (byte)quantity; // faithful defensive clamp before the subtract
-        }
+        quantity = System.Math.Min(quantity, item.Variable);
         int sum = stack.Variable + quantity;
         stack.Variable = (byte)(sum > max ? max : sum);
         item.Variable = (byte)(item.Variable - quantity);
         if (item.Variable == 0) {
-            item.Variable = 1; // the keep-1 quirk: this path never empties the source slot
+            RemoveAt(plan.Source, plan.ItemIndex);
         }
         plan.Source.Dirty = plan.Target.Dirty = true;
         InventoryOrder.Consolidate(plan.Source, plan.Objects,

@@ -165,10 +165,9 @@ public class InventoryStackTests {
     }
 
     [Fact] public void TopUp_SourceAlwaysKeepsTheRemainder() {
-        // The top-up path is structurally partial: an amount that would fully fit the stack
-        // classifies as a merge (classify 2) before this path can run, so here the source
-        // count always exceeds the headroom and a remainder stays behind. (The DOS keep-1
-        // clamp at CMBINV.C:993 is defensive — unreachable through the real flow.)
+        // With room by count, an amount that would fully fit the stack classifies as a merge
+        // (classify 2) first, so here the source exceeds the headroom and a remainder stays
+        // behind. (A count-full container is the exception: TopUp_IntoACountFullContainer_*.)
         RuntimeContainer dst = FullMemberWithStack(Rations, 8, out ObjectInfoSet objs);
         var src = Corpse(new RuntimeItem(Rations, 5, 0)); // 8+5 > 10: no full fit -> top-up
         int gold = 0;
@@ -179,6 +178,34 @@ public class InventoryStackTests {
         Assert.Single(src.Items);
         Assert.Equal(3, src.Items[0].Variable); // 5 - 2 stays at the source
         Assert.Contains(dst.Items, it => it.ObjectId == Rations && it.Variable == 10);
+    }
+
+    // TASK-1192: a container full by ITEM COUNT refuses the whole-stack merge (0x552F9), so the
+    // top-up path runs even when the source holds less than the headroom. The original seeds the
+    // picker with the headroom and keeps 1 at the source (CMBINV.C:975-993), which creates items;
+    // the port caps the picker at what is carried and gives the whole stack away (owner, 2026-12-05).
+    [Fact] public void TopUp_IntoACountFullContainer_NeverCreatesItems() {
+        RuntimeContainer dst = Corpse(new RuntimeItem(Torches, 1, 0), new RuntimeItem(Rations, 1, 0));
+        dst.Capacity = 2; // full by count
+        var src = Member(new RuntimeItem(Rations, 3, 0));
+        int gold = 0;
+        var plan = InventoryTransfer.Plan(src, 0, dst, Objs(), ref gold);
+        Assert.True(plan.IsTopUp);
+        Assert.Equal(3, plan.MaxQuantity); // what is carried, not the headroom of 9
+        Assert.Equal(InventoryTransfer.Result.Moved, InventoryTransfer.Apply(plan, 9));
+        Assert.Contains(dst.Items, it => it.ObjectId == Rations && it.Variable == 4);
+        Assert.Empty(src.Items); // the whole stack went; 4 rations stay 4
+    }
+
+    [Fact] public void TopUp_OfOneCarriedItemIntoACountFullContainer_MovesIt() {
+        RuntimeContainer dst = Corpse(new RuntimeItem(Torches, 1, 0), new RuntimeItem(Rations, 1, 0));
+        dst.Capacity = 2;
+        var src = Member(new RuntimeItem(Rations, 1, 0));
+        int gold = 0;
+        var plan = InventoryTransfer.Plan(src, 0, dst, Objs(), ref gold);
+        Assert.Equal(InventoryTransfer.Result.Moved, plan.Immediate);
+        Assert.Contains(dst.Items, it => it.ObjectId == Rations && it.Variable == 2);
+        Assert.Empty(src.Items);
     }
 
     [Fact] public void FullDestination_NoSameKindStack_DoesNotFit() {
