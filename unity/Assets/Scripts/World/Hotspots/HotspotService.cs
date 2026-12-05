@@ -640,6 +640,21 @@ using GameData.Resources.Scene;
             int subY = Floor(worldY, CellSize) % CellsPerChunk;
 
             bool keep = new HotspotActivator(this).ActivateAt(triggers, subX, subY, Pending);
+            // *** A TURNED-BACK STEP IS PUT BACK BEFORE ANYTHING PENDING RUNS. *** The original's
+            // activate pass only marks events pending; WORLDMOV.C:141 restores the position when it
+            // returns 0, and the fight or trap runs later from the main loop (WORLDLP.C:191), from
+            // where the party stood. The step's time is charged after that, as the world loop does
+            // (WORLDLP.C:192-197). Dispatching first fought on the forward cell (TASK-1218).
+            BakAgain.World.PartyMovement mover = _movementAccessor?.Invoke();
+            BakAgain.World.PartyMovement.HeldStep turnedBack = null;
+            // A gate or border asks from the forward cell and puts the step back itself (its prompt
+            // is inside the original's activate pass, HOTSPOT.C:618, :839-860).
+            if (!keep && Pending.Count > 0 && !Pending.Exists(i =>
+                    triggers[i].Type is TileEventType.Town or TileEventType.Bkgr or TileEventType.Zone)) {
+                turnedBack = mover?.HoldStep();
+                turnedBack?.RollBack();
+            }
+            int holds = mover?.HoldsTaken ?? 0;
             if (Pending.Count > 0) {
                 HotspotDispatchResult dispatched = DispatchPass(triggers, Pending);
 
@@ -663,6 +678,9 @@ using GameData.Resources.Scene;
                             ? string.Empty
                             : $" ({dispatched.SlippedPast} slipped past on Stealth: no fight, re-rolled next cell)");
                 }
+            }
+            if (turnedBack != null && mover.HoldsTaken == holds) {
+                turnedBack.Charge();   // a gate or border that held the step charges it itself
             }
             return keep;
         }

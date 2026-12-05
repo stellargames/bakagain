@@ -391,10 +391,14 @@ namespace BakAgain.World {
         private bool _deferNextCharge;
         private Action _deferredCharge;
 
+        /// <summary>How many times the step has been held; a later holder owns the step's charge.</summary>
+        public int HoldsTaken { get; private set; }
+
         public HeldStep HoldStep() {
             if (_stepRollBack == null) {
                 return null;
             }
+            HoldsTaken++;
             _stepHeld = true;
             return _held = new HeldStep(_stepRollBack, this, _stepSize);
         }
