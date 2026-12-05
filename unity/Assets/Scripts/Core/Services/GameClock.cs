@@ -190,11 +190,11 @@ namespace BakAgain.Core.Services {
             }
         }
 
-        /// <summary>Restore a loaded save's pool, replacing whatever is queued.</summary>
         /// <summary>A New Game or a Load handed the clock its timers: whatever the old game queued for
         /// later is stale now (TASK-1201).</summary>
         public event Action TimersLoaded;
 
+        /// <summary>Restore a loaded save's pool, replacing whatever is queued.</summary>
         public void LoadTimers(IEnumerable<GameData.Resources.Data.SaveGameTimerData> timers, int count) {
             TimersLoaded?.Invoke();
             _timers.Clear();

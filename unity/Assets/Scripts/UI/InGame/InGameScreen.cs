@@ -609,6 +609,7 @@ namespace BakAgain.UI.InGame {
                 // off-road is false/false — so it matches the seed and returns without ever having
                 // applied anything.
                 RefreshFollowRoadButton();
+                _bookmarkUsable = null;
             } else {
                 _loader.Built += OnLoaderBuilt;
             }
@@ -620,6 +621,7 @@ namespace BakAgain.UI.InGame {
             AttachContent();
             RefreshCastButton();
             RefreshFollowRoadButton();
+            _bookmarkUsable = null; // fresh entries: the next frame's watcher applies the gate to them
         }
 
         /// <summary>

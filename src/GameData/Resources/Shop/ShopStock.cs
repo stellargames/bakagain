@@ -145,6 +145,21 @@ public static class ShopStock {
     }
 
     /// <summary>
+    /// Whether the buyer can take the purchase: an item they would wear on arrival needs no room in
+    /// the pack, only a free count slot. The original's buy asks cmbinv_actor_classify_pickup
+    /// (SHOP.C:128), which answers "auto-equip" before any space test (CMBINV.C:719-721), and the
+    /// pickup then sets the equipped bit (TASK-1200). <see cref="InventoryTransfer.Plan"/> does the same.
+    /// </summary>
+    public static bool BuyerCanTake(RuntimeContainer buyer, RuntimeItem delivered, ObjectInfoSet? objects,
+        bool buyerIsCaster) =>
+        WearsOnArrival(buyer, delivered, objects, buyerIsCaster)
+        || InventoryTransfer.HasRoomFor(buyer, delivered, objects);
+
+    private static bool WearsOnArrival(RuntimeContainer buyer, RuntimeItem delivered, ObjectInfoSet? objects,
+        bool buyerIsCaster) =>
+        InventoryEquip.CanAutoEquip(buyer, delivered, buyerIsCaster, objects) && buyer.Items.Count < buyer.Capacity;
+
+    /// <summary>
     /// Hands a bought item to the player and takes the money.
     ///
     /// <para><b>Nothing on a shelf runs out.</b> A slot without <see cref="ForSaleFlag"/> is a
@@ -169,21 +184,6 @@ public static class ShopStock {
     /// DELIVERED item that has to fit.
     /// </param>
     /// <param name="restoreBuybackBug">The original's buy-back: a bought-in item stays as stock.</param>
-    /// <summary>
-    /// Whether the buyer can take the purchase: an item they would wear on arrival needs no room in
-    /// the pack, only a free count slot. The original's buy asks cmbinv_actor_classify_pickup
-    /// (SHOP.C:128), which answers "auto-equip" before any space test (CMBINV.C:719-721), and the
-    /// pickup then sets the equipped bit (TASK-1200). <see cref="InventoryTransfer.Plan"/> does the same.
-    /// </summary>
-    public static bool BuyerCanTake(RuntimeContainer buyer, RuntimeItem delivered, ObjectInfoSet? objects,
-        bool buyerIsCaster) =>
-        WearsOnArrival(buyer, delivered, objects, buyerIsCaster)
-        || InventoryTransfer.HasRoomFor(buyer, delivered, objects);
-
-    private static bool WearsOnArrival(RuntimeContainer buyer, RuntimeItem delivered, ObjectInfoSet? objects,
-        bool buyerIsCaster) =>
-        InventoryEquip.CanAutoEquip(buyer, delivered, buyerIsCaster, objects) && buyer.Items.Count < buyer.Capacity;
-
     public static bool Buy(RuntimeContainer shop, RuntimeContainer buyer, RuntimeItem item,
         ObjectInfoSet? objects, long price, ref int partyGold, RuntimeItem? delivered = null,
         bool restoreBuybackBug = false, bool? buyerIsCaster = null) {

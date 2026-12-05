@@ -119,11 +119,11 @@ namespace BakAgain.UI {
             }
             bool ok = await _flow.LoadSave(slot.FullPath);
             if (!ok) {
-                _logger.LogError("Restore failed for '{Name}' ({Path}). Staying on screen.",
-                    slot.DisplayName, slot.FullPath);
+                _logger.LogError("Restore failed for '{Name}' ({Path}).", slot.DisplayName, slot.FullPath);
                 // The original tells it with 0x13b, "An important data file could not be created!" (GMAIN.C:189-190),
-                // then drops to the title because its old game is already gone. Here the old game survives a
-                // failed read, so the player stays on Restore (TASK-1177 row 10).
+                // then drops to the title because its old game is already gone. Here a failed read leaves the old game
+                // and the player on Restore (TASK-1177 row 10); a failure after the old game was left has already
+                // returned to the main menu, and the message shows over it, as the original's does over the title.
                 await _dialogManager.ShowById(0x13b).AsTask();
                 return;
             }
