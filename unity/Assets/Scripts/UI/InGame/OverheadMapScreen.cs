@@ -96,8 +96,10 @@ namespace BakAgain.UI.InGame {
             BakAgain.UI.Character.CharacterSheetScreen characterSheet,
             IPointer pointer, IGameplayInput gameplay, IMapOptionInput mapOptions,
             ICheatInput cheat, BakAgain.UI.Cheats.ChestCheatScreen cheatChest,
-            Core.Services.GameClock clock, Core.Services.PartyUpkeepService upkeep) {
+            Core.Services.GameClock clock, Core.Services.PartyUpkeepService upkeep,
+            GameData.Resources.Location.PendingTeleport teleport) {
             _clock = clock;
+            _teleport = teleport;
             _upkeep = upkeep;
             _cheat = cheat;
             _cheatChest = cheatChest;
@@ -442,6 +444,7 @@ namespace BakAgain.UI.InGame {
 
         private bool _closingForWorldExit;
         private Core.Services.PartyUpkeepService _upkeep;
+        private GameData.Resources.Location.PendingTeleport _teleport;
 
         /// <summary>
         /// A world-loop exit request ends the map, checked every pass as the map loop does
@@ -488,8 +491,14 @@ namespace BakAgain.UI.InGame {
             _navigator?.Pop().Forget();
         }
 
+        // A queued move or a ground pile also takes the map down, so the travel HUD's pass runs it at
+        // once. The original handles both inside the map loop and stays on the map (MAP.C:200-203,
+        // :450-452); closing it is ours, and better than the old wait for the player to close it
+        // (TASK-1229 D4/D5).
         private bool WorldLoopEnds() =>
             (Movement?.DescentPending ?? false)
+            || (_teleport?.HasAnything ?? false)
+            || (_session?.GroundPile?.Items is { Count: > 0 })
             || (_session != null && GameData.Resources.GameState.PartyDownState.EndsTheLoop(_session.PartyDeathState));
 
         private void Update() {
