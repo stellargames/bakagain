@@ -138,11 +138,6 @@ namespace BakAgain.UI.FullMap {
             }
         }
 
-        /// <summary>
-        /// The town under the pointer, re-tested every frame as the original's loop does, and its
-        /// name drawn only when the town changes — <c>fmap_hit_test_cursor</c> and the label block
-        /// of <c>fmap_screen_run</c> (SCREENS/FMAP.C).
-        /// </summary>
         // The player-opened map's marker cycles its four frames, one every 6 BIOS ticks (FMAP.C:143-151);
         // the loading-screen map keeps the still frame (TASK-1230 D7).
         private const float MarkerFrameSeconds = 6f / 18.2065f;
@@ -181,6 +176,11 @@ namespace BakAgain.UI.FullMap {
             partyIcon.sprite = _markerFrames[_markerFrame];
         }
 
+        /// <summary>
+        /// The town under the pointer, re-tested every frame as the original's loop does, and its
+        /// name drawn only when the town changes — <c>fmap_hit_test_cursor</c> and the label block
+        /// of <c>fmap_screen_run</c> (SCREENS/FMAP.C).
+        /// </summary>
         private void Update() {
             AnimateMarker();
             // The shared pointer seam (InputDriver), so a test or the driver's fake pointer reaches it.

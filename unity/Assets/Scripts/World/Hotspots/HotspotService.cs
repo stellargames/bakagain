@@ -6626,16 +6626,6 @@ using GameData.Resources.Scene;
             };
 
         /// <summary>
-        /// The encounter half of <c>czone_resync_on_world_move</c> (CZONE.C:77-99): on landing in
-        /// another chunk, the one left is saved (<see cref="LeaveEncounterChunk"/>) before the next is
-        /// loaded. True when the chunk changed, so the caller redraws.
-        /// </summary>
-        /// <remarks>
-        /// <b>Once per chunk, whoever asks first.</b> The step's pass and WorldRuntime's relocation
-        /// redraw both call it; a second leave of the same chunk would write its roamers, by then owed
-        /// a placement, Removed (TASK-1171).
-        /// </remarks>
-        /// <summary>
         /// A step that crossed onto another chunk was turned back. The original resyncs once more after
         /// restoring the position (WORLDMOV.C:135): the chunk it came from is loaded again, and the one
         /// it never really entered is not written off. Leaving that one now would write its unplaced
@@ -6666,6 +6656,16 @@ using GameData.Resources.Scene;
             return owed;
         }
 
+        /// <summary>
+        /// The encounter half of <c>czone_resync_on_world_move</c> (CZONE.C:77-99): on landing in
+        /// another chunk, the one left is saved (<see cref="LeaveEncounterChunk"/>) before the next is
+        /// loaded. True when the chunk changed, so the caller redraws.
+        /// </summary>
+        /// <remarks>
+        /// <b>Once per chunk, whoever asks first.</b> The step's pass and WorldRuntime's relocation
+        /// redraw both call it; a second leave of the same chunk would write its roamers, by then owed
+        /// a placement, Removed (TASK-1171).
+        /// </remarks>
         internal bool ResyncEncounterChunk() =>
             _session != null && ResyncEncounterChunk(_session.PositionX, _session.PositionY);
 

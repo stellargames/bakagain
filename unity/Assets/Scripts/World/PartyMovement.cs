@@ -578,35 +578,20 @@ namespace BakAgain.World {
         }
 
         /// <summary>
-        /// A completed step costs game time. The world loop advances the clock by
-        /// <c>g_lWorldTimePerStep</c> right after the hotspot pass runs (canassa
-        /// <c>SRC/GAME/WORLD/WORLDLP.C</c> line 193), and by a quarter of it underground
-        /// (<c>g_game_mode == 2</c>) — the same quartering the step distance gets. The value is
-        /// MOVEMENT.DAT's third array indexed by the <b>step-size</b> preference, exposed by the
-        /// extractor as real seconds; the clock counts 2-second ticks, hence the halving.
-        ///
-        /// <para>Called only where the step actually happened — including the case a hotspot
-        /// reverted, because the original advances after the pass and never rolls time back. A
-        /// blocked step that only pivots (free walk or road) calls it too: the L_fail sweep returns 1
-        /// and the loop charges the step (WORLDMOV.C:141-149, WORLDLP.C:189-198; TASK-1018,
-        /// TASK-1112).</para>
-        /// </summary>
-        /// <param name="stepStands">
-        /// Whether the party KEPT the ground it moved onto. A hotspot that fires rolls the step back,
-        /// and the two halves of this method treat that differently — which is why it is a required
-        /// argument rather than a defaulted one: a new call site has to decide.
-        /// </param>
-        /// <summary>
         /// The cell tick the step being taken sets if it stands, for the dispatch pass to read.
         /// </summary>
         /// <remarks>
         /// The original advances the tick inside the move (WORLDMOV.C:126-137), before the world loop
         /// runs the dispatch pass that reads it (WORLDLP.C:191, HOTSPOT.C:474). The port's pass runs
         /// inside the step and the tick is stored after it (or after the fight), so the pass asks here
-        /// rather than reading the previous step's stored value (TASK-1223 D2).
+        /// rather than reading the previous step's stored value (TASK-1223 D2). A pass with no step in
+        /// progress (one a dialog requested: the world loop's <c>moved == 0</c> arm) reads the stored value,
+        /// since nothing advanced it.
         /// </remarks>
         public int TickIfTheStepStands() =>
-            _session == null ? WorldStepTick.OnBoundary : NextTick(_stepSize).Tick;
+            _session == null ? WorldStepTick.OnBoundary
+            : _stepRollBack == null ? _session.TileBoundaryCrossed
+            : NextTick(_stepSize).Tick;
 
         // The counter, the tick and the glide part a standing step of `size` moves to.
         private (int Count, int Tick, int GlidePart) NextTick(StepSize size) {
@@ -626,6 +611,25 @@ namespace BakAgain.World {
             return (count, tick, 0);
         }
 
+        /// <summary>
+        /// A completed step costs game time. The world loop advances the clock by
+        /// <c>g_lWorldTimePerStep</c> right after the hotspot pass runs (canassa
+        /// <c>SRC/GAME/WORLD/WORLDLP.C</c> line 193), and by a quarter of it underground
+        /// (<c>g_game_mode == 2</c>) — the same quartering the step distance gets. The value is
+        /// MOVEMENT.DAT's third array indexed by the <b>step-size</b> preference, exposed by the
+        /// extractor as real seconds; the clock counts 2-second ticks, hence the halving.
+        ///
+        /// <para>Called only where the step actually happened — including the case a hotspot
+        /// reverted, because the original advances after the pass and never rolls time back. A
+        /// blocked step that only pivots (free walk or road) calls it too: the L_fail sweep returns 1
+        /// and the loop charges the step (WORLDMOV.C:141-149, WORLDLP.C:189-198; TASK-1018,
+        /// TASK-1112).</para>
+        /// </summary>
+        /// <param name="stepStands">
+        /// Whether the party KEPT the ground it moved onto. A hotspot that fires rolls the step back,
+        /// and the two halves of this method treat that differently — which is why it is a required
+        /// argument rather than a defaulted one: a new call site has to decide.
+        /// </param>
         private void AdvanceClockForStep(bool stepStands, StepSize size) {
             if (_deferNextCharge) {
                 _deferNextCharge = false;

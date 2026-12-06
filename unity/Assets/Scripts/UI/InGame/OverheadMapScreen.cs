@@ -481,10 +481,12 @@ namespace BakAgain.UI.InGame {
         /// and a party down closes it before dialog 0x145 (MAP.C:455). The travel HUD's own pass runs
         /// the fall and the party-down exit once the map is gone; here the pending crossing waited
         /// for the map to close and the next step overwrote it, so a pit walked on the map never
-        /// fired (TASK-1229).
+        /// fired (TASK-1229). Only while the map is the top screen: the navigator pops the TOP, so with the
+        /// camp or the inventory raised over the map that pop took them instead, and the map stayed up with
+        /// walking off. Once they close, the map is on top and closes then.
         /// </summary>
-        private void CloseWhenTheWorldLoopEnds() {
-            if (_closingForWorldExit || !WorldLoopEnds()) {
+        private void CloseWhenTheWorldLoopEnds(bool onTop) {
+            if (!onTop || _closingForWorldExit || !WorldLoopEnds()) {
                 return;
             }
             _closingForWorldExit = true;
@@ -519,7 +521,7 @@ namespace BakAgain.UI.InGame {
             OpenCheatChestOnALongHold(ownsInput);
             CloseOnAWorldExitRequest(ownsInput);
             CloseWhenAFightStarts();
-            CloseWhenTheWorldLoopEnds();
+            CloseWhenTheWorldLoopEnds(onTop);
             // The hour's "too tired" line plays on the map: the original's map loop advances the
             // clock itself (MAP.C:216/220) and its hourly upkeep shows 0x40 there (GSTATE.C:305-316).
             if (!_closingForWorldExit) {

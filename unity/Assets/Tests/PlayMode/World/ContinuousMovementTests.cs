@@ -93,6 +93,24 @@ namespace BakAgain.Tests.PlayMode.World {
                 "the value read is the value the step then stores");
         }
 
+        // A pass a dialog asks for runs with no step (the world loop's `moved == 0` arm), so it reads the
+        // STORED tick, not the one a step would set: from a reset at Small that is 1 where a phantom step says
+        // 0, and three steps on it is 0 where a phantom fourth says 1.
+        [TestCase(0, 1)]
+        [TestCase(3, 0)]
+        public void ARequestedPassWithNoStepReadsTheStoredTick(int stepsFirst, int expected) {
+            var rig = Build(StepSize.Small);
+            (rig.Session.SubTileStepCount, rig.Session.TileBoundaryCrossed) = WorldStepTick.Reset();
+            for (var i = 0; i < stepsFirst; i++) {
+                rig.Movement.MoveForward();
+            }
+            var read = new List<int>();
+            rig.Pass = (_, _) => { read.Add(rig.Movement.TickIfTheStepStands()); return true; };
+            rig.Session.HotspotPassRequested = true;
+            rig.Movement.RunRequestedHotspotPass();
+            CollectionAssert.AreEqual(new[] { expected }, read);
+        }
+
         // ---- time per distance --------------------------------------------------------------------
 
         [TestCase(StepSize.Small, false)]
