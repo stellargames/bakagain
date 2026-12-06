@@ -30,9 +30,9 @@ namespace BakAgain.World {
         /// the camera stands in it and the click on the door went nowhere (TASK-1134); the original,
         /// which picks by the drawn rect, opens it from there. Distance 0 is the nearest there is.
         ///
-        /// <para><b>A creature's box is passed through where its picture is transparent</b>
+        /// <para><b>A billboard's box is passed through where its picture is transparent</b>
         /// (<see cref="HitsDrawnPixel"/>), so a body lying beside another, or in front of an inn, answers only
-        /// where it is drawn (forum p158). The original picks by the bitmap's rect (WORLDHIT.C:376-379);
+        /// where it is drawn (forum p158), and so does a grave, a dirt mound or a way marker. The original picks by the bitmap's rect (WORLDHIT.C:376-379);
         /// the port is finer here on purpose.</para>
         /// </remarks>
         private static Collider FirstInteractable(Ray ray, Camera camera) {
@@ -52,8 +52,8 @@ namespace BakAgain.World {
         }
 
         /// <summary>
-        /// Whether <paramref name="ray"/> meets a drawn pixel of the encounter sprite (a body or a roaming creature)
-        /// that <paramref name="collider"/> picks for; true for anything else, or when the picture cannot be read.
+        /// Whether <paramref name="ray"/> meets a drawn pixel of the billboard sprite <paramref name="collider"/> picks
+        /// for; true for anything else (a 3D model), or when the picture cannot be read (an HD frame).
         /// </summary>
         /// <remarks>
         /// The quad is where SpritePass.hlsl (BillboardWorldPos) draws it: about the pivot, along the camera's
@@ -61,11 +61,8 @@ namespace BakAgain.World {
         /// stands, so the ray is met with that plane and the point read back as a texel through the mesh's UVs.
         /// </remarks>
         internal static bool HitsDrawnPixel(Collider collider, Ray ray, Camera camera) {
-            if (collider.GetComponentInParent<Encounters.ArenaCorpse>() == null
-                && collider.GetComponentInParent<Encounters.EncounterGroupMember>() == null) {
-                return true;
-            }
-            MeshRenderer shown = collider.GetComponentInParent<MeshRenderer>();
+            BillboardSprite billboard = collider.GetComponentInParent<BillboardSprite>();
+            MeshRenderer shown = billboard != null ? billboard.GetComponent<MeshRenderer>() : null;
             Mesh mesh = shown != null && shown.TryGetComponent(out MeshFilter filter) ? filter.sharedMesh : null;
             if (mesh == null || !mesh.isReadable || mesh.vertexCount != 4
                 || shown.sharedMaterial == null || shown.sharedMaterial.mainTexture is not Texture2D tex || !tex.isReadable) {

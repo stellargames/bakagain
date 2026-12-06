@@ -1,11 +1,10 @@
 using BakAgain.World;
-using BakAgain.World.Encounters;
 using NUnit.Framework;
 using UnityEngine;
 
 namespace BakAgain.Tests.PlayMode.World {
     /// <summary>
-    /// A body (or roaming creature) answers a click only where its picture is drawn: the ray is met with the quad
+    /// A billboard (a body, a roaming creature, a grave) answers a click only where its picture is drawn: the ray is met with the quad
     /// where SpritePass.hlsl draws it and the texel there read (forum p158, where a body caught clicks over its whole
     /// creature canvas).
     /// </summary>
@@ -37,7 +36,7 @@ namespace BakAgain.Tests.PlayMode.World {
             _sprite.transform.position = Pivot;
             _sprite.AddComponent<MeshFilter>().sharedMesh = mesh;
             _sprite.AddComponent<MeshRenderer>().sharedMaterial = _material;
-            _sprite.AddComponent<ArenaCorpse>();
+            _sprite.AddComponent<BillboardSprite>();
         }
 
         [TearDown]
@@ -83,9 +82,9 @@ namespace BakAgain.Tests.PlayMode.World {
         }
 
         [Test]
-        public void ScenerySpritesKeepTheirWholeBox() {
-            Object.DestroyImmediate(_sprite.GetComponent<ArenaCorpse>());
-            Assert.IsTrue(Hits(0f, -0.25f, 2f), "not a body or creature: the box answers");
+        public void AModelKeepsItsWholeBox() {
+            Object.DestroyImmediate(_sprite.GetComponent<BillboardSprite>());
+            Assert.IsTrue(Hits(0f, -0.25f, 2f), "not a billboard: the box answers");
         }
     }
 }
