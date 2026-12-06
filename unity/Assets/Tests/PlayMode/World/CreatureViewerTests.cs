@@ -3,6 +3,7 @@ namespace BakAgain.Tests.PlayMode.World {
     using System.Linq;
     using BakAgain.Core.States.Debug;
     using BakAgain.Tests.TestSupport;
+    using BakAgain.UI.InputCore;
     using BakAgain.World.Encounters;
     using Cysharp.Threading.Tasks;
     using NUnit.Framework;
@@ -69,7 +70,7 @@ namespace BakAgain.Tests.PlayMode.World {
             await UniTask.DelayFrame(3);
             Assert.AreEqual(1, await PicturesOver(root, 1f), "paused, it holds one picture");
             Mesh before = Shown(root);
-            Click("Step");
+            Click("Step >");
             await UniTask.DelayFrame(5);
             Assert.AreNotSame(before, Shown(root), "Step shows the next picture");
             Click("Play/Pause");
@@ -109,12 +110,31 @@ namespace BakAgain.Tests.PlayMode.World {
             }
             // Every cell names the picture it shows, so a bad frame can be reported exactly.
             TMP_Text tag = GameObject.Find("Swing 0Button").GetComponentInChildren<TMP_Text>();
-            StringAssert.IsMatch(@"(#|bmp |gait )\d+$", tag.text, "the cell's frame id");
-            Click("Play/Pause");
-            string held = tag.text;
-            Click("Step");
+            StringAssert.IsMatch(@"^[0-9a-z]+_?\d+t?$|^(bmp|gait) \d+$", tag.text, "the cell's frame name");
+            // A step pauses by itself (no Play/Pause first), and steps back as well as on.
+            Click("Step >");
             await UniTask.DelayFrame(5);
-            Assert.AreNotEqual(held, tag.text, "Step moves the paused grid on a picture");
+            string at = tag.text;
+            Click("< Step");
+            await UniTask.DelayFrame(5);
+            Assert.AreNotEqual(at, tag.text, "< Step shows the picture before");
+            Click("Step >");
+            await UniTask.DelayFrame(5);
+            Assert.AreEqual(at, tag.text, "Step > comes back to it");
+            await UniTask.Delay(1000, ignoreTimeScale: true);
+            Assert.AreEqual(at, tag.text, "a step paused the grid");
+            // The left arrow is < Step.
+            IModelDebugInput keys = InputDriver.ModelDebug;
+            var fake = new FakeModelDebugInput { StepBack = true };
+            InputDriver.ModelDebug = fake;
+            try {
+                await UniTask.DelayFrame(1);
+                fake.StepBack = false;
+                await UniTask.DelayFrame(5);
+            } finally {
+                InputDriver.ModelDebug = keys;
+            }
+            Assert.AreNotEqual(at, tag.text, "the left arrow steps back");
             Click("Play/Pause");
             // Clicking a cell opens that animation in that facing in the single view.
             Click("Swing 0");
@@ -123,7 +143,7 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.That(await PicturesOver(root, 3f), Is.GreaterThan(1), "it opens swinging, looping");
             StringAssert.StartsWith("Swing", Readout());
             StringAssert.Contains("facing 0", Readout());
-            StringAssert.IsMatch(@"frame (\S+ #|bmp |gait )\d+", Readout(), "the single view names its frame");
+            StringAssert.IsMatch(@"frame ([0-9a-z]+_?\d+t?|bmp \d+|gait \d+)\n", Readout(), "the single view names its frame");
             Assert.IsNull(GameObject.Find("Idle 0Button"), "the grid's cell buttons are gone");
         });
 

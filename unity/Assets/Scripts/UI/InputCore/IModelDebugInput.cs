@@ -11,5 +11,7 @@ namespace BakAgain.UI.InputCore {
         bool NextZone { get; }     // '=' or numpad '+' pressed this frame
         bool RotateLeft { get; }   // left arrow held
         bool RotateRight { get; }  // right arrow held
+        bool StepBack { get; }     // left arrow pressed this frame (the creature viewer's step back)
+        bool StepOn { get; }       // right arrow pressed this frame (its step on)
     }
 }

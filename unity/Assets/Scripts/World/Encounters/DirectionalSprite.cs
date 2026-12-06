@@ -302,6 +302,22 @@ namespace BakAgain.World.Encounters {
             CreatureAnimationResolver.AdvanceLoop(ref _frame, ref _advancing, run.FrameIndices.Count, run.Direction);
         }
 
+        /// <summary>The gait one position back: <see cref="AdvanceGait"/> undone (the creature viewer's step back).</summary>
+        public void BackGait() {
+            if (_package != null) {
+                CreatureAnimationResolver.PackageRun run =
+                    CreatureAnimationResolver.RunFor(_package, CreatureAnimationKind.Idle, CurrentOctant);
+                if (run.Direction != PlayDirection.PingPong) {
+                    int n = run.FrameIndices.Count;
+                    _frame = n > 1 ? (_frame % n + n - 1) % n : 0;
+                    return;
+                }
+            }
+            _advancing = !_advancing;   // a ping-pong backs up by going the other way for one step
+            AdvanceGait();
+            _advancing = !_advancing;
+        }
+
         /// <summary>
         /// A package actor's sheet frame for <paramref name="octant"/>: standing, the idle run's frame at the gait;
         /// a body, the last frame its death run shows (spec: the corpse is the death tag's last frame, nearest facing).

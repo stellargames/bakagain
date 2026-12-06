@@ -304,6 +304,8 @@ namespace BakAgain.UI.InputCore {
         public bool NextZone => _dbgNextZone.WasPressedThisFrame();
         public bool RotateLeft => _dbgRotL.IsPressed();
         public bool RotateRight => _dbgRotR.IsPressed();
+        public bool StepBack => _dbgRotL.WasPressedThisFrame();
+        public bool StepOn => _dbgRotR.WasPressedThisFrame();
     }
 #endif
 }

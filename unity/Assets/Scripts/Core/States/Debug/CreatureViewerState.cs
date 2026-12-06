@@ -2,6 +2,7 @@ namespace BakAgain.Core.States.Debug {
     using System.Collections.Generic;
     using System.Linq;
     using BakAgain.ResourceManagement;
+    using BakAgain.UI.InputCore;
     using BakAgain.ResourceManagement.Converters;
     using BakAgain.World;
     using BakAgain.World.Encounters;
@@ -150,6 +151,13 @@ namespace BakAgain.Core.States.Debug {
         }
 
         private void Tick() {
+            if (InputDriver.ModelDebug is { } keys) {
+                if (keys.StepBack) {
+                    Step(-1);
+                } else if (keys.StepOn) {
+                    Step(1);
+                }
+            }
             if (_grid) {
                 if (!_paused && Time.unscaledTime >= _nextGait) {
                     _nextGait = Time.unscaledTime + GaitSeconds;
@@ -179,43 +187,65 @@ namespace BakAgain.Core.States.Debug {
             Readout();
         }
 
-        private void StepCell(GameObject cell, int row) {
+        private void StepCell(GameObject cell, int row, int by = 1) {
             if (cell == null || cell.GetComponentInChildren<DirectionalSprite>() is not { } g) {
                 return;
             }
-            if (GridRows[row].Slot == IdleRow) {
+            if (g.GetComponent<PingPong>() is { } loop) {
+                loop.Next(by);
+            } else if (by < 0) {
+                g.BackGait();
+            } else if (GridRows[row].Slot == IdleRow) {
                 g.AdvanceGait();
             } else if (GridRows[row].Slot == WalkRow) {
                 g.WalkStep();
-            } else if (g.GetComponent<PingPong>() is { } loop) {
-                loop.Next();
             }
         }
 
-        /// <summary>The picture a sprite shows, by a name that finds it again: a package's sheet frame (the Aseprite frame
-        /// number), else the original's bitmap or gait frame.</summary>
+        /// <summary>The picture a sprite shows, by the one name we talk about it by: a package's sheet frame name
+        /// shortened (<see cref="Short"/>), else the original's bitmap or gait frame.</summary>
         private static string FrameId(DirectionalSprite s) {
             int shown = s.GetComponent<PingPong>() is { CurrentId: >= 0 } loop ? loop.CurrentId : s.PackageFrameShown;
-            return s.Package != null ? $"{s.Package.Id} #{shown}"
-                : s.GetComponent<PingPong>() is { CurrentId: >= 0 } ? $"bmp {shown}" : $"gait {s.GaitFrame}";
+            if (s.Package != null) {
+                return shown >= 0 && shown < s.Package.Frames.Count && s.Package.Frames[shown].Name is { } name
+                    ? Short(name) : $"{s.Package.Id} #{shown}";
+            }
+            return s.GetComponent<PingPong>() is { CurrentId: >= 0 } ? $"bmp {shown}" : $"gait {s.GaitFrame}";
         }
 
-        private void Step() {
+        /// <summary>A sheet frame name, short: <c>GOR 50</c> is gor50, <c>GOR 50 tween</c> gor50t; a numeric id keeps a
+        /// separator (<c>21 27</c> is 21_27), or its digits would run into the frame's.</summary>
+        internal static string Short(string name) {
+            string[] p = name.Split(' ');
+            if (p.Length < 2) {
+                return name.ToLowerInvariant();
+            }
+            string id = p[0].ToLowerInvariant();
+            string sep = char.IsDigit(id[^1]) ? "_" : "";
+            return $"{id}{sep}{p[1]}{(p.Length > 2 && p[2] == "tween" ? "t" : "")}";
+        }
+
+        /// <summary>One picture on (<paramref name="by"/> 1) or back (-1); it pauses, so a step needs no Play/Pause first.</summary>
+        private void Step(int by) {
+            _paused = true;
+            Time.timeScale = 0f;
             if (_grid) {
                 foreach ((GameObject cell, int row) in _cells) {
-                    StepCell(cell, row);
+                    StepCell(cell, row, by);
                 }
                 return;
             }
             if (Sprite is not { } s) {
                 return;
             }
-            if (_mode == "Walk") {
+            if (_actor.GetComponent<PingPong>() is { } loop) {
+                loop.Next(by);
+            } else if (by < 0) {
+                s.BackGait();
+            } else if (_mode == "Walk") {
                 s.WalkStep();
             } else if (_mode == "Idle") {
                 s.AdvanceGait();
-            } else if (_actor.GetComponent<PingPong>() is { } loop) {
-                loop.Next();
             } else {
                 StepScaledAsync().Forget();
             }
@@ -468,14 +498,17 @@ namespace BakAgain.Core.States.Debug {
                 Next();
             }
 
-            public void Next() {
+            /// <summary>The next picture, or with <paramref name="by"/> -1 the one before it (the way back, turns included).</summary>
+            public void Next(int by = 1) {
                 if (_building || _pictures == null) {
                     return;
                 }
+                _step *= by;
                 if (_index >= 0 && (_index + _step < 0 || _index + _step >= _pictures.Count)) {
                     _step = _pictures.Count > 1 ? -_step : 0;
                 }
                 _index = Mathf.Max(0, _index + _step);
+                _step *= by;
                 ShowAsync(_pictures[_index]).Forget();
             }
 
@@ -634,7 +667,7 @@ namespace BakAgain.Core.States.Debug {
             Row(c, ref y, ("Crossbow", () => PlayAsync(CombatAnimSlot.Crossbow, "Crossbow").Forget()),
                 ("Windup", () => PlayAsync(CombatAnimSlot.Windup, "Windup").Forget()));
             Row(c, ref y, ("Cast", () => PlayAsync(CombatAnimSlot.CastSwing, "Cast").Forget()), ("Death", () => PlayAsync(DeathRow, "Death").Forget()));
-            Row(c, ref y, ("Play/Pause", Pause), ("Step", Step));
+            Row(c, ref y, ("Play/Pause", Pause), ("< Step", () => Step(-1)), ("Step >", () => Step(1)));
             Row(c, ref y, ("Classic/Enhanced", () => { GameOptions.Enhanced = !GameOptions.Enhanced; Redraw(); }),
                 ("Reset", () => { Time.timeScale = 1f; _paused = false; Linger(LingeringVisualKind.None); Still("Idle"); }));
             y -= 0.01f;

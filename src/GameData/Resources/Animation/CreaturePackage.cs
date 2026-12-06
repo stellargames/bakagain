@@ -10,10 +10,11 @@ using System.Collections.Generic;
 /// <c>SpriteSourceSize.X/Y - AnchorInFrame</c> relative to the feet. On a MIRRORED run the feet are at
 /// <c>SourceSize.W - AnchorInFrame.X</c>. <see cref="Ticks"/> = arena frames at Normal. <see cref="WorldPerOriginalPixel"/>
 /// is the frame's own size from <c>creature.json</c>'s <c>FrameSizes</c> (null: the package's; see
-/// <see cref="CreatureAnimationResolver.FrameWorldPerSheetPixel"/>).
+/// <see cref="CreatureAnimationResolver.FrameWorldPerSheetPixel"/>). <see cref="Name"/> is the sheet JSON's frame name
+/// (e.g. <c>GOR 50 tween</c>), the name a frame is talked about by.
 /// </summary>
 public sealed record PackageFrame(SheetRect SheetRect, SheetRect SpriteSourceSize, SheetSize SourceSize, (int X, int Y) AnchorInFrame, int Ticks,
-    double? WorldPerOriginalPixel = null);
+    double? WorldPerOriginalPixel = null, string? Name = null);
 
 /// <summary>An Aseprite tag: frames <see cref="From"/>..<see cref="To"/>. <see cref="Random"/> is the tag's
 /// user-data duration (<c>{"random":[min,max],"first":f}</c>, ms): <c>First</c> replaces only the first step, <c>Min</c>/<c>Max</c>

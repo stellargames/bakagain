@@ -66,7 +66,7 @@ public static class CreaturePackageReader {
             f.Frame, f.SpriteSourceSize, f.SourceSize,
             SliceAnchor(slice, i) ?? anchor ?? (f.SourceSize.W / 2, f.SourceSize.H),
             CreatureAnimationResolver.MsToTicks(f.DurationMs),
-            frameSizes.TryGetValue(f.Name, out double size) ? size : (double?)null)).ToList();
+            frameSizes.TryGetValue(f.Name, out double size) ? size : (double?)null, f.Name)).ToList();
 
         var tags = new Dictionary<string, PackageTag>(StringComparer.OrdinalIgnoreCase);
         foreach (AsepriteTag t in sheet.Tags) {
