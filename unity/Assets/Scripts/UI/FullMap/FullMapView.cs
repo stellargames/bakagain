@@ -143,7 +143,46 @@ namespace BakAgain.UI.FullMap {
         /// name drawn only when the town changes — <c>fmap_hit_test_cursor</c> and the label block
         /// of <c>fmap_screen_run</c> (SCREENS/FMAP.C).
         /// </summary>
+        // The player-opened map's marker cycles its four frames, one every 6 BIOS ticks (FMAP.C:143-151);
+        // the loading-screen map keeps the still frame (TASK-1230 D7).
+        private const float MarkerFrameSeconds = 6f / 18.2065f;
+        private readonly Sprite[] _markerFrames = new Sprite[4];
+        private int _markerFramesBase = -1;
+        private float _markerFrameClock;
+        private int _markerFrame;
+
+        private async UniTask LoadMarkerFramesAsync(int iconIndex) {
+            int first = iconIndex - iconIndex % 4;
+            if (first != _markerFramesBase) {
+                for (int i = 0; i < 4; i++) {
+                    _markerFrames[i] = await _resources.LoadAssetAsync<Sprite>($"fmap_icn.bmx#{first + i}", owner: this);
+                }
+                _markerFramesBase = first;
+            }
+            // Each showing starts on the asked frame: an earlier animated visit left another one up.
+            _markerFrame = iconIndex % 4;
+            _markerFrameClock = 0f;
+            if (partyIcon != null && _markerFrames[_markerFrame] != null) {
+                partyIcon.sprite = _markerFrames[_markerFrame];
+            }
+        }
+
+        private void AnimateMarker() {
+            if (_onExit == null || partyIcon == null || !partyIcon.gameObject.activeInHierarchy
+                || _markerFramesBase < 0 || _markerFrames[0] == null) {
+                return;
+            }
+            _markerFrameClock += Time.unscaledDeltaTime;
+            if (_markerFrameClock < MarkerFrameSeconds) {
+                return;
+            }
+            _markerFrameClock = 0f;
+            _markerFrame = (_markerFrame + 1) % 4;
+            partyIcon.sprite = _markerFrames[_markerFrame];
+        }
+
         private void Update() {
+            AnimateMarker();
             // The shared pointer seam (InputDriver), so a test or the driver's fake pointer reaches it.
             BakAgain.UI.InputCore.IPointer pointer = BakAgain.UI.InputCore.InputDriver.Pointer;
             PollExitButton(pointer);
@@ -443,6 +482,7 @@ namespace BakAgain.UI.FullMap {
                         _cachedIconIndex = iconIndex;
                     }
                     PlaceIcon(xPercent, yPercent, iconSprite);
+                    await LoadMarkerFramesAsync(iconIndex);
                 }
             }
 
@@ -466,8 +506,10 @@ namespace BakAgain.UI.FullMap {
             float t0 = Time.unscaledTime;
             await FadeAsync(0f, 1f, fadeInSeconds);
 
+            // The hold paces the loading screen only: the player-opened map reads input on its first
+            // pass after the fade-in (FMAP.C:169), and the hold kept Exit/Esc waiting (TASK-1230 D8).
             float elapsed = Time.unscaledTime - t0;
-            if (elapsed < minHoldSeconds) {
+            if (_onExit == null && elapsed < minHoldSeconds) {
                 await UniTask.Delay(
                     TimeSpan.FromSeconds(minHoldSeconds - elapsed),
                     DelayType.UnscaledDeltaTime);
