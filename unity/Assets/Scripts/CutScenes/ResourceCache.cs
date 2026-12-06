@@ -24,7 +24,12 @@ namespace BakAgain.CutScenes {
             // null: the temple healer's parchment vanished after any location scene had played.
             (Type, string) cacheKey = (typeof(T), key);
             if (_handles.TryGetValue(cacheKey, out AsyncOperationHandle cached)) {
-                return cached.Result as T;
+                // A handle released elsewhere (seen as play mode exits, under an ambient sound tick)
+                // throws on .Result; treat it as a miss and load again.
+                if (cached.IsValid()) {
+                    return cached.Result as T;
+                }
+                _handles.Remove(cacheKey);
             }
 
             AsyncOperationHandle<T> handle = Addressables.LoadAssetAsync<T>(key);
