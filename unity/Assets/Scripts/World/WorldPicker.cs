@@ -17,7 +17,7 @@ namespace BakAgain.World {
             }
             Vector2 vp = (pointerPx - r.min) / r.size; // 0..1 within the viewport
             Ray ray = ViewportRay(camera, vp);
-            Collider hit = FirstInteractable(ray, camera.farClipPlane);
+            Collider hit = FirstInteractable(ray, camera);
             return hit != null ? hit.GetComponentInParent<WorldEntity>() : null;
         }
 
@@ -29,14 +29,70 @@ namespace BakAgain.World {
         /// face of its own pick box (m_door is a whole corridor segment, the panel in its middle), so
         /// the camera stands in it and the click on the door went nowhere (TASK-1134); the original,
         /// which picks by the drawn rect, opens it from there. Distance 0 is the nearest there is.
+        ///
+        /// <para><b>A creature's box is passed through where its picture is transparent</b>
+        /// (<see cref="HitsDrawnPixel"/>), so a body lying beside another, or in front of an inn, answers only
+        /// where it is drawn (forum p158). The original picks by the bitmap's rect (WORLDHIT.C:376-379);
+        /// the port is finer here on purpose.</para>
         /// </remarks>
-        private static Collider FirstInteractable(Ray ray, float far) {
+        private static Collider FirstInteractable(Ray ray, Camera camera) {
             int mask = 1 << LayerMask.NameToLayer(WorldInteractionLayers.WorldInteractableLayerName);
             Collider[] around = Physics.OverlapSphere(ray.origin, InsideTolerance, mask);
             if (around.Length > 0) {
                 return around[0];
             }
-            return Physics.Raycast(ray, out RaycastHit hit, far, mask) ? hit.collider : null;
+            RaycastHit[] hits = Physics.RaycastAll(ray, camera.farClipPlane, mask);
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (RaycastHit hit in hits) {
+                if (HitsDrawnPixel(hit.collider, ray, camera)) {
+                    return hit.collider;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Whether <paramref name="ray"/> meets a drawn pixel of the encounter sprite (a body or a roaming creature)
+        /// that <paramref name="collider"/> picks for; true for anything else, or when the picture cannot be read.
+        /// </summary>
+        /// <remarks>
+        /// The quad is where SpritePass.hlsl (BillboardWorldPos) draws it: about the pivot, along the camera's
+        /// flattened right and world up, scaled by the transform (a negative x mirrors), not where the pick box
+        /// stands, so the ray is met with that plane and the point read back as a texel through the mesh's UVs.
+        /// </remarks>
+        internal static bool HitsDrawnPixel(Collider collider, Ray ray, Camera camera) {
+            if (collider.GetComponentInParent<Encounters.ArenaCorpse>() == null
+                && collider.GetComponentInParent<Encounters.EncounterGroupMember>() == null) {
+                return true;
+            }
+            MeshRenderer shown = collider.GetComponentInParent<MeshRenderer>();
+            Mesh mesh = shown != null && shown.TryGetComponent(out MeshFilter filter) ? filter.sharedMesh : null;
+            if (mesh == null || !mesh.isReadable || mesh.vertexCount != 4
+                || shown.sharedMaterial == null || shown.sharedMaterial.mainTexture is not Texture2D tex || !tex.isReadable) {
+                return true;
+            }
+            Transform t = shown.transform;
+            Vector3 right = camera.transform.right;
+            right.y = 0f;
+            right = right.sqrMagnitude > 1e-8f ? right.normalized : Vector3.right;
+            Vector3 normal = Vector3.Cross(right, Vector3.up);
+            float facing = Vector3.Dot(ray.direction, normal);
+            if (Mathf.Abs(facing) < 1e-6f) {
+                return true;
+            }
+            Vector3 at = ray.GetPoint(Vector3.Dot(t.position - ray.origin, normal) / facing) - t.position;
+            Vector3 scale = t.lossyScale;
+            float x = Vector3.Dot(at, right) / scale.x, y = at.y / scale.y;
+            // CreateAnchoredQuad: vertex 0 is the bottom-left corner, vertex 2 the top-right.
+            Vector3[] v = mesh.vertices;
+            Vector2[] uv = mesh.uv;
+            if (x < Mathf.Min(v[0].x, v[2].x) || x > Mathf.Max(v[0].x, v[2].x) || y < v[0].y || y > v[2].y) {
+                return false;
+            }
+            float u = Mathf.Lerp(uv[0].x, uv[2].x, Mathf.InverseLerp(v[0].x, v[2].x, x));
+            float w = Mathf.Lerp(uv[0].y, uv[2].y, Mathf.InverseLerp(v[0].y, v[2].y, y));
+            int px = Mathf.Clamp((int)(u * tex.width), 0, tex.width - 1), py = Mathf.Clamp((int)(w * tex.height), 0, tex.height - 1);
+            return tex.GetPixel(px, py).a > 0.5f;
         }
 
         // One BaK unit: the camera stands exactly on the box face, where an exact test can go either way.
@@ -160,7 +216,7 @@ namespace BakAgain.World {
             }
             Vector2 vp = (pointerPx - r.min) / r.size;
             Ray ray = ViewportRay(camera, vp);
-            Collider hit = FirstInteractable(ray, camera.farClipPlane);
+            Collider hit = FirstInteractable(ray, camera);
             return hit != null ? hit.GetComponentInParent<T>() : null;
         }
     }
