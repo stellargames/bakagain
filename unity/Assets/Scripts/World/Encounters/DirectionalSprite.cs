@@ -342,6 +342,9 @@ namespace BakAgain.World.Encounters {
         /// </remarks>
         public int GaitFrame => _frame;
 
+        /// <summary>The sheet column drawn now (mirrored or not), -1 before the first build.</summary>
+        public int Column => _currentColumn;
+
         /// <summary>Which way the ping-pong is currently running — the other half of the frame.</summary>
         /// <remarks>
         /// Frame 1 appears twice per cycle, once going up and once coming back, so the frame alone

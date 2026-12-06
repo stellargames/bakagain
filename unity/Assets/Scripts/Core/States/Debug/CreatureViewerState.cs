@@ -375,13 +375,36 @@ namespace BakAgain.Core.States.Debug {
             _camera.fieldOfView = 2f * Mathf.Atan(half / d) * Mathf.Rad2Deg;
             _camera.transform.position = centre + new Vector3(0f, 0f, -d);
             _camera.transform.LookAt(centre);
-            Labels(stepX, step, size);
-            Pickers(parents, stepX, step, size);
             _title.text = $"{id} {name}  ({_index + 1}/{_creatures.Count})  grid  Z{_zone:D2}";
             for (int r = 0; r < GridRows.Length; r++) {
                 for (int f = 0; f < Facings; f++) {
                     if (parents[r, f] != null && GridRows[r].Slot is var slot && slot != IdleRow && slot != WalkRow) {
                         PingPongCell(parents[r, f].transform.GetChild(0).gameObject, id, slot);
+                    }
+                }
+            }
+            DropMirrors(parents);
+            Labels(stepX, step, size);
+            Pickers(parents, stepX, step, size);
+        }
+
+        /// <summary>Removes a cell that draws the same pictures as an earlier cell of its row, mirrored: the original has
+        /// five sheets for eight facings, and which facings pair differs by animation (Gorath's idle pairs 1/3, his
+        /// thrust 0/1), so the test is per row on what is drawn, not a fixed set of columns.</summary>
+        private void DropMirrors(GameObject[,] parents) {
+            for (int r = 0; r < GridRows.Length; r++) {
+                var seen = new HashSet<string>();
+                for (int f = 0; f < Facings; f++) {
+                    if (parents[r, f] == null || parents[r, f].GetComponentInChildren<DirectionalSprite>() is not { } g) {
+                        continue;
+                    }
+                    string key = g.GetComponent<PingPong>() is { Key: { } run } ? run
+                        : g.Package != null ? $"p{g.PackageFrameShown}" : g.Column >= 0 ? $"c{g.Column}" : $"f{f}";
+                    if (!seen.Add(key)) {
+                        GameObject cell = parents[r, f];
+                        _cells.RemoveAll(c => c.Cell == cell);
+                        Object.Destroy(cell);
+                        parents[r, f] = null;
                     }
                 }
             }
@@ -433,11 +456,15 @@ namespace BakAgain.Core.States.Debug {
             private float _left;
             private bool _building;
 
+            /// <summary>The run's pictures by id: two cells with the same key draw the same run (one mirrored).</summary>
+            public string Key { get; private set; }
+
             /// <summary>The picture on screen: a package's sheet frame, else the original's bitmap index; -1 before the first.</summary>
             public int CurrentId { get; private set; } = -1;
 
             public void Run(List<AttackSwing.Picture> pictures, bool? flip, WorldEntityRenderContext ctx) {
                 (_pictures, _flip, _ctx) = (pictures, flip, ctx);
+                Key = string.Join(",", pictures.Select(p => p.Id));
                 Next();
             }
 
