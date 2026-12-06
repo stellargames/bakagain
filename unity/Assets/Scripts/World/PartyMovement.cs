@@ -596,6 +596,36 @@ namespace BakAgain.World {
         /// and the two halves of this method treat that differently — which is why it is a required
         /// argument rather than a defaulted one: a new call site has to decide.
         /// </param>
+        /// <summary>
+        /// The cell tick the step being taken sets if it stands, for the dispatch pass to read.
+        /// </summary>
+        /// <remarks>
+        /// The original advances the tick inside the move (WORLDMOV.C:126-137), before the world loop
+        /// runs the dispatch pass that reads it (WORLDLP.C:191, HOTSPOT.C:474). The port's pass runs
+        /// inside the step and the tick is stored after it (or after the fight), so the pass asks here
+        /// rather than reading the previous step's stored value (TASK-1223 D2).
+        /// </remarks>
+        public int TickIfTheStepStands() =>
+            _session == null ? WorldStepTick.OnBoundary : NextTick(_stepSize).Tick;
+
+        // The counter, the tick and the glide part a standing step of `size` moves to.
+        private (int Count, int Tick, int GlidePart) NextTick(StepSize size) {
+            StepSize preference = _preferences.Current.StepSize;
+            int parts = System.Math.Max(1,
+                _movement.StepDistanceFor(preference) / System.Math.Max(1, _movement.StepDistanceFor(size)));
+            int part = _glideParts % parts;
+            if (part + 1 < parts) {
+                return (_session.SubTileStepCount, 0, part + 1);
+            }
+            // The UNQUARTERED distance on purpose: g_nWorldStepSpeed is what worldmove_dat_load
+            // resolved from the preference, and the underground quartering is applied at the
+            // step site, never to it. So underground the boundary still falls every four presses
+            // — 400 units rather than 1600. That looks like an oversight and is the original's.
+            (int count, int tick) = WorldStepTick.Advance(
+                _session.SubTileStepCount, _movement.StepDistanceFor(preference));
+            return (count, tick, 0);
+        }
+
         private void AdvanceClockForStep(bool stepStands, StepSize size) {
             if (_deferNextCharge) {
                 _deferNextCharge = false;
@@ -628,21 +658,7 @@ namespace BakAgain.World {
             Stepped?.Invoke(parts);
             int part = _glideParts % parts;
             if (stepStands && _session != null) {
-                if (part + 1 < parts) {
-                    _glideParts = part + 1;
-                    _session.TileBoundaryCrossed = 0;
-                } else {
-                    _glideParts = 0;
-                    // The UNQUARTERED distance on purpose: g_nWorldStepSpeed is what worldmove_dat_load
-                    // resolved from the preference, and the underground quartering is applied at the
-                    // step site, never to it. So underground the boundary still falls every four presses
-                    // — 400 units rather than 1600. That looks like an oversight and is the original's.
-                    (int count, int tick) = GameData.Resources.World.WorldStepTick.Advance(
-                        _session.SubTileStepCount,
-                        _movement.StepDistanceFor(preference));
-                    _session.SubTileStepCount = count;
-                    _session.TileBoundaryCrossed = tick;
-                }
+                (_session.SubTileStepCount, _session.TileBoundaryCrossed, _glideParts) = NextTick(size);
             }
 
             if (_clock == null || _uncharged) {

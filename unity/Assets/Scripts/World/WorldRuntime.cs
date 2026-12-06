@@ -3049,6 +3049,7 @@ namespace BakAgain.World {
             _partyMovement.NearTiltTarget = NearTiltTarget;
             _partyMovement.LeaveRoadWhenItEnds = () => BakAgain.Core.GameOptions.IsOn(BakAgain.Core.EnhancedFeature.ContinuousMovement);
             _partyMovement.Stepped += AdvanceRoamingActors;
+            _hotspots.StepTickThisStep = _partyMovement.TickIfTheStepStands;
 
             // *** THE NEVER-DRAWN ENTITIES. *** proxscan_run drops the db1..db8 records (kind 7)
             // and anything FILTER.DAT switches off for this detail level; they have no art and

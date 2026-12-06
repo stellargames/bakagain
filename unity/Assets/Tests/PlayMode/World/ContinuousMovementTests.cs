@@ -72,6 +72,27 @@ namespace BakAgain.Tests.PlayMode.World {
             Glide(rig, 0, 60);
         }
 
+        // ---- the cell tick the hotspot pass reads (TASK-1223 D2) ------------------------------------
+
+        // The original advances the tick inside the move (WORLDMOV.C:126-137) before the world loop runs
+        // the dispatch pass (WORLDLP.C:191), which reads it (HOTSPOT.C:474). So from a reset (count 0,
+        // tick 1) the pass sees 0,0,0,1 at Small, 0,1 at Medium and 1 at Large -- never the reset's 1.
+        [TestCase(StepSize.Small, new[] { 0, 0, 0, 1, 0, 0, 0, 1 })]
+        [TestCase(StepSize.Medium, new[] { 0, 1, 0, 1 })]
+        [TestCase(StepSize.Large, new[] { 1, 1 })]
+        public void ThePassReadsTheTickThisStepSets(StepSize step, int[] expected) {
+            var rig = Build(step);
+            (rig.Session.SubTileStepCount, rig.Session.TileBoundaryCrossed) = WorldStepTick.Reset();
+            var read = new List<int>();
+            rig.Pass = (_, _) => { read.Add(rig.Movement.TickIfTheStepStands()); return true; };
+            for (var i = 0; i < expected.Length; i++) {
+                rig.Movement.MoveForward();
+            }
+            CollectionAssert.AreEqual(expected, read);
+            Assert.AreEqual(expected[expected.Length - 1], rig.Session.TileBoundaryCrossed,
+                "the value read is the value the step then stores");
+        }
+
         // ---- time per distance --------------------------------------------------------------------
 
         [TestCase(StepSize.Small, false)]

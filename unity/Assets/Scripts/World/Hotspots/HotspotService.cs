@@ -7123,9 +7123,16 @@ using GameData.Resources.Scene;
                     IsAmbush(trigger), scouted, DragonsBreathActive, AvoidanceIsWhitelisted(trigger))) {
                 return true;
             }
-            return GameData.Resources.World.WorldStepTick.IsCellBoundary(
-                _session?.TileBoundaryCrossed ?? GameData.Resources.World.WorldStepTick.OnBoundary);
+            return GameData.Resources.World.WorldStepTick.IsCellBoundary(StepTickThisStep?.Invoke()
+                ?? _session?.TileBoundaryCrossed ?? GameData.Resources.World.WorldStepTick.OnBoundary);
         }
+
+        /// <summary>
+        /// The cell tick the step being taken sets, which the original has already stored when its
+        /// dispatch pass reads it (WORLDMOV.C:137 before HOTSPOT.C:474; TASK-1223 D2). Wired to
+        /// <see cref="PartyMovement.TickIfTheStepStands"/>.
+        /// </summary>
+        public Func<int> StepTickThisStep { get; set; }
 
         public bool RollEncounterAvoidance(TileEventTrigger trigger, bool scouted) {
             if (_session == null || !_hotspotEventEnabled) {

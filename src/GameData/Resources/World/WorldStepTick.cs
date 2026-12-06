@@ -61,9 +61,9 @@ public static class WorldStepTick {
 
     /// <summary>The counter and flag after a reset — <c>worldmove_step_tick_reset</c>.</summary>
     /// <remarks>
-    /// <b>A reset RAISES the flag.</b> It is not "clear everything": the zone-change arm resets so
-    /// that the first step in a new zone counts as a boundary. Zeroing both would swallow the first
-    /// encounter roll of every zone.
+    /// <b>A reset RAISES the flag and zeroes the count.</b> The first step after it advances before
+    /// anything reads the flag (WORLDMOV.C:137 before HOTSPOT.C:474), so at Large step it is a
+    /// boundary and at Small or Medium it is not: the count restarts from 0 (TASK-1223 D2).
     /// </remarks>
     public static (int Count, int Tick) Reset() => (0, OnBoundary);
 
