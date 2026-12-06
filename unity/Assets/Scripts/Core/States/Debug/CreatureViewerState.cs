@@ -154,7 +154,9 @@ namespace BakAgain.Core.States.Debug {
                 if (!_paused && Time.unscaledTime >= _nextGait) {
                     _nextGait = Time.unscaledTime + GaitSeconds;
                     foreach ((GameObject cell, int row) in _cells) {
-                        StepCell(cell, row);
+                        if (GridRows[row].Slot is IdleRow or WalkRow) {   // the loops keep their own frame times
+                            StepCell(cell, row);
+                        }
                     }
                 }
                 foreach ((GameObject cell, TextMeshProUGUI tag) in _frameTags) {
