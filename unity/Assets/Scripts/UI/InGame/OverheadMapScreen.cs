@@ -96,8 +96,9 @@ namespace BakAgain.UI.InGame {
             BakAgain.UI.Character.CharacterSheetScreen characterSheet,
             IPointer pointer, IGameplayInput gameplay, IMapOptionInput mapOptions,
             ICheatInput cheat, BakAgain.UI.Cheats.ChestCheatScreen cheatChest,
-            Core.Services.GameClock clock) {
+            Core.Services.GameClock clock, Core.Services.PartyUpkeepService upkeep) {
             _clock = clock;
+            _upkeep = upkeep;
             _cheat = cheat;
             _cheatChest = cheatChest;
             _session = session;
@@ -440,6 +441,7 @@ namespace BakAgain.UI.InGame {
         }
 
         private bool _closingForWorldExit;
+        private Core.Services.PartyUpkeepService _upkeep;
 
         /// <summary>
         /// A world-loop exit request ends the map, checked every pass as the map loop does
@@ -509,6 +511,11 @@ namespace BakAgain.UI.InGame {
             CloseOnAWorldExitRequest(ownsInput);
             CloseWhenAFightStarts();
             CloseWhenTheWorldLoopEnds();
+            // The hour's "too tired" line plays on the map: the original's map loop advances the
+            // clock itself (MAP.C:216/220) and its hourly upkeep shows 0x40 there (GSTATE.C:305-316).
+            if (!_closingForWorldExit) {
+                InGameScreen.TellQueuedAfflictions(_upkeep, _session, _dialogs, destroyCancellationToken);
+            }
             // After the driver, because a step re-syncs the camera to the travel pose.
             ApplyMapCamera();
             RefreshMarker();
