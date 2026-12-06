@@ -296,6 +296,7 @@ namespace BakAgain.Core.States.Debug {
 
         private bool _grid;
         private int _gridRun;
+        private int[] _shownRow = new int[0];   // a grid row's place on screen, -1 when the creature lacks it
         private GameObject _gridRoot;
         private readonly List<(GameObject Cell, int Row)> _cells = new();
         private readonly List<GameObject> _labels = new();
@@ -320,7 +321,7 @@ namespace BakAgain.Core.States.Debug {
             _gridRoot = new GameObject("CreatureViewerGrid");
             _gridRoot.transform.SetParent(_root.transform, false);
             var parents = new GameObject[GridRows.Length, Facings];
-            float size = 0f;
+            float size = 0f, width = 0f;
             for (int r = 0; r < GridRows.Length; r++) {
                 bool has = GridRows[r].Slot < 0 || _builder.AttackSetFor(id, GridRows[r].Slot) != null;
                 for (int f = 0; f < Facings && has; f++) {
@@ -335,29 +336,45 @@ namespace BakAgain.Core.States.Debug {
                         continue;
                     }
                     Bounds b = actor.GetComponent<Renderer>().bounds;
-                    size = Mathf.Max(size, b.size.y, b.size.x * 0.7f);
+                    size = Mathf.Max(size, b.size.y);
+                    width = Mathf.Max(width, b.size.x);
                     parents[r, f] = parent;
                     _cells.Add((parent, r));
                 }
             }
-            // Every cell is built at the origin, so each sees the camera from the same side; then laid out.
-            float step = size * 1.1f;
+            // Every cell is built at the origin, so each sees the camera from the same side; then laid out, the
+            // creature's missing rows (no crossbow, no cast) closed up so the rest are drawn larger.
+            // Rows as tall as the tallest picture; columns as wide as the widest, less a thrust's blade tip
+            // reaching into the next cell, so a long weapon no longer shrinks every row.
+            // Rows overlap a little: a picture's frame has empty space above the figure.
+            float step = size * 0.82f, stepX = Mathf.Max(width * 0.85f, size * 0.6f);
+            _shownRow = new int[GridRows.Length];
+            int rows = 0;
             for (int r = 0; r < GridRows.Length; r++) {
+                bool any = false;
                 for (int f = 0; f < Facings; f++) {
+                    any |= parents[r, f] != null;
+                }
+                _shownRow[r] = any ? rows++ : -1;
+                for (int f = 0; f < Facings && any; f++) {
                     if (parents[r, f] != null) {
-                        parents[r, f].transform.localPosition = new Vector3((f - (Facings - 1) / 2f) * step, -r * step, 0f);
+                        parents[r, f].transform.localPosition =
+                            new Vector3((f - (Facings - 1) / 2f) * stepX, -_shownRow[r] * step, 0f);
                     }
                 }
             }
+            rows = Mathf.Max(rows, 1);
             // Right of the panel, beyond the near-sprite fade.
             _camera.rect = new Rect(0.26f, 0f, 0.74f, 1f);
-            float d = Shader.GetGlobalFloat("_BakSpriteNearShow") + 5f + GridRows.Length * step;
-            Vector3 centre = new(0f, -(GridRows.Length - 1) / 2f * step + size / 2f, 0f);
-            _camera.fieldOfView = 2f * Mathf.Atan(GridRows.Length * step * 0.55f / d) * Mathf.Rad2Deg;
+            float d = Shader.GetGlobalFloat("_BakSpriteNearShow") + 5f + rows * step;
+            Vector3 centre = new(0f, -(rows - 1) / 2f * step + size / 2f, 0f);
+            float aspect = _camera.rect.width * Screen.width / Mathf.Max(1f, _camera.rect.height * Screen.height);
+            float half = Mathf.Max(rows * step * 0.56f, (Facings + 1.2f) * stepX * 0.5f / aspect);   // + room for the row labels
+            _camera.fieldOfView = 2f * Mathf.Atan(half / d) * Mathf.Rad2Deg;
             _camera.transform.position = centre + new Vector3(0f, 0f, -d);
             _camera.transform.LookAt(centre);
-            Labels(step, size);
-            Pickers(parents, step, size);
+            Labels(stepX, step, size);
+            Pickers(parents, stepX, step, size);
             _title.text = $"{id} {name}  ({_index + 1}/{_creatures.Count})  grid  Z{_zone:D2}";
             for (int r = 0; r < GridRows.Length; r++) {
                 for (int f = 0; f < Facings; f++) {
@@ -403,8 +420,10 @@ namespace BakAgain.Core.States.Debug {
         }
 
         /// <summary>Shows a run's pictures 0..n-1..0.. on its sprite, each for its own time (scaled time, so Pause
-        /// freezes it); <see cref="Next"/> moves on one picture.</summary>
+        /// freezes it), holding the first and last a little longer so each pass reads on its own; <see cref="Next"/>
+        /// moves on one picture.</summary>
         private sealed class PingPong : MonoBehaviour {
+            private const float TurnHoldSeconds = 0.4f;
             private List<AttackSwing.Picture> _pictures;
             private bool? _flip;
             private WorldEntityRenderContext _ctx;
@@ -444,7 +463,8 @@ namespace BakAgain.Core.States.Debug {
                     return;
                 }
                 _building = false;
-                _left = picture.Seconds(false);
+                _left = picture.Seconds(false)
+                    + (_pictures.Count > 1 && (_index == 0 || _index == _pictures.Count - 1) ? TurnHoldSeconds : 0f);
                 if (tex == null || mesh == null) {
                     return;
                 }
@@ -467,29 +487,32 @@ namespace BakAgain.Core.States.Debug {
                 ? null : parent.GetChild(parent.childCount - 1).gameObject;
         }
 
-        private void Labels(float step, float size) {
+        private void Labels(float stepX, float step, float size) {
             Transform canvas = _title.canvas.transform;
             for (int r = 0; r < GridRows.Length; r++) {
-                Vector3 at = _camera.WorldToScreenPoint(new Vector3(-Facings / 2f * step, -r * step + size / 2f, 0f));
+                if (_shownRow[r] < 0) {
+                    continue;
+                }
+                Vector3 at = _camera.WorldToScreenPoint(new Vector3(-Facings / 2f * stepX, -_shownRow[r] * step + size / 2f, 0f));
                 Label(canvas, GridRows[r].Label, at.x / Screen.width - 0.06f, at.y / Screen.height);
             }
             for (int f = 0; f < Facings; f++) {
-                Vector3 at = _camera.WorldToScreenPoint(new Vector3((f - (Facings - 1) / 2f) * step, size * 1.05f, 0f));
+                Vector3 at = _camera.WorldToScreenPoint(new Vector3((f - (Facings - 1) / 2f) * stepX, size * 1.05f, 0f));
                 Label(canvas, $"facing {f}", at.x / Screen.width - 0.025f, at.y / Screen.height);
             }
         }
 
         /// <summary>An invisible button over every cell: a click opens that animation, in that facing, in the single view.</summary>
-        private void Pickers(GameObject[,] parents, float step, float size) {
+        private void Pickers(GameObject[,] parents, float stepX, float step, float size) {
             Transform canvas = _title.canvas.transform;
             for (int r = 0; r < GridRows.Length; r++) {
                 for (int f = 0; f < Facings; f++) {
                     if (parents[r, f] == null) {
                         continue;
                     }
-                    Vector3 centre = parents[r, f].transform.position + new Vector3(0f, size / 2f, 0f);
-                    Vector3 lo = _camera.WorldToScreenPoint(centre - new Vector3(step, step, 0f) / 2f);
-                    Vector3 hi = _camera.WorldToScreenPoint(centre + new Vector3(step, step, 0f) / 2f);
+                    Vector3 centre = parents[r, f].transform.position + new Vector3(0f, step / 2f - size * 0.1f, 0f);   // tag under the feet
+                    Vector3 lo = _camera.WorldToScreenPoint(centre - new Vector3(stepX, step, 0f) / 2f);
+                    Vector3 hi = _camera.WorldToScreenPoint(centre + new Vector3(stepX, step, 0f) / 2f);
                     int row = r, facing = f;
                     Button(canvas, $"{GridRows[r].Label} {f}", lo.x / Screen.width, lo.y / Screen.height,
                         hi.x / Screen.width, hi.y / Screen.height, () => OpenCellAsync(row, facing).Forget());
