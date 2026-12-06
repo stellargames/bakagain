@@ -7146,16 +7146,17 @@ using GameData.Resources.Scene;
             }
 
             int best = _session.PartyExtreme(CombatEncounterAvoidance.Stat, out int member);
+            // *** THE ROLLER IS REMEMBERED BEFORE THE ROLL, WIN OR LOSE. *** HOTSPOT.C:477-478 stores
+            // `g_gameState.nEvtArgActor0 = g_gameState.nEvtArgStat` right after finding the extreme
+            // and before RND (IDA 0x74120), so after a FAILED roll the entry line's @0 is the party's
+            // quietest member too, not whatever an earlier line left (TASK-1223 D8).
+            _session.EventActor = member;
             int chance = CombatEncounterAvoidance.Chance(best, avoidable, DragonsBreathActive);
             if (!CombatEncounterAvoidance.Evades(_random(100), chance)) {
                 return false;
             }
 
-            // *** PARTY-WIDE, AND THE ROLLER IS REMEMBERED. *** HOTSPOT.C:489 broadcasts
-            // `stat_party_broadcast_status_op(0xf, 1, 3)` and the line above it is
-            // `g_gameState.nEvtArgActor0 = g_gameState.nEvtArgStat` — a dialog sub-action that says
-            // "the actor" means whoever the roll named, which is the party's QUIETEST member.
-            _session.EventActor = member;
+            // Party-wide: HOTSPOT.C:489 broadcasts `stat_party_broadcast_status_op(0xf, 1, 3)`.
             _session.BroadcastSkillUse(ActorAttribute.Stealth,
                 CombatEncounterAvoidance.TrainingOnSuccess);
 
