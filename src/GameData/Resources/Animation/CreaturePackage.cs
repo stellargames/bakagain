@@ -1,5 +1,6 @@
 namespace GameData.Resources.Animation;
 
+using System;
 using System.Collections.Generic;
 
 /// <summary>
@@ -79,6 +80,29 @@ public sealed class CreaturePackage : IResource {
     /// <summary>Resolved runs by (kind, octant), filled by <see cref="CreatureAnimationResolver.RunFor(CreaturePackage, CreatureAnimationKind, int)"/>:
     /// a cache of what the tags above already decide, not state. Concurrent, so a reader thread and the main thread may share a package.</summary>
     internal System.Collections.Concurrent.ConcurrentDictionary<(CreatureAnimationKind Kind, int Octant), CreatureAnimationResolver.PackageRun> Runs { get; } = new();
+
+    /// <summary>The part of frame <paramref name="frame"/> that is drawn (pen 0 is transparent), in pixels from its
+    /// rect's top-left; null when the sheet is not indexed or the frame is empty. A package frame is often a whole
+    /// creature canvas (a body lying in a 101x82 frame drew 44x19), so this, not the rect, is what a click should hit.</summary>
+    public SheetRect? DrawnBounds(int frame) {
+        if (IndexedSheet is not { } s || frame < 0 || frame >= Frames.Count) {
+            return null;
+        }
+        SheetRect r = Frames[frame].SheetRect;
+        int x0 = int.MaxValue, y0 = int.MaxValue, x1 = -1, y1 = -1;
+        for (int y = 0; y < r.H; y++) {
+            int row = (r.Y + y) * s.Width + r.X;
+            for (int x = 0; x < r.W; x++) {
+                if (s.Indices[row + x] != 0) {
+                    x0 = Math.Min(x0, x);
+                    x1 = Math.Max(x1, x);
+                    y0 = Math.Min(y0, y);
+                    y1 = Math.Max(y1, y);
+                }
+            }
+        }
+        return x1 < 0 ? null : new SheetRect(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+    }
 
     /// <summary>What the reader found worth a log line (idle fallbacks, bad tag data); the loader logs them.</summary>
     public IReadOnlyList<string> Warnings { get; init; } = new List<string>();

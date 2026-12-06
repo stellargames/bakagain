@@ -30,6 +30,23 @@ public class CreaturePackageTests {
         CreaturePackageReader.Read("GNT", creature, sheet, null);
 
     [Fact]
+    public void DrawnBoundsIsTheDrawnPartOfTheFrameNotItsCanvas() {
+        // 10x6 sheet; frame 0 is the rect (2,1,6,4), with pens drawn at frame pixels (1,2)..(3,3) only.
+        var indices = new byte[10 * 6];
+        indices[3 * 10 + 3] = 5;   // frame (1,2)
+        indices[4 * 10 + 5] = 7;   // frame (3,3)
+        indices[0 * 10 + 9] = 9;   // outside the frame: not counted
+        var frame = new PackageFrame(new SheetRect(2, 1, 6, 4), new SheetRect(0, 0, 6, 4), new SheetSize(6, 4), (3, 4), 1);
+        var p = new CreaturePackage("T") {
+            Frames = new[] { frame, frame with { SheetRect = new SheetRect(0, 5, 2, 1) } },
+            IndexedSheet = new PackageIndexedSheet(10, 6, indices, new (byte, byte, byte)[256]),
+        };
+        Assert.Equal(new SheetRect(1, 2, 3, 2), p.DrawnBounds(0));
+        Assert.Null(p.DrawnBounds(1));   // an empty frame
+        Assert.Null(new CreaturePackage("U") { Frames = new[] { frame } }.DrawnBounds(0));   // not indexed
+    }
+
+    [Fact]
     public void FiveFacingsMirrorLikeTheOriginal() {
         CreaturePackage p = Read(Sheet(3, new[] { "idle_0", "idle_1", "idle_2", "idle_3", "idle_4" }));
         string[] tags = { "idle_0", "idle_1", "idle_2", "idle_3", "idle_4", "idle_3", "idle_2", "idle_1" };

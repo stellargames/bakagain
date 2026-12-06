@@ -355,7 +355,8 @@ namespace BakAgain.World.Encounters {
                 corpse.SetName = setName;
                 corpse.Face = face;
                 corpse.Extent = entry.Dat.Extent;
-                PickCollider.Add(go, quad.center, quad.size);
+                Bounds pick = package != null ? DrawnPart(package, packageFrame, quad) : quad;
+                PickCollider.Add(go, pick.center, pick.size);
             } else if (arena) {
                 ArenaCombatant marker = go.AddComponent<ArenaCombatant>();
                 marker.RosterSlot = actor.RosterSlot;
@@ -387,6 +388,25 @@ namespace BakAgain.World.Encounters {
             }
             ctx.TrackMesh(mesh);
             return true;
+        }
+
+        /// <summary>
+        /// The drawn part of a package frame, in the billboard mesh's space (its quad is the frame's whole rect,
+        /// pivoted at the feet): a body's pick box. A package frame is often a whole creature canvas, and a box that
+        /// size made a body clickable a house-height above it and over its neighbours (forum p158). <paramref name="quad"/>
+        /// when the drawn part is not known (an RGBA sheet).
+        /// </summary>
+        internal static Bounds DrawnPart(CreaturePackage package, int frame, Bounds quad) {
+            if (package.DrawnBounds(frame) is not { } d) {
+                return quad;
+            }
+            PackageFrame f = package.Frames[frame];
+            float w = Mathf.Max(1, f.SheetRect.W), h = Mathf.Max(1, f.SheetRect.H);
+            float ax = f.AnchorInFrame.X - f.SpriteSourceSize.X, ay = f.AnchorInFrame.Y - f.SpriteSourceSize.Y;
+            // Mesh x runs right from the anchor, y up from it, one unit per frame width / height.
+            return new Bounds(
+                new Vector3((d.X + d.W / 2f - ax) / w, (ay - d.Y - d.H / 2f) / h, quad.center.z),
+                new Vector3(d.W / w, d.H / h, quad.size.z));
         }
 
         private static readonly Microsoft.Extensions.Logging.ILogger PackageLog =
