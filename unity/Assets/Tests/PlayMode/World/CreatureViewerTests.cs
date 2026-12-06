@@ -77,16 +77,18 @@ namespace BakAgain.Tests.PlayMode.World {
             Click("Death");
             await UniTask.DelayFrame(10);
             Assert.That(await PicturesOver(root, 3f), Is.GreaterThan(1), "Death loops the fall");
-            // Grid mode (TASK-1212): every animation row in all 8 facings, the swings playing.
+            // Grid mode (TASK-1212): every animation row, each facing once (a mirrored repeat left out), the swings playing.
             Click("Grid on/off");
             until = Time.realtimeSinceStartup + 20f;
             while (GameObject.Find("CreatureViewerGrid") == null || !Title().Contains("grid")) {
                 Assert.Less(Time.realtimeSinceStartup, until, "the grid is built");
                 await UniTask.Yield();
             }
+            await UniTask.DelayFrame(2);   // the dropped mirrors are destroyed at the end of a frame
             Transform grid = GameObject.Find("CreatureViewerGrid").transform;
-            Assert.That(grid.childCount, Is.GreaterThanOrEqualTo(3 * 8), "idle, walk and death at least, in 8 facings");
-            Assert.AreEqual(0, grid.childCount % 8, "every row has all 8 facings");
+            int idles = grid.Cast<Transform>().Count(c => c.name.StartsWith("Idle "));
+            Assert.That(idles, Is.InRange(3, 7), "the idle row: its distinct facings, the mirrored repeats left out");
+            Assert.That(grid.childCount, Is.GreaterThanOrEqualTo(3 * 3), "idle, walk and death at least");
             // Every attack and death cell loops its own run: each shows more than one picture within a few seconds.
             var seen = new System.Collections.Generic.Dictionary<Transform, System.Collections.Generic.HashSet<Mesh>>();
             until = Time.realtimeSinceStartup + 4f;
@@ -101,12 +103,12 @@ namespace BakAgain.Tests.PlayMode.World {
                 }
                 await UniTask.Yield();
             }
-            Assert.That(seen.Count, Is.GreaterThanOrEqualTo(8), "the death row at least");
+            Assert.That(seen.Count, Is.GreaterThanOrEqualTo(3), "the death row at least");
             foreach (var cell in seen) {
                 Assert.That(cell.Value.Count, Is.GreaterThan(1), $"'{cell.Key.name}' plays its run");
             }
             // Every cell names the picture it shows, so a bad frame can be reported exactly.
-            TMP_Text tag = GameObject.Find("Swing 3Button").GetComponentInChildren<TMP_Text>();
+            TMP_Text tag = GameObject.Find("Swing 0Button").GetComponentInChildren<TMP_Text>();
             StringAssert.IsMatch(@"(#|bmp |gait )\d+$", tag.text, "the cell's frame id");
             Click("Play/Pause");
             string held = tag.text;
@@ -115,12 +117,12 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.AreNotEqual(held, tag.text, "Step moves the paused grid on a picture");
             Click("Play/Pause");
             // Clicking a cell opens that animation in that facing in the single view.
-            Click("Swing 3");
+            Click("Swing 0");
             await UniTask.DelayFrame(10);
             Assert.IsNull(GameObject.Find("CreatureViewerGrid"), "the single view");
             Assert.That(await PicturesOver(root, 3f), Is.GreaterThan(1), "it opens swinging, looping");
             StringAssert.StartsWith("Swing", Readout());
-            StringAssert.Contains("facing 3", Readout());
+            StringAssert.Contains("facing 0", Readout());
             StringAssert.IsMatch(@"frame (\S+ #|bmp |gait )\d+", Readout(), "the single view names its frame");
             Assert.IsNull(GameObject.Find("Idle 0Button"), "the grid's cell buttons are gone");
         });
