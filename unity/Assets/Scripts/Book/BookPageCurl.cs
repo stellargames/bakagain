@@ -123,7 +123,9 @@ namespace BakAgain.Book {
             // The book draws its page once its presenter runs, after the push that shows it.
             bool book = incoming is BookView;
             bool held = Exists && _instance._held;
-            if (!Core.GameOptions.IsOn(Core.EnhancedFeature.PageTurn) || Suppressed > 0 || (!page && !cutscene && !book)) {
+            // Not after play has stopped: a screen change still queued then would make the host in the edit scene.
+            if (!Core.GameOptions.IsOn(Core.EnhancedFeature.PageTurn) || Suppressed > 0 || (!page && !cutscene && !book)
+                || !UnityEngine.Application.isPlaying) {
                 if (held) {
                     _instance.Abandon();
                 }
@@ -218,7 +220,7 @@ namespace BakAgain.Book {
         /// </summary>
         /// <returns>Whether the page was grabbed and is held.</returns>
         public static async UniTask<bool> HoldAsync() {
-            if (!Core.GameOptions.IsOn(Core.EnhancedFeature.PageTurn)) {
+            if (!Core.GameOptions.IsOn(Core.EnhancedFeature.PageTurn) || !UnityEngine.Application.isPlaying) {
                 return false;
             }
             BookPageCurl curl = Instance;

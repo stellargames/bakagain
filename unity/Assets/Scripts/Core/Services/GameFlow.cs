@@ -734,6 +734,9 @@ namespace BakAgain.Core.Services {
                 }
 
                 await _dialogManager.ShowById(GroundPileDialogId);
+                if (!UnityEngine.Application.isPlaying) {
+                    return;   // play stopped under the line: the screens it would push over are gone
+                }
                 var loot = _resolver.Resolve<BakAgain.UI.Inventory.InventoryMenu>();
                 loot.SetContainer(bags[0], GameData.Resources.World.WorldEntityType.Bag);
                 await _navigator.PushAndWaitAsync(loot);
