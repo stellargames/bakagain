@@ -1191,6 +1191,9 @@ namespace BakAgain.World {
         /// <summary>Whether the camera is mid-fall.</summary>
         public bool IsFalling => _descentFrames > 0;
 
+        /// <summary>A step stood on a pit and the next world-loop pass will drop the party.</summary>
+        public bool DescentPending => PitDescent.Triggers(_pendingCrossingKind, ZoneKind);
+
         /// <summary>Whether the party is being swung across a pit.</summary>
         public bool IsCrossing { get; private set; }
 

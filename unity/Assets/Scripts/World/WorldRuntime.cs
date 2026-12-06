@@ -2779,6 +2779,9 @@ namespace BakAgain.World {
         /// input), valid between build and teardown.</summary>
         public PartyMovement Movement => _partyMovement;
 
+        /// <summary>The world's light; the overhead map refreshes it while it covers travel (TASK-1229).</summary>
+        public WorldLightingService Lighting => _lighting;
+
         /// <summary>The current zone's Z##DEF.DAT, valid between build and teardown. Read by the
         /// overhead map for its zoom limits, which are per-zone.</summary>
         public GameData.Resources.World.ZoneDefinition ZoneDefinition => _zoneDef;

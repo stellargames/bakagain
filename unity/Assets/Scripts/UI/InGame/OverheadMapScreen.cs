@@ -470,6 +470,26 @@ namespace BakAgain.UI.InGame {
             _navigator?.Pop().Forget();
         }
 
+        /// <summary>
+        /// A step onto a pit, or the party going down, ends the map: the original's map loop drops
+        /// the party and sets bCombatExitRequest, which stops it (WORLDCRS.C:34-83, MAP.C:204, :447),
+        /// and a party down closes it before dialog 0x145 (MAP.C:455). The travel HUD's own pass runs
+        /// the fall and the party-down exit once the map is gone; here the pending crossing waited
+        /// for the map to close and the next step overwrote it, so a pit walked on the map never
+        /// fired (TASK-1229).
+        /// </summary>
+        private void CloseWhenTheWorldLoopEnds() {
+            if (_closingForWorldExit || !WorldLoopEnds()) {
+                return;
+            }
+            _closingForWorldExit = true;
+            _navigator?.Pop().Forget();
+        }
+
+        private bool WorldLoopEnds() =>
+            (Movement?.DescentPending ?? false)
+            || (_session != null && GameData.Resources.GameState.PartyDownState.EndsTheLoop(_session.PartyDeathState));
+
         private void Update() {
             if (_worldView == null) {
                 return;
@@ -479,13 +499,16 @@ namespace BakAgain.UI.InGame {
             bool onTop = _layerHost != null && _layerHost.IsInputActive;
             bool ownsInput = !_approaching && onTop;
             _touchControls?.Refresh(inFight: false);
-            _movementDriver?.Tick(ownsInput);
+            // The map loop keeps the world's light on the clock as travel does.
+            _world?.Lighting?.Refresh();
+            _movementDriver?.Tick(ownsInput && !WorldLoopEnds());
             ToggleNorthUpIfAsked(ownsInput);
             // The HUD is shown while the walk plays: the original walks inside the travel chrome.
             _hud?.Sync(_fullScreen != null && _fullScreen.Active, onTop);
             OpenCheatChestOnALongHold(ownsInput);
             CloseOnAWorldExitRequest(ownsInput);
             CloseWhenAFightStarts();
+            CloseWhenTheWorldLoopEnds();
             // After the driver, because a step re-syncs the camera to the travel pose.
             ApplyMapCamera();
             RefreshMarker();
