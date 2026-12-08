@@ -21,6 +21,16 @@ namespace BakAgain.Tests.PlayMode.World {
     public class CreatureViewerTests {
         private Camera[] _cameras;
 
+        // A hand-edited sheet name with a stray space must not throw out of the viewer's tick (TASK-1233).
+        [TestCase("GOR 50", "gor50")]
+        [TestCase("GOR 50 tween", "gor50t")]
+        [TestCase(" GOR 50", "gor50")]
+        [TestCase("GOR  50 tween", "gor50t")]
+        [TestCase("MOR2 22", "mor2_22")]
+        [TestCase("idle", "idle")]
+        public void FrameNamesShortenWithStraySpaces(string name, string expected) =>
+            Assert.AreEqual(expected, CreatureViewerState.Short(name));
+
         [TearDown]
         public void TearDown() {
             Time.timeScale = 1f;

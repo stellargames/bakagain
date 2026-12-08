@@ -921,6 +921,9 @@ namespace BakAgain.World {
             }
         }
 
+        /// <summary>This runtime's handler for <see cref="Encounters.DeathCollapse.LineMoved"/>.</summary>
+        private System.Action _lineMoved;
+
         /// <summary>Targets of shots still in the air: their damage numbers wait for the landing.</summary>
         private readonly HashSet<(int Slot, bool Party)> _landing = new();
 
@@ -1888,11 +1891,12 @@ namespace BakAgain.World {
             // root is what a redraw replaces; the counters live on the combatants and survive it.
             _arenaRoot.AddComponent<Encounters.ArenaIdleAnimator>()
                 .Bind(_hotspots.CombatantFor, null, RecoilHeld);
-            Encounters.DeathCollapse.LineMoved = () => {
+            _lineMoved ??= () => {
                 if (_arenaRoot != null) {
                     FloatDamageNumbers();
                 }
             };
+            Encounters.DeathCollapse.LineMoved = _lineMoved;
 
             // *** THE TACTICAL OVERLAY, ON THE SAME ROOT. *** The 8x13 grid and the crystal links
             // are one feature behind one flag in the original (renderCombatGridScene @0x5DEA8 calls
@@ -2087,6 +2091,10 @@ namespace BakAgain.World {
         /// </remarks>
         private void RestoreWalkingCamera() {
             _arenaOrbit = null;
+            // The fall line's callback is a static; a later runtime or test must not float through this one.
+            if (Encounters.DeathCollapse.LineMoved == _lineMoved) {
+                Encounters.DeathCollapse.LineMoved = null;
+            }
             if (_hotspots != null) {
                 _hotspots.CombatTurnStarted -= FocusArenaOn;
             }

@@ -216,7 +216,7 @@ namespace BakAgain.Core.States.Debug {
         /// <summary>A sheet frame name, short: <c>GOR 50</c> is gor50, <c>GOR 50 tween</c> gor50t; a numeric id keeps a
         /// separator (<c>21 27</c> is 21_27), or its digits would run into the frame's.</summary>
         internal static string Short(string name) {
-            string[] p = name.Split(' ');
+            string[] p = name.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
             if (p.Length < 2) {
                 return name.ToLowerInvariant();
             }

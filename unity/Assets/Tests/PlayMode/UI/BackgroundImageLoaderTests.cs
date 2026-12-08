@@ -13,6 +13,7 @@ namespace BakAgain.Tests.PlayMode.UI {
     /// load's failure is already logged by Addressables (seen in the Editor log, 2026-11-13: a boot
     /// without the game data logged the missing key and then a NullReferenceException from the loader).
     /// </summary>
+    [BakAgain.Tests.TestSupport.CheckExpectedLog]
     public class BackgroundImageLoaderTests {
         [UnityTest]
         public IEnumerator AFailedLoadThrowsNothingOfItsOwn() {
@@ -23,7 +24,7 @@ namespace BakAgain.Tests.PlayMode.UI {
                 var loader = host.AddComponent<BackgroundImageLoader>();
                 typeof(BackgroundImageLoader).GetField("imageAddress", BindingFlags.NonPublic | BindingFlags.Instance)
                     .SetValue(loader, "NO_SUCH_BACKGROUND.SCX");
-                LogAssert.Expect(LogType.Error, new Regex("NO_SUCH_BACKGROUND.SCX"));
+                BakAgain.Tests.TestSupport.ExpectedLog.Expect(LogType.Error, new Regex("NO_SUCH_BACKGROUND.SCX"));
                 host.SetActive(true);
                 for (int i = 0; i < 30; i++) {
                     yield return null;

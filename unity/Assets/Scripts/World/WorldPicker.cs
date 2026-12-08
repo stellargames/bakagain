@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 namespace BakAgain.World {
     /// <summary>
@@ -60,6 +61,10 @@ namespace BakAgain.World {
         /// flattened right and world up, scaled by the transform (a negative x mirrors), not where the pick box
         /// stands, so the ray is met with that plane and the point read back as a texel through the mesh's UVs.
         /// </remarks>
+        // Reused by HitsDrawnPixel, which runs per hit on every pointer query (main thread only).
+        private static readonly List<Vector3> Corners = new(4);
+        private static readonly List<Vector2> CornerUvs = new(4);
+
         internal static bool HitsDrawnPixel(Collider collider, Ray ray, Camera camera) {
             BillboardSprite billboard = collider.GetComponentInParent<BillboardSprite>();
             MeshRenderer shown = billboard != null ? billboard.GetComponent<MeshRenderer>() : null;
@@ -79,10 +84,15 @@ namespace BakAgain.World {
             }
             Vector3 at = ray.GetPoint(Vector3.Dot(t.position - ray.origin, normal) / facing) - t.position;
             Vector3 scale = t.lossyScale;
+            if (Mathf.Abs(scale.x) < 1e-6f || Mathf.Abs(scale.y) < 1e-6f) {
+                return false;   // shrunk to nothing: nothing is drawn to hit
+            }
             float x = Vector3.Dot(at, right) / scale.x, y = at.y / scale.y;
             // CreateAnchoredQuad: vertex 0 is the bottom-left corner, vertex 2 the top-right.
-            Vector3[] v = mesh.vertices;
-            Vector2[] uv = mesh.uv;
+            mesh.GetVertices(Corners);
+            mesh.GetUVs(0, CornerUvs);
+            List<Vector3> v = Corners;
+            List<Vector2> uv = CornerUvs;
             if (x < Mathf.Min(v[0].x, v[2].x) || x > Mathf.Max(v[0].x, v[2].x) || y < v[0].y || y > v[2].y) {
                 return false;
             }

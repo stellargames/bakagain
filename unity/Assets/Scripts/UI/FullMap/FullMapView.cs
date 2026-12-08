@@ -51,6 +51,7 @@ namespace BakAgain.UI.FullMap {
         private ILogger _logger;
         private Sprite _backgroundSprite;
         private int _cachedIconIndex = -1;
+        private Sprite _cachedIconSprite;
         private AspectRatioFitter _backgroundFitter;
         private Image _letterboxBacking;
         private bool _layoutConfigured;
@@ -149,10 +150,19 @@ namespace BakAgain.UI.FullMap {
         private async UniTask LoadMarkerFramesAsync(int iconIndex) {
             int first = iconIndex - iconIndex % 4;
             if (first != _markerFramesBase) {
-                for (int i = 0; i < 4; i++) {
-                    _markerFrames[i] = await _resources.LoadAssetAsync<Sprite>($"fmap_icn.bmx#{first + i}", owner: this);
+                try {
+                    for (int i = 0; i < 4; i++) {
+                        _markerFrames[i] = await _resources.LoadAssetAsync<Sprite>($"fmap_icn.bmx#{first + i}", owner: this);
+                    }
+                    _markerFramesBase = first;
+                } catch (System.Exception e) {
+                    // A modded fmap_icn with fewer frames keeps the still icon rather than failing the show.
+                    _logger.LogWarning("FullMap: marker frames {First}..{Last} did not load ({Message}); the marker stays still.",
+                        first, first + 3, e.Message);
+                    _markerFramesBase = -1;
+                    System.Array.Clear(_markerFrames, 0, _markerFrames.Length);
+                    return;
                 }
-                _markerFramesBase = first;
             }
             // Each showing starts on the asked frame: an earlier animated visit left another one up.
             _markerFrame = iconIndex % 4;
@@ -474,15 +484,18 @@ namespace BakAgain.UI.FullMap {
             if (partyIcon != null) {
                 partyIcon.gameObject.SetActive(showMarker);
                 if (showMarker) {
-                    Sprite iconSprite = partyIcon.sprite;
-                    if (iconIndex != _cachedIconIndex) {
+                    if (iconIndex != _cachedIconIndex || _cachedIconSprite == null) {
                         string iconKey = $"fmap_icn.bmx#{iconIndex}";
-                        iconSprite = await _resources.LoadAssetAsync<Sprite>(iconKey, owner: this);
-                        partyIcon.sprite = iconSprite;
+                        _cachedIconSprite = await _resources.LoadAssetAsync<Sprite>(iconKey, owner: this);
                         _cachedIconIndex = iconIndex;
                     }
+                    // The still frame every time: an earlier animated visit may have left another one up.
+                    Sprite iconSprite = _cachedIconSprite;
+                    partyIcon.sprite = iconSprite;
                     PlaceIcon(xPercent, yPercent, iconSprite);
-                    await LoadMarkerFramesAsync(iconIndex);
+                    if (_onExit != null) {
+                        await LoadMarkerFramesAsync(iconIndex);   // only the player-opened map animates it
+                    }
                 }
             }
 
