@@ -2528,12 +2528,17 @@ namespace BakAgain.World {
             if (_hotspots == null || _movementTable == null || _preferences?.Current == null) {
                 return;
             }
+            int stepDistance = _movementTable.StepDistanceFor(_preferences.Current.StepSize);
+            bool stepGrew = stepDistance > _gameSession.LastSeenStepSpeed;
             bool reset = _hotspots.OnStepSizeChanged(
-                _movementTable.StepDistanceFor(_preferences.Current.StepSize),
+                stepDistance,
                 // The stride is resolved from the TURN preference, not the step one:
                 // worldmove_dat_load seeks (combat_step_speed + 3) * 2 into movement.dat, which is
                 // the TurnAngles third of the file.
                 _movementTable.TurnAngleFor(_preferences.Current.TurnSize));
+            if (stepGrew) {
+                _partyMovement?.ResnapTravel();
+            }
             // A grown turn angle may have snapped the heading; show it.
             _partyMovement?.SyncToCamera();
             // rgnenc_reset_and_save re-places the reset roamers at once (RGNENC.C:476). Not over a

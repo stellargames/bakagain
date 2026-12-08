@@ -173,7 +173,7 @@ namespace BakAgain.Core.Services {
                 return;
             }
             byte[] roster = _session.ActivePartyIndices;
-            if (roster == null || roster.Length == 0 || EveryoneIsNearDeath(roster)) {
+            if (roster == null || roster.Length == 0 || _session.PartyDeathState != 0 || EveryoneIsNearDeath(roster)) {   // bCombatExitRequest, any value (EVTCOND.C:332)
                 return;   // bCombatExitRequest: the original returns before reading anything
             }
             _session.PartyDirtyFlags &= ~CharacterSheetRow.ImprovedDirtyBit;
@@ -204,7 +204,7 @@ namespace BakAgain.Core.Services {
             }
             _session.PartyDirtyFlags &= ~ConditionAnnouncements.DirtyBit;
             byte[] roster = _session.ActivePartyIndices;
-            if (roster == null || roster.Length == 0 || EveryoneIsNearDeath(roster)) {
+            if (roster == null || roster.Length == 0 || _session.PartyDeathState != 0 || EveryoneIsNearDeath(roster)) {
                 return;
             }
             var party = new int[roster.Length];

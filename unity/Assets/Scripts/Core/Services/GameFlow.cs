@@ -567,6 +567,8 @@ namespace BakAgain.Core.Services {
                     // party is a state write plus a camera resync, and rebuilding the world for it
                     // would throw away everything that is still valid.
                     _session.PlaceAt(destination);
+                    // Every relocation ends follow-road: zone_combat_camera_set_world_pos (ZONE.C:236).
+                    _session.IsAutoTravelling = false;
                     _world.Movement?.SyncToCamera();
 
                     return kind;
@@ -578,6 +580,8 @@ namespace BakAgain.Core.Services {
                 // the old world still up, and placing it after would build the old one again.
                 await LeaveCurrentAsync();
                 _session.PlaceAt(destination);
+                // A zone change ends follow-road: zone_load (ZONE.C:170-178).
+                _session.IsAutoTravelling = false;
                 await EnterWorldCoreAsync();
 
                 return kind;

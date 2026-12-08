@@ -111,6 +111,18 @@ namespace BakAgain.Tests.PlayMode.World {
             CollectionAssert.AreEqual(new[] { expected }, read);
         }
 
+        // A dialog's requested pass is the world loop's step: hotspot_active = 1, so the loop charges a
+        // world step after it, a quarter underground (WORLDLP.C:185-197; audit after forum p164).
+        [TestCase(false, 120L)]
+        [TestCase(true, 30L)]
+        public void ARequestedPassChargesOneWorldStep(bool underground, long expected) {
+            var rig = Build(StepSize.Large, underground: underground);
+            long before = rig.Clock.Ticks;
+            rig.Session.HotspotPassRequested = true;
+            rig.Movement.RunRequestedHotspotPass();
+            Assert.AreEqual(expected, rig.Clock.Ticks - before);
+        }
+
         // A step the pass turns back never stood, so a read after the rollback (the dispatch pass runs after
         // it, HotspotService.ActivateAtPartyPosition) sees the stored tick (WORLDMOV.C:124-137): three Small
         // steps from a reset store 0, the fourth would set 1, and turned back it leaves the 0 to be read.

@@ -278,6 +278,18 @@ namespace BakAgain.World {
             return true;
         }
 
+        /// <summary>
+        /// A larger step size while travelling re-snaps to a road cell, or ends travel when none is
+        /// near: worldmove_rgn_chap_trans_apply (WORLDMOV.C:65-72).
+        /// </summary>
+        public void ResnapTravel() {
+            if (!IsTravelling) {
+                return;
+            }
+            IsTravelling = false;
+            TryEngageTravel();
+        }
+
         /// <summary>Leave travel mode. Pressing the travel control again, or any failed step.</summary>
         public void DisengageTravel() => IsTravelling = false;
 
@@ -707,6 +719,12 @@ namespace BakAgain.World {
 
             _session.HotspotPassRequested = false;
             _hotspotPass?.Invoke(_session.PositionX, _session.PositionY);
+            // The pass counts as the loop's step: one world step of time, a quarter underground
+            // (WORLDLP.C:185-197, MAP.C:208-220).
+            if (_clock != null) {
+                long ticks = _movement.SecondsPerStepFor(_preferences.Current.StepSize) / 2;
+                _clock.Advance(_underground ? ticks / 4 : ticks);
+            }
         }
 
         /// <returns>True when the party moved and KEPT the ground: false for a pivot, a bump, or a

@@ -1203,7 +1203,9 @@ namespace BakAgain.Tests.Editor.Combat {
                 MinimumCost = 10,
                 MaximumCost = 20,
                 TargetingType = 0,
-                AnimationEffectType = 3,
+                // The shipped value (DAT/spells.json). It was 3 here, which hid that the port only caught
+                // casts by animation type: the drain flies its own sprite whatever this says.
+                AnimationEffectType = -1,
                 Calculation = SpellCalculation.Special2,
                 Damage = -1,
                 Duration = 0,

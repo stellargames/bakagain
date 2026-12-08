@@ -108,6 +108,18 @@ namespace BakAgain.Tests.Editor.Core {
         }
 
         [Test]
+        public void AScriptedDeathSilencesTheNotices() {
+            // EVTCOND.C:332 returns on any bCombatExitRequest, including the 2 a scripted-death dialog
+            // writes with nobody Near-death (event 30016); the port read only the Near-death ranks.
+            ConditionEngine.Apply(_session.ConditionsOf(1), ActorCondition.Poisoned, 20);
+            _session.PartyDeathState = 2;
+
+            _upkeep.QueueConditionNotices();
+
+            Assert.That(_upkeep.PendingAnnouncements, Is.Empty);
+        }
+
+        [Test]
         public void ALoadedGameDropsTheAnnouncementsTheOldOneQueued() {
             // TASK-1201: a queued "felt ill" outlived a restore and played in the loaded game, writing
             // the old game's actor and count into its globals. The original plays them inside the hourly

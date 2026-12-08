@@ -4727,7 +4727,10 @@ namespace BakAgain.Combat {
             if (spellId == SpellIds.EvilSeek && !TargetResists(target, spellId)) {
                 ApplyEvilSeekChain(caster, target, effectiveCost, roll);
             }
-            if (spellId == SpellIds.StrengthDrain && caster != null) {
+            // The drain always flies its own rebound sprite (0x26, CSPELL.C:443), so a Mirrorwall on
+            // that flight stops it whatever the spell's animation type says (CSPELL.C:1380).
+            if (spellId == SpellIds.StrengthDrain && caster != null
+                && (target == null || Grid == null || FirstReflectorBetween(caster.X, caster.Y, target.X, target.Y) == null)) {
                 ApplyDrainWithRecoil(caster, target, spellId,
                     SpellPerSpellHandlers.StrengthDrained(effectiveCost, spell.Damage));
             }
