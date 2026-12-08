@@ -687,6 +687,13 @@ namespace BakAgain.World {
             if (who == null || _arenaRoot == null || _hotspots == null) {
                 return null;
             }
+            // A victim waiting to fall is drawn by its living stand-in, out of the arena root; its body here is
+            // hidden, so a spell that tinted the body showed nothing on a target it killed (TASK-1232).
+            foreach (Encounters.ArenaCombatant m in Encounters.DeathCollapse.StandIns()) {
+                if (_hotspots.CombatantFor(m.RosterSlot, m.PartyMember) == who) {
+                    return m.transform;
+                }
+            }
             foreach (Encounters.ArenaCombatant m in _arenaRoot.GetComponentsInChildren<Encounters.ArenaCombatant>()) {
                 if (_hotspots.CombatantFor(m.RosterSlot, m.PartyMember) == who) {
                     return m.transform;
@@ -761,9 +768,8 @@ namespace BakAgain.World {
                 _hotspots?.Combat?.PlayHeldSwingCues();
                 // A bolt that was never drawn (no flight in the air) still lands now (TASK-1107).
                 if (_landing.Count == 0) {
-                    _hotspots?.Combat?.PlayHeldLandingCues();
-                }
-                if (_arenaRoot != null && _arenaRoot == root) {
+                    await LandAsync(root);
+                } else if (_arenaRoot != null && _arenaRoot == root) {
                     FloatDamageNumbers();
                 }
             } finally {
@@ -774,9 +780,21 @@ namespace BakAgain.World {
         /// <summary>Recoil rungs held back until the blow lands (TASK-1100 D5).</summary>
         private readonly List<(Encounters.DirectionalSprite Sprite, int Rung, (int Slot, bool Party) Who)> _deferredTints = new();
 
-        private void FloatDamageNumbers() {
-            // A target whose bolt is still in the air keeps its tint until the landing, like its number:
-            // the original applies the hit after world_rndr_ranged_attack_anim (CBTAITRN.C:139-168; TASK-1227).
+        /// <summary>A shot lands: its cues and burst, and only then the hit, recoil and number. The original
+        /// applies the hit after the particle burst (CBTAITRN.C:163-174, CSPELL.C:429-436), and the recoil
+        /// is set by that call (COMBAT.C:375-381), so a flaming quarrel's 25 floats once its sparks are down
+        /// and a splash victim does not glow through them (TASK-1232).</summary>
+        private async UniTask LandAsync(GameObject root) {
+            _hotspots?.Combat?.PlayHeldLandingCues();
+            await UniTask.WaitWhile(() => Encounters.SpellVfx.Draining > 0);
+            if (_arenaRoot != null && _arenaRoot == root) {
+                FloatDamageNumbers();
+            }
+        }
+
+        /// <summary>A target whose bolt is still in the air keeps its tint until the landing, like its number:
+        /// the original applies the hit after world_rndr_ranged_attack_anim (CBTAITRN.C:139-168; TASK-1227).</summary>
+        private void ApplyLandedTints() {
             _deferredTints.RemoveAll(t => {
                 if (_landing.Contains(t.Who)) {
                     return false;
@@ -786,6 +804,10 @@ namespace BakAgain.World {
                 }
                 return true;
             });
+        }
+
+        private void FloatDamageNumbers() {
+            ApplyLandedTints();
             Color[] palette = _zoneSceneBuilder?.RenderContext?.Palette;
             BakAgain.UI.InGame.InGameScreen screen =
                 Object.FindAnyObjectByType<BakAgain.UI.InGame.InGameScreen>();
@@ -799,7 +821,10 @@ namespace BakAgain.World {
                 struck.Add((m.transform, m.RosterSlot, m.PartyMember));
             }
             foreach (Encounters.ArenaCorpse m in _arenaRoot.GetComponentsInChildren<Encounters.ArenaCorpse>()) {
-                struck.Add((m.transform, m.RosterSlot, m.PartyMember));
+                // A body behind another fall floats its number as its own fall starts (TASK-1232).
+                if (!Encounters.DeathCollapse.WaitsBehindAnother(m.GetComponent<Encounters.DeathCollapse>())) {
+                    struck.Add((m.transform, m.RosterSlot, m.PartyMember));
+                }
             }
             foreach ((Transform at, int slot, bool party) in struck) {
                 GameData.Resources.Combat.Combatant c = _hotspots.CombatantFor(slot, party);
@@ -890,9 +915,7 @@ namespace BakAgain.World {
                 await FlyEffectInnerAsync(effectId, from, to, arcSteps, arcDelta, seconds);
             } finally {
                 if (landingOn is { } target && _landing.Remove(target) && _arenaRoot != null) {
-                    // The impact, then the number (CSPELL.C:402-438; TASK-1107).
-                    _hotspots?.Combat?.PlayHeldLandingCues();
-                    FloatDamageNumbers();
+                    await LandAsync(_arenaRoot);
                 }
                 _arenaWork--;
             }
@@ -1290,11 +1313,16 @@ namespace BakAgain.World {
         /// </remarks>
         private readonly Encounters.HeldWhileBusy _gridToggle = new();
 
-        private bool ArenaBusy() => _sliding || _arenaWork > 0 || (_spellVfx?.Playing ?? false)
-            || Encounters.AttackSwing.Playing > 0 || Encounters.DeathCollapse.Playing > 0
-            || Encounters.ArenaRunOff.Playing > 0;
+        private bool ArenaBusy() => RecoilHeld() || Encounters.DeathCollapse.Playing > 0;
+
+        /// <summary>Whether a recoil must wait for the action's own redraws. Not during a fall: the death run
+        /// renders every frame (CACTOR.C:1821-1826) and that render ticks the recoil (WORLDHIT.C:492), so a
+        /// splash victim's two frames run out while the body falls, not after (TASK-1232).</summary>
+        private bool RecoilHeld() => _sliding || _arenaWork > 0 || (_spellVfx?.Playing ?? false)
+            || Encounters.AttackSwing.Playing > 0 || Encounters.ArenaRunOff.Playing > 0;
 
         internal bool ArenaBusyForTest => ArenaBusy();
+        internal bool RecoilHeldForTest => RecoilHeld();
 
         private async UniTask SlideThenRedrawAsync() {
             // The whole redraw counts, so a flight it launches is already counted when it ends.
@@ -1859,7 +1887,12 @@ namespace BakAgain.World {
             // after every advance, so it is deliberately irregular. On the arena root because the
             // root is what a redraw replaces; the counters live on the combatants and survive it.
             _arenaRoot.AddComponent<Encounters.ArenaIdleAnimator>()
-                .Bind(_hotspots.CombatantFor, null, ArenaBusy);
+                .Bind(_hotspots.CombatantFor, null, RecoilHeld);
+            Encounters.DeathCollapse.LineMoved = () => {
+                if (_arenaRoot != null) {
+                    FloatDamageNumbers();
+                }
+            };
 
             // *** THE TACTICAL OVERLAY, ON THE SAME ROOT. *** The 8x13 grid and the crystal links
             // are one feature behind one flag in the original (renderCombatGridScene @0x5DEA8 calls

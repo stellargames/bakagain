@@ -82,7 +82,8 @@ public enum LingeringVisualKind {
 /// <remarks><paramref name="TintFrames"/>: how long a burst's tint holds — 0 is
 /// <see cref="SpellVisuals.ImpactTintFrames"/>, <see cref="SpellVisuals.TintThroughBurst"/> the whole burst.</remarks>
 public readonly record struct SpellVisual(SpellVisualKind Kind, int Colour = 0, int Spread = 0, int Tint = 0,
-    System.Collections.Generic.IReadOnlyList<(int X, int Y)>? Cells = null, int Shape = 0, int TintFrames = 0) {
+    System.Collections.Generic.IReadOnlyList<(int X, int Y)>? Cells = null, int Shape = 0, int TintFrames = 0,
+    bool AtLanding = false) {
     public static readonly SpellVisual None = new(SpellVisualKind.None);
 }
 

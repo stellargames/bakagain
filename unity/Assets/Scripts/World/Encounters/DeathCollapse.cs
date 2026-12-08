@@ -161,7 +161,19 @@ namespace BakAgain.World.Encounters {
             }
         }
 
-        internal static void LeaveLine(DeathCollapse fall) => Line.Remove(fall);
+        internal static void LeaveLine(DeathCollapse fall) {
+            if (Line.Remove(fall)) {
+                LineMoved?.Invoke();
+            }
+        }
+
+        /// <summary>Called when a fall ends and the next in line starts: its number floats then (TASK-1232).</summary>
+        internal static System.Action LineMoved;
+
+        /// <summary>Whether this body still waits for another to fall. Its apply_damage has not run yet in the
+        /// original, which kills one at a time (COMBAT.C:226), so its number is not up either (TASK-1232).</summary>
+        internal static bool WaitsBehindAnother(DeathCollapse fall) =>
+            fall != null && Line.Contains(fall) && !IsFirstInLine(fall);
 
         internal static bool IsFirstInLine(DeathCollapse fall) {
             Line.RemoveAll(f => f == null);   // a redraw that cleared the arena

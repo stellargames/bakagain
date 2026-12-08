@@ -5,6 +5,7 @@ namespace BakAgain.Tests.PlayMode.World {
     using BakAgain.World;
     using BakAgain.World.Encounters;
     using NUnit.Framework;
+    using UnityEngine.TestTools;
     using UnityEngine;
 
     /// <summary>
@@ -42,6 +43,40 @@ namespace BakAgain.Tests.PlayMode.World {
             } finally {
                 Object.DestroyImmediate(flying.gameObject);
                 Object.DestroyImmediate(struck.gameObject);
+            }
+        }
+
+        /// <summary>The number waits for the landing's burst: the original applies the hit after the
+        /// particle burst (CBTAITRN.C:163-174), so a flaming quarrel's number floated ~6 s early (TASK-1232).
+        /// The recoil waits too: apply_damage sets it (COMBAT.C:375-381), so a splash victim glowed through
+        /// the whole burst when it was put on at the landing.</summary>
+        [UnityTest]
+        public System.Collections.IEnumerator TheLandingWaitsForTheBurst_NumberAndRecoilBoth() {
+            var struck = new GameObject("struck").AddComponent<DirectionalSprite>();
+            var arena = new GameObject("arena");
+            PropertyInfo draining = typeof(SpellVfx).GetProperty(nameof(SpellVfx.Draining));
+            try {
+                var runtime = (WorldRuntime)FormatterServices.GetUninitializedObject(typeof(WorldRuntime));
+                typeof(WorldRuntime).GetField("_landing", Field).SetValue(runtime, new HashSet<(int Slot, bool Party)>());
+                typeof(WorldRuntime).GetField("_deferredTints", Field).SetValue(runtime,
+                    new List<(DirectionalSprite, int, (int, bool))> { (struck, 3, (0, false)) });
+                typeof(WorldRuntime).GetField("_arenaRoot", Field).SetValue(runtime, arena);
+                draining.SetValue(null, 1);
+                var land = (Cysharp.Threading.Tasks.UniTask)typeof(WorldRuntime).GetMethod("LandAsync", Field)
+                    .Invoke(runtime, new object[] { arena });
+                yield return null;
+                yield return null;
+                Assert.AreEqual(Cysharp.Threading.Tasks.UniTaskStatus.Pending, land.Status, "no number while the burst plays");
+                Assert.AreEqual(0, Rung(struck), "no recoil while the burst plays");
+                draining.SetValue(null, 0);
+                yield return null;
+                yield return null;
+                Assert.AreEqual(Cysharp.Threading.Tasks.UniTaskStatus.Succeeded, land.Status, "the number once the burst is down");
+                Assert.AreEqual(3, Rung(struck), "and the recoil with it");
+            } finally {
+                draining.SetValue(null, 0);
+                Object.DestroyImmediate(struck.gameObject);
+                Object.DestroyImmediate(arena);
             }
         }
 

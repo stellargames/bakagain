@@ -147,7 +147,7 @@ namespace BakAgain.World.Encounters {
             SpellVisualKind.CasterPose => _pose?.Invoke(from, to) ?? UniTask.CompletedTask,
             SpellVisualKind.PaletteFlash => PaletteFlashAsync(to, v.Colour),
             SpellVisualKind.StormFlash => StormAsync(to),
-            SpellVisualKind.SparkBurst => SparkBurstAsync(to, v.Colour, v.Spread, v.Tint, v.TintFrames),
+            SpellVisualKind.SparkBurst => SparkBurstAsync(to, v.Colour, v.Spread, v.Tint, v.TintFrames, v.AtLanding),
             SpellVisualKind.KnockbackSweep => KnockbackSweepAsync(to, v.Spread),
             SpellVisualKind.FluxVortex => OrbitAsync(to, SpellParticles.Orbit.Vortex(Rnd), v.Colour),
             SpellVisualKind.ParticleBlast => ParticleBlastAsync(to, v.Colour),
@@ -261,9 +261,12 @@ namespace BakAgain.World.Encounters {
         }
 
         private async UniTask SparkBurstAsync(Combatant target, int colour, int spread, int tint,
-            int tintFrames = 0) {
-            // The burst is the impact: wait for the projectile ProjectileFlight is flying to land.
-            await UniTask.Delay(TimeSpan.FromSeconds(ProjectileFlight.Seconds));
+            int tintFrames = 0, bool atLanding = false) {
+            // The burst is the impact: wait for the projectile ProjectileFlight is flying to land, unless
+            // the landing itself raised it (TASK-1232).
+            if (!atLanding) {
+                await UniTask.Delay(TimeSpan.FromSeconds(ProjectileFlight.Seconds));
+            }
             // The struck target glows through its remap for ten frames while the sparks fly —
             // seen in the original as a solid red Flamecast victim.
             bool throughBurst = tintFrames == SpellVisuals.TintThroughBurst;

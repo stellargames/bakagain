@@ -4997,7 +4997,8 @@ namespace BakAgain.Combat {
                 }
                 c.LandingCues.Clear();
                 foreach (SpellVisual v in c.LandingVisuals) {
-                    PlaySpellVisual?.Invoke(v, null, c);
+                    PlaySpellVisual?.Invoke(new SpellVisual(v.Kind, v.Colour, v.Spread, v.Tint, v.Cells, v.Shape,
+                        v.TintFrames, AtLanding: true), null, c);
                 }
                 c.LandingVisuals.Clear();
             }
