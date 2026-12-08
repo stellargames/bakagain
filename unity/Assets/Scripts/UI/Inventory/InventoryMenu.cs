@@ -5475,9 +5475,13 @@ namespace BakAgain.UI.Inventory {
             if (_upkeep != null) {
                 _upkeep.OneEventDialogPerBatch = true;
             }
-            _clock?.AdvanceHours(ShopRepair.HoursFor(_menderTimeMask));
-            if (_upkeep != null) {
-                _upkeep.OneEventDialogPerBatch = false;
+            try {
+                _clock?.AdvanceHours(ShopRepair.HoursFor(_menderTimeMask));
+            } finally {
+                // Left on, the gate would refuse every later condition notice once one had fired.
+                if (_upkeep != null) {
+                    _upkeep.OneEventDialogPerBatch = false;
+                }
             }
             _menderTimeMask = 0;
         }
