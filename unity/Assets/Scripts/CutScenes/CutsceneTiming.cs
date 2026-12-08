@@ -106,10 +106,11 @@ namespace BakAgain.CutScenes {
         /// drifted against the frame it belonged to, by more the longer the hold.</para>
         ///
         /// <para><b>Two ticks, both modes (TASK-1023):</b> the owner asked for the flames at half
-        /// the old one-tick rate. The original's rate is still UNMEASURED: canassa has no direct
-        /// caller of <c>palette_cycle_tick</c> (PALDRV.C, IDA 0x19117), so the call is indirect. To
-        /// measure it, break on 0x19117 in Spice86 in a flame scene (SHOP3) and count hits per BIOS
-        /// tick. Every palette-cycle hold steps off this one constant.</para>
+        /// the old one-tick rate. <b>The original never steps a cycle at all</b> (measured
+        /// 2026-12-08 in the Romney shop, SHOP3): <c>palette_cycle_tick</c> (IDA 0x19117) has no
+        /// caller and fired zero times in 28 s while the TTM registered six cycles, so its flames
+        /// are static. Animating them is a port addition the owner chose to keep at this rate.
+        /// Every palette-cycle hold steps off this one constant.</para>
         /// </remarks>
         public const int PaletteCycleStepTicks = 2;
 
