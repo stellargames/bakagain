@@ -111,6 +111,29 @@ namespace BakAgain.Tests.PlayMode.World {
             CollectionAssert.AreEqual(new[] { expected }, read);
         }
 
+        // A step the pass turns back never stood, so a read after the rollback (the dispatch pass runs after
+        // it, HotspotService.ActivateAtPartyPosition) sees the stored tick (WORLDMOV.C:124-137): three Small
+        // steps from a reset store 0, the fourth would set 1, and turned back it leaves the 0 to be read.
+        [Test]
+        public void ATurnedBackStepReadsTheStoredTick() {
+            var rig = Build(StepSize.Small);
+            (rig.Session.SubTileStepCount, rig.Session.TileBoundaryCrossed) = WorldStepTick.Reset();
+            for (var i = 0; i < 3; i++) {
+                rig.Movement.MoveForward();
+            }
+            int stored = rig.Session.TileBoundaryCrossed;
+            var read = new List<int>();
+            rig.Pass = (_, _) => {
+                read.Add(rig.Movement.TickIfTheStepStands());
+                rig.Movement.HoldStep().RollBack();
+                read.Add(rig.Movement.TickIfTheStepStands());
+                return false;
+            };
+            rig.Movement.MoveForward();
+            Assert.AreNotEqual(stored, read[0], "control: before the rollback the pass sees the step's own tick");
+            Assert.AreEqual(stored, read[1], "after the rollback it reads the stored tick");
+        }
+
         // ---- time per distance --------------------------------------------------------------------
 
         [TestCase(StepSize.Small, false)]

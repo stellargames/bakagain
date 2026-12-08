@@ -339,6 +339,9 @@ namespace BakAgain.World {
                 if (_mover._held == this) {
                     _mover._held = null;
                 }
+                if (a != null) {
+                    _mover._stepTurnedBack = true;
+                }
                 a?.Invoke();
             }
 
@@ -362,6 +365,8 @@ namespace BakAgain.World {
         // Non-null only while a step's hotspot pass runs: how to turn that step back.
         private Action _stepRollBack;
         private bool _stepHeld;
+        // Set once the step in progress has been put back: it never stood, so its tick never advanced.
+        private bool _stepTurnedBack;
         // The step size the step in progress was taken at: the preference, or Small for a glide step.
         private StepSize _stepSize;
 
@@ -414,6 +419,7 @@ namespace BakAgain.World {
             _deferNextCharge = false;
             _stepRollBack = rollBack;
             _stepHeld = false;
+            _stepTurnedBack = false;
             bool keep;
             try {
                 keep = _hotspotPass(_session.PositionX, _session.PositionY);
@@ -586,11 +592,12 @@ namespace BakAgain.World {
         /// inside the step and the tick is stored after it (or after the fight), so the pass asks here
         /// rather than reading the previous step's stored value (TASK-1223 D2). A pass with no step in
         /// progress (one a dialog requested: the world loop's <c>moved == 0</c> arm) reads the stored value,
-        /// since nothing advanced it.
+        /// since nothing advanced it. Nor does a step already turned back: the original advances the tick only on
+        /// a kept step (WORLDMOV.C:124-130) and restores the position without it (:133-137).
         /// </remarks>
         public int TickIfTheStepStands() =>
             _session == null ? WorldStepTick.OnBoundary
-            : _stepRollBack == null ? _session.TileBoundaryCrossed
+            : _stepRollBack == null || _stepTurnedBack ? _session.TileBoundaryCrossed
             : NextTick(_stepSize).Tick;
 
         // The counter, the tick and the glide part a standing step of `size` moves to.

@@ -292,13 +292,21 @@ namespace BakAgain.Core.Services {
         public string SlotFullPath(string directoryName, int slotIndex) =>
             Path.Combine(SaveRoot, directoryName, string.Format(SaveSlotFileNameFormat, slotIndex));
 
+        private static readonly System.Threading.SemaphoreSlim WriteGate = new(1, 1);
+
         public async UniTask<bool> WriteSlotAsync(string fullPath, byte[] bytes) {
             try {
                 string directoryName = Path.GetDirectoryName(fullPath);
                 Directory.CreateDirectory(directoryName);
                 // Never over the old save in place: cut off mid-write, that loses the old game too. Off the main
-                // thread: the flush to disk can take a visible moment on phone storage.
-                await UniTask.RunOnThreadPool(() => GameData.SafeFile.WriteAllBytes(fullPath, bytes));
+                // thread: the flush to disk can take a visible moment on phone storage. One at a time: two quick
+                // bookmarks would otherwise share the slot's temp file.
+                await WriteGate.WaitAsync();
+                try {
+                    await UniTask.RunOnThreadPool(() => GameData.SafeFile.WriteAllBytes(fullPath, bytes));
+                } finally {
+                    WriteGate.Release();
+                }
                 _logger.LogInformation("Wrote save {Path} ({Bytes} bytes).", fullPath, bytes.Length);
                 return true;
             } catch (Exception e) {
