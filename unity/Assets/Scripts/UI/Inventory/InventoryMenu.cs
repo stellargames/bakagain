@@ -2504,6 +2504,11 @@ namespace BakAgain.UI.Inventory {
             // it after Use_Item returns (CMBINV.C:357-373), so the detail window keeps the item's bag
             // under the 'used' text and its sound (TASK-1097 row 16). A use that shows that message
             // hands the deselect to the message (ShowVar0MessageThenCueAsync).
+            // Use_Item blocks in the original until its text and sound are over; here the text loads
+            // a few frames after the use applied, so a quick second click would use it again (TASK-1228 N1).
+            if (_useMessageRunning) {
+                return;
+            }
             _deselectAfterMessage = false;
             try {
                 UseSelectedItemCore();
@@ -2516,6 +2521,9 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>Set when the use's message took over the deselect; see <see cref="UseSelectedItem"/>.</summary>
         private bool _deselectAfterMessage;
+
+        /// <summary>A use's message is loading or up; see <see cref="UseSelectedItem"/>.</summary>
+        private bool _useMessageRunning;
 
         private void UseSelectedItemCore() {
             int slot = _selectedSlot;
@@ -2880,6 +2888,7 @@ namespace BakAgain.UI.Inventory {
             ItemUseOutcome outcome, ObjectInfo used, bool redraw = false) {
             bool shown = false;
             _deselectAfterMessage = true;
+            _useMessageRunning = true;
             try {
                 shown = await ShowVar0MessageAsync(dialogId, var0, leaveThePageDrawn: true);
             } finally {
@@ -2890,6 +2899,15 @@ namespace BakAgain.UI.Inventory {
                 }
                 if (shown) {
                     _dialogs.ClearDialog();
+                }
+                // Conditions caught in the read's time skip are told here, after the text, as the
+                // original's hourly tick does with the pack still up (GSTATE.C:351-356; TASK-1228 D2).
+                try {
+                    if (_upkeep != null) {
+                        await _upkeep.PlayAnnouncementsAsync(_dialogs);
+                    }
+                } finally {
+                    _useMessageRunning = false;
                 }
                 DeselectItem();
                 if (redraw) {
