@@ -32,6 +32,15 @@ namespace BakAgain.Tests.Editor.Core {
         [TearDown]
         public void TearDown() => _upkeep.Dispose();
 
+        private sealed class ShownDialogs : BakAgain.Tests.PlayMode.UI.Inventory.NoOpDialogs {
+            public readonly System.Collections.Generic.List<int> Shown = new();
+
+            public override UniTask<int> ShowById(int id, CancellationToken ct = default) {
+                Shown.Add(id);
+                return UniTask.FromResult(0);
+            }
+        }
+
         private ActorStat Health(int character) =>
             _session.StatsOf(character)[(int)ActorAttribute.Health];
 
@@ -81,6 +90,20 @@ namespace BakAgain.Tests.Editor.Core {
             Assert.That(queued.DialogId, Is.EqualTo(0xf7));
             Assert.That((queued.FirstActor, queued.Count), Is.EqualTo((1, 1)));
             Assert.That(_session.GetGlobalValue(flag), Is.EqualTo(0), "read and cleared");
+            Assert.That(_session.PartyDirtyFlags & ConditionAnnouncements.DirtyBit, Is.Zero);
+        }
+
+        [Test]
+        public void AnAfflictionCaughtInAFightIsToldOnTheNextTravelPass() {
+            // Forum p164: poisoned in a fight, the notice came hours later. The original's world loop
+            // plays the dirty bits on its next pass (WORLDLP.C:97-99, EVTCOND.C:362-401).
+            ConditionEngine.Apply(_session.ConditionsOf(1), ActorCondition.Poisoned, 20);
+            var dialogs = new ShownDialogs();
+
+            Assert.That(BakAgain.UI.InGame.InGameScreen.TellQueuedAfflictions(_upkeep, _session, dialogs, default),
+                Is.True, "the travel pass plays it");
+
+            CollectionAssert.AreEqual(new[] { 0xf7 }, dialogs.Shown);
             Assert.That(_session.PartyDirtyFlags & ConditionAnnouncements.DirtyBit, Is.Zero);
         }
 

@@ -1639,6 +1639,7 @@ namespace BakAgain.UI.InGame {
         internal static bool TellQueuedAfflictions(BakAgain.Core.Services.PartyUpkeepService upkeep,
             GameSession session, IDialogManager dialogs, System.Threading.CancellationToken cancellationToken) {
             upkeep?.QueueSkillNotice();
+            upkeep?.QueueConditionNotices();   // after the skill notice, as EVTCOND.C plays bit 0 first
             if (upkeep == null || upkeep.PendingAnnouncements.Count == 0) {
                 return false;
             }

@@ -190,6 +190,13 @@ namespace BakAgain.Core.Services {
             }
         }
 
+        /// <summary>
+        /// The world loop's half of <c>evtcond_pty_dirty_flags_process</c> for bit 1: a condition caught
+        /// outside the clock (a poisoned blow in a fight) is told on the next travel pass, not at the
+        /// next hour (WORLDLP.C:97-99, EVTCOND.C:362-401; forum p164).
+        /// </summary>
+        public void QueueConditionNotices() => QueueAnnouncements();
+
         private void QueueAnnouncements() {
             // arg0 == 0 leaves the dirty bit standing, so a latched batch announces on a later hour.
             if (!AllowEventDialog || (_session.PartyDirtyFlags & ConditionAnnouncements.DirtyBit) == 0) {
