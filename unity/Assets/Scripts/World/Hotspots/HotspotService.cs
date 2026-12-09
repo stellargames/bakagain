@@ -2650,8 +2650,11 @@ using GameData.Resources.Scene;
                 GameData.Resources.Data.EncounterActorSetup setup = SetupOf(trigger);
                 bool standingOnly = StandingOnly(trigger);
 
-                for (var slot = 0; slot < GameData.Resources.World.EncounterObjectStates.SlotsPerRecord;
-                        slot++) {
+                // Only the template's own actors: j < pTmpl->pActors[0].kind (RGNENC.C:241). The other roster
+                // slots read creature 0 and were placed as unseen actors the camp check still counted (TASK-1238).
+                int slots = Math.Min((int)GameData.Resources.World.EncounterObjectStates.SlotsPerRecord,
+                    (int?)setup?.SlotCount ?? GameData.Resources.World.EncounterObjectStates.SlotsPerRecord);
+                for (var slot = 0; slot < slots; slot++) {
                     if (placed.Count >= GameData.Resources.World.EncounterActorPlacement.MaxPlacedPerChunk) {
                         break;
                     }

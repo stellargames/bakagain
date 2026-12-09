@@ -2098,7 +2098,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         return rig;
     }
 
-    private static DefFamilyFile<DefCombEntry> CombTableWithSpawn(long encounter) =>
+    private static DefFamilyFile<DefCombEntry> CombTableWithSpawn(long encounter, bool secondSlotPastTheCount = false) =>
         new DefFamilyFile<DefCombEntry>("DEF_COMB.DAT",
             new List<DefRecord<DefCombEntry>> {
                 new DefRecord<DefCombEntry> {
@@ -2113,6 +2113,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
                                     PrimarySpawnX = 7000, PrimarySpawnY = 8000,
                                     PrimaryRotationZ = 0x0999,
                                 },
+                                // The shipped files fill all seven slots; past SlotCount they read creature 0.
+                                secondSlotPastTheCount ? new EnemySlot { PrimarySpawnX = 9000, PrimarySpawnY = 9000 } : null,
                             },
                         },
                     },
@@ -2130,6 +2132,27 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         Assert.AreEqual((int)WorldPlacement.CornerOf(3, 0) + 8000, placed[0].WorldY);
         Assert.AreEqual(12, placed[0].CreatureNumber);
         Assert.IsTrue(placed[0].Roams, "a freshly placed actor walks");
+    }
+
+    [Test]
+    public void OnlyTheTemplatesOwnActorCountIsPlaced() {
+        // RGNENC.C:241 places j < pTmpl->pActors[0].kind (the setup's SlotCount), however many of the
+        // seven roster slots are live. The port placed all seven, so slots past the count came up as
+        // creature 0: never drawn (no sprite), yet in the placed list the camp check walks (TASK-1238).
+        Rig rig = PlacementRig();
+        rig.Session.SetRosterActorForTest(RosterSlot + 1, MonsterBlock(40), 12, gridX: 6, gridY: 5, dead: false);
+        rig.Session.SetEncounterRosterForTest((int)EncounterNumber, new short[] { RosterSlot, RosterSlot + 1 });
+        rig.Service.SetZoneForTest(Zone,
+            byChunk: new Dictionary<(int x, int y), List<TileEventTrigger>> {
+                [(2, 3)] = new List<TileEventTrigger> { CombTrigger() },
+            },
+            comb: CombTableWithSpawn(EncounterNumber, secondSlotPastTheCount: true));
+        rig.Service.ActivateAtPartyPosition(rig.Session.PositionX, rig.Session.PositionY);
+
+        var placed = rig.Service.PlaceEncounterActors();
+
+        Assert.AreEqual(1, placed.Count, "SlotCount is 1");
+        Assert.AreEqual(12, placed[0].CreatureNumber);
     }
 
     [Test]
