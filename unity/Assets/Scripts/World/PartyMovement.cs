@@ -910,6 +910,18 @@ namespace BakAgain.World {
         /// <summary>The most glide steps one frame may take; a longer hitch drops the distance.</summary>
         private const int MaxGlideStepsPerFrame = 8;
 
+        // Set by a hotspot pass that dispatched something: the frame's remaining glide steps wait.
+        private bool _burstEnded;
+
+        /// <summary>
+        /// A step's hotspot pass dispatched something (a fight, a dialog, a sound): a long frame takes no
+        /// further glide step after it, and its distance carries to the next frame. The original runs one
+        /// move per world-loop iteration and the dispatch inside it (WORLDLP.C:181-198); a slow PC's frame
+        /// paying for several Small steps re-ran an ambush that lets its step stand before the fight was up
+        /// (TASK-1241: at 15 fps the ambush line twice and a second CombatRuntime.Enter).
+        /// </summary>
+        public void EndStepBurst() => _burstEnded = true;
+
         /// <summary>The longest frame a glide advances by.</summary>
         private const float MaxGlideFrameSeconds = 0.1f;
 
@@ -972,6 +984,7 @@ namespace BakAgain.World {
             float carry = t - 1f;
             _glideT = 1f;
             int taken = 0;
+            _burstEnded = false;
             while (direction != 0 && _held == null && _glideRetrySeconds <= 0f && taken < MaxGlideStepsPerFrame) {
                 int fromX = _session.PositionX;
                 int fromY = _session.PositionY;
@@ -999,7 +1012,8 @@ namespace BakAgain.World {
                 taken++;
                 _glideBumped = false;
                 (_glideFromX, _glideFromY, _glideFromEye) = (fromX, fromY, fromEye);
-                if (carry < 1f || CameraIsAnimating || PitDescent.Triggers(_pendingCrossingKind, ZoneKind)) {
+                if (carry < 1f || CameraIsAnimating || _burstEnded
+                    || PitDescent.Triggers(_pendingCrossingKind, ZoneKind)) {
                     // A crossing waits for the next frame's descent check, as in Classic.
                     _glideT = System.Math.Min(carry, 0.999f);
                     break;

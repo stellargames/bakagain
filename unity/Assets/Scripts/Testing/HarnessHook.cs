@@ -38,6 +38,13 @@ namespace BakAgain.Testing {
                 return;
             }
             Start(Path.Combine(Application.persistentDataPath, PortFileName));
+            // -bak-fps N: a frame cap standing in for a slow PC (TASK-1241; the slow-cursor report was TASK-1084).
+            string[] args = Environment.GetCommandLineArgs();
+            int at = Array.IndexOf(args, "-bak-fps");
+            if (at >= 0 && at + 1 < args.Length && int.TryParse(args[at + 1], out int fps)) {
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = fps;
+            }
         }
 
         /// <summary>Starts a hook that writes its port to <paramref name="portFile"/>.</summary>

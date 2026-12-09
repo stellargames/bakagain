@@ -224,6 +224,25 @@ namespace BakAgain.UI.InputCore {
     // cheat hold isn't gameplay movement, so it gets its own tiny seam (interface segregation).
     // The combat tactical overlay's G toggle. Its own action alongside the other self-owned ones,
     // and read as an EDGE: a held key must not strobe the overlay at frame rate.
+    // Device reads the settings book's Controls page needs (TASK-1080), kept in the adapter.
+    public sealed partial class SystemInputSource {
+        /// <summary>Any mouse button down, or let go this frame.</summary>
+        public static bool AnyMouseButtonBusy() {
+            Mouse mouse = Mouse.current;
+            if (mouse == null) return false;
+            foreach (ButtonControl b in new[] {
+                         mouse.leftButton, mouse.rightButton, mouse.middleButton, mouse.forwardButton, mouse.backButton }) {
+                if (b.isPressed || b.wasReleasedThisFrame) return true;
+            }
+            return false;
+        }
+
+        /// <summary>A control path's own name on this machine ("M" for "&lt;Keyboard&gt;/m"), else the path's.</summary>
+        public static string ControlName(string path) =>
+            InputSystem.FindControl(path)?.displayName
+            ?? InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice);
+    }
+
     public sealed partial class SystemInputSource : ICombatOverlayInput {
         private InputAction _toggleOverlay, _swing;
 

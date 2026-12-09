@@ -661,6 +661,9 @@ using GameData.Resources.Scene;
             int holds = mover?.HoldsTaken ?? 0;
             if (Pending.Count > 0) {
                 HotspotDispatchResult dispatched = DispatchPass(triggers, Pending);
+                if (dispatched.Fired > 0) {
+                    mover?.EndStepBurst();   // a long frame's next glide step must not run this again
+                }
 
                 // Name the kinds, not just the count: the count says something is unwired, the kind
                 // says which task it belongs to. Without it, answering "what was that 1?" meant

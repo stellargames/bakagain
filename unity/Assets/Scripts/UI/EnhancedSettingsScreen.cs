@@ -129,6 +129,7 @@ namespace BakAgain.UI {
 
         protected override void OnBeforeHide() {
             _rebind?.Cancel();
+            ReleaseMouseHoldOff();
             CloseQuestion();
             Audio.MidiPlaybackManager.Instance?.StopPreviewSong();
             // After Save these are the new levels; otherwise the old ones come back. Not on the way to
@@ -617,7 +618,10 @@ namespace BakAgain.UI {
             }
         }
 
-        private void OnDestroy() => _iconLoader.ReleaseHandles();
+        private void OnDestroy() {
+            ReleaseMouseHoldOff();
+            _iconLoader.ReleaseHandles();
+        }
 
         private static string Shown(string path) =>
             string.IsNullOrWhiteSpace(path) ? Templates.Format(Templates.EnhancedNotSet) : path;
@@ -807,24 +811,36 @@ namespace BakAgain.UI {
         /// it is let go: its release would otherwise click the row under the pointer.</summary>
         private bool Rebinding {
             get {
-                if (_rebind != null || _rebindEndedFrame == Time.frameCount) return true;
-                if (_heldOffMouse && MouseBusy()) return true;
-                _heldOffMouse = false;
-                return false;
+                return _rebind != null || _rebindEndedFrame == Time.frameCount || _heldOffMouse;
             }
         }
 
+        // Cleared by the input update after the button is let go, not by whoever next reads Rebinding:
+        // cleared on a read, a press with no read since the release found the flag still up and the mouse
+        // busy again, and that next click (OK, ~1 run in 3) was swallowed (TASK-1241).
         private bool _heldOffMouse;
 
-        private static bool MouseBusy() {
-            Mouse mouse = Mouse.current;
-            if (mouse == null) return false;
-            foreach (UnityEngine.InputSystem.Controls.ButtonControl b in new[] {
-                         mouse.leftButton, mouse.rightButton, mouse.middleButton, mouse.forwardButton, mouse.backButton }) {
-                if (b.isPressed || b.wasReleasedThisFrame) return true;
-            }
-            return false;
+        private int _holdOff;
+
+        private void HoldOffMouseUntilLetGo() {
+            ReleaseMouseHoldOff();
+            if (!MouseBusy()) return;
+            _heldOffMouse = true;
+            WaitForTheLetGo(_holdOff).Forget();
         }
+
+        // Each frame until no button is down or let go this frame: the frame after the release.
+        private async UniTaskVoid WaitForTheLetGo(int holdOff) {
+            await UniTask.WaitUntil(() => holdOff != _holdOff || !MouseBusy());
+            if (holdOff == _holdOff) _heldOffMouse = false;
+        }
+
+        private void ReleaseMouseHoldOff() {
+            _holdOff++;
+            _heldOffMouse = false;
+        }
+
+        private static bool MouseBusy() => InputCore.SystemInputSource.AnyMouseButtonBusy();
 
         /// <summary>"Walk forward: W", "Walk forward (2nd key): Up Arrow", "Hotkey M: M", or the prompt
         /// while that row waits for a key.</summary>
@@ -855,9 +871,7 @@ namespace BakAgain.UI {
         private ScrollView _scroll;
 
         // The key's own name on this keyboard ("M" for a hotkey's "#(m)"), else the path's.
-        internal static string KeyName(string path) =>
-            InputSystem.FindControl(path)?.displayName
-            ?? InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice);
+        internal static string KeyName(string path) => InputCore.SystemInputSource.ControlName(path);
 
         private void AddKeyList(VisualElement parent, string id) {
             // Some seventy keys: they scroll, as the Mods list does.
@@ -925,7 +939,7 @@ namespace BakAgain.UI {
             _rebind = null;
             _waiting = null;
             _rebindEndedFrame = Time.frameCount;
-            _heldOffMouse = MouseBusy();
+            HoldOffMouseUntilLetGo();
             slot.Action.Enable();
             if (_panel != null) Refresh();
         }

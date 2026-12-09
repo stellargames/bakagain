@@ -72,6 +72,29 @@ namespace BakAgain.Tests.PlayMode.World {
             Glide(rig, 0, 60);
         }
 
+        // ---- one long frame (TASK-1241) ----------------------------------------------------------------
+
+        // A slow PC's frame pays for several Small steps at once. A step whose pass dispatched something (a
+        // fight that lets the step stand, HotspotActivator.SkillCheck) ends that frame's steps: the next one
+        // re-ran the same trigger before the fight screen was up (15 fps: the ambush line twice, Enter twice).
+        [Test]
+        public void APassThatDispatchedEndsTheLongFramesSteps() {
+            var rig = Build(StepSize.Large);
+            rig.Pass = (_, _) => { rig.Movement.EndStepBurst(); return true; };
+            rig.Movement.Glide(1, 0.1f, Cadence);
+            Assert.AreEqual(1, rig.Passes.Count, "one step, then the frame stops");
+            rig.Pass = (_, _) => true;
+            rig.Movement.Glide(1, 0.1f, Cadence);
+            Assert.Greater(rig.Passes.Count, 2, "the distance carries on next frame");
+        }
+
+        [Test]
+        public void ALongFrameWithNothingFiringTakesSeveralSteps() {
+            var rig = Build(StepSize.Large);
+            rig.Movement.Glide(1, 0.1f, Cadence);
+            Assert.Greater(rig.Passes.Count, 1, "the control: a long frame does take several Small steps");
+        }
+
         // ---- the cell tick the hotspot pass reads (TASK-1223 D2) ------------------------------------
 
         // The original advances the tick inside the move (WORLDMOV.C:126-137) before the world loop runs
