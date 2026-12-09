@@ -108,13 +108,16 @@ namespace BakAgain.UI {
         }
 
         private async UniTaskVoid SaveAndPlayAsync() {
+            // Ask first: the query answers at once, while the play below returns only after its fade. A
+            // Cancel pressed in that fade restored an earlier visit's track (random-play, TASK-1239).
             int previous = await _midi.PlayTrackAsync(
-                GameData.Resources.Audio.MusicSelection.MainMenuTrack, _resources, owner: this);
+                GameData.Resources.Audio.MusicPlayback.QueryOnly, _resources, owner: this);
             // Re-shown after a sub-screen (a cancelled Save, Restore, Preferences) the menu's own track
             // is already playing; the original asks once, on entry (MAINMENU.C:108), so keep that answer.
             if (previous != GameData.Resources.Audio.MusicSelection.MainMenuTrack) {
                 _trackBeforeMenu = previous;
             }
+            await _midi.PlayTrackAsync(GameData.Resources.Audio.MusicSelection.MainMenuTrack, _resources, owner: this);
         }
 
         /// <inheritdoc/>
