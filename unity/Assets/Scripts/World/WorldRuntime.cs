@@ -2665,6 +2665,28 @@ namespace BakAgain.World {
         /// original's stale terrain on a crossing into an uncached tile: every tile here is already
         /// built, so a crossing always shows the right ground.</para>
         /// </remarks>
+        private static readonly GameData.Resources.Layout.EnhancedMapLayout FogLayout = new();
+        private (int Zone, int X, int Y) _fogCell = (-1, -1, -1);
+
+        /// <summary>
+        /// Clears the above-ground fog around the party on every relocation (TASK-873). Underground keeps the
+        /// original's automap and records nothing here; an untracked game (a save from before the sidecar)
+        /// records nothing either, since its map is shown whole.
+        /// </summary>
+        private void RecordFog() {
+            GameData.Resources.GameState.FogOfWar fog = _gameSession.Enhanced.Fog;
+            if (_zoneIsUnderground || !fog.Tracked) {
+                return;
+            }
+            var cell = (_gameSession.CurrentZone, _gameSession.PositionX / GameData.Resources.GameState.FogOfWar.CellSize,
+                _gameSession.PositionY / GameData.Resources.GameState.FogOfWar.CellSize);
+            if (cell == _fogCell) {
+                return; // a glide frame inside the same cell
+            }
+            _fogCell = cell;
+            fog.Reveal(cell.Item1, _gameSession.PositionX, _gameSession.PositionY, FogLayout.FogRevealRadiusCells);
+        }
+
         private void ApplyTileResidency() {
             if (_zoneSceneBuilder?.Residency == null || _gameSession == null) {
                 return;
@@ -3190,9 +3212,11 @@ namespace BakAgain.World {
             // early-outs on the derived TILE and costs one integer compare until the party actually
             // crosses.
             _partyMovement.Relocated += ApplyTileResidency;
+            _partyMovement.Relocated += RecordFog;
             // Once now, because the party is standing somewhere before it takes its first step and
             // a zone builds with every tile active.
             ApplyTileResidency();
+            _fogCell = (-1, -1, -1);
             _partyMovement.SyncToCamera();
 
             // A backdrop dialog renders the world from the SPEAKER's bearing, not the player's —
@@ -3243,6 +3267,7 @@ namespace BakAgain.World {
             if (_partyMovement != null) {
                 _partyMovement.Stepped -= AdvanceRoamingActors;
                 _partyMovement.Relocated -= ApplyTileResidency;
+                _partyMovement.Relocated -= RecordFog;
             }
             _partyMovement = null;
             _drawnChunk = null;   // the next zone's build draws its own; a relocation before it must not

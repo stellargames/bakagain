@@ -96,4 +96,15 @@ public class EnhancedSaveDataTests {
             System.IO.Directory.Delete(dir, true);
         }
     }
+
+    [Fact]
+    public void TheMaskIsClearWhereSeenAndFoggedElsewhere() {
+        var fog = new FogOfWar { Tracked = true };
+        fog.Reveal(1, 50 * Cell + 10, 60 * Cell + 10, 0); // one cell: (50, 60)
+
+        byte[] mask = fog.FogMask(1, 49, 59, 3);
+
+        Assert.Equal(new byte[] { 255, 255, 255, 255, 0, 255, 255, 255, 255 }, mask);
+        Assert.All(new FogOfWar().FogMask(1, 0, 0, 4), b => Assert.Equal(0, b));
+    }
 }

@@ -139,6 +139,7 @@ namespace BakAgain.UI.InGame {
             ApplyMapCamera();
             ApplyMapLens();
             ShowAutomap();
+            ShowFog();
             if (!GameOptions.IsOn(EnhancedFeature.FullScreenTravel)) {
                 return;
             }
@@ -415,6 +416,8 @@ namespace BakAgain.UI.InGame {
                 focalLength: _world?.ZoneDefinition?.FocalLength ?? _worldViewport.FocalLength);
             // ...and put the world's own entities back if this was a dungeon automap.
             _world?.Automap?.Hide();
+            _fog?.Dispose();
+            _fog = null;
             // Hand the camera back. SyncToCamera re-derives height, pitch and heading from the
             // session, so nothing needs saving on the way in — and leaving it looking down would
             // return the player to a world view pointed at the ground.
@@ -542,6 +545,7 @@ namespace BakAgain.UI.InGame {
             }
             // After the driver, because a step re-syncs the camera to the travel pose.
             ApplyMapCamera();
+            _fog?.Refresh(_session.Enhanced.Fog, _session.CurrentZone, _session.PositionX, _session.PositionY);
             RefreshMarker();
             _compass?.Refresh();
             _worldView.Tick();
@@ -653,6 +657,19 @@ namespace BakAgain.UI.InGame {
         // Underground, the map is not the world seen from above — it is the dungeon automap: the
         // same placements drawn from the map model table, of which only the ones the party has
         // walked past appear. Above ground Automap is null and this does nothing.
+        private BakAgain.World.Rendering.MapFogOverlay _fog;
+
+        // Above ground in Enhanced, a game that tracks its fog shows only what the party has been near
+        // (TASK-873). Underground has the automap instead; an untracked save is shown whole.
+        private void ShowFog() {
+            if (_fog != null || _world?.Automap != null || _world?.Environment == null || !GameOptions.Enhanced
+                || _session?.Enhanced.Fog.Tracked != true) {
+                return;
+            }
+            _fog = new BakAgain.World.Rendering.MapFogOverlay(_world.Environment.MapFillColor);
+            _fog.Refresh(_session.Enhanced.Fog, _session.CurrentZone, _session.PositionX, _session.PositionY);
+        }
+
         private void ShowAutomap() {
             DungeonAutomapView automap = _world?.Automap;
             if (automap != null) {

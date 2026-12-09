@@ -170,6 +170,18 @@ public sealed class FogOfWar {
         return (bits[bit >> 3] & (1 << (bit & 7))) != 0;
     }
 
+    /// <summary>A <paramref name="size"/>-square window of cells from (<paramref name="cellX0"/>, <paramref name="cellY0"/>),
+    /// row-major from the low corner: 0 where seen, 255 where still fogged. All 0 untracked.</summary>
+    public byte[] FogMask(int zone, int cellX0, int cellY0, int size) {
+        var mask = new byte[size * size];
+        for (int y = 0; y < size; y++) {
+            for (int x = 0; x < size; x++) {
+                mask[y * size + x] = IsRevealed(zone, cellX0 + x, cellY0 + y) ? (byte)0 : (byte)255;
+            }
+        }
+        return mask;
+    }
+
     /// <summary>Marks every cell whose centre lies within <paramref name="radiusCells"/> cells of the party's
     /// cell. Returns whether any cell was new.</summary>
     public bool Reveal(int zone, int worldX, int worldY, int radiusCells) {

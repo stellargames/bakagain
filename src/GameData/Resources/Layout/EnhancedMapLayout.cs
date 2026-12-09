@@ -17,4 +17,8 @@ public sealed class EnhancedMapLayout
 
     /// <summary>The share of a full turn one right-drag across the whole view turns the map.</summary>
     public float TurnPerViewWidth { get; set; } = 0.5f;
+
+    /// <summary>How many movement cells around the party the above-ground fog of war clears (TASK-873): about
+    /// what the haze lets you see.</summary>
+    public int FogRevealRadiusCells { get; set; } = 6;
 }
