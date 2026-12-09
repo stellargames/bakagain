@@ -1303,6 +1303,7 @@ namespace BakAgain.Combat {
             System.Func<int, int> roll = rnd ?? (n => UnityEngine.Random.Range(0, n));
             int startX = acting.X;
             int startY = acting.Y;
+            bool refusedShove = false;
             if (Shortest(acting) && !ShovesAPushable(acting, x, y)) {
                 // Enhanced: along the shortest route, every tile on it firing as walking it would.
                 List<(int X, int Y)> route = ShortestMove(acting, x, y);
@@ -1316,7 +1317,10 @@ namespace BakAgain.Combat {
                 CombatWalk.Walk(Grid, acting, x, y, acting.Speed, puzzle: Puzzle,
                     occupiedByLiveCombatant: TileHoldsLiveCombatant,
                     onHazard: (hurt, hazard) => ApplyWalkHazard(hurt, hazard, roll),
-                    onShove: shove => AnnounceShove(acting, shove));
+                    onShove: shove => {
+                        refusedShove = shove.Result == PushResult.Blocked;
+                        AnnounceShove(acting, shove);
+                    });
             }
 
             // Walk moved the combatant itself; put it back and re-apply through MoveTo so the
@@ -1334,7 +1338,9 @@ namespace BakAgain.Combat {
             // player's side is indistinguishable from a broken control: measured in a live fight,
             // a speed-4 actor at (2,2) clicking (2,6), exactly four cells, reported success,
             // consumed the turn and stood still. Four such clicks deadlocked the whole encounter.
-            if (endX == startX && endY == startY) {
+            // A refused SHOVE is not that: the cell was movable, so the arm ran and spent the turn
+            // (COMBAT.C:2324-2333 around CMBTAI.C:134-137; seen in the original, TASK-1244).
+            if (endX == startX && endY == startY && !refusedShove) {
                 return false;
             }
 

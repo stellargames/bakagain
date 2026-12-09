@@ -991,6 +991,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             rig.Service.ResolveCombatGroundClick(rig.Service.CellCentreWorld(3, 9).Value);
             Assert.AreEqual((2, 9), (acting.X, acting.Y), "the shove was refused");
             Assert.AreEqual(TrapPushPanel.PathBlocked, rig.Service.CombatPanelContent(-1, false).Lines?[0].Text);
+            Assert.IsFalse(acting.CanAct(strict: true), "the refused move spends the turn, as in the original");
 
             rig.Service.ResolveCombatGroundClick(rig.Service.CellCentreWorld(3, 9).Value);
             Assert.AreNotEqual(TrapPushPanel.PathBlocked, rig.Service.CombatPanelContent(-1, false).Lines?[0].Text,
