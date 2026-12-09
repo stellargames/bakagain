@@ -324,14 +324,17 @@ namespace BakAgain.Core.Services {
             } catch (Exception e) {
                 _logger.LogError(e, "Failed to delete save {Path}.", fullPath);
             }
-            // The slot's mod list goes with it.
-            string mods = GameData.Mods.SaveModList.SidecarPath(fullPath);
-            try {
-                if (File.Exists(mods)) {
-                    File.Delete(mods);
+            // The slot's mod list and Enhanced notes/fog go with it.
+            foreach (string sidecar in new[] {
+                         GameData.Mods.SaveModList.SidecarPath(fullPath),
+                         GameData.Resources.GameState.EnhancedSaveData.SidecarPath(fullPath) }) {
+                try {
+                    if (File.Exists(sidecar)) {
+                        File.Delete(sidecar);
+                    }
+                } catch (Exception e) {
+                    _logger.LogError(e, "Failed to delete {Sidecar} of save {Path}.", sidecar, fullPath);
                 }
-            } catch (Exception e) {
-                _logger.LogError(e, "Failed to delete the mod list of save {Path}.", fullPath);
             }
             return UniTask.CompletedTask;
         }

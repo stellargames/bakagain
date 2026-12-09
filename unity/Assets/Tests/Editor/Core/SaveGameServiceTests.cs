@@ -45,6 +45,45 @@ namespace BakAgain.Tests.Editor.Core {
         }
 
         [Test]
+        public void DeleteSlot_AlsoDeletesTheEnhancedSidecar() {
+            string dir = Path.Combine(Path.GetTempPath(), "bakagain-saves-" + System.Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try {
+                string save = Path.Combine(dir, "SAVE01.GAM");
+                File.WriteAllText(save, "x");
+                File.WriteAllText(GameData.Resources.GameState.EnhancedSaveData.SidecarPath(save), "{}");
+
+                new SaveGameDirectoryService(new NullLogger<SaveGameDirectoryService>()).DeleteSlotAsync(save).GetAwaiter().GetResult();
+
+                Assert.IsFalse(File.Exists(GameData.Resources.GameState.EnhancedSaveData.SidecarPath(save)),
+                    "the slot's notes and fog go with it");
+            } finally {
+                Directory.Delete(dir, true);
+            }
+        }
+
+        [Test]
+        public void SaveAsync_WritesTheEnhancedNotesAndFogBesideTheSave() {
+            string dir = Path.Combine(Path.GetTempPath(), "bakagain-saves-" + System.Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try {
+                _session.Enhanced.Fog.Tracked = true;
+                _session.Enhanced.Fog.Reveal(1, 700000, 800000, 6);
+                _session.Enhanced.Notes.Add(new GameData.Resources.GameState.MapNote { Zone = 1, X = 700000, Y = 800000, Text = "camp here" });
+
+                Assert.That(_service.SaveAsync(dir, 1, "my save").AsTask().Result, Is.True);
+
+                var back = GameData.Resources.GameState.EnhancedSaveData.Read(Path.Combine(dir, "SAVE01.GAM"));
+                Assert.That(back.Notes, Has.Count.EqualTo(1));
+                Assert.That(back.Notes[0].Text, Is.EqualTo("camp here"));
+                Assert.That(back.Fog.Tracked, Is.True);
+                Assert.That(back.Fog.IsRevealed(1, 700000 / 1600, 800000 / 1600), Is.True);
+            } finally {
+                Directory.Delete(dir, true);
+            }
+        }
+
+        [Test]
         public void SaveAsync_ReturnsTrue_WhenWriteSucceeds() {
             _saves.WriteResult = true;
 

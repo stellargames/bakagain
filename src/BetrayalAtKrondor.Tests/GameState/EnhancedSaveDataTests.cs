@@ -74,4 +74,26 @@ public class EnhancedSaveDataTests {
         // A new game must write its sidecar so the next load knows it is fogged.
         Assert.False(new EnhancedSaveData { Fog = { Tracked = true } }.IsEmpty);
     }
+
+    [Fact]
+    public void TheFileSitsBesideTheSaveAndIsRemovedWhenThereIsNothingToKeep() {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "enh-" + System.Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(dir);
+        try {
+            string save = System.IO.Path.Combine(dir, "SAVE01.GAM");
+            string side = EnhancedSaveData.SidecarPath(save);
+            Assert.Equal(System.IO.Path.Combine(dir, "SAVE01.enhanced.json"), side);
+
+            var data = new EnhancedSaveData { Fog = { Tracked = true } };
+            data.Notes.Add(new MapNote { Zone = 2, X = 1, Y = 2, Text = "camp" });
+            data.Write(save);
+            Assert.Equal("camp", Assert.Single(EnhancedSaveData.Read(save).Notes).Text);
+
+            new EnhancedSaveData().Write(save); // an untracked game with no notes: a stale file must not survive
+            Assert.False(System.IO.File.Exists(side));
+            Assert.True(EnhancedSaveData.Read(save).IsEmpty);
+        } finally {
+            System.IO.Directory.Delete(dir, true);
+        }
+    }
 }

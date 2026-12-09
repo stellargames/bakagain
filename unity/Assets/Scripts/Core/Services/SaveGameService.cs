@@ -157,6 +157,13 @@ namespace BakAgain.Core.Services {
                     }
                 }
 
+                // The Enhanced notes and fog (TASK-873), beside the save; a failure costs them, never the save.
+                try {
+                    _session.Enhanced.Write(path);
+                } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+                    _logger.LogError(e, "SaveAsync: the Enhanced notes and fog for {Path} could not be written.", path);
+                }
+
                 // Remember where this game now lives. The bookmark writes slot 0 of THIS directory,
                 // and without it the quick-save has nowhere to go — the original keeps the same pair
                 // in g_szSaveSlotDirName + g_wCurrentSaveSlotKey.

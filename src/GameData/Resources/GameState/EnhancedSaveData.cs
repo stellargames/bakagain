@@ -26,6 +26,32 @@ public sealed class EnhancedSaveData {
 
     public string ToJson() => JsonSerializer.Serialize(this, Options);
 
+    /// <summary><c>SAVE01.GAM</c> → <c>SAVE01.enhanced.json</c>, beside it.</summary>
+    public static string SidecarPath(string savePath) => System.IO.Path.ChangeExtension(savePath, ".enhanced.json");
+
+    /// <summary>The save's sidecar, or an empty record when there is none or it cannot be read.</summary>
+    public static EnhancedSaveData Read(string savePath) {
+        string path = SidecarPath(savePath);
+        try {
+            return System.IO.File.Exists(path) ? FromJson(System.IO.File.ReadAllText(path)) : new EnhancedSaveData();
+        } catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) {
+            return new EnhancedSaveData();
+        }
+    }
+
+    /// <summary>Writes the sidecar beside the save, or removes a previous one when there is nothing to keep, so
+    /// a stale file is never taken for this save's.</summary>
+    public void Write(string savePath) {
+        string path = SidecarPath(savePath);
+        if (IsEmpty) {
+            if (System.IO.File.Exists(path)) {
+                System.IO.File.Delete(path);
+            }
+            return;
+        }
+        SafeFile.WriteAllText(path, ToJson());
+    }
+
     /// <summary>The file's contents, or an empty record when it is missing or unreadable (never a failed load).</summary>
     public static EnhancedSaveData FromJson(string? json) {
         if (string.IsNullOrWhiteSpace(json)) {

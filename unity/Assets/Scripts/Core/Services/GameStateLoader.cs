@@ -119,6 +119,8 @@ namespace BakAgain.Core.Services {
                 await UiStringLoader.InstallAsync(_resources, _logger);
 
                 _session.Initialize(saveGame, GameSessionSource.LoadSave);
+                // The Enhanced sidecar (notes, fog). None, or unreadable: no notes and an unfogged map.
+                _session.Enhanced = GameData.Resources.GameState.EnhancedSaveData.Read(filePath);
                 RestoreTimers(saveGame);
                 _logger.LogInformation(
                     "GameSession hydrated from {Path}: chapter {Chapter}, zone {Zone}, " +
@@ -171,6 +173,10 @@ namespace BakAgain.Core.Services {
                 }
 
                 _session.Initialize(saveGame, source);
+                // A new game records its fog from the first step; a save loaded by key has no sidecar.
+                _session.Enhanced = new GameData.Resources.GameState.EnhancedSaveData {
+                    Fog = { Tracked = source == GameSessionSource.NewGame },
+                };
                 RestoreTimers(saveGame);
                 await LoadFixedObjectsAsync();
 

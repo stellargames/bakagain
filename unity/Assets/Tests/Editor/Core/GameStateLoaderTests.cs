@@ -46,6 +46,18 @@ namespace BakAgain.Tests.Editor.Core {
         }
 
         [Test]
+        public void LoadNewGameAsync_StartsTrackingTheFog() {
+            _session.Enhanced.Notes.Add(new GameData.Resources.GameState.MapNote { Text = "from the last game" });
+            _resources.Register("STARTUP.GAM", new SaveGameBuilder().WithChapter(1).WithZone(1).Build());
+            _resources.Register("CHAP1.DAT", new ChapterStartDataBuilder().Build());
+
+            Assert.That(_loader.LoadNewGameAsync().AsTask().Result, Is.True);
+
+            Assert.That(_session.Enhanced.Fog.Tracked, Is.True, "a new game is fogged from its first step");
+            Assert.That(_session.Enhanced.Notes, Is.Empty, "no notes carry over from the previous game");
+        }
+
+        [Test]
         public void LoadNewGameAsync_AppliesChapterStart_OverZeroedStartupTemplate() {
             // STARTUP.GAM ships with zone/world coords zeroed — the real chapter-1 start lives
             // in CHAP1.DAT and must override the template (mirrors the engine's go_to_chapter).
