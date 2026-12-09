@@ -24,22 +24,77 @@ namespace BakAgain.World {
         /// (the debug viewers own a tagged camera of their own).</summary>
         public static Camera Viewer { get; set; }
 
+        // Every billboard takes the same rotation (it depends on the camera alone), so one pass a frame
+        // turns them all, and only when the camera has turned: 874 LateUpdates cost ~3.4 ms a frame in
+        // a town, most of it the per-component call itself (TASK-1033 follow-up).
+        private static readonly System.Collections.Generic.HashSet<Transform> Live = new();
+        // Enabled since the last pass: turned there even when the camera has not moved, because a
+        // builder may set its rotation after it is enabled (WorldRuntime's arena props).
+        private static readonly System.Collections.Generic.List<Transform> Fresh = new();
+        private static Quaternion _applied;
+        private static bool _hooked;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() {
+            Live.Clear();
+            Fresh.Clear();
+            _hooked = false;
+        }
+
         // Turned on enable as well as every frame, so a sprite built and read in the same frame (a
         // fight's redraw, then its damage float) is already facing the right way.
-        private void OnEnable() => Face(transform);
+        private void OnEnable() {
+            Live.Add(transform);
+            Fresh.Add(transform);
+            Face(transform);
+            if (!_hooked && Application.isPlaying) {
+                _hooked = true;
+                // After every LateUpdate, before rendering: where the old per-sprite LateUpdate ran.
+                Cysharp.Threading.Tasks.PlayerLoopHelper.AddAction(
+                    Cysharp.Threading.Tasks.PlayerLoopTiming.LastPreLateUpdate, new FaceAllPass());
+            }
+        }
 
-        private void LateUpdate() => Face(transform);
+        private void OnDisable() => Live.Remove(transform);
 
-        private static void Face(Transform sprite) {
+        private sealed class FaceAllPass : Cysharp.Threading.Tasks.IPlayerLoopItem {
+            public bool MoveNext() {
+                if (Facing() is not Quaternion q) {
+                    return true;
+                }
+                if (q != _applied) {
+                    _applied = q;
+                    foreach (Transform sprite in Live) {
+                        sprite.rotation = q;
+                    }
+                } else {
+                    foreach (Transform sprite in Fresh) {
+                        if (sprite != null) {
+                            sprite.rotation = q;
+                        }
+                    }
+                }
+                Fresh.Clear();
+                return true;
+            }
+        }
+
+        private static Quaternion? Facing() {
             Camera cam = Viewer != null ? Viewer : Camera.main;
             if (cam == null) {
-                return;
+                return null;
             }
             // SpritePass.hlsl CameraRightFlat, including its fallback for a camera rolled on its side.
             Vector3 right = cam.transform.right;
             right.y = 0f;
             right = right.sqrMagnitude > 1e-8f ? right.normalized : Vector3.right;
-            sprite.rotation = Quaternion.LookRotation(Vector3.Cross(right, Vector3.up));
+            return Quaternion.LookRotation(Vector3.Cross(right, Vector3.up));
+        }
+
+        private static void Face(Transform sprite) {
+            if (Facing() is Quaternion q) {
+                sprite.rotation = q;
+            }
         }
 
         /// <summary>The top centre of the drawn picture, in world space — where the original floats a
