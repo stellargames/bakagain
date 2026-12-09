@@ -1113,11 +1113,12 @@ namespace BakAgain.World {
         /// the arena-entry transition (<c>combat_arena_round_trans_show</c>) for the same reason.
         /// </remarks>
         private void BeginPropEmergence() {
-            long encounter = _hotspots.FightingEncounter;
-            if (_propEmergenceFor == encounter) {
+            // Keyed on the fight, not its number: the same trap fought again after a lost fight rises again.
+            object fight = _hotspots.Combat?.Encounter;
+            if (ReferenceEquals(_propEmergenceFor, fight)) {
                 return;
             }
-            _propEmergenceFor = encounter;
+            _propEmergenceFor = fight;
             _propEmergence.Begin(_hotspots.Combat?.Puzzle, n => UnityEngine.Random.Range(0, n));
         }
 
@@ -1155,7 +1156,60 @@ namespace BakAgain.World {
         }
 
         private readonly GameData.Resources.Combat.TrapPropEmergence _propEmergence = new();
-        private long _propEmergenceFor = -1;
+        private object _propEmergenceFor;
+
+        /// <summary>
+        /// Makala's Dreads rise out of the ground as his fight opens (<see cref="GameData.Resources.Combat.OpeningRise"/>,
+        /// COMBAT.C:887-888, 816-867; TASK-1243). Once per fight; each redraw while it runs re-buries the new sprites
+        /// at the current depth.
+        /// </summary>
+        private void RaiseOpeningCombatants() {
+            object fight = _hotspots?.Combat?.Encounter;
+            if (fight == null || _arenaRoot == null
+                || !GameData.Resources.Combat.OpeningRise.Applies(_hotspots.FightingEncounter)) {
+                return;
+            }
+            if (!ReferenceEquals(_openingRiseFor, fight)) {
+                _openingRiseFor = fight;
+                _openingRise.Begin();
+                _openingRiseBase.Clear();
+                AnimateOpeningRiseAsync(fight).Forget();
+            }
+            BuryOpeningRisers();   // now, so a redraw's new sprites never show standing for a frame
+        }
+
+        /// <summary>One loop per fight: the arena is redrawn several times as it opens, and a loop per redraw
+        /// advanced the one timer several times a frame.</summary>
+        private async UniTaskVoid AnimateOpeningRiseAsync(object fight) {
+            while (_openingRise.Running && ReferenceEquals(_hotspots?.Combat?.Encounter, fight)) {
+                await UniTask.Yield();
+                _openingRise.Advance(Time.deltaTime);
+                BuryOpeningRisers();
+            }
+        }
+
+        private void BuryOpeningRisers() {
+            if (_arenaRoot == null) {
+                return;
+            }
+            // As the props: the opaque arena floor hides the buried part (no clip needed).
+            float buried = BakCoordinateConverter.ConvertPosition(0, 0, -_openingRise.Burial).y;
+            foreach (Encounters.ArenaCombatant live in _arenaRoot.GetComponentsInChildren<Encounters.ArenaCombatant>()) {
+                GameData.Resources.Combat.Combatant c = live.PartyMember ? null : _hotspots.CombatantFor(live.RosterSlot, false);
+                if (c == null || !GameData.Resources.Combat.OpeningRise.Rises(c.ClassId)) {
+                    continue;
+                }
+                Transform t = live.transform;
+                if (!_openingRiseBase.TryGetValue(t, out float baseY)) {
+                    _openingRiseBase[t] = baseY = t.localPosition.y;
+                }
+                t.localPosition = new Vector3(t.localPosition.x, baseY + buried, t.localPosition.z);
+            }
+        }
+
+        private readonly Dictionary<Transform, float> _openingRiseBase = new();
+        private readonly GameData.Resources.Combat.OpeningRise _openingRise = new();
+        private object _openingRiseFor;
 
         /// <summary>
         /// Draw the arena's tactical grid — <c>combatgrid_draw_terrain_walls</c>.
@@ -1380,8 +1434,9 @@ namespace BakAgain.World {
                         (int)p.WorldX, (int)p.WorldY, 0);
                     Vector3 start = marker.transform.localPosition;
                     // A cell is 300 world units, so anything that stepped is far past this; the
-                    // threshold only drops rounding on a combatant that stayed put.
-                    if ((end - start).sqrMagnitude > 1f) {
+                    // threshold only drops rounding on a combatant that stayed put. Across the ground
+                    // only: a Dread rising out of it (OpeningRise) has not stepped anywhere.
+                    if (new Vector2(end.x - start.x, end.z - start.z).sqrMagnitude > 1f) {
                         GameData.Resources.Combat.Combatant who =
                             _hotspots.CombatantFor(marker.RosterSlot, marker.PartyMember);
                         var gait = marker.GetComponent<Encounters.DirectionalSprite>();
@@ -1426,7 +1481,9 @@ namespace BakAgain.World {
                         // index of the current cell plus how far into it the sprite is.
                         float crossed = Along(routes[i].Seconds, elapsed, out int seg, out float k);
                         if (targets[i] != null) {
-                            targets[i].localPosition = Vector3.Lerp(routes[i].Points[seg], routes[i].Points[seg + 1], k);
+                            // Across the ground only; a rising Dread's height belongs to OpeningRise.
+                            Vector3 at = Vector3.Lerp(routes[i].Points[seg], routes[i].Points[seg + 1], k);
+                            targets[i].localPosition = new Vector3(at.x, targets[i].localPosition.y, at.z);
                         }
                         // *** THE LEGS SWING WITH THE SLIDE, WHICH IS THE ORIGINAL'S COUPLING. ***
                         // animateCombatActorMove steps the creature's animation and its position in
@@ -1709,6 +1766,7 @@ namespace BakAgain.World {
             int drawn = await _encounterSprites.BuildAsync(
                 placed, _arenaRoot.transform, _zoneSceneBuilder.RenderContext, _worldCamera, this,
                 arena: true);
+            RaiseOpeningCombatants();   // before the await: a drawn frame would show the Dreads standing
             await DrawTrapPropsAsync();
             DrawCombatGridLines();
             // "Combatants", not "enemies": the party is placed through here too since
