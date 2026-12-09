@@ -209,6 +209,10 @@ namespace BakAgain.Combat {
         /// </remarks>
         public GameData.Resources.Spells.SpellList Spells { get; set; }
 
+        private GameData.Resources.Spells.Spell SpellRecord(int number) =>
+            Spells?.Spells != null && Spells.Spells.TryGetValue(number, out GameData.Resources.Spells.Spell spell)
+                ? spell : null;
+
         /// <summary>
         /// Where a cast's picture goes — (visual, from, to). The rules only name the visual
         /// (<see cref="SpellVisuals"/>); the arena draws it (TASK-117). Null in tests and outside
@@ -2502,6 +2506,16 @@ namespace BakAgain.Combat {
             if (result.Hit) {
                 MarkHit(defender, result.Landed, result.Dealt);
                 PoisonOnHitFrom(defender, swingMask, result.Damage, rnd);
+                if (result.Landed) {
+                    // A coated blade's burst and flashes, after the blow's damage (COMBAT.C:392-406; TASK-1245).
+                    foreach (SpellVisual v in SpellVisuals.OnLandedBlow(swingMask, SpellRecord)) {
+                        if (HoldSwingCues) {
+                            defender.BlowVisuals.Add(v);
+                        } else {
+                            PlaySpellVisual?.Invoke(v, attacker, defender);
+                        }
+                    }
+                }
             } else if (defender != null) {
                 // A missed blow floats "miss" over the defender (COMBAT.C:543, :664 — value 1 with
                 // a negative countdown); DamageFloat 0 is how the port says "miss".
@@ -5017,6 +5031,10 @@ namespace BakAgain.Combat {
                     c.SwingCue = null;
                     _playSfx?.Invoke(cue);
                 }
+                foreach (SpellVisual v in c.BlowVisuals) {
+                    PlaySpellVisual?.Invoke(v, null, c);
+                }
+                c.BlowVisuals.Clear();
             }
         }
 

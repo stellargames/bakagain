@@ -242,5 +242,60 @@ namespace BakAgain.Tests.Editor.Combat {
             Assert.IsTrue(session.GetActorInventory(PartyPosition).Dirty,
                 "and the container is marked so the save writes it");
         }
+
+        // ------------------------------------------------------------------ TASK-1245
+
+        private static SpellList Looks() {
+            var list = new SpellList("S");
+            list.Spells[2] = new Spell("2") { AnimationEffectType = 15, EffectSubject = 1 };
+            list.Spells[13] = new Spell("13") { AnimationEffectType = 15, EffectSubject = 3 };
+            list.Spells[0x17] = new Spell("23") { AnimationEffectType = 6, EffectSubject = 208 };
+            return list;
+        }
+
+        private static (CombatRuntime Runtime, Combatant Member, Combatant Monster, List<SpellVisual> Seen)
+            CoatedFight(ushort coating) {
+            (CombatRuntime runtime, GameSession session, Combatant member, Combatant monster) =
+                Fight(Objects(swordChance: 0, armourChance: 0), (SwordId, 100));
+            foreach (GameData.Resources.Inventory.RuntimeItem item in session.GetActorInventory(PartyPosition).Items) {
+                item.ItemFlags |= coating;
+            }
+            runtime.Spells = Looks();
+            var seen = new List<SpellVisual>();
+            runtime.PlaySpellVisual = (v, _, to) => { if (to == monster) seen.Add(v); };
+            return (runtime, member, monster, seen);
+        }
+
+        /// <summary>A frosted blade's landed blow flashes Skin of the Dragon's sparkle on the target
+        /// (COMBAT.C:401, CSPELL.C:1039).</summary>
+        [Test]
+        public void AFrostedBladesBlowFlashesTheSparkle() {
+            var (runtime, member, monster, seen) = CoatedFight(0x0400);
+            Assert.IsTrue(runtime.ResolveMelee(member, monster, MeleeAttack.Swing, _ => 0).Hit);
+            Assert.AreEqual(1, seen.Count);
+            Assert.AreEqual(SpellVisualKind.StatusFlash, seen[0].Kind);
+            Assert.AreEqual(new LingeringVisual(LingeringVisualKind.Sparkle, 208), seen[0].Look);
+        }
+
+        /// <summary>A plain blade shows none of them: the control for the test above.</summary>
+        [Test]
+        public void APlainBladesBlowShowsNoCoatingVisual() {
+            var (runtime, member, monster, seen) = CoatedFight(0);
+            Assert.IsTrue(runtime.ResolveMelee(member, monster, MeleeAttack.Swing, _ => 0).Hit);
+            Assert.IsEmpty(seen);
+        }
+
+        /// <summary>While an arena draws the fight they wait for the swing's cue, as the original's follow
+        /// the swing animation; then a fire-coated blade bursts.</summary>
+        [Test]
+        public void AHeldSwingPlaysItsBurstWithTheCue() {
+            var (runtime, member, monster, seen) = CoatedFight(0x0100);
+            runtime.HoldSwingCues = true;
+            Assert.IsTrue(runtime.ResolveMelee(member, monster, MeleeAttack.Swing, _ => 0).Hit);
+            Assert.IsEmpty(seen);
+            runtime.PlayHeldSwingCues();
+            Assert.AreEqual(SpellVisualKind.SparkBurst, seen[0].Kind);
+            Assert.AreEqual(0x6f, seen[0].Colour);
+        }
     }
 }

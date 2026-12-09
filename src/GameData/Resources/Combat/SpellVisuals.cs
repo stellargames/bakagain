@@ -53,6 +53,10 @@ public enum SpellVisualKind {
     /// Firestorm chains to (CSPELL.C:536-541; TASK-1118). Not a spell picture: the arena plays it on
     /// the caster's own sprite.</summary>
     CasterPose,
+    /// <summary>A spell's lingering look on the target for <see cref="SpellVisual.TintFrames"/> frames,
+    /// then gone: <c>cspell_flash_actor_status_effect</c> (CSPELL.C:1039) adds the status, draws ten
+    /// frames and removes it. <see cref="SpellVisual.Look"/> is what it shows.</summary>
+    StatusFlash,
 }
 
 /// <summary>What a combat actor shows every frame while a lingering spell sits on it — the per-frame
@@ -83,7 +87,7 @@ public enum LingeringVisualKind {
 /// <see cref="SpellVisuals.ImpactTintFrames"/>, <see cref="SpellVisuals.TintThroughBurst"/> the whole burst.</remarks>
 public readonly record struct SpellVisual(SpellVisualKind Kind, int Colour = 0, int Spread = 0, int Tint = 0,
     System.Collections.Generic.IReadOnlyList<(int X, int Y)>? Cells = null, int Shape = 0, int TintFrames = 0,
-    bool AtLanding = false) {
+    bool AtLanding = false, LingeringVisual Look = default) {
     public static readonly SpellVisual None = new(SpellVisualKind.None);
 }
 
@@ -183,11 +187,41 @@ public static class SpellVisuals {
     /// <c>knockbackTimer = 100</c> before its burst and the damage call then sets 2 (CBTAIACT.C:125, COMBAT.C:380).</summary>
     public const int TintThroughBurst = -1;
 
+    /// <summary>A coated blade's fire or steelfire burst: colour 0x6f, spread 0xf (COMBAT.C:392-397).</summary>
+    public const int CoatedBlowBurstColour = 0x6f, CoatedBlowBurstSpread = 0xf;
+
+    /// <summary>Frames a status flash holds (CSPELL.C:1046).</summary>
+    public const int StatusFlashFrames = 10;
+
+    /// <summary>
+    /// What a landed blow shows on its target for the damage type it carries: the tail of
+    /// <c>combat_arena_apply_damage</c> (COMBAT.C:392-406), in that order. Only a melee swing or thrust
+    /// passes a coated sword's bits (COMBAT.C:538, :661; <see cref="CombatDamageMask.ForSwing"/>).
+    /// </summary>
+    /// <param name="spellOf">The spell record by number; each flash shows that spell's lingering look.</param>
+    public static System.Collections.Generic.IEnumerable<SpellVisual> OnLandedBlow(int damageMask,
+        System.Func<int, Spell?> spellOf) {
+        if ((damageMask & 0x04) != 0) {
+            yield return new SpellVisual(SpellVisualKind.SparkBurst, CoatedBlowBurstColour, CoatedBlowBurstSpread,
+                AtLanding: true);
+        }
+        // Bit 2 is named CAF_DEAD in canassa; here it is the damage mask, a frosted blade's (slot 0x400).
+        foreach ((int bit, int spell) in new[] { (0x02, 0x17), (0x10, 2), (0x20, 0xd) }) {
+            if ((damageMask & bit) == 0) {
+                continue;
+            }
+            LingeringVisual look = Lingering(spellOf(spell));
+            if (look.Kind != LingeringVisualKind.None) {
+                yield return new SpellVisual(SpellVisualKind.StatusFlash, TintFrames: StatusFlashFrames, Look: look);
+            }
+        }
+    }
+
     /// <summary>What an actor carrying a lingering effect of this spell shows each frame.</summary>
     /// <remarks>Kinds 3/19 (burst particles), 9/13 (orbit), 12 and 16 also have per-frame arms, but
     /// only ever while their one-shot runs — they are drawn by <see cref="OneShot"/>'s sequence. Kind
     /// 8's shake and 14's pose are unreachable: neither spell adds its own status.</remarks>
-    public static LingeringVisual Lingering(Spell spell) {
+    public static LingeringVisual Lingering(Spell? spell) {
         if (spell == null) {
             return default;
         }

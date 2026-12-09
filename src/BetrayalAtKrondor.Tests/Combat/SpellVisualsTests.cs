@@ -166,4 +166,34 @@ public class SpellVisualsTests {
         double mean = Enumerable.Range(0, 2000).Average(_ => SpellParticles.FluxZapTotal(n => rng.Next(n)));
         Assert.InRange(mean, 68, 77);
     }
+
+    // The shipped looks: Candle Glow 2 and Grief 13 are halos (kind 15) in colours 1 and 3, Skin of the
+    // Dragon 23 a sparkle (kind 6) in 208.
+    private static Spell? Shipped(int number) => number switch {
+        2 => Kind(15, 1),
+        13 => Kind(15, 3),
+        0x17 => Kind(6, 208),
+        _ => null,
+    };
+
+    [Fact]
+    public void APlainBlowShowsNothing() =>
+        Assert.Empty(SpellVisuals.OnLandedBlow(CombatDamageMask.BaseSwing, Shipped));
+
+    [Fact]
+    public void EachCoatingShowsItsOwnLookInTheOriginalsOrder() {
+        SpellVisual[] all = SpellVisuals.OnLandedBlow(0x04 | 0x02 | 0x10 | 0x20, Shipped).ToArray();
+        Assert.Equal(new[] { SpellVisualKind.SparkBurst, SpellVisualKind.StatusFlash,
+            SpellVisualKind.StatusFlash, SpellVisualKind.StatusFlash }, all.Select(v => v.Kind));
+        Assert.Equal((0x6f, 0xf), (all[0].Colour, all[0].Spread));
+        Assert.Equal(new LingeringVisual(LingeringVisualKind.Sparkle, 208), all[1].Look);
+        Assert.Equal(new LingeringVisual(LingeringVisualKind.Halo, 1), all[2].Look);
+        Assert.Equal(new LingeringVisual(LingeringVisualKind.Halo, 3), all[3].Look);
+        Assert.All(all.Skip(1), v => Assert.Equal(10, v.TintFrames));
+    }
+
+    [Fact]
+    public void AFrostedSwordsMaskFromItsSlotFlashesTheSparkle() =>
+        Assert.Equal(LingeringVisualKind.Sparkle,
+            SpellVisuals.OnLandedBlow(CombatDamageMask.ForSwing(0x0400), Shipped).Single().Look.Kind);
 }

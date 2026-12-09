@@ -163,6 +163,7 @@ namespace BakAgain.World.Encounters {
             SpellVisualKind.CrystalZap => v.Cells != null
                 ? CrystalZapAsync(null, _crystalRun?.Invoke(to, v.Cells))
                 : CrystalZapAsync(to, _crystalRun?.Invoke(to, null)),
+            SpellVisualKind.StatusFlash => StatusFlashAsync(to, v.Look, v.TintFrames),
             SpellVisualKind.DiamondFired => DiamondFiredAsync(from, v.Cells, v.Shape, v.Colour, v.Spread),
             _ => UniTask.CompletedTask,
         };
@@ -534,6 +535,18 @@ namespace BakAgain.World.Encounters {
             vfx.Bind(look, false, _palette(), _camera, _arenaRotation?.Invoke() ?? Quaternion.identity,
                 () => _anchorOf(who));
             return vfx;
+        }
+
+        /// <summary><c>cspell_flash_actor_status_effect</c> (CSPELL.C:1039): the look for a few frames, then gone.</summary>
+        private async UniTask StatusFlashAsync(Combatant target, LingeringVisual look, int frames) {
+            LingeringSpellVfx flash = Follow(target, look);
+            try {
+                await Frames(frames);
+            } finally {
+                if (flash != null) {
+                    UnityEngine.Object.Destroy(flash.gameObject);
+                }
+            }
         }
 
         /// <summary>Put a per-frame look on a combatant's sprite for as long as it lives.</summary>

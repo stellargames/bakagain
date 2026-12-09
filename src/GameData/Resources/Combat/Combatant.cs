@@ -188,6 +188,10 @@ public sealed class Combatant {
     /// a heavy shot's sparks (CBTAITRN.C:163-172, CBTAIACT.C:115-131; TASK-1124 #5, #8).</summary>
     public System.Collections.Generic.List<SpellVisual> LandingVisuals { get; } = new();
 
+    /// <summary>Visuals held for the end of the swing that struck this combatant: a coated blade's burst
+    /// and flashes (COMBAT.C:392-406), which follow the swing's cue as the original's do.</summary>
+    public System.Collections.Generic.List<SpellVisual> BlowVisuals { get; } = new();
+
     /// <summary>The number to float over this combatant at the next redraw — the damage dealt, 0 for
     /// a blow that landed and did nothing ("miss"), a NEGATIVE value for a type-2 heal's gain
     /// (CSPELL.C:1217, drawn as its magnitude in pens <c>0xEF - frames</c>, CACTOR.C:992-995),
