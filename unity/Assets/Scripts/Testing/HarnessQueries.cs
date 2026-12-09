@@ -92,6 +92,16 @@ namespace BakAgain.Testing {
             return Ok(new Dictionary<string, object> { ["actors"] = actors });
         }
 
+        // The step's own walkability test at any point of the zone: is (x,y)+step along heading ground? The
+        // census's door slice (TASK-1238) asks it for the cells beside each door.
+        private static string Probe(int x, int y, ushort heading, int step) {
+            PartyMovement mv = Resolve<WorldRuntime>()?.Movement;
+            if (mv?.Collision == null) return Refuse("not travelling");
+            mv.Collision.BuildCandidates(x, y, mv.DetailLevel);
+            bool open = mv.Collision.ProbeWalkable(x, y, heading, step, out int kind, out int groundZ);
+            return Ok(new Dictionary<string, object> { ["open"] = open, ["kind"] = kind, ["z"] = groundZ });
+        }
+
         private static string Keyboards() {
             var kb = UnityEngine.InputSystem.Keyboard.current;
             return Ok(new Dictionary<string, object> {
@@ -141,6 +151,10 @@ namespace BakAgain.Testing {
                 case "combatant": return a.Length == 2 ? CombatantAt(a[1]) : Refuse("usage: combatant <letter|p<slot>>");
                 case "keyboard": return Keyboards();
                 case "actors": return WorldActors();
+                case "probe":
+                    return a.Length == 5 && int.TryParse(a[1], out int bx) && int.TryParse(a[2], out int by)
+                        && ushort.TryParse(a[3], out ushort bh) && int.TryParse(a[4], out int bs)
+                        ? Probe(bx, by, bh, bs) : Refuse("usage: probe <x> <y> <heading 0-65535> <step>");
                 default: return Refuse("unknown query " + a[0]);
             }
         }
