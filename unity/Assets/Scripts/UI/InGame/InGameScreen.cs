@@ -360,7 +360,7 @@ namespace BakAgain.UI.InGame {
         private bool FightUnderWay() =>
             _fightUnderWay != null
                 ? _fightUnderWay()
-                : (_resolver?.Resolve(typeof(BakAgain.World.WorldRuntime)) as BakAgain.World.WorldRuntime)?.FightUnderWay ?? true;
+                : World?.FightUnderWay ?? true;
         private Camera _pendingCamera;
         private float _fadeSeconds = 0.15f;
 
@@ -429,6 +429,7 @@ namespace BakAgain.UI.InGame {
             _dialogManager = dialogManager;
             _gameSession = gameSession;
             _resolver = resolver;
+            _world = null;
             _saveGameService = saveGameService;
             _clock = clock;
             _resources = resources;
@@ -713,6 +714,12 @@ namespace BakAgain.UI.InGame {
         // Only for the pit handler's lazy PartyMovement accessor — see the handler list below.
         private VContainer.IObjectResolver _resolver;
 
+        // A DI singleton, resolved once: Update asks for it several times a frame, and each container
+        // lookup allocated ~0.5 KB (TASK-1033).
+        private BakAgain.World.WorldRuntime _world;
+        private BakAgain.World.WorldRuntime World =>
+            _world ??= _resolver?.Resolve(typeof(BakAgain.World.WorldRuntime)) as BakAgain.World.WorldRuntime;
+
         private void AttachContent() {
             VisualElement root = _document?.rootVisualElement;
             if (root == null || _worldView != null) {
@@ -726,12 +733,12 @@ namespace BakAgain.UI.InGame {
             _worldView = new WorldViewportView(_fullScreen, _logger);
             _worldView.SetWorldCamera(_pendingCamera);
             // Every new texture changes the camera's aspect, and the Enhanced lens follows it.
-            _worldView.RenderTextureChanged += () => _resolver?.Resolve<BakAgain.World.WorldRuntime>()?.RefreshTravelFov();
+            _worldView.RenderTextureChanged += () => World?.RefreshTravelFov();
             _worldView.Attach(root);
             var interactionHandlers = new System.Collections.Generic.List<BakAgain.World.Interaction.IWorldInteractionHandler> {
                 new BakAgain.World.Interaction.ContainerInteractionHandler(
                     _gameSession, _dialogManager, _inventoryMenu, _navigator, _puzzles, _clock,
-                    (x, y) => _resolver?.Resolve<BakAgain.World.WorldRuntime>()
+                    (x, y) => World
                         ?.PlayChestExplosionAsync(x, y) ?? UniTask.CompletedTask,
                     () => _resolver?.Resolve(typeof(BakAgain.UI.Navigation.IScreenFade))
                         as BakAgain.UI.Navigation.IScreenFade),
@@ -741,7 +748,7 @@ namespace BakAgain.UI.InGame {
                     _gameSession, _dialogManager, _inventoryMenu, _navigator, _locations,
                     // Lazily, for the reason spelled out on the pit handler below: the fight lives
                     // on WorldRuntime, which is built at a different moment from this list.
-                    (x, y) => _resolver?.Resolve<BakAgain.World.WorldRuntime>()
+                    (x, y) => World
                         ?.FireTrapEncounterAt(x, y) ?? BakAgain.World.Hotspots.HotspotService.TrapDispatch.Proceed),
                 new BakAgain.World.Interaction.TraversalInteractionHandler(
                     _gameSession, _dialogManager, _inventoryMenu, _navigator),
@@ -750,7 +757,7 @@ namespace BakAgain.UI.InGame {
                 // WorldRuntime, which is built at a different moment from this list.
                 new BakAgain.World.Interaction.TunnelInteractionHandler(
                     _gameSession, _dialogManager,
-                    (x, y) => _resolver?.Resolve<BakAgain.World.WorldRuntime>()
+                    (x, y) => World
                         ?.FireZoneCrossingAt(x, y) ?? false),
                 new BakAgain.World.Interaction.RiftMachineInteractionHandler(
                     _gameSession, _dialogManager),
@@ -758,7 +765,7 @@ namespace BakAgain.UI.InGame {
                     _gameSession, _dialogManager),
                 new BakAgain.World.Interaction.GraveInteractionHandler(
                     _gameSession, _dialogManager, _inventoryMenu, _navigator,
-                    (x, y) => _resolver?.Resolve<BakAgain.World.WorldRuntime>()
+                    (x, y) => World
                         ?.FireTrapEncounterAt(x, y) ?? BakAgain.World.Hotspots.HotspotService.TrapDispatch.Proceed),
                 // *** RESOLVED LAZILY, WHICH IS WHY THERE IS NO WIRING MOMENT. *** The pit crossing
                 // is the only click that MOVES the party, and PartyMovement is built during the
@@ -769,7 +776,7 @@ namespace BakAgain.UI.InGame {
                 // so asking for it on demand sidesteps the ordering entirely.
                 new BakAgain.World.Interaction.PitInteractionHandler(
                     _gameSession, _dialogManager,
-                    () => _resolver?.Resolve<BakAgain.World.WorldRuntime>()?.Movement),
+                    () => World?.Movement),
             };
             // Same document root WorldViewportView.Attach got — picking must map through the same
             // on-screen box the viewport itself was drawn into, so both resolve the stage from this
@@ -788,10 +795,10 @@ namespace BakAgain.UI.InGame {
                 combatantAtPoint: p => _combatantAtPoint?.Invoke(p),
                 hoverPointOverride: () => TouchInputState.Instance?.CombatHoverScreenPoint,
                 // Resolved on demand for the reason the trap springers above are (TASK-795).
-                hintEncounter: (member, isPrimary) => _resolver?.Resolve<BakAgain.World.WorldRuntime>()
+                hintEncounter: (member, isPrimary) => World
                     ?.HintEncounter(member.EncounterNumber, member.CreatureNumber, isPrimary),
                 // The corpse reach shrinks underground (WCURSOR.C:225-229).
-                underground: () => _resolver?.Resolve<BakAgain.World.WorldRuntime>()?.Underground ?? false,
+                underground: () => World?.Underground ?? false,
                 anchorDialog: p => _dialogManager?.SetWorldAnchor(p),
                 lootCorpse: (corpse, isPrimary) => {
                     if (corpse == null || _pendingCamera == null) {
@@ -802,7 +809,7 @@ namespace BakAgain.UI.InGame {
                         * BakAgain.World.Converters.BakCoordinateConverter.WorldScale);
                     // Resolved on demand: a body can be clicked before this session's first fight -- one
                     // a save was loaded beside, or one a dialog left (TASK-1170).
-                    _resolver?.Resolve<BakAgain.World.WorldRuntime>()
+                    World
                         ?.LootCorpse(corpse.RosterSlot, corpse.EncounterNumber, fine, isPrimary);
                 });
 
@@ -1784,8 +1791,7 @@ namespace BakAgain.UI.InGame {
         private bool AFightIsRunning() =>
             _inCombat != null
                 ? _inCombat()
-                : (_resolver?.Resolve(typeof(BakAgain.World.WorldRuntime))
-                    as BakAgain.World.WorldRuntime)?.FightInProgress ?? false;
+                : World?.FightInProgress ?? false;
 
         // Update runs every frame and the exit is asynchronous, so without this the menu
         // transition would be started once per frame until it completed.
@@ -1808,8 +1814,7 @@ namespace BakAgain.UI.InGame {
         /// (<see cref="GameData.Resources.World.CameraLift.MeasuredSecondsPerStep"/>).
         /// </remarks>
         private async UniTaskVoid LiftCameraAsync() {
-            BakAgain.World.WorldRuntime world = _resolver?.Resolve(typeof(BakAgain.World.WorldRuntime))
-                as BakAgain.World.WorldRuntime;
+            BakAgain.World.WorldRuntime world = World;
             Camera cam = world?.WorldCamera;
             if (cam == null || world.Movement == null) {
                 return;
@@ -2055,7 +2060,7 @@ namespace BakAgain.UI.InGame {
         }
 
         private void TickMouseLook(bool travelling) {
-            TickCombatCamera(_resolver?.Resolve(typeof(BakAgain.World.WorldRuntime)) as BakAgain.World.WorldRuntime,
+            TickCombatCamera(World,
                 StartsOnWorld);
             bool lookOn = travelling && _movement != null && _gameSession != null
                 && GameOptions.IsOn(EnhancedFeature.MouseLook);
@@ -2208,7 +2213,7 @@ namespace BakAgain.UI.InGame {
                     // the original on dir.G01/SAVE13: it refused with that line where we rested the
                     // party down to 7/55, 3/40 and 27/60 health with no stamina and no rations left.
                     // Resolved lazily for the reason the interaction handlers above are.
-                    if (_resolver?.Resolve<BakAgain.World.WorldRuntime>()?.CampIsWatched() == true) {
+                    if (World?.CampIsWatched() == true) {
                         _dialogManager?.ShowById(
                             (int)GameData.Resources.World.CampRefusal.WatchedDialogId).Forget();
                         break;
