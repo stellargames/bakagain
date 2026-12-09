@@ -886,9 +886,10 @@ namespace BakAgain.World.Scenes {
                 return;
             }
 
-            // The chest image: this is a fixed thing in a scene, which is what the original's
-            // container image resolution comes down to for a location.
-            _inventoryMenu.SetContainer(container, GameData.Resources.World.WorldEntityType.Container);
+            // The bag image, not a chest: INVENTOR.C:286 switches on ts_get_shape(world_item_id)->kind,
+            // and every scene container (zone 15, all 98 in STARTUP) carries world item 0, whose kind
+            // is Ground (or MineCorridor underground) -> the default #0. Seen live at GDS2E's hole.
+            _inventoryMenu.SetContainer(container, GameData.Resources.World.WorldEntityType.Ground);
             await RaiseScreenAsync(_inventoryMenu);
         }
 
