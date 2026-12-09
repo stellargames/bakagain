@@ -132,7 +132,9 @@ namespace BakAgain.UI.InGame {
             } else {
                 _loader.Built += OnLoaderBuilt;
             }
-            _movementDriver = new ClassicMovementDriver(_document, Movement, _gameplay, _pointer);
+            _movementDriver = new ClassicMovementDriver(_document, Movement, _gameplay, _pointer,
+                zoom: id => Zoom(id == ZoomUpActionId ? LocalMapScreen.MapAction.ZoomUpOneStep
+                    : LocalMapScreen.MapAction.ZoomDownOneStep, checkRange: true));
             ApplyMapCamera();
             ApplyMapLens();
             ShowAutomap();

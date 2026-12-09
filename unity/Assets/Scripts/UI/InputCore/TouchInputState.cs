@@ -116,8 +116,12 @@ namespace BakAgain.UI.InputCore {
         public static bool LongPressApplies(int actionId) =>
             actionId != 72 && actionId != 75 && actionId != 77 && actionId != 80;
 
+        /// <summary>The compass arrows and the overhead map's zoom stones (0x49, 0x51): a held one repeats,
+        /// so its release click must not add one more.</summary>
+        public static bool RepeatsWhenHeld(int actionId) => !LongPressApplies(actionId) || actionId == 0x49 || actionId == 0x51;
+
         public SelectRoute TakeSelectRoute(int actionId = -1) {
-            if (SwallowNextArrowClick && actionId >= 0 && !LongPressApplies(actionId)) {
+            if (SwallowNextArrowClick && actionId >= 0 && RepeatsWhenHeld(actionId)) {
                 SwallowNextArrowClick = false;
                 return SelectRoute.Swallow;
             }

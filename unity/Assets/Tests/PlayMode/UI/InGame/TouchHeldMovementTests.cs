@@ -67,6 +67,24 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
             Assert.IsTrue(_state.SwallowNextArrowClick, "and the release click must not add a step");
         }
 
+        /// <summary>The overhead map's zoom stones repeat when held, as the original's do (MAP.C:252-273,
+        /// the same 0x5a arm as the arrows; TASK-1230 D11).</summary>
+        [Test]
+        public void AHeldZoomStoneRepeatsAfterTheDeadTimeAndSwallowsItsRelease() {
+            float dt = 1f / 60f;
+            var zooms = new System.Collections.Generic.List<int>();
+            var dead = new FakePointer { IsPresent = false, CanPointOverride = true };
+            var driver = new ClassicMovementDriver(null, null, new FakeGameplayInput(), dead, () => dt, zoom: zooms.Add);
+            _state.PressHold(ClassicMovementDriver.ZoomDown, reqArrow: true);
+            driver.Tick(active: true);
+            Assert.AreEqual(0, zooms.Count, "the stone's own click (on release) takes the first step");
+            dt = DeadTime + 0.01f;
+            driver.Tick(active: true);
+            CollectionAssert.AreEqual(new[] { ClassicMovementDriver.ZoomDown }, zooms, "past the dead time the hold repeats");
+            Assert.AreEqual(SelectRoute.Swallow, _state.TakeSelectRoute(ClassicMovementDriver.ZoomDown),
+                "and the release click must not add a step");
+        }
+
         [Test]
         public void ReleasingStops() {
             var (driver, session) = Build(() => 1f / 60f);

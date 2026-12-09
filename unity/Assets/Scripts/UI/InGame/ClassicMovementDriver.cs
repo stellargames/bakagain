@@ -69,6 +69,10 @@ namespace BakAgain.UI.InGame {
         private readonly IPointer _pointer;
         private readonly System.Func<float> _deltaSeconds;
         private readonly System.Func<bool> _continuous;
+        // The overhead map's zoom entries repeat when held too (MAP.C:252-273, the same 0x5a arm).
+        private readonly System.Action<int> _zoom;
+        internal const int ZoomUp = 0x49;
+        internal const int ZoomDown = 0x51;
         private int _heldAction = -1;
         // Enhanced continuous walking: a press commits to one preference step's worth of glide steps,
         // so a short tap covers the ground a Classic tap does.
@@ -86,13 +90,14 @@ namespace BakAgain.UI.InGame {
         /// back glide while held instead of stepping. Null is the faithful game.</param>
         public ClassicMovementDriver(UIDocument document, PartyMovement movement,
             IGameplayInput gameplay, IPointer pointer, System.Func<float> deltaSeconds = null,
-            System.Func<bool> continuous = null) {
+            System.Func<bool> continuous = null, System.Action<int> zoom = null) {
             _document = document;
             _movement = movement;
             _gameplay = gameplay;
             _pointer = pointer;
             _deltaSeconds = deltaSeconds ?? (() => Time.deltaTime);
             _continuous = continuous;
+            _zoom = zoom;
         }
 
         /// <summary>
@@ -226,6 +231,8 @@ namespace BakAgain.UI.InGame {
                 case MoveBackward: _movement?.MoveBackward(); break;
                 case TurnLeft: _movement?.TurnLeft(); break;
                 case TurnRight: _movement?.TurnRight(); break;
+                case ZoomUp:
+                case ZoomDown: _zoom?.Invoke(action); break;
             }
         }
 
@@ -275,13 +282,14 @@ namespace BakAgain.UI.InGame {
         private static bool IsHeldReqArrow(int action) =>
             TouchInputState.Instance is TouchInputState t && t.HeldIsReqArrow && t.HeldTouchAction == action;
 
-        private static bool TryMovementAction(string name, string prefix, out int actionId) {
+        private bool TryMovementAction(string name, string prefix, out int actionId) {
             actionId = -1;
             return !string.IsNullOrEmpty(name) && name.StartsWith(prefix)
                 && int.TryParse(name.Substring(prefix.Length), out actionId) && IsMovementAction(actionId);
         }
 
-        private static bool IsMovementAction(int id) =>
-            id == MoveForward || id == MoveBackward || id == TurnLeft || id == TurnRight;
+        private bool IsMovementAction(int id) =>
+            id == MoveForward || id == MoveBackward || id == TurnLeft || id == TurnRight
+            || (_zoom != null && (id == ZoomUp || id == ZoomDown));
     }
 }
