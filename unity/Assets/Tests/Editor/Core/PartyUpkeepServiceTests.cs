@@ -134,6 +134,19 @@ namespace BakAgain.Tests.Editor.Core {
         }
 
         [Test]
+        public void AQueuedAnnouncementHoldsTheWorldUntilItIsDropped() {
+            // TASK-1112 row 9: the travel screen keeps the light and captions while this is true.
+            Assert.That(_upkeep.AnnouncementsHoldTheWorld, Is.False, "nothing queued yet");
+            ConditionEngine.Apply(_session.ConditionsOf(1), ActorCondition.Poisoned, 20);
+            _clock.AdvanceHours(1);
+            Assert.That(_upkeep.AnnouncementsHoldTheWorld, Is.True);
+
+            _clock.LoadTimers(null, 0);
+
+            Assert.That(_upkeep.AnnouncementsHoldTheWorld, Is.False);
+        }
+
+        [Test]
         public void NearDeathOnEveryMemberPutsThePartyDown_AndHealingOneLiftsIt() {
             // TASK-505: the hourly and daily upkeep write Near-death through ConditionEngine.Apply and
             // nothing recomputed the party-down byte there, so a party that collapsed while camping

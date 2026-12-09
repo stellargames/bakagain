@@ -1101,7 +1101,11 @@ namespace BakAgain.UI.InGame {
             HandleTouchLongPress();
             ClearTouchTargetingAfterAFight();
             HandleTouchCursor();
-            _effectCaption?.Refresh();
+            // The hour's "yawned" text comes before the light and the captions change (TASK-1112 row 9).
+            bool announcing = _afflictionUpkeep?.AnnouncementsHoldTheWorld ?? false;
+            if (!announcing) {
+                _effectCaption?.Refresh();
+            }
             RefreshCombatChrome();
             RefreshShootPanel();
             TurnActingCombatantToCursor();
@@ -1109,7 +1113,9 @@ namespace BakAgain.UI.InGame {
             // a source moves AND recomputes on the clock, and a source that flickers (dragon's
             // breath) changes without anything setting a flag. Recomputing is a handful of integer
             // operations and three global shader writes.
-            _lighting?.Refresh();
+            if (!announcing) {
+                _lighting?.Refresh();
+            }
             RefreshFollowRoadState();
             RefreshBookmarkState();
             RefreshEncampButtonFace();

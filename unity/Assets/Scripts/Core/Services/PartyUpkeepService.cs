@@ -148,6 +148,11 @@ namespace BakAgain.Core.Services {
         public System.Collections.Generic.IReadOnlyCollection<ConditionAnnouncements.Announcement>
             PendingAnnouncements => _announcements;
 
+        /// <summary>An hour's announcement is queued or on screen. The original plays it modally inside
+        /// the hourly tick, before <c>timerpool_tick</c> and <c>palette_daylight_tick</c>
+        /// (GSTATE.C:402-406), so the light and the spell captions wait for it (TASK-1112 row 9).</summary>
+        public bool AnnouncementsHoldTheWorld => _announcing || _announcements.Count > 0;
+
         /// <summary>
         /// The tail of <c>gstate_hourly_tick</c>: <c>if (arg0 &amp;&amp; (bPartyDirtyFlags &amp; 2))
         /// evtcond_pty_dirty_flags_process()</c> (TASK-500).
