@@ -48,8 +48,7 @@ namespace BakAgain.Editor.Build {
                     options = BuildOptions.Development,
                 };
                 BuildReport report = BuildPipeline.BuildPlayer(options);
-                File.WriteAllText(resultPath, $"{report.summary.result} errors={report.summary.totalErrors} "
-                    + $"size={report.summary.totalSize} time={report.summary.totalTime}\n");
+                File.WriteAllText(resultPath, $"{report.summary.result} " + LinuxDevBuild.ResultDetail(report));
             } catch (System.Exception e) {
                 File.WriteAllText(resultPath, "FAILED " + e + "\n");
                 Debug.LogException(e);

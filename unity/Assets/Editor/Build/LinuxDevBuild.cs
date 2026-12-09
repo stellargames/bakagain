@@ -50,6 +50,22 @@ namespace BakAgain.Editor.Build {
             Build(before);
         }
 
+        /// <summary>The rest of result.txt's first line, then the build's error messages, one per line, so a
+        /// failed build says why without the Editor log.</summary>
+        internal static string ResultDetail(BuildReport report) {
+            var text = new System.Text.StringBuilder($"errors={report.summary.totalErrors} "
+                + $"warnings={report.summary.totalWarnings} size={report.summary.totalSize} "
+                + $"time={report.summary.totalTime}\n");
+            foreach (BuildStep step in report.steps) {
+                foreach (BuildStepMessage message in step.messages) {
+                    if (message.type == LogType.Error || message.type == LogType.Exception) {
+                        text.Append(message.content).Append('\n');
+                    }
+                }
+            }
+            return text.ToString();
+        }
+
         static void Build(BuildTarget before) {
             string resultPath = Path.Combine(OutputDirectory, "result.txt");
             BuildTargetGroup beforeGroup = BuildPipeline.GetBuildTargetGroup(before);
@@ -69,8 +85,7 @@ namespace BakAgain.Editor.Build {
                     options = BuildOptions.Development,
                 });
                 string word = report.summary.result == BuildResult.Succeeded ? "Succeeded" : "FAILED " + report.summary.result;
-                File.WriteAllText(resultPath, $"{word} errors={report.summary.totalErrors} "
-                    + $"size={report.summary.totalSize} time={report.summary.totalTime}\n");
+                File.WriteAllText(resultPath, word + " " + ResultDetail(report));
             } catch (System.Exception e) {
                 File.WriteAllText(resultPath, "FAILED " + e + "\n");
                 Debug.LogException(e);
