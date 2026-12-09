@@ -37,6 +37,9 @@ namespace BakAgain.Core.Services {
         private GameData.Resources.Location.TeleportDestinationSet _teleportDestinations;
         private readonly GameData.Resources.Location.PendingTeleport _teleport;
 
+        /// <summary>Whether a dialog action has queued a move that opens a location scene.</summary>
+        public bool SceneQueued => _teleport?.HasScene ?? false;
+
         /// <param name="provider">
         /// Optional so a dialog driven from a test still runs — a dialog's behaviour does not depend
         /// on its audio. Music needs it; sound effects go through

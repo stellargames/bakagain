@@ -372,6 +372,7 @@ namespace BakAgain.World.Scenes {
             } else {
                 // The scene loop's own fade, step 4 (TOWNSCN.C:377, :404), not the world's.
                 await Fade.FadeOutAsync(BakAgain.UI.Navigation.ScreenFade.LocationDurationSeconds);
+                dialogs?.ClearDialog(); // a page the way in left drawn (BuildingInteractionHandler) goes under the black
                 try {
                     await PresentAsync(scene, tags, sceneNumber, sub);
                 } finally {

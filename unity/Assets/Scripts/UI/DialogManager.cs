@@ -2796,7 +2796,10 @@ namespace BakAgain.UI {
                     _executor?.PlayAfterPageAudio(entry);
                     return -1;
                 } finally {
-                    if (keepPanel || _leavePagesDrawn > 0) {
+                    // A page whose play queued a location scene stays up until that scene's fade covers it:
+                    // the original's world loop runs the queued scene (WORLDLP.C:94-95) before it next draws
+                    // (:102-143), so the page is not repainted away. LocationScenePlayer clears it (TASK-1110 row 4).
+                    if (keepPanel || _leavePagesDrawn > 0 || (_executor?.SceneQueued ?? false)) {
                         ReleaseInputKeepingPanel(mine);
                     } else {
                         Deactivate(mine);
