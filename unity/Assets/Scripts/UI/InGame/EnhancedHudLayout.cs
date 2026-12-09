@@ -19,7 +19,7 @@ namespace BakAgain.UI.InGame {
         /// <summary>The REQ elements one screen's HUD moves: travel's REQ_MAIN or the map's REQ_MAP.</summary>
         public sealed class Elements {
             public string[] Portraits, Buttons, Arrows;
-            /// <summary>Travel only: REQ_MAP has no spell plaque.</summary>
+            /// <summary>The active-spell plaque and its runes: both screens draw it (MAP.C:154 -> SPELLFX.C:379).</summary>
             public bool SpellBar;
         }
 
@@ -33,7 +33,7 @@ namespace BakAgain.UI.InGame {
         };
 
         public static readonly Elements Map = new() {
-            Portraits = PortraitNames, Arrows = ArrowNames, SpellBar = false,
+            Portraits = PortraitNames, Arrows = ArrowNames, SpellBar = true,
             Buttons = new[] { "toggle_19", "imagebutton_33", "imagebutton_73", "imagebutton_81", "imagebutton_18", "imagebutton_50" },
         };
 

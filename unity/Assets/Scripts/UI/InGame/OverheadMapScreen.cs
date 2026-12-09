@@ -63,6 +63,7 @@ namespace BakAgain.UI.InGame {
         private Core.Services.GameClock _clock;
         private FullScreenViewport _fullScreen;
         private EnhancedHudLayout _hud;
+        private SpellEffectCaptionView _effectCaption;
         private MapViewControl _view;
         private readonly GameData.Resources.Layout.EnhancedMapLayout _mapLayout = new();
         private readonly GameData.Resources.Layout.EnhancedTravelLayout _travelLayout = new();
@@ -185,6 +186,10 @@ namespace BakAgain.UI.InGame {
                 _compass = new CompassView(_session, _resources);
                 _compass.BuildAsync(CanonicalStage.GetOrCreate(root, _loader.Frame), compassRect, this).Forget();
             }
+
+            // The active-spell plaque, drawn on the map as on travel (MAP.C:154/178/192 -> SPELLFX.C:379-405).
+            _effectCaption = new SpellEffectCaptionView(_session, _resources, _logger);
+            _effectCaption.BuildAsync(CanonicalStage.GetOrCreate(root, _loader.Frame), this).Forget();
 
             _partyHeads = new PartyHeadsView(_session, _resources);
             _partyHeads.Attach(root);
@@ -393,6 +398,8 @@ namespace BakAgain.UI.InGame {
             _partyHeads?.Dispose();
             _partyHeads = null;
             _compass = null;
+            _effectCaption?.Dispose();
+            _effectCaption = null;
             // The marker goes with the viewport element it hangs off; drop the handle so a re-show
             // rebuilds it rather than pointing at a detached element.
             _marker = null;
@@ -520,6 +527,10 @@ namespace BakAgain.UI.InGame {
             ToggleNorthUpIfAsked(ownsInput);
             // The HUD is shown while the walk plays: the original walks inside the travel chrome.
             _hud?.Sync(_fullScreen != null && _fullScreen.Active, onTop);
+            _effectCaption?.Refresh();
+            if (_hud != null) {
+                _effectCaption?.SetVisible(!_hud.Applied || _hud.Shown, onlyWithRunes: _hud.Applied);
+            }
             OpenCheatChestOnALongHold(ownsInput);
             CloseOnAWorldExitRequest(ownsInput);
             CloseWhenAFightStarts();
