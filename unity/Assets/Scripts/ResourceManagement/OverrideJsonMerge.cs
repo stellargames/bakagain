@@ -55,9 +55,11 @@ namespace BakAgain.ResourceManagement {
         /// <param name="settings">The settings the non-merged override path would have used.</param>
         /// <param name="prepareOverlay">Optional per-type tidying of the parsed document before the merge
         /// (the creature animation rules re-key their animations by name).</param>
+        /// <param name="keyedMerge">Optional merge of the parts found by a key, given the baseline and the document;
+        /// it takes what it applied out of the document (STARTUP's containers, <see cref="StartupOverlay"/>).</param>
         public static object OntoBaseline(
             string json, object baseline, Type resourceType, JsonSerializerSettings settings,
-            Action<JObject> prepareOverlay = null) {
+            Action<JObject> prepareOverlay = null, Action<JObject, JObject> keyedMerge = null) {
             if (baseline == null) {
                 throw new ArgumentNullException(nameof(baseline));
             }
@@ -84,6 +86,8 @@ namespace BakAgain.ResourceManagement {
             }
 
             prepareOverlay?.Invoke(overlayObject);
+            // Parts of a document found by a key rather than an index (STARTUP's containers), merged first.
+            keyedMerge?.Invoke(merged, overlayObject);
 
             // Diagnostics only — reported BEFORE the merge, against the untouched baseline, and
             // with no influence on what the merge then does. See ReportAuthoringProblems.

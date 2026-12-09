@@ -117,27 +117,15 @@ namespace BakAgain.ResourceManagement {
                 return LoadCreaturePackage(path, resourceId);
             }
 
+            // STARTUP.GAM: a mod names only what it changes, merged onto the player's own file (TASK-1121).
+            if (resourceType == typeof(GameData.Resources.Data.SaveGame)
+                && string.Equals(resourceId, "STARTUP.GAM", StringComparison.OrdinalIgnoreCase)
+                && ShippedStartup() is { } startup) {
+                return MergeLayers(resourceId, resourceType, path, startup, StartupOverlay.MergeContainersByLocation);
+            }
+
             if (ShippedBaselines.TryGetValue(resourceType, out Func<string, object> createBaseline)) {
-                // Every layer's document applies, bottom-up (mod system spec 4.4), so two mods
-                // changing different fields of one table both take effect.
-                IReadOnlyList<string> layers =
-                    OverrideResourceLocator.TryMapKey(resourceId, resourceType, out string directory, out IReadOnlyList<string> filenames)
-                        ? OverrideResourceLocator.FindAll(directory, filenames[0])
-                        : Array.Empty<string>();
-                object merged = createBaseline(resourceId);
-                foreach (string layer in layers.Count > 0 ? layers : new[] { path }) {
-                    // A broken document from one mod costs only that layer, not the table.
-                    try {
-                        merged = OverrideJsonMerge.OntoBaseline(
-                            File.ReadAllText(layer), merged, resourceType, JsonSettings,
-                            resourceType == typeof(GameData.Resources.Animation.CreatureAnimationRules)
-                                ? CreatureAnimationOverlay.Normalise
-                                : null);
-                    } catch (Exception e) {
-                        Logger.LogError("Override {Path} skipped: {Reason}", layer, e.Message);
-                    }
-                }
-                return merged;
+                return MergeLayers(resourceId, resourceType, path, createBaseline(resourceId), null);
             }
 
             object loaded = JsonConvert.DeserializeObject(File.ReadAllText(path), resourceType, JsonSettings);
@@ -146,6 +134,39 @@ namespace BakAgain.ResourceManagement {
                 GameData.Resources.Dialog.DialogTextRuns.ToRuntime(modDialog);
             }
             return loaded;
+        }
+
+        /// <summary>Every layer's document merged onto <paramref name="baseline"/>, bottom-up (mod system spec 4.4), so
+        /// two mods changing different fields of one table both take effect.</summary>
+        private static object MergeLayers(string resourceId, Type resourceType, string path, object baseline,
+            Action<Newtonsoft.Json.Linq.JObject, Newtonsoft.Json.Linq.JObject> keyedMerge) {
+            IReadOnlyList<string> layers =
+                OverrideResourceLocator.TryMapKey(resourceId, resourceType, out string directory, out IReadOnlyList<string> filenames)
+                    ? OverrideResourceLocator.FindAll(directory, filenames[0])
+                    : Array.Empty<string>();
+            object merged = baseline;
+            foreach (string layer in layers.Count > 0 ? layers : new[] { path }) {
+                // A broken document from one mod costs only that layer, not the table.
+                try {
+                    merged = OverrideJsonMerge.OntoBaseline(
+                        File.ReadAllText(layer), merged, resourceType, JsonSettings,
+                        resourceType == typeof(GameData.Resources.Animation.CreatureAnimationRules)
+                            ? CreatureAnimationOverlay.Normalise
+                            : null,
+                        keyedMerge);
+                } catch (Exception e) {
+                    Logger.LogError("Override {Path} skipped: {Reason}", layer, e.Message);
+                }
+            }
+            return merged;
+        }
+
+        /// <summary>The player's own STARTUP.GAM, the baseline a mod's STARTUP.json merges onto; null without one.</summary>
+        private static GameData.Resources.Data.SaveGame ShippedStartup() {
+            string file = GameData.Setup.GameFolder.Find(BakResourceSettings.GamePath, "STARTUP.GAM");
+            if (file == null) return null;
+            using FileStream stream = File.OpenRead(file);
+            return new ResourceExtraction.Extractors.SaveGameExtractor().Extract("STARTUP.GAM", stream);
         }
 
         /// <summary>

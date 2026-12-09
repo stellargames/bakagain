@@ -54,6 +54,19 @@ exactly this layout.
 - **Data documents** (`<EXT>/<NAME>.json`) are merged onto the game's own data where the type
   supports it: objects key by key, `null` leaves a value alone, item records (`ObjectInfo`) by their
   `Number`. Any other type is replaced whole.
+- **The new game's starting state** (`GAM/STARTUP.json`) is merged onto the player's own
+  STARTUP.GAM, so name only what you change. Party packs, chests and shops are found by their
+  `Location` (every field of it), zones by `ZoneNumber`; a container's `Items` replaces its list and
+  `NumberOfItems` follows unless you give it. A location the game does not have is added. Start from
+  `ResourceExtractor`'s `STARTUP.savegame.json` to see the names. Locklear's pack, for example:
+
+  ```json
+  { "Data": { "ZoneContainerStateData": { "Zones": [ { "ZoneNumber": 0, "Containers": [
+    { "Location": { "Zone": 0, "MinChapter": 0, "MaxChapter": 10, "WorldItemId": 0, "X": 1, "Y": 0, "ActorNumber": 1 },
+      "Items": [ { "ObjectId": 72, "Variable": 6, "ItemFlags": 0 } ] } ] } ] } } }
+  ```
+
+  The chapter's start data (`DAT/CHAP<n>.json`: gold, time, place) still applies on top, as in the original.
 - **Combat tables** (`DAT/AFFINITY.json`): the class-against-weapon modifiers, each creature's
   weaknesses and resistances, and the monsters' flee thresholds. The game ships its own copy
   (`src/GameData/Content/combat-affinity.json` in the source); copy that and edit it. It is replaced
