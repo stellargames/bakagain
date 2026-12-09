@@ -1735,6 +1735,19 @@ namespace BakAgain.UI.InGame {
         /// </remarks>
         // The map gave way to a fight that started on it; the original's map loop resumes after the
         // fight (MAP.C:214), so the map comes back once the travel view owns input again.
+        /// <summary>The same reopen, awaited under the fade's black so the map is up before the world shows.
+        /// Waits a few frames for the combat menus to let go of the stack; past that, Update's reopen takes it.</summary>
+        internal async UniTask ReopenTheMapUnderBlackAsync() {
+            for (int frame = 0; frame < 30 && _overheadMap != null && _overheadMap.ReopenAfterFight; frame++) {
+                if (!AFightIsRunning() && _travelHost != null && _travelHost.IsInputActive) {
+                    _overheadMap.ReopenAfterFight = false;
+                    await _navigator.Push(_overheadMap);
+                    return;
+                }
+                await UniTask.Yield();
+            }
+        }
+
         private void ReopenTheMapAfterAFight() {
             if (_overheadMap == null || !_overheadMap.ReopenAfterFight || AFightIsRunning()
                 || _travelHost == null || !_travelHost.IsInputActive) {

@@ -5745,6 +5745,11 @@ using GameData.Resources.Scene;
             SwapArenaThroughFadeAsync(entering, afterSwap, entryDialogId, afterFadeIn, afterEntryLine).Forget();
         }
 
+        /// <summary>Runs under black once the arena is left, before the world fades back: the map a fight
+        /// interrupted is raised there, so travel never shows between the arena and the map (MAP.C:213-214
+        /// runs the fight inside the map loop; TASK-1230 D13).</summary>
+        public Func<UniTask> BeforeFadeBack { get; set; }
+
         private async UniTaskVoid SwapArenaThroughFadeAsync(bool entering, Action afterSwap,
             uint entryDialogId = 0, Action afterFadeIn = null, Action afterEntryLine = null) {
             // *** THE ENTRY LINE COMES FIRST, AND OVER THE TRAVEL VIEW. ***
@@ -5765,6 +5770,9 @@ using GameData.Resources.Scene;
                 }
 
                 afterSwap?.Invoke();
+                if (!entering && BeforeFadeBack != null) {
+                    await BeforeFadeBack();
+                }
             } finally {
                 // *** IN THE finally. *** A swap that throws must still uncover the screen; without
                 // this the game would be left under an opaque black rectangle with no way back,
