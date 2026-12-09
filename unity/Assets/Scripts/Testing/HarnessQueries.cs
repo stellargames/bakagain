@@ -63,6 +63,35 @@ namespace BakAgain.Testing {
             };
         }
 
+        // Every encounter actor drawn on the travel map (not the arena): whether it can be seen at all. The
+        // census (TASK-1238) reads this per place; a player's "the enemies are invisible" is one of these
+        // with no texture, a disabled renderer, an inactive root, or a zero-size quad.
+        private static string WorldActors() {
+            var actors = new List<object>();
+            foreach (MeshRenderer r in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include)) {
+                Transform t = r.transform;
+                if (!t.name.StartsWith("Encounter ") || t.parent == null || t.parent.name != "EncounterActors") continue;
+                Material m = r.sharedMaterial;
+                Texture tex = m == null ? null : m.mainTexture;
+                Mesh mesh = r.GetComponent<MeshFilter>()?.sharedMesh;
+                actors.Add(new Dictionary<string, object> {
+                    ["name"] = t.name,
+                    ["active"] = t.gameObject.activeInHierarchy,
+                    ["rootActive"] = t.parent.gameObject.activeSelf,
+                    ["enabled"] = r.enabled,
+                    ["texture"] = tex == null ? "" : tex.name,
+                    ["w"] = tex == null ? 0 : tex.width,
+                    ["h"] = tex == null ? 0 : tex.height,
+                    ["vertices"] = mesh == null ? 0 : mesh.vertexCount,
+                    ["scale"] = t.lossyScale.x * t.lossyScale.y,
+                    ["alpha"] = m != null && m.HasProperty("_Color") ? m.color.a : 1f,
+                    ["seen"] = r.isVisible,
+                    ["x"] = t.position.x, ["z"] = t.position.z,
+                });
+            }
+            return Ok(new Dictionary<string, object> { ["actors"] = actors });
+        }
+
         private static string Keyboards() {
             var kb = UnityEngine.InputSystem.Keyboard.current;
             return Ok(new Dictionary<string, object> {
@@ -111,6 +140,7 @@ namespace BakAgain.Testing {
                         ? CastPixel(sid, pw) : Refuse("usage: castpx <spellId|-1> <power>");
                 case "combatant": return a.Length == 2 ? CombatantAt(a[1]) : Refuse("usage: combatant <letter|p<slot>>");
                 case "keyboard": return Keyboards();
+                case "actors": return WorldActors();
                 default: return Refuse("unknown query " + a[0]);
             }
         }
@@ -418,7 +448,7 @@ namespace BakAgain.Testing {
                 Vector3 v = cam != null ? cam.WorldToViewportPoint(m.transform.position) : Vector3.zero;
                 sprites.Add(new Dictionary<string, object> {
                     ["who"] = e != null ? Who(e, hs.CombatantFor(slot, party)) : null, ["slot"] = slot, ["party"] = party, ["corpse"] = corpse, ["frame"] = frame,
-                    ["vx"] = v.x, ["vy"] = v.y, ["shown"] = m.GetComponent<Renderer>()?.enabled ?? false });
+                    ["vx"] = v.x, ["vy"] = v.y, ["ly"] = m.transform.localPosition.y, ["shown"] = m.GetComponent<Renderer>()?.enabled ?? false });
             }
             foreach (World.Encounters.ArenaCombatant m in UnityEngine.Object.FindObjectsByType<World.Encounters.ArenaCombatant>()) {
                 World.Encounters.AttackSwing swing = m.GetComponent<World.Encounters.AttackSwing>();
