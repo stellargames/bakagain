@@ -955,6 +955,49 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         }
 
         [Test]
+        public void HoveringAnAdjacentDiamondSaysItWillBePushed() {
+            // combat_actor_show_push_prompt replaces the stats panel over a terrain-5 cell the acting
+            // member can move to (COMBAT.C:2547-2550; TASK-1244).
+            var traps = new TrapData("TRAPS.DAT");
+            var record = new TrapEncounter { Index = (int)EncounterNumber };
+            record.Elements.Add(new TrapElement { Type = (int)TrapElementType.DiamondSolid, GridX = 3, GridY = 9 });
+            traps.Encounters.Add(record);
+            (Rig rig, CombatEncounter fight, Combatant acting) = PartyTurn(traps);
+            acting.X = 2; acting.Y = 9;
+
+            rig.Service.CursorCell = (3, 9);
+            var over = rig.Service.CombatPanelContent(-1, false).Lines;
+            Assert.AreEqual(TrapPushPanel.ObjectPushed, over?[0].Text);
+            Assert.AreEqual("Object will be pushed.", over?[0].Text);
+            rig.Service.CursorCell = FreeMovableCell(rig, acting);
+            var away = rig.Service.CombatPanelContent(-1, false).Lines;
+            Assert.IsFalse(away != null && away.Count > 0 && away[0].Text == TrapPushPanel.ObjectPushed,
+                "the control: a plain cell shows the usual panel");
+        }
+
+        [Test]
+        public void AShoveIntoABlockedCellSaysPathIsBlocked() {
+            // The dry walk counts the adjacent diamond as reached, so the click goes through; the real
+            // walk's shove then fails on the second diamond and steps back (CMBTAI.C:130-137; TASK-1244).
+            var traps = new TrapData("TRAPS.DAT");
+            var record = new TrapEncounter { Index = (int)EncounterNumber };
+            record.Elements.Add(new TrapElement { Type = (int)TrapElementType.DiamondSolid, GridX = 3, GridY = 9 });
+            record.Elements.Add(new TrapElement { Type = (int)TrapElementType.DiamondSolid, GridX = 4, GridY = 9 });
+            traps.Encounters.Add(record);
+            (Rig rig, CombatEncounter fight, Combatant acting) = PartyTurn(traps);
+            acting.X = 2; acting.Y = 9;
+            Assert.IsTrue(rig.Service.MoveAcceptedAtCell(3, 9), "the click on the first diamond is a move");
+
+            rig.Service.ResolveCombatGroundClick(rig.Service.CellCentreWorld(3, 9).Value);
+            Assert.AreEqual((2, 9), (acting.X, acting.Y), "the shove was refused");
+            Assert.AreEqual(TrapPushPanel.PathBlocked, rig.Service.CombatPanelContent(-1, false).Lines?[0].Text);
+
+            rig.Service.ResolveCombatGroundClick(rig.Service.CellCentreWorld(3, 9).Value);
+            Assert.AreNotEqual(TrapPushPanel.PathBlocked, rig.Service.CombatPanelContent(-1, false).Lines?[0].Text,
+                "a click ends the message");
+        }
+
+        [Test]
         public void AFiredDiamondIsNoLongerDrawnAsAProp() {
             var traps = new TrapData("TRAPS.DAT");
             var record = new TrapEncounter { Index = (int)EncounterNumber };

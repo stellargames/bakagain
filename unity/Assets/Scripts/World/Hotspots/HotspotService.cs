@@ -3588,6 +3588,17 @@ using GameData.Resources.Scene;
                     Combat.ShootPanel(acting, target, previewed, _selectedQuarrelKind)), null);
             }
 
+            // A trap puzzle's two lines replace the panels below (COMBAT.C:2546-2550, CMBTAI.C:136; TASK-1244).
+            if (UnityEngine.Time.unscaledTime < Combat.PathBlockedUntil) {
+                return (GameData.Resources.Combat.TrapPushPanel.Lines(GameData.Resources.Combat.TrapPushPanel.PathBlocked), null);
+            }
+            if (CursorCell is (int pushX, int pushY) && Combat.Grid != null
+                && GameData.Resources.Combat.CombatGrid.InBounds(pushX, pushY)
+                && GameData.Resources.Combat.TrapPushPanel.ShowsPushPrompt(Combat.Grid.TerrainAt(pushX, pushY),
+                    Combat.CellMovable(acting, pushX, pushY))) {
+                return (GameData.Resources.Combat.TrapPushPanel.Lines(GameData.Resources.Combat.TrapPushPanel.ObjectPushed), null);
+            }
+
             // An armed spell records its target from the hover as well, not only from the click.
             if (_pendingCombatMode
                     == GameData.Resources.Combat.CombatCommandOutcome.PendingMode.TargetSelection
@@ -4703,6 +4714,11 @@ using GameData.Resources.Scene;
 
         public void ResolveCombatGroundClick(UnityEngine.Vector3 point) {
             if (Combat?.Encounter == null || _session == null || _start == null) {
+                return;
+            }
+            // A click while "Path is blocked!" shows ends the message and does nothing else (CACTOR.C:1599).
+            if (UnityEngine.Time.unscaledTime < Combat.PathBlockedUntil) {
+                Combat.DismissPathBlocked();
                 return;
             }
             int cellSize = _start.CombatGridCellSize;
