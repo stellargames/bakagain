@@ -321,11 +321,26 @@ namespace BakAgain.Core.Services {
             await _screenFade.FadeInAsync();
             await _scenes.PlayAsync(finished, ChapterScenesMode.EndOnly);
             if (ChapterTransition.EndsTheGame(finished)) {
+                await MarkTheGameFinishedAsync();
                 await ShowMainMenuCore();
                 return;
             }
             await GoToChapterCore(ChapterTransition.NextChapter(finished));
         });
+
+        // The original's empty SAVE21.GAM after the ending (GMAIN.C:749, MAINMENU.C:1589): Contents then
+        // unlocks every chapter for this save directory (ContentsProgress).
+        private async UniTask MarkTheGameFinishedAsync() {
+            if (!_session.HasSaveLocation) {
+                return;
+            }
+            var saves = _resolver.Resolve<ISaveGameDirectoryService>();
+            string path = saves.SlotFullPath(_session.CurrentSaveDirectory,
+                GameData.Resources.GameState.ContentsProgress.FinishedGameSlot);
+            if (!await saves.WriteSlotAsync(path, Array.Empty<byte>())) {
+                _logger.LogError("Could not mark the game finished at {Path}.", path);
+            }
+        }
 
         private async UniTask GoToChapterCore(int chapter) {
             _session.ChapterTransitionPending = 0;

@@ -26,7 +26,9 @@ namespace BakAgain.UI {
         private GameSession _session;
         private BakAgain.Core.Services.ChapterScenesPlayer _scenesPlayer;
         private BakAgain.UI.Navigation.IScreenNavigator _navigator;
+        private BakAgain.Core.Services.ISaveGameDirectoryService _saves;
         private ContentsChapterOverlay _overlay;
+        private int _highestChapter = 1;
 
         private void Awake() {
             _logger = LogManager.LoggerFactory.CreateLogger<ContentsMenu>();
@@ -36,11 +38,13 @@ namespace BakAgain.UI {
         [Inject]
         public void Construct(IDialogManager dialogManager, GameSession session,
             BakAgain.Core.Services.ChapterScenesPlayer scenesPlayer, IResourceProviderService resources,
-            BakAgain.UI.Navigation.IScreenNavigator navigator) {
+            BakAgain.UI.Navigation.IScreenNavigator navigator,
+            BakAgain.Core.Services.ISaveGameDirectoryService saves) {
             _dialogManager = dialogManager ?? throw new ArgumentNullException(nameof(dialogManager));
             _session = session ?? throw new ArgumentNullException(nameof(session));
             _scenesPlayer = scenesPlayer ?? throw new ArgumentNullException(nameof(scenesPlayer));
             _navigator = navigator ?? throw new ArgumentNullException(nameof(navigator));
+            _saves = saves ?? throw new ArgumentNullException(nameof(saves));
             // Resolve + supply the sibling overlay here (it is not [Inject]-ed itself). VContainer
             // injects this prefab while it is still INACTIVE (the Contents screen starts hidden), so
             // Awake — which also sets _overlay — has NOT run yet at Construct time. GetComponent works
@@ -53,9 +57,30 @@ namespace BakAgain.UI {
         private void OnDisable() => _overlay.ChapterClicked -= OnChapterClicked;
 
         // Mark reached chapters before the panel shows (the overlay draws on enable).
-        protected override UniTask OnBeforeShowAsync() {
-            _overlay.Configure(CurrentChapter);
-            return UniTask.CompletedTask;
+        protected override async UniTask OnBeforeShowAsync() {
+            _highestChapter = await HighestChapterAsync();
+            _overlay.Configure(_highestChapter);
+        }
+
+        // The saves of the current directory decide it, as in the original (MAINMENU.C:1542): the one this
+        // game was loaded from or saved to, else the first listed, which is the one the original picks at
+        // boot (MAINMENU.C:1603).
+        private async UniTask<int> HighestChapterAsync() {
+            int playing = _session.IsActive ? _session.Chapter : 0;
+            string directory = _session.HasSaveLocation ? _session.CurrentSaveDirectory : null;
+            if (directory == null) {
+                var directories = await _saves.ListDirectoriesAsync();
+                directory = directories.Count > 0 ? directories[0].Name : null;
+            }
+            if (directory == null) {
+                return GameData.Resources.GameState.ContentsProgress.HighestChapter(Array.Empty<int>(), false, playing);
+            }
+            var slots = await _saves.ListSlotsAsync(directory);
+            bool finished = System.IO.File.Exists(
+                _saves.SlotFullPath(directory, GameData.Resources.GameState.ContentsProgress.FinishedGameSlot));
+            return GameData.Resources.GameState.ContentsProgress.HighestChapter(
+                System.Linq.Enumerable.Select(System.Linq.Enumerable.Where(slots, s => s.SlotIndex <= 20), s => s.ChapterNumber),
+                finished, playing); // SAVE00..20 only (MAINMENU.C:1699)
         }
 
         private void Close() => _navigator.Pop().Forget();
@@ -75,9 +100,6 @@ namespace BakAgain.UI {
             }
         }
 
-        private int CurrentChapter =>
-            _session?.IsActive == true ? Math.Max(_session.Chapter, 1) : 1;
-
         // A reached chapter was clicked: replay its scenes via the awaited player. The player pushes
         // the cutscene/book screens over this one and pops them when done — Contents (and whatever
         // is beneath it) is simply re-shown by the navigator; no state round-trip, no continuation.
@@ -86,7 +108,7 @@ namespace BakAgain.UI {
             // start book = part 1); replay the end scenes (part 2) ONLY once you've moved PAST that
             // chapter. The original calls playChapterAnimationsAndBook(N, 1) unconditionally and adds
             // (N, 2) only when currentChapter > N — so the chapter you're still in shows just its start.
-            ChapterScenesMode mode = CurrentChapter > chapter
+            ChapterScenesMode mode = _highestChapter > chapter
                 ? ChapterScenesMode.Full        // past chapter: intro + start + end
                 : ChapterScenesMode.StartOnly;   // current chapter: intro + start only
             _scenesPlayer.PlayAsync(chapter, mode).Forget();
