@@ -29,6 +29,7 @@ namespace BakAgain.Tests {
 
         [OneTimeSetUp]
         public void Clear() {
+            BakAgain.Testing.InvariantMonitor.Suppressed = true;   // fixtures build half a world on purpose
             TestSupport.GameViewResolutionScope.OpenOnceWithoutGraphics();
             // Only in Play: an Edit-mode run has no audio frame to complain in, and cannot keep a
             // DontDestroyOnLoad object.
@@ -70,6 +71,7 @@ namespace BakAgain.Tests {
 
         [OneTimeTearDown]
         public void Restore() {
+            BakAgain.Testing.InvariantMonitor.Suppressed = false;
             _overflowReport?.Dispose();
             if (OverrideResourceLocator.TestFixturesRoot != null) {
                 OverrideResourceLocator.TestFixturesRoot = null;

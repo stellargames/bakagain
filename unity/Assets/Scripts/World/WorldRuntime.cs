@@ -2706,6 +2706,10 @@ namespace BakAgain.World {
         private PartyMovement _partyMovement;
         /// <summary>Whether a fight is on the field — see
         /// <see cref="Hotspots.HotspotService.FightInProgress"/>.</summary>
+        /// <summary>The track the current zone plays (<see cref="MusicSelection.ForZone"/>); null while no
+        /// world is up. What idle travel must come back to (the invariant monitor reads it).</summary>
+        public int? ZoneMusicTrack { get; private set; }
+
         public bool FightInProgress => _hotspots != null && _hotspots.FightInProgress;
 
         /// <summary>The fight's first turn has been handed out; see <see cref="Hotspots.HotspotService.FightUnderWay"/>.</summary>
@@ -2898,9 +2902,8 @@ namespace BakAgain.World {
             // silences the chapter-intro theme as the world comes up, since silence is a request
             // like any other. Re-entering a zone whose track is already playing is a no-op, so
             // crossing a boundary back and forth does not stutter it.
-            await _midi.PlayTrackAsync(
-                MusicSelection.ForZone(zoneDef.ZoneLocation, _gameSession.CurrentZone, _gameSession.Chapter),
-                _resources, owner: this);
+            ZoneMusicTrack = MusicSelection.ForZone(zoneDef.ZoneLocation, _gameSession.CurrentZone, _gameSession.Chapter);
+            await _midi.PlayTrackAsync(ZoneMusicTrack.Value, _resources, owner: this);
 
             // Hotspots: the per-chunk trigger tables for the current chapter (docs/specs/
             // collision-system.md §3). Failing to load them must not stop the world coming up —
@@ -3176,6 +3179,7 @@ namespace BakAgain.World {
             // fight would keep hearing the last zone's birds.
             AmbientSoundDriver.Instance = null;
             LoggerExtensions.LogInformation(_logger, "Tearing down world.");
+            ZoneMusicTrack = null;
             _resources.ReleaseAssets(this);
             if (_partyMovement != null) {
                 _partyMovement.Stepped -= AdvanceRoamingActors;
