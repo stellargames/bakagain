@@ -113,6 +113,30 @@ namespace BakAgain.UI {
             AddEnhancedChoice(root);
         }
 
+        // The Enhanced button is ours, not the REQ page's, so focus (keys, a pad) reaches it only once it joins the
+        // page's widgets (TASK-863). Each rebuild pushes a new layer, which drops the list: set it again when it does.
+        private BakAgain.UI.InputCore.MenuLayerHost _layerHost;
+        private BakAgain.UI.InputCore.IInputLayer _navLayer;
+
+        private void Update() {
+            _layerHost ??= GetComponent<BakAgain.UI.InputCore.MenuLayerHost>();
+            if (_layerHost == null || _loader == null || ReferenceEquals(_layerHost.Layer, _navLayer)) {
+                return;
+            }
+            Button button = GetComponent<UIDocument>()?.rootVisualElement.Q<Button>(EnhancedChoiceName);
+            if (button == null || !_layerHost.HasNavigableLayer) {
+                return;
+            }
+            var widgets = new System.Collections.Generic.List<BakAgain.UI.InputCore.NavWidget>(_loader.CurrentNavWidgets);
+            Rect rect = new Rect(button.style.left.value.value, button.style.top.value.value,
+                button.style.width.value.value, button.style.height.value.value);
+            widgets.Add(new BakAgain.UI.InputCore.NavWidget(button, button.Q<Label>("caption")?.text ?? string.Empty, rect,
+                () => VisitEnhancedAsync().Forget(), null));
+            if (_layerHost.SetWidgets(widgets)) {
+                _navLayer = _layerHost.Layer;
+            }
+        }
+
         private const string BuildInfoName = "build-info";
 
         private const string EnhancedChoiceName = "enhanced-choice";
