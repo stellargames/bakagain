@@ -174,8 +174,11 @@ public class SaveGameStateData {
     }
 
     public int? TryGetGlobalValue(int key) {
-        if (TryReadFlag(GlobalFlags, key, out int flagValue)) {
-            return flagValue;
+        // Through the writer's own layout: the block's last byte has room for 8500-8503, but the
+        // original reads those through evtcond_range_d_read_handler (GSTATE.C:40, :112), not the bitmap.
+        if (GameState.GlobalFlagLayout.TryLowPosition(key, out int index, out int bit)
+            && index < GlobalFlags.Length) {
+            return (GlobalFlags[index] >> bit) & 1;
         }
 
         // *** THE HIGH BITMAP IS NOT LINEAR. *** It packs TEN flags per byte from a sum that wraps
@@ -239,19 +242,4 @@ public class SaveGameStateData {
 
     private bool IsNightTime() => GameState.GameTime.IsNight(GameTimeIn2Seconds);
 
-    private static bool TryReadFlag(byte[] bitfield, int bitIndex, out int value) {
-        value = 0;
-        if (bitIndex < 0) {
-            return false;
-        }
-
-        int byteIndex = bitIndex / 8;
-        if (byteIndex >= bitfield.Length) {
-            return false;
-        }
-
-        int bitOffset = bitIndex % 8;
-        value = (bitfield[byteIndex] >> bitOffset) & 1;
-        return true;
-    }
 }

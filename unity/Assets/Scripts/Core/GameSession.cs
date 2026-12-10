@@ -2805,6 +2805,10 @@ namespace BakAgain.Core {
                 WriteEventField(field, GameStateEventFields.ValueWritten(field, value));
                 return;
             }
+            // An id no saved bit holds would read back the write until a save and 0 after the reload.
+            if (GameData.Resources.GameState.GlobalFlagLayout.KeepsNoBit(key)) {
+                return;
+            }
             (_flagOverlay ??= new Dictionary<int, int>())[key] = value;
         }
 

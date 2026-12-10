@@ -124,4 +124,17 @@ public static class GlobalFlagLayout {
         value = (highBitmap[row] >> bit) & 1;
         return true;
     }
+
+    /// <summary>
+    /// True for an id inside the flag bands that no saved bit holds: so a value written to it must not be
+    /// kept anywhere, or it reads one way until a save and another after the reload.
+    /// </summary>
+    /// <remarks>
+    /// Two kinds: 8500-8503, past <see cref="LowLimit"/> but still inside the low block's last byte, which
+    /// the original routes to <c>evtcond_range_d_read_handler</c> (GSTATE.C:112, no case there: 0); and the
+    /// high ids <see cref="TryHighPosition"/> refuses (bit 8 or -1, which the original drops, and rows past
+    /// 49, which it writes outside its block; refused by the owner's decision, 2026-12-10).
+    /// </remarks>
+    public static bool KeepsNoBit(int id) =>
+        (id >= LowLimit && id < LowByteCount * 8) || (IsHighFlag(id) && !TryHighPosition(id, out _, out _));
 }
