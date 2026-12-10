@@ -31,6 +31,11 @@ namespace BakAgain.UI.InputCore {
         private Keyboard _textInputKeyboard;
         // Whether the platform's text input is switched on (TASK-1058).
         private bool _textInputOn;
+        // The Linux player loses the first key event after text input switches on: the press arrives,
+        // its text never does (TASK-1251). Owed until a key is pressed on the text screen; a printing
+        // first key with no text in its frame is typed from the key itself.
+        private bool _firstKeyOwed;
+        private bool _textThisFrame;
 
         // The DefaultInputActions is injected (DI-owned via SharedInputActions), not new'd. The scene
         // InputSystemUIInputModule keeps its own asset for pointer events.
@@ -102,6 +107,7 @@ namespace BakAgain.UI.InputCore {
             if (char.IsControl(c)) {
                 return;
             }
+            _textThisFrame = true;
             if (_commands.TopLayer is ScreenInputLayer screenLayer && screenLayer.Screen.WantsText) {
                 screenLayer.Screen.OnText(c);
             }
@@ -168,6 +174,26 @@ namespace BakAgain.UI.InputCore {
             _commands.MoveFocus(direction);
         }
 
+        // The character a key pressed this frame prints, from the layout's key name.
+        // shortcut: letters, digits and space only (a shifted digit types the digit), as the lost first
+        // key of a save name; upgrade if punctuation as a first character ever matters.
+        private static char? FirstPrintedChar(Keyboard kb) {
+            foreach (UnityEngine.InputSystem.Controls.KeyControl key in kb.allKeys) {
+                if (key == null || !key.wasPressedThisFrame) {
+                    continue;
+                }
+                if (key.keyCode == Key.Space) {
+                    return ' ';
+                }
+                string name = key.displayName;
+                if (name is { Length: 1 } && char.IsLetterOrDigit(name[0])) {
+                    bool shift = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
+                    return shift ? char.ToUpperInvariant(name[0]) : char.ToLowerInvariant(name[0]);
+                }
+            }
+            return null;
+        }
+
         private static bool Prints(UnityEngine.InputSystem.Controls.KeyControl key) =>
             key.keyCode is >= Key.A and <= Key.Z or >= Key.Digit1 and <= Key.Digit0 or Key.Space
             || key.displayName is { Length: 1 };
@@ -201,10 +227,20 @@ namespace BakAgain.UI.InputCore {
             // characters and its SDL layer drops them while TEXTINPUT is off, and only the legacy
             // imeCompositionMode turns it on there (Keyboard.SetIMEEnabled does not; TASK-1058). On only
             // while a text field wants it, so elsewhere letters stay keys and no IME window can open.
+            // Checked before the switch below, so the key that OPENED the screen (an accelerator
+            // letter, in the frame text input turns on) is never taken for the owed one.
+            if (wantsText && _firstKeyOwed && kb != null && kb.anyKey.wasPressedThisFrame) {
+                _firstKeyOwed = false;
+                if (!_textThisFrame && FirstPrintedChar(kb) is char typed) {
+                    screenLayer.Screen.OnText(typed);
+                }
+            }
+            _textThisFrame = false;
             if (kb != null && wantsText != _textInputOn) {
                 UnityEngine.Input.imeCompositionMode = wantsText ? IMECompositionMode.On : IMECompositionMode.Auto;
                 kb.SetIMEEnabled(wantsText);
                 _textInputOn = wantsText;
+                _firstKeyOwed = wantsText;
             }
             bool shift = ((IGameplayInput)_keys).LeftShift || ((IGameplayInput)_keys).RightShift;
             if (_keys.NextFocus.WasPressedThisFrame()) {

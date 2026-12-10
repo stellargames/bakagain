@@ -574,13 +574,80 @@ namespace BakAgain.Tests.Editor.UI.InputCore {
         }
 
         private sealed class TextScreen : IScreenInput {
+            public readonly System.Text.StringBuilder Typed = new();
             public bool WantsText => true;
             public bool OnDirection(NavDirection dir, bool ctrl) => false;
             public bool OnTab(bool shift) => false;
-            public void OnText(char c) { }
+            public void OnText(char c) => Typed.Append(c);
             public bool OnEdit(EditKey key) => false;
             public void OnSubmit() { }
             public void OnCancel() { }
+        }
+
+        // The Linux player loses the first key event after text input switches on: its press arrives,
+        // its text never does, so the first letter of every save name was dropped (TASK-1251).
+        [Test]
+        public void TheFirstKeyOnATextScreenTypesItsLetterWhenItsTextNeverArrives() {
+            Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
+            var spy = new SpyCommands();
+            var screen = new TextScreen();
+            InputAdapter adapter = StartedAdapter(spy);
+            try {
+                spy.TopLayer = new ScreenInputLayer("save", screen);
+                adapter.Tick();
+                Press(keyboard.kKey);                       // the press, and no text event
+                adapter.Tick();
+                Release(keyboard.kKey);
+                adapter.Tick();
+                Press(keyboard.mKey, queueEventOnly: true); // later keys bring their own text
+                InputSystem.QueueTextEvent(keyboard, 'm');
+                InputSystem.Update();
+                adapter.Tick();
+                Assert.AreEqual("km", screen.Typed.ToString());
+            } finally {
+                adapter.Dispose();
+                UnityEngine.Input.imeCompositionMode = UnityEngine.IMECompositionMode.Auto;
+            }
+        }
+
+        // The key that opens the screen (an accelerator letter) is pressed in the frame text input
+        // turns on; it is not the owed first key and must not be typed.
+        [Test]
+        public void TheKeyThatOpensATextScreenIsNotTyped() {
+            Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
+            var spy = new SpyCommands();
+            var screen = new TextScreen();
+            InputAdapter adapter = StartedAdapter(spy);
+            try {
+                Press(keyboard.sKey);
+                spy.TopLayer = new ScreenInputLayer("save", screen);
+                adapter.Tick();
+                Assert.AreEqual("", screen.Typed.ToString());
+            } finally {
+                adapter.Dispose();
+                UnityEngine.Input.imeCompositionMode = UnityEngine.IMECompositionMode.Auto;
+            }
+        }
+
+        // Where the platform does send the first key's text, nothing is added to it.
+        [Test]
+        public void TheFirstKeyOnATextScreenIsNotDoubledWhenItsTextArrives() {
+            Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
+            var spy = new SpyCommands();
+            var screen = new TextScreen();
+            InputAdapter adapter = StartedAdapter(spy);
+            try {
+                spy.TopLayer = new ScreenInputLayer("save", screen);
+                adapter.Tick();
+                Press(keyboard.kKey, queueEventOnly: true);
+                InputSystem.QueueTextEvent(keyboard, 'k');
+                InputSystem.Update();
+                adapter.Tick();
+                Assert.AreEqual("k", screen.Typed.ToString());
+            } finally {
+                adapter.Dispose();
+                UnityEngine.Input.imeCompositionMode = UnityEngine.IMECompositionMode.Auto;
+            }
         }
 
         // The Linux player drops every typed character until the legacy imeCompositionMode is On:
