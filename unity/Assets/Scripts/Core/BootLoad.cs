@@ -9,8 +9,9 @@ namespace BakAgain.Core {
     internal static class BootLoad {
         internal const string Flag = "-bak-load";
 
-        /// <summary>Slot files are SAVE00..SAVE99.GAM.</summary>
-        private const int MaxSlot = 99;
+        /// <summary>Slot files are SAVE{slot:D2}.GAM, so SAVE00..SAVE99 and on to SAVE999: the drive scripts write
+        /// three-digit slots (the walkthrough's walk.G01 runs to SAVE983).</summary>
+        private const int MaxSlot = 999;
 
         internal static bool TryParse(string[] args, out string dir, out int slot) {
             dir = null;

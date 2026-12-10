@@ -11,11 +11,18 @@ namespace BakAgain.Tests.Editor.Core {
             Assert.AreEqual(1, slot);
         }
 
+        // The drive scripts' slots run past 99 (walk.G01 to SAVE983), and SAVE{slot:D2} names them.
+        [Test]
+        public void AThreeDigitSlot_Parses() {
+            Assert.IsTrue(BootLoad.TryParse(new[] { "player", "-bak-load", "walk.G01", "214" }, out _, out int slot));
+            Assert.AreEqual(214, slot);
+        }
+
         [TestCase("player", TestName = "NoFlag_DoesNotParse")]
         [TestCase("player -bak-load testkit.G01", TestName = "AMissingSlot_DoesNotParse")]
         [TestCase("player -bak-load testkit.G01 one", TestName = "ANonNumberSlot_DoesNotParse")]
         [TestCase("player -bak-load testkit.G01 -1", TestName = "ANegativeSlot_DoesNotParse")]
-        [TestCase("player -bak-load testkit.G01 100", TestName = "ASlotPastTheTwoDigitFileName_DoesNotParse")]
+        [TestCase("player -bak-load testkit.G01 1000", TestName = "ASlotPastThreeDigits_DoesNotParse")]
         public void BadArguments(string commandLine) {
             Assert.IsFalse(BootLoad.TryParse(commandLine.Split(' '), out _, out _));
         }
