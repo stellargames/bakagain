@@ -415,7 +415,13 @@ namespace BakAgain.Testing {
                     ["stamina"] = s.PeekEffectiveStat(member, GameData.ActorAttribute.Stamina),
                     ["conditions"] = conditions });
             }
-            return Ok(new Dictionary<string, object> { ["gold"] = s.PartyGold, ["members"] = members });
+            // The shared key ring: a key a dialog gives lands here, not in a pack.
+            var keys = new List<string>();
+            foreach (GameData.Resources.Inventory.RuntimeItem key in s.SharedKeysInventory?.Items
+                         ?? new List<GameData.Resources.Inventory.RuntimeItem>()) {
+                keys.Add((s.ObjectInfo?.GetById(key.ObjectId)?.Name ?? key.ObjectId.ToString()) + " x" + key.Variable);
+            }
+            return Ok(new Dictionary<string, object> { ["gold"] = s.PartyGold, ["members"] = members, ["keys"] = keys });
         }
 
         private static string Visuals() {
