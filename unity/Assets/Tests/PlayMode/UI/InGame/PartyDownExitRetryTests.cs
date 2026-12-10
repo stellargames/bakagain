@@ -72,6 +72,14 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
         }
 
         [Test]
+        public void TheHudTakesNoButtonWhileALocationOpensOrAClickRuns() {
+            Assert.IsFalse(InGameScreen.HudTakesAction(clickRunning: false, locationOpen: true));
+            Assert.IsFalse(InGameScreen.HudTakesAction(clickRunning: true, locationOpen: false));
+            Assert.IsTrue(InGameScreen.HudTakesAction(clickRunning: false, locationOpen: false),
+                "control: nothing running, the button works");
+        }
+
+        [Test]
         public void TheExitWaitsForADialogStillPlaying() {
             Assert.IsTrue(InGameScreen.PartyDownExitHolds(falling: false, fightRunning: false, dialogsPlaying: 1));
             Assert.IsFalse(InGameScreen.PartyDownExitHolds(falling: false, fightRunning: false, dialogsPlaying: 0),

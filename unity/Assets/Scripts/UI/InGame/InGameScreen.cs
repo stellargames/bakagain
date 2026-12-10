@@ -1610,6 +1610,15 @@ namespace BakAgain.UI.InGame {
             // moment its loop starts, before its fade covers the world, no step is read (TASK-1110).
             && !locationOpen;
 
+        /// <summary>
+        /// The HUD reads no button while a world click's handler runs or a location is opening: the
+        /// original runs both inside the hotspot dispatch pass (HOTSPOT.C:636-652) before its loop
+        /// polls input again (WORLDLP.C:206). Options clicked between the waterfall's Yes and its scene
+        /// opened the menu, and a save from it left the scene without its picture.
+        /// </summary>
+        internal static bool HudTakesAction(bool clickRunning, bool locationOpen) =>
+            !clickRunning && !locationOpen;
+
         internal static bool PartyDownExitHolds(bool falling, bool fightRunning, int dialogsPlaying) =>
             falling || fightRunning || dialogsPlaying > 0;
 
@@ -2170,6 +2179,9 @@ namespace BakAgain.UI.InGame {
                 return;   // the release of a press the screen above took
             }
             if (RefusedDuringAFight(menuEntryActionId)) {
+                return;
+            }
+            if (!HudTakesAction(_interaction?.Busy ?? false, _locations?.IsOpen ?? false)) {
                 return;
             }
             switch (menuEntryActionId) {
