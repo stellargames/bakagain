@@ -78,10 +78,10 @@ namespace BakAgain.UI.InputCore {
                     "<Gamepad>/dpad/" + Directions[i], "<Gamepad>/leftStick/" + Directions[i]);
                 NavPad[i] = Key("Keypad " + Directions[i], "<Keyboard>/" + pad[i]);
             }
-            NextFocus = Key("Next", "<Keyboard>/tab");
-            PreviousFocus = Key("Previous", "<Keyboard>/backspace");
-            PageUp = Key("PageUp", "<Keyboard>/pageUp");
-            PageDown = Key("PageDown", "<Keyboard>/pageDown");
+            NextFocus = Key("Next", "<Keyboard>/tab", "<Gamepad>/rightShoulder");
+            PreviousFocus = Key("Previous", "<Keyboard>/backspace", "<Gamepad>/leftShoulder");
+            PageUp = Key("PageUp", "<Keyboard>/pageUp", "<Gamepad>/leftTrigger");
+            PageDown = Key("PageDown", "<Keyboard>/pageDown", "<Gamepad>/rightTrigger");
             First = Key("First", "<Keyboard>/home");
             Last = Key("Last", "<Keyboard>/end");
             for (int i = 0; i < 26; i++) {

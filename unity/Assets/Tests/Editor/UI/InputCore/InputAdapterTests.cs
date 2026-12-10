@@ -284,6 +284,101 @@ namespace BakAgain.Tests.Editor.UI.InputCore {
             }
         }
 
+        // TASK-863 (spec 2026-10-15-gamepad-menus-design): the pad's buttons, travel column.
+        [Test]
+        public void APad_InTravel_PressesTheHudButtons() {
+            Gamepad pad = InputSystem.AddDevice<Gamepad>();
+            var spy = new SpyCommands { TopLayer = new TravelLayer("travel", new List<NavWidget>(), null) };
+            InputAdapter adapter = StartedAdapter(spy);
+            try {
+                var expected = new (UnityEngine.InputSystem.Controls.ButtonControl Button, string Call)[] {
+                    (pad.buttonWest, "Accel:e"), (pad.buttonNorth, "Accel:c"), (pad.selectButton, "Accel:m"),
+                    (pad.startButton, "Accel:o"), (pad.leftShoulder, "Accel:1"), (pad.rightShoulder, "Accel:3"),
+                };
+                foreach ((UnityEngine.InputSystem.Controls.ButtonControl button, string call) in expected) {
+                    spy.Calls.Clear();
+                    Press(button);
+                    adapter.Tick();
+                    CollectionAssert.AreEqual(new[] { call }, spy.Calls, button.name);
+                    Release(button);
+                    adapter.Tick();
+                }
+            } finally {
+                adapter.Dispose();
+            }
+        }
+
+        // The menu column, and with no keyboard at all (a phone with a pad).
+        [Test]
+        public void APad_InAMenu_TabsPagesAndSkips_WithNoKeyboardAttached() {
+            foreach (InputDevice d in new List<InputDevice>(InputSystem.devices)) {
+                if (d is Keyboard) {
+                    InputSystem.RemoveDevice(d);
+                }
+            }
+            Gamepad pad = InputSystem.AddDevice<Gamepad>();
+            var spy = new SpyCommands {
+                TopLayer = new NavigableLayer("menu", CaptureMode.Passive, new List<NavWidget>(), null, null),
+            };
+            InputAdapter adapter = StartedAdapter(spy);
+            try {
+                var expected = new (UnityEngine.InputSystem.Controls.ButtonControl Button, string Call)[] {
+                    (pad.rightShoulder, "Move:Next"), (pad.leftShoulder, "Move:Previous"),
+                    (pad.leftTrigger, "Move:PageUp"), (pad.rightTrigger, "Move:PageDown"), (pad.startButton, "Skip"),
+                };
+                foreach ((UnityEngine.InputSystem.Controls.ButtonControl button, string call) in expected) {
+                    spy.Calls.Clear();
+                    Press(button);
+                    adapter.Tick();
+                    CollectionAssert.AreEqual(new[] { call }, spy.Calls, button.name);
+                    Release(button);
+                    adapter.Tick();
+                }
+            } finally {
+                adapter.Dispose();
+            }
+        }
+
+        // X is the right click in a menu (examine), and in travel only the camp button.
+        [Test]
+        public void APadsX_IsTheSecondaryInMenus_NotInTravel() {
+            Gamepad pad = InputSystem.AddDevice<Gamepad>();
+            var spy = new SpyCommands {
+                TopLayer = new NavigableLayer("menu", CaptureMode.Passive, new List<NavWidget>(), null, null),
+            };
+            InputAdapter adapter = StartedAdapter(spy);
+            try {
+                IPointer pointer = _keys;
+                Press(pad.buttonWest);
+                adapter.Tick();
+                Assert.IsTrue(pointer.Secondary.IsDown, "menu: X holds the secondary button");
+                Release(pad.buttonWest);
+                adapter.Tick();
+
+                spy.TopLayer = new TravelLayer("travel", new List<NavWidget>(), null);
+                adapter.Tick();
+                Press(pad.buttonWest);
+                adapter.Tick();
+                Assert.IsFalse(pointer.Secondary.IsDown, "travel: X is camp only");
+                Release(pad.buttonWest);
+            } finally {
+                adapter.Dispose();
+            }
+        }
+
+        [Test]
+        public void Run_IsOnTheLeftStickPress_NotTheLeftShoulder() {
+            Gamepad pad = InputSystem.AddDevice<Gamepad>();
+            _keys ??= new SystemInputSource();
+            IGameplayInput gameplay = _keys;
+            Press(pad.leftShoulder);
+            Assert.IsFalse(gameplay.Run, "LB is the first portrait now");
+            Release(pad.leftShoulder);
+            Press(pad.leftStickButton);
+            Assert.IsTrue(gameplay.Run);
+            Release(pad.leftStickButton);
+        }
+
         [Test]
         public void SubmitAction_RaisesActivate() {
             Keyboard keyboard = InputSystem.AddDevice<Keyboard>();

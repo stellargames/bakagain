@@ -176,7 +176,8 @@ namespace BakAgain.UI.InputCore {
                 _clickArmed = false;
             }
             Keyboard kb = Keyboard.current;
-            if (kb == null) {
+            // A pad (TASK-863) works with no keyboard attached: a phone or a couch.
+            if (TickPad()) {
                 return;
             }
             // A type-2 (InteractiveScreen) screen owns arrows + Enter outright: no first-letter
@@ -190,7 +191,7 @@ namespace BakAgain.UI.InputCore {
             // characters and its SDL layer drops them while TEXTINPUT is off, and only the legacy
             // imeCompositionMode turns it on there (Keyboard.SetIMEEnabled does not; TASK-1058). On only
             // while a text field wants it, so elsewhere letters stay keys and no IME window can open.
-            if (wantsText != _textInputOn) {
+            if (kb != null && wantsText != _textInputOn) {
                 UnityEngine.Input.imeCompositionMode = wantsText ? IMECompositionMode.On : IMECompositionMode.Auto;
                 kb.SetIMEEnabled(wantsText);
                 _textInputOn = wantsText;
@@ -247,7 +248,7 @@ namespace BakAgain.UI.InputCore {
             // wants them as its five-step zoom (scancodes 0x47/0x4f), so they arrive as the First/Last
             // directions instead. Delete has no such reading and stays text-only.
             if (wantsText) {
-                if (kb.deleteKey.wasPressedThisFrame) { screenLayer.Screen.OnEdit(EditKey.Delete); return; }
+                if (kb != null && kb.deleteKey.wasPressedThisFrame) { screenLayer.Screen.OnEdit(EditKey.Delete); return; }
                 if (_keys.First.WasPressedThisFrame()) { screenLayer.Screen.OnEdit(EditKey.Home); return; }
                 if (_keys.Last.WasPressedThisFrame()) { screenLayer.Screen.OnEdit(EditKey.End); return; }
             } else if (screenLayer != null) {
@@ -302,7 +303,7 @@ namespace BakAgain.UI.InputCore {
             // layer explicitly ignores, which is what makes it safe to fire from the shared adapter.
             // Measured before this existed: only letters (Accelerator) and Enter (Submit) advanced a
             // dialog; Space, Digit1, Period, F1 and Numpad5 all left it on the same page.
-            if (!kb.anyKey.wasPressedThisFrame) {
+            if (kb == null || !kb.anyKey.wasPressedThisFrame) {
                 return;
             }
             foreach (UnityEngine.InputSystem.Controls.KeyControl key in kb.allKeys) {
@@ -313,6 +314,38 @@ namespace BakAgain.UI.InputCore {
                     return;
                 }
             }
+        }
+
+        // The pad's buttons that are no key's binding (spec docs/specs/2026-10-15-gamepad-menus-design.md):
+        // in travel the HUD's buttons, by the letters the keyboard presses them with (TravelHotkeys);
+        // elsewhere Start is the Skip. The rest (A, B, the d-pad, LB/RB, the triggers) are bindings on
+        // the key actions, so they follow those.
+        private bool TickPad() {
+            Gamepad pad = Gamepad.current;
+            bool travel = _commands.TopLayer is TravelLayer;
+            _keys.PadXIsSecondary = !travel;
+            if (pad == null) {
+                return false;
+            }
+            if (!travel) {
+                if (pad.startButton.wasPressedThisFrame) {
+                    _commands.Skip();
+                    return true;
+                }
+                return false;
+            }
+            char hud = pad.buttonWest.wasPressedThisFrame ? 'e'      // camp
+                : pad.buttonNorth.wasPressedThisFrame ? 'c'          // cast
+                : pad.selectButton.wasPressedThisFrame ? 'm'         // map
+                : pad.startButton.wasPressedThisFrame ? 'o'          // options
+                : pad.leftShoulder.wasPressedThisFrame ? '1'         // the first portrait
+                : pad.rightShoulder.wasPressedThisFrame ? '3'        // the third
+                : '\0';
+            if (hud == '\0') {
+                return false;
+            }
+            _commands.Accelerator(hud);
+            return true;
         }
 
         // Keys the catch-all above must NOT re-send: the ones the event-driven actions already turned into

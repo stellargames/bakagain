@@ -87,7 +87,8 @@ namespace BakAgain.UI.InputCore {
             _primary = new DeviceButton(new[] { _selectButton, _selectKeys },
                 () => Touchscreen.current?.press,
                 () => Pointer is Mouse ? null : Pointer?.press);
-            _secondary = new DeviceButton(new[] { _inspectButton, _inspectKeys });
+            _secondary = new DeviceButton(new[] { _inspectButton, _inspectKeys },
+                () => PadXIsSecondary ? Gamepad.current?.buttonWest : null);
             InitGameplay(); // Task 5
             BuildSlots();
 #if UNITY_EDITOR
@@ -130,6 +131,9 @@ namespace BakAgain.UI.InputCore {
                 Mouse?.WarpCursorPosition(screenPosition);
             }
         }
+        /// <summary>A pad's X is the right click (TASK-863), except in travel where it is camp; the adapter sets it.</summary>
+        internal bool PadXIsSecondary { get; set; } = true;
+
         IPointerButton IPointer.Primary => _primary;
         IPointerButton IPointer.Secondary => _secondary;
 
@@ -167,7 +171,7 @@ namespace BakAgain.UI.InputCore {
             _look = new InputAction("Look", InputActionType.Value, binding: "<Mouse>/delta");
             _look.AddBinding("<Gamepad>/rightStick");
             _run = new InputAction("Run", InputActionType.Button, binding: "<Keyboard>/leftShift");
-            _run.AddBinding("<Gamepad>/leftShoulder");
+            _run.AddBinding("<Gamepad>/leftStickPress"); // L3 (TASK-863): LB is the first portrait
             _ascend = new InputAction("Ascend", InputActionType.Button, binding: "<Keyboard>/space");
             _descend = new InputAction("Descend", InputActionType.Button, binding: "<Keyboard>/leftCtrl");
             _zoom = new InputAction("Zoom", InputActionType.Value, binding: "<Mouse>/scroll/y");
