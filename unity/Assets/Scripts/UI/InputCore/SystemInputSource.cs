@@ -72,8 +72,9 @@ namespace BakAgain.UI.InputCore {
             }
         }
 
-        private static Mouse Mouse => Mouse.current;
-        private static Pointer Pointer => UnityEngine.InputSystem.Pointer.current;
+        // The pad cursor, while it is on, is the pointer: a real mouse that moves turns it off (the adapter).
+        private Mouse Mouse => _padMouse ?? UnityEngine.InputSystem.Mouse.current;
+        private Pointer Pointer => _padMouse ?? UnityEngine.InputSystem.Pointer.current;
 
         private readonly DeviceButton _primary;
         private readonly DeviceButton _secondary;
@@ -112,6 +113,7 @@ namespace BakAgain.UI.InputCore {
         public void Dispose() {
             DisposeGameplay();
             DisposeKeys();
+            RemovePadCursor();
 #if UNITY_EDITOR
             DisposeModelDebug();
 #endif
@@ -127,7 +129,7 @@ namespace BakAgain.UI.InputCore {
         public Vector2 Scroll => Mouse?.scroll.ReadValue() ?? Vector2.zero;
 
         public void WarpOsPointer(Vector2 screenPosition) {
-            if (!Application.isEditor) {
+            if (!Application.isEditor && !PadCursorOn) {
                 Mouse?.WarpCursorPosition(screenPosition);
             }
         }

@@ -25,7 +25,7 @@ namespace BakAgain.UI.Combat {
     /// handler would fire the travel action every time — silently, since both ids are live. The ids
     /// are per-screen and only <see cref="CombatCommands"/> knows what they mean in this one.</para>
     /// </remarks>
-    public class CombatMenu : MonoBehaviour, IActionHandler, BakAgain.UI.InputCore.IUnmatchedScancodeHandler {
+    public class CombatMenu : MonoBehaviour, IActionHandler, BakAgain.UI.InputCore.IUnmatchedScancodeHandler, BakAgain.UI.InputCore.IWantsPadCursor {
         private ILogger _logger;
         private UserInterfaceLoader _ui;
         private bool _applyingSlot;

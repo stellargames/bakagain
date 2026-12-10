@@ -6,6 +6,8 @@ namespace BakAgain.UI.InputCore {
         CaptureMode CaptureMode { get; }
         // True if this passive layer currently wants keyboard/nav focus (ignored for Exclusive).
         bool WantsFocus { get; }
+        // A pad's cursor comes on by itself while this layer is on top (TASK-863, IWantsPadCursor).
+        bool WantsPadCursor => false;
         // Handle a discrete intent routed to this layer. Returns true if consumed.
         bool HandleIntent(UiIntent intent);
         void OnPushed();

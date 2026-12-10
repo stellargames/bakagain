@@ -124,7 +124,14 @@ namespace BakAgain.UI.InputCore {
             MirrorClick();
         }
 
-        private void OnSubmit(InputAction.CallbackContext _) => _commands.Activate();
+        // With the pad cursor on, A is its left button, not Activate, and the stick moves it, not the focus.
+        private bool PadCursorOwns(InputAction.CallbackContext ctx) => _keys.PadCursorOn && ctx.control?.device is Gamepad;
+
+        private void OnSubmit(InputAction.CallbackContext ctx) {
+            if (!PadCursorOwns(ctx)) {
+                _commands.Activate();
+            }
+        }
         private void OnCancel(InputAction.CallbackContext _) => _commands.Cancel();
 
         // A pointer click (mouse / tap) is a Skip intent for full-frame ActionLayers (cutscene,
@@ -151,6 +158,9 @@ namespace BakAgain.UI.InputCore {
         // A text-wanting type-2 screen (SAVE) types a key that prints a character: moved onto a letter, the
         // direction would otherwise type it AND move the Games picker / caret out from under it.
         private void OnNavigate(InputAction.CallbackContext ctx, NavDirection direction) {
+            if (PadCursorOwns(ctx)) {
+                return;
+            }
             if (_commands.TopLayer is ScreenInputLayer screenLayer && screenLayer.Screen.WantsText
                 && ctx.control is UnityEngine.InputSystem.Controls.KeyControl key && Prints(key)) {
                 return;
@@ -322,8 +332,19 @@ namespace BakAgain.UI.InputCore {
         // the key actions, so they follow those.
         private bool TickPad() {
             Gamepad pad = Gamepad.current;
-            bool travel = _commands.TopLayer is TravelLayer;
-            _keys.PadXIsSecondary = !travel;
+            IInputLayer top = _commands.TopLayer;
+            bool travel = top is TravelLayer;
+            // The pad cursor: on by itself where the screen says so; R3 flips it for that screen, which keeps
+            // the flip while a picker sits above it and comes back to it.
+            bool flipped = top != null && ReferenceEquals(top, _padCursorFlippedOn);
+            if ((pad != null && pad.rightStickButton.wasPressedThisFrame)
+                || (_keys.PadCursorOn && _keys.RealMouseActed)) {   // the mouse back in hand: the cursor goes
+                flipped = !flipped;
+                _padCursorFlippedOn = flipped ? top : null;
+            }
+            bool cursor = (top?.WantsPadCursor ?? false) != flipped;
+            _keys.TickPadCursor(pad, cursor, rightStick: travel);
+            _keys.PadXIsSecondary = !travel && !_keys.PadCursorOn;
             if (pad == null) {
                 return false;
             }
@@ -334,7 +355,7 @@ namespace BakAgain.UI.InputCore {
                 }
                 return false;
             }
-            char hud = pad.buttonWest.wasPressedThisFrame ? 'e'      // camp
+            char hud = !_keys.PadCursorOn && pad.buttonWest.wasPressedThisFrame ? 'e'   // camp (else the right button)
                 : pad.buttonNorth.wasPressedThisFrame ? 'c'          // cast
                 : pad.selectButton.wasPressedThisFrame ? 'm'         // map
                 : pad.startButton.wasPressedThisFrame ? 'o'          // options
@@ -347,6 +368,8 @@ namespace BakAgain.UI.InputCore {
             _commands.Accelerator(hud);
             return true;
         }
+
+        private IInputLayer _padCursorFlippedOn;
 
         // Keys the catch-all above must NOT re-send: the ones the event-driven actions already turned into
         // another intent (Activate, Cancel and the direction keys, wherever the player put them), and the

@@ -63,6 +63,7 @@ namespace BakAgain.UI.InputCore {
         public string Id { get; }
         public CaptureMode CaptureMode { get; }
         public bool WantsFocus => true;
+        public bool WantsPadCursor { get; set; }
 
         /// <summary>
         /// True while the screen runs what the original does as a blocking loop (the inventory's drop

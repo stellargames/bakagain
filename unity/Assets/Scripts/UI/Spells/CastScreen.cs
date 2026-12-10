@@ -23,7 +23,7 @@ namespace BakAgain.UI.Spells {
     /// when the symbol half lands.</para>
     /// </summary>
     public partial class CastScreen : BakAgain.UI.Navigation.ScreenBase, IActionHandler,
-        BakAgain.UI.InputCore.IUnmatchedScancodeHandler {
+        BakAgain.UI.InputCore.IUnmatchedScancodeHandler, BakAgain.UI.InputCore.IWantsPadCursor {
         /// <summary>M (0x32) ends the cast screen outright (CSPELL.C:2285) — TASK-809.</summary>
         public bool OnUnmatchedScancode(int scancode) {
             if (scancode != 0x32) {

@@ -39,6 +39,7 @@ namespace BakAgain.UI.InputCore {
         public string Id { get; }
         public CaptureMode CaptureMode => CaptureMode.Exclusive;
         public bool WantsFocus => true;
+        public bool WantsPadCursor { get; set; }
 
         public bool HandleIntent(UiIntent intent) {
             switch (intent.Kind) {

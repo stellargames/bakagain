@@ -134,7 +134,7 @@ namespace BakAgain.UI.InputCore {
             // NavigableLayer, so nothing is ever left input-dead.
             if (_loader.UserInterfaceType == GameData.Resources.Menu.UserInterfaceType.InteractiveScreen
                 && _screenInput != null) {
-                _layer = new ScreenInputLayer(name, _screenInput);
+                _layer = new ScreenInputLayer(name, _screenInput) { WantsPadCursor = GetComponent<IWantsPadCursor>() != null };
                 MakeUnfocusable(widgets);
             } else {
                 // Pass the loader's picker-selection hook so cursor keys drive the file
@@ -144,6 +144,7 @@ namespace BakAgain.UI.InputCore {
                     () => _actionHandler?.PrimaryAction(CancelActionId), _cursor, _loader.TryMovePickerSelection,
                     onUnmatchedScancode: sc => _actionHandler is IUnmatchedScancodeHandler h && h.OnUnmatchedScancode(sc)) {
                     HoldsKeys = () => HoldsKeys?.Invoke() == true,
+                    WantsPadCursor = GetComponent<IWantsPadCursor>() != null,
                 };
             }
             _stack?.Push(_layer);

@@ -89,7 +89,7 @@ namespace BakAgain.UI.FullMap {
                         _onExit?.Invoke();
                     }
                     return true;
-                });
+                }) { WantsPadCursor = true };
             _inputStack.Push(_layer);
         }
 

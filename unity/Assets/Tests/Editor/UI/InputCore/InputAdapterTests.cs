@@ -366,6 +366,87 @@ namespace BakAgain.Tests.Editor.UI.InputCore {
             }
         }
 
+        private static Mouse PadCursor() {
+            foreach (InputDevice d in InputSystem.devices) {
+                if (d is Mouse m && d.name.StartsWith("PadCursor")) {
+                    return m;
+                }
+            }
+            return null;
+        }
+
+        // On a pointer-only screen the pad drives a mouse: the stick moves it, A is its left button and
+        // does not also Activate, X its right button.
+        [Test]
+        public void APointerOnlyScreen_GetsThePadCursor_AndAClicksWithIt() {
+            Gamepad pad = InputSystem.AddDevice<Gamepad>();
+            var spy = new SpyCommands {
+                TopLayer = new NavigableLayer("arena", CaptureMode.Passive, new List<NavWidget>(), null, null) { WantsPadCursor = true },
+            };
+            InputAdapter adapter = StartedAdapter(spy);
+            try {
+                adapter.Tick();
+                InputSystem.Update();
+                Mouse cursor = PadCursor();
+                Assert.IsNotNull(cursor, "the cursor is on by itself");
+                float x0 = cursor.position.ReadValue().x;
+                Set(pad.leftStick, new UnityEngine.Vector2(1, 0));
+                spy.Calls.Clear();
+                for (int i = 0; i < 3; i++) {
+                    adapter.Tick();
+                    InputSystem.Update();
+                }
+                Assert.Greater(cursor.position.ReadValue().x, x0, "the stick moves it");
+                CollectionAssert.DoesNotContain(spy.Calls, "Move:Right", "and not the focus");
+                Set(pad.leftStick, UnityEngine.Vector2.zero);
+                Press(pad.buttonSouth);
+                adapter.Tick();
+                InputSystem.Update();
+                Assert.IsTrue(cursor.leftButton.isPressed, "A is the left button");
+                Assert.IsTrue(((IPointer)_keys).Primary.IsDown);
+                CollectionAssert.DoesNotContain(spy.Calls, "Activate");
+                Release(pad.buttonSouth);
+                Press(pad.buttonWest);
+                adapter.Tick();
+                InputSystem.Update();
+                Assert.IsTrue(cursor.rightButton.isPressed, "X is the right button");
+                Release(pad.buttonWest);
+            } finally {
+                adapter.Dispose();
+            }
+        }
+
+        [Test]
+        public void R3_FlipsThePadCursor_ForThatScreen() {
+            Gamepad pad = InputSystem.AddDevice<Gamepad>();
+            var inventory = new NavigableLayer("inventory", CaptureMode.Passive, new List<NavWidget>(), null, null);
+            var spy = new SpyCommands { TopLayer = inventory };
+            InputAdapter adapter = StartedAdapter(spy);
+            try {
+                adapter.Tick();
+                Assert.IsNull(PadCursor(), "off where focus works");
+                Press(pad.rightStickButton);
+                adapter.Tick();
+                Release(pad.rightStickButton);
+                Assert.IsNotNull(PadCursor(), "R3 turns it on");
+                Press(pad.buttonSouth);
+                adapter.Tick();
+                CollectionAssert.DoesNotContain(spy.Calls, "Activate", "A is the cursor's button now");
+                Release(pad.buttonSouth);
+                spy.TopLayer = new NavigableLayer("other", CaptureMode.Passive, new List<NavWidget>(), null, null);
+                adapter.Tick();
+                Assert.IsNull(PadCursor(), "a new screen starts from its own default");
+                Press(pad.buttonSouth);
+                CollectionAssert.Contains(spy.Calls, "Activate", "and A activates again");
+                Release(pad.buttonSouth);
+                spy.TopLayer = inventory;
+                adapter.Tick();
+                Assert.IsNotNull(PadCursor(), "back on the inventory, its flip still holds");
+            } finally {
+                adapter.Dispose();
+            }
+        }
+
         [Test]
         public void Run_IsOnTheLeftStickPress_NotTheLeftShoulder() {
             Gamepad pad = InputSystem.AddDevice<Gamepad>();

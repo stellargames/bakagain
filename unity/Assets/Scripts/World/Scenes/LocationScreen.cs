@@ -22,7 +22,7 @@ namespace BakAgain.World.Scenes {
     /// lands on the same centred 4:3 box the cutscene occupies.</para>
     /// </summary>
     [RequireComponent(typeof(ResourceManagement.Loaders.UserInterfaceLoader))]
-    public class LocationScreen : MonoBehaviour, IActionHandler {
+    public class LocationScreen : MonoBehaviour, IActionHandler, BakAgain.UI.InputCore.IWantsPadCursor {
         private ILogger _logger;
         private IDialogManager _dialogs;
         private UI.InputCore.IPointer _pointer;

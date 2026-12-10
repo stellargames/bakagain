@@ -18,6 +18,7 @@ namespace BakAgain.UI.InputCore {
         public string Id { get; }
         public CaptureMode CaptureMode => CaptureMode.Exclusive;
         public bool WantsFocus => true;
+        public bool WantsPadCursor { get; set; }
 
         // Exposed so InputAdapter can recognise "the top layer is a type-2 screen" and (a) suppress the
         // A-Z accelerator drive, (b) route text/edit keys straight to Screen instead of through intents.

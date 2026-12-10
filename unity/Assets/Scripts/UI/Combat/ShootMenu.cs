@@ -31,7 +31,7 @@ namespace BakAgain.UI.Combat {
     /// <see cref="IsOpen"/> is public: the owner has to answer that question rather than assume it.
     /// </para>
     /// </remarks>
-    public class ShootMenu : MonoBehaviour, IActionHandler {
+    public class ShootMenu : MonoBehaviour, IActionHandler, BakAgain.UI.InputCore.IWantsPadCursor {
         private ILogger _logger;
         private UserInterfaceLoader _ui;
         private bool _applyingLayout;
