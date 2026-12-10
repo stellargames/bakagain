@@ -39,6 +39,19 @@ namespace BakAgain.UI.InGame {
         /// <summary>The view centre's offset from the party, in Unity XZ.</summary>
         public Vector2 Pan { get; private set; }
 
+        /// <summary>
+        /// A press that did not move: a right-click, or a touch held still for
+        /// <see cref="EnhancedMapLayout.NoteLongPressSeconds"/>. The argument is the press, in panel
+        /// coordinates. Places a map note (TASK-873); it never collides with pan, turn or recentre,
+        /// which all move or press twice.
+        /// </summary>
+        public Action<Vector2> PressedInPlace;
+
+        private Vector2 _pressAt;
+        private float _pressTime;
+        private bool _pressMoved;
+        private bool _pressRight;
+
         /// <summary>Yaw added to the map's own, in engine units.</summary>
         public int Turn { get; private set; }
 
@@ -101,6 +114,11 @@ namespace BakAgain.UI.InGame {
             }
             _pointers[e.pointerId] = e.position;
             _turning = e.pointerType == UnityEngine.UIElements.PointerType.mouse && e.button == 1;
+            _pressAt = e.position;
+            _pressTime = Time.unscaledTime;
+            _pressRight = _turning;
+            _pressMoved = _pointers.Count > 1 || e.clickCount == 2
+                || (e.pointerType == UnityEngine.UIElements.PointerType.mouse && !_turning);
             _surface.CapturePointer(e.pointerId);
             if (_pointers.Count == 2) {
                 (float d, float angle, _) = Pair();
@@ -113,6 +131,10 @@ namespace BakAgain.UI.InGame {
         private void OnMove(PointerMoveEvent e) {
             if (!_pointers.TryGetValue(e.pointerId, out Vector2 last) || _camera == null) {
                 return;
+            }
+            if (((Vector2)e.position - _pressAt).magnitude
+                > _layout.NotePressSlopFraction * Mathf.Max(1f, _surface.worldBound.height)) {
+                _pressMoved = true;
             }
             if (_pointers.Count == 1) {
                 Vector2 delta = (Vector2)e.position - last;
@@ -140,7 +162,15 @@ namespace BakAgain.UI.InGame {
             }
         }
 
-        private void OnUp(PointerUpEvent e) => Release(e.pointerId);
+        private void OnUp(PointerUpEvent e) {
+            bool single = _pointers.Count == 1 && _pointers.ContainsKey(e.pointerId);
+            Release(e.pointerId);
+            if (single && !_pressMoved
+                && (_pressRight || Time.unscaledTime - _pressTime >= _layout.NoteLongPressSeconds)) {
+                _pressMoved = true;
+                PressedInPlace?.Invoke(_pressAt);
+            }
+        }
 
         private void Release(int pointerId) {
             _pointers.Remove(pointerId);

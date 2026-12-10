@@ -206,11 +206,16 @@ namespace BakAgain.UI.FullMap {
                 // Canonical 1600x1200, top-left origin — the space the town table is in.
                 int x = Mathf.FloorToInt((local.x - map.rect.xMin) / map.rect.width * BakAgain.Graphics.Canonical.Width);
                 int y = Mathf.FloorToInt((map.rect.yMax - local.y) / map.rect.height * BakAgain.Graphics.Canonical.Height);
-                town = _towns.TownAt(x, y);
+                int note = NoteAt(x, y);
+                town = note >= 0 ? NoteHoverBase + note : _towns.TownAt(x, y);
             }
             if (town != _hoverTown) {
                 _hoverTown = town;
-                DrawTownLabel(town);
+                if (town >= NoteHoverBase) {
+                    DrawNoteLabel(town - NoteHoverBase);
+                } else {
+                    DrawTownLabel(town);
+                }
             }
         }
 
@@ -244,11 +249,16 @@ namespace BakAgain.UI.FullMap {
             if (town < 0 || _labelGlyphs == null) {
                 return;
             }
+            GameData.Resources.Font.FontResource townFont = GameFonts.GameFont;
+            int townLabelHeight = Mathf.RoundToInt((townFont.Height + 1) * (float)townFont.PixelHeight);
+            (int townX, int townTop) = _towns.LabelPlacement(town, townLabelHeight);
+            DrawLabel(_towns.Towns[town].Name, townX, townTop);
+        }
+
+        /// <summary>A line of game-font text centred on <paramref name="centreX"/>, canonical px.</summary>
+        private void DrawLabel(string name, int centreX, int top) {
             GameData.Resources.Font.FontResource font = GameFonts.GameFont;
-            string name = _towns.Towns[town].Name;
             float pixelW = (float)font.PixelWidth, pixelH = (float)font.PixelHeight;
-            int labelHeight = Mathf.RoundToInt((font.Height + 1) * pixelH);
-            (int centreX, int top) = _towns.LabelPlacement(town, labelHeight);
             float width = 0f;
             foreach (char c in name) {
                 width += (font.GlyphFor(c)?.Width ?? 0) * pixelW;
@@ -396,6 +406,104 @@ namespace BakAgain.UI.FullMap {
         /// </summary>
         public void SetCaption(System.Action caption) => _caption = caption;
 
+        /// <summary>One map note on the full map: where (percent of the map, from the top-left), its icon, its text.</summary>
+        public readonly struct NotePin {
+            public NotePin(float xPercent, float yPercent, GameData.Resources.GameState.MapNoteIcon icon, string text) {
+                XPercent = xPercent;
+                YPercent = yPercent;
+                Icon = icon;
+                Text = text;
+            }
+
+            public float XPercent { get; }
+            public float YPercent { get; }
+            public GameData.Resources.GameState.MapNoteIcon Icon { get; }
+            public string Text { get; }
+        }
+
+        /// <summary>
+        /// The player's map notes, every zone's, read-only (Enhanced, TASK-873). One-shot like
+        /// <see cref="SetCaption"/>: the next show draws them and clears them, so a loading-screen show
+        /// after it never carries the player's pins.
+        /// </summary>
+        public void SetNotes(System.Collections.Generic.IReadOnlyList<NotePin> notes) => _pendingNotes = notes;
+
+        private const int NoteHoverBase = 100000;
+        private readonly GameData.Resources.Layout.EnhancedMapLayout _noteLayout = new();
+        private System.Collections.Generic.IReadOnlyList<NotePin> _pendingNotes;
+        private System.Collections.Generic.IReadOnlyList<NotePin> _notes = System.Array.Empty<NotePin>();
+        private RectTransform _noteRoot;
+
+        private void DrawNotes() {
+            _notes = _pendingNotes ?? (System.Collections.Generic.IReadOnlyList<NotePin>)System.Array.Empty<NotePin>();
+            _pendingNotes = null;
+            if (_noteRoot == null && backgroundImage != null) {
+                var root = new GameObject("NotePins", typeof(RectTransform));
+                _noteRoot = root.GetComponent<RectTransform>();
+                _noteRoot.SetParent(backgroundImage.transform, worldPositionStays: false);
+                _noteRoot.anchorMin = Vector2.zero;
+                _noteRoot.anchorMax = Vector2.one;
+                _noteRoot.offsetMin = Vector2.zero;
+                _noteRoot.offsetMax = Vector2.zero;
+                // Under the party marker and the hover labels.
+                _noteRoot.SetAsFirstSibling();
+            }
+            if (_noteRoot == null) {
+                return;
+            }
+            for (int i = _noteRoot.childCount - 1; i >= 0; i--) {
+                Destroy(_noteRoot.GetChild(i).gameObject);
+            }
+            float half = NoteHalfSize();
+            foreach (NotePin n in _notes) {
+                var go = new GameObject("NotePin", typeof(RectTransform), typeof(Image));
+                var rt = go.GetComponent<RectTransform>();
+                rt.SetParent(_noteRoot, worldPositionStays: false);
+                var c = new Vector2(n.XPercent / 100f, 1f - n.YPercent / 100f);
+                float aspect = BakAgain.Graphics.Canonical.Height / (float)BakAgain.Graphics.Canonical.Width;
+                rt.anchorMin = new Vector2(c.x - half * aspect, c.y - half);
+                rt.anchorMax = new Vector2(c.x + half * aspect, c.y + half);
+                rt.offsetMin = Vector2.zero;
+                rt.offsetMax = Vector2.zero;
+                Image image = go.GetComponent<Image>();
+                image.sprite = BakAgain.UI.InGame.MapNotes.MapNoteIcons.Sprite(n.Icon);
+                image.raycastTarget = false;
+            }
+        }
+
+        // Half a pin, as a share of the map's height.
+        private float NoteHalfSize() => _noteLayout.NotePinSizeFraction * 0.5f;
+
+        private int NoteAt(int x, int y) {
+            float half = NoteHalfSize() * BakAgain.Graphics.Canonical.Height;
+            for (int i = _notes.Count - 1; i >= 0; i--) {
+                float nx = _notes[i].XPercent / 100f * BakAgain.Graphics.Canonical.Width;
+                float ny = _notes[i].YPercent / 100f * BakAgain.Graphics.Canonical.Height;
+                if (Mathf.Abs(x - nx) <= half && Mathf.Abs(y - ny) <= half) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        private void DrawNoteLabel(int note) {
+            if (_labelRoot == null) {
+                return;
+            }
+            for (int i = _labelRoot.childCount - 1; i >= 0; i--) {
+                Destroy(_labelRoot.GetChild(i).gameObject);
+            }
+            if (_labelGlyphs == null || note < 0 || note >= _notes.Count || string.IsNullOrEmpty(_notes[note].Text)) {
+                return;
+            }
+            GameData.Resources.Font.FontResource font = GameFonts.GameFont;
+            int labelHeight = Mathf.RoundToInt((font.Height + 1) * (float)font.PixelHeight);
+            float half = NoteHalfSize() * BakAgain.Graphics.Canonical.Height;
+            int cx = Mathf.RoundToInt(_notes[note].XPercent / 100f * BakAgain.Graphics.Canonical.Width);
+            int top = Mathf.RoundToInt(_notes[note].YPercent / 100f * BakAgain.Graphics.Canonical.Height - half) - labelHeight;
+            DrawLabel(_notes[note].Text, cx, Mathf.Max(0, top));
+        }
+
         private System.Action _caption;
 
         /// <summary>REQ_FMAP, which describes the one widget this screen has.</summary>
@@ -505,7 +613,10 @@ namespace BakAgain.UI.FullMap {
             if (_onExit != null) {
                 await EnsureExitButtonAsync();
                 await EnsureTownLabelsAsync();
+            } else {
+                _pendingNotes = null;
             }
+            DrawNotes();
             _hoverTown = -1;
             DrawTownLabel(-1);
             _hoverEnabled = _onExit != null;

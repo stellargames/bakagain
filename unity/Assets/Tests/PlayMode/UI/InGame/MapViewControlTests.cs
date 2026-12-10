@@ -124,6 +124,37 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
             yield return null;
         }
 
+        [UnityTest]
+        public IEnumerator ARightClickOrAStillLongPressPlacesANoteAndNothingElseDoes() {
+            var placed = new List<Vector2>();
+            _view.PressedInPlace = placed.Add;
+
+            Send<PointerDownEvent>(0, Centre, button: 1);
+            Send<PointerUpEvent>(0, Centre, button: 1);
+            Assert.AreEqual(1, placed.Count, "a right-click places a note");
+            Assert.AreEqual(Centre, placed[0]);
+
+            Send<PointerDownEvent>(0, Centre, button: 1);
+            Send<PointerMoveEvent>(0, Centre + new Vector2(60f, 0f), button: 1);
+            Send<PointerUpEvent>(0, Centre, button: 1);
+            Send<PointerDownEvent>(0, Centre);
+            Send<PointerUpEvent>(0, Centre);
+            Send<PointerDownEvent>(1, Centre, touch: true);
+            Send<PointerUpEvent>(1, Centre, touch: true);
+            Assert.AreEqual(1, placed.Count, "a right-drag, a left click and a quick tap place nothing");
+
+            Send<PointerDownEvent>(1, Centre, touch: true);
+            yield return new WaitForSecondsRealtime(_layout.NoteLongPressSeconds + 0.1f);
+            Send<PointerUpEvent>(1, Centre, touch: true);
+            Assert.AreEqual(2, placed.Count, "a still long-press places a note");
+
+            Send<PointerDownEvent>(1, Centre, touch: true);
+            Send<PointerMoveEvent>(1, Centre + new Vector2(40f, 0f), touch: true);
+            yield return new WaitForSecondsRealtime(_layout.NoteLongPressSeconds + 0.1f);
+            Send<PointerUpEvent>(1, Centre + new Vector2(40f, 0f), touch: true);
+            Assert.AreEqual(2, placed.Count, "a long press that panned places nothing");
+        }
+
         private void Send<T>(int id, Vector2 at, int button = 0, int clickCount = 1, bool touch = false)
                 where T : PointerEventBase<T>, new() {
             using T e = PointerEventBase<T>.GetPooled(new FakePointer {

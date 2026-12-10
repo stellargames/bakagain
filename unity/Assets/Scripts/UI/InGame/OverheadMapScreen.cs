@@ -197,6 +197,7 @@ namespace BakAgain.UI.InGame {
             _partyHeads.RenderAsync().Forget();
 
             AttachMarker(root);
+            AttachNotes(viewport);
 
             // The Android pads, in the side bars as on the travel screen: the arrows still walk the
             // party here, and the driver above reads the same held pad (TASK-820).
@@ -418,6 +419,10 @@ namespace BakAgain.UI.InGame {
             _world?.Automap?.Hide();
             _fog?.Dispose();
             _fog = null;
+            _noteEditing?.Cancel();
+            _noteEditing = null;
+            _notePins?.Detach();
+            _notePins = null;
             // Hand the camera back. SyncToCamera re-derives height, pitch and heading from the
             // session, so nothing needs saving on the way in — and leaving it looking down would
             // return the player to a world view pointed at the ground.
@@ -546,6 +551,9 @@ namespace BakAgain.UI.InGame {
             // After the driver, because a step re-syncs the camera to the travel pose.
             ApplyMapCamera();
             _fog?.Refresh(_session.Enhanced.Fog, _session.CurrentZone, _session.PositionX, _session.PositionY);
+            if (_notePins != null && _world?.WorldCamera != null) {
+                _notePins.Sync(_session.Enhanced.Notes, _session.CurrentZone, _world.WorldCamera);
+            }
             RefreshMarker();
             _compass?.Refresh();
             _worldView.Tick();
@@ -658,6 +666,64 @@ namespace BakAgain.UI.InGame {
         // same placements drawn from the map model table, of which only the ones the party has
         // walked past appear. Above ground Automap is null and this does nothing.
         private BakAgain.World.Rendering.MapFogOverlay _fog;
+        private MapNotes.MapNotePins _notePins;
+        private System.Threading.CancellationTokenSource _noteEditing;
+
+        // Map notes, Enhanced only (TASK-873): pins for this zone's notes, and a right-click or a still
+        // long-press on the map opens the editor for a new one there.
+        private void AttachNotes(VisualElement viewport) {
+            if (viewport == null || _view == null || !GameOptions.Enhanced || _session == null) {
+                return;
+            }
+            _notePins = new MapNotes.MapNotePins(viewport, _mapLayout, note => EditNoteAsync(viewport, note, existing: true).Forget());
+            _view.PressedInPlace = pos => {
+                if (TryGroundUnder(viewport, pos, out int x, out int y)) {
+                    var note = new GameData.Resources.GameState.MapNote { Zone = _session.CurrentZone, X = x, Y = y };
+                    EditNoteAsync(viewport, note, existing: false).Forget();
+                }
+            };
+        }
+
+        // The ground the camera shows under a panel point, on the zone's base plane.
+        private bool TryGroundUnder(VisualElement viewport, Vector2 panel, out int x, out int y) {
+            x = y = 0;
+            Camera cam = _world?.WorldCamera;
+            Rect r = viewport.worldBound;
+            if (cam == null || r.width <= 0f || r.height <= 0f) {
+                return false;
+            }
+            Ray ray = cam.ViewportPointToRay(new Vector3((panel.x - r.x) / r.width, 1f - (panel.y - r.y) / r.height, 0f));
+            if (!new Plane(Vector3.up, Vector3.zero).Raycast(ray, out float t)) {
+                return false;
+            }
+            Vector3 hit = ray.GetPoint(t);
+            x = Mathf.RoundToInt(hit.x * BakCoordinateConverter.WorldScale);
+            y = Mathf.RoundToInt(hit.z * BakCoordinateConverter.WorldScale);
+            return true;
+        }
+
+        private async UniTaskVoid EditNoteAsync(VisualElement viewport, GameData.Resources.GameState.MapNote note, bool existing) {
+            if (_noteEditing != null) {
+                return;
+            }
+            _noteEditing = new System.Threading.CancellationTokenSource();
+            try {
+                MapNotes.MapNoteEdit outcome = await MapNotes.MapNoteEditor.ShowAsync(
+                    viewport, BakAgain.UI.InputCore.UiDriver.Stack, note, existing, _mapLayout, _noteEditing.Token);
+                var notes = _session.Enhanced.Notes;
+                if (outcome == MapNotes.MapNoteEdit.Saved && !existing) {
+                    notes.Add(note);
+                } else if (outcome == MapNotes.MapNoteEdit.Deleted) {
+                    notes.Remove(note);
+                }
+                _notePins?.Invalidate();
+                _logger?.LogInformation("Map note {Outcome} in zone {Zone} at ({X},{Y}); {Count} notes.",
+                    outcome, note.Zone, note.X, note.Y, notes.Count);
+            } finally {
+                _noteEditing?.Dispose();
+                _noteEditing = null;
+            }
+        }
 
         // Above ground in Enhanced, a game that tracks its fog shows only what the party has been near
         // (TASK-873). Underground has the automap instead; an untracked save is shown whole.
@@ -834,6 +900,33 @@ namespace BakAgain.UI.InGame {
         /// The player's full map — from the local map's button or F there, and F on the travel HUD
         /// (fmap_screen_run from MAP.C:383 and WORLDLP.C:324).
         /// </summary>
+        // Every zone's notes where the full map shows their tile (FullMapPositions.MarkerFor); a note on a
+        // tile the full map has no spot for is left off, as the party marker is.
+        private static async UniTask<System.Collections.Generic.List<FullMapView.NotePin>> FullMapNotesAsync(
+                GameSession session, IResourceProviderService resources, object owner) {
+            var pins = new System.Collections.Generic.List<FullMapView.NotePin>();
+            var positions = await resources.LoadAssetAsync<GameData.Resources.Location.FullMapPositions>("FMAP_XY.DAT", owner);
+            if (positions == null) {
+                return pins;
+            }
+            var refs = new System.Collections.Generic.Dictionary<int, ZoneRef>();
+            foreach (GameData.Resources.GameState.MapNote note in session.Enhanced.Notes) {
+                if (!refs.TryGetValue(note.Zone, out ZoneRef zoneRef)) {
+                    zoneRef = note.Zone >= 1 && note.Zone <= 12
+                        ? await resources.LoadAssetAsync<ZoneRef>($"Z{note.Zone:D2}REF.DAT", owner) : null;
+                    refs[note.Zone] = zoneRef;
+                }
+                if (zoneRef == null) {
+                    continue;
+                }
+                var m = positions.MarkerFor(note.Zone, zoneRef, note.X, note.Y, 0);
+                if (m.Visible) {
+                    pins.Add(new FullMapView.NotePin(m.XPercent, m.YPercent, note.Icon, note.Text));
+                }
+            }
+            return pins;
+        }
+
         internal static async UniTaskVoid OpenFullMapAsync(FullMapView fullMap, GameSession session,
                 IResourceProviderService resources, IScreenNavigator navigator, object owner) {
             if (fullMap == null) {
@@ -842,6 +935,9 @@ namespace BakAgain.UI.InGame {
             await session.PlaceMapMarkerAsync(resources, owner);
             fullMap.SetMarker(session.MapMarkerVisible, session.MapMarkerXPercent,
                 session.MapMarkerYPercent, session.MapMarkerIcon);
+            if (GameOptions.Enhanced && session.Enhanced.Notes.Count > 0) {
+                fullMap.SetNotes(await FullMapNotesAsync(session, resources, owner));
+            }
             // The player opened this one, so it needs REQ_FMAP's Exit widget. The loading-screen
             // caller passes null instead and is dismissed by the flow behind it; without this the
             // map was a dead end, closable by nothing at all.
