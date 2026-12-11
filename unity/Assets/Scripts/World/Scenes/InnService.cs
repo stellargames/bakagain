@@ -129,6 +129,14 @@ namespace BakAgain.World.Scenes {
             return await _dialogs.ShowByIdLeavingLastPage(InnStay.OfferDialog);
         }
 
+        /// <summary>
+        /// How long each hand position of the night is held. The original only redraws
+        /// (MODALSCR.C:777-789, no timer), so its pace was the machine's; one Unity frame each ran a
+        /// 10-hour night in ~0.3 s and the chain's last page, "In moments, they were all fast
+        /// asleep…", which is not waited for and stays up over the night, was gone unread (TASK-1269).
+        /// </summary>
+        private const int HandFrameMs = 125;
+
         /// <summary>What the offer answers for a night accepted and paid for — the original's <c>== 0</c>.</summary>
         private const int AcceptedAndAffordable = 0;
 
@@ -162,7 +170,7 @@ namespace BakAgain.World.Scenes {
                     // so it walks round the rim rather than the night happening in one frozen frame.
                     foreach (int hand in InnStay.HandPositions(_clock.Ticks)) {
                         _screen?.ShowHand(hand);
-                        await UniTask.Yield(PlayerLoopTiming.Update);
+                        await UniTask.Delay(HandFrameMs);
                     }
                 }
             } finally {
