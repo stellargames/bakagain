@@ -214,6 +214,29 @@ namespace BakAgain.Tests.PlayMode.World {
                 }
             });
 
+        /// <summary>
+        /// A page kept up for a queued scene (DialogManager, SceneQueued) goes when that scene cannot be
+        /// shown too, not only under its fade: nothing else would ever take it down (release review, v0.9.0).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator APageKeptForASceneThatDoesNotResolveIsCleared() =>
+            UniTask.ToCoroutine(async () => {
+                InGameScreen hud = TravelHud();
+                var fade = new RecordingFade();
+                var dialogs = new EndChapterHotspotTests.ClearCountingDialogs();
+                var builder = new VContainer.ContainerBuilder();
+                builder.RegisterInstance(hud);
+                builder.RegisterInstance<BakAgain.UI.IDialogManager>(dialogs);
+                LocationScenePlayer player = Player(fade, dialogs, builder.Build(), teleport: null,
+                    missing: true);
+                try {
+                    Assert.That(await player.ShowAsync(1, 1), Is.Null, "the control: the scene really does not resolve");
+                    Assert.That(dialogs.Cleared, Is.GreaterThan(0), "the page left up for the scene is cleared");
+                } finally {
+                    player.Hide();
+                }
+            });
+
         private const int ActionDialogId = 1500029;
 
         /// <summary>dlgRecord 0x49, the tavern keeper's "Out, out, out" (TOWNSCN.C:285).</summary>
@@ -1198,14 +1221,14 @@ namespace BakAgain.Tests.PlayMode.World {
 
         private LocationScenePlayer Player(RecordingFade fade, BakAgain.UI.IDialogManager dialogs,
             VContainer.IObjectResolver resolver, GameData.Resources.Location.PendingTeleport teleport,
-            string undescribed = null, BakAgain.Core.GameSession session = null,
+            string undescribed = null, BakAgain.Core.GameSession session = null, bool missing = false,
             BakAgain.UI.Teleport.TeleportScreen teleportScreen = null,
             BakAgain.UI.Navigation.IScreenNavigator navigator = null,
             BakAgain.UI.Inventory.InventoryMenu inventoryMenu = null, InnService inn = null) {
             _screenGo = new GameObject("Location");
             LocationScreen screen = _screenGo.AddComponent<LocationScreen>();
             session ??= new BakAgain.Core.GameSession();
-            var cache = new TownCache { Undescribed = undescribed };
+            var cache = new TownCache { Undescribed = undescribed, Missing = missing };
             // The screen's own resolver only where a test raises something over the location: it is
             // what finds the travel HUD and the fade.
             screen.Construct(dialogs, null, session, teleport, teleportScreen, null, inn, cache,
@@ -1322,8 +1345,14 @@ namespace BakAgain.Tests.PlayMode.World {
             /// <summary>The one scene file that has no description, or null.</summary>
             public string Undescribed;
 
+            /// <summary>No scene file resolves.</summary>
+            public bool Missing;
+
             public UniTask<T> GetOrLoadAsync<T>(string key) where T : class {
                 object result = null;
+                if (typeof(T) == typeof(GdsScene) && Missing) {
+                    return UniTask.FromResult<T>(null);
+                }
                 if (typeof(T) == typeof(GdsScene)) {
                     result = new GdsScene(key) {
                         AnimationResource = "G_TOWN", EntryAnimationTag = 1, IdleAnimationTag = 2,

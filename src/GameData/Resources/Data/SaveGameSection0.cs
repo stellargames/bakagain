@@ -189,6 +189,11 @@ public class SaveGameStateData {
             return extendedFlagValue;
         }
 
+        // A flag id no bit holds reads 0, as the original's fallback does (EVTCOND.C:80), not "unknown".
+        if (GameState.GlobalFlagLayout.KeepsNoBit(key)) {
+            return 0;
+        }
+
         return key switch {
             30000 => MiscStateData.Global30000,
             // The dialog's primary actor (nEvtArgActor0, TEMP.GAM +0x0596): text-variable kinds 10

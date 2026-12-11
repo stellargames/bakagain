@@ -165,8 +165,14 @@ namespace BakAgain.ResourceManagement {
         private static GameData.Resources.Data.SaveGame ShippedStartup() {
             string file = GameData.Setup.GameFolder.Find(BakResourceSettings.GamePath, "STARTUP.GAM");
             if (file == null) return null;
-            using FileStream stream = File.OpenRead(file);
-            return new ResourceExtraction.Extractors.SaveGameExtractor().Extract("STARTUP.GAM", stream);
+            try {
+                using FileStream stream = File.OpenRead(file);
+                return new ResourceExtraction.Extractors.SaveGameExtractor().Extract("STARTUP.GAM", stream);
+            } catch (Exception e) {
+                // The mod's file is then read whole, as before TASK-1121: a mod never stops the game.
+                Logger.LogError("STARTUP.GAM {File} could not be read to merge a mod onto: {Reason}", file, e.Message);
+                return null;
+            }
         }
 
         /// <summary>

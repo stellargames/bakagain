@@ -160,7 +160,7 @@ public class StoryFlagSaveOracle {
                 globalFlagEdits: new Dictionary<int, int> { [id] = value }).Coverage.AuthoredRanges;
             Assert.True(!claimed.Any(r => r.Offset <= Lo && Lo < r.Offset + r.Length),
                 $"id {id}={value} wrote nothing but the save claims the flag blocks as authored");
-            int read = Load(written).TryGetGlobalValue(id) ?? 0;
+            int? read = Load(written).TryGetGlobalValue(id);
             Assert.True(read == 0, $"id {id} has no bit in the original (GSTATE.C:112 -> EVTCOND.C:80) but read {read}");
         }).Check(Runs);
     }

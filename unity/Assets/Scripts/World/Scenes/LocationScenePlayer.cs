@@ -315,9 +315,12 @@ namespace BakAgain.World.Scenes {
             }
 
             _logger.LogInformation("LocationScenePlayer: showing scene {Scene}/{Sub}.", sceneNumber, sub);
+            // A page kept up for this scene (DialogManager, SceneQueued) goes on every exit that shows nothing.
+            var dialogs = ResolveOptional<UI.IDialogManager>();
             GdsScene scene = await _loader.LoadAsync(sceneNumber, sub);
             if (scene == null) {
                 _logger.LogError("LocationScenePlayer: scene {Scene}/{Sub} did not resolve.", sceneNumber, sub);
+                dialogs?.ClearDialog();
                 return null;
             }
 
@@ -328,7 +331,6 @@ namespace BakAgain.World.Scenes {
             }
 
             // g_dialog_in_scene: a party speaker stands on the script's slot-5 backdrop (TASK-810).
-            var dialogs = ResolveOptional<UI.IDialogManager>();
             if (dialogs != null) {
                 dialogs.SceneSpeakerBackdrop = () =>
                     _presenter.TryGetSlotResources(GameData.Resources.Dialog.PartySpeakerBackdrop.Slot,
@@ -342,6 +344,7 @@ namespace BakAgain.World.Scenes {
                 _logger.LogError(
                     "LocationScenePlayer: {Resource} has no scripts for scene {SceneId} (entry {Entry}, idle {Idle}); nothing to show.",
                     scene.AnimationResource, scene.Id, scene.EntryAnimationTag, scene.IdleAnimationTag);
+                dialogs?.ClearDialog();
                 return null;
             }
 
