@@ -45,10 +45,63 @@ namespace BakAgain.Book {
         /// <summary>Two EGA rows in book space (x96/35): the original's `bottom - 1 &lt;= y_bot` margin.</summary>
         private const float LineFitSlack = 2f * 96f / 35f;
 
-        // BOOK.FNT glyph box height in canonical book px (15 EGA px x2 — the horizontal factor,
-        // matching the x2-scaled advances the wrapper measures with, so rendered line widths track
-        // the wrap decisions).
-        private const float BookFontEmHeight = 30f;
+        // The book font's em in canonical book px: the runtime TTF's em is the cell height plus one
+        // (FntTrueType), and one font pixel must be the wrap's x2 advance (BakFontData), or every line
+        // draws narrower than the wrap planned and justification has to spread the difference.
+        // Was a flat 30 (15 rows x2), which drew BOOK.FNT's 16-row em at 1.875 px a pixel: 6% short (TASK-1272).
+        private static float BookFontEmHeight =>
+            GameFonts.BookFont is { } font ? (font.Height + 1) * (float)font.PixelWidth : 32f;
+
+        /// <summary>The original's cap on what one space is widened by, 10 EGA px (BOOKTEXT.C:155-158), x2.</summary>
+        private const float MaxSpaceExtra = 20f;
+
+        /// <summary>
+        /// Spread a left-set line to <paramref name="width"/> the way the original does
+        /// (<c>booktext_compute_justify_spacing</c>, BOOKTEXT.C:108-169): the slack goes into the spaces,
+        /// at most <paramref name="maxSpaceExtra"/> each, and only what is left into the letters.
+        /// TMP's own TopFlush split it 40/60 between words and letters on every line, which
+        /// letter-spaced the whole book and opened the word gaps (TASK-1272).
+        /// </summary>
+        /// <remarks>TMP's width is linear in each spacing, so one measurement per spacing gives the
+        /// exact rate; no assumption about TMP's spacing unit.</remarks>
+        private static void JustifyLikeTheOriginal(TextMeshProUGUI tmp, string line, float width, float maxSpaceExtra) {
+            string text = line?.TrimEnd() ?? string.Empty;
+            int spaces = 0;
+            foreach (char c in text) {
+                if (c == ' ') {
+                    spaces++;
+                }
+            }
+            float natural = Measure(tmp);
+            float slack = width - natural;
+            if (slack <= 0f) {
+                return;
+            }
+            const float probe = 100f;
+            float perWordUnit = 0f;
+            if (spaces > 0) {
+                tmp.wordSpacing = probe;
+                perWordUnit = (Measure(tmp) - natural) / probe;
+            }
+            tmp.wordSpacing = 0f;
+            tmp.characterSpacing = probe;
+            float perCharUnit = (Measure(tmp) - natural) / probe;
+            tmp.characterSpacing = 0f;
+
+            float toSpaces = Mathf.Min(slack, maxSpaceExtra * spaces);
+            if (perWordUnit > 0f) {
+                tmp.wordSpacing = toSpaces / perWordUnit;
+            } else {
+                toSpaces = 0f;
+            }
+            float rest = slack - toSpaces;
+            if (rest > 0.5f && perCharUnit > 0f) {
+                tmp.characterSpacing = rest / perCharUnit;
+            }
+        }
+
+        private static float Measure(TextMeshProUGUI tmp) =>
+            tmp.GetPreferredValues(tmp.text, float.PositiveInfinity, float.PositiveInfinity).x;
 
         // No vertical stretch on the text (TASK-765): BOOK.FNT declares its EGA pixels' shape
         // (2 x 96/35 canonical units) and is built at it, so glyphs come out the original's height
@@ -333,11 +386,11 @@ namespace BakAgain.Book {
                     // shown here is justified.
                     bool isParagraphFinalLine = !paragraphSplit && (li == linesToShow - 1);
                     if (isJustify) {
-                        tmp.textWrappingMode = TextWrappingModes.Normal;
+                        // Left-set; a line that is not the paragraph's last is spread below, by
+                        // JustifyLikeTheOriginal, once its text is in.
+                        tmp.textWrappingMode = TextWrappingModes.NoWrap;
                         tmp.overflowMode = TextOverflowModes.Overflow;
-                        tmp.alignment = isParagraphFinalLine
-                            ? TextAlignmentOptions.TopLeft
-                            : TextAlignmentOptions.TopFlush;
+                        tmp.alignment = TextAlignmentOptions.TopLeft;
                     } else {
                         tmp.textWrappingMode = TextWrappingModes.NoWrap;
                         tmp.overflowMode = TextOverflowModes.Overflow;
@@ -364,6 +417,9 @@ namespace BakAgain.Book {
 
                     tmp.richText = true;
                     tmp.text = richText.ToString();
+                    if (isJustify && !isParagraphFinalLine) {
+                        JustifyLikeTheOriginal(tmp, allLines[absoluteLine], lineWidth * sx, MaxSpaceExtra * sx);
+                    }
 
                     _pageObjects.Add(paraGo);
                 }
