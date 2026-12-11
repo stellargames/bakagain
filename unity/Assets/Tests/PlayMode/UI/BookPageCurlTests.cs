@@ -53,6 +53,9 @@ namespace BakAgain.Tests.PlayMode.UI {
             _host = new GameObject("CurlHost");
             var canvas = _host.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            // BookView's order (10): at 0 the page tied with the root scope's boot screens (VContainer
+            // instantiates it in every scene), and the "Loading" panel won the tie and covered it (TASK-1274).
+            canvas.sortingOrder = 10;
             var image = new GameObject("Page").AddComponent<RawImage>();
             image.transform.SetParent(_host.transform, false);
             image.rectTransform.sizeDelta = new Vector2(Screen.height * 4f / 3f, Screen.height) * 0.5f;
