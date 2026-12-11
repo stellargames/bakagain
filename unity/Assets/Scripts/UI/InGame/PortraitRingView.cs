@@ -12,7 +12,6 @@ namespace BakAgain.UI.InGame {
     public sealed class PortraitRingView {
         private static readonly Color StaminaColour = new Color32(212, 160, 42, 255);
         private static readonly Color HealthColour = new Color32(184, 50, 42, 255);
-        private static readonly Color EmptyColour = new Color(0.05f, 0.03f, 0.02f, 0.85f);
 
         private readonly GameSession _session;
         private readonly int _slot;
@@ -82,38 +81,34 @@ namespace BakAgain.UI.InGame {
             float radius = Mathf.Min(r.width, r.height) * 0.5f;
             if (radius <= 0f) return;
             Painter2D p = ctx.painter2D;
-            // A bezel, outside in: dark edge, copper rim, the dark track with the stamina and health
-            // arcs, a copper inner rim and a soft shadow on the face. It is wide on purpose: its
-            // inner edge lies inside HEADS.BMX's own round border, whose stair-steps it covers
-            // (owner, 2026-12-11).
-            // The rims take the ring's USS colour: copper, red on the combat medallion for a foe's turn.
-            Color rim = ctx.visualElement.resolvedStyle.color;
-            float at = radius;
-            at = Band(p, c, at, radius * 0.025f, OutlineColour);
-            at = Band(p, c, at, radius * 0.05f, rim);
-            float trackOuter = at;
-            at = Band(p, c, at, radius * 0.14f, EmptyColour);
-            float arcWidth = radius * 0.10f;
-            p.lineWidth = arcWidth;
-            float arcRadius = trackOuter - radius * 0.07f;   // centred in the track
-            Arc(p, c, arcRadius, 0, (float)fractions.S, StaminaColour);
-            Arc(p, c, arcRadius, (float)fractions.S, (float)(fractions.S + fractions.H), HealthColour);
-            at = Band(p, c, at, radius * 0.035f, rim);
-            Band(p, c, at, radius * 0.05f, InnerShadowColour);
+            // One rounded band: the track (the ring's USS colour: dark, dark red on the combat medallion
+            // for a foe's turn), the stamina and health arcs across its full width, then shading that
+            // darkens both edges, so it reads as rounded; no highlight (it looked plastic). It is
+            // wide on purpose: its inner edge lies inside HEADS.BMX's own round border, whose
+            // stair-steps it covers (owner, 2026-12-11).
+            float w = radius * 0.24f;
+            float mid = radius - w / 2;
+            Circle(p, c, mid, w, ctx.visualElement.resolvedStyle.color);
+            p.lineWidth = w;
+            Arc(p, c, mid, 0, (float)fractions.S, StaminaColour);
+            Arc(p, c, mid, (float)fractions.S, (float)(fractions.S + fractions.H), HealthColour);
+            const int steps = 8;
+            float step = w * 0.4f / steps;
+            for (int i = 0; i < steps; i++) {
+                float t = 1f - (float)i / steps;
+                var shade = new Color(0f, 0f, 0f, 0.7f * t * t);
+                Circle(p, c, radius - (i + 0.5f) * step, step, shade);       // outer edge
+                Circle(p, c, radius - w + (i + 0.5f) * step, step, shade);   // inner edge
+            }
         }
 
-        // A full circle of the given width just inside `outer`; returns its inner edge.
-        private static float Band(Painter2D p, Vector2 c, float outer, float width, Color colour) {
+        private static void Circle(Painter2D p, Vector2 c, float radius, float width, Color colour) {
             p.lineWidth = width;
             p.strokeColor = colour;
             p.BeginPath();
-            p.Arc(c, outer - width / 2, Angle.Degrees(0), Angle.Degrees(360));
+            p.Arc(c, radius, Angle.Degrees(0), Angle.Degrees(360));
             p.Stroke();
-            return outer - width;
         }
-
-        private static readonly Color OutlineColour = new(0.06f, 0.04f, 0.03f, 0.9f);
-        private static readonly Color InnerShadowColour = new(0f, 0f, 0f, 0.45f);
 
         /// <summary>
         /// A free-standing ring for any head (the Enhanced combat HUD's party coins): the same arcs,

@@ -205,10 +205,10 @@ namespace BakAgain.Tests.PlayMode.UI.Combat {
 
             _hud.Show(HudModels.Idle() with { TheirTurn = true, Hero = HudModels.Owyn with { IsFoe = true, Letter = 'A' } });
             yield return null;
-            // The ring stays as the medallion's edge (its gold border is gone, TASK-1259), empty and red.
+            // The ring stays as the medallion's edge (its gold border is gone, TASK-1259), empty and dark red.
             Assert.AreEqual(DisplayStyle.Flex, ring.resolvedStyle.display, "the ring is the medallion's edge");
             Assert.AreEqual((0d, 0d), ring.userData, "a foe's numbers are not shown");
-            Assert.AreEqual(new Color32(196, 44, 32, 255), (Color32)ring.resolvedStyle.color, "red on their turn");
+            Assert.AreEqual(new Color32(120, 26, 20, 255), (Color32)ring.resolvedStyle.color, "dark red on their turn");
         }
 
         [UnityTest]
