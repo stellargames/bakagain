@@ -207,33 +207,23 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
             }
         }
 
-        // The faithful third arm draws no face and lets the SCX's stone show through; the Enhanced
-        // layout hides the SCX, so the original's own blank stone (the face a disabled button wears)
-        // stands in for it there, and goes when a face returns. Not the HD disc: beside the
-        // original Exit face it reads as a different material.
+        // The faithful third arm draws no face over the SCX's bare stone; a stone with nothing on it
+        // read as missing art, so the Enhanced bar drops it and closes up, and a face brings it back
+        // (TASK-1257).
         [Test]
-        public void TheUseButtonWithNoFaceWearsTheOriginalBlankStone_AFaceTakesItOff() {
+        public void TheUseButtonWithNoFace_IsHidden_AFaceBringsItBack() {
             Build();
             var layout = new EnhancedInventoryLayout(_root, new GameSession());
             layout.Apply(_reqStage, ItemBox);
-            var tex = new Texture2D(4, 4);
-            Sprite blank = Sprite.Create(tex, new Rect(0, 0, 4, 4), Vector2.zero);
-            layout.BlankStone = blank;
             VisualElement use = _root.Q("imagebutton_22");
 
-            try {
-                layout.ShowUseFace(false);
-                VisualElement stone = use.Q(EnhancedInventoryLayout.BlankStoneName);
-                Assert.IsNotNull(stone, "no face: the blank stone");
-                Assert.AreEqual(blank, stone.style.backgroundImage.value.sprite);
-                Assert.IsNull(use.Q(BakAgain.UI.StoneButton.DiscName), "not the HD disc");
-
-                layout.ShowUseFace(true);
-                Assert.IsNull(use.Q(EnhancedInventoryLayout.BlankStoneName), "a face: the original's own");
-            } finally {
-                Object.DestroyImmediate(blank);
-                Object.DestroyImmediate(tex);
-            }
+            layout.ShowUseFace(false);
+            Assert.AreEqual(DisplayStyle.None, use.style.display.value, "no face: no stone");
+            layout.ShowUseFace(true);
+            Assert.AreNotEqual(DisplayStyle.None, use.resolvedStyle.display, "a face: shown");
+            layout.ShowUseFace(false);
+            layout.Revert();
+            Assert.AreEqual(StyleKeyword.Null, use.style.display.keyword, "the faithful screen keeps its stone");
         }
     }
 }

@@ -454,6 +454,8 @@
 .enhanced-hud .enhanced-hud__portraits, .enhanced-hud .enhanced-hud__buttons, .enhanced-hud .enhanced-hud__top {
     filter: drop-shadow(3px 5px 8px rgba(0, 0, 0, 0.65));
 }
+/* A HUD stone that cannot be used right now keeps its face, dimmed (TASK-1257). */
+.enhanced-hud .req-gated-dim { opacity: 0.4; }
 .enhanced-hud__ring { position: absolute; left: -6%; top: -6%; right: -6%; bottom: -6%; }
 .enhanced-hud__dot { position: absolute; width: 18%; height: 18%; border-radius: 50%; border-width: 1px; border-color: rgb(0, 0, 0); }
 .enhanced-hud__dot--Sick { background-color: rgb(220, 200, 50); }

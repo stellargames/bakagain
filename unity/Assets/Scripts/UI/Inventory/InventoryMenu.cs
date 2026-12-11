@@ -758,7 +758,6 @@ namespace BakAgain.UI.Inventory {
                 _enhanced = new EnhancedInventoryLayout(Root, _gameSession);
                 _enhanced.GetAllPressed += TakeAll;
                 _enhanced.ShareAllPressed += ShareAll;
-                LoadBlankStoneAsync(_enhanced).Forget();
             }
             if (_ui == null) {
                 return;
@@ -3613,16 +3612,6 @@ namespace BakAgain.UI.Inventory {
                 _shopPage, _displayed.Items.Count, turn);
             DeselectItem();
             RenderCurrent();
-        }
-
-        /// <summary>The original's blank stone for the Enhanced Use button's face-less state
-        /// (TASK-941); the next render puts it on.</summary>
-        private async UniTaskVoid LoadBlankStoneAsync(EnhancedInventoryLayout layout) {
-            layout.BlankStone = await _resources.LoadAssetAsync<Sprite>(
-                GameData.Resources.Menu.UiElement.IconKeyForCombined(UserInterfaceLoader.DisabledButtonIcon), this);
-            if (layout == _enhanced && layout.Applied) {
-                SyncShopPageButton();
-            }
         }
 
         /// <summary>

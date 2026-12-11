@@ -385,6 +385,7 @@ namespace BakAgain.UI.InGame {
         private void OnDisable() {
             _hud?.Revert();
             _hud = null;
+            if (_loader != null) _loader.DimGatedFaces = false;
             _view?.Detach();
             _view = null;
             _shownHeight = -1f;
@@ -538,6 +539,7 @@ namespace BakAgain.UI.InGame {
             _effectCaption?.Refresh();
             if (_hud != null) {
                 _effectCaption?.SetVisible(!_hud.Applied || _hud.Shown, onlyWithRunes: _hud.Applied);
+                if (_loader != null) _loader.DimGatedFaces = _hud.Applied;   // TASK-1257
             }
             OpenCheatChestOnALongHold(ownsInput);
             CloseOnAWorldExitRequest(ownsInput);

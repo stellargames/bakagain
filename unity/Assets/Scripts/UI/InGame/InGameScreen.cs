@@ -994,6 +994,7 @@ namespace BakAgain.UI.InGame {
             _compassArrows = System.Array.Empty<VisualElement>();
             _interaction = null;
             _hud?.Revert(); _hud = null;
+            if (_loader != null) _loader.DimGatedFaces = false;
             RestoreLookCursor();
         }
 
@@ -1303,6 +1304,7 @@ namespace BakAgain.UI.InGame {
             bool shown = _travelHost != null && _travelHost.IsInputActive;
             SyncCombatHud();
             _hud.Sync(_fullScreen != null && _fullScreen.Active, shown && !EnhancedCombatActive);
+            if (_loader != null) _loader.DimGatedFaces = _hud.Applied;   // TASK-1257
             _effectCaption?.SetVisible(!_hud.Applied || _hud.Shown, onlyWithRunes: _hud.Applied);
             if (wasApplied && !_hud.Applied) {
                 // The revert un-hides the compass arrows; a fight that has just started hid them a

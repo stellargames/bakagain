@@ -205,7 +205,7 @@ namespace BakAgain.ResourceManagement.Loaders {
                 _filePickerRenderer = new FilePickerRenderer(_filePickerSource);
             }
             _logger = LogManager.LoggerFactory.CreateLogger<UserInterfaceLoader>();
-            _icons = new MenuIconLoader(_stateProvider, _logger, _gated.Contains);
+            _icons = new MenuIconLoader(_stateProvider, _logger, ShowsBareStone);
             _labels = new MenuLabelRenderer(labelAddress, _logger);
             _inputForm = new InputFormRenderer(inputFormAddress, _logger);
 
@@ -509,6 +509,26 @@ namespace BakAgain.ResourceManagement.Loaders {
         /// </remarks>
         private readonly System.Collections.Generic.HashSet<int> _gated = new();
 
+        /// <summary>The class a gated entry wears while <see cref="DimGatedFaces"/>: its own face, dimmed.</summary>
+        public const string GatedDimClass = "req-gated-dim";
+        private bool _dimGatedFaces;
+
+        /// <summary>
+        /// Enhanced HUD only: a gated entry keeps its own face, dimmed (<see cref="GatedDimClass"/>),
+        /// instead of the original's bare stone, which read as missing art there (TASK-1257). The
+        /// gate still stops clicks. Off, every screen draws the original's gate.
+        /// </summary>
+        public bool DimGatedFaces {
+            get => _dimGatedFaces;
+            set {
+                if (_dimGatedFaces == value) return;
+                _dimGatedFaces = value;
+                foreach (int id in new System.Collections.Generic.List<int>(_gated)) SetEntryGate(id, true);
+            }
+        }
+
+        private bool ShowsBareStone(int actionId) => _gated.Contains(actionId) && !_dimGatedFaces;
+
         /// <summary>
         /// Switch an entry off, or back on — the runtime half of the enable gate.
         /// </summary>
@@ -543,6 +563,7 @@ namespace BakAgain.ResourceManagement.Loaders {
                     continue;
                 }
                 found = true;
+                element.EnableInClassList(GatedDimClass, gated && DimGatedFaces);
                 if (entry.ElementType == ElementType.Toggle) {
                     // A Toggle's face is a child element the icon loader owns; RefreshToggles is the
                     // only thing that can reach it.
@@ -614,7 +635,7 @@ namespace BakAgain.ResourceManagement.Loaders {
         /// ships — and cannot see a gate the screen set afterwards. Both end at the same sprite.
         /// </remarks>
         private int LiveFaceIcon(UiElement entry, int baseIcon) =>
-            FaceIcon(entry, baseIcon, entry != null && _gated.Contains(entry.ActionId));
+            FaceIcon(entry, baseIcon, entry != null && ShowsBareStone(entry.ActionId));
 
         /// <summary>The canonical rect a built entry was authored at, before any override.</summary>
         public bool TryGetEntryRect(int actionId, out Rect rect) {
@@ -1165,12 +1186,13 @@ namespace BakAgain.ResourceManagement.Loaders {
                 // LiveFaceIcon, not FaceIcon: a rebuild has to keep a gate the screen set at
                 // runtime, or SetEntryState's re-raise repaints the lit face over it.
                 _icons.LoadAndApplyIcon(button, LiveFaceIcon(menuEntry, baseIcon));
+                button.EnableInClassList(GatedDimClass, DimGatedFaces && _gated.Contains(menuEntry.ActionId));
                 if (menuEntry.Disabled == 0) {
                     // Press highlight (the original's `di` flag): IconBase+1 while pressed, back on
                     // release or leave — see RegisterPressFace — but never while gated, because the gate returns before the hover
                     // frame is computed AND the hit-test that would raise these is off anyway.
                     RegisterPressFace(button, pressed => _icons.LoadAndApplyIcon(button,
-                        _gated.Contains(menuEntry.ActionId) ? DisabledButtonIcon
+                        ShowsBareStone(menuEntry.ActionId) ? DisabledButtonIcon
                         : pressed ? HoverIcon(BaseIcon())
                         : LiveFaceIcon(menuEntry, BaseIcon())));
                 }

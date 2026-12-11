@@ -172,7 +172,8 @@ namespace BakAgain.UI.Inventory {
                 return;
             }
             RemoveRings();
-            _root.Q(UseName)?.Q(BlankStoneName)?.RemoveFromHierarchy();
+            VisualElement useButton = _root.Q(UseName);
+            if (useButton != null) useButton.style.display = StyleKeyword.Null;
             _frame?.Release();
             _frame = null;
             _frameBox = null;
@@ -190,27 +191,14 @@ namespace BakAgain.UI.Inventory {
             Array.Clear(_nameOverrides, 0, 3);
         }
 
-        public const string BlankStoneName = "enhanced-inv-blank-stone";
-
-        /// <summary>The original's blank stone face (the one a disabled button wears), loaded by the
-        /// menu; until it arrives the face-less Use shows nothing.</summary>
-        public Sprite BlankStone { get; set; }
-
         /// <summary>Whether the Use button wears a face now (the hand, or the shop's next-page arrow).
-        /// Without one the faithful screen shows the SCX's bare stone, which this layout hides, so the
-        /// original's blank stone stands in for it: a child, because the icon loader clears the
-        /// button's own face on every press.</summary>
+        /// Without one (a chest, a lock) the faithful screen shows a bare stone; here it is hidden and
+        /// the bar closes up, as a stone with nothing on it read as missing art (TASK-1257).</summary>
         public void ShowUseFace(bool hasFace) {
             _useHasFace = hasFace;
             VisualElement use = _root.Q(UseName);
             if (!Applied || use == null) return;
-            use.Q(BlankStoneName)?.RemoveFromHierarchy();
-            if (hasFace || BlankStone == null) return;
-            var stone = new VisualElement { name = BlankStoneName, pickingMode = PickingMode.Ignore };
-            stone.style.position = Position.Absolute;
-            stone.style.left = stone.style.top = stone.style.right = stone.style.bottom = 0;
-            stone.SetBackgroundSpriteNativeSizeTopLeft(BlankStone);
-            use.Add(stone);
+            use.style.display = hasFace ? StyleKeyword.Null : DisplayStyle.None;
         }
 
         private bool _useHasFace = true;
