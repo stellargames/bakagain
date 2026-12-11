@@ -32,6 +32,23 @@ namespace BakAgain.Tests.PlayMode.World {
                 new BakAgain.Core.GameSession { PositionX = 50000, PositionY = 60000 }, null, null, null, null, null);
         }
 
+        // The reach squares lighten dark ground and darken bright ground (snow); the crossover is unchanged.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AReachSquareLightensDarkGroundAndDarkensSnow(bool linear) {
+            (float m, float bend) = ArenaBoardMarks.ReachBlend(1.3f, 0.73f, linear);
+            float Net(float seen) {
+                float d = linear ? Mathf.Pow(seen, 2.2f) : seen;
+                float d1 = Mathf.Min(m * d, linear ? float.MaxValue : 1f);
+                float o = d1 * (1f + bend - d1);
+                return linear ? Mathf.Pow(o, 1f / 2.2f) / seen : o / seen;
+            }
+            Assert.That(Net(0.02f), Is.EqualTo(1.3f).Within(0.02f), "dark ground: the layout's lightening");
+            Assert.That(Net(0.35f), Is.GreaterThan(1.1f), "grass and road stay lighter");
+            Assert.That(Net(0.73f), Is.EqualTo(1f).Within(0.01f), "the crossover");
+            Assert.That(Net(0.9f), Is.LessThan(0.95f), "snow is darker");
+        }
+
         [Test]
         public void ClassicCombatDrawsNoMarksAndNoPlates() {
             _root = new GameObject("arena");

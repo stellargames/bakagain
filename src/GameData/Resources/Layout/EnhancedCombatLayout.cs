@@ -213,10 +213,14 @@ public sealed class EnhancedCombatLayout
     /// <summary>How far the marks sit above the ground, in cells: clear of the road's own paint-order lift.</summary>
     public float MarkLiftCells { get; set; } = 0.05f;
 
-    /// <summary>A reachable cell's frame, RGBA 0..1: the original's own grid pen, (52,130,69) in zone 1, the same
-    /// on every ground. It lightened the ground under it until 2026-12-11, which read orange on a road and green
-    /// on grass (owner: one tint, the original's colours; round 6 had found a bright green too loud).</summary>
-    public float[] MarkReachRgba { get; set; } = { 52f / 255f, 130f / 255f, 69f / 255f, 0.6f };
+    /// <summary>A reachable cell is drawn as the ground under it this much lighter (1.3 = 30%, as the eye sees
+    /// it), not in a colour of its own (owner, round 6: the green squares were too bright; then "a touch
+    /// lighter"; 2026-12-11: kept over one flat grid green, "subtler"). 1..2.</summary>
+    public float MarkReachLighten { get; set; } = 1.3f;
+
+    /// <summary>Ground brighter than this (0..1, as the eye sees it) is drawn darker under a reachable cell
+    /// instead of lighter, so the squares still show on snow (owner, 2026-12-11).</summary>
+    public float MarkReachDarkenAbove { get; set; } = 0.73f;
 
     /// <summary>The other marks' colours, RGBA 0..1: the acting hero's cell, a foe a Thrust reaches,
     /// a foe a Swing reaches (a frame nested inside the Thrust's), the foe under the pointer.</summary>

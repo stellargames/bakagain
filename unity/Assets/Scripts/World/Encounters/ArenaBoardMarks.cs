@@ -28,7 +28,7 @@ namespace BakAgain.World.Encounters {
         private EnhancedCombatLayout _layout;
         private float _unitsPerCell = WorldUnitsPerCellDefault;
         private Func<int> _inputs;
-        private Material _material;
+        private Material _material, _lighten;
         private readonly List<GameObject> _meshes = new();
         private readonly Dictionary<int, GameObject> _plateObjects = new();
         private readonly List<ArenaCombatant> _markers = new();
@@ -65,6 +65,32 @@ namespace BakAgain.World.Encounters {
                 Destroy(_material);
             }
             _material = LitMark(_layout);
+            if (_lighten != null) {
+                Destroy(_lighten);
+            }
+            // The reach squares tint the ground under them (Resources/Shaders, so a build keeps it).
+            (float m, float bend) = ReachBlend(_layout.MarkReachLighten, _layout.MarkReachDarkenAbove,
+                QualitySettings.activeColorSpace == ColorSpace.Linear);
+            _reachMultiply = m;
+            _lighten = new Material(Shader.Find("BakAgain/GroundLighten")) { renderQueue = 3000 };
+            _lighten.SetFloat("_Bend", bend);
+        }
+
+        private float _reachMultiply = 1f;
+
+        /// <summary>GroundLighten's two numbers: the ground is multiplied by m, then d -> d*(1+bend-d), so a dark
+        /// ground comes out <paramref name="lighten"/> times brighter and ground at <paramref name="darkenAbove"/>
+        /// unchanged; brighter than that it darkens (snow). Both as the eye sees them, taken to linear when the
+        /// framebuffer is. Net factor m*(1+bend-m*d): 1+m^2*d0 at d=0, 1 at d=d0.</summary>
+        internal static (float m, float bend) ReachBlend(float lighten, float darkenAbove, bool linear) {
+            float k = Mathf.Clamp(lighten, 1.01f, 2f);
+            float d0 = Mathf.Clamp(darkenAbove, 0.2f, 1f);
+            if (linear) {
+                k = Mathf.Pow(k, 2.2f);
+                d0 = Mathf.Pow(d0, 2.2f);
+            }
+            float m = Mathf.Min(Mathf.Sqrt((k - 1f) / d0), 2f);
+            return (m, 1f / m + m * d0 - 1f);
         }
 
         /// <summary>The marks' material: vertex colour, dimmed most of the way with the world's light
@@ -111,6 +137,9 @@ namespace BakAgain.World.Encounters {
             if (_material != null) {
                 Destroy(_material);
             }
+            if (_lighten != null) {
+                Destroy(_lighten);
+            }
         }
 
         // The world camera: the game owns a dedicated one and Camera.main is null in a fight, which left
@@ -129,10 +158,12 @@ namespace BakAgain.World.Encounters {
             }
         }
 
-        // The layout's RGBA for each kind; the path's dots are white.
+        // The layout's RGBA for each kind; the path's dots are white; a reach square carries its multiplier.
         private Color ColourOf(ArenaOverlayKind kind) {
+            if (kind == ArenaOverlayKind.ReachFill) {
+                return new Color(_reachMultiply / 2f, _reachMultiply / 2f, _reachMultiply / 2f, 1f);   // GroundLighten doubles it
+            }
             float[] c = kind switch {
-                ArenaOverlayKind.ReachFill => _layout.MarkReachRgba,
                 ArenaOverlayKind.Actor => _layout.MarkActorRgba,
                 ArenaOverlayKind.ThrustMark => _layout.MarkThrustRgba,
                 ArenaOverlayKind.SwingMark => _layout.MarkSwingRgba,
@@ -178,7 +209,7 @@ namespace BakAgain.World.Encounters {
                 var go = new GameObject(kind.ToString());
                 go.transform.SetParent(transform, worldPositionStays: false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                go.AddComponent<MeshRenderer>().sharedMaterial = _material;
+                go.AddComponent<MeshRenderer>().sharedMaterial = kind == ArenaOverlayKind.ReachFill ? _lighten : _material;
                 _meshes.Add(go);
             }
         }
