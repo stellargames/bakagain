@@ -40,6 +40,7 @@ namespace BakAgain.Tests.PlayMode.UI {
         }
 
         [UnityTest]
+        [RequiresShippedGameData] // the dialog draws with OPTIONS.PAL
         public IEnumerator ThePageStaysDrawnOnlyWhenASceneIsQueued([Values(true, false)] bool sceneQueued) {
             var stack = new InputLayerStack();
             _go = new GameObject("DialogPageBeforeAQueuedSceneUnderTest");
