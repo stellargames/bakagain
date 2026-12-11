@@ -86,7 +86,7 @@ namespace BakAgain.UI.InGame {
             // darkens both edges, so it reads as rounded; no highlight (it looked plastic). It is
             // wide on purpose: its inner edge lies inside HEADS.BMX's own round border, whose
             // stair-steps it covers (owner, 2026-12-11).
-            float w = radius * 0.24f;
+            float w = radius * 0.17f;   // owner 2026-12-11: 0.24 was too thick
             float mid = radius - w / 2;
             Circle(p, c, mid, w, ctx.visualElement.resolvedStyle.color);
             p.lineWidth = w;
