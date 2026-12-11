@@ -265,15 +265,20 @@ namespace BakAgain.UI.Combat.Enhanced {
         private void ShowMedallion(CombatHudModel m) {
             HeroCardModel h = m.Hero;
             bool foe = h?.IsFoe ?? false;
-            _medallion.EnableInClassList("ec-desk-medallion--theirs", foe);
+            if (_medallion.ClassListContains("ec-desk-medallion--theirs") != foe) {
+                _medallion.EnableInClassList("ec-desk-medallion--theirs", foe);
+                _medallionRing.MarkDirtyRepaint();   // the rim colour is read when the ring is drawn
+            }
             _medallionHead.style.display = foe || h == null || h.HeadId < 0 ? DisplayStyle.None : DisplayStyle.Flex;
             string address = h != null && h.HeadId >= 0 ? ActorStatsPanel.PortraitImage + "#" + h.HeadId : null;
             if (_medallionHead.address != address) _medallionHead.address = address;
             _medallionLetter.text = foe ? h.Letter.ToString() : "";
-            // A foe's numbers are not the player's to see: no ring on their turn.
-            _medallionRing.style.display = foe || h == null ? DisplayStyle.None : DisplayStyle.Flex;
-            if (!foe && h != null) {
-                PortraitRingView.SetCoin(_medallion, Fractions(h.Stamina, h.StaminaMax, h.Health, h.HealthMax), RingVariant.Ready);
+            // A foe's numbers are not the player's to see: on their turn the ring is empty, its red rims
+            // the medallion's only edge (the gold border is gone, TASK-1259).
+            _medallionRing.style.display = h == null ? DisplayStyle.None : DisplayStyle.Flex;
+            if (h != null) {
+                PortraitRingView.SetCoin(_medallion,
+                    foe ? (0d, 0d) : Fractions(h.Stamina, h.StaminaMax, h.Health, h.HealthMax), RingVariant.Ready);
             }
             _medallionName.text = h?.Name ?? "";
             _medallionCaption.text = UiTemplates.Format(UiTemplates.HudActing);

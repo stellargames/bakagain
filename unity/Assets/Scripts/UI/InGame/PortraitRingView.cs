@@ -86,9 +86,11 @@ namespace BakAgain.UI.InGame {
             // arcs, a copper inner rim and a soft shadow on the face. It is wide on purpose: its
             // inner edge lies inside HEADS.BMX's own round border, whose stair-steps it covers
             // (owner, 2026-12-11).
+            // The rims take the ring's USS colour: copper, red on the combat medallion for a foe's turn.
+            Color rim = ctx.visualElement.resolvedStyle.color;
             float at = radius;
             at = Band(p, c, at, radius * 0.025f, OutlineColour);
-            at = Band(p, c, at, radius * 0.05f, CopperColour);
+            at = Band(p, c, at, radius * 0.05f, rim);
             float trackOuter = at;
             at = Band(p, c, at, radius * 0.14f, EmptyColour);
             float arcWidth = radius * 0.10f;
@@ -96,7 +98,7 @@ namespace BakAgain.UI.InGame {
             float arcRadius = trackOuter - radius * 0.07f;   // centred in the track
             Arc(p, c, arcRadius, 0, (float)fractions.S, StaminaColour);
             Arc(p, c, arcRadius, (float)fractions.S, (float)(fractions.S + fractions.H), HealthColour);
-            at = Band(p, c, at, radius * 0.035f, CopperColour);
+            at = Band(p, c, at, radius * 0.035f, rim);
             Band(p, c, at, radius * 0.05f, InnerShadowColour);
         }
 
@@ -111,7 +113,6 @@ namespace BakAgain.UI.InGame {
         }
 
         private static readonly Color OutlineColour = new(0.06f, 0.04f, 0.03f, 0.9f);
-        private static readonly Color CopperColour = new Color32(150, 104, 66, 255);
         private static readonly Color InnerShadowColour = new(0f, 0f, 0f, 0.45f);
 
         /// <summary>
