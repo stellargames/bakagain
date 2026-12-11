@@ -85,7 +85,16 @@ namespace BakAgain.UI.InGame {
             Arc(p, c, radius, 0, 1, EmptyColour);
             Arc(p, c, radius, 0, (float)fractions.S, StaminaColour);
             Arc(p, c, radius, (float)fractions.S, (float)(fractions.S + fractions.H), HealthColour);
+            // A soft dark edge where the face meets the ring, so the face sits inside it (TASK-1259).
+            float ring = p.lineWidth;
+            p.lineWidth = radius * 0.06f;
+            p.strokeColor = InnerShadowColour;
+            p.BeginPath();
+            p.Arc(c, radius - ring - p.lineWidth / 2, Angle.Degrees(0), Angle.Degrees(360));
+            p.Stroke();
         }
+
+        private static readonly Color InnerShadowColour = new(0f, 0f, 0f, 0.4f);
 
         /// <summary>
         /// A free-standing ring for any head (the Enhanced combat HUD's party coins): the same arcs,

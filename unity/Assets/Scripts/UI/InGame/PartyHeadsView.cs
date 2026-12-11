@@ -35,6 +35,21 @@ namespace BakAgain.UI.InGame {
         private readonly VisualElement[] _heads = new VisualElement[SlotCount];
         private bool _subscribed;
         private int _generation;
+        private bool _smooth = GameOptions.Enhanced;
+        private readonly Sprite[] _faces = new Sprite[SlotCount];
+
+        /// <summary>Switches the drawn faces between smooth and pixel, for a mode change while they are up.</summary>
+        public bool Smooth {
+            set {
+                if (_smooth == value) return;
+                _smooth = value;
+                for (int i = 0; i < SlotCount; i++) {
+                    if (_heads[i] != null && _faces[i] != null) {
+                        _heads[i].style.backgroundImage = Background.FromSprite(FaceArt.For(_faces[i], value));
+                    }
+                }
+            }
+        }
 
         /// <summary>HEADS.BMX's empty bowl: the original draws it in every slot past the party size
         /// (RESBLIT.C:226-229, index CHARACTER_POOL_SIZE), on the travel frame and the inventory.</summary>
@@ -118,7 +133,8 @@ namespace BakAgain.UI.InGame {
                     continue;
                 }
                 head.style.display = _hidden ? DisplayStyle.None : DisplayStyle.Flex;
-                head.style.backgroundImage = Background.FromSprite(sprite);
+                _faces[i] = sprite;
+                head.style.backgroundImage = Background.FromSprite(FaceArt.For(sprite, _smooth));
                 head.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
                 head.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left);
                 head.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top);

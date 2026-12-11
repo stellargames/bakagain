@@ -79,6 +79,9 @@ namespace BakAgain.UI {
         }
 
         private void Apply(Sprite sprite) {
+            if (_address.StartsWith(GameData.Resources.Combat.ActorStatsPanel.PortraitImage + "#")) {
+                sprite = InGame.FaceArt.For(sprite, Core.GameOptions.Enhanced);   // TASK-1259
+            }
             style.backgroundImage = Background.FromSprite(sprite);
             style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
             style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Center);

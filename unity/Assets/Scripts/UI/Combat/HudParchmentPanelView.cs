@@ -189,7 +189,7 @@ namespace BakAgain.UI.Combat {
             _portrait.style.display = DisplayStyle.Flex;
             _portrait.style.width = head.DisplayWidth();
             _portrait.style.height = head.DisplayHeight();
-            _portrait.style.backgroundImage = Background.FromSprite(head);
+            _portrait.style.backgroundImage = Background.FromSprite(InGame.FaceArt.For(head, Core.GameOptions.Enhanced));   // TASK-1259
         }
 
         private VisualElement NewPortraitElement() {
