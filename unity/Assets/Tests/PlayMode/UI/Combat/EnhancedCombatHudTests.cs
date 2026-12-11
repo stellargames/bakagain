@@ -208,7 +208,7 @@ namespace BakAgain.Tests.PlayMode.UI.Combat {
             // The ring stays as the medallion's edge (its gold border is gone, TASK-1259), empty and dark red.
             Assert.AreEqual(DisplayStyle.Flex, ring.resolvedStyle.display, "the ring is the medallion's edge");
             Assert.AreEqual((0d, 0d), ring.userData, "a foe's numbers are not shown");
-            Assert.AreEqual(new Color32(120, 26, 20, 255), (Color32)ring.resolvedStyle.color, "dark red on their turn");
+            Assert.AreEqual(new Color32(77, 28, 24, 255), (Color32)ring.resolvedStyle.color, "the original's red pen on their turn");
         }
 
         [UnityTest]
@@ -236,7 +236,10 @@ namespace BakAgain.Tests.PlayMode.UI.Combat {
             Rect foes = _hud.Root.Q("ec-desk-foes").worldBound;
             Rect stones = _hud.Root.Q("ec-desk-slot-3").worldBound;
             Assert.AreEqual(stones.xMin, foes.xMin, 1f, "over the stones' slot");
-            Assert.AreEqual(stones.width, foes.width, 1f, "as wide");
+            // As wide, but stopping at the arena frame's inner edge (TASK-1260: it covered the frame).
+            float frameInner = _hud.Root.worldBound.xMax - new GameData.Resources.Layout.EnhancedCombatLayout().ArenaFrameBand;
+            Assert.AreEqual(Mathf.Min(stones.xMax, frameInner), foes.xMax, 1f, "as wide, inside the frame");
+            Assert.Less(foes.xMax, frameInner + 1f, "not over the frame");
             Assert.AreEqual(_hud.Root.Q("ec-desk-band").worldBound.yMin, foes.yMax, 1f, "standing on the band");
             Assert.AreEqual(DisplayStyle.Flex, _hud.Root.Q("ec-desk-foelist").resolvedStyle.display, "the foe list when idle");
             // As tall as what it lists: every foe's row inside the card (a zero-basis list collapsed to its header).

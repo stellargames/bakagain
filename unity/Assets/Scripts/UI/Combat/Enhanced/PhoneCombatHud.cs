@@ -89,6 +89,7 @@ namespace BakAgain.UI.Combat.Enhanced {
             _safe.Add(_top);
             Size(_top, -1, row);
             _heroChip = Box("ec-phone-hero-chip", "ec-phone-chip");
+            _heroChip.AddToClassList("enhanced-plate");
             _heroChip.pickingMode = PickingMode.Position;
             _heroChip.RegisterCallback<ClickEvent>(_ => { ToggleSheet(); HeroCardRequested?.Invoke(); });
             Size(_heroChip, layout.PhoneHeroChipWidthPt, row);
@@ -107,9 +108,11 @@ namespace BakAgain.UI.Combat.Enhanced {
             _heroCoins = Box("ec-phone-coins", "ec-phone-row");
             _top.Add(_heroCoins);
             _allies = Txt(_top, "ec-phone-allies", layout.PhoneBodyTextPt, "ec-phone-chip");
+            _allies.AddToClassList("enhanced-plate");
             _allies.pickingMode = PickingMode.Position;
             Size(_allies, row, row);
             VisualElement sentence = Box("ec-phone-sentence", "ec-phone-sentence");
+            sentence.AddToClassList("enhanced-plate");
             _top.Add(sentence);
             _sentence = Txt(sentence, "ec-phone-sentence-text", layout.PhoneBodyTextPt, "ec-phone-strong");
             _sentenceEnds = Txt(sentence, "ec-phone-sentence-ends", layout.PhoneBodyTextPt, "ec-phone-ends");
@@ -140,6 +143,7 @@ namespace BakAgain.UI.Combat.Enhanced {
             _confirmDetail = Txt(_confirm, "ec-phone-confirm-detail", layout.MinTextPt, null);
             _cancel = new Button(() => { ShowSheet(false); HideTip(); CancelPressed?.Invoke(); }) { name = "ec-phone-cancel" };
             _cancel.AddToClassList("ec-phone-button");
+            _cancel.AddToClassList("enhanced-plate");
             // The cross is drawn, not a glyph: the original's bitmap font has no "✕".
             foreach (string arm in new[] { "ec-phone-cross--a", "ec-phone-cross--b" }) {
                 VisualElement bar = Box(null, "ec-phone-cross");
@@ -327,6 +331,7 @@ namespace BakAgain.UI.Combat.Enhanced {
             IReadOnlyList<FoeRowModel> foes = m.Foes ?? Array.Empty<FoeRowModel>();
             DesktopCombatHud.Fit(_foeChips, foes.Count, () => {
                 VisualElement chip = Box(null, "ec-phone-foe");
+                chip.AddToClassList("enhanced-plate");
                 chip.pickingMode = PickingMode.Position;
                 Size(chip, _layout.FoeChipPt, _layout.FoeChipPt);
                 Txt(chip, null, _layout.PhoneBodyTextPt, "ec-phone-foe__letter");
@@ -697,6 +702,7 @@ namespace BakAgain.UI.Combat.Enhanced {
         private Button CamButton(VisualElement parent, string name, string text, Action press) {
             var b = new Button(press) { name = name, text = text };
             b.AddToClassList("ec-phone-button");
+            b.AddToClassList("enhanced-plate");
             Size(b, _layout.FoeChipPt, _layout.FoeChipPt);
             SetFont(b, _layout.MinTextPt);
             parent.Add(b);

@@ -39,7 +39,7 @@ public class EnhancedCombatLayoutTests {
         Assert.Equal(0.06f, layout.MarkFrameCells);
         Assert.Equal(0.22f, layout.PlateWidthCells);   // the letter alone, since the swords went
         Assert.Equal(0.05f, layout.MarkLiftCells);
-        Assert.Equal(1.3f, layout.MarkReachLighten);
+        Assert.Equal(new[] { 52f / 255f, 130f / 255f, 69f / 255f, 0.6f }, layout.MarkReachRgba);
     }
 
     [Fact]

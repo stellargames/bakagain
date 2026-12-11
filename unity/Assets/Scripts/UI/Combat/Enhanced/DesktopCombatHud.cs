@@ -97,6 +97,7 @@ namespace BakAgain.UI.Combat.Enhanced {
             parent.Add(_root);
 
             _banner = Box("ec-desk-banner", "ec-desk-banner");
+            _banner.AddToClassList("enhanced-plate");
             _root.Add(_banner);
             _bannerText = Text(_banner, "ec-desk-banner-text", "ec-desk-banner__text");
             _bannerRound = Text(_banner, "ec-desk-banner-round", "ec-desk-banner__round");
@@ -167,6 +168,7 @@ namespace BakAgain.UI.Combat.Enhanced {
             _heroCard.Add(columns);
             VisualElement stats = Box(null, "ec-desk-col");
             VisualElement kit = Box(null, "ec-desk-col");
+            kit.AddToClassList("ec-desk-col--kit");
             columns.Add(stats);
             columns.Add(kit);
             (_healthLabel, _health) = Pair(stats);
@@ -716,8 +718,10 @@ namespace BakAgain.UI.Combat.Enhanced {
             if (float.IsNaN(band) || band <= 0f) return;
             Rect stones = _slots[_slots.Length - 1].worldBound;
             if (!float.IsNaN(stones.x) && stones.width > 0f) {
-                _foeSlot.style.left = _root.WorldToLocal(stones.position).x;
-                _foeSlot.style.width = stones.width;
+                // Inside the arena frame's inner edge: past it the card covered the frame and a copper strap.
+                float left = _root.WorldToLocal(stones.position).x;
+                _foeSlot.style.left = left;
+                _foeSlot.style.width = Mathf.Min(stones.width, _root.resolvedStyle.width - _layout.ArenaFrameBand - left);
             }
             DrawFrame(band);
             float medallion = band * _layout.MedallionBandFraction;
@@ -763,6 +767,7 @@ namespace BakAgain.UI.Combat.Enhanced {
         private Button CamButton(VisualElement parent, string name, string text, Action press) {
             var b = new Button(press) { name = name, text = text };
             b.AddToClassList("ec-desk-cam__button");
+            b.AddToClassList("enhanced-plate");
             parent.Add(b);
             return b;
         }

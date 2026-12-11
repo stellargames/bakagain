@@ -93,6 +93,7 @@ namespace BakAgain.UI.Combat.Enhanced {
             if (count != null) {
                 var label = new Label(count) { pickingMode = PickingMode.Ignore };
                 label.AddToClassList(CountClass);
+                label.AddToClassList("enhanced-plate");
                 button.Add(label);
             }
             button.RegisterCallback<ClickEvent>(_ => Press(actionId));
