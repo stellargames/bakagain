@@ -158,6 +158,10 @@ namespace BakAgain.UI.InGame {
         }
 
         /// <summary>A finger is down anywhere on the panel (UI Toolkit's events, not the polled pointer).</summary>
+        /// <summary>The screen leaves room for the side bars, so a fight's Thrust / Swing / Move are on
+        /// them. False on a 4:3 or squarer screen: there a tap acts as the mouse's click (TASK-1255).</summary>
+        public bool BarsShown { get; private set; }
+
         public bool TouchDown { get; private set; }
 
         /// <summary>Where that finger is, in panel coordinates.</summary>
@@ -256,6 +260,7 @@ namespace BakAgain.UI.InGame {
             bool bars = !float.IsNaN(leftW) && !float.IsNaN(rightW)
                 && leftW >= _layout.MinBarWidth && rightW >= _layout.MinBarWidth;
             bool show = IsTouch && bars && !_hidden;
+            BarsShown = IsTouch && bars;
             Place(_left, 0, 0, leftW, h, show);
             Place(_right, rightX, 0, rightW, h, show);
             if (!show) {

@@ -2284,8 +2284,9 @@ namespace BakAgain.UI.InGame {
                     if (_pointer != null && EnhancedCombatClick(true, _pointer.ScreenPosition)) {
                         break;
                     }
-                    if (TouchFight()) {
-                        // A tap puts the cursor on that cell; the side bar's buttons act on it.
+                    if (TouchFight() && (_touchControls?.BarsShown ?? false)) {
+                        // A tap puts the cursor on that cell; the side bar's buttons act on it. With no
+                        // room for the bars (4:3 or squarer) the tap is the mouse's click (TASK-1255).
                         if (_combatCursor != null && _interaction?.GroundPointAtScreenPoint(_pointer.ScreenPosition) is Vector3 tapped
                             && _cellAtPoint?.Invoke(tapped) is (int tc, int tr)) {
                             _combatCursor.Cell = (tc, tr);

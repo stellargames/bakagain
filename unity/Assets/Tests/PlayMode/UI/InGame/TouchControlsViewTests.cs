@@ -155,6 +155,7 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
         [UnityTest]
         public IEnumerator TheGridButtonShowsInAFightAndAsksForTheToggle() =>
             Harness(2666, Touch(), (view, root, state) => {
+                Assert.IsTrue(view.BarsShown, "wide: the fight's buttons are on the bars");
                 Assert.AreEqual(DisplayStyle.None, root.Q("touch-grid").style.display.value, "not on the travel screen");
                 view.Refresh(inFight: true);
                 Assert.AreEqual(DisplayStyle.Flex, root.Q("touch-grid").style.display.value);
@@ -192,11 +193,13 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
             Harness(1600, Touch(), (view, root, state) => {
                 Assert.AreEqual(DisplayStyle.None, root.Q("touch-left").style.display.value);
                 Assert.AreEqual(DisplayStyle.None, root.Q("touch-right").style.display.value);
+                Assert.IsFalse(view.BarsShown, "4:3: a tap is the click, nothing on the bars (TASK-1255)");
             });
 
         [UnityTest]
         public IEnumerator DesktopPointerHidesTheLayer() =>
             Harness(2666, new FakePointer { IsPresent = true }, (view, root, state) => {
+                Assert.IsFalse(view.BarsShown, "a mouse clicks for itself");
                 Assert.AreEqual(DisplayStyle.None, root.Q("touch-left").style.display.value);
                 Assert.AreEqual(DisplayStyle.None, root.Q("touch-right").style.display.value);
             });
