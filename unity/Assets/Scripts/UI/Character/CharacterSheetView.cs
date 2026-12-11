@@ -135,12 +135,15 @@ namespace BakAgain.UI.Character {
                 style = {
                     position = Position.Absolute,
                     left = 0, right = 0, top = 0, bottom = 0,
-                    backgroundImage = Background.FromSprite(parchment),
+                    // Torn edges see-through, so the book's table shows in them (TASK-1270).
+                    backgroundImage = Background.FromTexture2D(BookSpreadBackdrop.WithTearsOpen(parchment.texture)),
                     backgroundSize = new BackgroundSize(Length.Percent(100), Length.Percent(100)),
                 },
             };
             host.Insert(0, element);
             _elements.Insert(0, element);
+            // The open book around the page, as every other parchment has (owner, 2026-10-11).
+            BookSpreadBackdrop.Show(element, parchment.texture);
         }
 
         // ---- the portrait ---------------------------------------------------------------------

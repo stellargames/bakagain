@@ -173,8 +173,38 @@ namespace BakAgain.UI.Character {
             _quote = null;
         }
 
-        private void OnBuilt(IReadOnlyList<BakAgain.UI.InputCore.NavWidget> widgets) =>
+        private void OnBuilt(IReadOnlyList<BakAgain.UI.InputCore.NavWidget> widgets) {
+            if (Core.GameOptions.Enhanced) {
+                LayButtonsInOneRow();
+            }
             RedrawAsync().Forget();
+        }
+
+        /// <summary>
+        /// Enhanced: Cure, Next and Done in one row above the vines (TASK-1270). REQ_HEAL puts Done
+        /// below the other two, on the page's bottom vine. The geometry is the theme's
+        /// <c>.enhanced-heal__*</c>; this only swaps the REQ's inline placement for those classes.
+        /// </summary>
+        private void LayButtonsInOneRow() {
+            VisualElement root = GetComponent<UIDocument>()?.rootVisualElement;
+            foreach ((int action, string cls) in EnhancedRow) {
+                VisualElement button = root?.Q($"button_{action}");
+                if (button == null) {
+                    continue;
+                }
+                button.style.left = StyleKeyword.Null;
+                button.style.top = StyleKeyword.Null;
+                button.style.width = StyleKeyword.Null;
+                button.style.height = StyleKeyword.Null;
+                button.AddToClassList(cls);
+            }
+        }
+
+        private static readonly (int Action, string Class)[] EnhancedRow = {
+            (TempleHealEntry.CureActionId, "enhanced-heal__cure"),
+            (TempleHealEntry.NextActionId, "enhanced-heal__next"),
+            (TempleHealEntry.DoneActionId, "enhanced-heal__done"),
+        };
 
         // ---- the redraw -----------------------------------------------------------------------
 
@@ -256,6 +286,10 @@ namespace BakAgain.UI.Character {
             // line (TASK-544). The same arrangement as DialogPanelBuilder.AddDialogBody, in a box of its own.
             DialogStyleTable styles = await _resources.GetOrLoadAsync<DialogStyleTable>(DialogStyleTable.ResourceId);
             DialogStyle style = styles?.Get(DialogTypeResolver.ResolveEffectiveStyleId(CharacterScreen, play.Entry));
+            // Enhanced: the ink every other page is written in (this style's body pen, pen 0, in the
+            // dialog palette, no shadow), not the original's shadowed pen 0x0A (TASK-1270).
+            bool ink = Core.GameOptions.Enhanced && style != null && _dialogs != null;
+            Color[] palette = ink ? await _dialogs.ResolvePaletteAsync() : _palette?.Colors.ToUnity();
             var box = new VisualElement {
                 name = "BakTempleHealQuoteBox",
                 pickingMode = PickingMode.Ignore,
@@ -283,8 +317,11 @@ namespace BakAgain.UI.Character {
                     TextVariableResolver.Substitute(play.Entry.Text, play.Slots,
                         play.Context?.NameOf(play.Context.CurrentActorId)),
                     centered: false),
-                _palette?.Colors.ToUnity(), QuotePen, TextAnchor.MiddleLeft,
+                palette, ink ? style.BodyTextPenColor : QuotePen, TextAnchor.MiddleLeft,
                 GameFontText.DialogLineGapVgaRows);
+            if (ink) {
+                quote.SetInk(BakAgain.Graphics.PaletteColors.ResolvePen(palette, style.BodyTextPenColor), false, default);
+            }
             _quote = quote;
         }
 
@@ -500,7 +537,8 @@ namespace BakAgain.UI.Character {
             // at sortingOrder -3 and stayed active underneath. The Chapel of Ishap's backdrop ran
             // straight through the middle of the priest's quote (measured 2026-09-13); the
             // inventory screen has blacked its own root for the same reason since the shop landed.
-            root.style.backgroundColor = Color.black;
+            // The sheet's full-frame parchment now covers the stage (CharacterSheetView), so the root
+            // stays clear and the book's table shows in the pillars around it (TASK-1270).
 
             return CanonicalStage.GetOrCreate(root, _ui.Frame);
         }

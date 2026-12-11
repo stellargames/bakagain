@@ -529,6 +529,10 @@
 /* A known spell that cannot be cast now (TASK-1023): drawn, dull and inert; its name dimmed in the list. */
 .enhanced-cast .cast-spell-symbol.enhanced-cast__holo--dull { -unity-background-image-tint-color: rgb(70, 70, 70); }
 .enhanced-cast .cast-info-line.enhanced-cast__holo--dull { opacity: 0.45; }
+/* Temple heal (TASK-1270): REQ_HEAL's three buttons in one row above the page's bottom vine, inside Cure..Next's span. */
+.enhanced-heal__cure { left: 250px; top: 972px; width: 330px; height: 72px; }
+.enhanced-heal__next { left: 610px; top: 972px; width: 330px; height: 72px; }
+.enhanced-heal__done { left: 970px; top: 972px; width: 330px; height: 72px; }
 .enhanced-strap { position: absolute; background-size: 100% 100%; -unity-background-image-tint-color: rgb(118, 90, 78); }
 .enhanced-cast .enhanced-cast__readout { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; }
 .enhanced-cast .enhanced-cast__readout-power { font-size: 150px; color: rgb(255, 243, 207); -unity-text-align: middle-center; text-shadow: 0 0 18px rgba(255, 120, 70, 0.8); }

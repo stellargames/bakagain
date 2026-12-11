@@ -242,7 +242,9 @@ namespace BakAgain.Tests.PlayMode.UI.Character {
         // is edge to edge and under everything — the REQ's buttons included, which were built first.
         VisualElement bottom = _host[0];
         Assert.That(bottom.name, Is.EqualTo("BakCharacterSheetParchment"));
-        Assert.That(bottom.style.backgroundImage.value.sprite, Is.SameAs(parchment));
+        // Drawn with its torn edges open, so the book shows in them (TASK-1270).
+        Assert.That(bottom.style.backgroundImage.value.texture,
+            Is.SameAs(BakAgain.UI.BookSpreadBackdrop.WithTearsOpen(parchment.texture)));
         Assert.That(bottom.style.right.value.value, Is.EqualTo(0f));
         Assert.That(bottom.style.bottom.value.value, Is.EqualTo(0f));
         Assert.That(_host.IndexOf(button), Is.GreaterThan(0));
