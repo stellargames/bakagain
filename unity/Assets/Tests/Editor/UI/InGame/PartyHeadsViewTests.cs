@@ -72,55 +72,13 @@ namespace BakAgain.Tests.UI.InGame {
             Assert.That(resources.LoadCalls, Is.EqualTo(3));
         }
 
-        // HEADS.BMX stores each original pixel as a 5x6 block; Enhanced draws a copy on the face's own
-        // grid, filtered, and Classic the stored art (TASK-1259).
-        [Test]
-        public void FaceArt_SmoothsBlockArtOntoItsOwnGrid_AndClassicKeepsTheStoredArt() {
-            var tex = new Texture2D(10, 12) { filterMode = FilterMode.Point };
-            var px = new Color32[10 * 12];
-            for (int y = 0; y < 12; y++) {
-                for (int x = 0; x < 10; x++) {
-                    byte v = (byte)(((x / 5) + (y / 6) * 2) * 60);
-                    px[y * 10 + x] = new Color32(v, v, v, 255);
-                }
-            }
-            tex.SetPixels32(px);
-            tex.Apply();
-            Sprite face = Sprite.Create(tex, new Rect(0, 0, 10, 12), Vector2.zero);
-
-            Sprite smooth = FaceArt.For(face, smooth: true);
-
-            Assert.That(FaceArt.For(face, smooth: false), Is.SameAs(face), "Classic draws the stored art");
-            Assert.That(smooth.rect.size, Is.EqualTo(face.rect.size), "the stored size: it is also the aspect");
-            Assert.That(smooth.texture.filterMode, Is.EqualTo(FilterMode.Bilinear));
-            Assert.That(smooth.texture.GetPixel(2, 2).r, Is.EqualTo(0f).Within(0.01f), "a block centre keeps its colour");
-            Assert.That(smooth.texture.GetPixel(7, 9).r, Is.EqualTo(180 / 255f).Within(0.01f), "and the opposite block's");
-            float edge = smooth.texture.GetPixel(5, 2).r;
-            Assert.That(edge, Is.GreaterThan(0.02f).And.LessThan(60 / 255f - 0.02f), "between blocks it blends, no step");
-            Assert.That(FaceArt.For(face, smooth: true), Is.SameAs(smooth), "built once");
-        }
-
-        [Test]
-        public void Smooth_SwapsTheDrawnFacesBetweenTheTwoArts() {
-            var (view, resources, root, _) = Build();
-
-            view.Smooth = true;
-            Sprite smooth = root.Q("partyhead_0").style.backgroundImage.value.sprite;
-            view.Smooth = false;
-            Sprite stored = root.Q("partyhead_0").style.backgroundImage.value.sprite;
-
-            Assert.That(smooth.texture.filterMode, Is.EqualTo(FilterMode.Bilinear));
-            Assert.That(stored, Is.Not.SameAs(smooth));
-            Assert.That(stored.texture.filterMode, Is.EqualTo(FilterMode.Point));
-        }
-
         private static (PartyHeadsView, FakeResourceProviderService, VisualElement, GameSession) Build() {
             var session = new GameSession();
             session.SetActiveParty(3, new byte[] { 4, 2, 1 });
             var resources = new FakeResourceProviderService();
             foreach (int id in new[] { 0, 1, 2, 4 }) {
                 resources.Register($"HEADS.BMX#{id}",
-                    Sprite.Create(new Texture2D(1, 1) { filterMode = FilterMode.Point }, new Rect(0, 0, 1, 1), Vector2.zero));
+                    Sprite.Create(new Texture2D(1, 1), new Rect(0, 0, 1, 1), Vector2.zero));
             }
             var root = new VisualElement();
             for (int action = 2; action <= 4; action++) {

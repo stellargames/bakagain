@@ -1305,9 +1305,6 @@ namespace BakAgain.UI.InGame {
             SyncCombatHud();
             _hud.Sync(_fullScreen != null && _fullScreen.Active, shown && !EnhancedCombatActive);
             if (_loader != null) _loader.DimGatedFaces = _hud.Applied;   // TASK-1257
-            // The mode, not _hud.Applied: the HUD reverts for a fight, and the faces are shared with
-            // the Enhanced combat coins (TASK-1259).
-            if (_partyHeads != null) _partyHeads.Smooth = Core.GameOptions.Enhanced;
             _effectCaption?.SetVisible(!_hud.Applied || _hud.Shown, onlyWithRunes: _hud.Applied);
             if (wasApplied && !_hud.Applied) {
                 // The revert un-hides the compass arrows; a fight that has just started hid them a

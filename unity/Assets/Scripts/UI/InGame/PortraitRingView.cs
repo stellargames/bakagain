@@ -12,7 +12,7 @@ namespace BakAgain.UI.InGame {
     public sealed class PortraitRingView {
         private static readonly Color StaminaColour = new Color32(212, 160, 42, 255);
         private static readonly Color HealthColour = new Color32(184, 50, 42, 255);
-        private static readonly Color EmptyColour = new Color(0, 0, 0, 0.5f);
+        private static readonly Color EmptyColour = new Color(0.05f, 0.03f, 0.02f, 0.85f);
 
         private readonly GameSession _session;
         private readonly int _slot;
@@ -29,7 +29,8 @@ namespace BakAgain.UI.InGame {
             _ring.generateVisualContent += Draw;
             _dots = new VisualElement { pickingMode = PickingMode.Ignore };
             _dots.AddToClassList("enhanced-hud__ring");
-            head.Insert(0, _ring);
+            // Over the face, not under it: the bezel covers the face art's stepped round border.
+            head.Add(_ring);
             head.Add(_dots);
         }
 
@@ -81,20 +82,37 @@ namespace BakAgain.UI.InGame {
             float radius = Mathf.Min(r.width, r.height) * 0.5f;
             if (radius <= 0f) return;
             Painter2D p = ctx.painter2D;
-            p.lineWidth = radius * 0.12f;
-            Arc(p, c, radius, 0, 1, EmptyColour);
-            Arc(p, c, radius, 0, (float)fractions.S, StaminaColour);
-            Arc(p, c, radius, (float)fractions.S, (float)(fractions.S + fractions.H), HealthColour);
-            // A soft dark edge where the face meets the ring, so the face sits inside it (TASK-1259).
-            float ring = p.lineWidth;
-            p.lineWidth = radius * 0.06f;
-            p.strokeColor = InnerShadowColour;
-            p.BeginPath();
-            p.Arc(c, radius - ring - p.lineWidth / 2, Angle.Degrees(0), Angle.Degrees(360));
-            p.Stroke();
+            // A bezel, outside in: dark edge, copper rim, the dark track with the stamina and health
+            // arcs, a copper inner rim and a soft shadow on the face. It is wide on purpose: its
+            // inner edge lies inside HEADS.BMX's own round border, whose stair-steps it covers
+            // (owner, 2026-12-11).
+            float at = radius;
+            at = Band(p, c, at, radius * 0.025f, OutlineColour);
+            at = Band(p, c, at, radius * 0.05f, CopperColour);
+            float trackOuter = at;
+            at = Band(p, c, at, radius * 0.14f, EmptyColour);
+            float arcWidth = radius * 0.10f;
+            p.lineWidth = arcWidth;
+            float arcRadius = trackOuter - radius * 0.07f;   // centred in the track
+            Arc(p, c, arcRadius, 0, (float)fractions.S, StaminaColour);
+            Arc(p, c, arcRadius, (float)fractions.S, (float)(fractions.S + fractions.H), HealthColour);
+            at = Band(p, c, at, radius * 0.035f, CopperColour);
+            Band(p, c, at, radius * 0.05f, InnerShadowColour);
         }
 
-        private static readonly Color InnerShadowColour = new(0f, 0f, 0f, 0.4f);
+        // A full circle of the given width just inside `outer`; returns its inner edge.
+        private static float Band(Painter2D p, Vector2 c, float outer, float width, Color colour) {
+            p.lineWidth = width;
+            p.strokeColor = colour;
+            p.BeginPath();
+            p.Arc(c, outer - width / 2, Angle.Degrees(0), Angle.Degrees(360));
+            p.Stroke();
+            return outer - width;
+        }
+
+        private static readonly Color OutlineColour = new(0.06f, 0.04f, 0.03f, 0.9f);
+        private static readonly Color CopperColour = new Color32(150, 104, 66, 255);
+        private static readonly Color InnerShadowColour = new(0f, 0f, 0f, 0.45f);
 
         /// <summary>
         /// A free-standing ring for any head (the Enhanced combat HUD's party coins): the same arcs,
@@ -110,7 +128,7 @@ namespace BakAgain.UI.InGame {
             badge.AddToClassList("enhanced-ring__badge");
             badge.userData = RingVariant.Ready;
             badge.generateVisualContent += ctx => DrawBadge(ctx, badge.contentRect, (RingVariant)badge.userData);
-            head.Insert(0, ring);
+            head.Add(ring);   // over the face, as the travel ring
             head.Add(badge);
             return ring;
         }
@@ -152,7 +170,7 @@ namespace BakAgain.UI.InGame {
             if (to <= from) return;
             p.strokeColor = colour;
             p.BeginPath();
-            p.Arc(c, radius - p.lineWidth / 2, Angle.Degrees(-90 + 360 * from), Angle.Degrees(-90 + 360 * to));
+            p.Arc(c, radius, Angle.Degrees(-90 + 360 * from), Angle.Degrees(-90 + 360 * to));
             p.Stroke();
         }
     }
