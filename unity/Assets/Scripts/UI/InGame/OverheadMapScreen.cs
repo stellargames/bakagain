@@ -662,9 +662,6 @@ namespace BakAgain.UI.InGame {
             }
         }
 
-        // Underground, the map is not the world seen from above — it is the dungeon automap: the
-        // same placements drawn from the map model table, of which only the ones the party has
-        // walked past appear. Above ground Automap is null and this does nothing.
         private BakAgain.World.Rendering.MapFogOverlay _fog;
         private MapNotes.MapNotePins _notePins;
         private System.Threading.CancellationTokenSource _noteEditing;
@@ -706,10 +703,13 @@ namespace BakAgain.UI.InGame {
             if (_noteEditing != null) {
                 return;
             }
-            _noteEditing = new System.Threading.CancellationTokenSource();
+            // Its own source, disposed here: a hide nulls the field, and a new editor may own it by the
+            // time this one's cancellation resumes.
+            var editing = new System.Threading.CancellationTokenSource();
+            _noteEditing = editing;
             try {
                 MapNotes.MapNoteEdit outcome = await MapNotes.MapNoteEditor.ShowAsync(
-                    viewport, BakAgain.UI.InputCore.UiDriver.Stack, note, existing, _mapLayout, _noteEditing.Token);
+                    viewport, BakAgain.UI.InputCore.UiDriver.Stack, note, existing, _mapLayout, editing.Token);
                 var notes = _session.Enhanced.Notes;
                 if (outcome == MapNotes.MapNoteEdit.Saved && !existing) {
                     notes.Add(note);
@@ -720,8 +720,10 @@ namespace BakAgain.UI.InGame {
                 _logger?.LogInformation("Map note {Outcome} in zone {Zone} at ({X},{Y}); {Count} notes.",
                     outcome, note.Zone, note.X, note.Y, notes.Count);
             } finally {
-                _noteEditing?.Dispose();
-                _noteEditing = null;
+                editing.Dispose();
+                if (ReferenceEquals(_noteEditing, editing)) {
+                    _noteEditing = null;
+                }
             }
         }
 
@@ -736,6 +738,9 @@ namespace BakAgain.UI.InGame {
             _fog.Refresh(_session.Enhanced.Fog, _session.CurrentZone, _session.PositionX, _session.PositionY);
         }
 
+        // Underground, the map is not the world seen from above — it is the dungeon automap: the
+        // same placements drawn from the map model table, of which only the ones the party has
+        // walked past appear. Above ground Automap is null and this does nothing.
         private void ShowAutomap() {
             DungeonAutomapView automap = _world?.Automap;
             if (automap != null) {
@@ -896,10 +901,6 @@ namespace BakAgain.UI.InGame {
 
         private void ShowFullMap() => OpenFullMapAsync(_fullMap, _session, _resources, _navigator, this).Forget();
 
-        /// <summary>
-        /// The player's full map — from the local map's button or F there, and F on the travel HUD
-        /// (fmap_screen_run from MAP.C:383 and WORLDLP.C:324).
-        /// </summary>
         // Every zone's notes where the full map shows their tile (FullMapPositions.MarkerFor); a note on a
         // tile the full map has no spot for is left off, as the party marker is.
         private static async UniTask<System.Collections.Generic.List<FullMapView.NotePin>> FullMapNotesAsync(
@@ -927,6 +928,10 @@ namespace BakAgain.UI.InGame {
             return pins;
         }
 
+        /// <summary>
+        /// The player's full map — from the local map's button or F there, and F on the travel HUD
+        /// (fmap_screen_run from MAP.C:383 and WORLDLP.C:324).
+        /// </summary>
         internal static async UniTaskVoid OpenFullMapAsync(FullMapView fullMap, GameSession session,
                 IResourceProviderService resources, IScreenNavigator navigator, object owner) {
             if (fullMap == null) {

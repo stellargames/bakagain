@@ -133,6 +133,10 @@ namespace BakAgain.UI.InputCore {
         // With the pad cursor on, A is its left button, not Activate, and the stick moves it, not the focus.
         private bool PadCursorOwns(InputAction.CallbackContext ctx) => _keys.PadCursorOn && ctx.control?.device is Gamepad;
 
+        // The cursor moves on a stick, so only the stick's directions are its; the d-pad still moves focus.
+        private bool PadCursorOwnsNav(InputAction.CallbackContext ctx) =>
+            PadCursorOwns(ctx) && ctx.control?.parent is UnityEngine.InputSystem.Controls.StickControl;
+
         private void OnSubmit(InputAction.CallbackContext ctx) {
             if (!PadCursorOwns(ctx)) {
                 _commands.Activate();
@@ -164,7 +168,7 @@ namespace BakAgain.UI.InputCore {
         // A text-wanting type-2 screen (SAVE) types a key that prints a character: moved onto a letter, the
         // direction would otherwise type it AND move the Games picker / caret out from under it.
         private void OnNavigate(InputAction.CallbackContext ctx, NavDirection direction) {
-            if (PadCursorOwns(ctx)) {
+            if (PadCursorOwnsNav(ctx)) {
                 return;
             }
             if (_commands.TopLayer is ScreenInputLayer screenLayer && screenLayer.Screen.WantsText
@@ -253,7 +257,8 @@ namespace BakAgain.UI.InputCore {
             // screen, Backspace instead deletes the character before the caret (OnEdit), matching what
             // the key means in a text field rather than "go back a widget".
             if (_keys.PreviousFocus.WasPressedThisFrame()) {
-                if (wantsText) {
+                // LB shares the action but is "previous group", as RB is "next": it never deletes a letter.
+                if (wantsText && _keys.PreviousFocus.activeControl?.device is not Gamepad) {
                     screenLayer.Screen.OnEdit(EditKey.Backspace);
                 } else {
                     _commands.MoveFocus(NavDirection.Previous);

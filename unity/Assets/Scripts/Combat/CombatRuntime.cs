@@ -4408,6 +4408,12 @@ namespace BakAgain.Combat {
             }
         }
 
+        /// <summary>Until when (unscaled time) the HUD says "Path is blocked!": a refused shove, CMBTAI.C:136.</summary>
+        public float PathBlockedUntil { get; private set; } = float.NegativeInfinity;
+
+        /// <summary>A click ends the message early, as the original's wait does (CACTOR.C:1599).</summary>
+        public void DismissPathBlocked() => PathBlockedUntil = float.NegativeInfinity;
+
         /// <summary>
         /// The noise a shove makes, if it fired a crystal.
         /// </summary>
@@ -4426,12 +4432,6 @@ namespace BakAgain.Combat {
         /// <para>It runs inside the walk, as the push happens: the diamond's run flash and its
         /// blaster scan come before the scan on the pusher's new cell (CMBTAI.C:133-143, 217-233).</para>
         /// </remarks>
-        /// <summary>Until when (unscaled time) the HUD says "Path is blocked!": a refused shove, CMBTAI.C:136.</summary>
-        public float PathBlockedUntil { get; private set; } = float.NegativeInfinity;
-
-        /// <summary>A click ends the message early, as the original's wait does (CACTOR.C:1599).</summary>
-        public void DismissPathBlocked() => PathBlockedUntil = float.NegativeInfinity;
-
         private void AnnounceShove(Combatant shover, CombatWalk.Shove shove) {
             if (shove.Result == PushResult.Blocked) {
                 PathBlockedUntil = UnityEngine.Time.unscaledTime

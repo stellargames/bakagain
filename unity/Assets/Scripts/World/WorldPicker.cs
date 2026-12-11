@@ -52,6 +52,10 @@ namespace BakAgain.World {
             return null;
         }
 
+        // Reused by HitsDrawnPixel, which runs per hit on every pointer query (main thread only).
+        private static readonly List<Vector3> Corners = new(4);
+        private static readonly List<Vector2> CornerUvs = new(4);
+
         /// <summary>
         /// Whether <paramref name="ray"/> meets a drawn pixel of the billboard sprite <paramref name="collider"/> picks
         /// for; true for anything else (a 3D model), or when the picture cannot be read (an HD frame).
@@ -61,10 +65,6 @@ namespace BakAgain.World {
         /// flattened right and world up, scaled by the transform (a negative x mirrors), not where the pick box
         /// stands, so the ray is met with that plane and the point read back as a texel through the mesh's UVs.
         /// </remarks>
-        // Reused by HitsDrawnPixel, which runs per hit on every pointer query (main thread only).
-        private static readonly List<Vector3> Corners = new(4);
-        private static readonly List<Vector2> CornerUvs = new(4);
-
         internal static bool HitsDrawnPixel(Collider collider, Ray ray, Camera camera) {
             BillboardSprite billboard = collider.GetComponentInParent<BillboardSprite>();
             MeshRenderer shown = billboard != null ? billboard.GetComponent<MeshRenderer>() : null;

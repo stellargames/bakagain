@@ -3045,16 +3045,16 @@ namespace BakAgain.Core {
             _encounterRosters[encounterNumber] = new List<short>(actorSlots ?? Array.Empty<short>());
 
         /// <summary>
-        /// Drop all session state. Called when the player returns to the main menu
-        /// so subsequent New Game / Load paths start from a clean slate.
-        /// </summary>
-        /// <summary>
         /// What Enhanced mode keeps beside the save: map notes and the above-ground fog (TASK-873). Set by
         /// <c>GameStateLoader</c> (a new game tracks its fog; a loaded save reads its sidecar) and written by
         /// <c>SaveGameService</c>. Recorded whether or not Enhanced is on.
         /// </summary>
         public GameData.Resources.GameState.EnhancedSaveData Enhanced { get; set; } = new();
 
+        /// <summary>
+        /// Drop all session state. Called when the player returns to the main menu
+        /// so subsequent New Game / Load paths start from a clean slate.
+        /// </summary>
         public void Clear() {
             Enhanced = new GameData.Resources.GameState.EnhancedSaveData();
             IsActive = false;

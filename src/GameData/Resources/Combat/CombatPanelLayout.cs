@@ -59,5 +59,8 @@ public sealed class CombatPanelLayout {
     /// <summary>Distance from an assessment label to its number (CBENC.C, 50 original px).</summary>
     public LayoutLength AssessmentValueOffsetX { get; set; } = Column(50);
 
+    /// <summary>A trap puzzle's push prompt and "Path is blocked!" (CACTOR.C:1575, :1585).</summary>
+    public LayoutLength TrapPromptX { get; set; } = Column(0x50);
+
     private static LayoutLength Column(int originalX) => LayoutLength.Px(originalX * OriginalPixel.Width);
 }

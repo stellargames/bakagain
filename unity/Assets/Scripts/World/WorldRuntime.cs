@@ -2632,6 +2632,28 @@ namespace BakAgain.World {
             }
         }
 
+        private static readonly GameData.Resources.Layout.EnhancedMapLayout FogLayout = new();
+        private (int Zone, int X, int Y) _fogCell = (-1, -1, -1);
+
+        /// <summary>
+        /// Clears the above-ground fog around the party on every relocation (TASK-873). Underground keeps the
+        /// original's automap and records nothing here; an untracked game (a save from before the sidecar)
+        /// records nothing either, since its map is shown whole.
+        /// </summary>
+        private void RecordFog() {
+            GameData.Resources.GameState.FogOfWar fog = _gameSession.Enhanced.Fog;
+            if (_zoneIsUnderground || !fog.Tracked) {
+                return;
+            }
+            var cell = (_gameSession.CurrentZone, _gameSession.PositionX / GameData.Resources.GameState.FogOfWar.CellSize,
+                _gameSession.PositionY / GameData.Resources.GameState.FogOfWar.CellSize);
+            if (cell == _fogCell) {
+                return; // a glide frame inside the same cell
+            }
+            _fogCell = cell;
+            fog.Reveal(cell.Item1, _gameSession.PositionX, _gameSession.PositionY, FogLayout.FogRevealRadiusCells);
+        }
+
         /// <summary>
         /// Steps every roaming encounter actor once for every step the party takes.
         /// </summary>
@@ -2665,28 +2687,6 @@ namespace BakAgain.World {
         /// original's stale terrain on a crossing into an uncached tile: every tile here is already
         /// built, so a crossing always shows the right ground.</para>
         /// </remarks>
-        private static readonly GameData.Resources.Layout.EnhancedMapLayout FogLayout = new();
-        private (int Zone, int X, int Y) _fogCell = (-1, -1, -1);
-
-        /// <summary>
-        /// Clears the above-ground fog around the party on every relocation (TASK-873). Underground keeps the
-        /// original's automap and records nothing here; an untracked game (a save from before the sidecar)
-        /// records nothing either, since its map is shown whole.
-        /// </summary>
-        private void RecordFog() {
-            GameData.Resources.GameState.FogOfWar fog = _gameSession.Enhanced.Fog;
-            if (_zoneIsUnderground || !fog.Tracked) {
-                return;
-            }
-            var cell = (_gameSession.CurrentZone, _gameSession.PositionX / GameData.Resources.GameState.FogOfWar.CellSize,
-                _gameSession.PositionY / GameData.Resources.GameState.FogOfWar.CellSize);
-            if (cell == _fogCell) {
-                return; // a glide frame inside the same cell
-            }
-            _fogCell = cell;
-            fog.Reveal(cell.Item1, _gameSession.PositionX, _gameSession.PositionY, FogLayout.FogRevealRadiusCells);
-        }
-
         private void ApplyTileResidency() {
             if (_zoneSceneBuilder?.Residency == null || _gameSession == null) {
                 return;
@@ -2785,12 +2785,12 @@ namespace BakAgain.World {
         private GameObject _zoneRoot;
         private Camera _worldCamera;
         private PartyMovement _partyMovement;
-        /// <summary>Whether a fight is on the field — see
-        /// <see cref="Hotspots.HotspotService.FightInProgress"/>.</summary>
         /// <summary>The track the current zone plays (<see cref="MusicSelection.ForZone"/>); null while no
         /// world is up. What idle travel must come back to (the invariant monitor reads it).</summary>
         public int? ZoneMusicTrack { get; private set; }
 
+        /// <summary>Whether a fight is on the field — see
+        /// <see cref="Hotspots.HotspotService.FightInProgress"/>.</summary>
         public bool FightInProgress => _hotspots != null && _hotspots.FightInProgress;
 
         /// <summary>The fight's first turn has been handed out; see <see cref="Hotspots.HotspotService.FightUnderWay"/>.</summary>

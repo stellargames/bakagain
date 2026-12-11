@@ -416,6 +416,62 @@ namespace BakAgain.Tests.Editor.UI.InputCore {
             }
         }
 
+        // The pad cursor takes the stick, not the d-pad: on a screen with focus targets and the cursor on
+        // (R3 in the inventory), the d-pad still moves the focus (release review, TASK-1254).
+        [Test]
+        public void UnderThePadCursor_TheDpadStillMovesTheFocus_TheStickDoesNot() {
+            Gamepad pad = InputSystem.AddDevice<Gamepad>();
+            var spy = new SpyCommands {
+                TopLayer = new NavigableLayer("arena", CaptureMode.Passive, new List<NavWidget>(), null, null) { WantsPadCursor = true },
+            };
+            InputAdapter adapter = StartedAdapter(spy);
+            try {
+                adapter.Tick();
+                InputSystem.Update();
+                Assert.IsNotNull(PadCursor(), "the control: the cursor is on");
+                spy.Calls.Clear();
+                Press(pad.dpad.right);
+                adapter.Tick();
+                Release(pad.dpad.right);
+                CollectionAssert.Contains(spy.Calls, "Move:Right", "the d-pad moves the focus");
+                spy.Calls.Clear();
+                Set(pad.leftStick, new UnityEngine.Vector2(1, 0));
+                adapter.Tick();
+                InputSystem.Update();
+                CollectionAssert.DoesNotContain(spy.Calls, "Move:Right", "the stick moves the cursor only");
+                Set(pad.leftStick, UnityEngine.Vector2.zero);
+            } finally {
+                adapter.Dispose();
+            }
+        }
+
+        // LB is "previous group", as RB is "next": on a text screen it must not delete a letter the way
+        // the keyboard's Backspace (the same action) does (release review, TASK-1254).
+        [Test]
+        public void OnATextScreen_LbGoesBack_AndBackspaceStillDeletes() {
+            Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
+            Gamepad pad = InputSystem.AddDevice<Gamepad>();
+            var spy = new SpyCommands();
+            var screen = new TextScreen();
+            InputAdapter adapter = StartedAdapter(spy);
+            try {
+                spy.TopLayer = new ScreenInputLayer("save", screen);
+                adapter.Tick();
+                Press(keyboard.backspaceKey);
+                adapter.Tick();
+                Release(keyboard.backspaceKey);
+                CollectionAssert.AreEqual(new[] { EditKey.Backspace }, screen.Edits, "the control: Backspace deletes");
+                spy.Calls.Clear();
+                Press(pad.leftShoulder);
+                adapter.Tick();
+                Release(pad.leftShoulder);
+                CollectionAssert.AreEqual(new[] { EditKey.Backspace }, screen.Edits, "LB deletes nothing");
+                CollectionAssert.Contains(spy.Calls, "Move:Previous", "LB goes back a group");
+            } finally {
+                adapter.Dispose();
+            }
+        }
+
         [Test]
         public void R3_FlipsThePadCursor_ForThatScreen() {
             Gamepad pad = InputSystem.AddDevice<Gamepad>();
@@ -578,8 +634,9 @@ namespace BakAgain.Tests.Editor.UI.InputCore {
             public bool WantsText => true;
             public bool OnDirection(NavDirection dir, bool ctrl) => false;
             public bool OnTab(bool shift) => false;
+            public readonly List<EditKey> Edits = new();
             public void OnText(char c) => Typed.Append(c);
-            public bool OnEdit(EditKey key) => false;
+            public bool OnEdit(EditKey key) { Edits.Add(key); return true; }
             public void OnSubmit() { }
             public void OnCancel() { }
         }

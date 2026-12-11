@@ -1734,22 +1734,17 @@ namespace BakAgain.UI.InGame {
         internal static bool RetriesAfter(System.Exception failure) =>
             !(failure is System.OperationCanceledException);
 
-        /// <summary>
-        /// <b>The world loop cannot end while a fight is on the field.</b>
-        /// </summary>
-        /// <remarks>
-        /// In the original the question does not arise: the arena is a nested call inside the world
-        /// loop, so <c>post_dispatch</c> is not reached until it has returned and torn itself down.
-        /// Our fight runs beside this per-frame Update, and a party wiped out in the arena sets the
-        /// byte DURING it — so without this the menu comes up over a live combat screen, which is
-        /// exactly what a play-through produced.
-        ///
-        /// <para>Waiting rather than ending the fight from here: settling an encounter is the
-        /// combat layer's job and it already does it (<c>HotspotService.EndCombat</c>). This only
-        /// has to let it finish.</para>
-        /// </remarks>
         // The map gave way to a fight that started on it; the original's map loop resumes after the
         // fight (MAP.C:214), so the map comes back once the travel view owns input again.
+        private void ReopenTheMapAfterAFight() {
+            if (_overheadMap == null || !_overheadMap.ReopenAfterFight || AFightIsRunning()
+                || _travelHost == null || !_travelHost.IsInputActive) {
+                return;
+            }
+            _overheadMap.ReopenAfterFight = false;
+            _navigator.Push(_overheadMap).Forget();
+        }
+
         /// <summary>The same reopen, awaited under the fade's black so the map is up before the world shows.
         /// Waits a few frames for the combat menus to let go of the stack; past that, Update's reopen takes it.</summary>
         internal async UniTask ReopenTheMapUnderBlackAsync() {
@@ -1761,15 +1756,6 @@ namespace BakAgain.UI.InGame {
                 }
                 await UniTask.Yield();
             }
-        }
-
-        private void ReopenTheMapAfterAFight() {
-            if (_overheadMap == null || !_overheadMap.ReopenAfterFight || AFightIsRunning()
-                || _travelHost == null || !_travelHost.IsInputActive) {
-                return;
-            }
-            _overheadMap.ReopenAfterFight = false;
-            _navigator.Push(_overheadMap).Forget();
         }
 
         // Enhanced combat implies the full-screen view in a fight, whatever the travel switch says.
@@ -1816,6 +1802,20 @@ namespace BakAgain.UI.InGame {
             ? _combatHud.Decide(GameOptions.IsOn(EnhancedFeature.Combat), AFightIsRunning(), _combatTurn())
             : GameOptions.IsOn(EnhancedFeature.Combat) && AFightIsRunning();
 
+        /// <summary>
+        /// <b>The world loop cannot end while a fight is on the field.</b>
+        /// </summary>
+        /// <remarks>
+        /// In the original the question does not arise: the arena is a nested call inside the world
+        /// loop, so <c>post_dispatch</c> is not reached until it has returned and torn itself down.
+        /// Our fight runs beside this per-frame Update, and a party wiped out in the arena sets the
+        /// byte DURING it — so without this the menu comes up over a live combat screen, which is
+        /// exactly what a play-through produced.
+        ///
+        /// <para>Waiting rather than ending the fight from here: settling an encounter is the
+        /// combat layer's job and it already does it (<c>HotspotService.EndCombat</c>). This only
+        /// has to let it finish.</para>
+        /// </remarks>
         private bool AFightIsRunning() =>
             _inCombat != null
                 ? _inCombat()
