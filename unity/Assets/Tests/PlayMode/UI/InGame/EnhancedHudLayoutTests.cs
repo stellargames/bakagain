@@ -138,7 +138,8 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
             Assert.IsTrue(hud.Apply());
             yield return null;
             yield return null;
-            Assert.AreSame(compass.parent, bar.parent, "the spell bar in the top strip");
+            Assert.AreSame(compass.parent.parent, bar.parent, "the spell bar in the top strip, beside the compass's stone bar (TASK-1258)");
+            Assert.IsTrue(compass.parent.ClassListContains("enhanced-hud__bar"), "the compass on the stone bar");
             Assert.Less(bar.worldBound.xMax, compass.worldBound.xMin + 1f, "left of the compass");
             Assert.AreEqual(StyleKeyword.Null, bar.style.backgroundImage.keyword, "the parchment is off");
             Assert.Greater(bar.resolvedStyle.backgroundColor.a, 0f, "the theme's translucent bar instead");
@@ -146,7 +147,7 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
             Assert.AreSame(bar, runes.parent, "the runes ride on the bar");
             Assert.AreEqual("enhanced-hud", head.parent.parent.name, "in the HUD's portrait column");
             Assert.AreEqual(DisplayStyle.None, _root.Q("imagebutton_72").resolvedStyle.display);
-            Assert.AreEqual("enhanced-hud", compass.parent.parent.name, "the compass in the top strip");
+            Assert.AreEqual("enhanced-hud", compass.parent.parent.parent.name, "the compass in the top strip");
 
             hud.Revert();
             yield return null;

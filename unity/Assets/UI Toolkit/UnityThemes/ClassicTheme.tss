@@ -448,7 +448,10 @@
 /* The spell plaque without its parchment, on the status line's dark bar (owner, 2026-10-12). */
 .enhanced-hud .enhanced-hud__spellbar { position: relative; margin-right: 10px; border-radius: 3px; background-color: rgba(0, 0, 0, 0.6); flex-direction: row; justify-content: center; align-items: center; }
 .enhanced-hud .enhanced-hud__spellrunes { position: relative; }
-.enhanced-hud .enhanced-hud__status { margin-left: 10px; padding: 3px 9px; border-radius: 3px; background-color: rgba(0, 0, 0, 0.6); color: rgb(232, 216, 176); -unity-font-style: bold; white-space: nowrap; }
+.enhanced-hud .enhanced-hud__bar { flex-direction: row; align-items: center; padding: 6px 12px 6px 8px; border-radius: 10px; border-width: 2px; border-color: rgb(150, 104, 66); background-size: cover; -unity-background-image-tint-color: rgb(150, 140, 128); }
+.enhanced-hud .enhanced-hud__bar .enhanced-hud__compass { border-width: 1px; border-color: rgb(40, 28, 20); }
+.enhanced-hud .enhanced-hud__bar .enhanced-hud__status { background-color: rgba(0, 0, 0, 0); padding: 0 0 0 4px; }
+.enhanced-hud .enhanced-hud__status { margin-left: 10px; padding: 3px 9px; border-radius: 3px; background-color: rgba(0, 0, 0, 0.45); color: rgb(232, 216, 176); -unity-font-style: bold; white-space: nowrap; }
 /* One soft shadow under every HUD piece over the 3D view: portraits, stones, compass and date pill
    looked pasted on against sky or grass (TASK-1256). On the groups, so each piece casts its own. */
 .enhanced-hud .enhanced-hud__portraits, .enhanced-hud .enhanced-hud__buttons, .enhanced-hud .enhanced-hud__top {

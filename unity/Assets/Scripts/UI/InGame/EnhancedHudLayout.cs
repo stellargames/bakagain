@@ -166,8 +166,12 @@ namespace BakAgain.UI.InGame {
                 _moved.Move(runes, bar, "enhanced-hud__spellrunes", clearSize: false);
                 runes.style.translate = StyleKeyword.Null;
             }
-            _moved.Move(_root.Q(Compass), top, "enhanced-hud__compass", clearSize: false);
-            top.Add(_status);
+            // The compass and the day/hour on one stone bar, as one piece of the HUD (TASK-1258).
+            VisualElement strip = MovedElements.Box("enhanced-hud__bar");
+            strip.style.backgroundImage = BakAgain.UI.EnhancedArt.Load("slab");
+            top.Add(strip);
+            _moved.Move(_root.Q(Compass), strip, "enhanced-hud__compass", clearSize: false);
+            strip.Add(_status);
             foreach (string n in _elements.Arrows) _root.Q(n).style.display = DisplayStyle.None;
 
             // Square portraits from the theme's heights, buttons scaled to their slots' (aspect kept),
