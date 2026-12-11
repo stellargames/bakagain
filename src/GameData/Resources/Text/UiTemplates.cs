@@ -368,6 +368,8 @@ public static class UiTemplates {
     public const string HudStoneHelpRest = "port:template:enhanced_hud_stone_help_rest";
     public const string HudStoneHelpAuto = "port:template:enhanced_hud_stone_help_auto";
     public const string HudReset = "port:template:enhanced_hud_reset";
+    /// <summary>The phone HUD's button that shows or hides the arena grid (the G key).</summary>
+    public const string HudGrid = "port:template:enhanced_hud_grid";
     public const string HudHealthCost = "port:template:enhanced_hud_health_cost";
     public const string HudHealthCostShort = "port:template:enhanced_hud_health_cost_short";
     public const string HudJoin = "port:template:enhanced_hud_join";
@@ -768,6 +770,7 @@ public static class UiTemplates {
         (HudStoneHelpRest, _ => "Tap and the current character rests for one round."),
         (HudStoneHelpAuto, _ => "Tap and the party fights on its own; tap again to take control back."),
         (HudReset, _ => "Reset view"),
+        (HudGrid, _ => "Grid"),
         (HudHealthCost, _ => "{n} Health"),
         (HudHealthCostShort, _ => "−{n} Health"),
         (HudJoin, _ => "{a} · {b}"),

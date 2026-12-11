@@ -121,7 +121,7 @@ namespace BakAgain.UI.Combat.Enhanced {
             CamButton(_cam, "ec-cam-reset", UiTemplates.Format(UiTemplates.HudReset), () => ResetViewPressed?.Invoke());
             // The grid (the G key's toggle), here rather than in the touch side bar, which sat under the
             // sentence box in a fight (owner, 2026-10-29).
-            CamButton(_cam, "ec-cam-grid", "#", () => BakAgain.UI.InputCore.TouchInputState.Instance?.RequestGridToggle());
+            CamButton(_cam, "ec-cam-grid", UiTemplates.Format(UiTemplates.HudGrid), () => BakAgain.UI.InputCore.TouchInputState.Instance?.RequestGridToggle());
 
             // Foe chips, right, under the top row.
             _foeChips = Box("ec-phone-foes", "ec-phone-foes");
@@ -331,7 +331,8 @@ namespace BakAgain.UI.Combat.Enhanced {
                 Size(chip, _layout.FoeChipPt, _layout.FoeChipPt);
                 Txt(chip, null, _layout.PhoneBodyTextPt, "ec-phone-foe__letter");
                 Txt(chip, null, _layout.MinTextPt, "ec-phone-foe__note");
-                chip.RegisterCallback<ClickEvent>(_ => FoeRowChosen?.Invoke((int)chip.userData));
+                // A tap chooses the foe; a hold names it: the bare letter said nothing on its own (TASK-1273).
+                LongPress(chip, () => FoeRowChosen?.Invoke((int)chip.userData), () => ShowTip(chip.tooltip));
                 return chip;
             });
             int target = m.Forecast?.TargetSlot ?? -1;
@@ -340,6 +341,7 @@ namespace BakAgain.UI.Combat.Enhanced {
                 VisualElement chip = _foeChips[i];
                 chip.userData = f.Slot;
                 chip.Q<Label>(className: "ec-phone-foe__letter").text = f.Letter.ToString();
+                chip.tooltip = UiTemplates.Format(UiTemplates.EnhancedLogFoe, ("creature", f.Name), ("letter", f.Letter));
                 chip.Q<Label>(className: "ec-phone-foe__note").text = f.AimPercent is int hit ? UiTemplates.Percent(hit)
                     : f.Seen > 0 ? "−" + f.Seen : "";
                 chip.EnableInClassList("ec-phone-foe--chosen", f.Slot == target);
@@ -375,6 +377,9 @@ namespace BakAgain.UI.Combat.Enhanced {
             CombatForecast f = m.Forecast;
             bool melee = f != null && (f.Action == ForecastAction.Thrust || f.Action == ForecastAction.Swing);
             _switchBox.style.display = melee ? DisplayStyle.Flex : DisplayStyle.None;
+            // Nothing to say, nothing drawn: an empty peek stayed up as a bare strip of parchment (TASK-1273).
+            bool said = f != null || (m.LogLines?.Count ?? 0) > 0;
+            _peek.style.display = said ? DisplayStyle.Flex : DisplayStyle.None;
             if (f == null) {
                 foreach (string logLine in m.LogLines ?? CombatHudText.Empty) {
                     Txt(_peekInfo, null, _layout.PhoneBodyTextPt, "ec-phone-log").text = CombatHudText.LogLine(logLine, m, _layout);
@@ -633,11 +638,14 @@ namespace BakAgain.UI.Combat.Enhanced {
             foreach ((VisualElement e, float pt) in _fonts) e.style.fontSize = pt * _scale;
             _sheet.style.maxWidth = _layout.PhoneSheetWidthPt * _scale;
             _peek.style.maxHeight = _layout.PhonePeekHeightPt * _scale;
+            // The bottom docks keep the HUD's gap off the bottom edge, where their frames ran off the
+            // screen (TASK-1273). Only there: the docks fill the width edge to edge by design.
+            float edge = _layout.PhoneGapPt;
             foreach ((VisualElement e, Placement p) in _placed) {
                 if (p.Top.HasValue) e.style.top = p.Top.Value * _scale;
                 if (p.Left.HasValue) e.style.left = p.Left.Value * _scale;
                 if (p.Right.HasValue) e.style.right = p.Right.Value * _scale;
-                if (p.Bottom.HasValue) e.style.bottom = p.Bottom.Value * _scale;
+                if (p.Bottom.HasValue) e.style.bottom = (p.Bottom.Value + edge) * _scale;
             }
         }
 

@@ -523,6 +523,28 @@ namespace BakAgain.Tests.PlayMode.UI.Combat {
             }
         }
 
+        // On a device the empty peek stayed up as a bare strip between Confirm and the grid (TASK-1273).
+        [UnityTest]
+        public IEnumerator PhoneEmptyPeek_IsNotDrawn() {
+            _hud.Show(HudModels.Idle() with { LogLines = System.Array.Empty<string>() });
+            yield return Settle();
+            Assert.AreEqual(DisplayStyle.None, _hud.Root.Q("ec-phone-peek").resolvedStyle.display, "nothing to say: no strip");
+            _hud.Show(HudModels.Idle());
+            yield return Settle();
+            Assert.AreEqual(DisplayStyle.Flex, _hud.Root.Q("ec-phone-peek").resolvedStyle.display, "the log: shown");
+        }
+
+        // The bottom docks keep a gap off the bottom edge, where their frames ran off a phone's screen (TASK-1273).
+        [UnityTest]
+        public IEnumerator PhoneBottomDocks_KeepAGapOffTheEdge() {
+            _hud.Show(HudModels.Forecast());
+            yield return Settle();
+            float safeBottom = _hud.Root.Q("ec-phone-safe").worldBound.yMax;
+            foreach (string dock in new[] { "ec-phone-confirm", "ec-phone-peek", "ec-phone-grid" }) {
+                Assert.Greater(safeBottom - _hud.Root.Q(dock).worldBound.yMax, 1f, dock);
+            }
+        }
+
         [UnityTest]
         public IEnumerator PhoneNothingInTheUnsafeArea() {
             _hud.Show(HudModels.Forecast());
