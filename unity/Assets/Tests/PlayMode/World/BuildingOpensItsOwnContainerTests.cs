@@ -189,6 +189,66 @@ namespace BakAgain.Tests.PlayMode.World {
             }
         });
 
+        /// <summary>
+        /// A locked building runs its lock before anything else: Stellan's house in Eggley (zone 2,
+        /// lock 103, Nivek's key only) must not open for a party without the key. WCURSOR.C:331-333 —
+        /// <c>if (lookupkey != 0) { if (picklock_screen_run(lookupkey, 2, 0) == 0) goto cleanup;</c>.
+        /// The port skipped the lock, so the house opened in any chapter and the spy note could be
+        /// taken and lost long before chapter 6 needs it (forum p169).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ALockedBuildingWithoutItsKey_StaysShut() => UniTask.ToCoroutine(async () => {
+            const int houseX = 1316994, houseY = 996690;
+            var items = new SaveGameInventoryItemData[1];
+            items[0] = new SaveGameInventoryItemData(120, 8, 0);   // the spy note
+            var house = new SaveGameContainerData(
+                new SaveGameContainerLocationData(zone: 2, minChapter: 0, maxChapter: 10,
+                    worldItemId: 122, x: houseX, y: houseY, actorNumber: 6274),
+                SaveGameContainerType.FixedWorldItem, numberOfItems: 1, capacity: 1,
+                dataTypes: SaveGameContainerDataType.Lock | SaveGameContainerDataType.Dialog,
+                items: items,
+                lockData: new SaveGameContainerLockData(0, 103, 0, 0),
+                dialogData: new SaveGameContainerDialogData(examineMessageIndex: 2,
+                    flags: (byte)GameData.Resources.World.FixedObjectClick.OpensInventoryFlag,
+                    dialogId: 3100265),
+                shopData: null, encounterData: null, timestamp: null, globalStateIndex: null);
+            var session = new GameSession();
+            session.SetZoneContainersForTest(new SaveGameZoneContainerStateData(new[] {
+                new SaveGameZoneContainerEntryData(2, 0, new[] { house }),
+            }), chapter: 2);
+            session.CurrentZone = 2;
+            var menuGo = new GameObject("InventoryMenuUnderTest");
+            var panelSettings = BakAgain.Tests.TestSupport.TestPanelSettings.Create();
+            var entity = new GameObject("stellan").AddComponent<WorldEntity>();
+            try {
+                menuGo.AddComponent<UIDocument>().panelSettings = panelSettings;
+                var menu = menuGo.AddComponent<InventoryMenu>();
+                menu.Construct(session, new Stubs.NoOpResources(), new Stubs.NoOpNavigator(),
+                    new BakAgain.Core.Services.DialogExecutor(
+                        new Microsoft.Extensions.Logging.Abstractions.NullLogger<
+                            BakAgain.Core.Services.DialogExecutor>(),
+                        session, new BakAgain.Core.Services.GameClock(session)),
+                    new Stubs.NoOpDialogs());
+                entity.Behavior = "building";
+                entity.EntityType = GameData.Resources.World.WorldEntityType.Building;
+                entity.Interaction = new InteractionProfile();
+                entity.transform.position = BakCoordinateConverter.ConvertPosition(houseX, houseY, 0);
+                var dialogs = new RecordingDialogs();
+                var navigator = new RecordingNavigator();
+
+                await new BuildingInteractionHandler(session, dialogs, menu, navigator)
+                    .HandleAsync(entity, isPrimary: true);
+
+                Assert.IsNull(navigator.Pushed, "no screen opens: no key, no picks");
+                CollectionAssert.DoesNotContain(dialogs.Shown, 3100265, "not \"Thankful his key had worked\"");
+                Assert.AreEqual(1, session.GetLiveContainerAt(2, houseX, houseY).Items.Count, "the note stays");
+            } finally {
+                Object.DestroyImmediate(entity.gameObject);
+                Object.DestroyImmediate(menuGo);
+                Object.DestroyImmediate(panelSettings);
+            }
+        });
+
         private const int DwellingX = 991176;
         private const int DwellingY = 677660;
         private const int DwellingMessage = 3100267;   // "...assured that they were alone, went inside"

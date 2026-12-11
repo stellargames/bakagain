@@ -132,6 +132,15 @@ namespace BakAgain.World.Interaction {
                 }
             }
 
+            // *** A LOCKED BUILDING RUNS ITS LOCK FIRST. *** WCURSOR.C:331-333: `if (lookupkey != 0)
+            // { if (picklock_screen_run(lookupkey, 2, 0) == 0) goto cleanup; }`, before the message.
+            // Skipping it let Stellan's house (lock 103, Nivek's key only) open in any chapter, and
+            // the spy note chapter 6 needs could be taken and lost long before then (forum p169).
+            int lockKey = FixedObjectAccess.LockValue(placement);
+            if (lockKey != 0 && !await LockOpensAsync(lockKey)) {
+                return;
+            }
+
             // *** A NEGATIVE ANSWER CANCELS THE WHOLE CLICK. *** WCURSOR.C:355 is
             // `if (dialog_play_record(msgId, 0) == -1) goto cleanup;` — no town scene, no
             // inventory, nothing. The refusal leaf says so itself with a `SetReturnValue` of -1,
@@ -192,6 +201,33 @@ namespace BakAgain.World.Interaction {
                     // inventory, nothing more (TASK-550).
                     return;
             }
+        }
+
+        /// <summary>
+        /// Runs the building's lock and reports whether it gave way — the ladder's and the door's
+        /// flow with the building's context (picklock mode 2). No keys and no picks is the
+        /// original's own refusal (0x56), said instead of opening an empty screen.
+        /// </summary>
+        private async UniTask<bool> LockOpensAsync(int difficulty) {
+            if (_inventoryMenu == null || _navigator == null) {
+                return false;
+            }
+
+            if (!await _inventoryMenu.AskToOpenLockAsync(
+                    GameData.Resources.Character.LockPicking.LockContext.Building)) {
+                return false;
+            }
+
+            if (!_inventoryMenu.SetLock(difficulty)) {
+                await _dialog.ShowById(GameData.Resources.Character.PicklockWorkingSet.NothingToTryDialog);
+
+                return false;
+            }
+
+            // Push returns on SHOW; the answer comes from the screen (InventoryMenu.LockOutcomeAsync).
+            await _navigator.Push(_inventoryMenu);
+
+            return await _inventoryMenu.LockOutcomeAsync();
         }
 
         /// <summary>
