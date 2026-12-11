@@ -154,6 +154,13 @@ namespace BakAgain.UI.Puzzle {
             ClearLatches();
             gameObject.SetActive(true);
             BakAgain.UI.Navigation.ScreenBase.TakeEveryClick(this); // nothing beneath takes a click (TASK-960)
+            // The chest is a picture, which the book spread leaves bare, so the 4:3 stage is letterboxed
+            // in black like the other full-screen pictures; the world showed in the bars (TASK-1271).
+            // After activation: the document builds a new root on every enable.
+            VisualElement root = GetComponent<UIDocument>()?.rootVisualElement;
+            if (root != null) {
+                root.style.backgroundColor = Color.black;
+            }
             if (_ui != null && _ui.IsBuilt) {
                 OnPanelBuilt(_ui.CurrentNavWidgets);
             }
