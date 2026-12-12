@@ -204,8 +204,10 @@ namespace BakAgain.UI {
             if (style == null || style is { UsesTexturedFill: false, HasBorder: false, HasDropShadow: false }) {
                 return;
             }
-            // No border and no bevel in the frameless column (DIALOG.C:346-357) — the fill still.
-            bool frame = style.DrawsFrame(area);
+            // No border and no bevel in the frameless column (DIALOG.C:346-357) — the fill still. That
+            // column sits against the 4:3 view's own frame; Enhanced has no frame round the world, so
+            // there it keeps the original's bevel and shadow instead of floating flat (TASK-1267).
+            bool frame = style.DrawsFrame(area) || BakAgain.Core.GameOptions.Enhanced;
 
             layout = Shipped(layout);
 

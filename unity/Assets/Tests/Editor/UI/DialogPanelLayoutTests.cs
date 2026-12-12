@@ -172,17 +172,29 @@ namespace BakAgain.Tests.Editor.UI {
         [Test]
         public void TheFramelessColumnKeepsTheFillAndDropsBorderAndBevel() {
             // DIALOG.C:346-357. Measured on the Black Sheep's price quote: the original is flat.
-            DialogStyle style = BoxedStyle();
-            style.FramelessAtDefaultLeft = true;
-            var host = new VisualElement();
-            DialogPanelBuilder.BuildChrome(host, style, null, Palette(), area: style.DefaultArea);
-            Assert.IsNull(host.Q("BakDialogShadow"), "no bevel");
-            Assert.AreEqual(0f, host.Q("BakDialogChrome").style.borderTopWidth.value, "no border");
+            bool enhanced = BakAgain.Core.GameOptions.Enhanced;
+            try {
+                BakAgain.Core.GameOptions.Enhanced = false;
+                DialogStyle style = BoxedStyle();
+                style.FramelessAtDefaultLeft = true;
+                var host = new VisualElement();
+                DialogPanelBuilder.BuildChrome(host, style, null, Palette(), area: style.DefaultArea);
+                Assert.IsNull(host.Q("BakDialogShadow"), "no bevel");
+                Assert.AreEqual(0f, host.Q("BakDialogChrome").style.borderTopWidth.value, "no border");
 
-            var moved = new VisualElement();
-            DialogPanelBuilder.BuildChrome(moved, style, null, Palette(),
-                area: GameData.Resources.Layout.LayoutHint.PxRect(300, 300, 600, 300));
-            Assert.IsNotNull(moved.Q("BakDialogShadow"), "a resized box gets its frame back");
+                var moved = new VisualElement();
+                DialogPanelBuilder.BuildChrome(moved, style, null, Palette(),
+                    area: GameData.Resources.Layout.LayoutHint.PxRect(300, 300, 600, 300));
+                Assert.IsNotNull(moved.Q("BakDialogShadow"), "a resized box gets its frame back");
+
+                // Enhanced has no view frame for the column to sit against: it keeps its bevel (TASK-1267).
+                BakAgain.Core.GameOptions.Enhanced = true;
+                var framed = new VisualElement();
+                DialogPanelBuilder.BuildChrome(framed, style, null, Palette(), area: style.DefaultArea);
+                Assert.IsNotNull(framed.Q("BakDialogShadow"), "Enhanced: bevel and shadow");
+            } finally {
+                BakAgain.Core.GameOptions.Enhanced = enhanced;
+            }
         }
 
         [Test]
