@@ -3144,8 +3144,11 @@ namespace BakAgain.UI.Inventory {
         /// container isn't a member inventory) — and the redraw draws the latter on every frame
         /// whatever the cursor does (INVENTOR.C:399-400), so a shop, chest or corpse always has it.
         /// </summary>
-        internal static bool ShouldShowContainerBorder(bool dragging, bool overWindow, bool memberView) =>
-            !memberView || (dragging && overWindow);
+        /// <para>Enhanced draws it only as a drop cue (dragging over the window): a steady hairline round the
+        /// sign or chest on the marble read as a frame from another game (TASK-1262).</para>
+        internal static bool ShouldShowContainerBorder(bool dragging, bool overWindow, bool memberView,
+            bool enhanced = false) =>
+            enhanced ? dragging && overWindow : !memberView || (dragging && overWindow);
 
         /// <summary>Which INVENTOR.PAL pen the window's border takes — see the constants.</summary>
         internal static int ContainerBorderPen(bool memberView, int pulsePhase) => memberView
@@ -3158,7 +3161,7 @@ namespace BakAgain.UI.Inventory {
 
         private void UpdateDiscardBorder(bool dragging, bool overWindow) {
             bool memberView = _displayed?.ContainerType == SaveGameContainerType.Inventory;
-            bool wanted = ShouldShowContainerBorder(dragging, overWindow, memberView);
+            bool wanted = ShouldShowContainerBorder(dragging, overWindow, memberView, EnhancedApplied);
             if (!wanted) {
                 _discardBorder?.RemoveFromHierarchy();
                 _discardBorder = null;

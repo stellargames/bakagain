@@ -431,6 +431,10 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
             // shows it with no drag at all. Measured at Romney's Port Exchange, 2026-10-02.
             Assert.IsTrue(InventoryMenu.ShouldShowContainerBorder(false, false, memberView: false),
                 "container view: always, from the redraw");
+            Assert.IsFalse(InventoryMenu.ShouldShowContainerBorder(false, false, memberView: false, enhanced: true),
+                "Enhanced: no steady frame round the chest or sign");
+            Assert.IsTrue(InventoryMenu.ShouldShowContainerBorder(true, true, memberView: false, enhanced: true),
+                "Enhanced: the drop cue while dragging over it");
         }
 
         /// <summary>
