@@ -328,7 +328,7 @@
 
 /* The Enhanced settings screen (EnhancedSettingsScreen): over OPTIONS2.SCX in the canonical frame,
    the feature rows on the left and the game-files and mods folders on the right, Save/Cancel below. */
-.enhanced-settings { position: absolute; left: 6%; right: 6%; top: 5%; bottom: 5%; padding: 2%; flex-direction: column; background-color: rgb(150, 112, 62); border-width: 3px; border-color: rgb(58, 40, 22); }
+.enhanced-settings { position: absolute; left: 6%; right: 6%; top: 5%; bottom: 5%; padding: 2%; flex-direction: column; background-color: rgb(154, 109, 56); border-width: 3px; border-color: rgb(60, 44, 24); }
 .enhanced-settings__title { height: 72px; flex-shrink: 0; -unity-text-align: middle-center; }
 .enhanced-settings__columns { flex-grow: 1; flex-direction: row; }
 .enhanced-settings__column { flex-grow: 1; flex-basis: 0; margin: 0 1%; }
@@ -342,7 +342,7 @@
 .enhanced-settings__row:disabled { opacity: 0.45; }
 .enhanced-settings__path { height: 60px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -unity-text-overflow-position: start; -unity-text-align: middle-left; }
 .enhanced-settings__label { height: 56px; flex-shrink: 0; margin-top: 10px; -unity-text-align: lower-left; }
-.enhanced-settings__error { flex-shrink: 0; white-space: normal; color: rgb(120, 24, 12); }
+.enhanced-settings__error { flex-shrink: 0; white-space: normal; color: rgb(117, 28, 12); }
 .enhanced-settings__buttons { height: 80px; flex-shrink: 0; flex-direction: row; justify-content: center; }
 .enhanced-settings__buttons .enhanced-settings__row { width: 30%; margin: 0 2%; }
 /* The Mods screen's list scrolls (ModsScreen). The panel carries none of Unity's default ScrollView
@@ -351,14 +351,14 @@
 .enhanced-settings__scroll { flex-grow: 1; flex-basis: 0; }
 .enhanced-settings__scroll .unity-scroll-view__content-and-vertical-scroll-container { flex-grow: 1; flex-direction: row; }
 .enhanced-settings__scroll .unity-scroll-view__content-viewport { flex-grow: 1; overflow: hidden; }
-.enhanced-settings__scroll .unity-scroller--vertical { width: 24px; flex-shrink: 0; margin-left: 8px; background-color: rgb(110, 80, 44); border-width: 2px; border-color: rgb(58, 40, 22); }
+.enhanced-settings__scroll .unity-scroller--vertical { width: 24px; flex-shrink: 0; margin-left: 8px; background-color: rgb(109, 77, 48); border-width: 2px; border-color: rgb(60, 44, 24); }
 .enhanced-settings__scroll .unity-scroller__low-button, .enhanced-settings__scroll .unity-scroller__high-button { display: none; }
 .enhanced-settings__scroll .unity-scroller__slider { flex-grow: 1; }
 .enhanced-settings__scroll .unity-base-slider--vertical, .enhanced-settings__scroll .unity-base-slider__input { flex-grow: 1; }
 .enhanced-settings__scroll .unity-base-slider__drag-container { flex-grow: 1; }
 .enhanced-settings__scroll .unity-base-slider__tracker { display: none; }
 .enhanced-settings__scroll .unity-base-slider__dragger-border { display: none; }
-.enhanced-settings__scroll .unity-base-slider__dragger { position: absolute; left: 0; right: 0; min-height: 40px; background-color: rgb(58, 40, 22); border-width: 2px; border-color: rgb(236, 210, 140); }
+.enhanced-settings__scroll .unity-base-slider__dragger { position: absolute; left: 0; right: 0; min-height: 40px; background-color: rgb(60, 44, 24); border-width: 2px; border-color: rgb(219, 199, 121); }
 
 /* The Enhanced settings book (spec 2026-11-26-enhanced-settings-bookmarks): the right-hand page is the
    OPTIONS2 parchment the stage already shows; the categories are cloth bookmarks coming out from under its
@@ -376,8 +376,8 @@
 .enhanced-book--narrow .enhanced-book__content { right: 20%; }
 .enhanced-book__line { height: 84px; width: 48%; margin: 0; padding: 0 0 0 4px; flex-direction: row; align-items: center;
     background-color: rgba(0, 0, 0, 0); border-width: 0; -unity-text-align: middle-left; color: var(--ui-ink); flex-shrink: 0; }
-.enhanced-book__line:hover { background-color: rgba(58, 40, 22, 0.12); }
-.enhanced-book__line:focus { border-width: 2px; border-color: rgb(58, 40, 22); }
+.enhanced-book__line:hover { background-color: rgba(60, 44, 24, 0.12); }
+.enhanced-book__line:focus { border-width: 2px; border-color: rgb(60, 44, 24); }
 .enhanced-book__line:disabled { opacity: 0.45; }
 .enhanced-book__group .enhanced-book__line { width: 100%; }
 .enhanced-book__icon { width: 46px; height: 55px; flex-shrink: 0; margin-right: 28px; -unity-background-scale-mode: scale-to-fit; }
@@ -398,12 +398,12 @@
 .enhanced-book__percent { width: 120px; flex-shrink: 0; -unity-text-align: middle-left; color: var(--ui-ink); }
 /* The original has no slider: a groove cut like its bevelled buttons (dark top-left, light bottom-right,
    the reverse of a raised button) and a raised button for the knob. */
-.enhanced-book__slider .unity-base-slider__tracker { height: 18px; margin-top: -9px; background-color: rgb(120, 84, 42);
+.enhanced-book__slider .unity-base-slider__tracker { height: 18px; margin-top: -9px; background-color: rgb(121, 77, 48);
     border-width: 3px; border-color: rgb(62, 43, 20) rgb(166, 146, 63) rgb(166, 146, 63) rgb(62, 43, 20); border-radius: 0; }
 .enhanced-book__slider .unity-base-slider__dragger { width: 36px; height: 56px; margin-top: -28px; background-color: rgb(154, 109, 56);
     border-width: 3px; border-color: rgb(166, 146, 63) rgb(62, 43, 20) rgb(62, 43, 20) rgb(166, 146, 63); border-radius: 0; }
 .enhanced-book__slider .unity-base-slider__dragger-border { display: none; }
-.enhanced-book__slider:focus .unity-base-slider__dragger { background-color: rgb(186, 136, 70); }
+.enhanced-book__slider:focus .unity-base-slider__dragger { background-color: rgb(195, 142, 65); }
 .enhanced-book__keys { width: 100%; flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
 .enhanced-book__keys .enhanced-book__line { width: 100%; }
 /* The key list in two columns (owner): the action on the left, its key lined up on the right. */
@@ -421,24 +421,24 @@
 .enhanced-book__bookmark { width: 264px; height: 96px; margin: 0 0 14px 0; padding: 20px 32px 0 32px; border-width: 0;
     background-color: rgba(0, 0, 0, 0); -unity-background-scale-mode: stretch-to-fill; -unity-text-align: middle-left;
     color: rgb(236, 216, 154); text-shadow: 2px 2px 0 rgb(27, 16, 6); flex-shrink: 0; }
-.enhanced-book__bookmark--open { width: 294px; color: rgb(255, 240, 184); }
+.enhanced-book__bookmark--open { width: 294px; color: rgb(255, 231, 199); }
 /* Hover: the bookmark slides a little further out from under the page and its words brighten. */
-.enhanced-book__bookmark:hover { translate: 12px 0; color: rgb(255, 240, 184); }
+.enhanced-book__bookmark:hover { translate: 12px 0; color: rgb(255, 231, 199); }
 .enhanced-book--narrow .enhanced-book__bookmark:hover { translate: -12px 0; }
 .enhanced-book__bookmark--open:hover, .enhanced-book--narrow .enhanced-book__bookmark--open:hover { translate: 0 0; }
 /* A darker copper, not grey: grey read as the one disabled bookmark (TASK-1261). */
-.enhanced-book__bookmark--general { -unity-background-image-tint-color: rgb(112, 72, 40); }
-.enhanced-book__bookmark--display { -unity-background-image-tint-color: rgb(174, 48, 40); }
-.enhanced-book__bookmark--gameplay { -unity-background-image-tint-color: rgb(124, 132, 56); }
-.enhanced-book__bookmark--combat { -unity-background-image-tint-color: rgb(56, 86, 146); }
-.enhanced-book__bookmark--audio { -unity-background-image-tint-color: rgb(196, 136, 52); }
-.enhanced-book__bookmark--controls { -unity-background-image-tint-color: rgb(146, 68, 100); }
-.enhanced-book__bookmark--game-files { -unity-background-image-tint-color: rgb(76, 120, 98); }
+.enhanced-book__bookmark--general { -unity-background-image-tint-color: rgb(109, 77, 48); }
+.enhanced-book__bookmark--display { -unity-background-image-tint-color: rgb(162, 52, 40); }
+.enhanced-book__bookmark--gameplay { -unity-background-image-tint-color: rgb(109, 134, 40); }
+.enhanced-book__bookmark--combat { -unity-background-image-tint-color: rgb(69, 89, 142); }
+.enhanced-book__bookmark--audio { -unity-background-image-tint-color: rgb(203, 146, 52); }
+.enhanced-book__bookmark--controls { -unity-background-image-tint-color: rgb(158, 73, 81); }
+.enhanced-book__bookmark--game-files { -unity-background-image-tint-color: rgb(85, 113, 109); }
 .enhanced-book__hint { position: absolute; left: 13%; right: 13%; top: 69%; height: 190px; padding-top: 6px;
     border-top-width: 3px; border-color: rgb(90, 62, 30); white-space: normal; color: var(--ui-ink); }
 .enhanced-book--narrow .enhanced-book__hint { right: 20%; }
 /* "Keep your changes?": a small parchment box over the page; the scrim takes every click around it. */
-.enhanced-book__scrim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(20, 12, 4, 0.35);
+.enhanced-book__scrim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(20, 20, 8, 0.35);
     align-items: center; justify-content: center; }
 .enhanced-book__question { width: 760px; padding: 40px; background-color: rgb(150, 105, 56); border-width: 4px;
     border-color: rgb(166, 146, 63) rgb(62, 43, 20) rgb(62, 43, 20) rgb(166, 146, 63); align-items: center; }

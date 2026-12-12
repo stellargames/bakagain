@@ -227,15 +227,19 @@ public sealed class EnhancedCombatLayout
 
     public float[] MarkActorRgba { get; set; } = { 0.45f, 1f, 0.55f, 1f };
 
-    public float[] MarkThrustRgba { get; set; } = { 1f, 0.5f, 0.2f, 0.95f };
+    /// <summary>A darker shade of the original's target yellow (Swing is the yellow itself): the original
+    /// outlines a target yellow and has no second hue for it (TASK-1276).</summary>
+    public float[] MarkThrustRgba { get; set; } = { 0.95f, 0.6f, 0.1f, 0.95f };
 
     public float[] MarkSwingRgba { get; set; } = { 1f, 0.85f, 0.2f, 0.95f };
 
     public float[] MarkTargetRgba { get; set; } = { 1f, 1f, 1f, 0.9f };
 
     /// <summary>Where the forecast walk ends -- the cell a Move stops on, or the side a Thrust walks to before it
-    /// strikes (owner, 2026-10-29: explain the move + attack combo).</summary>
-    public float[] MarkWalkEndRgba { get; set; } = { 0.55f, 0.85f, 1f, 1f };
+    /// strikes (owner, 2026-10-29: explain the move + attack combo). The original's move marker, pen 226 green
+    /// lightened as the Classic overlay draws it (ArenaGridOverlay.MoveCellColour); it was an invented sky
+    /// blue (TASK-1276).</summary>
+    public float[] MarkWalkEndRgba { get; set; } = { 0.8f, 1f, 0.82f, 1f };
 
     /// <summary>Trap boards: how far a drag may turn the camera either side of its start, in degrees.</summary>
     public float TrapYawLimitDegrees { get; set; } = 15f;
