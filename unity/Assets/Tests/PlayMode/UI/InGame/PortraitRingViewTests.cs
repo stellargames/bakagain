@@ -15,6 +15,23 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
     /// Stamina's cached byte (41 vs 40) through it.
     /// </summary>
     public class PortraitRingViewTests {
+        // The inventory adds the face (partyhead_N) after the ring; it drew its stepped border over the ring.
+        [Test]
+        public void TheRingStaysOverAFaceAddedAfterIt() {
+            var session = new GameSession();
+            session.Initialize(new SaveGameBuilder().WithBackingBody().WithPartyActors().Build(),
+                GameSessionSource.NewGame);
+            var head = new VisualElement();
+            var ring = new PortraitRingView(session, head, 0);
+            var face = new VisualElement { name = "partyhead_0" };
+            head.Add(face);
+
+            ring.Refresh();
+
+            Assert.AreEqual(0, head.IndexOf(face), "the face is under the ring and its dots");
+            Assert.AreEqual(3, head.childCount);
+        }
+
         [Test]
         public void RefreshLeavesEveryStatRecordAndModifierSlotUntouched() {
             var session = new GameSession();

@@ -36,6 +36,13 @@ namespace BakAgain.UI.InGame {
         public void Remove() { _ring.RemoveFromHierarchy(); _dots.RemoveFromHierarchy(); }
 
         public void Refresh() {
+            // A screen may add the face as a child after the ring (the inventory's partyhead_N), which
+            // drew the face's stepped border over the ring: keep the ring and dots on top.
+            VisualElement head = _dots.parent;
+            if (head != null && head.IndexOf(_dots) != head.childCount - 1) {
+                _ring.BringToFront();
+                _dots.BringToFront();
+            }
             byte[] roster = _session.ActivePartyIndices;
             bool present = _slot < roster.Length;
             _ring.visible = _dots.visible = present;
