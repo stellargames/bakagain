@@ -253,5 +253,19 @@ namespace BakAgain.Tests.PlayMode.UI.Spells {
             for (int i = 10; i < 14; i++) Assert.AreEqual("gem-lit", gems[i], $"gem {i}, affordable but not chosen");
             for (int i = 14; i < 30; i++) StringAssert.EndsWith("dim", gems[i], $"gem {i}, outside the band");
         }
-    }
+
+        // TASK-1263: the runes' strip over the parchment takes room only while a spell runs.
+        [Test]
+        public void TheRunesStripTakesRoomOnlyWhileASpellRuns() {
+            Open(finger: false);
+            VisualElement strip = _layout.SpellSheet.parent;
+            _layout.ShowStrip();
+            Assert.AreEqual(DisplayStyle.None, strip.style.display.value, "no spell running: no band");
+            var symbols = new VisualElement { name = BakAgain.UI.InGame.SpellEffectCaptionView.SymbolsName };
+            symbols.Add(new VisualElement());
+            _layout.SpellSheet.Add(symbols);
+            _layout.ShowStrip();
+            Assert.AreEqual(DisplayStyle.Flex, strip.style.display.value, "a rune shows: the band is back");
+        }
+}
 }

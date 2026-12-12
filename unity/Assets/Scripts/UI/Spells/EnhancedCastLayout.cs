@@ -393,6 +393,7 @@ namespace BakAgain.UI.Spells {
         private void FitStrip() {
             VisualElement plaque = SpellSheet?.Q(BakAgain.UI.InGame.SpellEffectCaptionView.PlaqueName);
             if (plaque == null) return;
+            ShowStrip();
             // Only the runes: the original's plaque is a 64-pixel strip of its own frame, which the
             // stone already provides here. It stays as the box the runes are fitted by.
             plaque.style.unityBackgroundImageTintColor = Color.clear;
@@ -404,6 +405,15 @@ namespace BakAgain.UI.Spells {
 
         /// <summary>Re-fits the strip once its plaque has loaded.</summary>
         public void StripBuilt() => FitStrip();
+
+        /// <summary>The runes' strip takes room only while a spell runs: empty, it left a dark band
+        /// over the parchment that its other three sides do not have (TASK-1263). Cheap per frame.</summary>
+        public void ShowStrip() {
+            if (_strip == null) return;
+            bool runes = SpellSheet?.Q(BakAgain.UI.InGame.SpellEffectCaptionView.SymbolsName)?.childCount > 0;
+            DisplayStyle want = runes ? DisplayStyle.Flex : DisplayStyle.None;
+            if (_strip.style.display != want) _strip.style.display = want;
+        }
         private bool _combat;
         private int _casterSlot = -1;
         private Label _hint, _readoutPower, _readoutOf;

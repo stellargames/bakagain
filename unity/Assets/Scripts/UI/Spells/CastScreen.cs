@@ -1323,6 +1323,7 @@ namespace BakAgain.UI.Spells {
                 RefreshEnhancedNav();
             }
             _effectStrip?.Refresh();
+            _enhanced?.ShowStrip();
 
             if (_pointer == null || _ring?.Positions == null || !Tracks(_pointer) || _fillFrame >= 0
                 || InputHeld) {
