@@ -49,5 +49,17 @@ namespace BakAgain.UI {
             element.style.backgroundPositionY =
                 new BackgroundPosition(BackgroundPositionKeyword.Top, new Length(top));
         }
+
+        /// <summary>Native size, or shrunk to fit <paramref name="height"/> if taller, centred across the
+        /// element and in the band [0, height] from its top.</summary>
+        public static void SetBackgroundSpriteFittedAbove(this VisualElement element, Sprite sprite, float height) {
+            float scale = Mathf.Min(1f, height / sprite.DisplayHeight());
+            float w = sprite.DisplayWidth() * scale, h = sprite.DisplayHeight() * scale;
+            element.style.backgroundImage = Background.FromSprite(sprite);
+            element.style.backgroundSize = new BackgroundSize(new Length(w), new Length(h));
+            element.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Center);
+            element.style.backgroundPositionY =
+                new BackgroundPosition(BackgroundPositionKeyword.Top, new Length((height - h) / 2f));
+        }
     }
 }

@@ -563,8 +563,13 @@ namespace BakAgain.UI.Inventory {
                     // the sprite's own size is known.
                     // The FLAGS travel with the object: a lit torch is a different bitmap, and
                     // only the carried stack knows it is lit (ItemIconResolver, TASK-583).
+                    // The Enhanced shelf fits the art above its text lines instead: the original lets a
+                    // bulky item (armour, staff) run into its name and outlines the name (TASK-1265).
+                    float artHeight = shelfScrolls && shopText != null
+                        ? grid.CellHeight.Value - NameLineOffset() * (string.IsNullOrEmpty(shopText.Value.NameHead) ? 2f : 3f)
+                        : 0f;
                     LoadIconAsync(cell, obj, item.ItemFlags, gen,
-                        mode == InventoryLayoutMode.Shop ? grid.CellHeight.Value : 0f).Forget();
+                        mode == InventoryLayoutMode.Shop ? grid.CellHeight.Value : 0f, artHeight).Forget();
                 }
                 if (resources != null) {
                     AddStatusIconsAsync(cell, item.ItemFlags, gen).Forget();
@@ -1215,14 +1220,14 @@ namespace BakAgain.UI.Inventory {
         }
 
         private async UniTask LoadIconAsync(VisualElement cell, ObjectInfo obj, ushort itemFlags,
-            int gen, float raiseInCellHeight) {
+            int gen, float raiseInCellHeight, float artHeight = 0f) {
             string key = ItemIconResolver.ResolveBmxSubResource(obj, itemFlags);
             if (key == null) {
                 return;
             }
             if (_spriteCache.TryGetValue(key, out Sprite cached)) {
                 // Session-cache hit: applied synchronously, so re-renders never pop in.
-                PlaceIcon(cell, cached, raiseInCellHeight);
+                PlaceIcon(cell, cached, raiseInCellHeight, artHeight);
                 return;
             }
             Sprite sprite = await _resources.LoadAssetAsync<Sprite>(key, this);
@@ -1233,7 +1238,7 @@ namespace BakAgain.UI.Inventory {
             if (gen != _generation || sprite == null || cell.panel == null) {
                 return; // superseded/cleared while awaiting, load failed, or cell torn down
             }
-            PlaceIcon(cell, sprite, raiseInCellHeight);
+            PlaceIcon(cell, sprite, raiseInCellHeight, artHeight);
         }
 
         /// <summary>
@@ -1242,8 +1247,12 @@ namespace BakAgain.UI.Inventory {
         /// </summary>
         /// <param name="raiseInCellHeight">The cell's height when the icon should ride high instead
         /// (the shop's /4 divisor), or 0 to centre it.</param>
-        private static void PlaceIcon(VisualElement cell, Sprite sprite, float raiseInCellHeight) {
-            if (raiseInCellHeight > 0f) {
+        /// <param name="artHeight">The height above the text lines to fit the icon into (the Enhanced
+        /// shelf), or 0.</param>
+        private static void PlaceIcon(VisualElement cell, Sprite sprite, float raiseInCellHeight, float artHeight = 0f) {
+            if (artHeight > 0f) {
+                cell.SetBackgroundSpriteFittedAbove(sprite, artHeight);
+            } else if (raiseInCellHeight > 0f) {
                 cell.SetBackgroundSpriteNativeSizeRaised(sprite, raiseInCellHeight);
             } else {
                 cell.SetBackgroundSpriteNativeSizeCentered(sprite);
