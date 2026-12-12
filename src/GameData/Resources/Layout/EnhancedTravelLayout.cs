@@ -28,6 +28,7 @@ public sealed class EnhancedTravelLayout
     /// </summary>
     public float TouchPadBandTop { get; set; } = 0.75f;
 
-    /// <summary>The HUD status line's font size, as a fraction of the window height.</summary>
-    public float StatusFontFraction { get; set; } = 0.024f;
+    /// <summary>The font size of the day, hour and town on the compass's scroll, as a fraction of the window height:
+    /// about 13 points on a phone (TASK-1277).</summary>
+    public float StatusFontFraction { get; set; } = 0.032f;
 }

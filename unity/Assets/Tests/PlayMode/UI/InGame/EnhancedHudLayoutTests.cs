@@ -138,16 +138,13 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
             Assert.IsTrue(hud.Apply());
             yield return null;
             yield return null;
-            Assert.AreSame(compass.parent.parent, bar.parent, "the spell bar in the top strip, beside the compass's stone bar (TASK-1258)");
-            Assert.IsTrue(compass.parent.ClassListContains("enhanced-hud__bar"), "the compass on the stone bar");
-            Assert.Less(bar.worldBound.xMax, compass.worldBound.xMin + 1f, "left of the compass");
-            Assert.AreEqual(StyleKeyword.Null, bar.style.backgroundImage.keyword, "the parchment is off");
-            Assert.Greater(bar.resolvedStyle.backgroundColor.a, 0f, "the theme's translucent bar instead");
-            Assert.Less(bar.resolvedStyle.backgroundColor.a, 1f);
-            Assert.AreSame(bar, runes.parent, "the runes ride on the bar");
+            VisualElement piece = _root.Q(className: "enhanced-compass");
+            Assert.AreEqual("enhanced-hud", piece.parent.parent.name, "the Enhanced compass in the top strip (TASK-1277)");
+            foreach (VisualElement classic in new[] { compass, bar, runes }) {
+                Assert.AreEqual(DisplayStyle.None, classic.parent.resolvedStyle.display, $"{classic.name}: the original's is out of sight");
+            }
             Assert.AreEqual("enhanced-hud", head.parent.parent.name, "in the HUD's portrait column");
             Assert.AreEqual(DisplayStyle.None, _root.Q("imagebutton_72").resolvedStyle.display);
-            Assert.AreEqual("enhanced-hud", compass.parent.parent.parent.name, "the compass in the top strip");
 
             hud.Revert();
             yield return null;
@@ -210,8 +207,8 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
             }
             Assert.AreSame(world, _root.panel.Pick(new Vector2(width * 0.5f, height * 0.6f)),
                 "the middle of the window is still the world");
-            Rect compass = _root.Q(CompassView.WindowName).worldBound;
-            Assert.AreEqual(width * 0.5f, compass.center.x, width * 0.1f, "the compass near top-centre");
+            Rect compass = _root.Q(className: "enhanced-compass__band").worldBound;
+            Assert.AreEqual(width * 0.5f, compass.center.x, 1f, "the compass at top-centre");
             Assert.Less(compass.yMax, height * 0.15f);
         }
 
@@ -310,6 +307,103 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
             } finally {
                 view.Dispose();
             }
+        }
+
+        /// <summary>
+        /// TASK-1277 (owner 2026-12-12): a clock change never moves the right scroll, a town resizes it
+        /// slowly, a spell the left one quickly; at their fullest both stay clear of the columns, and
+        /// the compass stays in the middle.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TheScrollsHoldStillForTheClockAndStayClearOfTheColumns() {
+            var bar = new EnhancedCompassBar();
+            yield return ApplyHud();
+            VisualElement top = _root.Q(className: "enhanced-compass").parent;
+            top.Clear();
+            top.Add(bar.Root);
+            yield return null;
+            yield return null;
+            Rect window = _root.panel.visualTree.layout;
+            float left = _root.Q("hotspot_2").worldBound.xMax, right = _root.Q("toggle_19").worldBound.xMin;
+            bar.Fit(window.height * new EnhancedTravelLayout().StatusFontFraction, window.width / 2f - left, right - window.width / 2f);
+            yield return null;
+
+            VisualElement clock = _root.Q(EnhancedCompassBar.RightName), spells = _root.Q(EnhancedCompassBar.LeftName);
+            string w = new string(bar.WidestDigit(), 2);
+            string widest = $"Day {w}{w[0]} · {w}:{w}";
+            bar.ShowStatus("Day 9 · 9:59", widest, null);
+            yield return null;
+            yield return null;
+            float width = clock.layout.width;
+            Assert.Greater(width, 100f);
+            float start = Time.unscaledTime;
+            while (Time.unscaledTime - start < 1.7f) yield return null;   // past the opening, when nothing animates
+            foreach (string time in new[] { "Day 9 · 10:00", "Day 9 · 23:59", "Day 10 · 0:00", "Day 100 · 20:08" }) {
+                bar.ShowStatus(time, widest, null);
+                yield return null;
+                yield return null;
+                Assert.AreEqual(width, clock.layout.width, 0.01f, time);
+            }
+
+            var source = new VisualElement { userData = 0 };   // read, as the plaque marks its row
+            var art = new Texture2D(50, 54);
+            Sprite glyph = Sprite.Create(art, new Rect(0, 0, 50, 54), Vector2.zero);
+            for (int i = 0; i < GameData.Resources.Spells.SpellPaletteEvents.Count; i++) {
+                source.Add(new VisualElement { name = "spell-effect-" + i, style = { backgroundImage = new StyleBackground(glyph) } });
+            }
+            bar.ShowRunes(source);   // past the opening: the first call only lets go
+            yield return null;
+            bar.ShowRunes(source);
+            bar.ShowStatus("Day 100 · 20:08", widest, "Dencamp-On-The-Teeth");
+            start = Time.unscaledTime;
+            while (Time.unscaledTime - start < 0.7f) yield return null;
+            float unrolled = spells.layout.width;
+            Assert.Greater(unrolled, 9 * 40f, "nine symbols, in well under a second");
+            Assert.Less(clock.layout.width, width + 60f, "the town has barely begun");
+            while (Time.unscaledTime - start < 7.5f) yield return null;
+            Assert.AreEqual(unrolled, spells.layout.width, 1f);
+            Assert.Greater(clock.layout.width, width + 150f, "the town is out");
+            Assert.Less(clock.worldBound.xMax, right, "clear of the buttons");
+            Assert.Greater(spells.worldBound.xMin, left, "clear of the portraits");
+            Label place = _root.Q<Label>(EnhancedCompassBar.PlaceName);
+            Assert.LessOrEqual(place.worldBound.xMax, clock.worldBound.xMax, "the longest name fits its scroll");
+            Assert.AreEqual(window.width / 2f, _root.Q(className: "enhanced-compass__band").worldBound.center.x, 1f, "the compass has not moved");
+
+            // Back from another screen, where a spell ended: the new HUD opens with all nine, at once, and
+            // only then rolls up to the eight.
+            bar.Dispose();
+            bar = new EnhancedCompassBar();
+            top.Add(bar.Root);
+            spells = _root.Q(EnhancedCompassBar.LeftName);
+            yield return null;
+            yield return null;
+            source.RemoveAt(8);
+            bar.ShowRunes(source);
+            bar.ShowStatus("Day 100 · 20:08", widest, null);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(unrolled, spells.layout.width, 1f, "as it was last seen");
+            start = Time.unscaledTime;
+            while (Time.unscaledTime - start < 0.7f) yield return null;
+            bar.ShowRunes(source);   // lets go
+            yield return null;
+            bar.ShowRunes(source);   // and moves
+            bool between = false;
+            while (Time.unscaledTime - start < 1.6f) {
+                yield return null;
+                between |= spells.layout.width < unrolled - 1f && spells.layout.width > unrolled - 45f;
+            }
+            Assert.IsTrue(between, "it rolls, it does not jump");
+            Assert.AreEqual(unrolled - 46f, spells.layout.width, 1f, "one spell fewer");
+
+            source.Clear();
+            bar.ShowRunes(source);
+            start = Time.unscaledTime;
+            while (Time.unscaledTime - start < 0.7f) yield return null;
+            Assert.IsFalse(spells.visible, "rolled up behind the stone");
+            bar.Dispose();
+            Object.DestroyImmediate(glyph);
+            Object.DestroyImmediate(art);
         }
 
         [UnityTest]

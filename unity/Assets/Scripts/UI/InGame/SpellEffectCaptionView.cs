@@ -110,12 +110,14 @@ namespace BakAgain.UI.InGame {
             if (_font == null) {
                 return;
             }
+            _symbols.userData = _shownMask;   // read: an empty row now means no spell, not "still loading"
             foreach (int glyph in SpellEffectCaption.Glyphs(_shownMask)) {
                 Sprite sprite = GlyphSprite(glyph);
                 if (sprite == null) {
                     continue;
                 }
                 _symbols.Add(new VisualElement {
+                    name = $"spell-effect-{glyph}",   // the Enhanced compass follows each symbol by name
                     pickingMode = PickingMode.Ignore,
                     style = {
                         width = sprite.DisplayWidth(),

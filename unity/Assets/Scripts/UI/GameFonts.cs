@@ -52,6 +52,10 @@ namespace BakAgain.UI {
         /// </summary>
         public static TMP_FontAsset Book { get; private set; }
 
+        /// <summary>Book Hand for UI Toolkit, whatever the book font option says: the letters engraved
+        /// on the Enhanced compass (TASK-1277). Null if the bundled font is missing.</summary>
+        public static FontAsset Hand { get; private set; }
+
         /// <summary>
         /// Build the fonts (once) and make GAME the default font of <paramref name="panelSettings"/>,
         /// which every UIDocument shares. The theme sets no font of its own, so this is what all
@@ -122,11 +126,15 @@ namespace BakAgain.UI {
                 _bookFntAsset = TMP_FontAsset.CreateFontAsset(TrueType(dir, _bookFont, "Book"), 90, 9,
                     GlyphRenderMode.SDFAA, 1024, 1024, TMPro.AtlasPopulationMode.Dynamic, true);
             }
-            if (bookFont && _bookHand == null) {
+            if ((bookFont && _bookHand == null) || Hand == null) {
                 // Synchronous like GAME.FNT above: the fonts are built at boot (Install), outside any
                 // load's Completed callback, where WaitForCompletion would throw.
                 Font hand = Addressables.LoadAssetAsync<Font>("Fonts/BookHand/BookHand-Regular").ResultOrWait();
-                if (hand != null) {
+                if (hand != null && Hand == null) {
+                    Hand = FontAsset.CreateFontAsset(hand, 90, 9, GlyphRenderMode.SDFAA, 512, 512,
+                        UnityEngine.TextCore.Text.AtlasPopulationMode.Dynamic, true);
+                }
+                if (hand != null && bookFont && _bookHand == null) {
                     _bookHand = TMP_FontAsset.CreateFontAsset(hand, 90, 9, GlyphRenderMode.SDFAA, 1024, 1024,
                         TMPro.AtlasPopulationMode.Dynamic, true);
                 }

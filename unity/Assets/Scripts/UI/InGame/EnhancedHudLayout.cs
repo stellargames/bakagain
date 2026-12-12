@@ -9,7 +9,7 @@ namespace BakAgain.UI.InGame {
     /// reparented into one container on the document root. Every element keeps its action id, so
     /// clicks go through InGameScreen's existing Primary/SecondaryAction. All geometry is in the
     /// theme (<c>.enhanced-hud*</c>); this class only moves elements and clears their inline REQ placement.
-    /// It also owns what only the HUD shows: the portrait rings and the day/hour status line.
+    /// It also owns what only the HUD shows: the portrait rings and the compass with its scrolls.
     /// </summary>
     /// <remarks>
     /// The container is added to the document root AFTER the canonical stage, so it sits above the
@@ -37,6 +37,9 @@ namespace BakAgain.UI.InGame {
             Buttons = new[] { "toggle_19", "imagebutton_33", "imagebutton_73", "imagebutton_81", "imagebutton_18", "imagebutton_50" },
         };
 
+        /// <summary>Free room kept between the compass's scrolls and the portrait and button columns.</summary>
+        private const float ColumnGap = 12f;
+
         private const string Compass = CompassView.WindowName;
         private const string SpellBar = SpellEffectCaptionView.PlaqueName;
         private const string SpellRunes = SpellEffectCaptionView.SymbolsName;
@@ -50,12 +53,13 @@ namespace BakAgain.UI.InGame {
         private PortraitRingSet _rings;
         private float _pollClock;
         private VisualElement _hud;
-        private Label _status;
+        private EnhancedCompassBar _compass;
+        private char _widestDigit;
         private bool _warned;
         private readonly MovedElements _moved = new();
 
         /// <param name="statusFontFraction">The status line's font size as a fraction of the window's height.</param>
-        /// <param name="place">The town the party is at, shown before the day (TASK-866); null for none.</param>
+        /// <param name="place">The town the party is at, shown after the hour (TASK-866); null for none.</param>
         public EnhancedHudLayout(VisualElement root, GameSession session, Core.Services.GameClock clock, float statusFontFraction,
                 Elements elements, System.Func<string> place = null) {
             _place = place;
@@ -87,8 +91,14 @@ namespace BakAgain.UI.InGame {
                 Revert();
                 return;
             }
+            bool was = Shown;
             Shown = shown && !DialogManager.PageOverTheWorld;
             SetVisible(Shown);
+            if (!Shown) {
+                return;   // a spell cast on another screen then unrolls in sight, when the HUD is back
+            }
+            if (_session != null) _compass.Turn(unchecked((ushort)_session.Rotation));
+            if (!was) _pollClock = 0.25f;
             // ponytail: 4 Hz poll; switch to a party-stats change event if one appears.
             _pollClock -= Time.unscaledDeltaTime;
             if (_pollClock > 0f) {
@@ -97,15 +107,17 @@ namespace BakAgain.UI.InGame {
             _pollClock = 0.25f;
             _rings ??= new PortraitRingSet(_session, _elements.Portraits.Length, i => _root.Q(_elements.Portraits[i]));
             _rings.Refresh();
+            if (_elements.SpellBar) _compass.ShowRunes(_root.Q(SpellRunes));
             if (_clock != null) {
-                string status = GameData.Resources.Text.UiTemplates.Format(
-                    GameData.Resources.Text.UiTemplates.EnhancedStatusKey,
-                    ("day", _clock.Day), ("hour", _clock.HourOfDay), ("minute", _clock.MinuteOfHour.ToString("00")));
-                string place = _place?.Invoke();
-                SetStatus(string.IsNullOrEmpty(place) ? status : GameData.Resources.Text.UiTemplates.Format(
-                    GameData.Resources.Text.UiTemplates.EnhancedStatusAtKey, ("place", place), ("status", status)));
+                if (_widestDigit == default) _widestDigit = _compass.WidestDigit();
+                string two = new string(_widestDigit, 2);
+                _compass.ShowStatus(Status(_clock.Day.ToString(), _clock.HourOfDay.ToString(), _clock.MinuteOfHour.ToString("00")),
+                    Status(two + _widestDigit, two, two), _place?.Invoke());
             }
         }
+
+        private static string Status(string day, string hour, string minute) => GameData.Resources.Text.UiTemplates.Format(
+            GameData.Resources.Text.UiTemplates.EnhancedStatusKey, ("day", day), ("hour", hour), ("minute", minute));
 
         private void RemoveRings() {
             _rings?.Remove();
@@ -141,37 +153,30 @@ namespace BakAgain.UI.InGame {
             VisualElement portraits = MovedElements.Box("enhanced-hud__portraits");
             VisualElement buttons = MovedElements.Box("enhanced-hud__buttons");
             VisualElement top = MovedElements.Box("enhanced-hud__top");
-            _status = new Label { name = "enhanced-hud-status", pickingMode = PickingMode.Ignore };
-            _status.AddToClassList("enhanced-hud__status");
             _hud.Add(portraits); _hud.Add(buttons); _hud.Add(top);
             _root.Add(_hud);
 
             foreach (string n in _elements.Portraits) _moved.Move(_root.Q(n), portraits, "enhanced-hud__portrait", clearSize: true);
-            // Buttons and the compass keep their REQ size: a button's face is its icon at native size
-            // (inline, re-applied on every press), the compass strips are sized from the window in
-            // panel px. Each button sits in a theme-sized slot instead and is scaled to its height
+            // Buttons keep their REQ size: a button's face is its icon at native size (inline, re-applied
+            // on every press). Each button sits in a theme-sized slot instead and is scaled to its height
             // (TASK-940), which a press re-applying the face does not touch.
             foreach (string n in _elements.Buttons) {
                 VisualElement slot = MovedElements.Box("enhanced-hud__slot");
                 buttons.Add(slot);
                 _moved.Move(_root.Q(n), slot, "enhanced-hud__button", clearSize: false);
             }
-            // The spell plaque sits left of the compass on the theme's translucent bar instead of its
-            // parchment, with the runes inside it rather than centred on the stage.
+            // The original's compass strip and spell plaque are out of sight: the Enhanced compass draws
+            // the heading and the running spells its own way (TASK-1277), the spells from the plaque's row.
+            VisualElement classic = MovedElements.Box("enhanced-hud__classic");
+            _hud.Add(classic);
+            _moved.Move(_root.Q(Compass), classic, "enhanced-hud__unseen", clearSize: false);
             if (_elements.SpellBar) {
-                VisualElement bar = _root.Q(SpellBar);
-                _moved.Move(bar, top, "enhanced-hud__spellbar", clearSize: false);
-                bar.style.backgroundImage = StyleKeyword.Null;
-                VisualElement runes = _root.Q(SpellRunes);
-                _moved.Move(runes, bar, "enhanced-hud__spellrunes", clearSize: false);
-                runes.style.translate = StyleKeyword.Null;
+                _moved.Move(_root.Q(SpellBar), classic, "enhanced-hud__unseen", clearSize: false);
+                _moved.Move(_root.Q(SpellRunes), classic, "enhanced-hud__unseen", clearSize: false);
             }
-            // The compass and the day/hour on one stone bar, as one piece of the HUD (TASK-1258).
-            VisualElement strip = MovedElements.Box("enhanced-hud__bar");
-            strip.style.backgroundImage = BakAgain.UI.EnhancedArt.Load("slab");
-            top.Add(strip);
-            _moved.Move(_root.Q(Compass), strip, "enhanced-hud__compass", clearSize: false);
-            strip.Add(_status);
+            _compass = new EnhancedCompassBar();
+            _widestDigit = default;
+            top.Add(_compass.Root);
             foreach (string n in _elements.Arrows) _root.Q(n).style.display = DisplayStyle.None;
 
             // Square portraits from the theme's heights, buttons scaled to their slots' (aspect kept),
@@ -183,7 +188,9 @@ namespace BakAgain.UI.InGame {
                     float f = e.parent.resolvedStyle.height / e.resolvedStyle.height;
                     if (f > 0f && !float.IsInfinity(f)) e.style.scale = new Scale(new Vector2(f, f));
                 }
-                _status.style.fontSize = _hud.resolvedStyle.height * _statusFontFraction;
+                float middle = _hud.resolvedStyle.width * 0.5f;
+                _compass.Fit(_hud.resolvedStyle.height * _statusFontFraction,
+                    middle - portraits.layout.xMax - ColumnGap, buttons.layout.xMin - middle - ColumnGap);
             });
             return true;
         }
@@ -196,19 +203,17 @@ namespace BakAgain.UI.InGame {
                 VisualElement a = _root.Q(n);
                 if (a != null) a.style.display = StyleKeyword.Null;
             }
+            _compass.Dispose();
+            _compass = null;
             _hud.RemoveFromHierarchy();
             _hud = null;
-            _status = null;
+            Shown = false;
         }
 
         /// <summary>Hides the HUD without undoing it, e.g. while a dialog shows the world through its hole.</summary>
         private void SetVisible(bool visible) {
             // display, not visibility: the rings set their own visibility, which beats an inherited one.
             if (_hud != null) _hud.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
-        }
-
-        private void SetStatus(string text) {
-            if (_status != null && _status.text != text) _status.text = text;
         }
     }
 }

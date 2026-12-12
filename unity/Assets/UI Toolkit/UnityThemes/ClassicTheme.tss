@@ -463,14 +463,41 @@
 .enhanced-hud .enhanced-hud__top { position: absolute; top: 2.5%; left: 0; right: 0; flex-direction: row; justify-content: center; align-items: center; }
 .enhanced-hud .enhanced-hud__portrait { position: relative; height: 19.6%; }
 .enhanced-hud .enhanced-hud__button { position: relative; flex-shrink: 0; transform-origin: right center; }
-.enhanced-hud .enhanced-hud__compass { position: relative; }
-/* The spell plaque without its parchment, on the status line's dark bar (owner, 2026-10-12). */
-.enhanced-hud .enhanced-hud__spellbar { position: relative; margin-right: 10px; border-radius: 3px; background-color: rgba(0, 0, 0, 0.6); flex-direction: row; justify-content: center; align-items: center; }
-.enhanced-hud .enhanced-hud__spellrunes { position: relative; }
-.enhanced-hud .enhanced-hud__bar { flex-direction: row; align-items: center; padding: 6px 12px 6px 8px; border-radius: 10px; border-width: 2px; border-color: rgb(150, 105, 56); background-size: cover; -unity-background-image-tint-color: rgb(150, 140, 128); }
-.enhanced-hud .enhanced-hud__bar .enhanced-hud__compass { border-width: 1px; border-color: var(--ui-ink); }
-.enhanced-hud .enhanced-hud__bar .enhanced-hud__status { background-color: rgba(0, 0, 0, 0); padding: 0 0 0 4px; }
-.enhanced-hud .enhanced-hud__status { margin-left: 10px; padding: 3px 9px; border-radius: 3px; background-color: rgba(0, 0, 0, 0.45); color: var(--ui-parchment); -unity-font-style: bold; white-space: nowrap; }
+.enhanced-hud .enhanced-hud__classic { display: none; }
+
+/* The compass (TASK-1277, EnhancedCompassBar): a 468 x 88 stone band, its art 14 wider all round for the
+   straps and shadow, and the two scrolls from 14 under its ends. Widths of the scrolls are set in code;
+   the right one moves for a new town only and very slowly, the left one for a spell and fast (owner,
+   2026-12-12). --still: no movement while the HUD opens. */
+.enhanced-compass { width: 468px; height: 88px; flex-shrink: 0; transform-origin: top center; }
+.enhanced-compass__band { position: absolute; left: -14px; top: -10px; width: 496px; height: 116px; background-size: 100% 100%; }
+.enhanced-compass__window { position: absolute; left: 53px; top: 23px; width: 390px; height: 62px; overflow: hidden; }
+.enhanced-compass__ticks { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.enhanced-compass__letter { position: absolute; left: 50%; top: 0; bottom: 0; width: 0; align-items: center; justify-content: center; }
+.enhanced-compass__cut, .enhanced-compass__face { position: absolute; width: 120px; left: -60px; top: 0; bottom: 0; padding: 0; margin: 0; -unity-text-align: middle-center; font-size: 56px; white-space: nowrap; }
+.enhanced-compass__cut { color: rgb(0, 0, 0); translate: -1.5px 5px; }
+.enhanced-compass__face { color: rgb(186, 192, 208); translate: 0 7px; text-shadow: 1px 1.5px 0 rgb(150, 105, 56); }
+.enhanced-compass__face.enhanced-compass__north { color: rgb(240, 168, 122); }
+.enhanced-compass__between { font-size: 47px; }
+.enhanced-compass__pointer { position: absolute; left: 238px; top: 8px; width: 20px; height: 16px; }
+.enhanced-compass__scroll { position: absolute; top: 9px; height: 69px; width: 0; transition-property: width; }
+.enhanced-compass__scroll--right { left: 454px; transition-duration: 7s; transition-timing-function: ease-in-out-sine; }
+.enhanced-compass__scroll--left { right: 454px; transition-duration: 350ms; transition-timing-function: ease-out-back; }
+.enhanced-compass__paper { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; flex-direction: row; align-items: center; background-size: 640px 69px; background-repeat: repeat no-repeat; }
+.enhanced-compass__scroll--right .enhanced-compass__paper { padding: 0 24px 0 36px; background-position-x: left; }
+.enhanced-compass__scroll--left .enhanced-compass__paper { padding: 0 34px 0 22px; background-position-x: right; justify-content: flex-end; }
+.enhanced-compass__rod { position: absolute; top: -24px; width: 36px; height: 118px; background-size: 100% 100%; }
+.enhanced-compass__scroll--right .enhanced-compass__rod { right: -18px; }
+.enhanced-compass__scroll--left .enhanced-compass__rod { left: -18px; }
+.enhanced-compass__text, .enhanced-compass__runes { flex-direction: row; align-items: center; flex-shrink: 0; }
+.enhanced-compass__label { color: var(--ui-ink-soft); -unity-font-style: bold; white-space: nowrap; flex-shrink: 0; padding: 0; margin: 0; }
+.enhanced-compass__divider { width: 2px; height: 36px; margin: 0 14px; flex-shrink: 0; background-color: var(--ui-shadow); }
+.enhanced-compass__rune { width: 46px; height: 62px; flex-shrink: 0; transition-property: scale, opacity; transition-duration: 350ms; transition-timing-function: ease-out-back; }
+.enhanced-compass__rune--away { scale: 0.2 0.2; opacity: 0; }
+.enhanced-compass__symbol { position: absolute; left: -6px; right: -6px; top: -1px; height: 64px; background-size: contain; background-position: center; background-repeat: no-repeat; }
+.enhanced-compass__glow { position: absolute; left: -24px; right: -24px; top: -16px; bottom: -16px; background-size: 100% 100%; -unity-background-image-tint-color: rgb(255, 232, 160); transition-property: opacity; transition-duration: 1.4s; transition-timing-function: ease-in; }
+.enhanced-compass__glow--out { opacity: 0; }
+.enhanced-compass__scroll.enhanced-compass--still, .enhanced-compass--still .enhanced-compass__rune, .enhanced-compass--still .enhanced-compass__glow { transition-duration: 0s; }
 /* One soft shadow under every HUD piece over the 3D view: portraits, stones, compass and date pill
    looked pasted on against sky or grass (TASK-1256). On the groups, so each piece casts its own. */
 .enhanced-hud .enhanced-hud__portraits, .enhanced-hud .enhanced-hud__buttons, .enhanced-hud .enhanced-hud__top {

@@ -70,6 +70,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3c9d0a0ab78d9fceba75c0559dfcd265
+    m_Address: Enhanced/Stone/compass-band
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 42bf2b69887535815bfa57eeebaf11b4
     m_Address: Enhanced/Stone/socket
     m_ReadOnly: 0
@@ -82,6 +87,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 55b9d218c2110dcf8b535bd87105f8de
     m_Address: Enhanced/Stone/parchment
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5949c7605ac9ace368c5fd41651708c5
+    m_Address: Enhanced/Stone/compass-scroll
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -152,6 +162,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dfdbea71c4b9581329e34aec1820ba35
     m_Address: Enhanced/Stone/gem-dim
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e1a65e0f97e4df2d288e975e3b0a21dd
+    m_Address: Enhanced/Stone/compass-rod
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

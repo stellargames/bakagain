@@ -424,9 +424,6 @@ public static class UiTemplates {
     /// <summary>The Enhanced travel HUD's status line: "Day <c>{day}</c> · <c>{hour}</c>:<c>{minute}</c>", the minute two digits.</summary>
     public const string EnhancedStatusKey = "port:template:enhanced_status";
 
-    /// <summary>The status line at a town: <c>{place}</c>, the town's name, before <c>{status}</c>, the line above.</summary>
-    public const string EnhancedStatusAtKey = "port:template:enhanced_status_at";
-
     /// <summary>
     /// An amount in prose (TASK-777): <c>{case}</c> is <c>sovereigns</c>, <c>royals</c> or <c>both</c>,
     /// <c>{s}</c> and <c>{r}</c> the counts, each a CLDR plural in the pack's own language. English
@@ -807,7 +804,6 @@ public static class UiTemplates {
         (EnhancedInvShareAll, _ => "Share all"),
         (EnhancedPendingKey, _ => "{text} (restart)"),
         (EnhancedStatusKey, _ => "Day {day} · {hour}:{minute}"),
-        (EnhancedStatusAtKey, _ => "{place} · {status}"),
         (PercentKey, _ => EnglishPercent),
         (TouchMove, _ => "Move"),
         (TouchCast, _ => "Cast"),
