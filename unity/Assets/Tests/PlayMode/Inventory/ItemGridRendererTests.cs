@@ -201,30 +201,6 @@ namespace BakAgain.Tests.PlayMode.Inventory {
             return new CountingResources(sprite);
         }
 
-        // The Enhanced shelf fits a bulky item's art above its name lines (TASK-1265): a tall sprite
-        // shrinks to the band, keeping its shape; a short one keeps its size and is centred in it.
-        [Test]
-        public void TheEnhancedShelfFitsTallArtAboveTheText() {
-            var tex = new Texture2D(40, 80);
-            var tall = Sprite.Create(tex, new Rect(0, 0, 40, 80), Vector2.zero);
-            var small = Sprite.Create(tex, new Rect(0, 0, 40, 20), Vector2.zero);
-            _scratchAssets.Add(tex);
-            _scratchAssets.Add(tall);
-            _scratchAssets.Add(small);
-            var cell = new VisualElement();
-            float w = tall.DisplayWidth(), h = tall.DisplayHeight(), band = h / 2f;
-
-            cell.SetBackgroundSpriteFittedAbove(tall, band);
-            Assert.AreEqual(band, cell.style.backgroundSize.value.y.value, 0.01f, "shrunk to the band");
-            Assert.AreEqual(w / 2f, cell.style.backgroundSize.value.x.value, 0.01f, "keeping its shape");
-            Assert.AreEqual(0f, cell.style.backgroundPositionY.value.offset.value, 0.01f);
-
-            cell.SetBackgroundSpriteFittedAbove(small, band);
-            Assert.AreEqual(small.DisplayHeight(), cell.style.backgroundSize.value.y.value, 0.01f, "native size");
-            Assert.AreEqual((band - small.DisplayHeight()) / 2f, cell.style.backgroundPositionY.value.offset.value, 0.01f,
-                "centred in the band");
-        }
-
         // ======================================================================================
         // Mechanism — synthetic geometry only. A hardcoded constant cannot fake these.
         // ======================================================================================

@@ -629,7 +629,7 @@ namespace BakAgain.UI.Inventory {
             // replaces the corner label the ordinary grid draws, so without this the figure is not
             // shown at all. See ShopCellLabel for why it is not the grid's flag test.
             (string head, string name) = GameData.Resources.Shop.ShopCellLabel.LinesFor(
-                info.Name, info.WordWrap, info.Flags, item.Variable);
+                info.Name, info.WordWrap, info.Flags, item.Variable, hideFullCondition: EnhancedApplied);
             // A bulky item's sprite reaches into the name lines, and the original outlines the
             // text rather than moving it — see ShopCellText.Shadowed.
             bool bulky = GameData.Resources.Shop.ShopCellLabel.NeedsTextOutline(info.InventorySlots);

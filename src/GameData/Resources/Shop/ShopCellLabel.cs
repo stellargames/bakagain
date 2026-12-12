@@ -53,11 +53,13 @@ public static class ShopCellLabel {
     /// <param name="condition">
     /// The slot's <c>condition</c> byte — a percentage for a degradable item, a count for a stack.
     /// </param>
+    /// <param name="hideFullCondition">Leave out a percentage of 100 or more: the Enhanced shelf shows a
+    /// condition only when it is worn (owner, 2026-12-12, TASK-1265). The original always shows it.</param>
     /// <returns>
     /// <c>First</c> is null when the name fits one line; <c>Last</c> always carries the suffix.
     /// </returns>
     public static (string? First, string Last) LinesFor(
-        string? name, int wordWrap, ObjectFlags flags, int condition) {
+        string? name, int wordWrap, ObjectFlags flags, int condition, bool hideFullCondition = false) {
         name ??= string.Empty;
 
         // The same break the inspect panel uses, so a translated name splits the same way (TASK-779).
@@ -65,7 +67,7 @@ public static class ShopCellLabel {
         string? head = lines.Count > 1 ? lines[0] : null;
         string tail = lines[lines.Count - 1];
 
-        return (head, Suffixed(tail, flags, condition));
+        return (head, Suffixed(tail, flags, condition, hideFullCondition));
     }
 
     /// <summary>
@@ -92,12 +94,12 @@ public static class ShopCellLabel {
     private const int BulkySlots = 4;
 
     /// <summary>The condition or count the original appends to the last name line.</summary>
-    private static string Suffixed(string line, ObjectFlags flags, int condition) {
+    private static string Suffixed(string line, ObjectFlags flags, int condition, bool hideFullCondition) {
         var bits = (int)flags;
         if ((bits & CountMask) != 0) {
             return $"{line} ({condition})";
         }
 
-        return (bits & PercentMask) != 0 ? $"{line} ({condition}%)" : line;
+        return (bits & PercentMask) != 0 && !(hideFullCondition && condition >= 100) ? $"{line} ({condition}%)" : line;
     }
 }

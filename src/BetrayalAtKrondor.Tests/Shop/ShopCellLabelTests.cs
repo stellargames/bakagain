@@ -21,6 +21,16 @@ public class ShopCellLabelTests {
     }
 
     [Fact]
+    public void TheEnhancedShelfShowsAConditionOnlyWhenWorn() {
+        var degradable = (ObjectFlags)0x1008;
+        Assert.Equal("Broadsword", ShopCellLabel.LinesFor("Broadsword", 0, degradable, 100, hideFullCondition: true).Last);
+        Assert.Equal("Broadsword (68%)", ShopCellLabel.LinesFor("Broadsword", 0, degradable, 68, hideFullCondition: true).Last);
+        Assert.Equal("Quarrels (25)", ShopCellLabel.LinesFor("Quarrels", 0, (ObjectFlags)0x8000, 25, hideFullCondition: true).Last);
+        Assert.Equal(("Standard Kingdom", "Armor"),
+            ShopCellLabel.LinesFor("Standard Kingdom Armor", 16, degradable, 100, hideFullCondition: true));
+    }
+
+    [Fact]
     public void AStackShowsItsCountWithoutAPercentSign() {
         // "Quarrels (25)" — flags 'Stackable, B8000'.
         Assert.Equal("Quarrels (25)", ShopCellLabel.LinesFor("Quarrels", 0, (ObjectFlags)0x8000, 25).Last);
