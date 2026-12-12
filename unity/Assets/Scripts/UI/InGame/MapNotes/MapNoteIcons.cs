@@ -28,13 +28,14 @@ namespace BakAgain.UI.InGame.MapNotes {
             return s;
         }
 
+        // FULLMAP.PAL's own pens nearest the hues these had (TASK-1276): 14, 58, 239, 119, 39, 205.
         private static Color Badge(MapNoteIcon icon) => icon switch {
-            MapNoteIcon.Chest => new Color(0.62f, 0.42f, 0.16f),
-            MapNoteIcon.Danger => new Color(0.66f, 0.13f, 0.11f),
-            MapNoteIcon.Quest => new Color(0.20f, 0.36f, 0.66f),
-            MapNoteIcon.Shop => new Color(0.18f, 0.50f, 0.28f),
-            MapNoteIcon.Camp => new Color(0.74f, 0.38f, 0.10f),
-            _ => new Color(0.42f, 0.34f, 0.52f),
+            MapNoteIcon.Chest => new Color32(154, 109, 56, 255),
+            MapNoteIcon.Danger => new Color32(142, 56, 32, 255),
+            MapNoteIcon.Quest => new Color32(65, 97, 174, 255),
+            MapNoteIcon.Shop => new Color32(73, 105, 65, 255),
+            MapNoteIcon.Camp => new Color32(174, 89, 48, 255),
+            _ => new Color32(105, 105, 121, 255),
         };
 
         private static Texture2D Draw(MapNoteIcon icon) {

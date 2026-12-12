@@ -32,7 +32,7 @@ namespace BakAgain.UI.InGame.MapNotes {
                 pickingMode = PickingMode.Ignore,
                 style = {
                     position = Position.Absolute, display = DisplayStyle.None,
-                    backgroundColor = new Color(0.08f, 0.07f, 0.06f, 0.85f), color = new Color(0.98f, 0.94f, 0.84f),
+                    backgroundColor = new Color(0.08f, 0.07f, 0.06f, 0.85f), color = (Color)new Color32(219, 199, 121, 255),   // OPTIONS.PAL's parchment pen (TASK-1276)
                     paddingLeft = 6, paddingRight = 6, paddingTop = 2, paddingBottom = 2,
                     borderTopLeftRadius = 4, borderTopRightRadius = 4, borderBottomLeftRadius = 4, borderBottomRightRadius = 4,
                     whiteSpace = WhiteSpace.NoWrap,
