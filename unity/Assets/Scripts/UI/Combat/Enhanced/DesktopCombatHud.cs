@@ -167,6 +167,7 @@ namespace BakAgain.UI.Combat.Enhanced {
             VisualElement columns = Box(null, "ec-desk-row");
             _heroCard.Add(columns);
             VisualElement stats = Box(null, "ec-desk-col");
+            stats.AddToClassList("ec-desk-col--stats");
             VisualElement kit = Box(null, "ec-desk-col");
             kit.AddToClassList("ec-desk-col--kit");
             columns.Add(stats);

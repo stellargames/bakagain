@@ -17,7 +17,7 @@ public sealed class EnhancedCombatLayout
     /// hero card, ledger, stones. The foe card stands above the stones, its width the stones' share
     /// (owner, 2026-11-01: it gave its band width to the hero card and the ledger).
     /// </summary>
-    public float[] BandSlotWidths { get; set; } = new float[] { 278, 468, 432, 360 };
+    public float[] BandSlotWidths { get; set; } = new float[] { 278, 540, 360, 360 };   // 540/360 (was 468/432): the armour name was cut at 4:3 (TASK-1268)
 
     /// <summary>Log lines the ledger shows at once.</summary>
     public int LedgerLogLines { get; set; } = 2;

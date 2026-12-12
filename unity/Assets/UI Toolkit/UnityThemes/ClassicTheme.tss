@@ -594,7 +594,10 @@
 .ec-desk-foes { padding: 12px 0 6px 0; }
 .ec-desk-row { flex-direction: row; align-items: center; justify-content: space-between; }
 .ec-desk-col { flex-direction: column; flex-grow: 1; flex-basis: 0; margin-right: 10px; }
-.ec-desk-col--kit { flex-grow: 1.5; }   /* the item names are the long words: "Standard Kingdom Armor" was cut */
+/* The stats take their words' width, the kit the rest: item names are the long words ("Standard Kingdom
+   Armor" was cut, at 4:3 most, TASK-1268). */
+.ec-desk-col--stats { flex-grow: 0; flex-basis: auto; }
+.ec-desk-col--kit { flex-grow: 1; }
 .ec-desk-card { flex-grow: 1; }
 .ec-desk .ec-desk-title { font-size: 28px; color: rgb(30, 18, 8); }
 .ec-desk .ec-desk-small { font-size: 22px; color: rgb(66, 44, 24); }
