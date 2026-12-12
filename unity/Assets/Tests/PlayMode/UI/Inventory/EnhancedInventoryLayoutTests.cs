@@ -183,6 +183,18 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
             Assert.IsTrue((bool)typeof(InventoryMenu).GetProperty("DoubleTapUses", Any).GetValue(menu));
         }
 
+        // The scrolling Enhanced shelf has no page arrow (owner, 2026-12-12); a pack keeps its hand and the
+        // paging (Classic) shelf its arrow.
+        [TestCase(true, false, false, true)]
+        [TestCase(false, true, false, true)]
+        [TestCase(false, true, true, false)]
+        [TestCase(false, false, false, false)]
+        public void TheUseStoneShowsOnlyWithSomethingToDo(bool memberPack, bool shelfPages, bool shelfScrolls, bool shown) {
+            object v = typeof(InventoryMenu).GetMethod("UseStoneShown", BindingFlags.NonPublic | BindingFlags.Static)
+                .Invoke(null, new object[] { memberPack, shelfPages, shelfScrolls });
+            Assert.AreEqual(shown, v);
+        }
+
         [TestCase(false, true, "Give")]
         [TestCase(false, false, "Take")]
         [TestCase(true, false, "Buy")]

@@ -3637,8 +3637,14 @@ namespace BakAgain.UI.Inventory {
                 UsesUseButton ? (int?)null
                 : ShelfPages ? ShopPageIcon
                 : NoIcon);
-            _enhanced?.ShowUseFace(UsesUseButton || ShelfPages);
+            _enhanced?.ShowUseFace(UseStoneShown(UsesUseButton, ShelfPages, _shelf != null));
         }
+
+        /// <summary>Whether the Enhanced Use stone shows: the hand over a pack, the page arrow over a paging
+        /// shelf. The scrolling shelf (wheel, drag, keys, a slice of the next row) has no page arrow: one
+        /// pointing right that scrolled down read as out of place (owner, 2026-12-12).</summary>
+        internal static bool UseStoneShown(bool memberPack, bool shelfPages, bool shelfScrolls) =>
+            memberPack || (shelfPages && !shelfScrolls);
 
         /// <summary>
         /// Whether "Use" applies at all — only over a party member's own belongings.
