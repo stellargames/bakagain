@@ -7,7 +7,7 @@ namespace BakAgain.UI.InGame {
 
     /// <summary>
     /// Enhanced HUD (spec 2026-10-08 §3): a stamina-then-health arc behind a moved portrait, and one
-    /// dot on its rim per active condition. Values from the same reader the camp table uses.
+    /// icon on its rim per active condition (<see cref="ConditionIcons"/>). Values from the same reader the camp table uses.
     /// </summary>
     public sealed class PortraitRingView {
         private static readonly Color StaminaColour = new Color32(203, 146, 52, 255);   // OPTIONS.PAL pen 99 (TASK-1276)
@@ -71,11 +71,11 @@ namespace BakAgain.UI.InGame {
                 if ((mask & (1 << c)) == 0) continue;
                 var dot = new VisualElement { pickingMode = PickingMode.Ignore };
                 dot.AddToClassList("enhanced-hud__dot");
-                dot.AddToClassList($"enhanced-hud__dot--{(ActorCondition)c}");
+                ConditionIcons.Show(dot, (ActorCondition)c);
                 // On the rim, clockwise from the bottom: proportions of the portrait's own box.
-                float a = Mathf.PI * (0.5f + 0.18f * i++);
-                dot.style.left = Length.Percent(50 + 46 * Mathf.Cos(a) - 9);
-                dot.style.top = Length.Percent(50 + 46 * Mathf.Sin(a) - 9);
+                float a = Mathf.PI * (0.5f + 0.19f * i++);
+                dot.style.left = Length.Percent(50 + 46 * Mathf.Cos(a) - 12);   // 12: half the theme's 24% size
+                dot.style.top = Length.Percent(50 + 46 * Mathf.Sin(a) - 12);
                 _dots.Add(dot);
             }
         }
