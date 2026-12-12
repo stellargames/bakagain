@@ -150,14 +150,13 @@ namespace BakAgain.UI {
                 RefreshEnhancedCaption(root);
                 return;
             }
-            if (_loader == null || !_loader.TryGetElementRect(TurnSizeBase, out Rect left)
-                || !_loader.TryGetElementRect(DetailBase, out Rect middle)
-                || !_loader.TryGetElementRect(TurnSizeBase + 2, out Rect lastTurn)
-                || !_loader.TryGetElementRect(ButtonOk, out Rect ok)) {
+            if (_loader == null || !_loader.TryGetElementRect(ButtonOk, out Rect ok)) {
                 return;
             }
+            // Above OK, in the OK/Cancel/Defaults column: under Turn Size it pressed against "Large"
+            // and ran over the page's vine (TASK-1261).
             float gap = ok.height * 0.2f;
-            var rect = new Rect(left.x, lastTurn.yMax + gap, middle.x - left.x - gap, ok.height);
+            var rect = new Rect(ok.x, ok.y - gap - ok.height, ok.width, ok.height);
             var button = new Button { name = EnhancedChoiceName };
             button.AddToClassList("text-button");
             button.AddToClassList(EnhancedChoiceName);

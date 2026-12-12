@@ -420,7 +420,8 @@
 .enhanced-book__bookmark:hover { translate: 12px 0; color: rgb(255, 240, 184); }
 .enhanced-book--narrow .enhanced-book__bookmark:hover { translate: -12px 0; }
 .enhanced-book__bookmark--open:hover, .enhanced-book--narrow .enhanced-book__bookmark--open:hover { translate: 0 0; }
-.enhanced-book__bookmark--general { -unity-background-image-tint-color: rgb(118, 98, 76); }
+/* A darker copper, not grey: grey read as the one disabled bookmark (TASK-1261). */
+.enhanced-book__bookmark--general { -unity-background-image-tint-color: rgb(112, 72, 40); }
 .enhanced-book__bookmark--display { -unity-background-image-tint-color: rgb(174, 48, 40); }
 .enhanced-book__bookmark--gameplay { -unity-background-image-tint-color: rgb(124, 132, 56); }
 .enhanced-book__bookmark--combat { -unity-background-image-tint-color: rgb(56, 86, 146); }
