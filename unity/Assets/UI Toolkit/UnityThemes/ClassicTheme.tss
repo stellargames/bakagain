@@ -363,6 +363,8 @@
 /* The Enhanced settings book (spec 2026-11-26-enhanced-settings-bookmarks): the right-hand page is the
    OPTIONS2 parchment the stage already shows; the categories are cloth bookmarks coming out from under its
    right edge onto the table. Units are the 1600x1200 stage. Text sizes come from the game font helper. */
+/* TASK-1276: every colour in the .ec-* (combat) and camp-info rules below is an OPTIONS.PAL pen, or a token;
+   the parchment paper tints (226,210,176 / 236,222,190) stay, their nearest pen being pink. */
 /* Enhanced camp (TASK-1264): the world dimmed behind the panel, the party table on the HD parchment. */
 .enhanced-camp-dim { background-color: rgba(0, 0, 0, 0.55); }
 .enhanced-camp-table { border-width: 3px; border-color: rgb(58, 40, 22); }
@@ -537,9 +539,9 @@
 .enhanced-camp-info-button { width: 136px; height: 136px; translate: -30px -44px; align-items: center; justify-content: center; }
 .enhanced-camp-info-disc { width: 64px; height: 64px; align-items: center; justify-content: center; }
 .enhanced-camp-info-mark { font-size: 40px; color: var(--ui-parchment); -unity-font-style: bold; -unity-text-align: middle-center; padding: 0; margin: 0; }
-.enhanced-camp-info-panel { background-color: rgb(226, 210, 176); background-size: cover; border-width: 4px; border-color: rgb(120, 86, 52); padding: 10px 24px; }
-.enhanced-camp-info-line { font-size: 34px; color: rgb(52, 34, 18); white-space: normal; margin-bottom: 2px; }
-.enhanced-camp-info-member { color: rgb(30, 70, 30); margin-top: 4px; }
+.enhanced-camp-info-panel { background-color: rgb(226, 210, 176); background-size: cover; border-width: 4px; border-color: rgb(117, 85, 52); padding: 10px 24px; }
+.enhanced-camp-info-line { font-size: 34px; color: rgb(56, 36, 16); white-space: normal; margin-bottom: 2px; }
+.enhanced-camp-info-member { color: rgb(36, 69, 32); margin-top: 4px; }
 .enhanced-cast .enhanced-cast__school--shown .enhanced-stone { border-width: 4px; border-color: var(--ui-surface-lit); }
 .enhanced-cast .enhanced-cast__right { flex-grow: 1; flex-direction: column; }
 .enhanced-cast .enhanced-cast__top { flex-grow: 1; flex-direction: row; }
@@ -580,7 +582,7 @@
    height and the slots' relative widths from EnhancedCombatLayout; the panel is 1200 units high, so a
    size here is a fraction of the window height (24 units = 21.6 px at 1080p). Body text 24, small 20. */
 .ec-desk { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
-.ec-desk Label { color: rgb(46, 30, 16); font-size: 24px; white-space: nowrap; -unity-text-align: middle-left; margin: 0; padding: 0; }
+.ec-desk Label { color: rgb(48, 28, 12); font-size: 24px; white-space: nowrap; -unity-text-align: middle-left; margin: 0; padding: 0; }
 /* The turn plate: the original's raised copper button; on a foe's turn its words go to the red pen, unshadowed,
    as a pressed button's do. */
 .ec-desk-banner { position: absolute; left: 46px; top: 42px; padding: 4px 14px; flex-direction: row; align-items: flex-end; }
@@ -590,10 +592,10 @@
 .ec-desk .ec-desk-banner--theirs .ec-desk-banner__text, .ec-desk .ec-desk-banner--theirs .ec-desk-banner__round { color: var(--ui-ink-red); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
 .ec-desk-cam { position: absolute; right: 46px; top: 42px; flex-direction: row; }
 .ec-desk-cam__button { min-width: 56px; height: 52px; margin-left: 10px; padding: 0 10px; font-size: 26px; }
-.ec-desk-band { position: absolute; left: 0; right: 0; bottom: 0; flex-direction: row; padding: 12px 10px; background-color: rgb(29, 23, 13); background-repeat: repeat; background-size: 720px 480px; }
+.ec-desk-band { position: absolute; left: 0; right: 0; bottom: 0; flex-direction: row; padding: 12px 10px; background-color: rgb(28, 24, 20); background-repeat: repeat; background-size: 720px 480px; }
 .ec-desk-slot { height: 100%; }
 .ec-desk-slot__inner { flex-grow: 1; margin: 0 6px; overflow: hidden; }
-.ec-desk-parchment { background-color: rgb(226, 210, 176); border-width: 3px; border-color: rgb(120, 86, 52); padding: 6px 12px; }
+.ec-desk-parchment { background-color: rgb(226, 210, 176); border-width: 3px; border-color: rgb(117, 85, 52); padding: 6px 12px; }
 .ec-desk-slot__inner.ec-desk-slot-0 { flex-direction: row; align-items: center; justify-content: space-around; }
 #ec-desk-slot-inner-3 { justify-content: center; }
 .ec-desk-foes { padding: 12px 0 6px 0; }
@@ -611,15 +613,15 @@
 .ec-desk .ec-desk-caption--small { font-size: 20px; color: var(--ui-edge); -unity-text-align: middle-center; }
 .ec-desk-medallion-col { align-items: center; }
 /* No border of its own: the ring is its edge, its empty track dark red on a foe's turn (owner, 2026-12-11: two rims were too busy). */
-.ec-desk-medallion { border-radius: 50%; background-color: rgb(40, 26, 16); justify-content: center; align-items: center; overflow: hidden; }
+.ec-desk-medallion { border-radius: 50%; background-color: rgb(40, 28, 20); justify-content: center; align-items: center; overflow: hidden; }
 .ec-desk-medallion--theirs .enhanced-hud__ring { color: var(--ui-ink-red); }
 /* The portrait inside its Health + Stamina ring, as on the coins; the ring stays inside the clipped disc. */
 .ec-desk-medallion__head { position: absolute; left: 5%; top: 5%; right: 5%; bottom: 5%; border-radius: 50%; }
 .ec-desk-medallion .enhanced-hud__ring { left: 0; top: 0; right: 0; bottom: 0; }
-.ec-desk .ec-desk-medallion__letter { font-size: 64px; color: rgb(236, 210, 140); -unity-text-align: middle-center; }
+.ec-desk .ec-desk-medallion__letter { font-size: 64px; color: rgb(219, 199, 121); -unity-text-align: middle-center; }
 /* One column (owner, 2026-11-01: a triangle took width); a summon past the third wraps to a second column. */
 .ec-desk-coins { flex-direction: column; flex-wrap: wrap; height: 100%; justify-content: center; align-content: center; }
-.ec-desk-coin { margin: 4px; border-radius: 50%; background-color: rgb(70, 54, 40); justify-content: center; align-items: center; }
+.ec-desk-coin { margin: 4px; border-radius: 50%; background-color: rgb(65, 56, 36); justify-content: center; align-items: center; }
 .ec-desk-coin__head { position: absolute; left: 2%; top: 2%; right: 2%; bottom: 2%; border-radius: 50%; }
 .ec-desk .ec-desk-coin__letter { font-size: 28px; color: var(--ui-parchment); -unity-text-align: middle-center; }
 .enhanced-ring__badge { position: absolute; right: -6%; bottom: -6%; width: 40%; height: 40%; border-radius: 50%; display: none; }
@@ -635,14 +637,14 @@
 .ec-desk .ec-desk-pair__value { flex-shrink: 0; margin-left: 8px; color: var(--ui-ink); }
 .ec-desk .ec-desk-small { overflow: hidden; text-overflow: ellipsis; }
 #ec-desk-weapon-stats { white-space: normal; text-overflow: clip; }   /* "Thrust Str-7 = 5 · Swing ..." wraps rather than cut */
-.ec-desk-pool { height: 18px; margin: 4px 0; flex-direction: row; background-color: rgb(60, 40, 30); border-width: 2px; border-color: var(--ui-ink); flex-grow: 1; }
-.ec-desk-pool__stamina { height: 100%; background-color: rgb(212, 160, 42); }
-.ec-desk-pool__health { height: 100%; background-color: rgb(184, 50, 42); }
+.ec-desk-pool { height: 18px; margin: 4px 0; flex-direction: row; background-color: rgb(60, 44, 24); border-width: 2px; border-color: var(--ui-ink); flex-grow: 1; }
+.ec-desk-pool__stamina { height: 100%; background-color: rgb(203, 146, 52); }
+.ec-desk-pool__health { height: 100%; background-color: rgb(162, 52, 40); }
 .ec-desk .ec-desk-party__name { width: 34%; }
 .ec-desk .ec-desk-party__value { width: 26%; -unity-text-align: middle-right; color: var(--ui-ink-red); }
 .ec-desk .ec-desk-ends-turn { padding: 0 0 0 10px; color: var(--ui-ink-red); font-size: 22px; flex-shrink: 0; }
 .ec-desk-ledger-body { flex-grow: 1; padding-top: 6px; overflow: hidden; }
-.ec-desk-ledger-footer { border-top-width: 2px; border-color: rgb(150, 120, 86); padding-top: 4px; flex-shrink: 0; overflow: hidden; }
+.ec-desk-ledger-footer { border-top-width: 2px; border-color: rgb(142, 121, 85); padding-top: 4px; flex-shrink: 0; overflow: hidden; }
 .ec-desk .ec-desk-log { font-size: 22px; white-space: normal; color: var(--ui-ink-soft); flex-shrink: 0; }
 /* Idle: the newest lines at the bottom, the oldest clipped at the top. Absolute, so no line's height
    is capped at the body's (a capped line drew over the next one). */
@@ -651,16 +653,16 @@
 /* Under a forecast: the last lines, one row each, cut rather than wrapped over each other. */
 .ec-desk .ec-desk-ledger-footer .ec-desk-log { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ec-desk .ec-desk-reason { white-space: normal; color: var(--ui-ink-red); }
-.ec-desk .ec-desk-reason--warn { color: rgb(170, 100, 10); }
+.ec-desk .ec-desk-reason--warn { color: rgb(174, 113, 12); }
 .ec-desk-table__row { flex-direction: row; height: 30px; align-items: center; }
 .ec-desk .ec-desk-table__label { width: 26%; }
 .ec-desk-table__col { flex-grow: 1; flex-basis: 0; justify-content: center; }
 .ec-desk .ec-desk-table__cell { -unity-text-align: middle-center; }
 .ec-desk .ec-desk-table__head--chosen { border-width: 2px; border-color: var(--ui-shadow); background-color: var(--ui-parchment); }
-.ec-desk .ec-desk-off { color: rgb(128, 110, 88); }
+.ec-desk .ec-desk-off { color: rgb(134, 113, 89); }
 .ec-pips { flex-direction: row; justify-content: center; align-items: center; }
-.ec-pip { width: 18px; height: 18px; margin: 0 3px; border-radius: 50%; border-width: 2px; border-color: rgb(46, 30, 16); }
-.ec-pip--on { background-color: rgb(46, 30, 16); }
+.ec-pip { width: 18px; height: 18px; margin: 0 3px; border-radius: 50%; border-width: 2px; border-color: rgb(48, 28, 12); }
+.ec-pip--on { background-color: rgb(48, 28, 12); }
 .ec-desk-foe { flex-direction: row; align-items: center; height: 40px; padding: 0 4px; }
 .ec-desk-foe:hover { background-color: var(--ui-parchment); }
 .ec-desk-foe--down { opacity: 0.5; }
@@ -681,7 +683,7 @@
 .ec-desk .ec-desk-title--forecast { font-size: 24px; white-space: normal; text-overflow: clip; margin-right: 8px; }
 .ec-desk-foecard__row { width: 50%; height: 33px; flex-direction: row; justify-content: space-between; padding-right: 12px; align-items: center; }
 .ec-desk .ec-desk-foecard__label { flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; }
-.ec-desk .ec-desk-foecard__value { flex-shrink: 0; margin-left: 6px; color: rgb(150, 130, 100); }
+.ec-desk .ec-desk-foecard__value { flex-shrink: 0; margin-left: 6px; color: rgb(150, 138, 101); }
 .ec-desk .ec-desk-foecard__value--known { color: var(--ui-ink); }
 .ec-desk-stones { flex-direction: row; flex-wrap: wrap; justify-content: space-around; }
 .ec-stone { width: 33%; align-items: center; justify-content: center; margin-bottom: 6px; }
@@ -689,22 +691,22 @@
 .ec-stone__satchel { position: absolute; left: 18%; top: 18%; right: 18%; bottom: 18%; background-size: contain; }
 .ec-desk .ec-stone__key { display: none; position: absolute; left: 4px; top: 0; width: 28px; height: 28px; background-color: var(--ui-parchment); color: var(--ui-ink); font-size: 20px; -unity-text-align: middle-center; }
 .ec-desk .ec-stone__name { position: absolute; bottom: 0; left: 0; right: 0; color: var(--ui-parchment); font-size: 22px; -unity-text-align: middle-center; text-shadow: 1px 1px 2px rgb(0, 0, 0); }
-.ec-stone__warn { position: absolute; right: 10%; top: 4%; width: 22px; height: 22px; border-radius: 4px; rotate: 45deg; background-color: rgb(232, 150, 30); border-width: 2px; border-color: rgb(60, 30, 0); display: none; }
+.ec-stone__warn { position: absolute; right: 10%; top: 4%; width: 22px; height: 22px; border-radius: 4px; rotate: 45deg; background-color: rgb(203, 146, 52); border-width: 2px; border-color: rgb(48, 28, 12); display: none; }
 .ec-stone--warned .ec-stone__warn { display: flex; }
-.ec-stone--off .ec-stone__disc { -unity-background-image-tint-color: rgb(170, 160, 150); opacity: 0.45; }
-.ec-stone--off .ec-stone__satchel { -unity-background-image-tint-color: rgb(170, 160, 150); opacity: 0.45; }
-.ec-desk .ec-stone--off .ec-stone__name { color: rgb(130, 120, 106); }
-.ec-stone--hover .ec-stone__disc { border-width: 3px; border-color: rgb(255, 220, 140); }
+.ec-stone--off .ec-stone__disc { -unity-background-image-tint-color: rgb(166, 158, 150); opacity: 0.45; }
+.ec-stone--off .ec-stone__satchel { -unity-background-image-tint-color: rgb(166, 158, 150); opacity: 0.45; }
+.ec-desk .ec-stone--off .ec-stone__name { color: rgb(142, 121, 105); }
+.ec-stone--hover .ec-stone__disc { border-width: 3px; border-color: rgb(255, 223, 162); }
 .ec-desk .ec-stone--hover .ec-stone__key { display: flex; }   /* the key shows on hover only (owner, 2026-11-01) */
 .ec-shoot { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }   /* TASK-1043: modal until a quarrel is picked */
 .ec-shoot__row { position: absolute; left: 0; right: 0; top: 7%; flex-direction: row; justify-content: center; }
 .ec-shoot__button { width: 130px; height: 130px; margin: 0 8px; align-items: center; justify-content: center; }
 .ec-shoot__disc { width: 120px; height: 120px; border-radius: 50%; background-size: contain; }
-.ec-shoot__button--hover .ec-shoot__disc { border-width: 3px; border-color: rgb(255, 220, 140); }
-.ec-shoot__button--chosen .ec-shoot__disc { border-width: 4px; border-color: rgb(232, 150, 30); }
+.ec-shoot__button--hover .ec-shoot__disc { border-width: 3px; border-color: rgb(255, 223, 162); }
+.ec-shoot__button--chosen .ec-shoot__disc { border-width: 4px; border-color: rgb(203, 146, 52); }
 .ec-shoot__count { position: absolute; right: 0; bottom: 0; min-width: 44px; padding: 0 6px; font-size: 28px; -unity-text-align: middle-center; }
-.ec-desk-tip { position: absolute; translate: -50% -110%; padding: 4px 12px; background-color: rgb(236, 222, 190); border-width: 2px; border-color: rgb(120, 86, 52); }
-.ec-desk .ec-desk-tip { font-size: 22px; color: rgb(110, 30, 20); }
+.ec-desk-tip { position: absolute; translate: -50% -110%; padding: 4px 12px; background-color: rgb(236, 222, 190); border-width: 2px; border-color: rgb(117, 85, 52); }
+.ec-desk .ec-desk-tip { font-size: 22px; color: rgb(117, 28, 12); }
 
 /* Enhanced combat HUD, phone docks (TASK-972, frames phone-01..18). PhoneCombatHud sets every size and
    font in points from EnhancedCombatLayout; this is colour and arrangement only. */
@@ -713,21 +715,21 @@
 .ec-phone { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .ec-phone-safe { position: absolute; }
 .ec-phone-text { color: var(--ui-parchment); white-space: nowrap; margin: 0; padding: 0; -unity-text-align: middle-left; text-shadow: 1px 1px 2px rgb(0, 0, 0); }
-.ec-phone-strong { -unity-font-style: bold; color: rgb(244, 222, 160); }
-.ec-phone-dim { color: rgb(196, 176, 136); margin-left: 6px; }
-.ec-phone-ends { color: rgb(240, 150, 110); margin-left: 8px; }
-.ec-phone-theirs { color: rgb(240, 110, 90); }
-.ec-phone-warn { color: rgb(240, 180, 60); }
-.ec-phone-reason { color: rgb(240, 110, 90); }
+.ec-phone-strong { -unity-font-style: bold; color: rgb(255, 223, 162); }
+.ec-phone-dim { color: rgb(190, 174, 130); margin-left: 6px; }
+.ec-phone-ends { color: rgb(219, 146, 134); margin-left: 8px; }
+.ec-phone-theirs { color: rgb(211, 138, 97); }
+.ec-phone-warn { color: rgb(219, 162, 73); }
+.ec-phone-reason { color: rgb(211, 138, 97); }
 .ec-phone-row { flex-direction: row; align-items: center; }
 .ec-phone-col { flex-direction: column; justify-content: center; }
 .ec-phone-top { position: absolute; left: 0; right: 0; top: 0; flex-direction: row; align-items: stretch; }
 .ec-phone-chip { flex-direction: row; align-items: center; margin-right: 6px; padding: 0 8px 0 3px; -unity-text-align: middle-center; }
 .enhanced-plate .ec-phone-text, .enhanced-plate.ec-phone-text { color: var(--ui-parchment); text-shadow: 0 1px 0 var(--ui-shadow); }
 .ec-phone-chip--theirs .ec-phone-text { color: var(--ui-ink-red); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
-.ec-phone-head { margin-right: 8px; border-radius: 50%; background-color: rgb(40, 26, 16); justify-content: center; align-items: center; }
-.ec-phone-head__letter { -unity-font-style: bold; color: rgb(236, 210, 140); -unity-text-align: middle-center; }
-.ec-phone-coin { margin-right: 6px; border-radius: 50%; background-color: rgb(40, 26, 16); }
+.ec-phone-head { margin-right: 8px; border-radius: 50%; background-color: rgb(40, 28, 20); justify-content: center; align-items: center; }
+.ec-phone-head__letter { -unity-font-style: bold; color: rgb(219, 199, 121); -unity-text-align: middle-center; }
+.ec-phone-coin { margin-right: 6px; border-radius: 50%; background-color: rgb(40, 28, 20); }
 .ec-phone-sentence { flex-grow: 1; flex-direction: row; align-items: center; justify-content: space-between; padding: 0 12px; }
 .ec-phone-cam { flex-direction: column; }
 .ec-phone-button { margin: 0 0 6px 0; padding: 0; -unity-text-align: middle-center; }
@@ -737,47 +739,47 @@
 .ec-phone-foes { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; }
 .ec-phone-foe { margin: 0 0 6px 6px; align-items: center; justify-content: center; }
 .ec-phone-foe--chosen { background-color: var(--ui-parchment); }
-.ec-phone-foe--chosen .ec-phone-text { color: rgb(40, 24, 8); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.ec-phone-foe--chosen .ec-phone-text { color: rgb(44, 16, 8); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
 .ec-phone-foe--acting .ec-phone-foe__letter { color: var(--ui-ink-red); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
 .ec-phone-foe--down { opacity: 0.45; }
-.ec-phone-foe__letter { -unity-font-style: bold; color: rgb(244, 222, 160); -unity-text-align: middle-center; }
-.ec-phone-confirm { margin: 0; padding: 0; border-radius: 2px; background-color: rgb(212, 176, 96); border-width: 3px; border-color: rgb(120, 86, 52); align-items: center; justify-content: center; }
-.ec-phone-confirm .ec-phone-text { -unity-text-align: middle-center; color: rgb(40, 24, 8); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
-.ec-phone-confirm--empty { background-color: rgba(28, 18, 10, 0.9); border-width: 2px; border-color: rgb(196, 160, 92); }
-.ec-phone-confirm--empty .ec-phone-text { color: rgb(196, 176, 136); }
-.ec-phone-confirm--warned { background-color: rgb(230, 150, 40); }
+.ec-phone-foe__letter { -unity-font-style: bold; color: rgb(255, 223, 162); -unity-text-align: middle-center; }
+.ec-phone-confirm { margin: 0; padding: 0; border-radius: 2px; background-color: rgb(207, 186, 93); border-width: 3px; border-color: rgb(117, 85, 52); align-items: center; justify-content: center; }
+.ec-phone-confirm .ec-phone-text { -unity-text-align: middle-center; color: rgb(44, 16, 8); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.ec-phone-confirm--empty { background-color: rgba(20, 20, 8, 0.9); border-width: 2px; border-color: rgb(199, 162, 81); }
+.ec-phone-confirm--empty .ec-phone-text { color: rgb(190, 174, 130); }
+.ec-phone-confirm--warned { background-color: rgb(203, 146, 52); }
 /* Parchment: what is read, in ink. Background colours are the texture's tone, for when it is missing. */
-.ec-phone-peek { padding: 6px 10px; border-radius: 2px; background-color: rgb(226, 210, 176); border-width: 3px; border-color: rgb(120, 86, 52); overflow: hidden; justify-content: flex-end; }
-.ec-phone-sheet { padding: 10px 14px; border-radius: 2px; background-color: rgb(226, 210, 176); border-width: 3px; border-color: rgb(120, 86, 52); }
-.ec-phone-tip { position: absolute; padding: 6px 10px; white-space: normal; background-color: rgb(226, 210, 176); border-width: 3px; border-color: rgb(120, 86, 52); }
-.ec-phone-peek .ec-phone-text, .ec-phone-sheet .ec-phone-text, .ec-phone-text.ec-phone-tip { color: rgb(44, 30, 16); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
-.ec-phone-peek .ec-phone-strong, .ec-phone-sheet .ec-phone-strong { color: rgb(30, 20, 10); }
-.ec-phone-peek .ec-phone-dim, .ec-phone-sheet .ec-phone-dim { color: rgb(70, 48, 28); }
-.ec-phone-peek .ec-phone-ends, .ec-phone-peek .ec-phone-reason { color: rgb(160, 30, 24); }
-.ec-phone-peek .ec-phone-warn { color: rgb(130, 74, 0); }
+.ec-phone-peek { padding: 6px 10px; border-radius: 2px; background-color: rgb(226, 210, 176); border-width: 3px; border-color: rgb(117, 85, 52); overflow: hidden; justify-content: flex-end; }
+.ec-phone-sheet { padding: 10px 14px; border-radius: 2px; background-color: rgb(226, 210, 176); border-width: 3px; border-color: rgb(117, 85, 52); }
+.ec-phone-tip { position: absolute; padding: 6px 10px; white-space: normal; background-color: rgb(226, 210, 176); border-width: 3px; border-color: rgb(117, 85, 52); }
+.ec-phone-peek .ec-phone-text, .ec-phone-sheet .ec-phone-text, .ec-phone-text.ec-phone-tip { color: rgb(40, 28, 20); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.ec-phone-peek .ec-phone-strong, .ec-phone-sheet .ec-phone-strong { color: rgb(20, 20, 8); }
+.ec-phone-peek .ec-phone-dim, .ec-phone-sheet .ec-phone-dim { color: rgb(69, 48, 24); }
+.ec-phone-peek .ec-phone-ends, .ec-phone-peek .ec-phone-reason { color: rgb(150, 40, 20); }
+.ec-phone-peek .ec-phone-warn { color: rgb(125, 81, 4); }
 .ec-phone-log { white-space: normal; }
 .ec-phone-hint { white-space: normal; margin-top: 2px; }
 .ec-phone-hit { margin-right: 16px; }
-.ec-phone-switch { margin: 0 8px 4px 0; padding: 0 8px; border-radius: 2px; background-color: rgba(120, 86, 52, 0.18); border-width: 2px; border-color: rgb(120, 86, 52); align-items: flex-start; justify-content: center; }
-.ec-phone-switch--on { background-color: rgb(212, 176, 96); }
+.ec-phone-switch { margin: 0 8px 4px 0; padding: 0 8px; border-radius: 2px; background-color: rgba(117, 85, 52, 0.18); border-width: 2px; border-color: rgb(117, 85, 52); align-items: flex-start; justify-content: center; }
+.ec-phone-switch--on { background-color: rgb(207, 186, 93); }
 .ec-phone-glyphs { margin-top: 4px; }
-.ec-phone-glyph { flex-direction: column; align-items: center; margin-right: 6px; padding: 0 4px; border-radius: 2px; background-color: rgba(120, 86, 52, 0.2); }
+.ec-phone-glyph { flex-direction: column; align-items: center; margin-right: 6px; padding: 0 4px; border-radius: 2px; background-color: rgba(117, 85, 52, 0.2); }
 .ec-phone-glyph .ec-phone-dim { margin-left: 0; }
 .ec-phone .ec-pips { margin-right: 28px; }
-.ec-phone .ec-pip { border-color: rgb(70, 46, 24); margin: 0 2px; }
-.ec-phone .ec-pip--on { background-color: rgb(70, 46, 24); }
+.ec-phone .ec-pip { border-color: rgb(69, 48, 24); margin: 0 2px; }
+.ec-phone .ec-pip--on { background-color: rgb(69, 48, 24); }
 /* The stones: bare discs on marble, as the desktop band has them. */
-.ec-phone-grid { flex-direction: column; justify-content: space-between; padding: 4px; background-color: rgb(29, 23, 13); background-repeat: repeat; background-size: 720px 480px; border-width: 2px; border-color: rgb(196, 160, 92); }
+.ec-phone-grid { flex-direction: column; justify-content: space-between; padding: 4px; background-color: rgb(28, 24, 20); background-repeat: repeat; background-size: 720px 480px; border-width: 2px; border-color: rgb(199, 162, 81); }
 .ec-phone-grid__row { flex-direction: row; justify-content: space-between; }
 .ec-phone-tile { background-color: rgba(0, 0, 0, 0); border-width: 0; align-items: center; justify-content: center; }
 .ec-phone-tile__icon { border-radius: 50%; }
 .ec-phone-tile__name { -unity-text-align: middle-center; -unity-font-style: bold; }
-.ec-phone-tile--off .ec-phone-tile__icon { -unity-background-image-tint-color: rgb(96, 96, 96); opacity: 0.6; }
-.ec-phone-tile--off .ec-phone-tile__name { color: rgb(130, 120, 106); }
-.ec-phone-tile--warned .ec-phone-tile__icon { border-width: 3px; border-color: rgb(240, 170, 40); }
-.ec-phone-badge--off { position: absolute; right: 2px; top: 2px; border-radius: 50%; background-color: rgb(150, 146, 136); color: rgb(20, 20, 18); -unity-text-align: middle-center; -unity-font-style: bold; text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
-.ec-phone-badge--warn { position: absolute; right: 2px; top: 2px; border-radius: 3px; background-color: rgb(240, 170, 40); color: rgb(30, 20, 0); -unity-text-align: middle-center; -unity-font-style: bold; text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
-.ec-phone-sheet__head { margin-right: 12px; border-radius: 2px; border-width: 3px; border-color: rgb(120, 86, 52); }
+.ec-phone-tile--off .ec-phone-tile__icon { -unity-background-image-tint-color: rgb(85, 93, 89); opacity: 0.6; }
+.ec-phone-tile--off .ec-phone-tile__name { color: rgb(142, 121, 105); }
+.ec-phone-tile--warned .ec-phone-tile__icon { border-width: 3px; border-color: rgb(219, 162, 73); }
+.ec-phone-badge--off { position: absolute; right: 2px; top: 2px; border-radius: 50%; background-color: rgb(158, 138, 130); color: rgb(24, 20, 20); -unity-text-align: middle-center; -unity-font-style: bold; text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.ec-phone-badge--warn { position: absolute; right: 2px; top: 2px; border-radius: 3px; background-color: rgb(219, 162, 73); color: rgb(20, 20, 8); -unity-text-align: middle-center; -unity-font-style: bold; text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.ec-phone-sheet__head { margin-right: 12px; border-radius: 2px; border-width: 3px; border-color: rgb(117, 85, 52); }
 .ec-phone-sheet__stats { flex-direction: column; margin-bottom: 4px; }
 .ec-phone-pair { flex-direction: row; align-items: center; }
 .ec-phone-pair .ec-phone-dim { margin-left: 0; }

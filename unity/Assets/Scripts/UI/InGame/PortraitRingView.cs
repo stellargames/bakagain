@@ -10,8 +10,8 @@ namespace BakAgain.UI.InGame {
     /// dot on its rim per active condition. Values from the same reader the camp table uses.
     /// </summary>
     public sealed class PortraitRingView {
-        private static readonly Color StaminaColour = new Color32(212, 160, 42, 255);
-        private static readonly Color HealthColour = new Color32(184, 50, 42, 255);
+        private static readonly Color StaminaColour = new Color32(203, 146, 52, 255);   // OPTIONS.PAL pen 99 (TASK-1276)
+        private static readonly Color HealthColour = new Color32(162, 52, 40, 255);     // OPTIONS.PAL pen 41
 
         private readonly GameSession _session;
         private readonly int _slot;
