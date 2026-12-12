@@ -14,6 +14,13 @@ using System.Collections.Generic;
 /// This is what fills the camp panel. Positions are canonical 1600x1200 (VGA x5 across, x6 down).
 /// </remarks>
 public static class CampPartyStats {
+    /// <summary>The party table's bevelled box in ENCAMP.SCX, VGA (132,14) to (303,107): where Enhanced
+    /// lays its parchment (TASK-1264).</summary>
+    public const int TableBoxX = 660, TableBoxY = 84, TableBoxWidth = 855, TableBoxHeight = 558;
+
+    /// <summary>Enhanced: the width of the stone frame round the camp panel, canonical units.</summary>
+    public const float EnhancedFrameBand = 32f;
+
     /// <summary>Baseline of the two column headings — VGA y=21.</summary>
     public const int HeadingY = 126;
 

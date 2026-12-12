@@ -211,6 +211,8 @@ namespace BakAgain.UI {
             // The next visit builds its pieces afresh; a flag left true let its opening wipe uncover
             // the panel before they were drawn (release review 2026-11-28).
             _piecesBuilt = false;
+            _enhancedFrame?.Release();   // its render texture; the tree goes with the panel
+            _enhancedFrame = null;
             // Was ScreenBase.OnBeforeHide. A rest left running with the panel down would keep
             // advancing the clock from a screen the player has left.
             StopResting();
@@ -239,7 +241,11 @@ namespace BakAgain.UI {
         /// </remarks>
         private void BlockClicksOutsideThePanel() {
             VisualElement root = GetComponent<UIDocument>()?.rootVisualElement;
-            if (root == null || root.Q(ClickBlockerName) != null) {
+            if (root == null) {
+                return;
+            }
+            if (root.Q(ClickBlockerName) is { } existing) {
+                existing.EnableInClassList(DimClass, GameOptions.Enhanced);
                 return;
             }
             var blocker = new VisualElement {
@@ -250,8 +256,12 @@ namespace BakAgain.UI {
                     left = 0, top = 0, right = 0, bottom = 0,
                 },
             };
+            // Enhanced dims the world behind the panel, as behind the cast screen (TASK-1264).
+            blocker.EnableInClassList(DimClass, GameOptions.Enhanced);
             root.Insert(0, blocker);
         }
+
+        private const string DimClass = "enhanced-camp-dim";
 
         // ---- the backdrop ------------------------------------------------------------------------
 
@@ -328,6 +338,49 @@ namespace BakAgain.UI {
 
             // Behind the buttons and the table, both of which are added to the same stage.
             stage.Insert(0, window);
+            BuildEnhancedChrome(stage, panel);
+        }
+
+        private const string EnhancedChromeName = "BakCampEnhanced";
+        private StoneFrame _enhancedFrame;
+
+        /// <summary>
+        /// Enhanced (TASK-1264): the panel in the materials of the other Enhanced screens -- the HD
+        /// parchment over the party table's box and the stone frame with copper straps round the panel,
+        /// just over the backdrop and under the dial stones, the table and the buttons. The dial and
+        /// the Exit face stay the original's.
+        /// </summary>
+        private void BuildEnhancedChrome(VisualElement stage, Rect panel) {
+            stage.Q(EnhancedChromeName)?.RemoveFromHierarchy();
+            _enhancedFrame?.Release();
+            _enhancedFrame = null;
+            if (!GameOptions.Enhanced) {
+                return;
+            }
+            var chrome = new VisualElement { name = EnhancedChromeName, pickingMode = PickingMode.Ignore };
+            chrome.style.position = Position.Absolute;
+            chrome.style.left = 0;
+            chrome.style.top = 0;
+            chrome.style.width = Canonical.Width;
+            chrome.style.height = Canonical.Height;
+            var parchment = new VisualElement { pickingMode = PickingMode.Ignore };
+            parchment.AddToClassList("enhanced-camp-table");
+            parchment.style.position = Position.Absolute;
+            parchment.style.left = CampPartyStats.TableBoxX;
+            parchment.style.top = CampPartyStats.TableBoxY;
+            parchment.style.width = CampPartyStats.TableBoxWidth;
+            parchment.style.height = CampPartyStats.TableBoxHeight;
+            parchment.style.backgroundImage = EnhancedArt.Load("parchment");
+            chrome.Add(parchment);
+            stage.Insert(stage.IndexOf(stage.Q(BackdropName)) + 1, chrome);
+
+            float band = CampPartyStats.EnhancedFrameBand;
+            Rect outer = new(panel.x - band, panel.y - band, panel.width + 2f * band, panel.height + 2f * band);
+            _enhancedFrame = new StoneFrame(chrome);
+            _enhancedFrame.Draw(outer, band);
+            var spots = new System.Collections.Generic.List<(float X, float Y, bool Vertical)>();
+            StoneFrame.AddSides(spots, outer, band);
+            _enhancedFrame.Strap(spots, band);
         }
 
         /// <summary>

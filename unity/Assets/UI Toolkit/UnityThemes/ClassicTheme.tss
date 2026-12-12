@@ -362,6 +362,9 @@
 /* The Enhanced settings book (spec 2026-11-26-enhanced-settings-bookmarks): the right-hand page is the
    OPTIONS2 parchment the stage already shows; the categories are cloth bookmarks coming out from under its
    right edge onto the table. Units are the 1600x1200 stage. Text sizes come from the game font helper. */
+/* Enhanced camp (TASK-1264): the world dimmed behind the panel, the party table on the HD parchment. */
+.enhanced-camp-dim { background-color: rgba(0, 0, 0, 0.55); }
+.enhanced-camp-table { border-width: 3px; border-color: rgb(58, 40, 22); }
 .enhanced-book { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .enhanced-book__title { position: absolute; left: 0; right: 0; top: 5%; height: 90px; -unity-text-align: middle-center;
     color: rgb(230, 212, 140); text-shadow: 3px 3px 0 rgb(43, 29, 12); }
