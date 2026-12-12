@@ -79,6 +79,7 @@ namespace BakAgain.UI {
         }
 
         private void Apply(Sprite sprite) {
+            sprite = BakAgain.ResourceManagement.Converters.StoneRim.For(sprite);
             style.backgroundImage = Background.FromSprite(sprite);
             style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
             style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Center);

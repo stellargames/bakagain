@@ -201,7 +201,7 @@ namespace BakAgain.ResourceManagement.Loaders {
         // default background-size (100% 100%) stretched the icon to the click rect (e.g. the wide travel
         // nav arrows). Sizing to the sprite rect + top-left keeps the icon its true size within the region.
         private static void ApplyIconSprite(VisualElement element, Sprite sprite) =>
-            element.SetBackgroundSpriteNativeSizeTopLeft(sprite);
+            element.SetBackgroundSpriteNativeSizeTopLeft(Converters.StoneRim.For(sprite));
 
         // The BICONS index scheme is RE knowledge and lives on the model now; the state offset is
         // added by the callers above, which is where "which visual state" belongs. It has to be
