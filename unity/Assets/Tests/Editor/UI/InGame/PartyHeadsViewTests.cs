@@ -72,6 +72,26 @@ namespace BakAgain.Tests.UI.InGame {
             Assert.That(resources.LoadCalls, Is.EqualTo(3));
         }
 
+        // The cast screen puts the Enhanced portrait ring on the hotspot before the face: the face goes
+        // under it, or its stepped border covers the ring.
+        [Test]
+        public void TheFaceGoesUnderWhatTheHotspotAlreadyHolds() {
+            var session = new GameSession();
+            session.SetActiveParty(3, new byte[] { 4, 2, 1 });
+            var root = new VisualElement();
+            var hotspot = new VisualElement { name = "hotspot_2" };
+            var ring = new VisualElement { name = "ring" };
+            hotspot.Add(ring);
+            root.Add(hotspot);
+            root.Add(new VisualElement { name = "hotspot_3" });
+            root.Add(new VisualElement { name = "hotspot_4" });
+
+            new PartyHeadsView(session, new FakeResourceProviderService()).Attach(root);
+
+            Assert.That(hotspot.IndexOf(root.Q("partyhead_0")), Is.EqualTo(0));
+            Assert.That(hotspot.IndexOf(ring), Is.EqualTo(1));
+        }
+
         private static (PartyHeadsView, FakeResourceProviderService, VisualElement, GameSession) Build() {
             var session = new GameSession();
             session.SetActiveParty(3, new byte[] { 4, 2, 1 });

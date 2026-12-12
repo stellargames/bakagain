@@ -85,7 +85,9 @@ namespace BakAgain.UI.InGame {
                         display = DisplayStyle.None,
                     },
                 };
-                hotspot.Add(head);
+                // Under anything the screen has already put on the hotspot: the Enhanced portrait ring
+                // is a bezel over the face, and the cast screen builds it first.
+                hotspot.Insert(0, head);
                 _heads[i] = head;
             }
             if (!_subscribed) {
