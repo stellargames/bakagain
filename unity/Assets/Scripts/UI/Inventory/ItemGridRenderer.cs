@@ -413,15 +413,6 @@ namespace BakAgain.UI.Inventory {
                 generalOrigin = new Vector2(area.Left.Value + gap, area.Top.Value);
                 ContentRect = new Rect(area.Left.Value, area.Top.Value,
                     grid.Columns * grid.CellWidth.Value + gap + SideThumbLane, grid.Rows * grid.CellHeight.Value);
-                if (member) {
-                    var line = new VisualElement { name = "item_side_divider", pickingMode = PickingMode.Ignore };
-                    line.AddToClassList("inv-side-divider");
-                    line.style.left = area.Left.Value + PaperdollColumns * grid.CellWidth.Value + gap / 2f;
-                    line.style.top = area.Top.Value;
-                    line.style.height = ContentRect.height;
-                    root.Add(line);
-                    _built.Add(line);
-                }
             }
 
             foreach (Placement pl in placements) {
