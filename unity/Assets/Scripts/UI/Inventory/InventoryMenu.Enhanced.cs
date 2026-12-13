@@ -26,34 +26,58 @@ namespace BakAgain.UI.Inventory {
 
         // The Enhanced shop shelf scrolls instead of paging (TASK-890).
         private ShelfScroller _shelf;
-        private float _shelfOffset;   // kept across re-renders (a buy redraws the shelf)
+        private ShelfScroller _peerShelf; // the Enhanced loot's other side (TASK-1262)
+        private RuntimeContainer _shelfOf, _peerShelfOf; // what each is scrolling
+        // Kept across re-renders (a buy redraws the shelf), and across the loot's sides changing places.
+        private readonly Dictionary<RuntimeContainer, float> _shelfOffsets = new();
         private bool _shelfDrag;
 
-        /// <summary>After a render: drives the scrolling shelf the renderer built, if it built one.</summary>
-        private void AttachShelfScroller() {
+        /// <summary>Before a render: remembers where each scrolled grid stands.</summary>
+        private void KeepShelfOffsets() {
+            if (_shelf != null && _shelfOf != null) _shelfOffsets[_shelfOf] = _shelf.Offset;
+            if (_peerShelf != null && _peerShelfOf != null) _shelfOffsets[_peerShelfOf] = _peerShelf.Offset;
+            _shelfOf = _peerShelfOf = null;
+        }
+
+        /// <summary>A new visit starts every grid at its top.</summary>
+        private void ForgetShelves() {
             _shelf?.StopCoast();
-            _shelf = null;
-            _shelfDrag = false;
-            if (_renderer.ShelfViewport == null) {
-                return;
+            _peerShelf?.StopCoast();
+            _shelf = _peerShelf = null;
+            _shelfOf = _peerShelfOf = null;
+            _shelfOffsets.Clear();
+        }
+
+        /// <summary>After a render: drives the scrolling shelf the renderer built, if it built one.</summary>
+        private ShelfScroller AttachShelfScroller(ShelfScroller old, ItemGridRenderer renderer, RuntimeContainer shown) {
+            old?.StopCoast();
+            if (renderer.ShelfViewport == null) {
+                return null;
             }
-            _shelf = new ShelfScroller(_renderer.ShelfViewport, _renderer.ShelfContent,
-                _renderer.ShelfRows, _renderer.ShelfVisibleRows, _shelfOffset);
-            ShelfScroller shelf = _shelf;
-            foreach (VisualElement cell in _renderer.ShelfContent.Children()) {
+            _shelfOffsets.TryGetValue(shown, out float offset);
+            var shelf = new ShelfScroller(renderer.ShelfViewport, renderer.ShelfContent,
+                renderer.ShelfRows, renderer.ShelfVisibleRows, offset);
+            if (renderer == _renderer) _shelfOf = shown; else _peerShelfOf = shown;
+            foreach (VisualElement cell in renderer.ShelfContent.Children()) {
                 // Keyboard and gamepad focus walks every item; one out of view scrolls in.
                 cell.RegisterCallback<FocusInEvent>(_ => shelf.Reveal(cell));
             }
+            return shelf;
         }
+
+        /// <summary>Whether <paramref name="picked"/> is a cell scrolled out of its viewport.</summary>
+        private static bool OutOfShelf(ShelfScroller shelf, ItemGridRenderer renderer, VisualElement picked, Vector2 world) =>
+            shelf != null && picked != null && renderer.ShelfContent?.Contains(picked) == true && !shelf.Contains(world);
 
         /// <summary>
         /// A drag that starts on the shelf and moves mostly up or down scrolls it; mostly sideways —
         /// towards the portraits — it is the faithful drag that buys. A pack or loot grid that
-        /// scrolls (TASK-66) scrolls only from a press off an item: its portraits may be above it.
+        /// scrolls (TASK-66) scrolls only from a press off an item: its portraits may be above it. On the
+        /// Enhanced loot they are beside it, so there a finger, which has no wheel, scrolls from an item too.
         /// </summary>
         private bool BeginShelfDrag(Vector2 stageLocal) {
             if (_shelf == null || !_shelf.Scrolls || _pickerOpen
-                || (!ShowingShopShelf && _pressSlot >= 0)
+                || (!ShowingShopShelf && _pressSlot >= 0 && !(SideBySide && _gesture?.LastPressWasTouch == true))
                 || !_shelf.Contains(_stage.LocalToWorld(_pressPos))) {
                 return false;
             }
@@ -71,10 +95,11 @@ namespace BakAgain.UI.Inventory {
 
         private void OnShelfWheel(WheelEvent evt) {
             RenameHoverAfterLayout(evt.mousePosition);
-            if (_shelf == null || !_shelf.Scrolls || !_shelf.Contains(evt.mousePosition)) {
+            ShelfScroller shelf = _peerShelf?.Contains(evt.mousePosition) == true ? _peerShelf : _shelf;
+            if (shelf == null || !shelf.Scrolls || !shelf.Contains(evt.mousePosition)) {
                 return;
             }
-            _shelf.Wheel(Mathf.Sign(evt.delta.y) * WheelNotch);
+            shelf.Wheel(Mathf.Sign(evt.delta.y) * WheelNotch);
             evt.StopPropagation();
         }
 

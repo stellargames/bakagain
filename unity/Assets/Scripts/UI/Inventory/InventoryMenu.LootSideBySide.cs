@@ -9,9 +9,9 @@ namespace BakAgain.UI.Inventory {
     /// Enhanced side-by-side loot (TASK-889, owner-approved S3, "pack only"): the chest or body on the
     /// left, beside the container window, and a member's pack on the right, beside the portraits
     /// (TASK-944), in the one stone frame, instead of the original's one-at-a-time view and its
-    /// container toggle. Each side is drawn over its real capacity in squares: the pack's 20 slots
-    /// and the container's 28 (more rows only if the game filled it past that), the budgets of
-    /// <c>cmbinv_has_space_for_item</c> (canassa CMBINV.C:631).
+    /// container toggle. Items are the size they are on every other screen (TASK-1262, owner
+    /// 2026-12-13): the loot gets two columns, the member's paperdoll and pack five, and a side that
+    /// holds more than its four rows scrolls.
     ///
     /// <para><b>Nothing here decides a rule.</b> One side is the faithful screen's live
     /// <c>_displayed</c>, drawn by the usual renderer; the other is a passive picture drawn by a
@@ -25,9 +25,6 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>The share of the item field between the two panels; the frame's middle bar lies over it.</summary>
         private const float HalfGapShare = 0.026f;
-
-        /// <summary>Room left round each side's squares inside its panel, in canonical units.</summary>
-        private const float SquaresPadding = 24f;
 
         private readonly ItemGridRenderer _peer = new ItemGridRenderer { SlotPrefix = PeerSlotPrefix };
         private VisualElement _packHalf, _lootHalf, _packWrap, _lootWrap;
@@ -77,21 +74,25 @@ namespace BakAgain.UI.Inventory {
             }
             _peer.Render(ShowingLootSide ? _packWrap : _lootWrap, other, _gameSession.ObjectInfo, _resources,
                 onSlotPicked: null, ShowingLootSide ? InventoryLayoutMode.Member : InventoryLayoutMode.Loot,
-                Layout, _ui?.Frame, squares: true);
+                Layout, _ui?.Frame, sideBySide: true);
+            _peerShelf = AttachShelfScroller(_peerShelf, _peer, other);
             PlaceWraps();
             ShowLootCount();
         }
 
-        /// <summary>The container's items against its capacity, in the loot panel's corner (owner,
-        /// TASK-944). The capacity binds long before the 28 squares do: a container whose
+        /// <summary>The container's items against its capacity (owner, TASK-944), on its picture: the
+        /// loot's two columns leave no free corner (TASK-1262). The capacity binds long before 28 slots do: a container whose
         /// <c>itemCount == itemCapacity</c> refuses outright (CMBINV.C:633), and bodies hold 2-8.</summary>
         private void ShowLootCount() {
-            EnsureHalves();
-            Label count = _lootHalf.Q<Label>(LootCountName);
+            VisualElement window = _enhanced.ContainerWindow;
+            if (window == null) {
+                return;
+            }
+            Label count = window.Q<Label>(LootCountName);
             if (count == null) {
                 count = new Label { name = LootCountName, pickingMode = PickingMode.Ignore };
                 count.AddToClassList("enhanced-inv__loot-count");
-                _lootHalf.Add(count);
+                window.Add(count);
             }
             count.text = $"{_container.Items.Count}/{_container.Capacity}";
         }
@@ -175,34 +176,34 @@ namespace BakAgain.UI.Inventory {
 
         private void RemoveHalves() {
             _peer.Clear();
+            _peerShelf?.StopCoast();
+            _peerShelf = null;
+            _enhanced?.ContainerWindow?.Q<Label>(LootCountName)?.RemoveFromHierarchy();
             _packHalf?.RemoveFromHierarchy();
             _lootHalf?.RemoveFromHierarchy();
             _packHalf = _lootHalf = _packWrap = _lootWrap = null;
         }
 
         /// <summary>
-        /// The field is split between the two panels in proportion to their squares, so one scale
-        /// fits both and an item is the same size on either side; each grid is centred in its panel.
-        /// The squares are the renderers' own (no layout pass to wait for).
+        /// The field is split between the two panels in proportion to their grids, so one scale fits
+        /// both (1 with the shipped geometry); each grid is centred in its panel.
+        /// The rects are the renderers' own (no layout pass to wait for).
         /// </summary>
         private void PlaceWraps() {
             if (_packWrap == null) {
                 return;
             }
             // The pack's content takes in its paperdoll, so the equipped items show (TASK-1074).
-            Rect pack = Padded(ShowingLootSide ? _peer.ContentRect : _renderer.ContentRect, Layout.GeneralItemsBox);
-            Rect loot = Padded(ShowingLootSide ? _renderer.SquaresRect : _peer.SquaresRect, Layout.FullItemsBox);
+            Rect pack = OrBox(ShowingLootSide ? _peer.ContentRect : _renderer.ContentRect, Layout.GeneralItemsBox);
+            Rect loot = OrBox(ShowingLootSide ? _renderer.ContentRect : _peer.ContentRect, Layout.FullItemsBox);
             Split(loot.width / (loot.width + pack.width));
             float s = Mathf.Min(1f, Fit(pack, _packSize), Fit(loot, _lootSize));
             Place(_packWrap, pack, s, _packSize);
             Place(_lootWrap, loot, s, _lootSize);
         }
 
-        private static Rect Padded(Rect squares, LayoutHint fallback) =>
-            squares.width > 0f
-                ? Rect.MinMaxRect(squares.xMin - SquaresPadding, squares.yMin - SquaresPadding,
-                    squares.xMax + SquaresPadding, squares.yMax + SquaresPadding)
-                : HintRect(fallback); // that side drew nothing (no member to show)
+        private static Rect OrBox(Rect content, LayoutHint fallback) =>
+            content.width > 0f ? content : HintRect(fallback); // that side drew nothing (no member to show)
 
         private static float Fit(Rect r, Vector2 half) =>
             r.width <= 0f || r.height <= 0f ? 1f : Mathf.Min(half.x / r.width, half.y / r.height);

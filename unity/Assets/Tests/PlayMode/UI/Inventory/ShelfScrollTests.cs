@@ -9,20 +9,19 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
     using UnityEngine.UIElements;
 
     /// <summary>The Enhanced shop shelf's scroll arithmetic (TASK-890): the whole stock in one
-    /// strip, a peek of the next row, drag/wheel offsets held inside the strip, More as a page.</summary>
+    /// strip at full size, drag/wheel offsets held inside the strip, More as a page.</summary>
     public class ShelfScrollTests {
-        [Test]
-        public void AShelfThatFits_IsNotShrunk() {
-            Assert.AreEqual(1f, ShelfScroll.PeekScale(totalRows: 2, visibleRows: 2));
-            Assert.AreEqual(1f, ShelfScroll.PeekScale(totalRows: 1, visibleRows: 2));
-        }
-
-        [Test]
-        public void AShelfThatOverflows_ShrinksSoPartOfTheNextRowShows() {
-            float s = ShelfScroll.PeekScale(totalRows: 5, visibleRows: 2);
-            float rowsShown = 2f / s;
-            Assert.Greater(rowsShown, 2.2f, "a visible slice of the third row");
-            Assert.Less(rowsShown, 2.5f, "but no more than half of it");
+        /// <summary>TASK-1262 (owner): an item is one size on every screen, so a shelf that overflows
+        /// is not shrunk; a thumb says there is more.</summary>
+        [TestCase(2, false)]
+        [TestCase(5, true)]
+        public void AShelf_IsNeverShrunk_AndShowsAThumbWhenItOverflows(int totalRows, bool thumb) {
+            var viewport = new VisualElement();
+            var content = new VisualElement();
+            viewport.Add(content);
+            _ = new ShelfScroller(viewport, content, totalRows, visibleRows: 2, offset: 0f);
+            Assert.AreEqual(StyleKeyword.Null, content.style.scale.keyword, "no scale of its own");
+            Assert.AreEqual(thumb, viewport.Q(ShelfScroller.ThumbName) != null);
         }
 
         [Test]

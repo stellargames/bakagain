@@ -4,19 +4,10 @@ namespace BakAgain.UI.Inventory {
 
     /// <summary>
     /// The Enhanced shop shelf's scroll arithmetic (TASK-890, owner 2026-10-18): the whole stock in
-    /// one strip instead of the original's six-item pages, shrunk just enough that a slice of the
-    /// next row shows below the last whole one. Offsets are in the viewport's own units.
+    /// one strip instead of the original's six-item pages, at the size an item has on every other
+    /// screen (TASK-1262). Offsets are in the viewport's own units.
     /// </summary>
     public static class ShelfScroll {
-        /// <summary>How much of the next row shows when the stock does not fit.</summary>
-        public const float PeekRows = 0.35f;
-
-        /// <summary>One More press moves this share of the viewport, so no row goes by unseen.</summary>
-        public const float PageShare = 0.9f;
-
-        public static float PeekScale(int totalRows, int visibleRows) =>
-            totalRows > visibleRows && visibleRows > 0 ? visibleRows / (visibleRows + PeekRows) : 1f;
-
         public static float Clamp(float offset, float content, float viewport) =>
             Mathf.Clamp(offset, 0f, Mathf.Max(0f, content - viewport));
 
@@ -24,7 +15,7 @@ namespace BakAgain.UI.Inventory {
         /// original's Next also wraps, <see cref="GameData.Resources.Shop.ShopPaging.Turned"/>).</summary>
         public static float Paged(float offset, float content, float viewport) {
             float max = Mathf.Max(0f, content - viewport);
-            return offset >= max - 0.5f ? 0f : Mathf.Min(offset + viewport * PageShare, max);
+            return offset >= max - 0.5f ? 0f : Mathf.Min(offset + viewport, max);
         }
 
         /// <summary>The nearest offset at which [top, bottom] is inside the viewport.</summary>
@@ -38,20 +29,20 @@ namespace BakAgain.UI.Inventory {
     /// same offset.
     /// </summary>
     public sealed class ShelfScroller {
+        public const string ThumbName = "shelf_thumb";
         private const float CoastDecay = 0.9f;   // velocity kept per 16 ms step
         private const float CoastStop = 30f;     // units/s below which the coast ends
 
         private readonly VisualElement _viewport;
         private readonly VisualElement _content;
-        private readonly float _scale;
         private readonly float _rowsRatio;
+        private readonly VisualElement _thumb;
         private float _velocity;
         private IVisualElementScheduledItem _coast;
 
         public ShelfScroller(VisualElement viewport, VisualElement content, int totalRows, int visibleRows, float offset) {
             _viewport = viewport;
             _content = content;
-            _scale = ShelfScroll.PeekScale(totalRows, visibleRows);
             _rowsRatio = visibleRows > 0 ? (float)totalRows / visibleRows : 1f;
             viewport.style.overflow = Overflow.Hidden;
             content.style.position = Position.Absolute;
@@ -59,9 +50,14 @@ namespace BakAgain.UI.Inventory {
             content.style.top = 0;
             content.style.width = Length.Percent(100);
             content.style.height = Length.Percent(100 * _rowsRatio);
-            content.style.transformOrigin = new TransformOrigin(Length.Percent(50), 0);
-            content.style.scale = new Scale(new Vector2(_scale, _scale));
             Offset = offset;
+            if (Scrolls) {
+                // Whole rows fill the viewport, so nothing else says there is more below.
+                _thumb = new VisualElement { name = ThumbName, pickingMode = PickingMode.Ignore };
+                _thumb.AddToClassList("shelf-thumb");
+                _thumb.style.height = Length.Percent(100f / _rowsRatio);
+                viewport.Add(_thumb);
+            }
             viewport.RegisterCallback<GeometryChangedEvent>(_ => Apply(Offset));
         }
 
@@ -71,7 +67,7 @@ namespace BakAgain.UI.Inventory {
 
         private float ViewportHeight => _viewport.layout.height;
 
-        private float ContentHeight => ViewportHeight * _rowsRatio * _scale;
+        private float ContentHeight => ViewportHeight * _rowsRatio;
 
         public bool Contains(Vector2 world) => _viewport.worldBound.Contains(world);
 
@@ -84,7 +80,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>Brings a focused cell (keyboard or gamepad) into view.</summary>
         public void Reveal(VisualElement cell) {
-            float top = cell.layout.y * _scale, bottom = cell.layout.yMax * _scale;
+            float top = cell.layout.y, bottom = cell.layout.yMax;
             Apply(ShelfScroll.Revealing(Offset, top, bottom, ViewportHeight));
         }
 
@@ -146,6 +142,7 @@ namespace BakAgain.UI.Inventory {
             float h = ViewportHeight;
             Offset = float.IsNaN(h) || h <= 0f ? Mathf.Max(0f, offset) : ShelfScroll.Clamp(offset, ContentHeight, h);
             _content.style.translate = new Translate(0, -Offset);
+            if (_thumb != null && ContentHeight > 0f) _thumb.style.top = Length.Percent(100f * Offset / ContentHeight);
         }
     }
 }

@@ -333,7 +333,7 @@ namespace BakAgain.UI.Inventory {
             _shopData = _shop?.Shop;
             _shopPrices.Clear();  // a haggled price belongs to the visit, not to the shop
             _shopPage = 0;
-            _shelfOffset = 0f;
+            ForgetShelves();
             _lootMember = 0;
             _container = container;
             _displayed = container;
@@ -551,7 +551,7 @@ namespace BakAgain.UI.Inventory {
             _lockScratch = null;   // see SetContainer
             _shopPrices.Clear();    // a haggled price belongs to the visit, not to the shop
             _shopPage = 0;
-            _shelfOffset = 0f;
+            ForgetShelves();
             _shop = shop;
             _container = shop;
             _displayed = shop;
@@ -809,8 +809,7 @@ namespace BakAgain.UI.Inventory {
             ResetGesture();
             _selectedSlot = -1;
             // Left set, the next visit's first render read the old shelf's offset back over the reset.
-            _shelf?.StopCoast();
-            _shelf = null;
+            ForgetShelves();
             // Exit or Escape with an item examined ends the examine with the screen: left open, the
             // next pack showed the bag for the key ring and the Enhanced "back" hint. Its
             // description sits in the dialog overlay, above every screen, so it goes too.
@@ -942,7 +941,7 @@ namespace BakAgain.UI.Inventory {
             // _ui?.Inventory again here would be a second, silently divergable answer to the same
             // question.
             bool shelfScrolls = EnhancedApplied && ShowingShopShelf;
-            if (_shelf != null) _shelfOffset = _shelf.Offset;
+            KeepShelfOffsets();
             _renderer.Render(LiveRenderRoot(), _displayed, _gameSession.ObjectInfo, _resources, onSlotPicked: null,
                 ShowingShopShelf ? InventoryLayoutMode.Shop
                     : lootMode ? InventoryLayoutMode.Loot : InventoryLayoutMode.Member,
@@ -955,8 +954,9 @@ namespace BakAgain.UI.Inventory {
                 // Only a shelf is chapter-gated; every other grid shows what it holds.
                 shopChapter: ShowingShopShelf ? _gameSession.Chapter : int.MaxValue,
                 shelfScrolls: shelfScrolls,
-                squares: SideBySide); // the Enhanced loot's capacity squares (TASK-944)
-            AttachShelfScroller();
+                sideBySide: SideBySide);
+            _shelf = AttachShelfScroller(_shelf, _renderer, _displayed);
+            _shelfDrag = false;
             RenderLootPeer();
             SyncShopPageButton();
             EnsureStageInput();
@@ -2146,7 +2146,7 @@ namespace BakAgain.UI.Inventory {
             }
             Vector2 world = _stage.LocalToWorld(stageLocal);
             VisualElement picked = panel.Pick(world);
-            if (_shelf != null && picked != null && _renderer.ShelfContent?.Contains(picked) == true && !_shelf.Contains(world)) {
+            if (OutOfShelf(_shelf, _renderer, picked, world) || OutOfShelf(_peerShelf, _peer, picked, world)) {
                 return -1; // a shelf cell scrolled out of the viewport
             }
             for (VisualElement el = picked; el != null; el = el.parent) {

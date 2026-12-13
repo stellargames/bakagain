@@ -100,14 +100,21 @@ namespace BakAgain.UI.Inventory {
         public int ShelfRows { get; private set; }
         public int ShelfVisibleRows { get; private set; }
 
-        /// <summary>Class of an empty grid square (the Enhanced loot's capacity squares, TASK-944).</summary>
-        public const string SquareClass = "inv-square";
+        // The Enhanced loot's two grids share the item field's seven full-size columns (TASK-1262,
+        // owner 2026-12-13): two for the loot, two for the member's paperdoll and three for the pack.
+        private const int SideLootColumns = 2;
+        private const int SidePackColumns = 3;
 
-        /// <summary>The squares of the last render that drew them, in the root's space; empty otherwise.</summary>
-        public Rect SquaresRect { get; private set; }
+        /// <summary>Between the paperdoll and the pack on the Enhanced loot, in canonical units: the
+        /// field has no room for <see cref="InventoryLayout.MemberShiftX"/> beside seven columns.</summary>
+        private const float SidePackGap = 10f;
 
-        /// <summary>What a side-by-side panel frames: the squares and, for a member's pack, the
-        /// paperdoll's columns left of them, where the equipped items are (TASK-1074).</summary>
+        /// <summary>Right of each side's cells, for the scroll thumb: an item's number is drawn up to
+        /// its cell's right edge.</summary>
+        private const float SideThumbLane = 10f;
+
+        /// <summary>What a side-by-side panel frames, in the root's space: the grid on view and, for a
+        /// member's pack, the paperdoll left of it (TASK-1074). Empty for any other render.</summary>
         public Rect ContentRect { get; private set; }
 
         /// <summary>Element name of the host holding the member paperdoll's equipped cells.</summary>
@@ -313,7 +320,7 @@ namespace BakAgain.UI.Inventory {
             Action<int> onSlotActivated = null,
             Func<RuntimeItem, ObjectInfo, ShopCellText?> shopCellText = null,
             int firstItem = 0, int shopChapter = int.MaxValue, bool shelfScrolls = false,
-            bool squares = false) {
+            bool sideBySide = false) {
             _shopCellText = shopCellText;
             Clear();
             navWidgets?.Clear();
@@ -354,24 +361,21 @@ namespace BakAgain.UI.Inventory {
             int gen = _generation;
 
             shelfScrolls &= mode == InventoryLayoutMode.Shop;
-            squares &= mode != InventoryLayoutMode.Shop;
+            sideBySide &= mode != InventoryLayoutMode.Shop;
+            if (sideBySide) {
+                grid = grid.Clone();
+                grid.Columns = mode == InventoryLayoutMode.Member ? PaperdollColumns + SidePackColumns : SideLootColumns;
+            }
             List<Placement> placements = Pack(container, objects, mode, grid, firstItem, shopChapter,
                 out int hidden, shelfScrolls);
-            // The Enhanced loot never hides loot (TASK-944, cf. TASK-66): a container the game filled
-            // past its 28 slots gets more rows of the same grid rather than losing items off it.
-            while (squares && hidden > 0 && grid.Rows < container.Items.Count * 2) {
-                grid = grid.Clone();
-                grid.Rows++;
-                placements = Pack(container, objects, mode, grid, firstItem, shopChapter, out hidden, shelfScrolls);
-            }
-            // Every other grid SCROLLS rather than hide what the container holds (TASK-66). The
+            // Every grid SCROLLS rather than hide what the container holds (TASK-66). The
             // overflow is packed into further bands of the authored grid below it, each band packed
             // exactly as the grid itself, so whatever fits stays where the authored grid puts it and
-            // only the rest moves onto the strip the shop shelf already scrolls (TASK-890). Shipped
-            // data never gets here: the room rule (CMBINV.C:624-659) keeps a pack within 20 slots
+            // only the rest moves onto the strip the shop shelf already scrolls (TASK-890). On the
+            // faithful grids shipped data never gets here: the room rule (CMBINV.C:624-659) keeps a pack within 20 slots
             // and anything else within 28, the 5x4 and 7x4 the faithful grid has.
             bool overflowScrolls = false;
-            if (!squares && mode != InventoryLayoutMode.Shop && hidden > 0) {
+            if (mode != InventoryLayoutMode.Shop && hidden > 0) {
                 LayoutGrid strip = grid.Clone();
                 for (int before = int.MaxValue; hidden > 0 && hidden < before;) {
                     before = hidden;
@@ -392,7 +396,7 @@ namespace BakAgain.UI.Inventory {
                     $"{container.Items.Count} items. They are in the container but not on the screen — " +
                     "see TASK-66.");
             }
-            if (placements.Count == 0 && !squares) {
+            if (placements.Count == 0 && !sideBySide) {
                 return;
             }
             bool member = mode == InventoryLayoutMode.Member;
@@ -401,16 +405,21 @@ namespace BakAgain.UI.Inventory {
                 out bool needsFillReposition, out float clusterWidth);
             VisualElement generalHost = null;
             VisualElement paperdollHost = null;
-            if (squares) {
-                generalHost = CreateGridHost(root, GridHostName, generalOrigin, grid, area);
-                DrawSquares(generalHost, grid, firstColumn: member ? PaperdollColumns : 0, generalOrigin);
-                ContentRect = SquaresRect;
+            if (sideBySide) {
+                // No clustering: the menu centres the whole grid in its panel.
+                needsFillReposition = false;
+                float gap = member ? SidePackGap : 0f;
+                generalOrigin = new Vector2(area.Left.Value + gap, area.Top.Value);
+                ContentRect = new Rect(area.Left.Value, area.Top.Value,
+                    grid.Columns * grid.CellWidth.Value + gap + SideThumbLane, grid.Rows * grid.CellHeight.Value);
                 if (member) {
-                    // The paperdoll sits at the grid's own origin (below), its two columns left of the squares.
-                    var doll = new Rect(area.Left.Value, area.Top.Value,
-                        PaperdollColumns * grid.CellWidth.Value, grid.Rows * grid.CellHeight.Value);
-                    ContentRect = Rect.MinMaxRect(Mathf.Min(doll.xMin, SquaresRect.xMin), Mathf.Min(doll.yMin, SquaresRect.yMin),
-                        Mathf.Max(doll.xMax, SquaresRect.xMax), Mathf.Max(doll.yMax, SquaresRect.yMax));
+                    var line = new VisualElement { name = "item_side_divider", pickingMode = PickingMode.Ignore };
+                    line.AddToClassList("inv-side-divider");
+                    line.style.left = area.Left.Value + PaperdollColumns * grid.CellWidth.Value + gap / 2f;
+                    line.style.top = area.Top.Value;
+                    line.style.height = ContentRect.height;
+                    root.Add(line);
+                    _built.Add(line);
                 }
             }
 
@@ -426,6 +435,7 @@ namespace BakAgain.UI.Inventory {
                 } else {
                     host = generalHost ?? (generalHost =
                         CreateGridHost(root, GridHostName, generalOrigin, grid, area));
+                    if (sideBySide) host.style.width = grid.Columns * grid.CellWidth.Value + SideThumbLane;
                     if (shelfScrolls || overflowScrolls) {
                         // The host clips; the cells go on a strip inside it that ShelfScroller moves.
                         if (ShelfContent == null) {
@@ -663,26 +673,6 @@ namespace BakAgain.UI.Inventory {
                     + (paperdollRow * grid.CellHeight.Value)
                     + layout.PaperdollPlaceholderNudgeY),
             };
-        }
-
-        // One empty square per cell the general grid offers, beneath the item cells (TASK-944). A
-        // member's first columns are the paperdoll's, so the pack's squares are the rest: its 20
-        // slots on the shipped 7x4 grid (cmbinv_has_space_for_item's 0x14, CMBINV.C:631).
-        // Geometry only: the squares size the two loot panels, but draw nothing (the owner's call,
-        // TASK-1019 — the faint tile that marked each slot is gone).
-        private void DrawSquares(VisualElement host, LayoutGrid grid, int firstColumn, Vector2 origin) {
-            for (int c = firstColumn; c < grid.Columns; c++) {
-                for (int r = 0; r < grid.Rows; r++) {
-                    var square = new VisualElement { pickingMode = PickingMode.Ignore };
-                    square.AddToClassList(SquareClass);
-                    LayoutApplier.ApplyGridPlacement(square, grid,
-                        new LayoutGridPlacement { Column = c, Row = r, ColumnSpan = 1, RowSpan = 1 });
-                    host.Add(square);
-                }
-            }
-            float cw = grid.CellWidth.Value, ch = grid.CellHeight.Value;
-            SquaresRect = new Rect(origin.x + firstColumn * cw, origin.y,
-                (grid.Columns - firstColumn) * cw, grid.Rows * ch);
         }
 
         // Footprint of an item's slot count, in grid CELLS (sub_ovr157_0 @0x544ea). The single owner
@@ -1262,7 +1252,7 @@ namespace BakAgain.UI.Inventory {
             _generation++; // invalidate any in-flight LoadIconAsync
             ShelfViewport = ShelfContent = null;
             ShelfRows = ShelfVisibleRows = 0;
-            SquaresRect = ContentRect = Rect.zero;
+            ContentRect = Rect.zero;
             ClearDeferredReposition();
             foreach (VisualElement built in _built) {
                 built.RemoveFromHierarchy();

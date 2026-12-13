@@ -350,6 +350,9 @@ namespace BakAgain.UI.Inventory {
             if (_hint != null) _hint.text = text ?? string.Empty;
         }
 
+        /// <summary>The picture of the open container, in the bar; null while not applied.</summary>
+        public VisualElement ContainerWindow => Applied ? _root.Q(WindowName) : null;
+
         /// <summary>The portrait's wrapper (head + name), for the state classes.</summary>
         public VisualElement Portrait(int slot) => slot is >= 0 and < 3 ? _portraits[slot] : null;
 
