@@ -26,6 +26,10 @@ namespace BakAgain.UI.Inventory {
         /// <summary>Whose pack or paperdoll is shown: a bright ring at the socket's rim, outside the
         /// health and stamina rings that cover the original's ring on the face.</summary>
         public const string ActiveClass = "enhanced-inv__portrait--active";
+        /// <summary>Who a drop goes to: the same rim in red, while the item is held over the portrait and
+        /// while it flies in. Two classes, as either can end first.</summary>
+        public const string ReceiverClass = "enhanced-inv__portrait--receiver";
+        public const string FlightClass = "enhanced-inv__portrait--flight";
         public const string ShadeClass = "enhanced-inv__shade";
 
         private static readonly string[] PortraitNames = { "hotspot_2", "hotspot_3", "hotspot_4" };

@@ -521,9 +521,12 @@
 .enhanced-inv .enhanced-inv__name { position: absolute; bottom: -34px; font-size: 44px; white-space: nowrap; color: var(--ui-parchment); -unity-text-align: middle-center; }
 .enhanced-inv .enhanced-inv__portrait--target .enhanced-inv__head { scale: 1.06 1.06; }
 .enhanced-inv .enhanced-inv__portrait--target .enhanced-inv__name { color: rgb(255, 246, 220); }
-.enhanced-inv .enhanced-inv__portrait--hover .enhanced-inv__head { scale: 1.12 1.12; }
+.enhanced-inv .enhanced-inv__portrait--hover { scale: 1.06 1.06; } /* the whole socket: a larger face alone covers the red rim */
+.enhanced-inv .enhanced-inv__portrait--hover .enhanced-inv__head { scale: 1 1; }
 .enhanced-inv .enhanced-inv__portrait--holder { opacity: 0.45; }
 .enhanced-inv .enhanced-inv__portrait--active { border-width: 8px; border-radius: 50%; border-color: var(--ui-parchment); }
+/* After --active: a drop onto the member shown on the loot screen turns their rim red. */
+.enhanced-inv .enhanced-inv__portrait--receiver, .enhanced-inv .enhanced-inv__portrait--flight { border-width: 8px; border-radius: 50%; border-color: rgb(195, 0, 0); }
 .enhanced-inv .enhanced-inv__shade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.9); }
 .enhanced-inv .enhanced-inv__head .enhanced-inv__shade { border-radius: 50%; }
 .enhanced-inv .enhanced-inv__bar { position: absolute; left: 2.5%; right: 1.5%; bottom: 2.5%; height: 16%; flex-direction: row; align-items: center; padding: 0 18px; }

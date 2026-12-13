@@ -3035,6 +3035,7 @@ namespace BakAgain.UI.Inventory {
                 for (int i = 0; i < 3; i++) {
                     _enhanced.Portrait(i)?.EnableInClassList(EnhancedInventoryLayout.ActiveClass, i == slot);
                 }
+                slot = -1; // the socket's rim says it; the original's blue ring would cross the health rings
             }
             VisualElement host = slot < 0 ? null : Root?.Q($"hotspot_{slot + PortraitSlot1}");
             if (host == null) {
@@ -3071,6 +3072,11 @@ namespace BakAgain.UI.Inventory {
         // Parent (or reparent) the pulsing-circle overlay onto portrait 0/1/2's click area and restart
         // its pulse. The element is reused across hovers; released with the screen in OnDisable.
         private void ShowHoverCircle(int portraitSlot) {
+            if (EnhancedApplied) {
+                RemoveHoverCircle(); // straight from one portrait to the next
+                _enhanced.Portrait(portraitSlot)?.AddToClassList(EnhancedInventoryLayout.ReceiverClass);
+                return;
+            }
             VisualElement host = Root?.Q($"hotspot_{portraitSlot + PortraitSlot1}");
             if (host == null) {
                 return;
@@ -3085,6 +3091,9 @@ namespace BakAgain.UI.Inventory {
         }
 
         private void RemoveHoverCircle() {
+            for (int i = 0; EnhancedApplied && i < 3; i++) {
+                _enhanced.Portrait(i)?.RemoveFromClassList(EnhancedInventoryLayout.ReceiverClass);
+            }
             _hoverCircle?.RemoveFromHierarchy();
             _hoverCircle = null;
         }
@@ -5333,7 +5342,11 @@ namespace BakAgain.UI.Inventory {
             // (INVENTOR.C:144-151, from the loop at :573). The window's "head" is off-screen.
             VisualElement ring = null;
             VisualElement head = chromeAction == WindowContainerImage ? null : Root?.Q($"hotspot_{chromeAction}");
-            if (head != null) {
+            VisualElement socket = EnhancedApplied ? _enhanced.Portrait(chromeAction - PortraitSlot1) : null;
+            if (socket != null) {
+                socket.AddToClassList(EnhancedInventoryLayout.FlightClass);
+                flyer.RegisterCallback<DetachFromPanelEvent>(_ => socket.RemoveFromClassList(EnhancedInventoryLayout.FlightClass));
+            } else if (head != null) {
                 ring = CreateCircleOverlay("flight_ring");
                 head.Add(ring);
                 PaintCircle(ring, HoverCirclePulse[0]);
