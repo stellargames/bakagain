@@ -61,6 +61,7 @@ namespace BakAgain.Tests.PlayMode.World {
             var cam = _root.AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.allowHDR = true;
+            cam.enabled = false;   // rendered by hand: batch mode has no end of frame to wait for
             cam.cullingMask = 1 << 31;
             var target = new RenderTexture(8, 8, 24, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear);
             cam.targetTexture = target;
@@ -77,11 +78,11 @@ namespace BakAgain.Tests.PlayMode.World {
             material.SetFloat("_Bend", bend);
             square.AddComponent<MeshRenderer>().sharedMaterial = material;
             var read = new Texture2D(1, 1, TextureFormat.RGBAFloat, false, true);
+            yield return null;
             for (int i = 0; i < ground.Length; i++) {
                 var c = new Color(ground[i], ground[i], ground[i], 1f);
                 cam.backgroundColor = linear ? c.gamma : c;
-                yield return null;
-                yield return new WaitForEndOfFrame();
+                cam.Render();
                 RenderTexture.active = target;
                 read.ReadPixels(new Rect(4, 4, 1, 1), 0, 0);
                 RenderTexture.active = null;
