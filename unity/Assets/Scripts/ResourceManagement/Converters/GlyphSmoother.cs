@@ -1,4 +1,5 @@
 namespace BakAgain.ResourceManagement.Converters {
+    using System.Threading.Tasks;
     using UnityEngine;
 
     /// <summary>
@@ -28,10 +29,10 @@ namespace BakAgain.ResourceManagement.Converters {
                     sum[0][i] = c.r; sum[1][i] = c.g; sum[2][i] = c.b; sum[3][i] = 1f;
                 }
             }
-            for (int k = 0; k < sum.Length; k++) sum[k] = Blur(Blur(sum[k], w, h, 1, w), w, h, w, h);
+            Parallel.For(0, sum.Length, k => sum[k] = Blur(Blur(sum[k], w, h, 1, w), w, h, w, h));
             float[] shape = sum[3];
             // The colours once more: at one blur the glyph's own shading reads as blotches.
-            for (int k = 0; k < 4; k++) sum[k] = Blur(Blur(sum[k], w, h, 1, w), w, h, w, h);
+            Parallel.For(0, 4, k => sum[k] = Blur(Blur(sum[k], w, h, 1, w), w, h, w, h));
 
             var to = new Color32[w * h];
             for (int i = 0; i < to.Length; i++) {
@@ -51,16 +52,21 @@ namespace BakAgain.ResourceManagement.Converters {
         /// <summary>The blurred shape cut again a little outside its middle, with a soft step.</summary>
         private static float Edge(float v) => Mathf.Clamp01((v - 0.42f) * 12f);
 
+        private static readonly float[] Weights = new float[2 * Radius + 1];
+
+        static GlyphSmoother() {
+            for (int d = -Radius; d <= Radius; d++) Weights[d + Radius] = Mathf.Exp(-d * d / (2f * Sigma * Sigma));
+        }
+
         private static float[] Blur(float[] a, int w, int h, int step, int length) {
             var b = new float[a.Length];
+            float weights = 0f;
+            for (int d = 0; d < Weights.Length; d++) weights += Weights[d];
             for (int i = 0; i < a.Length; i++) {
                 int at = step == 1 ? i % w : i / w;
-                float total = 0f, weights = 0f;
-                for (int d = -Radius; d <= Radius; d++) {
-                    float g = Mathf.Exp(-d * d / (2f * Sigma * Sigma));
-                    weights += g;
-                    if (at + d >= 0 && at + d < length) total += g * a[i + d * step];
-                }
+                float total = 0f;
+                int to = Mathf.Min(Radius, length - 1 - at);
+                for (int d = Mathf.Max(-Radius, -at); d <= to; d++) total += Weights[d + Radius] * a[i + d * step];
                 b[i] = total / weights;
             }
             return b;

@@ -885,6 +885,7 @@ namespace BakAgain.Core.Services {
         }
 
         private async UniTask EnterWorldCoreAsync() {
+            UI.InGame.EnhancedCompassBar.ForgetRunes();
             // The zone build used to be covered by a fade (TASK-214), cleared by the ResetTo
             // below. The navigator no longer fades, so darkening here would leave the cover opaque
             // with nothing to lift it. If the build's visual jolt is worth covering again, the fade

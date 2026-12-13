@@ -1,6 +1,7 @@
 // The Enhanced reach squares: the ground itself, lighter where it is dark and darker where it is bright, keeping
 // its colour (owner, TASK-972 round 6; 2026-12-11: "darker colors on very light terrain like snow").
-// Fixed-function blending, no screen copy, in two passes over the same square:
+// Fixed-function blending, no screen copy, in three passes over the same square:
+//   0. clamp:     d = min(d,1)   (an HDR target holds sunlit snow above 1, where the bend would go to black)
 //   1. multiply:  d' = m*d       (Blend DstColor SrcColor: src*dst + dst*src, so the vertex colour carries m/2)
 //   2. bend:      d'' = d'*(1 + _Bend - d')   (Blend DstColor OneMinusDstColor: src*dst + dst*(1-dst))
 // so a dark ground comes out ~m*(1+_Bend) brighter and one past the crossover darker (ArenaBoardMarks sets both).
@@ -36,10 +37,25 @@ Shader "BakAgain/GroundLighten" {
         }
         ENDHLSL
 
-        // URP draws a renderer's SRPDefaultUnlit pass before its UniversalForward pass.
+        // URP draws a renderer's SRPDefaultUnlit pass, then UniversalForward, then UniversalForwardOnly.
+        Pass {
+            Name "GroundClamp"
+            Tags { "LightMode"="SRPDefaultUnlit" }
+            BlendOp Min
+            Blend One One
+            ZWrite Off
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            half4 frag(Varyings input) : SV_Target { return half4(1, 1, 1, 1); }
+            ENDHLSL
+        }
+
         Pass {
             Name "GroundMultiply"
-            Tags { "LightMode"="SRPDefaultUnlit" }
+            Tags { "LightMode"="UniversalForward" }
             Blend DstColor SrcColor
             ZWrite Off
             Cull Off
@@ -53,7 +69,7 @@ Shader "BakAgain/GroundLighten" {
 
         Pass {
             Name "GroundBend"
-            Tags { "LightMode"="UniversalForward" }
+            Tags { "LightMode"="UniversalForwardOnly" }
             Blend DstColor OneMinusDstColor
             ZWrite Off
             Cull Off

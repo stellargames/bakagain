@@ -29,6 +29,7 @@ namespace BakAgain.UI.InGame {
         private const long QuickMs = 350;         // the left scroll's transition in the theme
         // Kept from one HUD to the next: the symbols last shown, and at most nine small textures.
         private static readonly List<string> LastSeen = new();
+        private static bool _seenAny;   // false: a game was just loaded, what runs in it is simply there
         private static readonly Dictionary<string, Texture2D> RuneArt = new();
         private static readonly Color Steel = new Color32(186, 192, 208, 255);
         private static readonly Color Copper = new Color32(211, 138, 96, 255);
@@ -165,12 +166,16 @@ namespace BakAgain.UI.InGame {
                 _left.RemoveFromClassList(StillClass);
                 return;
             }
-            if (!still) {
+            if (!still || !_seenAny) {
+                _seenAny = true;
                 LastSeen.Clear();
                 LastSeen.AddRange(source.Children().Select(r => r.name));
             }
             if (!LastSeen.SequenceEqual(_shownRunes)) SetRunes(LastSeen, still);
         }
+
+        /// <summary>Another game is entered: the last one's symbols are not this one's.</summary>
+        public static void ForgetRunes() => _seenAny = false;
 
         private void SetRunes(List<string> running, bool still) {
             foreach (VisualElement old in _runes.Children().ToList()) {

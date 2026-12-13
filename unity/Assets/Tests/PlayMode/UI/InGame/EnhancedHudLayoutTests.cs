@@ -163,6 +163,38 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
             Assert.IsNull(_root.Q("enhanced-hud"), "the container is gone");
         }
 
+        // Review of v0.10.0: the last game's spell was shown for a moment in the next one, then ended.
+        [UnityTest]
+        public IEnumerator AnotherGamesSpellsAreNotShownAfterALoad() {
+            var glyph = new Texture2D(4, 4);
+            VisualElement Plaque(params string[] running) {
+                var row = new VisualElement { userData = 1 };
+                foreach (string n in running) {
+                    row.Add(new VisualElement { name = n, style = { backgroundImage = Background.FromSprite(
+                        Sprite.Create(glyph, new Rect(0, 0, 4, 4), Vector2.zero)) } });
+                }
+                return row;
+            }
+            int Shown(EnhancedCompassBar b) => b.Root.Query(className: "enhanced-compass__rune").ToList().Count;
+
+            EnhancedCompassBar.ForgetRunes();
+            var first = new EnhancedCompassBar();
+            _root.Add(first.Root);
+            first.ShowRunes(Plaque("test-light"));
+            Assert.AreEqual(1, Shown(first), "a spell running in the loaded game is there at once");
+            first.Dispose();
+
+            EnhancedCompassBar.ForgetRunes();
+            var second = new EnhancedCompassBar();
+            _root.Add(second.Root);
+            second.ShowRunes(Plaque());
+            Assert.AreEqual(0, Shown(second), "the other game's spell is not");
+            second.Dispose();
+            EnhancedCompassBar.ForgetRunes();
+            UnityEngine.Object.DestroyImmediate(glyph);
+            yield return null;
+        }
+
         [UnityTest]
         public IEnumerator AMissingElementMovesNothing() {
             _root.Q("imagebutton_48").name = "renamed-for-test";

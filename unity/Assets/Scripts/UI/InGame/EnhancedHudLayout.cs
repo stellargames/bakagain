@@ -98,14 +98,18 @@ namespace BakAgain.UI.InGame {
                 return;   // a spell cast on another screen then unrolls in sight, when the HUD is back
             }
             if (_session != null) _compass.Turn(unchecked((ushort)_session.Rotation));
-            if (!was) _pollClock = 0.25f;
+            _rings ??= new PortraitRingSet(_session, _elements.Portraits.Length, i => _root.Q(_elements.Portraits[i]));
+            if (!was) {
+                _rings.Refresh();
+                _pollClock = 0f;
+                return;   // the compass measures its text: it needs the layout of one frame in sight
+            }
             // ponytail: 4 Hz poll; switch to a party-stats change event if one appears.
             _pollClock -= Time.unscaledDeltaTime;
             if (_pollClock > 0f) {
                 return;
             }
             _pollClock = 0.25f;
-            _rings ??= new PortraitRingSet(_session, _elements.Portraits.Length, i => _root.Q(_elements.Portraits[i]));
             _rings.Refresh();
             if (_elements.SpellBar) _compass.ShowRunes(_root.Q(SpellRunes));
             if (_clock != null) {

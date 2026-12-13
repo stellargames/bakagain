@@ -49,6 +49,51 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.That(Net(0.9f), Is.LessThan(0.95f), "snow is darker");
         }
 
+        // Review of v0.10.0: in an HDR target sunlit snow is past 1, and the bend took it to black.
+        [UnityTest]
+        public IEnumerator AReachSquareOnGroundBrighterThanWhiteIsNotBlack() {
+            float[] got = new float[3];
+            float[] ground = { 0.02f, 1f, 1.5f };
+            bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
+            (float m, float bend) = ArenaBoardMarks.ReachBlend(1.3f, 0.73f, linear);
+            _root = new GameObject("reach square");
+            var cam = _root.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.allowHDR = true;
+            cam.cullingMask = 1 << 31;
+            var target = new RenderTexture(8, 8, 24, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear);
+            cam.targetTexture = target;
+            var square = new GameObject("square") { layer = 31 };
+            square.transform.SetParent(_root.transform, false);
+            square.transform.localPosition = new Vector3(0f, 0f, 2f);
+            var mesh = new Mesh {
+                vertices = new[] { new Vector3(-9, -9, 0), new Vector3(-9, 9, 0), new Vector3(9, 9, 0), new Vector3(9, -9, 0) },
+                colors = System.Linq.Enumerable.Repeat(new Color(m / 2f, m / 2f, m / 2f, 1f), 4).ToArray(),
+                triangles = new[] { 0, 1, 2, 0, 2, 3 },
+            };
+            square.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var material = new Material(Shader.Find("BakAgain/GroundLighten")) { renderQueue = 3000 };
+            material.SetFloat("_Bend", bend);
+            square.AddComponent<MeshRenderer>().sharedMaterial = material;
+            var read = new Texture2D(1, 1, TextureFormat.RGBAFloat, false, true);
+            for (int i = 0; i < ground.Length; i++) {
+                var c = new Color(ground[i], ground[i], ground[i], 1f);
+                cam.backgroundColor = linear ? c.gamma : c;
+                yield return null;
+                yield return new WaitForEndOfFrame();
+                RenderTexture.active = target;
+                read.ReadPixels(new Rect(4, 4, 1, 1), 0, 0);
+                RenderTexture.active = null;
+                got[i] = read.GetPixel(0, 0).r;
+            }
+            cam.targetTexture = null;
+            foreach (Object o in new Object[] { target, read, mesh, material }) Object.DestroyImmediate(o);
+            float net = m * (1f + bend - m * ground[0]);
+            Assert.That(got[0], Is.EqualTo(ground[0] * net).Within(0.004f), "dark ground lightened: the passes run in order");
+            Assert.That(got[2], Is.GreaterThan(0.1f), "not black");
+            Assert.That(got[2], Is.EqualTo(got[1]).Within(0.02f), "brighter than white reads as white");
+        }
+
         [Test]
         public void ClassicCombatDrawsNoMarksAndNoPlates() {
             _root = new GameObject("arena");
