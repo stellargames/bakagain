@@ -29,7 +29,7 @@ namespace BakAgain.Book {
         private readonly List<GameObject> _pageObjects = new();
 
         // Background's square-pixel size (BOOK.SCX extracts to 1280x960 = 4:3). Drives the page
-        // aspect and the book-pixel -> screen scaling. Modded backgrounds set their own size.
+        // aspect and the book-pixel -> screen scaling. A modded background's sidecar gives its size.
         private float _backgroundWidth = Canonical.BookWidth;
         private float _backgroundHeight = Canonical.BookHeight;
 
@@ -108,8 +108,9 @@ namespace BakAgain.Book {
         // with the font sized on the horizontal factor alone.
 
         public void SetBackground(Sprite background) {
-            _backgroundWidth = background.texture.width;
-            _backgroundHeight = background.texture.height;
+            // The size it is drawn at, not its pixels: a mod's sharper page shrank the pictures on it.
+            _backgroundWidth = background.DisplayWidth();
+            _backgroundHeight = background.DisplayHeight();
             backgroundImage.texture = background.texture;
             // Per page, though both BOOK_EVEN and BOOK_ODD are bound on the left (the odd one is
             // mirrored top to bottom). The facing page is this one, so their tops and bottoms line up.
@@ -171,7 +172,7 @@ namespace BakAgain.Book {
             float sy = pageHeight / BookSpaceHeight;
 
             // Render images. Sprites are already EGA-corrected (square pixels at the background's
-            // texture scale), so their native size times displayScale gives the correct on-screen
+            // scale), so their display size times displayScale gives the correct on-screen
             // size; positions use the same book->screen scaling as the text.
             foreach (BookImage bookImage in page.Images) {
                 if (bookImage.ImageNumber < 0 || bookImage.ImageNumber >= bookSprites.Length)
