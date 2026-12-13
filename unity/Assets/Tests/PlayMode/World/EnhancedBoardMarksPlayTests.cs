@@ -51,6 +51,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         // Review of v0.10.0: in an HDR target sunlit snow is past 1, and the bend took it to black.
         [UnityTest]
+        [Category("Graphics")] // reads what the GPU drew: CI runs these in the job with graphics
         public IEnumerator AReachSquareOnGroundBrighterThanWhiteIsNotBlack() {
             float[] got = new float[3];
             float[] ground = { 0.02f, 1f, 1.5f };
