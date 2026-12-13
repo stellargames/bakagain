@@ -180,14 +180,25 @@ namespace BakAgain.ResourceManagement {
         }
 
         /// <summary>
-        /// The folders searched, most specific first: the active language pack's, then
+        /// The folders searched, most specific first: the mods' own <c>Lang/&lt;locale&gt;</c> for the active
+        /// language (an art mod's version of a pack's lettered pictures), the language pack's, then
         /// <see cref="ModLayers.ContentRoots"/> (the dev folder when enabled, then the active mods).
         /// A pack is used whether or not mod overrides are.
         /// </summary>
         private static IEnumerable<string> Roots() {
             string pack = LanguagePacks.ActiveFolder();
-            if (pack != null && Directory.Exists(pack)) {
-                yield return pack;
+            if (pack != null) {
+                bool packFound = false;
+                foreach (string root in ModLayers.ContentRoots()) {
+                    string own = Path.Combine(root, "Lang", Path.GetFileName(pack));
+                    if (Directory.Exists(own)) {
+                        packFound |= own == pack;
+                        yield return own;
+                    }
+                }
+                if (!packFound && Directory.Exists(pack)) {
+                    yield return pack;
+                }
             }
             foreach (string root in ModLayers.ContentRoots()) {
                 yield return root;

@@ -70,6 +70,33 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
         }
 
         [Test]
+        public void AnArtModsLanguageFolderBeatsThePack_OnlyInThatLanguage() {
+            string art = Path.Combine(ModLayers.ModsRoot, "hd-art");
+            foreach (string folder in new[] { Path.Combine(art, "Lang", "xx", "SCX"), Path.Combine(art, "SCX"), Path.Combine(_mod, "Lang", "xx", "SCX") }) {
+                Directory.CreateDirectory(folder);
+                File.WriteAllText(Path.Combine(folder, "OPTIONS1.png"), "png");
+            }
+            File.WriteAllText(Path.Combine(_mod, "Lang", "xx", "SCX", "CREDITS.png"), "png");
+            File.WriteAllText(Path.Combine(art, "mod.json"),
+                "{\"schema\":1,\"id\":\"hd-art\",\"name\":\"hd\",\"version\":\"1.0.0\",\"kinds\":[\"sprites\"],\"modes\":[\"enhanced\",\"classic\"]}");
+            string mods = ModLayers.ModsRoot;
+            ModLayers.Reset();
+            ModLayers.ModsRootOverride = mods;
+            ModLayers.Initialize();
+            LanguagePacks.Reload();
+
+            Assert.AreEqual(Path.Combine(art, "Lang", "xx", "SCX", "OPTIONS1.png"), Located("OPTIONS1.SCX"));
+            Assert.AreEqual(Path.Combine(_mod, "Lang", "xx", "SCX", "CREDITS.png"), Located("CREDITS.SCX"), "what the art mod lacks comes from the pack");
+
+            BakResourceSettings.Language = "en";
+            LanguagePacks.Reload();
+            Assert.AreEqual(Path.Combine(art, "SCX", "OPTIONS1.png"), Located("OPTIONS1.SCX"));
+        }
+
+        private static string Located(string key) =>
+            new OverrideResourceLocator().Locate(key, typeof(Sprite), out var locations) ? locations[0].InternalId : null;
+
+        [Test]
         public void LanguageMod_OnlyInItsModes() {
             string mod = Path.Combine(ModLayers.ModsRoot, "lang-yy");
             Directory.CreateDirectory(Path.Combine(mod, "Lang", "yy"));
