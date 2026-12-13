@@ -507,6 +507,11 @@
 .enhanced-hud .req-gated-dim { opacity: 0.4; }
 .enhanced-hud__ring { position: absolute; left: -4%; top: -4%; right: -4%; bottom: -4%; color: rgba(14, 9, 6, 0.9); }
 .enhanced-hud__dot { position: absolute; width: 24%; height: 24%; background-size: contain; }
+/* Over the edge between a face and its health ring (inner edge at 44.8% of the face's box from the middle):
+   who the screen shows, or who a drop goes to, in the colours of HEADS.BMX #7 and #11. */
+.enhanced-portrait-band { position: absolute; left: 3.6%; top: 3.6%; right: 3.6%; bottom: 3.6%; border-width: 0; border-radius: 50%; }
+.enhanced-portrait-band--active { border-width: 8px; border-color: rgb(93, 101, 117); }
+.enhanced-portrait-band--receiver, .enhanced-portrait-band--flight { border-width: 8px; border-color: rgb(215, 0, 0); }
 
 /* Enhanced inventory (spec 2026-10-13, EnhancedInventoryLayout). The panel is 1200 units high at every
    aspect, so vertical px and percentages are of the window height. The REQ elements moved in here
@@ -516,17 +521,13 @@
 .enhanced-inv .enhanced-inv__field { flex-grow: 1; overflow: visible; }
 .enhanced-inv .enhanced-inv__sheet { position: absolute; left: 0; top: 0; width: 1600px; height: 1200px; transform-origin: 0 0; }
 .enhanced-inv .enhanced-inv__portraits { position: absolute; right: 1%; top: 3%; bottom: 20.5%; width: 19.5%; flex-direction: column; justify-content: space-between; align-items: center; }
-.enhanced-inv .enhanced-inv__portrait { width: 300px; height: 300px; align-items: center; justify-content: center; background-size: 100% 100%; }
+.enhanced-inv .enhanced-inv__portrait { width: 300px; height: 300px; align-items: center; justify-content: center; }
 .enhanced-inv .enhanced-inv__head { position: relative; width: 245px; height: 245px; }
 .enhanced-inv .enhanced-inv__name { position: absolute; bottom: -34px; font-size: 44px; white-space: nowrap; color: var(--ui-parchment); -unity-text-align: middle-center; }
 .enhanced-inv .enhanced-inv__portrait--target .enhanced-inv__head { scale: 1.06 1.06; }
 .enhanced-inv .enhanced-inv__portrait--target .enhanced-inv__name { color: rgb(255, 246, 220); }
-.enhanced-inv .enhanced-inv__portrait--hover { scale: 1.06 1.06; } /* the whole socket: a larger face alone covers the red rim */
-.enhanced-inv .enhanced-inv__portrait--hover .enhanced-inv__head { scale: 1 1; }
+.enhanced-inv .enhanced-inv__portrait--hover .enhanced-inv__head { scale: 1.12 1.12; }
 .enhanced-inv .enhanced-inv__portrait--holder { opacity: 0.45; }
-.enhanced-inv .enhanced-inv__portrait--active { border-width: 8px; border-radius: 50%; border-color: var(--ui-parchment); }
-/* After --active: a drop onto the member shown on the loot screen turns their rim red. */
-.enhanced-inv .enhanced-inv__portrait--receiver, .enhanced-inv .enhanced-inv__portrait--flight { border-width: 8px; border-radius: 50%; border-color: rgb(195, 0, 0); }
 .enhanced-inv .enhanced-inv__shade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.9); }
 .enhanced-inv .enhanced-inv__head .enhanced-inv__shade { border-radius: 50%; }
 .enhanced-inv .enhanced-inv__bar { position: absolute; left: 2.5%; right: 1.5%; bottom: 2.5%; height: 16%; flex-direction: row; align-items: center; padding: 0 18px; }
@@ -571,9 +572,8 @@
 .enhanced-cast .enhanced-cast__parch { flex-grow: 1; overflow: hidden; background-size: cover; }
 .enhanced-cast .enhanced-cast__parch .cast-info-line { color: var(--ui-ink); }
 .enhanced-cast .enhanced-cast__portraits { width: 296px; flex-shrink: 0; flex-direction: column; justify-content: space-around; align-items: center; margin-left: 16px; }
-.enhanced-cast .enhanced-cast__portrait { width: 280px; height: 280px; align-items: center; justify-content: center; background-size: 100% 100%; }
+.enhanced-cast .enhanced-cast__portrait { width: 280px; height: 280px; align-items: center; justify-content: center; }
 .enhanced-cast .enhanced-cast__head { position: relative; width: 228px; height: 228px; }
-.enhanced-cast .enhanced-cast__portrait--caster { border-width: 8px; border-radius: 50%; border-color: var(--ui-parchment); }
 .enhanced-cast .enhanced-cast__bar { height: 150px; flex-shrink: 0; margin-top: 16px; flex-direction: row; align-items: center; padding: 0 22px 0 66px; }
 .enhanced-cast .enhanced-cast__hint { flex-grow: 1; flex-shrink: 1; font-size: 36px; white-space: normal; color: var(--ui-edge); }
 .enhanced-cast .enhanced-cast__gem { background-size: 100% 100%; }

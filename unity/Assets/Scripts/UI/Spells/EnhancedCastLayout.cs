@@ -9,7 +9,7 @@ namespace BakAgain.UI.Spells {
     /// <summary>
     /// The Enhanced cast screen's full-window layout (TASK-878): the ring a stone on a marble bench at
     /// the left with the school stones under it, the spell text on parchment beside it, the casters
-    /// in stone sockets at the right and Exit at the bottom — the original's materials in HD.
+    /// at the right and Exit at the bottom — the original's materials in HD.
     /// </summary>
     /// <remarks>
     /// <para><b>Two sheets.</b> The faithful screen draws everything in the REQ's canonical frame and
@@ -22,7 +22,6 @@ namespace BakAgain.UI.Spells {
     /// (<c>.enhanced-cast*</c>); the only geometry here is fitting the two sheets.</para>
     /// </remarks>
     public sealed class EnhancedCastLayout {
-        public const string CasterClass = "enhanced-cast__portrait--caster";
         public const string ShownClass = "enhanced-cast__school--shown";
 
         /// <summary>The ring art's gem channel radius, as a fraction of its width (the art's channel: r 425 of 1100).</summary>
@@ -163,7 +162,6 @@ namespace BakAgain.UI.Spells {
             _combat = combat;
             for (int i = 0; i < 3; i++) {
                 VisualElement wrap = MovedElements.Box("enhanced-cast__portrait");
-                wrap.style.backgroundImage = EnhancedArt.Load("socket");
                 column.Add(wrap);
                 _portraits[i] = wrap;
                 VisualElement head = _root.Q(PortraitName(i));
@@ -233,6 +231,7 @@ namespace BakAgain.UI.Spells {
             _pendingFit = null;
             _rings?.Remove();
             _rings = null;
+            for (int i = 0; i < 3; i++) BakAgain.UI.InGame.PortraitRingView.RemoveBand(_root.Q(PortraitName(i)));
             ReleaseBench();
             _frame?.Release();
             _frame = null;
@@ -284,7 +283,8 @@ namespace BakAgain.UI.Spells {
         public void ShowCaster(int slot) {
             _casterSlot = slot;
             for (int i = 0; i < 3; i++) {
-                _portraits[i]?.EnableInClassList(CasterClass, i == slot);
+                BakAgain.UI.InGame.PortraitRingView.SetBand(_root.Q(PortraitName(i)),
+                    BakAgain.UI.InGame.PortraitRingView.ActiveBand, i == slot);
             }
             RefreshNames();
             SetCasterStats(_statsText);

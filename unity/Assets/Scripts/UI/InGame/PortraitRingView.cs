@@ -26,12 +26,43 @@ namespace BakAgain.UI.InGame {
             _ring = new VisualElement { pickingMode = PickingMode.Ignore };
             _ring.AddToClassList("enhanced-hud__ring");
             _ring.generateVisualContent += Draw;
-            _dots = new VisualElement { pickingMode = PickingMode.Ignore };
+            _dots = new VisualElement { name = DotsName, pickingMode = PickingMode.Ignore };
             _dots.AddToClassList("enhanced-hud__ring");
             // Over the face, not under it: the bezel covers the face art's stepped round border.
             head.Add(_ring);
+            head.Q(BandName)?.BringToFront();
             head.Add(_dots);
         }
+
+        private const string BandName = "portrait_band", DotsName = "portrait_dots";
+
+        /// <summary>The member a screen is showing: the original's steel blue ring (HEADS.BMX #7).</summary>
+        public const string ActiveBand = "enhanced-portrait-band--active";
+        /// <summary>Who a drop goes to: the original's red (#8-11), while the item is held over the portrait
+        /// and while it flies in. Two classes, as either can end first.</summary>
+        public const string ReceiverBand = "enhanced-portrait-band--receiver";
+        public const string FlightBand = "enhanced-portrait-band--flight";
+
+        /// <summary>
+        /// Marks a portrait, or takes the mark away: a slim band over the edge between the face and the
+        /// health ring, in the colour of the original's ring (owner, 2026-12-13). One look for the
+        /// inventory, the loot, the shop and the cast screen.
+        /// </summary>
+        public static void SetBand(VisualElement head, string kind, bool on) {
+            VisualElement band = head?.Q(BandName);
+            if (head == null || (band == null && !on)) return;
+            if (band == null) {
+                band = new VisualElement { name = BandName, pickingMode = PickingMode.Ignore };
+                band.AddToClassList("enhanced-portrait-band");
+                head.Add(band);
+            }
+            band.EnableInClassList(kind, on);
+            band.BringToFront();   // over a face added since, and under the condition icons
+            head.Q(DotsName)?.BringToFront();
+        }
+
+        /// <summary>For a screen giving its portraits back to the original layout.</summary>
+        public static void RemoveBand(VisualElement head) => head?.Q(BandName)?.RemoveFromHierarchy();
 
         public void Remove() { _ring.RemoveFromHierarchy(); _dots.RemoveFromHierarchy(); }
 
@@ -41,6 +72,7 @@ namespace BakAgain.UI.InGame {
             VisualElement head = _dots.parent;
             if (head != null && head.IndexOf(_dots) != head.childCount - 1) {
                 _ring.BringToFront();
+                head.Q(BandName)?.BringToFront();
                 _dots.BringToFront();
             }
             byte[] roster = _session.ActivePartyIndices;

@@ -3033,9 +3033,9 @@ namespace BakAgain.UI.Inventory {
             int slot = SideBySide ? _lootMember : ActivePortraitSlot();
             if (EnhancedApplied) {
                 for (int i = 0; i < 3; i++) {
-                    _enhanced.Portrait(i)?.EnableInClassList(EnhancedInventoryLayout.ActiveClass, i == slot);
+                    PortraitRingView.SetBand(_enhanced.Head(i), PortraitRingView.ActiveBand, i == slot);
                 }
-                slot = -1; // the socket's rim says it; the original's blue ring would cross the health rings
+                slot = -1; // the band says it; the original's own ring would cross the health ring
             }
             VisualElement host = slot < 0 ? null : Root?.Q($"hotspot_{slot + PortraitSlot1}");
             if (host == null) {
@@ -3074,7 +3074,7 @@ namespace BakAgain.UI.Inventory {
         private void ShowHoverCircle(int portraitSlot) {
             if (EnhancedApplied) {
                 RemoveHoverCircle(); // straight from one portrait to the next
-                _enhanced.Portrait(portraitSlot)?.AddToClassList(EnhancedInventoryLayout.ReceiverClass);
+                PortraitRingView.SetBand(_enhanced.Head(portraitSlot), PortraitRingView.ReceiverBand, true);
                 return;
             }
             VisualElement host = Root?.Q($"hotspot_{portraitSlot + PortraitSlot1}");
@@ -3092,7 +3092,7 @@ namespace BakAgain.UI.Inventory {
 
         private void RemoveHoverCircle() {
             for (int i = 0; EnhancedApplied && i < 3; i++) {
-                _enhanced.Portrait(i)?.RemoveFromClassList(EnhancedInventoryLayout.ReceiverClass);
+                PortraitRingView.SetBand(_enhanced.Head(i), PortraitRingView.ReceiverBand, false);
             }
             _hoverCircle?.RemoveFromHierarchy();
             _hoverCircle = null;
@@ -5342,10 +5342,9 @@ namespace BakAgain.UI.Inventory {
             // (INVENTOR.C:144-151, from the loop at :573). The window's "head" is off-screen.
             VisualElement ring = null;
             VisualElement head = chromeAction == WindowContainerImage ? null : Root?.Q($"hotspot_{chromeAction}");
-            VisualElement socket = EnhancedApplied ? _enhanced.Portrait(chromeAction - PortraitSlot1) : null;
-            if (socket != null) {
-                socket.AddToClassList(EnhancedInventoryLayout.FlightClass);
-                flyer.RegisterCallback<DetachFromPanelEvent>(_ => socket.RemoveFromClassList(EnhancedInventoryLayout.FlightClass));
+            if (head != null && EnhancedApplied) {
+                PortraitRingView.SetBand(head, PortraitRingView.FlightBand, true);
+                flyer.RegisterCallback<DetachFromPanelEvent>(_ => PortraitRingView.SetBand(head, PortraitRingView.FlightBand, false));
             } else if (head != null) {
                 ring = CreateCircleOverlay("flight_ring");
                 head.Add(ring);

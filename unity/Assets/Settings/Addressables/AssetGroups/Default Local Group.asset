@@ -75,11 +75,6 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 42bf2b69887535815bfa57eeebaf11b4
-    m_Address: Enhanced/Stone/socket
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4fc1f277fc9a0c59eb4dceb44a33923a
     m_Address: Enhanced/Sky/moon_large
     m_ReadOnly: 0

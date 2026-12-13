@@ -338,25 +338,25 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
             Set("_dropOnContainerWindow", false);
             Call("FlyDroppedItemTo", target, null);
 
-            // Enhanced marks the portrait's socket: the original's rings cross its health rings (owner, 2026-12-13).
+            // Enhanced draws a band between face and health ring: the original's own rings cross it (owner, 2026-12-13).
             Assert.IsNull(head.Q("flight_ring"), "no original ring on the face");
-            Assert.IsNotNull(_root.Q(className: EnhancedInventoryLayout.FlightClass), "the target's rim is red while the item flies");
+            Assert.IsNotNull(_root.Q(className: BakAgain.UI.InGame.PortraitRingView.FlightBand), "the target's band is red while the item flies");
             _root.Q("drop_flight")?.RemoveFromHierarchy();
-            Assert.IsNull(_root.Q(className: EnhancedInventoryLayout.FlightClass), "and not after");
+            Assert.IsNull(_root.Q(className: BakAgain.UI.InGame.PortraitRingView.FlightBand), "and not after");
         }
 
         /// <summary>The original's blue and red rings stay off the Enhanced portraits (owner, 2026-12-13).</summary>
         [Test]
-        public void TheRims_NotTheOriginalRings_MarkTheActiveMemberAndTheReceiver() {
+        public void TheBands_NotTheOriginalRings_MarkTheActiveMemberAndTheReceiver() {
             Call("UpdateActiveMemberCircle");
             Assert.IsNull(_root.Q("active_member_circle"));
 
             Call("ShowHoverCircle", 1);
             Call("ShowHoverCircle", 2);
             Assert.IsNull(_root.Q("hover_circle"));
-            Assert.AreEqual(1, _root.Query(className: EnhancedInventoryLayout.ReceiverClass).ToList().Count, "one receiver at a time");
+            Assert.AreEqual(1, _root.Query(className: BakAgain.UI.InGame.PortraitRingView.ReceiverBand).ToList().Count, "one receiver at a time");
             Call("RemoveHoverCircle");
-            Assert.IsNull(_root.Q(className: EnhancedInventoryLayout.ReceiverClass));
+            Assert.IsNull(_root.Q(className: BakAgain.UI.InGame.PortraitRingView.ReceiverBand));
         }
 
         /// <summary>

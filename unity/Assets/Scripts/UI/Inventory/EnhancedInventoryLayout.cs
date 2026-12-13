@@ -23,13 +23,6 @@ namespace BakAgain.UI.Inventory {
         public const string TargetClass = "enhanced-inv__portrait--target";
         public const string HolderClass = "enhanced-inv__portrait--holder";
         public const string HoverClass = "enhanced-inv__portrait--hover";
-        /// <summary>Whose pack or paperdoll is shown: a bright ring at the socket's rim, outside the
-        /// health and stamina rings that cover the original's ring on the face.</summary>
-        public const string ActiveClass = "enhanced-inv__portrait--active";
-        /// <summary>Who a drop goes to: the same rim in red, while the item is held over the portrait and
-        /// while it flies in. Two classes, as either can end first.</summary>
-        public const string ReceiverClass = "enhanced-inv__portrait--receiver";
-        public const string FlightClass = "enhanced-inv__portrait--flight";
         public const string ShadeClass = "enhanced-inv__shade";
 
         private static readonly string[] PortraitNames = { "hotspot_2", "hotspot_3", "hotspot_4" };
@@ -95,7 +88,7 @@ namespace BakAgain.UI.Inventory {
             }
 
             // The casting screen's materials: one slab of dark marble, the item field held in a stone
-            // frame strapped down with copper, the members in stone sockets, stone buttons.
+            // frame strapped down with copper, stone buttons.
             _layout = MovedElements.Box("enhanced-inv");
             _layout.name = "enhanced-inv";
             _layout.style.backgroundImage = EnhancedArt.Load("marble");
@@ -117,7 +110,6 @@ namespace BakAgain.UI.Inventory {
 
             for (int i = 0; i < 3; i++) {
                 VisualElement wrap = MovedElements.Box("enhanced-inv__portrait");
-                wrap.style.backgroundImage = EnhancedArt.Load("socket");
                 column.Add(wrap);
                 _portraits[i] = wrap;
                 _moved.Move(_root.Q(PortraitNames[i]), wrap, "enhanced-inv__head", clearSize: true);
@@ -176,6 +168,7 @@ namespace BakAgain.UI.Inventory {
                 return;
             }
             RemoveRings();
+            for (int i = 0; i < 3; i++) PortraitRingView.RemoveBand(Head(i));
             VisualElement useButton = _root.Q(UseName);
             if (useButton != null) useButton.style.display = StyleKeyword.Null;
             _frame?.Release();
@@ -359,6 +352,9 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>The portrait's wrapper (head + name), for the state classes.</summary>
         public VisualElement Portrait(int slot) => slot is >= 0 and < 3 ? _portraits[slot] : null;
+
+        /// <summary>The portrait's face, for <see cref="PortraitRingView.SetBand"/>.</summary>
+        public VisualElement Head(int slot) => slot is >= 0 and < 3 ? _root.Q(PortraitNames[slot]) : null;
 
         /// <summary>Shows <paramref name="text"/> under a portrait instead of the member's name; null
         /// puts the name back.</summary>
