@@ -51,6 +51,23 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
             Assert.Greater(_texture.mipmapCount, 1, "mipmapped, or a 2x image drawn small aliases");
         }
 
+        // The cutscene buffers hold raw palette values: read as sRGB, a mod's DIALOG.SCX came out much too dark.
+        [Test]
+        public void ACutscenePictureIsReadRawAndAMenusIsNot([Values(0f, 165f)] float displayWidth) {
+            _texture = OverrideResourceProvider.DecodeOverride("DIALOG.SCX", Png(330, 336), displayWidth, linear: true);
+            Assert.IsFalse(_texture.isDataSRGB, "raw for a cutscene");
+            Object.DestroyImmediate(_texture);
+            _texture = OverrideResourceProvider.DecodeOverride("DIALOG.SCX", Png(330, 336), displayWidth);
+            Assert.IsTrue(_texture.isDataSRGB, "sRGB for the UI");
+        }
+
+        // ScxTileBaker reads OPTIONS0.SCX's palette indices; a mod's PNG was parsed as JSON for it, with a warning.
+        [Test]
+        public void APngIsNoOverrideForPaletteIndices() {
+            Assert.IsFalse(OverrideResourceLocator.TryMapKey("OPTIONS0.SCX", typeof(GameData.Resources.Image.BackgroundImage), out _, out _));
+            Assert.IsTrue(OverrideResourceLocator.TryMapKey("OPTIONS0.SCX", typeof(Sprite), out _, out _));
+        }
+
         // Every image the extractor writes has a sidecar, so a modder's same-size edit keeps one: it
         // must stay pixel-sharp (code review of 0.8.5).
         [Test]

@@ -113,6 +113,11 @@ namespace BakAgain.ResourceManagement {
                 _ => ".json"
             };
 
+            // Asked for as palette indices (ScxTileBaker): a PNG has none, so the original answers.
+            if (newExtension == ".png" && typeof(GameData.Resources.Image.ImageResource).IsAssignableFrom(type)) {
+                return false;
+            }
+
             filenames = new[] { Path.GetFileNameWithoutExtension(filename) + newExtension };
             directory = Path.Join(extension[1..].ToUpperInvariant(), dirName);
             return true;

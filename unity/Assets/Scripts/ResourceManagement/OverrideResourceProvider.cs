@@ -335,7 +335,10 @@ namespace BakAgain.ResourceManagement {
         }
 
         private static void LoadIndexedTexture(ProvideHandle provideHandle) {
-            Texture2D texture = LoadTextureInternal(provideHandle);
+            // The cutscene buffers hold raw palette values (CutsceneState: RenderTextureReadWrite.Linear),
+            // so the picture must be read raw too, or it is converted once and drawn much too dark.
+            string path = provideHandle.ResourceManager.TransformInternalId(provideHandle.Location);
+            Texture2D texture = LoadTextureInternal(provideHandle, SidecarDisplayWidth(path), linear: true);
             Vector2 scale = LoadScaleInternal(provideHandle);
             var image = texture ? new IndexedTexture(texture, scale) : null;
 
@@ -357,8 +360,8 @@ namespace BakAgain.ResourceManagement {
         /// mod). Every image the extractor writes has a sidecar, so having one is not enough: a same-size
         /// edit stays sharp. Null when the bytes are not a PNG/JPG.
         /// </summary>
-        internal static Texture2D DecodeOverride(string key, byte[] bytes, float displayWidth) {
-            var texture = new Texture2D(0, 0) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = key };
+        internal static Texture2D DecodeOverride(string key, byte[] bytes, float displayWidth, bool linear = false) {
+            var texture = new Texture2D(1, 1, TextureFormat.RGBA32, mipChain: false, linear) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = key };
             if (!texture.LoadImage(bytes)) {
                 UnityObjectUtil.Destroy(texture);
                 return null;
@@ -366,7 +369,7 @@ namespace BakAgain.ResourceManagement {
             if (displayWidth <= 0f || texture.width <= displayWidth + 0.5f) {
                 return texture;
             }
-            var smooth = new Texture2D(texture.width, texture.height, TextureFormat.RGBA32, mipChain: true) {
+            var smooth = new Texture2D(texture.width, texture.height, TextureFormat.RGBA32, mipChain: true, linear) {
                 filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, name = key,
             };
             smooth.LoadImage(bytes);
@@ -411,19 +414,20 @@ namespace BakAgain.ResourceManagement {
             public double VaryColor { get; set; }
         }
 
-        /// <param name="displayWidth">The width a sprite is drawn at (its sidecar), 0 for a texture: only a
-        /// sprite is drawn by the UI at a size other than its pixels.</param>
-        private static Texture2D LoadTextureInternal(ProvideHandle provideHandle, float displayWidth = 0f) {
+        /// <param name="displayWidth">The width a sprite or a cutscene picture is drawn at (its sidecar), 0 for a
+        /// texture: only those are drawn at a size other than their pixels.</param>
+        /// <param name="linear">Read the pixels raw, not as sRGB.</param>
+        private static Texture2D LoadTextureInternal(ProvideHandle provideHandle, float displayWidth = 0f, bool linear = false) {
             string path = provideHandle.ResourceManager.TransformInternalId(provideHandle.Location);
             byte[] bytes = File.ReadAllBytes(path);
             string key = provideHandle.Location.PrimaryKey;
             if (!OverrideResourceLocator.IsBuiltInAddress(key)) {
-                return DecodeOverride(key, bytes, displayWidth)
+                return DecodeOverride(key, bytes, displayWidth, linear)
                     ?? throw new InvalidDataException($"Override image '{path}' is not a decodable PNG/JPG (LoadImage failed).");
             }
             // A replacement for a built-in texture samples the way the built-in does.
-            (TextureWrapMode wrap, bool linear) = BuiltInSamplingOf(key);
-            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, mipChain: true, linear) {
+            (TextureWrapMode wrap, bool builtInLinear) = BuiltInSamplingOf(key);
+            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, mipChain: true, builtInLinear) {
                 filterMode = FilterMode.Bilinear, wrapMode = wrap, anisoLevel = 1, name = key,
             };
             if (!texture.LoadImage(bytes)) {
