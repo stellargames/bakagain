@@ -104,6 +104,16 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
         }
 
         [Test]
+        public void ThePurse_ShowsGoldAndSilver_AndLeavesTheOriginalElementClean() {
+            VisualElement purse = _root.Q("hotspot_34");
+            _layout.SetMoney(18345);
+            Assert.AreEqual("1834", purse.Q<Label>("inventory_money").text, "ten royals to the sovereign");
+            Assert.AreEqual("5", purse.Q<Label>("inventory_money_silver").text);
+            _layout.Revert();
+            Assert.AreEqual(0, purse.childCount, "Classic draws its own readout");
+        }
+
+        [Test]
         public void DraggingLootOverAMemberShowsNoLabel_AGiveStillSaysGiveTo() {
             Set("_dragSlot", 0);
             Call("ShowHoverLabel", 1);

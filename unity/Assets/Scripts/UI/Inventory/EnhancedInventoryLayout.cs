@@ -41,7 +41,7 @@ namespace BakAgain.UI.Inventory {
         private readonly string[] _nameOverrides = new string[3];
         private PortraitRingSet _rings;
         private Label _hint;
-        private VisualElement _purseCanvas;
+        private Label _gold, _silver;
         private bool _warned;
 
         public EnhancedInventoryLayout(VisualElement root, GameSession session) {
@@ -118,21 +118,12 @@ namespace BakAgain.UI.Inventory {
                 wrap.Add(_names[i]);
             }
             _moved.Move(_root.Q(WindowName), bar, "enhanced-inv__window", clearSize: false);
-            // The purse looks as the original's does (owner, 2026-11-23): a window onto the screen's own
-            // backdrop (INVENTOR.SCX's black strip with the coin pile) at the purse's REQ place, clipped
-            // to the purse, so the classic readout draws into it at its own layout position.
+            // The purse is a hole sunk in the marble, a pile of the original's coins and a number for
+            // gold and for silver (owner, 2026-12-13), in place of INVENTOR.SCX's bordered strip.
             VisualElement purse = _root.Q(PurseName);
-            float purseLeft = purse.style.left.value.value, purseTop = purse.style.top.value.value;
-            _moved.Move(purse, bar, "enhanced-inv__purse", clearSize: false);
-            _purseCanvas = new VisualElement { name = "enhanced-inv-purse-canvas", pickingMode = PickingMode.Ignore };
-            _purseCanvas.AddToClassList("enhanced-inv__purse-canvas");
-            _purseCanvas.style.left = -purseLeft;
-            _purseCanvas.style.top = -purseTop;
-            if (CanonicalStage.TryGetFrame(reqStage, out GameData.Resources.Layout.DesignFrame stageFrame, out _)) {
-                _purseCanvas.style.width = stageFrame.Width;
-                _purseCanvas.style.height = stageFrame.Height;
-            }
-            purse.Add(_purseCanvas);
+            _moved.Move(purse, bar, "enhanced-inv__purse", clearSize: true);
+            _gold = Coins(purse, GameData.Resources.Inventory.InventoryTransfer.GoldSovereignId, "inventory_money");
+            _silver = Coins(purse, GameData.Resources.Inventory.InventoryTransfer.SilverRoyalId, "inventory_money_silver");
             _hint = new Label { name = "enhanced_inv_hint", pickingMode = PickingMode.Ignore };
             _hint.AddToClassList("enhanced-inv__hint");
             bar.Add(_hint);
@@ -175,13 +166,13 @@ namespace BakAgain.UI.Inventory {
             _frame = null;
             _frameBox = null;
             _moved.RestoreAll();
-            _purseCanvas?.RemoveFromHierarchy();
+            _root.Q(PurseName)?.Clear();
             if (_reqStage != null) {
                 _reqStage.style.display = StyleKeyword.Null;
             }
             _layout.RemoveFromHierarchy();
             _layout = _field = Sheet = _reqStage = GetAll = ShareAll = null;
-            _purseCanvas = null;
+            _gold = _silver = null;
             _hint = null;
             Array.Clear(_portraits, 0, 3);
             Array.Clear(_names, 0, 3);
@@ -332,15 +323,22 @@ namespace BakAgain.UI.Inventory {
             return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
-        /// <summary>Where the money readout draws: the stage's own coordinates, seen through the purse.
-        /// Copies the stage's backdrop each time, since that loads on its own.</summary>
-        public VisualElement PurseCanvas {
-            get {
-                if (_purseCanvas != null && _reqStage != null) {
-                    _purseCanvas.style.backgroundImage = _reqStage.style.backgroundImage;
-                }
-                return _purseCanvas;
-            }
+        private static Label Coins(VisualElement purse, int objectId, string name) {
+            var pile = new BakAgain.UI.ArchiveImage("INVSHP1.BMX#" + objectId) { sizeToImage = false, pickingMode = PickingMode.Ignore };
+            pile.AddToClassList("enhanced-inv__coins");
+            purse.Add(pile);
+            var amount = new Label { name = name, pickingMode = PickingMode.Ignore };
+            amount.AddToClassList("enhanced-inv__amount");
+            amount.style.color = InventoryTextStyle.DefaultTextColor;
+            purse.Add(amount);
+            return amount;
+        }
+
+        /// <param name="partyMoneyInRoyals">The session's purse, ten royals to the sovereign.</param>
+        public void SetMoney(int partyMoneyInRoyals) {
+            if (!Applied) return;
+            _gold.text = GameData.Money.MoneyFormatter.Sovereigns(partyMoneyInRoyals).ToString();
+            _silver.text = GameData.Money.MoneyFormatter.Royals(partyMoneyInRoyals).ToString();
         }
 
         public void SetHint(string text) {
