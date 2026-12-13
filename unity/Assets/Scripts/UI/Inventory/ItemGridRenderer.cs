@@ -101,9 +101,10 @@ namespace BakAgain.UI.Inventory {
         public int ShelfVisibleRows { get; private set; }
 
         // The Enhanced loot's two grids share the item field's seven full-size columns (TASK-1262,
-        // owner 2026-12-13): two for the loot, two for the member's paperdoll and three for the pack.
-        private const int SideLootColumns = 2;
-        private const int SidePackColumns = 3;
+        // owner 2026-12-13): three for the loot, as two made half the chests scroll, two for the member's
+        // paperdoll and two for the pack.
+        private const int SideLootColumns = 3;
+        private const int SidePackColumns = 2;
 
         /// <summary>Between the paperdoll and the pack on the Enhanced loot, in canonical units: the
         /// field has no room for <see cref="InventoryLayout.MemberShiftX"/> beside seven columns.</summary>

@@ -10,7 +10,7 @@ namespace BakAgain.UI.Inventory {
     /// left, beside the container window, and a member's pack on the right, beside the portraits
     /// (TASK-944), in the one stone frame, instead of the original's one-at-a-time view and its
     /// container toggle. Items are the size they are on every other screen (TASK-1262, owner
-    /// 2026-12-13): the loot gets two columns, the member's paperdoll and pack five, and a side that
+    /// 2026-12-13): the loot gets three columns, the member's paperdoll and pack four, and a side that
     /// holds more than its four rows scrolls.
     ///
     /// <para><b>Nothing here decides a rule.</b> One side is the faithful screen's live
@@ -81,7 +81,7 @@ namespace BakAgain.UI.Inventory {
         }
 
         /// <summary>The container's items against its capacity (owner, TASK-944), on its picture: the
-        /// loot's two columns leave no free corner (TASK-1262). The capacity binds long before 28 slots do: a container whose
+        /// loot's columns leave no free corner (TASK-1262). The capacity binds long before 28 slots do: a container whose
         /// <c>itemCount == itemCapacity</c> refuses outright (CMBINV.C:633), and bodies hold 2-8.</summary>
         private void ShowLootCount() {
             VisualElement window = _enhanced.ContainerWindow;

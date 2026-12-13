@@ -14,8 +14,8 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
     /// <summary>
     /// The Enhanced side-by-side loot (TASK-944): the pack beside the portraits and the loot beside the
-    /// container window, at the size items have on every other screen (TASK-1262, owner 2026-12-13): two
-    /// columns of loot, two of paperdoll and three of pack, scrolling when a side holds more.
+    /// container window, at the size items have on every other screen (TASK-1262, owner 2026-12-13): three
+    /// columns of loot, two of paperdoll and two of pack, scrolling when a side holds more.
     /// </summary>
     public class EnhancedLootGridTests {
         private const byte Rock = 1, Sword = 2, Armour = 3;
@@ -65,7 +65,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
             Render(Chest(), InventoryLayoutMode.Loot, sideBySide: true, loot);
             var layout = new InventoryLayout();
 
-            Assert.AreEqual(2, (int)(loot.ContentRect.width / layout.GridArea.Grid.CellWidth.Value), "two columns of loot");
+            Assert.AreEqual(3, (int)(loot.ContentRect.width / layout.GridArea.Grid.CellWidth.Value), "three columns of loot");
             const float gapShare = 0.026f; // InventoryMenu.HalfGapShare, the frame's middle bar
             Assert.LessOrEqual(pack.ContentRect.width + loot.ContentRect.width,
                 layout.FullItemsBox.Width.Value * (1f - gapShare), "no shrinking to fit across");
@@ -105,10 +105,10 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
         [Test]
         public void LootThatFits_DoesNotScroll_AndLootThatDoesNot_HidesNothing() {
             RuntimeContainer chest = Chest();
-            Fill(chest, Enumerable.Repeat(Rock, 8).ToArray());
+            Fill(chest, Enumerable.Repeat(Rock, 12).ToArray());
             var renderer = new ItemGridRenderer();
             Render(chest, InventoryLayoutMode.Loot, sideBySide: true, renderer);
-            Assert.IsNull(renderer.ShelfContent, "eight one-slot items fill two columns of four");
+            Assert.IsNull(renderer.ShelfContent, "twelve one-slot items fill three columns of four");
 
             // Past even the original's 28 slots: nine suits of armour are 36.
             RuntimeContainer crammed = Chest();
