@@ -143,6 +143,20 @@ public class ModArchiveTests : IDisposable {
         Assert.True(ModArchive.ValidateZip(Zip(f, "ok.zip")).Ok);
     }
 
+    // TASK-1298: a JPG's transparency is a PNG beside it.
+    [Fact]
+    public void Validate_MaskNeedsItsJpg() {
+        var f = Good();
+        f["SCX/FRAME.mask.png"] = "png";
+        ModValidation v = ModArchive.ValidateZip(Zip(f));
+        Assert.Contains(v.Errors, e => e.Contains("FRAME.mask.png"));
+        f["SCX/FRAME.jpg"] = "jpg";
+        f["BMX/Z01SLOT0/7.jpg"] = "jpg";
+        f["BMX/Z01SLOT0/7.front.png"] = "png";
+        v = ModArchive.ValidateZip(Zip(f, "ok.zip"));
+        Assert.True(v.Ok, string.Join("; ", v.Errors));
+    }
+
     [Fact]
     public void Validate_ClassicWithSunVariants_Warning() {
         var f = Good();

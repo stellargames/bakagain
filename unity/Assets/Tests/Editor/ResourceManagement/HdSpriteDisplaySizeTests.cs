@@ -61,6 +61,44 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
             Assert.IsTrue(_texture.isDataSRGB, "sRGB for the UI");
         }
 
+        // TASK-1298: a mod's big pictures as JPG, the transparency in a grey PNG beside it.
+        [Test]
+        public void AJpgTakesItsTransparencyFromItsMask([Values(0f, 8f)] float displayWidth, [Values] bool linear) {
+            byte[] jpg = Encoded(16, _ => Color.red, t => t.EncodeToJPG(95)), mask = Encoded(16, x => x < 8 ? Color.black : Color.white, t => t.EncodeToPNG());
+            _texture = OverrideResourceProvider.DecodeOverride("DIALOG.SCX", jpg, displayWidth, linear, mask);
+
+            Assert.AreEqual(0, ((Color32)_texture.GetPixel(2, 8)).a, "black is see-through");
+            Assert.AreEqual(255, ((Color32)_texture.GetPixel(13, 8)).a, "white is solid");
+            Assert.Greater(_texture.GetPixel(13, 8).r, 0.95f, "the JPG's own colour");
+            Assert.AreEqual(displayWidth > 0, _texture.mipmapCount > 1, "still mipmapped when drawn smaller");
+            Assert.AreEqual(!linear, _texture.isDataSRGB, "still in its colour space");
+        }
+
+        [Test]
+        public void AMaskOfAnotherSizeIsRefused() =>
+            Assert.IsNull(OverrideResourceProvider.DecodeOverride("DIALOG.SCX", Encoded(16, _ => Color.red, t => t.EncodeToJPG()), 0f, mask: Png(8, 8)));
+
+        [Test]
+        public void AModsJpgIsFoundAfterItsPngAndOnlyAJpgHasAMask() {
+            OverrideResourceLocator.TryMapKey("ACT002.BMX#0", typeof(Sprite), out _, out var names);
+            CollectionAssert.AreEqual(new[] { "0.png", "0.jpg" }, names);
+            _dir = Path.Combine(Path.GetTempPath(), "bak-t1298-" + System.Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(_dir);
+            File.WriteAllBytes(Path.Combine(_dir, "0.mask.png"), new byte[] { 1 });
+            Assert.IsNotNull(OverrideResourceProvider.ReadMask(Path.Combine(_dir, "0.jpg")));
+            Assert.IsNull(OverrideResourceProvider.ReadMask(Path.Combine(_dir, "0.png")));
+        }
+
+        private static byte[] Encoded(int size, System.Func<int, Color> column, System.Func<Texture2D, byte[]> encode) {
+            var t = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            for (int i = 0; i < size * size; i++) {
+                t.SetPixel(i % size, i / size, column(i % size));
+            }
+            byte[] bytes = encode(t);
+            Object.DestroyImmediate(t);
+            return bytes;
+        }
+
         // ScxTileBaker reads OPTIONS0.SCX's palette indices; a mod's PNG was parsed as JSON for it, with a warning.
         [Test]
         public void APngIsNoOverrideForPaletteIndices() {

@@ -358,11 +358,11 @@ namespace BakAgain.ResourceManagement {
         /// a sharper image, wider than the <paramref name="displayWidth"/> its sidecar gives, is drawn
         /// SMALLER than its pixels, so it is mipmapped and trilinear, or its edges alias (enhanced-icons
         /// mod). Every image the extractor writes has a sidecar, so having one is not enough: a same-size
-        /// edit stays sharp. Null when the bytes are not a PNG/JPG.
+        /// edit stays sharp. Null when <see cref="DecodeInto"/> fails.
         /// </summary>
-        internal static Texture2D DecodeOverride(string key, byte[] bytes, float displayWidth, bool linear = false) {
+        internal static Texture2D DecodeOverride(string key, byte[] bytes, float displayWidth, bool linear = false, byte[] mask = null) {
             var texture = new Texture2D(1, 1, TextureFormat.RGBA32, mipChain: false, linear) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = key };
-            if (!texture.LoadImage(bytes)) {
+            if (!DecodeInto(texture, bytes, mask)) {
                 UnityObjectUtil.Destroy(texture);
                 return null;
             }
@@ -372,9 +372,49 @@ namespace BakAgain.ResourceManagement {
             var smooth = new Texture2D(texture.width, texture.height, TextureFormat.RGBA32, mipChain: true, linear) {
                 filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, name = key,
             };
-            smooth.LoadImage(bytes);
+            DecodeInto(smooth, bytes, mask);
             UnityObjectUtil.Destroy(texture);
             return smooth;
+        }
+
+        /// <summary>
+        /// Read a picture into <paramref name="texture"/>, keeping its mip chain and colour space. A JPG has no
+        /// transparency, so <paramref name="mask"/>, a grey PNG of the same size, gives it: white is solid. False
+        /// when either is not a PNG/JPG or their sizes differ.
+        /// </summary>
+        internal static bool DecodeInto(Texture2D texture, byte[] bytes, byte[] mask) {
+            if (!texture.LoadImage(bytes)) {
+                return false;
+            }
+            if (mask == null) {
+                return true;
+            }
+            var alpha = new Texture2D(1, 1, TextureFormat.RGBA32, mipChain: false);
+            try {
+                if (!alpha.LoadImage(mask) || alpha.width != texture.width || alpha.height != texture.height) {
+                    return false;
+                }
+                Color32[] pixels = texture.GetPixels32(), masks = alpha.GetPixels32();
+                for (int i = 0; i < pixels.Length; i++) {
+                    pixels[i].a = masks[i].r;
+                }
+                // LoadImage makes a JPG's texture RGB24.
+                texture.Reinitialize(texture.width, texture.height, TextureFormat.RGBA32, texture.mipmapCount > 1);
+                texture.SetPixels32(pixels);
+                texture.Apply();
+                return true;
+            } finally {
+                UnityObjectUtil.Destroy(alpha);
+            }
+        }
+
+        /// <summary>The transparency beside a JPG, <c>&lt;i&gt;.mask.png</c>, or null: a PNG has its own.</summary>
+        internal static byte[] ReadMask(string path) {
+            if (!string.Equals(Path.GetExtension(path), ".jpg", StringComparison.OrdinalIgnoreCase)) {
+                return null;
+            }
+            string mask = Path.ChangeExtension(path, ".mask.png");
+            return File.Exists(mask) ? File.ReadAllBytes(mask) : null;
         }
 
         /// <summary>
@@ -420,19 +460,20 @@ namespace BakAgain.ResourceManagement {
         private static Texture2D LoadTextureInternal(ProvideHandle provideHandle, float displayWidth = 0f, bool linear = false) {
             string path = provideHandle.ResourceManager.TransformInternalId(provideHandle.Location);
             byte[] bytes = File.ReadAllBytes(path);
+            byte[] mask = ReadMask(path);
             string key = provideHandle.Location.PrimaryKey;
             if (!OverrideResourceLocator.IsBuiltInAddress(key)) {
-                return DecodeOverride(key, bytes, displayWidth, linear)
-                    ?? throw new InvalidDataException($"Override image '{path}' is not a decodable PNG/JPG (LoadImage failed).");
+                return DecodeOverride(key, bytes, displayWidth, linear, mask)
+                    ?? throw new InvalidDataException($"Override image '{path}' is not a decodable PNG/JPG, or its mask is not a PNG of the same size.");
             }
             // A replacement for a built-in texture samples the way the built-in does.
             (TextureWrapMode wrap, bool builtInLinear) = BuiltInSamplingOf(key);
             var texture = new Texture2D(2, 2, TextureFormat.RGBA32, mipChain: true, builtInLinear) {
                 filterMode = FilterMode.Bilinear, wrapMode = wrap, anisoLevel = 1, name = key,
             };
-            if (!texture.LoadImage(bytes)) {
+            if (!DecodeInto(texture, bytes, mask)) {
                 UnityObjectUtil.Destroy(texture);
-                throw new InvalidDataException($"Override image '{path}' is not a decodable PNG/JPG (LoadImage failed).");
+                throw new InvalidDataException($"Override image '{path}' is not a decodable PNG/JPG, or its mask is not a PNG of the same size.");
             }
 
             return texture;

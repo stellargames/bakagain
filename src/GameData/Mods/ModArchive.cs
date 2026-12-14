@@ -29,6 +29,7 @@ public static class ModArchive {
     private static readonly string[] FixedFolders = { "SCX", "BMX", "Lang", "Resources", "ObjectInfo", "Creatures" };
     private static readonly string[] AllowedExtensions = { ".png", ".jpg", ".json", ".po", ".ttf", ".otf", ".bdf", ".sf2" };
     private static readonly Regex SunVariant = new(@"^BMX/([^/]+)/(\d+)\.(front|left|right|back)\.png\z");
+    private static readonly Regex Mask = new(@"^(.+)\.mask\.png\z");
     private static readonly Regex DataFolder = new("^[A-Z0-9]+\\z");
     private static readonly Regex DriveLetter = new("^[A-Za-z]:");
 
@@ -272,8 +273,13 @@ public static class ModArchive {
         var present = new HashSet<string>(files);
         foreach (string n in files) {
             Match m = SunVariant.Match(n);
-            if (m.Success && !present.Contains($"BMX/{m.Groups[1].Value}/{m.Groups[2].Value}.png")) {
+            string picture = $"BMX/{m.Groups[1].Value}/{m.Groups[2].Value}";
+            if (m.Success && !present.Contains(picture + ".png") && !present.Contains(picture + ".jpg")) {
                 errors.Add($"sun variant has no {m.Groups[2].Value}.png next to it: {n}");
+            }
+            m = Mask.Match(n);
+            if (m.Success && !present.Contains(m.Groups[1].Value + ".jpg")) {
+                errors.Add($"mask has no .jpg next to it: {n}");
             }
         }
         if (manifest != null && manifest.Modes.Contains(ModMode.Classic) && files.Any(n => SunVariant.IsMatch(n))) {
@@ -287,7 +293,7 @@ public static class ModArchive {
             } else {
                 // A target is an image under SCX/ or BMX/ (a sun variant is not one), named without its extension.
                 var withoutExt = new HashSet<string>(files
-                    .Where(f => (f.StartsWith("SCX/") || f.StartsWith("BMX/")) && !SunVariant.IsMatch(f) && (f.EndsWith(".png") || f.EndsWith(".jpg")))
+                    .Where(f => (f.StartsWith("SCX/") || f.StartsWith("BMX/")) && !SunVariant.IsMatch(f) && !Mask.IsMatch(f) && (f.EndsWith(".png") || f.EndsWith(".jpg")))
                     .Select(f => f.Substring(0, f.Length - Path.GetExtension(f).Length)));
                 foreach (var a in aliases) {
                     if (UnsafePath(a.Key) || UnsafePath(a.Value)) errors.Add($"alias '{a.Key}' has an unsafe path");

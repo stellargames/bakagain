@@ -84,14 +84,14 @@ namespace BakAgain.World.Rendering {
                         out IReadOnlyList<string> filenames)) {
                     return null;
                 }
-                path = OverrideResourceLocator.FindAll(directory, filenames[0]).LastOrDefault();
+                path = OverrideResourceLocator.FindAll(directory, filenames.ToArray()).LastOrDefault();
                 if (path != null) break;
             }
             if (path == null) return null;
             if (ByPath.TryGetValue(path, out HdFrame known)) return known;
 
             // The sun-lit versions and the sidecar sit beside the file found, so an alias brings them too.
-            string sibling = path[..^".png".Length];
+            string sibling = path[..^Path.GetExtension(path).Length];
             OverrideResourceProvider.MetaData? meta = OverrideResourceProvider.ReadMetaData(path);
             string[] sidePaths = Sides.Select(side => $"{sibling}.{side}.png").ToArray();
             int present = sidePaths.Count(File.Exists);
@@ -133,9 +133,9 @@ namespace BakAgain.World.Rendering {
                 anisoLevel = 4,
                 wrapMode = TextureWrapMode.Clamp,
             };
-            if (!t.LoadImage(File.ReadAllBytes(path))) {
+            if (!OverrideResourceProvider.DecodeInto(t, File.ReadAllBytes(path), OverrideResourceProvider.ReadMask(path))) {
                 UnityObjectUtil.Destroy(t);
-                throw new InvalidDataException($"'{path}' is not a decodable PNG.");
+                throw new InvalidDataException($"'{path}' is not a decodable PNG/JPG, or its mask is not a PNG of the same size.");
             }
             Smooth(t);
             t.Apply(updateMipmaps: false, makeNoLongerReadable: true);

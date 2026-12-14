@@ -17,6 +17,7 @@ hd-trees/
   aliases.json                 optional: one picture serving several keys
   SCX/<NAME>.png               a whole screen (backdrop), at 1600x1200
   BMX/<NAME>/<n>.png           picture n of a picture set
+  <picture>.jpg + .mask.png    instead of any .png above: smaller (below)
   BMX/<NAME>/<n>.json          optional sidecar for that picture
   BMX/<NAME>/<n>.front.png     optional sun-lit versions of a world billboard (Enhanced only):
   BMX/<NAME>/<n>.left.png        front, left, right and back, all four or none
@@ -38,6 +39,10 @@ exactly this layout.
 
 - **Pictures** are replaced whole. A replacement may be larger than the original: a world
   billboard keeps the original's size on screen, so a picture with more pixels is simply sharper.
+- **JPG pictures** (game 0.10.1 and later: put `"game": ">=0.10.1"` in mod.json): `<n>.jpg` works wherever `<n>.png` does, at about half the size for
+  large photographic or painted pictures; small icons stay better as PNG. A JPG has no transparency: put
+  a grey `<n>.mask.png` of the same size beside it, white where the picture is solid, black where it is
+  see-through. Without a mask the picture is solid. With both `<n>.png` and `<n>.jpg`, the PNG is used.
 - **The picture sidecar** `<n>.json` can hold `ScaleX`/`ScaleY` for a picture an animation draws
   (its size as a fraction of 1600x1200, see [language packs](language-packs.md)), and for world
   billboards `VarySize`/`VaryColor`: how much each placed copy varies in
@@ -161,7 +166,8 @@ dotnet run --project src/BakMod -- pack <folder> [-o <outDir>]
 
 - `validate` checks a zip the way the game does before installing it: a readable `mod.json` with
   valid fields, safe paths, no duplicate entries, only the folders above and only `.png`, `.jpg`,
-  `.json`, `.po`, `.ttf`, `.otf`, `.bdf` and `.sf2` files, sun-lit versions with their `<n>.png`, aliases
+  `.json`, `.po`, `.ttf`, `.otf`, `.bdf` and `.sf2` files, sun-lit versions with their `<n>.png`, masks with
+  their `.jpg`, aliases
   that point at files in the mod, and the size limits below. It prints any warnings, then
   `OK (<id> <version>)` or the errors.
 - `pack` validates the folder and writes `<id>-<version>.zip` into `<outDir>` (default: the current

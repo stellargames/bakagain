@@ -70,7 +70,7 @@ namespace BakAgain.ResourceManagement.Converters {
             string key = $"Fonts/{System.IO.Path.GetFileNameWithoutExtension(font)}/{character}";
 
             return OverrideResourceLocator.TryMapKey(key, typeof(Sprite), out string directory, out IReadOnlyList<string> files)
-                && System.Linq.Enumerable.Any(files, file => OverrideResourceLocator.FindAll(directory, file).Count > 0) ? key : null;
+                && OverrideResourceLocator.FindAll(directory, System.Linq.Enumerable.ToArray(files)).Count > 0 ? key : null;
         }
 
         /// <summary>Every glyph of a font, by its character code.</summary>

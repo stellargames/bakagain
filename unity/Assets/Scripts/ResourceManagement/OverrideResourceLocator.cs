@@ -64,7 +64,7 @@ namespace BakAgain.ResourceManagement {
 
         /// <summary>
         /// The override folder and file names a resource key maps to: <c>AIR1.BMX#0</c> is
-        /// <c>BMX/AIR1</c>, <c>0.png</c> (a <c>@HOST.PAL</c> suffix is ignored); <c>DIALSTYL.DAT</c>
+        /// <c>BMX/AIR1</c>, <c>0.png</c> then <c>0.jpg</c> (a <c>@HOST.PAL</c> suffix is ignored); <c>DIALSTYL.DAT</c>
         /// is <c>DAT</c>, <c>DIALSTYL.json</c>. A built-in asset's path-style address (a <c>/</c>, no
         /// extension) is <c>Resources/</c> plus that path, with each extension
         /// <paramref name="type"/> can be read from, in the order tried:
@@ -73,7 +73,7 @@ namespace BakAgain.ResourceManagement {
         /// <c>Creatures/GNT</c>, file <c>creature.json</c> (TASK-1166).
         /// </summary>
         internal static bool TryMapKey(string key, Type type, out string directory, out IReadOnlyList<string> filenames) {
-            // A mod's replacement is one PNG whatever palette the screen hosts it under.
+            // A mod's replacement is one picture whatever palette the screen hosts it under.
             key = GameData.PaletteMapping.StripHostPalette(key);
             if (IsBuiltInAddress(key)) {
                 directory = Path.Join("Resources", Path.GetDirectoryName(key));
@@ -118,7 +118,8 @@ namespace BakAgain.ResourceManagement {
                 return false;
             }
 
-            filenames = new[] { Path.GetFileNameWithoutExtension(filename) + newExtension };
+            string stem = Path.GetFileNameWithoutExtension(filename);
+            filenames = newExtension == ".png" ? new[] { stem + ".png", stem + ".jpg" } : new[] { stem + newExtension };
             directory = Path.Join(extension[1..].ToUpperInvariant(), dirName);
             return true;
         }
@@ -138,11 +139,12 @@ namespace BakAgain.ResourceManagement {
             : Array.Empty<string>();
 
         /// <summary>
-        /// Every override of <paramref name="directory"/>/<paramref name="filename"/> across the
-        /// roots, <b>lowest priority first</b>: the order partial documents apply in.
+        /// Every override in <paramref name="directory"/> across the roots, one per root (the first of
+        /// <paramref name="filenames"/> it has), <b>lowest priority first</b>: the order partial documents apply in.
         /// </summary>
-        internal static IReadOnlyList<string> FindAll(string directory, string filename) =>
-            Roots().Select(root => Find(root, directory, filename)).Where(path => path != null).Reverse().ToList();
+        internal static IReadOnlyList<string> FindAll(string directory, params string[] filenames) =>
+            Roots().Select(root => filenames.Select(name => Find(root, directory, name)).FirstOrDefault(path => path != null))
+                .Where(path => path != null).Reverse().ToList();
 
         // Each root's aliases.json, read once: the roots are fixed until the next start.
         private static readonly Dictionary<string, IReadOnlyDictionary<string, string>> AliasCache = new();
