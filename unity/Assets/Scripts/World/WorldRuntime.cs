@@ -2636,11 +2636,12 @@ namespace BakAgain.World {
         private (int Zone, int X, int Y) _fogCell = (-1, -1, -1);
 
         /// <summary>
-        /// Clears the above-ground fog around the party on every relocation (TASK-873). Underground keeps the
+        /// Clears the above-ground fog around the party on every relocation (TASK-873) and along a town's
+        /// approach walk (TASK-1299). Underground keeps the
         /// original's automap and records nothing here; an untracked game (a save from before the sidecar)
         /// records nothing either, since its map is shown whole.
         /// </summary>
-        private void RecordFog() {
+        internal void RecordFog() {
             GameData.Resources.GameState.FogOfWar fog = _gameSession.Enhanced.Fog;
             if (_zoneIsUnderground || !fog.Tracked) {
                 return;

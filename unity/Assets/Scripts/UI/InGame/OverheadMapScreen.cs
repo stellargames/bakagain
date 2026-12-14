@@ -259,6 +259,7 @@ namespace BakAgain.UI.InGame {
                     _session.PositionX = x;
                     _session.PositionY = y;
                     _session.Rotation = unchecked((short)heading);
+                    _world?.RecordFog();   // the walk moves the pose itself, so nothing else clears its fog
                     if (beats >= total) {
                         break;
                     }
