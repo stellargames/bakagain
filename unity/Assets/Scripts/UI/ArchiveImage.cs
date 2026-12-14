@@ -19,7 +19,10 @@ namespace BakAgain.UI {
         private string _address;
         private bool _sizeToImage = true;
         private AsyncOperationHandle<Sprite> _handle;
-        private bool _handleValid;
+        private bool _loading;   // _handle is on its way
+        // The picture on screen while the next one loads: releasing a mod's picture destroys it, and a
+        // destroyed background draws as a white square for that frame.
+        private AsyncOperationHandle<Sprite> _shown;
 
         /// <summary>The Addressables key to load the background sprite from.</summary>
         [UxmlAttribute]
@@ -47,7 +50,7 @@ namespace BakAgain.UI {
             // Load lazily / re-load if re-attached after a detach released the handle
             // (e.g. the editor's UIDocument.OnValidate wipe + rebuild).
             RegisterCallback<AttachToPanelEvent>(_ => {
-                if (!_handleValid && !string.IsNullOrEmpty(_address)) {
+                if (!_loading && !_shown.IsValid() && !string.IsNullOrEmpty(_address)) {
                     Reload();
                 }
             });
@@ -59,22 +62,28 @@ namespace BakAgain.UI {
         }
 
         private void Reload() {
-            Release();
+            ReleaseLoading();
             if (string.IsNullOrEmpty(_address)) {
+                Release();
                 style.backgroundImage = new StyleBackground();
                 return;
             }
-            _handle = Addressables.LoadAssetAsync<Sprite>(_address);
-            _handleValid = true;
-            _handle.Completed += op => {
-                if (!_handleValid) {
-                    return; // released (detached) while loading
+            AsyncOperationHandle<Sprite> handle = Addressables.LoadAssetAsync<Sprite>(_address);
+            _handle = handle;
+            _loading = true;
+            handle.Completed += op => {
+                if (!_loading || !_handle.Equals(handle)) {
+                    return; // released (detached, or another address) while loading
                 }
                 if (op.Status != AsyncOperationStatus.Succeeded || op.Result == null) {
                     Debug.LogError($"ArchiveImage: failed to load sprite '{_address}'.");
-                    return;
+                    style.backgroundImage = new StyleBackground();
+                } else {
+                    Apply(op.Result);
                 }
-                Apply(op.Result);
+                ReleaseShown();
+                _shown = handle;
+                _loading = false;
             };
         }
 
@@ -91,10 +100,23 @@ namespace BakAgain.UI {
         }
 
         private void Release() {
-            if (_handleValid && _handle.IsValid()) {
+            ReleaseLoading();
+            ReleaseShown();
+        }
+
+        /// <summary>Lets go of a picture still loading; the one on screen stays.</summary>
+        private void ReleaseLoading() {
+            if (_loading && _handle.IsValid()) {
                 Addressables.Release(_handle);
             }
-            _handleValid = false;
+            _loading = false;
+        }
+
+        private void ReleaseShown() {
+            if (_shown.IsValid()) {
+                Addressables.Release(_shown);
+            }
+            _shown = default;
         }
     }
 }

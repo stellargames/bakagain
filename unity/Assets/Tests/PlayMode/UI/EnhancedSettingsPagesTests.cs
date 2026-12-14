@@ -171,8 +171,8 @@ namespace BakAgain.Tests.PlayMode.UI {
                     for (int i = 0; i < 120 && icon.resolvedStyle.backgroundImage.sprite == null; i++) await Frames(1);
                     Sprite sprite = icon.resolvedStyle.backgroundImage.sprite;
                     Assert.NotNull(sprite, id);
-                    Assert.GreaterOrEqual(icon.layout.height + 0.5f, sprite.rect.height, $"{id}: the box is as tall as the art");
-                    Assert.GreaterOrEqual(icon.layout.width + 0.5f, sprite.rect.width, $"{id}: and as wide");
+                    Assert.GreaterOrEqual(icon.layout.height + 0.5f, sprite.DisplayHeight(), $"{id}: the box is as tall as the art");
+                    Assert.GreaterOrEqual(icon.layout.width + 0.5f, sprite.DisplayWidth(), $"{id}: and as wide");
                 }
             } finally {
                 await CloseAsync();

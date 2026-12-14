@@ -54,11 +54,22 @@ namespace BakAgain.UI.Rest {
             // darkening has to be widened with them.
             int[] table = EncampShadow.Table(entries, EncampShadow.DarkeningFor(byte.MaxValue));
             Color32[] pixels = art.GetPixels32();
+            if (!IsPaletteArt(pixels, indexOf)) {
+                // A mod's picture: no palette entries to swap, so every pixel gets the darkening the
+                // table asks the palette for.
+                int by = EncampShadow.DarkeningFor(byte.MaxValue);
+                for (var i = 0; i < pixels.Length; i++) {
+                    Color32 p = pixels[i];
+                    pixels[i] = new Color32((byte)Mathf.Max(0, p.r - by), (byte)Mathf.Max(0, p.g - by),
+                        (byte)Mathf.Max(0, p.b - by), p.a);
+                }
+
+                return Copy(art, pixels);
+            }
             for (var i = 0; i < pixels.Length; i++) {
                 Color32 pixel = pixels[i];
                 if (!indexOf.TryGetValue(pixel, out int entry)) {
-                    // Not a palette colour — a converter artefact or an override's own art. Left
-                    // alone rather than guessed at: the remap is defined over palette entries.
+                    // Not a palette colour: a converter artefact. Left alone rather than guessed at.
                     continue;
                 }
                 var shaded = ToRgba(palette.Colors[table[entry]]);
@@ -66,9 +77,29 @@ namespace BakAgain.UI.Rest {
                 pixels[i] = shaded;
             }
 
+            return Copy(art, pixels);
+        }
+
+        /// <summary>Whether the picture is drawn in the palette: more than half of its visible pixels are its exact colours.</summary>
+        private static bool IsPaletteArt(Color32[] pixels, Dictionary<Color32, int> indexOf) {
+            int visible = 0, inPalette = 0;
+            foreach (Color32 pixel in pixels) {
+                if (pixel.a == 0) {
+                    continue;
+                }
+                visible++;
+                if (indexOf.ContainsKey(pixel)) {
+                    inPalette++;
+                }
+            }
+
+            return inPalette * 2 > visible;
+        }
+
+        private static Texture2D Copy(Texture2D art, Color32[] pixels) {
             var shadedArt = new Texture2D(art.width, art.height, TextureFormat.RGBA32,
                 mipChain: false) {
-                filterMode = FilterMode.Point,
+                filterMode = art.filterMode == FilterMode.Point ? FilterMode.Point : FilterMode.Bilinear,
                 wrapMode = TextureWrapMode.Clamp,
             };
             shadedArt.SetPixels32(pixels);
