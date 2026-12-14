@@ -63,6 +63,7 @@ namespace BakAgain.CutScenes {
             IndexedMaterial = new Material(indexedShader);
             PassThroughMaterial = new Material(passthroughShader);
             DirectMaterial = new Material(passthroughShader);
+            DirectMaterial.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.One);
             CutOutMaterial = new Material(cutoutShader);
             Logger.LogDebug("Constructor: Materials created.");
 

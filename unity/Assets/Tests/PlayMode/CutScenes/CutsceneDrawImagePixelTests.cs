@@ -156,5 +156,48 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
             Assert.Less(matching, total,
                 "a 16x16 image must not paint the whole buffer");
         }
+
+        /// <summary>A mod picture's half see-through pixel mixes with what is drawn under it.</summary>
+        /// <remarks>Drawn solid, the soft edge of the HD flames was a dark blot (TASK-1297).</remarks>
+        [Test]
+        public void AHalfSeeThroughModPictureMixesWithTheOneUnderIt() {
+            Register(1, new Color(1f, 0f, 0f, 1f));
+            Register(2, new Color(0f, 0f, 1f, 0.5f));
+
+            new DrawImage { ImageSlot = Slot, ImageNumber = 1, X = 0, Y = 0 }.ToAction()(_state);
+            new DrawImage { ImageSlot = Slot, ImageNumber = 2, X = 0, Y = 0 }.ToAction()(_state);
+
+            Color strongest = Strongest(_state.CurrentDirectBuffer);
+            Assert.Greater(strongest.r, 0.2f, "the picture underneath shows through");
+            Assert.Greater(strongest.b, 0.2f, "the picture on top is there");
+            Assert.AreEqual(1f, strongest.a, 0.01f, "and the two together are still solid");
+        }
+
+        private void Register(int number, Color colour) {
+            var texture = new Texture2D(ImageSize, ImageSize, TextureFormat.RGBA32, false);
+            var pixels = new Color[ImageSize * ImageSize];
+            System.Array.Fill(pixels, colour);
+            texture.SetPixels(pixels);
+            texture.Apply();
+            _state.Resources.Add($"{SlotFile}#{number}", new IndexedTexture(texture, new Vector2(0.1f, 0.1f)));
+        }
+
+        /// <summary>The pixel with the most alpha: one inside the drawn picture, wherever the origin is.</summary>
+        private static Color Strongest(RenderTexture source) {
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture.active = source;
+            var probe = new Texture2D(source.width, source.height, TextureFormat.RGBA32, false);
+            probe.ReadPixels(new Rect(0, 0, source.width, source.height), 0, 0);
+            probe.Apply();
+            RenderTexture.active = previous;
+            Color best = default;
+            foreach (Color c in probe.GetPixels()) {
+                if (c.a > best.a) {
+                    best = c;
+                }
+            }
+            Object.DestroyImmediate(probe);
+            return best;
+        }
     }
 }

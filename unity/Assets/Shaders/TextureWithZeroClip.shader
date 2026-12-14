@@ -3,6 +3,8 @@ Shader "Custom/TextureWithZeroClip"
     Properties
     {
         _MainTex ("Texture", 2D) = "white" {}
+        // SrcAlpha for a picture; One for the direct buffer, whose colours already carry their alpha
+        [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend ("Source blend", Float) = 5
     }
     SubShader
     {
@@ -13,6 +15,8 @@ Shader "Custom/TextureWithZeroClip"
 
         Pass
         {
+            Blend [_SrcBlend] OneMinusSrcAlpha, One OneMinusSrcAlpha
+
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag

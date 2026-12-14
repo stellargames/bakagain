@@ -1763,7 +1763,9 @@ namespace BakAgain.UI.Spells {
                     _holding = false;
                 }
             }
-            _navigator?.PopUnfaded().Forget();
+            if (this) {   // the game can be closed while the spell's text is up
+                _navigator?.PopUnfaded().Forget();
+            }
         }
 
         /// <summary>The power a click would commit, or 0 when the cursor is off the ring.</summary>
