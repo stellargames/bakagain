@@ -503,8 +503,9 @@
 .enhanced-hud .enhanced-hud__portraits, .enhanced-hud .enhanced-hud__buttons, .enhanced-hud .enhanced-hud__top {
     filter: drop-shadow(3px 5px 8px rgba(0, 0, 0, 0.65));
 }
-/* A HUD stone that cannot be used right now keeps its face, dimmed (TASK-1257). */
-.enhanced-hud .req-gated-dim { opacity: 0.4; }
+/* A HUD stone that cannot be used right now keeps its face, darkened (TASK-1257). Not see-through: the world
+   behind it is no part of a stone (owner, 2026-12-14); the combat stones and tiles below likewise. */
+.enhanced-hud .req-gated-dim { -unity-background-image-tint-color: rgb(132, 127, 122); }
 .enhanced-hud__ring { position: absolute; left: -4%; top: -4%; right: -4%; bottom: -4%; color: rgba(14, 9, 6, 0.9); }
 .enhanced-hud__dot { position: absolute; width: 24%; height: 24%; background-size: contain; }
 /* Over the edge between a face and its health ring (inner edge at 44.8% of the face's box from the middle):
@@ -719,8 +720,8 @@
 .ec-desk .ec-stone__name { position: absolute; bottom: 0; left: 0; right: 0; color: var(--ui-parchment); font-size: 22px; -unity-text-align: middle-center; text-shadow: 1px 1px 2px rgb(0, 0, 0); }
 .ec-stone__warn { position: absolute; right: 10%; top: 4%; width: 22px; height: 22px; border-radius: 4px; rotate: 45deg; background-color: rgb(203, 146, 52); border-width: 2px; border-color: rgb(48, 28, 12); display: none; }
 .ec-stone--warned .ec-stone__warn { display: flex; }
-.ec-stone--off .ec-stone__disc { -unity-background-image-tint-color: rgb(166, 158, 150); opacity: 0.45; }
-.ec-stone--off .ec-stone__satchel { -unity-background-image-tint-color: rgb(166, 158, 150); opacity: 0.45; }
+.ec-stone--off .ec-stone__disc { -unity-background-image-tint-color: rgb(132, 127, 122); }
+.ec-stone--off .ec-stone__satchel { -unity-background-image-tint-color: rgb(132, 127, 122); }
 .ec-desk .ec-stone--off .ec-stone__name { color: rgb(142, 121, 105); }
 .ec-stone--hover .ec-stone__disc { border-width: 3px; border-color: rgb(255, 223, 162); }
 .ec-desk .ec-stone--hover .ec-stone__key { display: flex; }   /* the key shows on hover only (owner, 2026-11-01) */
@@ -800,7 +801,7 @@
 .ec-phone-tile { background-color: rgba(0, 0, 0, 0); border-width: 0; align-items: center; justify-content: center; }
 .ec-phone-tile__icon { border-radius: 50%; }
 .ec-phone-tile__name { -unity-text-align: middle-center; -unity-font-style: bold; }
-.ec-phone-tile--off .ec-phone-tile__icon { -unity-background-image-tint-color: rgb(85, 93, 89); opacity: 0.6; }
+.ec-phone-tile--off .ec-phone-tile__icon { -unity-background-image-tint-color: rgb(132, 127, 122); }
 .ec-phone-tile--off .ec-phone-tile__name { color: rgb(142, 121, 105); }
 .ec-phone-tile--warned .ec-phone-tile__icon { border-width: 3px; border-color: rgb(219, 162, 73); }
 .ec-phone-badge--off { position: absolute; right: 2px; top: 2px; border-radius: 50%; background-color: rgb(158, 138, 130); color: rgb(24, 20, 20); -unity-text-align: middle-center; -unity-font-style: bold; text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
