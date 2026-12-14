@@ -1,6 +1,7 @@
 namespace GameData.Resources.Spells;
 
 using System.Collections.Generic;
+using System.Linq;
 
 /// <summary>
 /// The figure drawn inside the casting ring — one closed six-vertex outline per school.
@@ -134,6 +135,56 @@ public static class CastRingSigil {
     /// <see cref="Morph"/> give them) in canonical units, where a renderer draws it (TASK-765).
     /// </summary>
     public static (float X, float Y) ToCanonical(int x, int y) => (x * 5f, y * 6f);
+
+    /// <summary>
+    /// A school's vertices, canonical, with every outer one moved to the crystal nearest to it on the ring.
+    /// </summary>
+    /// <remarks>
+    /// Not the original's: its line ends fall between the crystals, up to half a gap off and short of
+    /// them. The port's Enhanced ring ends them on a crystal (owner, 2026-12-14). A vertex inside the
+    /// figure follows the vertices it is joined to, the nearer the more, so a straight line through it
+    /// stays straight.
+    /// </remarks>
+    public static (float X, float Y)[] OnCrystals(int school, IReadOnlyList<RingPosition> ring) {
+        int[] xs = VertexX[school], ys = VertexY[school];
+        double cx = ring.Average(p => p.X), cy = ring.Average(p => p.Y);
+        double radius = ring.Average(p => Distance(p.X, p.Y, cx, cy));
+        var from = new (float X, float Y)[VertexCount];
+        var to = new (float X, float Y)[VertexCount];
+        for (var v = 0; v < VertexCount; v++) {
+            (float x, float y) = from[v] = ToCanonical(xs[v], ys[v]);
+            if (Distance(x, y, cx, cy) < radius / 2) {
+                continue;
+            }
+            // Same angle, not same place: the vertices lie inside the crystals' circle.
+            double f = radius / Distance(x, y, cx, cy);
+            RingPosition crystal = ring.OrderBy(p => Distance(p.X, p.Y, cx + (x - cx) * f, cy + (y - cy) * f)).First();
+            to[v] = (crystal.X, crystal.Y);
+        }
+        for (var v = 0; v < VertexCount; v++) {
+            if (Distance(from[v].X, from[v].Y, cx, cy) >= radius / 2) {
+                continue;
+            }
+            double weight = 0, dx = 0, dy = 0;
+            foreach (int[] edge in Edges) {
+                for (var end = 0; end < 2; end++) {
+                    int other = edge[1 - end];
+                    if (from[edge[end]] != from[v] || Distance(from[other].X, from[other].Y, cx, cy) < radius / 2) {
+                        continue;
+                    }
+                    double w = 1 / Distance(from[v].X, from[v].Y, from[other].X, from[other].Y);
+                    weight += w;
+                    dx += w * (to[other].X - from[other].X);
+                    dy += w * (to[other].Y - from[other].Y);
+                }
+            }
+            to[v] = weight > 0 ? ((float)(from[v].X + dx / weight), (float)(from[v].Y + dy / weight)) : from[v];
+        }
+        return to;
+    }
+
+    private static double Distance(double x0, double y0, double x1, double y1) =>
+        System.Math.Sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
 
     /// <summary>The figure's line width in canonical units: one original pixel across.</summary>
     public const float StrokeWidth = 5f;

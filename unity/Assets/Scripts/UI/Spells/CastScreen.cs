@@ -888,7 +888,7 @@ namespace BakAgain.UI.Spells {
             bool laser = EnhancedApplied;
             element.generateVisualContent += context => {
                 if (laser) {
-                    StrokeLaser(context, CastRingSigil.VertexX[school], CastRingSigil.VertexY[school], Color.white);
+                    StrokeLaser(context, OnCrystals(school), Color.white);
                 } else {
                     StrokeSigil(context, school, ink);
                 }
@@ -926,12 +926,17 @@ namespace BakAgain.UI.Spells {
                     width = Canonical.Width, height = Canonical.Height },
             };
             bool laser = EnhancedApplied;
+            // Enhanced: the figures' ends lie on crystals, off the original's vertices the morph runs on.
+            var shift = new Vector2[CastRingSigil.VertexCount];
+            Vector2[] shiftFrom = laser ? CrystalShift(from) : shift, shiftTo = laser ? CrystalShift(to) : shift;
             trail.generateVisualContent += context => {
                 for (var i = 0; frame != null && i < frame.Length; i++) {
                     if (laser) {
-                        StrokeLaser(context, frame[i].X, frame[i].Y, new Color(1f, 1f, 1f, (i + 1f) / frame.Length));
+                        Vector2[] points = Canonicals(frame[i].X, frame[i].Y);
+                        for (var v = 0; v < points.Length; v++) points[v] += shift[v];
+                        StrokeLaser(context, points, new Color(1f, 1f, 1f, (i + 1f) / frame.Length));
                     } else {
-                        StrokeFigure(context, frame[i].X, frame[i].Y, pens[i]);
+                        StrokeFigure(context, Canonicals(frame[i].X, frame[i].Y), pens[i]);
                     }
                 }
             };
@@ -956,6 +961,9 @@ namespace BakAgain.UI.Spells {
                     break;
                 }
                 frame = frames[index];
+                for (var v = 0; laser && v < shift.Length; v++) {
+                    shift[v] = Vector2.Lerp(shiftFrom[v], shiftTo[v], (float)index / (frames.Count - 1));
+                }
                 SymbolOpacity(0f);
                 trail.MarkDirtyRepaint();
                 await UniTask.Yield();
@@ -982,21 +990,27 @@ namespace BakAgain.UI.Spells {
         /// <para>A school change plays the morph over it first — <see cref="MorphSigilAsync"/>.</para>
         /// </remarks>
         private static void StrokeSigil(MeshGenerationContext context, int school, Color ink) =>
-            StrokeFigure(context, GameData.Resources.Spells.CastRingSigil.VertexX[school],
-                GameData.Resources.Spells.CastRingSigil.VertexY[school], ink);
+            StrokeFigure(context, Canonicals(CastRingSigil.VertexX[school], CastRingSigil.VertexY[school]), ink);
 
-        private static void StrokeFigure(MeshGenerationContext context, int[] xs, int[] ys, Color ink,
+        private static Vector2[] Canonicals(int[] xs, int[] ys) {
+            var points = new Vector2[xs.Length];
+            for (var v = 0; v < points.Length; v++) {
+                (float x, float y) = CastRingSigil.ToCanonical(xs[v], ys[v]);
+                points[v] = new Vector2(x, y);
+            }
+            return points;
+        }
+
+        private static void StrokeFigure(MeshGenerationContext context, Vector2[] points, Color ink,
             float width = GameData.Resources.Spells.CastRingSigil.StrokeWidth, LineCap cap = LineCap.Butt) {
             Painter2D painter = context.painter2D;
             painter.strokeColor = ink;
             painter.lineWidth = width;
             painter.lineCap = cap; // round only for the Enhanced laser: the faithful figure keeps its ends
             foreach (int[] edge in GameData.Resources.Spells.CastRingSigil.Edges) {
-                (float x0, float y0) = GameData.Resources.Spells.CastRingSigil.ToCanonical(xs[edge[0]], ys[edge[0]]);
-                (float x1, float y1) = GameData.Resources.Spells.CastRingSigil.ToCanonical(xs[edge[1]], ys[edge[1]]);
                 painter.BeginPath();
-                painter.MoveTo(new Vector2(x0, y0));
-                painter.LineTo(new Vector2(x1, y1));
+                painter.MoveTo(points[edge[0]]);
+                painter.LineTo(points[edge[1]]);
                 painter.Stroke();
             }
         }

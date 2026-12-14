@@ -1,5 +1,6 @@
 namespace BakAgain.UI.Spells {
     using System.Collections.Generic;
+    using System.Linq;
     using BakAgain.Core;
     using BakAgain.Graphics;
     using Cysharp.Threading.Tasks;
@@ -194,11 +195,20 @@ namespace BakAgain.UI.Spells {
             return false;
         }
 
+        /// <summary>A school's figure with its ends on the ring's crystals.</summary>
+        private Vector2[] OnCrystals(int school) =>
+            CastRingSigil.OnCrystals(school, _ring.Positions).Select(p => new Vector2(p.X, p.Y)).ToArray();
+
+        private Vector2[] CrystalShift(int school) {
+            Vector2[] plain = Canonicals(CastRingSigil.VertexX[school], CastRingSigil.VertexY[school]);
+            return OnCrystals(school).Select((p, v) => p - plain[v]).ToArray();
+        }
+
         /// <summary>The figure as a red laser: a soft halo of stacked strokes and a thin bright core.</summary>
-        private static void StrokeLaser(MeshGenerationContext context, int[] xs, int[] ys, Color ink) {
-            StrokeFigure(context, xs, ys, new Color(0.85f, 0.02f, 0.0f, 0.2f * ink.a), 9f, LineCap.Round);
-            StrokeFigure(context, xs, ys, new Color(1f, 0.06f, 0.02f, 0.4f * ink.a), 5f, LineCap.Round);
-            StrokeFigure(context, xs, ys, new Color(1f, 0.24f, 0.14f, 0.95f * ink.a), 2.6f, LineCap.Round);
+        private static void StrokeLaser(MeshGenerationContext context, Vector2[] points, Color ink) {
+            StrokeFigure(context, points, new Color(0.85f, 0.02f, 0.0f, 0.2f * ink.a), 9f, LineCap.Round);
+            StrokeFigure(context, points, new Color(1f, 0.06f, 0.02f, 0.4f * ink.a), 5f, LineCap.Round);
+            StrokeFigure(context, points, new Color(1f, 0.24f, 0.14f, 0.95f * ink.a), 2.6f, LineCap.Round);
         }
 
         /// <summary>Drops the power choice and goes back to picking a spell, with the screen kept up and
