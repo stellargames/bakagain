@@ -1112,6 +1112,15 @@ namespace BakAgain.UI.Spells {
                 return;
             }
 
+            foreach (SpellSymbolNode node in Symbols.Nodes) {
+                // A mod's own picture of the symbol. Null or destroyed (the cache was cleared): load it (again).
+                if (_symbolSprites.TryGetValue(node.FontGlyph, out Sprite have) && have != null) continue;
+                string key = ResourceManagement.Converters.FontGlyphConverter.ModPictureKey(SpellFontKey, node.FontGlyph);
+                Sprite picture = key == null ? null : await _resources.GetOrLoadAsync<Sprite>(key);
+                if (picture != null) _symbolSprites[node.FontGlyph] = picture;
+                else _symbolSprites.Remove(node.FontGlyph);
+            }
+
             SpellCastContext context = await CastContextAsync();
             _drawnSymbols.Clear();
             _dullSymbols.Clear();

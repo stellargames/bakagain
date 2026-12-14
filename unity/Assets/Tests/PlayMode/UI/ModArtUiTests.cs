@@ -1,5 +1,6 @@
 namespace BakAgain.Tests.PlayMode.UI {
     using BakAgain.ResourceManagement;
+    using BakAgain.ResourceManagement.Converters;
     using BakAgain.Core;
     using BakAgain.Tests.TestSupport;
     using BakAgain.UI;
@@ -43,6 +44,31 @@ namespace BakAgain.Tests.PlayMode.UI {
             }
             await UniTask.DelayFrame(3);
             Assert.AreEqual(6, Width(image), "the last direction asked for stands");
+        });
+
+        // The spell symbols are letters of SPELL.FNT; a mod gives its own picture per symbol.
+        [UnityTest, RequiresShippedGameData]
+        public IEnumerator AModsPictureReplacesASpellSymbol() => UniTask.ToCoroutine(async () => {
+            await Addressables.InitializeAsync().ToUniTask();
+            using var dev = new TempOverrideDirectory();
+            using var locators = new IsolatedResourceLocators();
+            string folder = Path.Combine(dev.Root, "Resources", "Fonts", "SPELL");
+            Directory.CreateDirectory(folder);
+            var png = new Texture2D(100, 108);
+            File.WriteAllBytes(Path.Combine(folder, "3.png"), png.EncodeToPNG());
+            Object.DestroyImmediate(png);
+            File.WriteAllText(Path.Combine(folder, "3.json"), "{\"Width\":50,\"Height\":54}");
+            ResourceManagementInitializer.InitializeResourceManagement();
+
+            Assert.IsNull(FontGlyphConverter.ModPictureKey("SPELL.FNT", 4), "no file, nothing asked of Addressables");
+            string key = FontGlyphConverter.ModPictureKey("SPELL.FNT", 3);
+            var handle = Addressables.LoadAssetAsync<Sprite>(key);
+            await handle.ToUniTask();
+            Sprite sprite = handle.Result;
+
+            Assert.AreEqual(100, sprite.texture.width, "the mod's pixels");
+            Assert.AreEqual(50f, sprite.DisplayWidth(), 0.01f, "at the symbol's own size");
+            handle.Release();
         });
 
         /// <summary>The picture's width; 0 without one, or when its texture has been destroyed.</summary>

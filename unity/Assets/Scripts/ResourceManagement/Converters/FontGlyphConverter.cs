@@ -61,6 +61,18 @@ namespace BakAgain.ResourceManagement.Converters {
                 pixelsPerUnit: 100f, extrude: 0, meshType: SpriteMeshType.FullRect);
         }
 
+        /// <summary>
+        /// The address of a mod's own picture for a glyph, or null when no mod has one:
+        /// <c>Fonts/SPELL/3</c> for glyph 3 of SPELL.FNT, file <c>Resources/Fonts/SPELL/3.png</c>, its display
+        /// size in the sidecar as for any picture. Asked first: Addressables logs an error for a missing key.
+        /// </summary>
+        public static string ModPictureKey(string font, int character) {
+            string key = $"Fonts/{System.IO.Path.GetFileNameWithoutExtension(font)}/{character}";
+
+            return OverrideResourceLocator.TryMapKey(key, typeof(Sprite), out string directory, out IReadOnlyList<string> files)
+                && System.Linq.Enumerable.Any(files, file => OverrideResourceLocator.FindAll(directory, file).Count > 0) ? key : null;
+        }
+
         /// <summary>Every glyph of a font, by its character code.</summary>
         public static Dictionary<int, Sprite> ToSprites(FontResource font, Color ink,
             GameData.Resources.Palette.PaletteResource palette = null) {

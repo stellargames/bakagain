@@ -34,6 +34,10 @@ namespace BakAgain.UI.InGame {
         private readonly IResourceProviderService _resources;
         private readonly ILogger _logger;
         private readonly Dictionary<int, Sprite> _glyphs = new();
+        private readonly HashSet<int> _modGlyphs = new();
+
+        /// <summary>On a symbol that is a mod's own picture: the Enhanced compass shows it as it is.</summary>
+        internal const string ModPictureClass = "mod-picture";
         private VisualElement _plaque;
         private VisualElement _symbols;
         private FontResource _font;
@@ -90,6 +94,14 @@ namespace BakAgain.UI.InGame {
             // The plaque's palette, from the one owner of that mapping — not a name repeated here.
             _palette = await _resources.LoadAssetAsync<GameData.Resources.Palette.PaletteResource>(
                 GameData.PaletteMapping.GetPaletteFor(SpellEffectCaption.PlaqueImage), owner);
+            for (int effect = 0; effect < SpellPaletteEvents.Count; effect++) {
+                int glyph = SpellEffectCaption.GlyphFor(effect);
+                string key = ResourceManagement.Converters.FontGlyphConverter.ModPictureKey(SpellFontAddress, glyph);
+                Sprite picture = key == null ? null : await _resources.LoadAssetAsync<Sprite>(key, owner);
+                if (picture == null) continue;
+                _glyphs[glyph] = picture;
+                _modGlyphs.Add(glyph);
+            }
             Refresh();
         }
 
@@ -116,7 +128,7 @@ namespace BakAgain.UI.InGame {
                 if (sprite == null) {
                     continue;
                 }
-                _symbols.Add(new VisualElement {
+                var symbol = new VisualElement {
                     name = $"spell-effect-{glyph}",   // the Enhanced compass follows each symbol by name
                     pickingMode = PickingMode.Ignore,
                     style = {
@@ -124,7 +136,9 @@ namespace BakAgain.UI.InGame {
                         height = sprite.DisplayHeight(),
                         backgroundImage = new StyleBackground(sprite),
                     },
-                });
+                };
+                symbol.EnableInClassList(ModPictureClass, _modGlyphs.Contains(glyph));
+                _symbols.Add(symbol);
             }
         }
 
@@ -143,6 +157,7 @@ namespace BakAgain.UI.InGame {
             _plaque = null;
             _symbols = null;
             _glyphs.Clear();
+            _modGlyphs.Clear();
             _shownMask = -1;
         }
 

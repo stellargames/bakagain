@@ -26,6 +26,7 @@ hd-trees/
   ObjectInfo/<any>.json        item records, by their Number
   Creatures/<SET or n>/        a creature package: its own drawings and timing
   Resources/<path>.png         a built-in Enhanced picture, e.g. Resources/Enhanced/Sky/moon_large.png
+  Resources/Fonts/SPELL/<n>.png  spell symbol n (SPELL.FNT, 1-38), with <n>.json {"Width": 50, "Height": 54}
   Resources/<path>.sf2         the music sound bank
   Lang/<code>/<code>.po        a translation (a language mod)
   Lang/<code>/fonts/GAME.bdf   extra letters for the game font (BOOK.bdf: the book font)

@@ -157,7 +157,10 @@ namespace BakAgain.UI.InGame {
             if (source?.userData == null) return;   // the plaque has not read the spells yet
             foreach (VisualElement r in source.Children()) {
                 if (!RuneArt.TryGetValue(r.name, out Texture2D art) || art == null) {
-                    RuneArt[r.name] = ResourceManagement.Converters.GlyphSmoother.Smooth(r.style.backgroundImage.value.sprite.texture);
+                    Texture2D symbol = r.style.backgroundImage.value.sprite.texture;
+                    // A copy of a mod's picture: the original goes with the plaque that loaded it.
+                    RuneArt[r.name] = r.ClassListContains(SpellEffectCaptionView.ModPictureClass)
+                        ? Object.Instantiate(symbol) : ResourceManagement.Converters.GlyphSmoother.Smooth(symbol);
                 }
             }
             bool still = float.IsNaN(_opened) || Time.unscaledTime - _opened < RunesHeldSeconds;
