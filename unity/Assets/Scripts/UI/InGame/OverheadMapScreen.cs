@@ -215,6 +215,7 @@ namespace BakAgain.UI.InGame {
             root.RegisterCallback<WheelEvent>(OnWheel);
             _wheelRoot = root;
             RefreshZoomButtons(force: true);
+            RefreshFollowRoadButton(force: true);
         }
 
         private VisualElement _wheelRoot;
@@ -558,6 +559,7 @@ namespace BakAgain.UI.InGame {
             }
             RefreshMarker();
             _compass?.Refresh();
+            RefreshFollowRoadButton(force: false);
             _worldView.Tick();
             RefreshZoomButtons(force: false);
         }
@@ -815,6 +817,27 @@ namespace BakAgain.UI.InGame {
             _loader.SetEntryGate(ZoomDownActionId, !down);
         }
 
+        /// <summary>
+        /// Greys out follow-road off the road, as on the travel HUD: worldloop_set_flag_8b_preds
+        /// (WORLDLP.C:460-473) gates REQ_MAIN's entry and REQ_MAP's together, and lights both while travelling.
+        /// </summary>
+        private void RefreshFollowRoadButton(bool force) {
+            if (Movement == null || _loader == null || !_loader.IsBuilt) {
+                return;
+            }
+            bool on = Movement.IsTravelling, usable = on || Movement.StandsOnRoad();
+            if (!force && usable == _followRoadUsable && on == _followRoadOn) {
+                return;
+            }
+            _followRoadUsable = usable;
+            _followRoadOn = on;
+            _loader.SetEntryState(FollowRoadActionId, visible: true, navigable: usable);
+            _loader.SetEntryGate(FollowRoadActionId, !usable);
+        }
+
+        private bool _followRoadUsable, _followRoadOn;
+
+        private const int FollowRoadActionId = 19;
         private const int ZoomUpActionId = 0x49;
         private const int ZoomDownActionId = 0x51;
 

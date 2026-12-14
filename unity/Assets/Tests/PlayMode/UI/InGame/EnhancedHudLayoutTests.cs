@@ -444,5 +444,22 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
             Assert.AreEqual("Day 12 · 14:07", GameData.Resources.Text.UiTemplates.Format(
                 GameData.Resources.Text.UiTemplates.EnhancedStatusKey, ("day", 12), ("hour", 14), ("minute", "07")));
         }
+
+        // TASK-1290: a filtered button in a filtered group made UI Toolkit's renderer assert every frame once a
+        // button redrew. A disabled stone fades by a filter, so nothing above it may have one.
+        [UnityTest]
+        public IEnumerator ADisabledStoneFadesWithNoFilteredParent() {
+            var hud = new EnhancedHudLayout(_root, session: null, clock: null, statusFontFraction: 0.024f, EnhancedHudLayout.Travel);
+            hud.Sync(wanted: true, shown: true);
+            VisualElement stone = _root.Q("toggle_19");
+            stone.AddToClassList(BakAgain.ResourceManagement.Loaders.UserInterfaceLoader.GatedDimClass);
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(4, System.Linq.Enumerable.Count(stone.resolvedStyle.filter), "fade and shadow, on the stone itself");
+            for (VisualElement e = stone.parent; e != null; e = e.parent) {
+                Assert.IsEmpty(e.resolvedStyle.filter, $"{e.name}/{string.Join(".", e.GetClasses())}");
+            }
+        }
     }
 }
