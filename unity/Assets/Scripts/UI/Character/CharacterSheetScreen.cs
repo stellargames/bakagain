@@ -62,6 +62,8 @@ namespace BakAgain.UI.Character {
         private BakAgain.UI.Navigation.IScreenNavigator _navigator;
         private IDialogManager _dialogs;
         private Core.GameSession _session;
+        private BakAgain.UI.InputCore.InputLayerStack _stack;
+        private BakAgain.UI.Cursor.ICursorManager _cursor;
         private UserInterfaceLoader _ui;
         private readonly CharacterSheetView _sheet = new();
         private PaletteResource _palette;
@@ -73,7 +75,10 @@ namespace BakAgain.UI.Character {
         [VContainer.Inject]
         public void Construct(IResourceCache resources,
             BakAgain.UI.Navigation.IScreenNavigator navigator, IDialogManager dialogs,
-            Core.GameSession session) {
+            Core.GameSession session, BakAgain.UI.InputCore.InputLayerStack stack,
+            BakAgain.UI.Cursor.ICursorManager cursor) {
+            _stack = stack;
+            _cursor = cursor;
             _resources = resources;
             _navigator = navigator;
             _dialogs = dialogs;
@@ -131,6 +136,7 @@ namespace BakAgain.UI.Character {
             _bookScrim = null;
             _bookOpen = false;
             _book.Clear();
+            ClearReadingBook();
             _sheet.Clear();
             _sheet.ForgetMarks();
         }
@@ -318,6 +324,11 @@ namespace BakAgain.UI.Character {
             _sheet.Clear();
             _sheet.ForgetMarks();
             SetSheetControlsShown(stage, false);
+            if (Core.GameOptions.IsOn(Core.EnhancedFeature.Casting)) {
+                await ShowReadingBookAsync(stage, page, known);
+
+                return;
+            }
             await _book.RenderAsync(stage, page, known, _resources, _palette, _logger);
             // The page is the whole screen in the original: a click anywhere dismisses it.
             _bookScrim = new VisualElement {
@@ -330,6 +341,47 @@ namespace BakAgain.UI.Character {
         }
 
         private VisualElement _bookScrim;
+
+        private readonly EnhancedSpellBookView _readingBook = new();
+        private BakAgain.UI.InputCore.NavigableLayer _readingLayer;
+
+        /// <summary>The Enhanced spellbook: read in, so it has a way out of its own instead of closing on
+        /// any input.</summary>
+        private async UniTask ShowReadingBookAsync(VisualElement stage, SpellBookPage page, ushort[] known) {
+            string exit = string.Empty;
+            foreach (BakAgain.UI.InputCore.NavWidget widget in _ui.CurrentNavWidgets) {
+                if (widget.ActionId == ExitActionId) exit = widget.Label;
+            }
+            await _readingBook.RenderAsync(stage, page, known, exit, CloseSpellBook, _resources);
+            if (!_bookOpen) {
+                return;   // left while it loaded
+            }
+            _readingLayer = new BakAgain.UI.InputCore.NavigableLayer("spellbook",
+                BakAgain.UI.InputCore.CaptureMode.Exclusive, ReadingWidgets(), CloseSpellBook, _cursor);
+            _readingBook.Changed += FollowReadingBook;
+            _stack?.Push(_readingLayer);
+        }
+
+        private void FollowReadingBook() => _readingLayer?.SetWidgets(ReadingWidgets());
+
+        private List<BakAgain.UI.InputCore.NavWidget> ReadingWidgets() {
+            var document = GetComponent<UIDocument>();
+            var widgets = new List<BakAgain.UI.InputCore.NavWidget>();
+            foreach (Button button in _readingBook.Buttons) {
+                widgets.Add(new BakAgain.UI.InputCore.NavWidget(button, button.Q<Label>()?.text ?? string.Empty,
+                    () => EnhancedSettingsScreen.CanonicalRect(document, button), () => EnhancedSpellBookView.Press(button), null));
+            }
+            return widgets;
+        }
+
+        private void ClearReadingBook() {
+            _readingBook.Changed -= FollowReadingBook;
+            if (_readingLayer != null) {
+                _stack?.Remove(_readingLayer);
+                _readingLayer = null;
+            }
+            _readingBook.Clear();
+        }
 
         /// <summary>The sheet's REQ entries and name plate, hidden while the book is the screen.</summary>
         private void SetSheetControlsShown(VisualElement stage, bool shown) {
@@ -362,6 +414,7 @@ namespace BakAgain.UI.Character {
             _bookScrim?.RemoveFromHierarchy();
             _bookScrim = null;
             _book.Clear();
+            ClearReadingBook();
             VisualElement stage = Stage();
             if (stage != null) {
                 SetSheetControlsShown(stage, true);

@@ -365,6 +365,26 @@
    right edge onto the table. Units are the 1600x1200 stage. Text sizes come from the game font helper. */
 /* TASK-1276: every colour in the .ec-* (combat) and camp-info rules below is an OPTIONS.PAL pen, or a token;
    the parchment paper tints (226,210,176 / 236,222,190) stay, their nearest pen being pink. */
+/* The Enhanced spellbook (TASK-1294), on the character sheet's parchment: the six schools along the top, the
+   open one's spells on the left, the pointed-at spell on the right. */
+.enhanced-spells { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.enhanced-spells__schools { position: absolute; left: 40px; right: 60px; top: 34px; height: 170px; flex-direction: row; justify-content: space-around; align-items: center; }
+.enhanced-spells__school { width: 158px; height: 158px; margin: 0; padding: 0; background-color: rgba(0, 0, 0, 0);
+    border-width: 5px; border-color: rgba(0, 0, 0, 0); border-radius: 79px; -unity-background-scale-mode: scale-to-fit;
+    transition-property: scale; transition-duration: 0.12s; }
+.enhanced-spells__school:hover, .enhanced-spells__school:focus { scale: 1.06 1.06; }
+.enhanced-spells__school--open { border-color: var(--ui-ink-red); scale: 1.06 1.06; }
+.enhanced-spells__school:disabled { filter: grayscale(0.75) tint(rgb(175, 175, 175)) contrast(0.936); opacity: 1; }
+.enhanced-spells__list { position: absolute; left: 40px; top: 226px; width: 700px; bottom: 130px; border-right-width: 3px; border-color: rgb(90, 62, 30); padding-right: 24px; }
+.enhanced-spells__line { height: 102px; margin: 0; padding: 0 0 0 12px; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0);
+    flex-direction: row; align-items: center; flex-shrink: 0; color: var(--ui-ink); }
+.enhanced-spells__line--open { background-color: rgba(60, 44, 24, 0.2); }
+.enhanced-spells__rune { width: 76px; height: 76px; margin-right: 26px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.enhanced-spells__name { color: var(--ui-ink); flex-shrink: 1; -unity-text-align: middle-left; }
+.enhanced-spells__about { position: absolute; left: 800px; right: 70px; top: 238px; bottom: 130px; }
+.enhanced-spells__title { color: var(--ui-ink-red); margin-bottom: 26px; padding: 0; }
+.enhanced-spells__fact { color: var(--ui-ink); margin-bottom: 18px; padding: 0; }
+.enhanced-spells__exit { position: absolute; left: 700px; width: 200px; bottom: 26px; height: 76px; margin: 0; padding: 0; align-items: center; justify-content: center; }
 /* Enhanced camp (TASK-1264): the world dimmed behind the panel, the party table on the HD parchment. */
 .enhanced-camp-dim { background-color: rgba(0, 0, 0, 0.55); }
 .enhanced-camp-table { border-width: 3px; border-color: rgb(58, 40, 22); }
