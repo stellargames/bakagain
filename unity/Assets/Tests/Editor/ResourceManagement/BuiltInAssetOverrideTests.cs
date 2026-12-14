@@ -193,26 +193,19 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
 
         [UnityTest]
         public IEnumerator BrokenStoneMod_PreloadCompletesAndDrawsNothingForIt() => UniTask.ToCoroutine(async () => {
-            var loaded = (Dictionary<string, Texture2D>)typeof(EnhancedArt)
-                .GetField("Loaded", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
-            var saved = new Dictionary<string, Texture2D>(loaded);
-            loaded.Clear();
-            try {
-                StartWithMod(Path.Combine("Resources", "Enhanced", "Stone", "marble.png"), NotAFile);
+            // Its own table: the scene boot's preload may still be writing the shared one (TASK-1291).
+            var loaded = new Dictionary<string, Texture2D>();
+            StartWithMod(Path.Combine("Resources", "Enhanced", "Stone", "marble.png"), NotAFile);
 
-                List<string> errors = await Logged("Enhanced art", () => EnhancedArt.PreloadAsync(),
-                    alsoSwallow: "is not a decodable PNG/JPG");
+            List<string> errors = await Logged("Enhanced art", () => EnhancedArt.PreloadAsync(loaded),
+                alsoSwallow: "is not a decodable PNG/JPG");
 
-                // Once per preload; a focused run's scene boots the game, whose own preload can see the mod too.
-                Assert.IsNotEmpty(errors);
-                Assert.IsTrue(errors.All(e => e.Contains("'Enhanced/Stone/marble'")), string.Join("\n", errors));
-                Assert.IsNull(EnhancedArt.Texture("marble"), "the broken one is drawn as nothing");
-                Assert.IsNotNull(EnhancedArt.Texture("slab"), "the others still load");
-                Assert.IsNotNull(EnhancedArt.Texture("parchment"));
-            } finally {
-                loaded.Clear();
-                foreach (var kv in saved) loaded[kv.Key] = kv.Value;
-            }
+            // Once per preload; a focused run's scene boots the game, whose own preload can see the mod too.
+            Assert.IsNotEmpty(errors);
+            Assert.IsTrue(errors.All(e => e.Contains("'Enhanced/Stone/marble'")), string.Join("\n", errors));
+            Assert.IsNull(loaded["marble"], "the broken one is a real null, which Texture draws as nothing");
+            Assert.IsNotNull(loaded["slab"], "the others still load");
+            Assert.IsNotNull(loaded["parchment"]);
         });
 
         [UnityTest]

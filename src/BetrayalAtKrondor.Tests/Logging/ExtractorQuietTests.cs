@@ -42,3 +42,8 @@ public class ExtractorQuietTests {
         return null;
     }
 }
+
+/// <summary>Runs alone: Console.Out is one per process, so a test printing in parallel landed in the
+/// capture (TASK-1295).</summary>
+[CollectionDefinition("Console", DisableParallelization = true)]
+public class ConsoleCollection;

@@ -111,6 +111,7 @@ namespace BakAgain.Audio {
         }
 
         private void OnDestroy() {
+            _changeSerial++; // a fade or load still running ends here, not on the destroyed song player
             foreach (AudioClip clip in _sampleClips.Values) {
                 BakAgain.Utility.UnityObjectUtil.Destroy(clip);
             }

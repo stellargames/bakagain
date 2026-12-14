@@ -100,12 +100,19 @@ namespace BakAgain.Core.DI {
         /// </remarks>
         private static void StopIfPlayEnded(CancellationToken cancellation) {
             cancellation.ThrowIfCancellationRequested();
-#if UNITY_EDITOR
-            if (!UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode) {
+            if (PlayEnded) {
                 throw new System.OperationCanceledException("Play stopped during the boot.");
             }
-#endif
         }
+
+        /// <summary>Editor only: Play is stopping or stopped, so a flow still running must not go on
+        /// to create screens — they would land in the open scene (see <see cref="StopIfPlayEnded"/>).</summary>
+        internal static bool PlayEnded =>
+#if UNITY_EDITOR
+            !UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode;
+#else
+            false;
+#endif
 
         /// <summary>
         /// Whether the setup must run before the game: no folder stored yet (<paramref name="report"/> is

@@ -28,25 +28,29 @@ namespace BakAgain.UI {
         /// a test that leaves Play mid-preload does not go on loading in Edit Mode (TASK-932's shape: the
         /// rest of the loop then ran there and created a new Addressables instance, which warned on the
         /// next Play).</param>
-        public static async UniTask PreloadAsync(System.Action checkpoint = null) {
+        public static UniTask PreloadAsync(System.Action checkpoint = null) => PreloadAsync(Loaded, checkpoint);
+
+        /// <summary>The preload into <paramref name="into"/>: a test passes its own table, because the scene
+        /// boot's preload may still be writing the shared one (TASK-1291).</summary>
+        internal static async UniTask PreloadAsync(Dictionary<string, Texture2D> into, System.Action checkpoint = null) {
             string[] addresses = Addressables.ResourceLocators.SelectMany(l => l.Keys).OfType<string>()
                 .Where(k => k.StartsWith(Folder, System.StringComparison.Ordinal)).Distinct().ToArray();
             // ponytail: one at a time; in parallel, a focused run of BuiltInAssetOverrideTests races the
             // scene boot's own preload. Parallel once tests can wait for the boot.
             foreach (string address in addresses) {
-                await PreloadOneAsync(address);
+                await PreloadOneAsync(address, into);
                 checkpoint?.Invoke();
             }
         }
 
-        private static async UniTask PreloadOneAsync(string address) {
+        private static async UniTask PreloadOneAsync(string address, Dictionary<string, Texture2D> into) {
             string name = address[Folder.Length..];
             AsyncOperationHandle<Texture2D> handle = Addressables.LoadAssetAsync<Texture2D>(address);
             try {
-                Loaded[name] = await handle.ToUniTask();
+                into[name] = await handle.ToUniTask();
             } catch (System.Exception e) {
                 Logger.LogError("Enhanced art '{Address}' failed to load, drawn as nothing: {Reason}", address, e.Message);
-                Loaded[name] = null;
+                into[name] = null;
                 if (handle.IsValid()) {
                     Addressables.Release(handle);
                 }

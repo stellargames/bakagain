@@ -524,6 +524,10 @@ namespace BakAgain.Core.Services {
                 try {
                     await ShowMapAndChapterDialogAsync();
                     await EnterWorldCoreAsync();
+                } catch (Exception) when (DI.GameInitializationService.PlayEnded) {
+                    // Play stopped under the load (Editor): the main menu below would be created in the
+                    // open scene and log a missing REQ_OPT0.DAT on every later Play (TASK-1286).
+                    return false;
                 } catch (Exception e) {
                     // The old game is already gone: back out to the main menu rather than leave
                     // nothing on screen (TASK-1198).
@@ -885,6 +889,9 @@ namespace BakAgain.Core.Services {
         }
 
         private async UniTask EnterWorldCoreAsync() {
+            if (DI.GameInitializationService.PlayEnded) {
+                return; // Play stopped under the chapter goal: nothing to build in the Editor's scene
+            }
             UI.InGame.EnhancedCompassBar.ForgetRunes();
             // The zone build used to be covered by a fade (TASK-214), cleared by the ResetTo
             // below. The navigator no longer fades, so darkening here would leave the cover opaque

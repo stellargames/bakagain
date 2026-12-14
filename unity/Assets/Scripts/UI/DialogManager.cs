@@ -2784,6 +2784,9 @@ namespace BakAgain.UI {
                         // last page is timed by what is on it, not the record's total (TASK-1113).
                         await WaitForDismiss(scrim, () => dismissed, cancellationToken,
                             PageDeadlineFor(entry, body, lastPage: !more, paged));
+                        if (scrim.panel == null) {
+                            break; // the panel went away under the page: there is none to turn
+                        }
                         if (!more) {
                             // A SkipWait last page waited on above still stays up, as the original's does.
                             keepPanel = (entry.Flags & DialogEntryFlags.SkipWait) != 0;
