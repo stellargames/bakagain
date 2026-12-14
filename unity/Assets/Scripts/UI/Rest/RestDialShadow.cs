@@ -122,12 +122,20 @@ namespace BakAgain.UI.Rest {
         /// </remarks>
         private void DrawShaded(MeshGenerationContext context) {
             MeshWriteData mesh = context.Allocate(3, 3, _shadedArt);
-            WriteVertex(mesh, _apex);
-            WriteVertex(mesh, _pivot);
-            WriteVertex(mesh, _tip);
+            foreach (Vector2 point in Clockwise(_apex, _pivot, _tip)) {
+                WriteVertex(mesh, point);
+            }
             mesh.SetNextIndex(0);
             mesh.SetNextIndex(1);
             mesh.SetNextIndex(2);
+        }
+
+        /// <summary>The corners clockwise (y down): UI Toolkit culls a triangle wound the other way, which the
+        /// afternoon's is, its tip being right of the gnomon.</summary>
+        internal static Vector2[] Clockwise(Vector2 apex, Vector2 pivot, Vector2 tip) {
+            Vector2 a = pivot - apex, b = tip - apex;
+
+            return a.x * b.y - a.y * b.x >= 0 ? new[] { apex, pivot, tip } : new[] { apex, tip, pivot };
         }
 
         private static void WriteVertex(MeshWriteData mesh, Vector2 point) {

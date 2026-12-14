@@ -77,5 +77,16 @@ namespace BakAgain.Tests.PlayMode.UI {
                 Object.DestroyImmediate(art);
             }
         }
+
+        /// <summary>UI Toolkit draws a triangle only when its corners run clockwise; in the afternoon the
+        /// shadow's tip is on the other side of the gnomon.</summary>
+        [TestCase(-100f, TestName = "TheShadowIsDrawnInTheMorning")]
+        [TestCase(100f, TestName = "TheShadowIsDrawnInTheAfternoon")]
+        public void TheShadowIsWoundClockwise(float tipX) {
+            Vector2 apex = new(0, 0), pivot = new(0, 200);
+            Vector2[] p = RestDialShadow.Clockwise(apex, pivot, new Vector2(tipX, 60));
+            Vector2 a = p[1] - p[0], b = p[2] - p[0];
+            Assert.Greater(a.x * b.y - a.y * b.x, 0, "clockwise with y down");
+        }
     }
 }
