@@ -122,5 +122,29 @@ namespace BakAgain.Tests.PlayMode.UI.Spells {
             }
             layout.Revert();
         }
+
+        // TASK-1289: the strip lay partly under the stone frame, which hid the runes' top row.
+        [UnityTest]
+        public IEnumerator TheRunningSpellsRunesAreClearOfTheStoneFrame() {
+            var layout = new EnhancedCastLayout(_castRoot, Party());
+            Assert.IsTrue(layout.Apply(_castStage, Ring(), new HashSet<int>(), combat: false));
+            // The plaque's box is where the ink is: a glyph's top pixel row, above it, is empty.
+            var plaque = new VisualElement {
+                name = BakAgain.UI.InGame.SpellEffectCaptionView.PlaqueName,
+                style = { position = Position.Absolute, left = SpellEffectCaption.PlaqueX, top = SpellEffectCaption.PlaqueY, width = 320, height = 48 },
+            };
+            var runes = new VisualElement { name = BakAgain.UI.InGame.SpellEffectCaptionView.SymbolsName };
+            runes.Add(new VisualElement());
+            layout.SpellSheet.Add(plaque);
+            layout.SpellSheet.Add(runes);
+            layout.StripBuilt();
+            for (int i = 0; i < 5; i++) yield return null;
+
+            VisualElement frame = layout.SpellSheet.parent.parent;
+            Rect inside = frame.LocalToWorld(frame.contentRect);
+            Assert.Greater(plaque.worldBound.height, 30f, "laid out, at a readable size");
+            Assert.Greater(plaque.worldBound.yMin, inside.yMin, "below the stone");
+            layout.Revert();
+        }
     }
 }

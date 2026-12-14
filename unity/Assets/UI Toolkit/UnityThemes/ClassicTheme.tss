@@ -601,7 +601,7 @@
 .enhanced-cast .enhanced-cast__tablet-word { font-size: 46px; color: var(--ui-ink); -unity-text-align: middle-center; }
 .enhanced-cast .enhanced-cast__tablet--cast .enhanced-cast__tablet-word { color: rgb(110, 31, 22); }
 .enhanced-cast .enhanced-cast__stats { position: absolute; top: 284px; font-size: 26px; white-space: nowrap; color: var(--ui-parchment); -unity-text-align: upper-center; }
-.enhanced-cast .enhanced-cast__strip { height: 72px; flex-shrink: 0; margin: -8px 0 12px 0; overflow: hidden; }
+.enhanced-cast .enhanced-cast__strip { height: 72px; flex-shrink: 0; margin-bottom: 4px; padding: 8px 0 4px 0; overflow: hidden; }
 .enhanced-cast .enhanced-cast__frame { position: relative; flex-grow: 1; flex-direction: column; padding: 40px; }
 
 /* Enhanced combat HUD, desktop band (TASK-972, frames desktop-01..18). DesktopCombatHud sets the band's
