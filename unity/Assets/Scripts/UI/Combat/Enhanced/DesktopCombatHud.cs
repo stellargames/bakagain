@@ -634,7 +634,6 @@ namespace BakAgain.UI.Combat.Enhanced {
                 // Pack: the original's bare stone with its inventory bag over it (owner, 2026-11-01).
                 disc.Add(PackBag("ec-stone-satchel"));
             }
-            disc.Add(StoneVeil());
             Text(stone, "ec-stone-key", "ec-stone__key").text = key.ToString();
             Text(stone, "ec-stone-name", "ec-stone__name");
             stone.Add(Box("ec-stone-warn", "ec-stone__warn"));
@@ -678,7 +677,6 @@ namespace BakAgain.UI.Combat.Enhanced {
                 string address = _stoneImage?.Invoke(command == CombatCommands.Command.CharacterScreen ? -1 : id);
                 var disc = (ArchiveImage)stone.Q("ec-stone-disc");
                 if (address != null && disc.address != address) disc.address = address;   // kept while the menu is away
-                ShowVeil(stone, _stoneImage);
             }
             if (_tipStone != null) Hover(_tipStone, true);
         }
@@ -782,22 +780,6 @@ namespace BakAgain.UI.Combat.Enhanced {
             bag.AddToClassList("ec-stone__satchel");
             bag.address = PackBagImage;
             return bag;
-        }
-
-        /// <summary>The bare stone over a disabled stone's figure; the theme shows it
-        /// (<see cref="BakAgain.ResourceManagement.Loaders.UserInterfaceLoader.StoneVeilClass"/>).</summary>
-        internal static ArchiveImage StoneVeil() {
-            var veil = new ArchiveImage { sizeToImage = false, pickingMode = PickingMode.Ignore };
-            veil.AddToClassList(BakAgain.ResourceManagement.Loaders.UserInterfaceLoader.StoneVeilClass);
-            return veil;
-        }
-
-        /// <summary>Gives the veil its picture once there is one: the HUD is built before the fight's menu.</summary>
-        internal static void ShowVeil(VisualElement stone, Func<int, string> stoneImage) {
-            string bare = stoneImage?.Invoke(-1);   // -1: the bare stone, as on Pack
-            if (bare != null) {
-                ((ArchiveImage)stone.Q(className: BakAgain.ResourceManagement.Loaders.UserInterfaceLoader.StoneVeilClass)).address = bare;
-            }
         }
 
         internal const string PackBagImage = "INVMISC.BMX#0";

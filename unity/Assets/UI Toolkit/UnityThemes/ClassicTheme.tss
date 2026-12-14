@@ -503,10 +503,10 @@
 .enhanced-hud .enhanced-hud__portraits, .enhanced-hud .enhanced-hud__buttons, .enhanced-hud .enhanced-hud__top {
     filter: drop-shadow(3px 5px 8px rgba(0, 0, 0, 0.65));
 }
-/* A stone that cannot be used right now (HUD, combat, phone tiles) keeps its brightness; the bare stone over
-   its face fades only the figure (TASK-1257; owner, 2026-12-14). Not see-through, and not darkened. */
-.stone-veil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0.6; display: none; }
-.req-gated-dim .stone-veil, .ec-stone--off .stone-veil, .ec-phone-tile--off .stone-veil { display: flex; }
+/* A stone that cannot be used right now (HUD, combat, phone tiles) fades as a whole, stone and figure: most of
+   its colour goes and its contrast halves, at the same brightness. Not see-through, not darkened (owner,
+   2026-12-14). Filters work in linear light: tint and contrast together are screen value x 0.5 + 0.14. */
+.req-gated-dim, .ec-stone--off .ec-stone__disc, .ec-phone-tile--off .ec-phone-tile__icon { filter: grayscale(0.75) tint(rgb(175, 175, 175)) contrast(0.936); }
 .enhanced-hud__ring { position: absolute; left: -4%; top: -4%; right: -4%; bottom: -4%; color: rgba(14, 9, 6, 0.9); }
 .enhanced-hud__dot { position: absolute; width: 24%; height: 24%; background-size: contain; }
 /* Over the edge between a face and its health ring (inner edge at 44.8% of the face's box from the middle):

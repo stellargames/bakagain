@@ -481,7 +481,6 @@ namespace BakAgain.UI.Combat.Enhanced {
             if (command == CombatCommands.Command.CharacterScreen) {
                 icon.Add(DesktopCombatHud.PackBag(null));
             }
-            icon.Add(DesktopCombatHud.StoneVeil());
             Txt(tile, "ec-tile-name", _layout.MinTextPt, "ec-phone-tile__name");
             // Two different badges, never colour alone: a grey round "!" = unavailable, an amber triangle = warned.
             Label off = Txt(tile, "ec-tile-off", _layout.MinTextPt, "ec-phone-badge--off");
@@ -514,7 +513,6 @@ namespace BakAgain.UI.Combat.Enhanced {
                 string address = _stoneImage?.Invoke(command == CombatCommands.Command.CharacterScreen ? -1
                     : CombatHudText.ActionId(command, shoot));
                 if (icon.address != address) icon.address = address;
-                DesktopCombatHud.ShowVeil(tile, _stoneImage);
             }
         }
 

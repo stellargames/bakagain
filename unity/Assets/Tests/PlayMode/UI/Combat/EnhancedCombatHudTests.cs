@@ -390,9 +390,6 @@ namespace BakAgain.Tests.PlayMode.UI.Combat {
             VisualElement castStone = _hud.Root.Q("ec-stone-Cast");
             VisualElement restStone = _hud.Root.Q("ec-stone-Rest");
             Assert.IsTrue(castStone.ClassListContains("ec-stone--off"), "an unavailable stone is greyed");
-            Assert.IsTrue(HudModels.Visible(castStone.Q(className: "stone-veil")), "its figure is faded by the bare stone");
-            Assert.AreEqual(1f, castStone.Q("ec-stone-disc").resolvedStyle.opacity, "the stone itself is not see-through");
-            Assert.IsFalse(HudModels.Visible(restStone.Q(className: "stone-veil")), "a usable stone is not");
             Assert.IsTrue(HudModels.Visible(restStone.Q("ec-stone-warn")), "a warned stone carries the amber mark");
             Assert.IsFalse(HudModels.Visible(castStone.Q("ec-stone-warn")));
             Assert.IsFalse(Shows(cast) || Shows(rest), "no reason is printed without a hover");
