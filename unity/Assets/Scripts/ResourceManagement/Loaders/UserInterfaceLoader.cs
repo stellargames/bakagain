@@ -511,6 +511,23 @@ namespace BakAgain.ResourceManagement.Loaders {
 
         /// <summary>The class a gated entry wears while <see cref="DimGatedFaces"/>: its own face, dimmed.</summary>
         public const string GatedDimClass = "req-gated-dim";
+
+        /// <summary>
+        /// The bare stone laid half see-through over a disabled stone's face, so only the figure on it
+        /// fades. Darkening the whole stone drew the eye to it (owner, 2026-12-14). The theme shows it
+        /// only on a disabled button.
+        /// </summary>
+        public const string StoneVeilClass = "stone-veil";
+
+        private void DimGated(VisualElement element, int actionId) {
+            bool dim = DimGatedFaces && _gated.Contains(actionId);
+            element.EnableInClassList(GatedDimClass, dim);
+            if (!dim || element.Q(className: StoneVeilClass) != null) return;
+            var veil = new VisualElement { pickingMode = PickingMode.Ignore };
+            veil.AddToClassList(StoneVeilClass);
+            element.Add(veil);
+            _icons?.LoadAndApplyIcon(veil, DisabledButtonIcon);
+        }
         private bool _dimGatedFaces;
 
         /// <summary>
@@ -563,7 +580,7 @@ namespace BakAgain.ResourceManagement.Loaders {
                     continue;
                 }
                 found = true;
-                element.EnableInClassList(GatedDimClass, gated && DimGatedFaces);
+                DimGated(element, actionId);
                 if (entry.ElementType == ElementType.Toggle) {
                     // A Toggle's face is a child element the icon loader owns; RefreshToggles is the
                     // only thing that can reach it.
@@ -1186,7 +1203,7 @@ namespace BakAgain.ResourceManagement.Loaders {
                 // LiveFaceIcon, not FaceIcon: a rebuild has to keep a gate the screen set at
                 // runtime, or SetEntryState's re-raise repaints the lit face over it.
                 _icons.LoadAndApplyIcon(button, LiveFaceIcon(menuEntry, baseIcon));
-                button.EnableInClassList(GatedDimClass, DimGatedFaces && _gated.Contains(menuEntry.ActionId));
+                DimGated(button, menuEntry.ActionId);
                 if (menuEntry.Disabled == 0) {
                     // Press highlight (the original's `di` flag): IconBase+1 while pressed, back on
                     // release or leave — see RegisterPressFace — but never while gated, because the gate returns before the hover
