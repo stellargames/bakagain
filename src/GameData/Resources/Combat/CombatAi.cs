@@ -360,7 +360,7 @@ public static class CombatAi {
     /// such arm: mode 0 there is 100.</para>
     ///
     /// <para><b>Where the melee radius-6 sweep lives.</b> <c>monster_engageAnyoneWithinSix</c> is a SLOT in
-    /// the melee pattern rows (<c>g_combat_ai_action_table</c>), which
+    /// the melee pattern rows (<c>meleeMovePattern_actionPriority</c>), which
     /// <see cref="MonsterActionPatterns"/> carries with its own radius; no species routine calls it
     /// directly. A species routine that closes in walks that same row through
     /// <c>monster_chooseMeleeMoveAction</c> (<see cref="HandsOffToMeleeRow"/>, TASK-1137), so the

@@ -143,7 +143,7 @@ using GameData.Resources.Scene;
         private (int x, int y)? _lastChunk;
 
         // The chunk whose encounters are loaded: the original's party tile in
-        // g_apCombat_zone_actor_lists[0] (CheckAndLoadNewTile @0x72b02). Apart from _lastChunk, which re-arms
+        // worldTilePointerArray[0] (CheckAndLoadNewTile @0x72b02). Apart from _lastChunk, which re-arms
         // hotspots on the step's pass only; a teleport moves this one and not that (TASK-1171).
         private (int x, int y)? _encounterChunk;
 
@@ -218,7 +218,7 @@ using GameData.Resources.Scene;
         /// <summary>Plays the approach walk on the overhead map and returns when it is over.</summary>
         private readonly Func<List<(int X, int Y, ushort Heading)>, UniTask> _showApproach;
 
-        /// <summary>Whether the overhead map is already up (<c>g_full_redraw_needed</c>).</summary>
+        /// <summary>Whether the overhead map is already up (<c>fullRedrawNeeded</c>).</summary>
         private readonly Func<bool> _mapIsOpen;
 
         /// <summary>Trigger indices the last activate pass queued for a dispatch pass we do not have yet.</summary>
@@ -326,7 +326,7 @@ using GameData.Resources.Scene;
 
             // *** A ZONE CHANGE RE-ARMS THE TRANSIENT FLAGS. A LOAD DOES NOT. ***
             // The original's InitWorldTileSystem @0x72a00 guards the pair of clear-alls with
-            // `if (g_gameState.nZoneId != g_gameState.nPrevZoneId)`, and the only other clear is the
+            // `if (currentZoneNumber != previousZoneNumber)`, and the only other clear is the
             // TILE crossing at the original's CheckAndLoadNewTile @0x72b02, which compares the party's 64000-unit tile against the
             // one the zone actor list already holds — loaded from the save, so it matches after a
             // load and nothing is cleared.
@@ -1169,7 +1169,7 @@ using GameData.Resources.Scene;
             Proceed,
         }
 
-        // g_wHotspotEventEnabled: false only while a clicked object's trap dispatches.
+        // hotspotEventEnabled: false only while a clicked object's trap dispatches.
         private bool _hotspotEventEnabled = true;
 
         public TrapDispatch FireTrapEncounterAt(int subX, int subY) {
@@ -1191,7 +1191,7 @@ using GameData.Resources.Scene;
             // trap fires. A spotted ambush arms without firing, and still stops the grave or building.
             bool fired = Pending.Count > 0;
             if (fired) {
-                // The original's hotspot_dispatchTypeAtPoint @0x73c46: the click runs the trap with g_wHotspotEventEnabled = 0, which
+                // The original's hotspot_dispatchTypeAtPoint @0x73c46: the click runs the trap with hotspotEventEnabled = 0, which
                 // skips the walking-only arm of trapTrigger_phase2 -- no movement-cell gate and
                 // no Stealth slip-past. A spotted ambush therefore springs on the next click (TASK-1154).
                 _hotspotEventEnabled = false;
@@ -1889,7 +1889,7 @@ using GameData.Resources.Scene;
             }
             // *** THE ACTING CELL'S GREEN COVERS THE CURSOR'S MARKER. *** The turn loop draws the cursor
             // marker first and then the actors, whose pass draws the same square in face 2 over
-            // g_current_actor's tile (RenderWorldView @0x22069, the original's renderCombatGridScene @0x5dea8): seen live with Inspect
+            // pCurrentActor's tile (RenderWorldView @0x22069, the original's renderCombatGridScene @0x5dea8): seen live with Inspect
             // over Owyn's own cell, only green. So no second ring there (TASK-931).
             bool onActing = Nullable.Equals(CursorCell, ((int, int)?)(acting.X, acting.Y));
             if (aim.HasValue && !Nullable.Equals(aim, ((int, int)?)(acting.X, acting.Y))) {
@@ -2376,7 +2376,7 @@ using GameData.Resources.Scene;
         /// </summary>
         /// <remarks>
         /// <b>THE CELL DECIDES, NOT THE SPRITE.</b> <c>combat_actor_terr_under_cur</c>
-        /// (combat_actor_terr_under_cur @0x5d155) is only <c>GetActorFromCombatGridCell(g_cursor_tile_x, g_cursor_tile_y)</c>,
+        /// (combat_actor_terr_under_cur @0x5d155) is only <c>GetActorFromCombatGridCell(cursorGridX, cursorGridY)</c>,
         /// and those two globals are written by projecting the pointer onto the floor. So the
         /// original never hit-tests a figure: the cursor names a cell and the cell names its
         /// occupant.
@@ -3121,7 +3121,7 @@ using GameData.Resources.Scene;
         ///
         /// <para><b>Party size is passed because TRAPS.DAT places up to three members</b> and the
         /// original guards each marker on the member existing
-        /// (<c>actor_idx &lt; g_combat_count_A</c>). A marker for a member who is not in the party
+        /// (<c>actor_idx &lt; combatActorCountA</c>). A marker for a member who is not in the party
         /// places nobody.</para>
         /// </remarks>
         private GameData.Resources.Combat.TrapPuzzle PuzzleFor(int encounterNumber) =>
@@ -3477,7 +3477,7 @@ using GameData.Resources.Scene;
         /// </summary>
         /// <remarks>
         /// <b>The shoot menu STAYS UP.</b> The original's turn loop draws the target-info panel
-        /// precisely while <c>menu == g_shoot_menu</c> (runCombatEncounter @0x62aaa) and only swaps back to the
+        /// precisely while <c>menu == pMenuData_shoot_dat</c> (runCombatEncounter @0x62aaa) and only swaps back to the
         /// melee menu once the shot has resolved — so the picker is the HUD you aim under, not a
         /// dialog you dismiss. Closing it here (which this used to do) both lost that panel and threw
         /// away the arming that <see cref="OnCombatCommand"/> had just done.
@@ -3526,14 +3526,14 @@ using GameData.Resources.Scene;
         /// <returns>The panel's content, or <c>null</c> when there is no panel to draw.</returns>
         /// <remarks>
         /// <b>Gated on the menu being up, not on target selection being armed.</b> The original
-        /// draws this panel for as long as <c>menu == g_shoot_menu</c> (runCombatEncounter @0x62aaa) — which
+        /// draws this panel for as long as <c>menu == pMenuData_shoot_dat</c> (runCombatEncounter @0x62aaa) — which
         /// starts the moment Shoot is pressed, before any quarrel has been chosen — and the panel's
         /// no-target line ("<c>7 quarrels remaining</c>") is exactly what it has to say during that
         /// window. Gating on the armed mode instead would blank it for the part of the flow it was
         /// written for.
         ///
         /// <para><b>Kind 0 is a real selection while nothing has been clicked</b>, the same way it
-        /// is for the shot itself: <c>g_combat_menu_selected_item</c> is zeroed at the top of every
+        /// is for the shot itself: <c>combatMenuSelectedItem</c> is zeroed at the top of every
         /// turn, so the panel opens quoting the first kind's numbers rather than none.</para>
         /// </remarks>
         public (System.Collections.Generic.IReadOnlyList<GameData.Resources.Combat.HudPanelLine> Lines,
@@ -3571,7 +3571,7 @@ using GameData.Resources.Scene;
             Combatant target = TargetAt(fight, rosterSlot, partyMember);
 
             // *** THE SHOOT MENU WINS, AND THAT ORDER IS THE ORIGINAL'S. *** The turn loop tests
-            // `menu == g_shoot_menu` first and only falls through to the other panels when it is
+            // `menu == pMenuData_shoot_dat` first and only falls through to the other panels when it is
             // not up (runCombatEncounter @0x62aaa), so a character who has pressed Shoot keeps the quarrel
             // readout even while the cursor is over an enemy they could also walk up and hit.
             BakAgain.UI.Combat.ShootMenu shoot = _shootMenuAccessor?.Invoke();
@@ -3710,7 +3710,7 @@ using GameData.Resources.Scene;
         /// </summary>
         /// <remarks>
         /// <b>Zero is a real selection, not "none".</b> The original sets
-        /// <c>g_combat_menu_selected_item = 0</c> at the top of every actor's turn, so a player who
+        /// <c>combatMenuSelectedItem = 0</c> at the top of every actor's turn, so a player who
         /// presses Shoot and clicks a target without touching a quarrel button fires kind 0.
         /// </remarks>
         private int _selectedQuarrelKind;
@@ -3745,7 +3745,7 @@ using GameData.Resources.Scene;
             // *** AND THE READY FLAG ON A CORPSE IS FAITHFUL, SO DO NOT "FIX" IT THERE. *** The
             // original's kill sets CAF_DEAD without clearing CAF_READY (handleActorDeath @0x5f5f6) -- our
             // CombatEncounter.Kill matches it exactly. What the original does instead is gate at the
-            // point the acting actor is CHOSEN: a dead g_current_actor never becomes g_acting_actor
+            // point the acting actor is CHOSEN: a dead pCurrentActor never becomes pActingActor
             // (combat_actor_pick_next @0x5e209, `(flags & CAF_DEAD) == 0 && CanActInCombat(cur, 1)`).
             // That predicate is CanActInCombat (@0x63fa2), which is precisely
             // Combatant.CanAct(strict) -- so applying it per click is the same rule, reached by the
@@ -3894,7 +3894,7 @@ using GameData.Resources.Scene;
             if (GameData.Resources.Combat.CombatTargetSelection.SpendsTheTurn(outcome)
                 && _pendingDecoyOf == null) {
                 // *** CLEARING READY IS WHAT SPENDS THE TURN. *** case 4 of
-                // combat_arena_resolve_menu_action does `g_current_actor->inner->flags &= ~CAF_READY`
+                // combat_arena_resolve_menu_action does `pCurrentActor->inner->flags &= ~CAF_READY`
                 // on every acting outcome, and RefreshCombatHud only advances past a character who
                 // is no longer ready. Without it the shooter keeps their turn: verified live on
                 // 2026-08-29 that a shot resolved, wore the crossbow and left the SAME character
@@ -4122,7 +4122,7 @@ using GameData.Resources.Scene;
         /// </summary>
         /// <remarks>
         /// <b>IN COMBAT THE CASTER IS NOT CHOSEN.</b> The original calls
-        /// <c>UI_Cast_Spell(g_current_actor, ...)</c> — the character whose turn it is does
+        /// <c>UI_Cast_Spell(pCurrentActor, ...)</c> — the character whose turn it is does
         /// the casting, and the caster row the field screen offers is not part of the combat flow.
         /// So the screen is handed the acting character before it is shown, rather than being left
         /// to ask.
@@ -4154,7 +4154,7 @@ using GameData.Resources.Scene;
         /// <summary>The acting fighter's character sheet — the Shift arm of combat command 22.</summary>
         /// <remarks>
         /// The original also takes this arm when <c>menu_getButtonClicked()</c> is 2. That is not a
-        /// drag mode — it returns <c>g_wMenuDragState</c>, which holds WHICH BUTTON was pressed
+        /// drag mode — it returns <c>menuLastButtonClicked?</c>, which holds WHICH BUTTON was pressed
         /// (<see cref="GameData.Resources.Menu.MenuClickButton"/>: 1 = primary, 2 = secondary), so
         /// the original's second arm is a RIGHT-CLICK on the portrait. The port's input layer
         /// carries the button as <c>isPrimary</c> on the pointer event, so the equivalent is a
@@ -4294,7 +4294,7 @@ using GameData.Resources.Scene;
             // session's stats directly, and the fight's combatants hold their own copies — so a
             // healing potion drunk in here is consumed and then undone, because WriteBack flushes
             // the stale combat value out when the fight ends. The original copies its combatants
-            // back out of g_gameState.characters at exactly this point. Unconditional because
+            // back out of the save's character records at exactly this point. Unconditional because
             // drinking something and taking no combat command is the ordinary case.
             Combat?.RefreshPartyStatsFromSession();
 
@@ -4453,7 +4453,7 @@ using GameData.Resources.Scene;
                 case GameData.Resources.Combat.CombatItemUse.Effect.CastSpell:
                     if (_pendingSpell != null) {
                         // Roric's Seal goes off in the user's own hand: RND(100) < 0x1e casts it at
-                        // g_current_actor instead of the pick (combat_arena_resume_dispatch @0x61b6c).
+                        // pCurrentActor instead of the pick (combat_arena_resume_dispatch @0x61b6c).
                         Combatant castAt = arm.BackfirePercent > 0 && _random(100) < arm.BackfirePercent
                             ? acting : target;
                         Combat.ResolveCast(acting, castAt, _pendingSpell, _pendingSpellId,
@@ -4557,7 +4557,7 @@ using GameData.Resources.Scene;
         /// <b>The Pool buys a cast, and it is refunded unless one happens.</b> The original's arm
         /// returns early — WITHOUT reaching the consuming tail — on both of its exits: a caster who
         /// cannot cast, and a cast menu that comes back <c>-1</c>. Only a committed spell raises
-        /// <c>g_bStormAmplify</c> and spends the item, so backing out of the menu costs nothing.
+        /// <c>infinityPoolCastAmplify</c> and spends the item, so backing out of the menu costs nothing.
         /// That is why the spend lives in the commit handler rather than here.
         /// </remarks>
         private void OpenAmplifiedCast(
@@ -4818,7 +4818,7 @@ using GameData.Resources.Scene;
         /// <remarks>
         /// <b>The cell is the target.</b> <c>Cast_Spell</c> nulls the target for these
         /// spells on the way in (<c>nSpell_kind == 8</c>) and their handlers read
-        /// <c>g_cursor_tile_x/y</c> instead, so the cell has to travel with the cast — passing null
+        /// <c>cursorGridX/y</c> instead, so the cell has to travel with the cast — passing null
         /// alone, as this seam did, leaves the handler with nothing to act on.
         ///
         /// <para>Spends the turn either way, like every other cast
@@ -5168,7 +5168,7 @@ using GameData.Resources.Scene;
             _autoResolveBail = false;
             _autoPanelActor = Combat.Encounter.Current;
             // *** THE HUD IS THE SHOOT MENU, WITH ONLY ITS EXIT LIVE. *** combat_arena_turn_loop
-            // draws g_shoot_menu after combat_arena_menu_entry_flags? gates every entry but
+            // draws pMenuData_shoot_dat after combat_arena_menu_entry_flags? gates every entry but
             // 0x21, and polls it for 0x21 or a cancel to stop. The melee commands are not on screen
             // (TASK-757). Exit raises Cancelled, which bails.
             BakAgain.UI.Combat.ShootMenu shoot = _shootMenuAccessor?.Invoke();
@@ -6792,7 +6792,7 @@ using GameData.Resources.Scene;
         /// Camera-to-body distance in world units, for the reach test.
         /// </param>
         /// <param name="isPrimary">
-        /// Which button clicked. The original reads the pressed button (<c>g_wMenuDragState</c>)
+        /// Which button clicked. The original reads the pressed button (<c>menuLastButtonClicked?</c>)
         /// and refuses anything but the primary with dialog 0x5f.
         /// </param>
         /// <remarks>
@@ -7177,7 +7177,7 @@ using GameData.Resources.Scene;
 
             int best = _session.PartyExtreme(CombatEncounterAvoidance.Stat, out int member);
             // *** THE ROLLER IS REMEMBERED BEFORE THE ROLL, WIN OR LOSE. *** The original's combTrigger_phase2 @0x7409d stores
-            // `g_gameState.nEvtArgActor0 = g_gameState.nEvtArgStat` right after finding the extreme
+            // `evtArgActor0 = evtArgStat` right after finding the extreme
             // and before RND (@0x74120), so after a FAILED roll the entry line's @0 is the party's
             // quietest member too, not whatever an earlier line left (TASK-1223 D8).
             _session.EventActor = member;

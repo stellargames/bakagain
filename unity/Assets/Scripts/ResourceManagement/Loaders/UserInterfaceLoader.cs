@@ -604,7 +604,7 @@ namespace BakAgain.ResourceManagement.Loaders {
         /// release or when the pointer leaves.
         /// </summary>
         /// <remarks>
-        /// menu_drawElements passes <c>(entry == g_pMenuPressAnchor) ? g_wMenuDragSubMode : 0</c>
+        /// menu_drawElements passes <c>(entry == pUiElement_word_3E754) ? menuDragSubMode : 0</c>
         /// (menu_drawElements @0x2c3ee), and the poll sets the anchor only while the button is down on the
         /// entry (menu_resolveHoverAndClick @0x2c97f). This used to light on hover; the original's combat shield
         /// stays on its plain face under the pointer. Trickle-down so a Clickable, which captures

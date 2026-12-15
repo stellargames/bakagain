@@ -166,7 +166,7 @@ namespace BakAgain.Core.Services {
 
                 // Remember where this game now lives. The bookmark writes slot 0 of THIS directory,
                 // and without it the quick-save has nowhere to go — the original keeps the same pair
-                // in g_szSaveSlotDirName + g_wCurrentSaveSlotKey.
+                // in saveDirectoryName + the current save-slot key.
                 _session.SetSaveLocation(directoryName, slotIndex);
 
                 SaveCoverage cov = r.Coverage;

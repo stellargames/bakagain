@@ -9,7 +9,7 @@ namespace GameData.Resources.Animation.FrameCommands;
 // identically. A Step of ZERO is forced to 1 first, so it means "forward", not
 // "do not cycle".
 //
-// abs(Step) IS read — into g_nPaletteCycleSavedDuration — and then NOTHING in the
+// abs(Step) IS read — into a saved-duration global — and then NOTHING in the
 // engine ever reads that global back. So the magnitude is genuinely inert, which
 // answers the question this comment used to leave open rather than merely failing
 // to find a reader.

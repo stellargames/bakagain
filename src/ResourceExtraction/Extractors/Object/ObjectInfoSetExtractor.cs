@@ -65,7 +65,7 @@ public class ObjectInfoSetExtractor : ExtractorBase<ObjectInfoSet> {
         }
 
         // *** SEEK, DO NOT TRUST THE POSITION. *** The original addresses this table absolutely as
-        // g_pItemDefTable + 0x2b20, and 138 * 80 = 11040 = 0x2b20 puts it immediately after the
+        // pObjectInfo_data + 0x2b20, and 138 * 80 = 11040 = 0x2b20 puts it immediately after the
         // records. Seeking says exactly that, and cannot drift if a field read ever over-reads.
         // A file that stops after the records (an override) simply yields no prices.
         var spellPrices = new List<int>(SpellPriceCount);

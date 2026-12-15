@@ -332,7 +332,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         [Test]
         public void AnEnemyAimedSpellRefusesThePartysSummon() {
             // TASK-930. Types 0, 1 and 4 take only IsActorInActorTable (combat_arena_disp_spell_action @0x62360),
-            // a member of g_pCombatOtherActors (IsActorInActorTable @0x644cd), which is the enemy array while the party
+            // a member of pActorTable_A (IsActorInActorTable @0x644cd), which is the enemy array while the party
             // aims (combat_arena_mode_enter @0x5f2c0). A summon joins the party's array (combat_summon_creature ->
             // combat_actor_slot_append, the original game, @0x5c502), so it is no encounter actor.
             foreach (int type in new[] { 0, 1, 4 }) {
@@ -570,7 +570,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         [TestCase(99, false)]
         public void RoricsSealGoesOffInTheUsersOwnHandBelowThirty(int roll, bool backfires) {
             // TASK-1007. Case 0x0f (combat_arena_resume_dispatch @0x61b6c): after the pick, RND(100) < 0x1e casts Mind Melt
-            // (0x16, -0xf) at g_current_actor instead of the picked target.
+            // (0x16, -0xf) at pCurrentActor instead of the picked target.
             var rig = Build(roll: roll, start: new GameData.Resources.Config.StartData("START.DAT") { CombatGridCellSize = 300 });
             Assert.IsTrue(rig.Service.StartCombat(CombTrigger()));
             CombatEncounter fight = rig.Service.Combat.Encounter;
@@ -1017,7 +1017,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void ADiamondTwoCellsAwayIsNotAMove() {
-            // The control: the success exit needs the target ADJACENT (g_bActorAdjacentToTarget,
+            // The control: the success exit needs the target ADJACENT (combat_walkTargetAdjacent,
             // the original's combat_actor_walkToTargetCell @0x64e9f); further off, the dry walk stops at the diamond like any other block.
             var traps = new TrapData("TRAPS.DAT");
             var record = new TrapEncounter { Index = (int)EncounterNumber };
@@ -1049,7 +1049,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void FinalRestArmed_TheCursorFindsTheBodyOnItsCell_AndTheClickLaysItToRest() {
-            // TASK-933. A death puts the body in g_active_combatants and clears the tile's occupant
+            // TASK-933. A death puts the body in p25pActor and clears the tile's occupant
             // (handleActorDeath @0x5f5f6 -> combat_actor_register, @0x5c6b1); type 7 alone looks there,
             // through combat_actor_encounter_at_tile (combat_arena_disp_spell_action @0x62360, @0x5c7ac), and the
             // click casts at it (combat_arena_resolve_menu_action @0x626ca). The port's pick saw only the living.
@@ -1307,7 +1307,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         [Test]
         public void ArmingInspectKeepsTheActingMembersStatsOnTheParchment() {
             // Case 47 only sets stateA = 3; with no spell chosen the turn loop keeps drawing
-            // UI_show_healthStaminaSpeedStrength(g_current_actor) (combat_arena_show_message_by_id @0x61f79 and runCombatEncounter @0x62aaa).
+            // UI_show_healthStaminaSpeedStrength(pCurrentActor) (combat_arena_show_message_by_id @0x61f79 and runCombatEncounter @0x62aaa).
             // Measured in the zone-1 ambush: the original kept Locklear's stats, the port blanked them.
             Rig rig = Build();
             Assert.IsTrue(rig.Service.StartCombat(CombTrigger()));
@@ -2635,8 +2635,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
     /// <remarks>
     /// <b>The dead actor keeping Ready is faithful</b> -- the original's kill sets CAF_DEAD and
     /// leaves CAF_READY alone (handleActorDeath @0x5f5f6), exactly as <c>CombatEncounter.Kill</c> does.
-    /// The original refuses at the point the ACTING actor is chosen: a dead <c>g_current_actor</c>
-    /// never becomes <c>g_acting_actor</c> (combat_actor_pick_next @0x5e209). <c>ResolveCombatTargetClick</c> is
+    /// The original refuses at the point the ACTING actor is chosen: a dead <c>pCurrentActor</c>
+    /// never becomes <c>pActingActor</c> (combat_actor_pick_next @0x5e209). <c>ResolveCombatTargetClick</c> is
     /// where our architecture reaches that same predicate, and it was the one of three sibling
     /// handlers that did not.
     ///

@@ -412,7 +412,7 @@ namespace BakAgain.CutScenes {
         /// <remarks>
         /// <b>The original cycles the live palette, not a copy of one.</b>
         /// <c>palette_cycleTick</c> (@0x19117) copies
-        /// <c>g_graphics_context.pPaletteScratchBuf</c> aside, rotates the windows back into that
+        /// the palette scratch buffer aside, rotates the windows back into that
         /// same buffer and re-uploads it — and loading a palette writes that same buffer. So a cycle
         /// started before a palette load carries on over the NEW colours.
         ///

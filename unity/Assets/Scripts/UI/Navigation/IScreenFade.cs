@@ -6,7 +6,7 @@ namespace BakAgain.UI.Navigation {
     /// </summary>
     /// <remarks>
     /// <b>The original fades whenever a hotspot replaced what was on screen</b> —
-    /// <c>g_nSceneReloadPending</c> (MainGameLoop @0x6c1da) and <c>g_nMapReloadPending</c>
+    /// <c>sceneReloadPending</c> (MainGameLoop @0x6c1da) and <c>mapReloadPending</c>
     /// (map_runFullMapLoop @0x6d49f). It fades out, repaints the whole frame — background, menu, world view,
     /// compass — and fades back in.
     ///

@@ -279,7 +279,7 @@ namespace BakAgain.UI.Character {
             // the screen is the sheet's own full-frame blit (CharacterSheetLayout.Parchment).
 
             // *** THE CHARACTER SCREEN'S STYLE, CENTRED IN THE RECT. *** The loop sets
-            // g_dialog_in_char_screen (charScreen_runTempleHealMenu @0x5877e), so GetDialogTypeData gives this record style 6,
+            // dialogInCharScreen (charScreen_runTempleHealMenu @0x5877e), so GetDialogTypeData gives this record style 6,
             // and RenderDialogText insets the resize rect by that row's pads and draws
             // with its 0x10 vertical-centre bit (font_DrawWrappedTextBlock @0x4b93f). Laid top-left on the bare rect, the
             // sentence sat on the ratings box's bottom edge, 81 canonical px above the original's first
@@ -556,7 +556,7 @@ namespace BakAgain.UI.Character {
         private const int CureCue = 12;
 
         /// <summary>
-        /// The dialog state the heal loop runs under — <c>g_dialog_in_char_screen</c> set (charScreen_runTempleHealMenu @0x5877e).
+        /// The dialog state the heal loop runs under — <c>dialogInCharScreen</c> set (charScreen_runTempleHealMenu @0x5877e).
         /// </summary>
         /// <remarks>Either full-screen flag makes the resolver answer 6; this one mirrors the byte flag.</remarks>
         private static readonly DialogContext CharacterScreen = new(false, false, true);

@@ -216,7 +216,7 @@ namespace BakAgain.World.Scenes {
                     }
 
                     // *** LEAVING FADES, ONCE, AND A TELEPORT MOVES UNDER IT. *** The loop exit
-                    // raises g_nSceneReloadPending (GDS_RunScene @0x4de9d). The world loop's next pass moves
+                    // raises sceneReloadPending (GDS_RunScene @0x4de9d). The world loop's next pass moves
                     // a queued teleport first (MainGameLoop @0x6c1da, ProcessTeleportation,
                     // @0x4ebe7) and only then fades out from the town, repaints the world at
                     // wherever the party now is, and fades in (MainGameLoop @0x6c1da): one fade, and the
@@ -330,7 +330,7 @@ namespace BakAgain.World.Scenes {
                 await PlayTrackAsync(scene.Song);
             }
 
-            // g_dialog_in_scene: a party speaker stands on the script's slot-5 backdrop (TASK-810).
+            // dialogInScene: a party speaker stands on the script's slot-5 backdrop (TASK-810).
             if (dialogs != null) {
                 dialogs.SceneSpeakerBackdrop = () =>
                     _presenter.TryGetSlotResources(GameData.Resources.Dialog.PartySpeakerBackdrop.Slot,

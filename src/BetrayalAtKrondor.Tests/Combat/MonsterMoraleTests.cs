@@ -7,7 +7,7 @@ using Xunit;
 /// Whether a creature routs — <c>combatenc_morale_flee_check</c>.
 /// </summary>
 public class MonsterMoraleTests {
-    // g_ai_flee_threshold_table, extracted to generated/EXE/combat-affinity.json.
+    // aiFleeThresholds, extracted to generated/EXE/combat-affinity.json.
     private static readonly int[] Thresholds = { 85, 55, 45, 35, 25, 20, 10, 5, 5, 0 };
 
     private static bool Routs(int staminaPercent, int morale, int roll, bool underground = false) =>
@@ -21,7 +21,7 @@ public class MonsterMoraleTests {
 
     [Fact]
     public void NothingRoutsUnderground() {
-        // g_game_mode == 2 returns immediately, so a dungeon fight is always to the finish. A roll
+        // zoneLocation == 2 returns immediately, so a dungeon fight is always to the finish. A roll
         // that would rout anywhere else does nothing here.
         Assert.True(Routs(staminaPercent: 10, morale: 8, roll: 0));
         Assert.False(Routs(staminaPercent: 10, morale: 8, roll: 0, underground: true));

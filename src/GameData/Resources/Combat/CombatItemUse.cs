@@ -15,7 +15,7 @@ using System.Collections.Generic;
 /// Lightning Staff underground, and the Idol of Lassur in chapter 8. Reading the tail as
 /// unconditional would silently eat an item on both.</para>
 ///
-/// <para><b>The flag <c>g_bStormAmplify</c> is not a storm.</b> the old name says weather; the
+/// <para><b>The flag <c>infinityPoolCastAmplify</c> (@0x3b124) is not a storm,</b> whatever an older name said: the
 /// routine sets it on <c>case 0x0d</c>, immediately after the cast menu returns, and 0x0d is object
 /// 13 — the <b>Infinity Pool</b>. It is that item's +50% amplification of the spell you just chose.
 /// <c>SpellCostModifiers.Effective</c>'s <c>surcharged</c> parameter is this and nothing else.</para>
@@ -120,7 +120,7 @@ public static class CombatItemUse {
         public int BackfirePercent { get; }
 
         /// <summary>
-        /// <b>Refused in the dungeon</b> (<c>g_game_mode == 2</c>): a cue plays and nothing else
+        /// <b>Refused in the dungeon</b> (<c>zoneLocation == 2</c>): a cue plays and nothing else
         /// happens — <b>including the consumption</b>.
         /// </summary>
         public bool RefusedUnderground { get; }
@@ -181,7 +181,7 @@ public static class CombatItemUse {
     /// </summary>
     /// <remarks>
     /// Before opening the screen the routine copies every party combatant out into
-    /// <c>g_gameState.characters</c> (nulling <c>inner</c>, the combat-only state), and afterwards
+    /// the save's character records (nulling <c>inner</c>, the combat-only state), and afterwards
     /// copies them back while <b>restoring each saved <c>inner</c> pointer</b>. So an item consumed
     /// or a stat changed in the screen survives into the rest of the fight, and the combat state does
     /// not. Skipping either half loses the consumption or resets the turn's flags.
@@ -222,7 +222,7 @@ public static class CombatItemUse {
     /// <summary>
     /// Whether using it here does anything — and therefore whether it is consumed.
     /// </summary>
-    /// <param name="underground">The dungeon mode, <c>g_game_mode == 2</c>.</param>
+    /// <param name="underground">The dungeon mode, <c>zoneLocation == 2</c>.</param>
     /// <param name="chapter">The current chapter.</param>
     /// <remarks>
     /// <b>Refusal and consumption are the same question, because both refusals return before the

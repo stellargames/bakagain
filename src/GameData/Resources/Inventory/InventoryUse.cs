@@ -34,7 +34,7 @@ public sealed class ItemUseContext {
         ExtinguishItemLight = extinguishItemLight;
     }
 
-    /// <summary>The chapter being played (<c>g_gameState.nChapter</c>).</summary>
+    /// <summary>The chapter being played (<c>global_30007_chapter</c>).</summary>
     public int Chapter { get; set; }
 
     /// <summary>A rating rose: <c>bPartyDirtyFlags |= 1</c>, so the travel screen announces it once the
@@ -45,10 +45,10 @@ public sealed class ItemUseContext {
     /// the flag the arena's poison tick reads, which the condition alone does not reach.</summary>
     public Action? ClearCombatPoison { get; set; }
 
-    /// <summary>The zone's kind, Z##DEF.DAT's first word — <c>g_game_mode</c>; 2 is underground.</summary>
+    /// <summary>The zone's kind, Z##DEF.DAT's first word — <c>zoneLocation</c>; 2 is underground.</summary>
     public int ZoneKind { get; set; }
 
-    /// <summary>A location (GDS) scene is on screen — the original's <c>g_dialog_in_scene</c>.</summary>
+    /// <summary>A location (GDS) scene is on screen — the original's <c>dialogInScene</c>.</summary>
     public bool InLocationScene { get; set; }
 
     /// <summary>Whether a character (character-table index) travels in the active party —
@@ -59,10 +59,10 @@ public sealed class ItemUseContext {
     /// in the party — the Cup reaches <c>characters[CHR_OWYN]</c> and <c>[CHR_PUG]</c> directly.</summary>
     public Func<int, ushort[]?>? SpellsOfCharacter { get; set; }
 
-    /// <summary>The zone the party is in (<c>g_gameState.nZoneId</c>).</summary>
+    /// <summary>The zone the party is in (<c>currentZoneNumber</c>).</summary>
     public int Zone { get; set; }
 
-    /// <summary>Whether the screen was opened from a fight (<c>g_wInCombatMode</c>).</summary>
+    /// <summary>Whether the screen was opened from a fight (<c>bool_In_Combat</c>).</summary>
     public bool InCombat { get; set; }
 
     /// <summary>The character's live attributes, indexed by <see cref="ActorAttribute"/>.</summary>
@@ -600,7 +600,7 @@ public static class InventoryUse {
             case WoodenChestId: {
                 // The original's Use_Item @0x58cbd: outcome 1 (the tail's text and a charge) and result 0x66,
                 // which raises the camera once the inventory closes. Not in a scene, a fight or
-                // underground (g_game_mode 2).
+                // underground (zoneLocation 2).
                 if (context == null || context.InCombat || context.InLocationScene
                     || context.ZoneKind == UndergroundZoneKind) {
                     return new ItemUseResult(ItemUseOutcome.Handled, NotNowRecord, source.ObjectId, false);

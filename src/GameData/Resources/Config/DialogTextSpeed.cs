@@ -6,7 +6,7 @@ namespace GameData.Resources.Config;
 /// </summary>
 public static class DialogTextSpeed {
     /// <summary>
-    /// <c>g_abTextSpeedScale</c>: the per-setting percentage applied to the base reading time.
+    /// <c>textDelays</c>: the per-setting percentage applied to the base reading time.
     /// </summary>
     private static readonly int[] ScalePercent = { 100, 75, 50 };
 
@@ -14,7 +14,7 @@ public static class DialogTextSpeed {
     /// The engine's INTERRUPT rate, <b>~236.7 Hz</b>: <c>InitializeGameHardware</c> calls
     /// <c>InitializeTimers(13)</c> (KRONDOR.EXE 0x41a20), which programs the PIT with a count of
     /// <c>0xFFFF / 13</c> = 5041, i.e. 1193182 / 5041. Countdowns decremented by the ISR itself
-    /// (<c>g_nFrameTickCountdown</c>: the arrow repeat, the music fade, the picklock pause) are in
+    /// (<c>autoDecreasingTimer</c>: the arrow repeat, the music fade, the picklock pause) are in
     /// these units. <b>A dialog's deadline is NOT</b> — see <see cref="AutoDismissSeconds"/>.
     /// </summary>
     public const double TicksPerSecond = 1193182.0 / (0xFFFF / 13);
@@ -37,8 +37,8 @@ public static class DialogTextSpeed {
     /// the player.
     /// </summary>
     /// <remarks>
-    /// <para><b>The deadline counts <c>g_timer_ticks</c>, the 59.17 Hz clock</b> (<see cref="Animation.GameTick"/>):
-    /// <c>deadline += g_timer_ticks</c> (WaitForDialogInput @0x483a8), and that counter is bumped by
+    /// <para><b>The deadline counts <c>Timer2</c>, the 59.17 Hz clock</b> (<see cref="Animation.GameTick"/>):
+    /// <c>deadline += Timer2</c> (WaitForDialogInput @0x483a8), and that counter is bumped by
     /// <c>incrementTimers</c>, registered with interval 4 (InitializeGameHardware @0x419ed) — every fourth
     /// interrupt, not every one. Measured in the original (TASK-912): Timer2 @0x3d8d4 advanced 900
     /// while the BIOS tick advanced 277, i.e. 13/4 per BIOS tick. Read at the interrupt rate, every
@@ -53,7 +53,7 @@ public static class DialogTextSpeed {
     ///
     /// <para>Otherwise: <c>null</c> at <see cref="TextSpeed.Slow"/>, which is "wait for the player" —
     /// the engine sets an infinite deadline there (WaitForDialogInput @0x483a8) — and for a record carrying 0x20
-    /// (<c>while (deadline &gt; g_timer_ticks || (flags &amp; 0x20))</c>, the original's WaitForDialogInput @0x483a8).</para>
+    /// (<c>while (deadline &gt; Timer2 || (flags &amp; 0x20))</c>, the original's WaitForDialogInput @0x483a8).</para>
     ///
     /// <para>Not modelled: the engine's flag-8 dialogs, which use the timeout even at Slow and
     /// divide it by <c>chapter / 5 + 2</c>.</para>
@@ -74,7 +74,7 @@ public static class DialogTextSpeed {
     }
 
     /// <summary>
-    /// The characters the engine counts as read: <c>g_wTextWrapXAccum</c> sums
+    /// The characters the engine counts as read: <c>textWrapCharsDrawn</c> sums
     /// <c>lines[fl].end - lines[fl].start</c> (font_DrawWrappedTextBlock @0x4b93f), so tabs, line breaks and markup tags
     /// are not counted. Read live in the original after dial_z27:1203: 213, for an extracted text of
     /// 220 (two tabs, one line break, <c>&lt;i/&gt;</c>).

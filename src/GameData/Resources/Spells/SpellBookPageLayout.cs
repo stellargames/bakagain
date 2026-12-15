@@ -64,7 +64,7 @@ public static class SpellBookPageLayout {
     /// The sprite set the category icons come from.
     /// </summary>
     /// <remarks>
-    /// The BUTTON sprites in their up state (<c>g_pButtonSpriteUp[icon]</c>), which is the same set
+    /// The BUTTON sprites in their up state (<c>pBitmap_bicons1_bmx[icon]</c>), which is the same set
     /// the menu screens draw their buttons from — not a spell-specific sheet. The index is
     /// <see cref="SpellBookGroup.Icon"/>, straight out of INVSPELL.DAT.
     /// </remarks>

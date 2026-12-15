@@ -64,7 +64,7 @@ namespace BakAgain.UI {
         /// <remarks>
         /// <b>Opt-in, because the caller has to drive it.</b>
         /// <c>RenderDialogText</c> takes a <c>scroll_start</c> and leaves
-        /// <c>g_wTextWrapLinesDrawn</c> / <c>g_wTextWrapLinesRemaining</c> behind for the play loop
+        /// <c>textWrapLinesDrawn</c> / <c>textWrapLinesRemaining</c> behind for the play loop
         /// to page on (ExecuteDialog @0x494bb) — a renderer that clipped on its own, with nobody
         /// advancing <see cref="FirstLine"/>, would silently LOSE the tail rather than merely hide
         /// it. So a block pages only where something calls <see cref="AdvancePage"/>.
@@ -139,10 +139,10 @@ namespace BakAgain.UI {
         /// <summary>The first wrapped line drawn — the original's <c>scroll_start</c>.</summary>
         internal int FirstLine => _firstLine;
 
-        /// <summary>How many lines the last re-flow drew (<c>g_wTextWrapLinesDrawn</c>).</summary>
+        /// <summary>How many lines the last re-flow drew (<c>textWrapLinesDrawn</c>).</summary>
         internal int LinesDrawn => _linesDrawn;
 
-        /// <summary>How many are still unshown (<c>g_wTextWrapLinesRemaining</c>).</summary>
+        /// <summary>How many are still unshown (<c>textWrapLinesRemaining</c>).</summary>
         internal int LinesRemaining => _linesRemaining;
 
         /// <summary>
@@ -156,7 +156,7 @@ namespace BakAgain.UI {
         internal int PageStartChar { get; private set; }
 
         /// <summary>
-        /// Turn to the next page: <c>i += g_wTextWrapLinesDrawn</c>, then re-render from line
+        /// Turn to the next page: <c>i += textWrapLinesDrawn</c>, then re-render from line
         /// <c>i</c> (ExecuteDialog @0x494bb).
         /// </summary>
         /// <returns>True if lines still remain after this page.</returns>

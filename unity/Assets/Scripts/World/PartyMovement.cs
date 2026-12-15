@@ -245,7 +245,7 @@ namespace BakAgain.World {
         /// </summary>
         /// <remarks>
         /// <c>updateMovementButtonGate</c> (@0x6c97b) gates the menu entry on
-        /// <c>g_nWorldCrossingKind</c>, which every move, zone load and teleport landing writes for
+        /// <c>worldCrossingKind</c>, which every move, zone load and teleport landing writes for
         /// the party's own position (MoveParty_impl @0x71902 and worldMove_applyCameraCrossing @0x71b0f and TryMoveStep @0x71f54 and TryAutoTravelStep @0x71fbc). <see cref="CanEngageTravel"/>
         /// is the ACTION's predicate — the snap — and is more lenient off-centre in a road cell,
         /// where the original's button cannot be clicked at all (menu_resolveHoverAndClick @0x2c97f).
@@ -298,16 +298,16 @@ namespace BakAgain.World {
             _collision != null && _collision.TryScan(x, y, out int kind, out _) && RoadTravel.IsRoadKind(kind);
 
         /// <summary>
-        /// <c>g_nWorldStepSpeed</c>: the Preferences step as MOVEMENT.DAT resolves it, before any
+        /// <c>stepSize</c>: the Preferences step as MOVEMENT.DAT resolves it, before any
         /// underground quartering — what the town approach walk paces itself by (approachWalkToScenePosition @0x6dc6a).
         /// </summary>
         public int WorldStepSpeed => _movement.StepDistanceFor(_preferences.Current.StepSize);
 
-        /// <summary><c>g_nWorldGridStride</c>: the Preferences turn angle, which the town approach
+        /// <summary><c>headingTurnStep</c>: the Preferences turn angle, which the town approach
         /// walk turns by one frame at a time (HandleMoveEvent @0x71aae).</summary>
         public int WorldTurnStride => _movement.TurnAngleFor(_preferences.Current.TurnSize);
 
-        /// <summary>Whether this zone is an underground one (<c>g_game_mode == 2</c>).</summary>
+        /// <summary>Whether this zone is an underground one (<c>zoneLocation == 2</c>).</summary>
         public bool Underground => _underground;
 
         /// <summary>The collision world the step gate probes — for the dev hook's path query only.</summary>
@@ -621,7 +621,7 @@ namespace BakAgain.World {
             if (part + 1 < parts) {
                 return (_session.SubTileStepCount, 0, part + 1);
             }
-            // The UNQUARTERED distance on purpose: g_nWorldStepSpeed is what Load_movement.dat
+            // The UNQUARTERED distance on purpose: stepSize is what Load_movement.dat
             // resolved from the preference, and the underground quartering is applied at the
             // step site, never to it. So underground the boundary still falls every four presses
             // — 400 units rather than 1600. That looks like an oversight and is the original's.
@@ -632,9 +632,9 @@ namespace BakAgain.World {
 
         /// <summary>
         /// A completed step costs game time. The world loop advances the clock by
-        /// <c>g_lWorldTimePerStep</c> right after the hotspot pass runs,
+        /// <c>gameTimeAdvancePerStep</c> right after the hotspot pass runs,
         /// and by a quarter of it underground
-        /// (<c>g_game_mode == 2</c>) — the same quartering the step distance gets. The value is
+        /// (<c>zoneLocation == 2</c>) — the same quartering the step distance gets. The value is
         /// MOVEMENT.DAT's third array indexed by the <b>step-size</b> preference, exposed by the
         /// extractor as real seconds; the clock counts 2-second ticks, hence the halving.
         ///
@@ -745,7 +745,7 @@ namespace BakAgain.World {
             // takes effect on the very next step. (A glide passes Small; see Glide.)
             int step = _movement.StepDistanceFor(size);
             if (_underground) {
-                step >>= 2; // g_game_mode == 2: quarter step underground
+                step >>= 2; // zoneLocation == 2: quarter step underground
             }
 
             ushort heading = unchecked((ushort)_session.Rotation);
@@ -1292,7 +1292,7 @@ namespace BakAgain.World {
         /// </summary>
         /// <remarks>
         /// <b>This was 45° (0x2000) and it wedged the party.</b>
-        /// <c>TryAlternativeMove</c> runs <c>max_iters = 0x4000 / g_nWorldGridStride</c>
+        /// <c>TryAlternativeMove</c> runs <c>max_iters = 0x4000 / headingTurnStep</c>
         /// iterations widening by one turn-stride each time, so its widest probe is at exactly
         /// <c>0x4000</c> — ninety degrees, not forty-five. Halving that reach does not merely make
         /// the recovery gentler: it makes it <i>fail</i> wherever the only open heading is more than
@@ -1604,7 +1604,7 @@ namespace BakAgain.World {
             // scanned GROUND z into the camera position and then adds the zone default on top:
             //
             //     result = TryMoveStep(&camera.pos, ...);   // pos.z = ground
-            //     camera.pos.nWorld_z += g_lZoneDefaultZ;                // + 230
+            //     camera.pos.nWorld_z += defaultCameraZ;                // + 230
             //
             // which is exactly _cameraHeightZ + groundZ. worldMove_tryStepAlongAxis and
             // worldMove_applyCameraCrossing (run at zone load, after a fight, and on

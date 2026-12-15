@@ -9,7 +9,7 @@ using Xunit;
 public class CastCasterHighlightTests {
     [Fact]
     public void TheThreeSlotsTileTheBandTheOriginalSavesAndRestores() {
-        // cga_save_rect_to_buffer(pDest, 0xf, 0x8e, 0xa8, 0x2d) — VGA (15,142) 168x45. That 168 is
+        // saveRect(pDest, 0xf, 0x8e, 0xa8, 0x2d) — VGA (15,142) 168x45. That 168 is
         // three slots of 56 with nothing left over, which is what says the row is regular.
         (int x0, int y0, int w, int h) = CastCasterHighlight.SlotRect(0);
         (int x1, _, _, _) = CastCasterHighlight.SlotRect(1);

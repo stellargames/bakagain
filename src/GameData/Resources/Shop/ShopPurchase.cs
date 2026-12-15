@@ -94,7 +94,7 @@ public static class ShopPurchase {
         ConditionEngine.Apply(conditions, ActorCondition.Starving, -100,
             health, stamina, inCombat: false);
         // *** THE NEAR-DEATH CEILING APPLIES HERE TOO. *** The original's BuyItem @0x5b6d2 is
-        // `ChangeAttributeValue(&g_gameState.characters[partySlot], 0x10, 0x300, 0x3c)` -- a real
+        // `ChangeAttributeValue(&characters[partySlot], 0x10, 0x300, 0x3c)` -- a real
         // party character, so charSlot != 0 and the original's ChangeAttributeValue @0x431fc replaces the 60% target with
         // ((100 - rank) * 0x1e) / 100 + 1. The ceiling lives INSIDE ChangeAttributeValue, so the
         // original has no way to opt out of it and neither should this.

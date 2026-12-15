@@ -21,7 +21,7 @@ public class MonsterSummonTests {
         Assert.False(MonsterSummon.KnowsSpells);
     }
 
-    // g_ai_flee_threshold_table as shipped, same fixture MonsterMoraleTests uses.
+    // aiFleeThresholds as shipped, same fixture MonsterMoraleTests uses.
     private static readonly int[] ShippedFleeThresholds = { 85, 55, 45, 35, 25, 20, 10, 5, 5, 0 };
 
     [Fact]

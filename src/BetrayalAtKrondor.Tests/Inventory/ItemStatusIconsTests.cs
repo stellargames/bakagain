@@ -8,7 +8,7 @@ public class ItemStatusIconsTests {
     [Fact]
     public void EachEnchantmentBitFromSevenUpShowsSpriteBitPlusFive() {
         // DrawEffectIcons (@0x566f9): bits 7..15 of the slot's flags, in bit
-        // order, each blitting g_pInvSpriteHiAssetTable[bit + 5] (INVSHP2). James's blessed sword
+        // order, each blitting pBitmaps_invshp2.bmx[bit + 5] (INVSHP2). James's blessed sword
         // in a chapter-3 save carries 0x8000 and shows #20, a gold cross, in the original.
         Assert.Equal(new[] { 20 }, ItemStatusIcons.SpriteIndices((ushort)ItemFlags.Blessed3));
         Assert.Equal(new[] { 12, 13 },

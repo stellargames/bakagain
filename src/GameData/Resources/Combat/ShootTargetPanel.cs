@@ -9,7 +9,7 @@ using System.Collections.Generic;
 /// </summary>
 /// <remarks>
 /// <b>It is the shoot menu's own panel, not the arena's.</b> The turn loop raises it from
-/// The original's runCombatEncounter @0x62aaa only while <c>menu == g_shoot_menu</c>, and redraws it whenever the cursor moves
+/// The original's runCombatEncounter @0x62aaa only while <c>menu == pMenuData_shoot_dat</c>, and redraws it whenever the cursor moves
 /// to another tile (<c>hudState = 2</c>, the original's runCombatEncounter @0x62aaa) — so it is a live readout, and the
 /// accuracy on it is the accuracy of the shot you are about to take.
 ///
@@ -106,7 +106,7 @@ public static class ShootTargetPanel {
     /// <remarks>
     /// <b>Only the name and the count follow the cursor — the accuracy and damage do not.</b> The
     /// routine reads the hovered kind for <c>quarrelRec</c> and for the remaining count, then passes
-    /// <c>g_combat_menu_selected_item</c> to both <c>compute_hit_chance</c> and
+    /// <c>combatMenuSelectedItem</c> to both <c>compute_hit_chance</c> and
     /// <c>calc_weapon_damage</c>. So hovering an unchosen quarrel names that quarrel while quoting
     /// the chosen one's numbers. It reads like an oversight and it is what ships.
     ///

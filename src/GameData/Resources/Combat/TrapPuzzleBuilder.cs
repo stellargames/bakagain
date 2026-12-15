@@ -379,7 +379,7 @@ public sealed class TrapPuzzle {
     /// </remarks>
     public const int FiredSoundId = 0x1d;
 
-    /// <summary>The fired diamond's spark burst: <c>g_nVfxParticleColor = 0x6f</c>, then
+    /// <summary>The fired diamond's spark burst: <c>vfxParticleColor = 0x6f</c>, then
     /// <c>playParticleBurstAtActor(.., 0x19)</c> (combatGrid_playTileFx @0x2e9e3).</summary>
     public const int FiredBurstColour = 0x6f;
 
@@ -428,7 +428,7 @@ public static class TrapPuzzleBuilder {
     /// <param name="elements">The encounter's elements, in file order.</param>
     /// <param name="underground">Walls off the back rows, as for an underground fight.</param>
     /// <param name="partySize">How many party members are present; markers beyond this are ignored,
-    /// matching the original's <c>actor_idx &lt; g_combat_count_A</c> guard.</param>
+    /// matching the original's <c>actor_idx &lt; combatActorCountA</c> guard.</param>
     public static TrapPuzzle Build(
         IEnumerable<(int Type, int X, int Y)>? elements, bool underground = false, int partySize = PartySlots) {
         var puzzle = new TrapPuzzle(new CombatGrid(underground));
@@ -547,7 +547,7 @@ public static class TrapPuzzleBuilder {
 
         if (id >= FirstPartySlotId && id < FirstPartySlotId + PartySlots) {
             int slot = id - FirstPartySlotId;
-            // The original guards on actor_idx < g_combat_count_A: a marker for a member who is not
+            // The original guards on actor_idx < combatActorCountA: a marker for a member who is not
             // there places nobody and writes no terrain.
             if (slot < puzzle.PartyStarts.Length && slot < partySize) {
                 puzzle.PartyStarts[slot] = (x, y);

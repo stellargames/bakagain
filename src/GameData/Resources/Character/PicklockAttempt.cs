@@ -73,7 +73,7 @@ public static class PicklockAttempt {
     }
 
     /// <summary>
-    /// The lock score each key kind opens — <c>g_abInvQuizAnswerTable</c>.
+    /// The lock score each key kind opens — <c>keyLockScores</c>.
     /// </summary>
     /// <remarks>
     /// <b>A key's kind is an INDEX, not its value.</b> The eleven keys are object ids 61..71, so

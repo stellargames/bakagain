@@ -90,7 +90,7 @@ public class GroundContainerPoolTests {
         Assert.False(recycled);
     }
 
-    // The original's actor_allocEncounterSlotEvictingLru @0x5aea4: g_game_mode == 2 (underground) stamps 0x89, travel 0xA6. Z10-Z12's
+    // The original's actor_allocEncounterSlotEvictingLru @0x5aea4: zoneLocation == 2 (underground) stamps 0x89, travel 0xA6. Z10-Z12's
     // tables have "bag" at 0x89 and "null" (Z10, Z11) or a corpse (Z12) at 0xA6 (forum p114).
     [Theory]
     [InlineData(false, 0xA6)]

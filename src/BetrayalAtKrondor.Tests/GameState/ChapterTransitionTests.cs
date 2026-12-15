@@ -113,7 +113,7 @@ public class ChapterTransitionTests {
         // on a comment claiming "the same dialog writes Field.Chapter". No shipped dialog does:
         // across all 32 DDX files the SetVarEffect writes cover Vars 0, 4, 14, 15, 16 and 17 —
         // never Var 7. The original stores the CURRENT chapter at the exit
-        // (g_nChapterAtLoopExit = g_gameState.nChapter, the original's MainGameLoop @0x6c1da) and each consumer adds one
+        // (chapterNr = global_30007_chapter, the original's MainGameLoop @0x6c1da) and each consumer adds one
         // (StartGameOrLoadSave @0x20835 and _main @0x21645). Measured live before the fix: raising the flag in chapter 1
         // landed back at chapter 1 zone 1 tile (10,16), not chapter 2 zone 11 tile (11,11).
         Assert.Equal(2, ChapterTransition.NextChapter(1));

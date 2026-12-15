@@ -110,7 +110,7 @@ public class PotionModifierTests {
 
     [Fact]
     public void InAFight_ALapsedCombatOnlyModifierDoesNotBlockADrinkEither() {
-        // The original's stat_applyModifierToValue @0x42ea0 expires a combat-only slot only while g_wInCombatMode, and the potion's sweep
+        // The original's stat_applyModifierToValue @0x42ea0 expires a combat-only slot only while bool_In_Combat, and the potion's sweep
         // runs in the mode the screen was opened in (TASK-1226 D10).
         (RuntimeContainer pack, ItemUseContext ctx, ActorStatModifiers.Slot[] slots) =
             Drinker(gameTime: 100000);

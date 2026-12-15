@@ -54,7 +54,7 @@ public class ShootTargetPanelTests {
     [Fact]
     public void HoveringAQuarrelButtonRenamesThePanelButDoesNotRestateTheNumbers() {
         // Only the name and the count follow the cursor: compute_hit_chance and calc_weapon_damage
-        // are both passed g_combat_menu_selected_item. PreviewedKind is therefore asked for the
+        // are both passed combatMenuSelectedItem. PreviewedKind is therefore asked for the
         // name/count alone, and the caller keeps using the selection for the stats.
         int hoveredKind3Id = CombatMenuSlots.ActionIdByQuarrelKind[3];
         Assert.Equal(3, ShootTargetPanel.PreviewedKind(hoveredKind3Id, selectedKind: 0, _ => 5));

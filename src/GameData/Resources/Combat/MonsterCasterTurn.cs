@@ -35,7 +35,7 @@ public static class MonsterCasterTurn {
     /// <remarks>
     /// <b>This is the same table as the rest recovery, used differently — and the difference
     /// matters.</b> <c>RestAction.RecoveryAllowed</c> asks whether health clears <i>any</i> entry of
-    /// <c>g_anStatCheckThreshold</c>, which reduces to "alive" because six entries are zero. Here the
+    /// <c>statCheckThresholds</c>, which reduces to "alive" because six entries are zero. Here the
     /// original names a SPECIFIC index — 0 on the first pass, 1 on the retry — and both of those
     /// entries are <b>10</b>. So a caster needs health above 10, not merely above 0.
     /// </remarks>

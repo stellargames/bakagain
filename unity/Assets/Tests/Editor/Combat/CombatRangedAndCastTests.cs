@@ -617,7 +617,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void TheSpittersGlobBurstsOnItsVictim() {
-            // g_nVfxParticleColor = 0xe8; playParticleBurstAtActor(target, 0x23) (monster_rangedPoisonAttack @0x6ad76).
+            // vfxParticleColor = 0xe8; playParticleBurstAtActor(target, 0x23) (monster_rangedPoisonAttack @0x6ad76).
             var (runtime, _, member, monster, _) = MonsterShooterFight(
                 creatureType: 0x36, quarrels: 0, crossbow: false);
             var visuals = new List<(SpellVisual Visual, Combatant To)>();

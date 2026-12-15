@@ -1381,7 +1381,7 @@ namespace BakAgain.Tests.Editor.Combat {
         }
 
         // *** A WOUNDED FIGHTER IS A WORSE FIGHTER. *** Every combat read in the original is
-        // GetAttributeFromActor(actor, stat, 0), which scales by health through g_abStatRatio — 1, fully
+        // GetAttributeFromActor(actor, stat, 0), which scales by health through statHealthRatio — 1, fully
         // weighted, for Strength, Defense, Speed and all three accuracies. Measured in the running
         // original with Locklear's health at 55 of 100 and then at 10: melee accuracy 58 -> 11,
         // strength 17 -> 4. The port read ActorStat.Base and none of that reached a swing

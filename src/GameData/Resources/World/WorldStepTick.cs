@@ -12,7 +12,7 @@ namespace GameData.Resources.World;
 /// <code>
 /// void worldMove_advanceStepTick(void) {
 ///     nWorldStepTickCount++;
-///     if (nWorldStepTickCount == 0x640 / g_nWorldStepSpeed) worldMove_resetStepTick();
+///     if (nWorldStepTickCount == 0x640 / stepSize) worldMove_resetStepTick();
 ///     else world_step_tick = 0;
 /// }
 /// </code>

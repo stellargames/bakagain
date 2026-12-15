@@ -6,7 +6,7 @@ using Xunit;
 
 /// <summary>
 /// Afflictions: how a rank changes, what it costs the actor at read time, and the Near-death
-/// collapse. Ported from <c>stat_combatant_apply_delta</c> and the <c>g_aConditionInfo</c> table.
+/// collapse. Ported from <c>stat_combatant_apply_delta</c> and the <c>actorStatusEffects_0</c> table.
 /// </summary>
 public class ConditionEngineTests {
     private static ActorStat Stat(byte value, byte max) => new ActorStat { Base = value, Max = max };

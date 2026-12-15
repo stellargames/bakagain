@@ -4,7 +4,7 @@ using System;
 
 /// <summary>
 /// The per-affliction constants the engine drives everything from — the DOS
-/// <c>g_aConditionInfo[7]</c> table.
+/// <c>actorStatusEffects_0[7]</c> table.
 /// </summary>
 public readonly struct ConditionInfo {
     public ConditionInfo(string name, int hourlyDelta, int regenDelta,
@@ -46,7 +46,7 @@ public readonly struct ConditionInfo {
 /// <summary>
 /// Afflictions: what they do to an actor's attributes, how they change on their own, and what
 /// happens when one is applied. Faithful port of <c>stat_combatant_apply_delta</c>
-/// (<c>UpdateActorCondition</c>, 0x43600, VERIFIED) and the <c>g_aConditionInfo</c> table, with the
+/// (<c>UpdateActorCondition</c>, 0x43600, VERIFIED) and the <c>actorStatusEffects_0</c> table, with the
 /// read-time penalty step lifted out of <c>GetAttributeFromActor</c>.
 ///
 /// <para>Afflictions are ranks (0..100), not switches — see <see cref="ActorConditions"/>. They
@@ -54,7 +54,7 @@ public readonly struct ConditionInfo {
 /// party has nowhere to store one.</para>
 /// </summary>
 public static class ConditionEngine {
-    // g_aConditionInfo[7]. Only Drunk carries read-time penalties. The mask values are the
+    // actorStatusEffects_0[7]. Only Drunk carries read-time penalties. The mask values are the
     // original's verbatim: they are declared as SHORTS and are negative, so when the engine tests
     // them against an attribute bit it sign-extends — see AppliesTo.
     private static readonly ConditionInfo[] Table = {
@@ -122,7 +122,7 @@ public static class ConditionEngine {
     /// <paramref name="stamina"/> to have that happen; omit them and only the ranks change.</para>
     ///
     /// <para><paramref name="inCombat"/> only suppresses the Near-death event, matching
-    /// <c>g_wInCombatMode</c>.</para>
+    /// <c>bool_In_Combat</c>.</para>
     /// </summary>
     public static ConditionChange Apply(ActorConditions conditions, ActorCondition condition,
         int amount, ActorStat? health = null, ActorStat? stamina = null, bool inCombat = false) {

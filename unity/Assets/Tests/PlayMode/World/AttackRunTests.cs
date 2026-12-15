@@ -67,7 +67,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>
         /// A run facing past south-west draws a lower facing's pictures MIRRORED: the stored facing
-        /// (mode 3 forced even) above 4 sets g_nActorSpriteFlip (startCreatureBitmapAnimation @0x5ec23 and advanceCreatureAnimationFrame @0x5d37a). The port
+        /// (mode 3 forced even) above 4 sets bitmap_flags_048E (startCreatureBitmapAnimation @0x5ec23 and advanceCreatureAnimationFrame @0x5d37a). The port
         /// took the flip from the standing sprite, so Owyn casting west at James from an unflipped
         /// stance showed west's pictures facing east (TASK-1107 D3, compared with the original).
         /// </summary>

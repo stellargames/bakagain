@@ -17,7 +17,7 @@ public class KeyLockScoreTests {
 
     [Fact]
     public void TheTableIsTheShippedOne() {
-        // g_abInvQuizAnswerTable, the original game. Thirteen entries, only 1..11 are keys.
+        // keyLockScores, the original game. Thirteen entries, only 1..11 are keys.
         Assert.Equal(
             new[] { 0, 0x32, 0x5a, 0x65, 0x66, 0x67, 0x68, 0x46, 0x3c, 0x50, 0x69, 0x6a, 0 },
             PicklockAttempt.KeyLockScores);

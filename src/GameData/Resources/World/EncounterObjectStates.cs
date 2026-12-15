@@ -93,7 +93,7 @@ public sealed class EncounterObjectStates {
             int at = IndexOf(refPair, recordIndex, slot);
             if (_entries[at].Kind == KindRoaming) {
                 // *** THE POSE SURVIVES. *** The original assigns the kind word and nothing else —
-                // `g_pEncounterObjectState[base + j].wKind_state = 0x400;` (rgnEnc_roamingSlotsToPlaced,
+                // `p5x7x12bytes[base + j].wKind_state = 0x400;` (rgnEnc_roamingSlotsToPlaced,
                 // @0x75c1b), leaving pose.nWorld_x_offset/nWorld_y_offset/nFacing untouched.
                 // Going through Write() here replaced the WHOLE entry and blanked all three, so a
                 // roaming actor that had a real pose became a body at offset (0,0) — and offset zero

@@ -113,7 +113,7 @@ public static class SkillEmphasis {
     /// The actor's study rate: <c>26 / count</c>, or zero when nothing is marked.
     /// </summary>
     /// <remarks>
-    /// <c>g_gameState.aSkillTrainRate[memberIdx] = count != 0 ? 0x1a / count : 0</c>
+    /// <c>skillStudyBonusPer52[memberIdx] = count != 0 ? 0x1a / count : 0</c>
     /// (charScreen_recalcStudyBonusPer52 @0x5868d), integer division. It is the numerator of
     /// <see cref="StatEngine.Modify"/>'s <c>studyBonusPer52</c>, whose denominator is 52 — so one
     /// marked rating is <b>+50%</b>, two are +25%, three +15%, and thirteen or more round down to

@@ -15,7 +15,7 @@ namespace GameData.Resources.Combat;
 /// whoever is now current". <b>Neither is what happens.</b>
 ///
 /// <para><c>combat_arena_switch_active_actor?</c> (@0x61500) <b>never assigns
-/// <c>g_current_actor</c></b>. Its whole body is: unload the spell subsystem and its tables to free
+/// <c>pCurrentActor</c></b>. Its whole body is: unload the spell subsystem and its tables to free
 /// heap, call <c>UI_assessOpponent(target)</c>, reload them, and wait for the button
 /// to be released. The name describes nothing the routine does — reading it as a switch is what
 /// produced the wrong note, twice.</para>

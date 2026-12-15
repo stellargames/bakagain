@@ -110,7 +110,7 @@ namespace BakAgain.World.Encounters {
         /// <remarks>
         /// <b>This component is re-added to the arena root on every redraw, so its own
         /// <see cref="Visible"/> cannot be the flag.</b> The original's is
-        /// <c>g_bCombatGridLinesEnabled</c>, a global — press G and the grid stays up across turns.
+        /// <c>combatGridOverlayShown</c>, a global — press G and the grid stays up across turns.
         /// Keeping the state here instead would drop it on the next redraw, which is one step per
         /// turn.
         /// </remarks>

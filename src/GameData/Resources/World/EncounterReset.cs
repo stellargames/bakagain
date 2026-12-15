@@ -29,7 +29,7 @@ public static class EncounterReset {
     /// Encounter records one zone can hold.
     /// </summary>
     /// <remarks>
-    /// The record list stops appending at five (<c>g_nEncounter_record_count &lt; 5</c>), and that is
+    /// The record list stops appending at five (<c>encounterRecordCount &lt; 5</c>), and that is
     /// the same five the save block reserves per ref-pair — a zone cannot hold more encounters than
     /// there is state to remember them with. Expressed as the save block's number rather than a
     /// literal, so the two cannot drift apart.
@@ -76,7 +76,7 @@ public static class EncounterReset {
 
     /// <summary>
     /// The encounter record ids a zone-ref chunk holds, in <b>trigger order</b> — the original's
-    /// <c>g_anEncounterRecordIds</c>.
+    /// <c>encounterRecordIds</c>.
     /// </summary>
     /// <param name="triggersInOrder">
     /// Every trigger in the chunk, in list order, with the encounter record id each one names.
@@ -86,7 +86,7 @@ public static class EncounterReset {
     /// <remarks>
     /// <b>The list stops at <see cref="MaxRecordsPerZone"/> and that is not a formality.</b>
     /// <c>placeEncounterActors</c> appends only while
-    /// <c>g_nEncounter_record_count &lt; 5</c>, so a sixth encounter in one chunk gets no entry —
+    /// <c>encounterRecordCount &lt; 5</c>, so a sixth encounter in one chunk gets no entry —
     /// and therefore <b>no state slot</b>. Everything addressed through this list (placement,
     /// defeat, reset, the removal a death persists) simply does not apply to it. A port that let the
     /// list grow would compute a slot inside the NEXT ref pair's block and corrupt a different
@@ -115,7 +115,7 @@ public static class EncounterReset {
     /// <remarks>
     /// <b>This is the lookup every write to the encounter-state block starts with.</b> Both
     /// <c>rgnEnc_clearSlotObject</c> and <c>rgnEnc_writeSlotObject</c> open by scanning
-    /// <c>g_anEncounterRecordIds</c> for the id and <b>return 0 without writing</b> when it is not
+    /// <c>encounterRecordIds</c> for the id and <b>return 0 without writing</b> when it is not
     /// there — so an encounter that never made the list is silently not persisted rather than
     /// persisted somewhere wrong. -1 carries that same "do not write" answer.
     ///

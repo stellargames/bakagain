@@ -17,7 +17,7 @@ using System.Linq;
 /// asked of the party first, through <c>switchActorTablesAandB</c>, then of the enemies.</para>
 /// </remarks>
 public static class CombatOutcomeDialog {
-    /// <summary>Makala's fight — <c>g_encounter_id == 0x221</c>.</summary>
+    /// <summary>Makala's fight — <c>encounterNumber == 0x221</c>.</summary>
     public const int MakalaEncounter = 0x221;
 
     /// <summary>A party member fell and got up again.</summary>

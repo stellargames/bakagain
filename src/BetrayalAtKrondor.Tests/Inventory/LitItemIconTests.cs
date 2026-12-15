@@ -19,7 +19,7 @@ public class LitItemIconTests {
 
     [Fact]
     public void ALitTorchIsADifferentBitmap() {
-        // `if (item_id == 0x54 && (flags & 1)) pSprite = g_pInvSpriteHiAssetTable[8]` — the Hi
+        // `if (item_id == 0x54 && (flags & 1)) pSprite = pBitmaps_invshp2.bmx[8]` — the Hi
         // table IS INVSHP2, so this is #8 of that sheet and not 120 + 8.
         Assert.Equal("INVSHP2.BMX#8", ItemIconResolver.ResolveBmxSubResource(
             Item(InventoryConsume.TorchObjectId), (ushort)ItemFlags.Lit));

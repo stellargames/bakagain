@@ -9,7 +9,7 @@ using Xunit;
 /// </summary>
 /// <remarks>
 /// <c>resource_loadZoneDataFiles</c> (@0x7313b) re-reads it out of
-/// <c>Z##DEF.DAT</c> on every zone change, into the first two bytes of <c>g_world_widget</c>. The
+/// <c>Z##DEF.DAT</c> on every zone change, into the first two bytes of <c>pRenderView</c>. The
 /// port read START.DAT's shift everywhere, so Mac Mordain Cadal
 /// rendered at twice the original's scale — measured from the same save on both sides, the corridor
 /// wall stood 300 canonical units tall against the original's 150.

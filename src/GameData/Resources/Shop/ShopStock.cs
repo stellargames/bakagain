@@ -22,7 +22,7 @@ public static class ShopStock {
     /// <remarks>
     /// <b>A shop's shelf is gated per item, and the container is not the shelf.</b> The grid
     /// builder skips any slot whose item record fails
-    /// <c>wDamage_class_threshold &lt;= g_gameState.nChapter</c> (the original, the shop arm), so a
+    /// <c>wDamage_class_threshold &lt;= global_30007_chapter</c> (the original, the shop arm), so a
     /// container can hold seventeen items and show six. Without this the port sells things the
     /// story has not introduced: Fletcher's Post in LaMut offers a Medium Crossbow, which is
     /// chapter 3 stock, on a chapter-1 visit.

@@ -85,7 +85,7 @@ public static class InventoryTransfer {
     /// <param name="allowShare">Whether a picker, if one is needed, offers "Share with party"
     /// (pickupItem passes: destination is a party member and not in combat).</param>
     /// <param name="sharedKeys">The party's one shared keys inventory
-    /// (<c>g_gameState.shared_inventory</c>). Keys bound for a party member land here instead —
+    /// (<c>pInventory_dseg_40F3</c>). Keys bound for a party member land here instead —
     /// see the cat-7 branch below. Null disables the diversion (keys then take the normal path),
     /// which is what a save with no such container gets.</param>
     public static TransferPlan Plan(RuntimeContainer source, int itemIndex, RuntimeContainer target,

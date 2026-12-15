@@ -554,7 +554,7 @@ public static class CombatWalk {
     /// <item>The first neighbour in that order that is free and whose dry-run walk with
     /// <paramref name="speed"/> answers non-zero is the destination. The dry run's answer is its
     /// last step's (combat_actor_walkToTargetCell @0x64e9f), so a route that merely runs out of movement still counts.</item>
-    /// <item>The real walk gets one step more than the probe (<c>g_acting_actor_speed++</c>,
+    /// <item>The real walk gets one step more than the probe (<c>combat_moveStepsRemaining++</c>,
     /// the original's combat_actor_melee_approach @0x5ea16).</item>
     /// </list>
     /// </remarks>

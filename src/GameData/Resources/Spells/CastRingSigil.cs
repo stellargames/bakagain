@@ -37,7 +37,7 @@ public static class CastRingSigil {
     /// Figures, indexed by school, in VGA screen coordinates: <c>[figure][vertex]</c>.
     /// </summary>
     /// <remarks>
-    /// Seven sets for six schools — <c>g_apHexVertexX/Y</c> carry a seventh the cast screen never
+    /// Seven sets for six schools — the hexagon vertex tables carry a seventh the cast screen never
     /// selects, kept at its own index so a school still indexes this directly.
     /// </remarks>
     public static readonly int[][] VertexX = {

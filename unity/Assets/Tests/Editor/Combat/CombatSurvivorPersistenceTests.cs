@@ -9,7 +9,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
     /// <summary>
     /// A fight's BODIES stay where the fight left them — <c>combat_actor_deploy_encounter</c>
-    /// (combat_actor_deploy_encounter @0x5c845). It walks <c>g_active_combatants</c>, which holds only the dead
+    /// (combat_actor_deploy_encounter @0x5c845). It walks <c>p25pActor</c>, which holds only the dead
     /// (combat_actor_place_on_free_tile @0x5c3f4, the original's handleActorDeath @0x5f5f6), so a survivor is never written (TASK-534 corrected TASK-239).
     /// </summary>
     /// <remarks>
@@ -115,7 +115,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void ASurvivorIsNotRecorded() {
-            // Only the dead are in g_active_combatants: a living enemy keeps its state word, so a
+            // Only the dead are in p25pActor: a living enemy keeps its state word, so a
             // fled fight's survivors are not turned into bodies.
             (CombatRuntime runtime, GameSession session, CombatEncounter fight) = Fight();
 

@@ -10,7 +10,7 @@ namespace GameData.Resources.Data;
 /// 6 = RES_FIXED_OBJECT, 7 = RES_COMBAT, 8 = RES_PICKLOCK_BUFFER, 9 = RES_SELF_SPAWN.
 /// Type 8 was previously guessed to be a "cheat chest"; it is in
 /// fact the party's shared keys inventory — <c>LoadActorsFromTempGamStream</c>
-/// (LoadActorsFromTempGamStream @0x417e2) binds <c>g_gameState.shared_inventory</c> to the zone-0 container at
+/// (LoadActorsFromTempGamStream @0x417e2) binds <c>pInventory_dseg_40F3</c> to the zone-0 container at
 /// (x=7, y=0), and the original game copies that same actor into its work buffer, which is where
 /// the residence name comes from.</para>
 /// </summary>

@@ -18,12 +18,12 @@ namespace GameData.Resources.World;
 ///
 /// <para><b>What counts as watching:</b> <c>anyHostileActorInView_impl</c> rebuilds the visible-entry
 /// list and returns 1 for the first entry that is an encounter actor
-/// (<c>shapeId == g_nProximityTableCount</c>) whose state kind is 3 —
+/// (<c>shapeId == gidEntityCount</c>) whose state kind is 3 —
 /// <c>worldItemIsHostileActor</c>, which is <see cref="EncounterObjectStates.KindRoaming"/>.
 /// A standing guard or a corpse does not stop you sleeping; something on the move does.</para>
 ///
 /// <para><b>Underground the sight range is capped ON TOP of the list's own reach.</b>
-/// The original's anyHostileActorInView_impl @0x44515 is <c>if (g_game_mode != 2 || *plDist &lt;= 0x2134)</c>, so in a dungeon only an
+/// The original's anyHostileActorInView_impl @0x44515 is <c>if (zoneLocation != 2 || *plDist &lt;= 0x2134)</c>, so in a dungeon only an
 /// actor within <see cref="UndergroundSightRange"/> counts. Above ground "anything the scan listed"
 /// still applies — but the scan's list is itself distance-filtered as it is built, which is
 /// <see cref="VisibleListRange"/>. Reading that sentence as "no limit above ground" is what made the
@@ -42,7 +42,7 @@ public static class CampRefusal {
     /// <remarks>
     /// <b>The check scans a list that was already distance-filtered as it was built.</b>
     /// <c>cullTileItemsByDrawDistance</c> / <c>cullSpecialItemsByDrawDistance</c> append an entry only when
-    /// <c>metric &lt; g_aFilterTable[shape.kind]</c>, so "anything the scan listed" is not "anything
+    /// <c>metric &lt; filterDrawDistances_43[shape.kind]</c>, so "anything the scan listed" is not "anything
     /// in the chunk" — and walking the chunk instead made the port refuse a camp on open road where
     /// the original camps. TASK-499.
     ///
@@ -66,7 +66,7 @@ public static class CampRefusal {
     /// </summary>
     /// <param name="roams">Whether its state kind is Roaming — the original's <c>state == 3</c>.</param>
     /// <param name="octagonalDistance">Its distance from the party, in the scan's own metric.</param>
-    /// <param name="underground">Whether the zone is a dungeon (<c>g_game_mode == 2</c>).</param>
+    /// <param name="underground">Whether the zone is a dungeon (<c>zoneLocation == 2</c>).</param>
     public static bool Watches(bool roams, long octagonalDistance, bool underground) =>
         roams
         && octagonalDistance < VisibleListRange

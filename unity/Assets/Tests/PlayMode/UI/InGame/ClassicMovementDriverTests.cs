@@ -95,7 +95,7 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
 
         [Test]
         public void AHeldDirection_StepsOnce_ThenDoesNothingForTheDeadTime() {
-            // MainGameLoop arms g_nFrameTickCountdown = 0x5a when the arrow is left focused and
+            // MainGameLoop arms autoDecreasingTimer = 0x5a when the arrow is left focused and
             // only tests it against zero afterwards, and int8timerInterrupt decrements it at
             // 236.7 Hz. So: one step, then 0.38 s of nothing.
             var gameplay = new FakeGameplayInput { Move = new Vector2(0, 1) };

@@ -83,7 +83,7 @@ public static class ChapterTransition {
     /// <c>worldloop</c> (MainGameLoop @0x6c1da) branches on <c>nWorldLoopExitRequest</c>: 1 leaves with
     /// exit_mode 5, anything else with exit_mode 7. Only mode 5 advances — it plays the current
     /// chapter's closing cutscene, then the NEXT chapter's opening one, then dispatches into
-    /// <c>go_to_chapter_impl(g_nChapterAtLoopExit + 1)</c> (_main @0x21645 and StartGameOrLoadSave @0x20835). Mode 7
+    /// <c>go_to_chapter_impl(chapterNr + 1)</c> (_main @0x21645 and StartGameOrLoadSave @0x20835). Mode 7
     /// plays one cutscene and dispatches without changing chapter at all (_main @0x21645).
     ///
     /// <para>Both values ship: of the seven dialogs that write this field, six write 1 and
@@ -100,7 +100,7 @@ public static class ChapterTransition {
     /// </summary>
     /// <remarks>
     /// <b>Nothing writes the destination; the caller adds one.</b> <c>worldloop</c> stores the
-    /// CURRENT chapter in <c>g_nChapterAtLoopExit</c> (MainGameLoop @0x6c1da) and every consumer adds 1
+    /// CURRENT chapter in <c>chapterNr</c> (MainGameLoop @0x6c1da) and every consumer adds 1
     /// itself. Verified against the shipped data rather than assumed: across all 32 DDX files the
     /// dialogs write Vars 0, 4, 14, 15, 16 and 17 — <b>never Var 7</b>, which is the chapter field.
     /// So a port that expects a dialog to have set the destination re-applies the chapter it is
@@ -112,7 +112,7 @@ public static class ChapterTransition {
     /// Whether finishing <paramref name="currentChapter"/> ends the GAME rather than advancing.
     /// </summary>
     /// <remarks>
-    /// <c>if (g_nChapterAtLoopExit == 9)</c> takes the main-menu arm instead of playing chapter
+    /// <c>if (chapterNr == 9)</c> takes the main-menu arm instead of playing chapter
     /// ten's opening (_main @0x21645) — there is no chapter 10, and CHAP10.DAT does not ship.
     /// </remarks>
     public static bool EndsTheGame(int currentChapter) => currentChapter >= LastChapter;

@@ -17,7 +17,7 @@ public class CombatAssessmentTests {
 
     [Fact]
     public void TheROLLISAGAINSTTheInspectorsAssessment_NotAnythingTheTargetHas() {
-        // GetAttributeFromActor(g_current_actor, 8, 0): the skill belongs to whoever is looking. This is
+        // GetAttributeFromActor(pCurrentActor, 8, 0): the skill belongs to whoever is looking. This is
         // the only thing Assessment does in combat, and it had no consumer at all before this.
         Assert.Equal(ActorAttribute.Assessment, CombatAssessment.RollAttribute);
         Assert.True(CombatAssessment.Reveals(roll: 30, inspectorAssessment: 60));

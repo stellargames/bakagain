@@ -18,11 +18,11 @@ using System.Collections.Generic;
 /// monsters buffing the party. Four independent checks agree on the correction:</para>
 ///
 /// <list type="number">
-/// <item><c>monster_healAnAlly</c> (@0x65bcd) scans <c>g_pCombatOtherActors</c> for the
+/// <item><c>monster_healAnAlly</c> (@0x65bcd) scans <c>pActorTable_A</c> for the
 /// wounded and heals them, skipping the caster itself. A heal goes to your own side, so
-/// <b>Other</b> is the actor's own side and <c>g_pCombatActiveActors</c> — the array THIS routine
+/// <b>Other</b> is the actor's own side and <c>pActorTable_B</c> — the array THIS routine
 /// reads — is the enemy list.</item>
-/// <item><c>IsActorInActorTable</c> tests membership of <c>g_pCombatOtherActors</c>, and
+/// <item><c>IsActorInActorTable</c> tests membership of <c>pActorTable_A</c>, and
 /// the turn loop at the original's combat_arena_advance_turn? @0x6141c runs the AI for exactly the actors it accepts — so during an
 /// ordinary monster turn Other holds the monsters.</item>
 /// <item>The party-side AI case swaps first: <c>if (flags &amp; CAF_AI_SUMMON) { swap;

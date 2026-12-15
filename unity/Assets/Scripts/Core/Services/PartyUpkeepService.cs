@@ -302,7 +302,7 @@ namespace BakAgain.Core.Services {
                 _session.EventActor = characterId;
                 // *** A SKIP WHOSE PAGE AUTO-ADVANCED DOES NOT FEED THE PARTY. ***
                 // the original game runs party_consumeRationsForAll only `if (recompute_party != 0)`, and
-                // The original's ExecuteDialog @0x494bb sets that to `g_dwDialogInputCooldown == 0` -- which is non-zero
+                // The original's ExecuteDialog @0x494bb sets that to `dialogAutoAdvanceDeadline == 0` -- which is non-zero
                 // exactly when the page dismissed itself (flags & 0x40). The near-death recovery
                 // below is NOT gated and must keep running.
                 //

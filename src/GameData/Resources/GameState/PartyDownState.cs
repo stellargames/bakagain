@@ -3,7 +3,7 @@ namespace GameData.Resources.GameState;
 using System.Collections.Generic;
 
 /// <summary>
-/// What the party-down byte MEANS — <c>g_gameState.bCombatExitRequest</c>, which our save model
+/// What the party-down byte MEANS — <c>global_30016_combatExitRequest</c>, which our save model
 /// calls <c>PartyDeathState</c> (body offset 14).
 /// </summary>
 /// <remarks>

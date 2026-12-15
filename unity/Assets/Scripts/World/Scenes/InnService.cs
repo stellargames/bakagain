@@ -123,7 +123,7 @@ namespace BakAgain.World.Scenes {
             _session.SetGlobalValue(InnStay.HoursGlobal, wakeHour);
             _session.SetGlobalValue(InnStay.RepeatOfferGlobal, firstOffer ? 0 : 1);
 
-            // Its last page stays drawn (ExecuteDialog @0x494bb; the town's g_dialog_in_scene is cleared only
+            // Its last page stays drawn (ExecuteDialog @0x494bb; the town's dialogInScene is cleared only
             // for the night, the original's UI_RestUntilTime @0x4ff5c): a refusal's "Another time nightmaster" fades out
             // with the panel (TASK-923).
             return await _dialogs.ShowByIdLeavingLastPage(InnStay.OfferDialog);

@@ -23,7 +23,7 @@ namespace BakAgain.CutScenes.AnimationCommands {
     /// reading both handlers, after the difference was noticed and left open as unexplained.
     ///
     /// <para><b>One condition is NOT modelled:</b> the original also gates this on
-    /// <c>g_nVgaRenderMode &gt;= 3</c>, so on a lower render mode the blit does not happen at all.
+    /// <c>VGA_VideoType &gt;= 3</c>, so on a lower render mode the blit does not happen at all.
     /// We have no render-mode concept, so ours always blits.</para>
     /// </remarks>
     public static class StoreAreaExtensions {

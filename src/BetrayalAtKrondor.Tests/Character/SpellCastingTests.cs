@@ -164,7 +164,7 @@ public class SpellCastingTests {
     [Fact]
     public void DannonsDelusionsIsGatedTOO_ThoughItIsNotASummonKind() {
         // *** THE RULE HAS TWO ARMS AND ONLY ONE IS THE KIND. ***
-        // `if ((nSpell_kind == 6 || spell_id == 1) && g_combat_count_A == 7)` — spell 1 is named
+        // `if ((nSpell_kind == 6 || spell_id == 1) && combatActorCountA == 7)` — spell 1 is named
         // outright alongside the kind test (CanSpellBeCast @0x68c46). Dannon's Delusions is targeting type 5,
         // not 6, so a port that gated on the kind alone would keep offering it on a full field.
         SpellCastContext context = ContextKnowing(SpellIds.DannonsDelusions);
@@ -184,7 +184,7 @@ public class SpellCastingTests {
 
     [Fact]
     public void TheCapIsSEVEN_TheSameNumberTheROSTERAddEnforces() {
-        // Two guards, one number: CanSpellBeCast compares g_combat_count_A to a literal 7,
+        // Two guards, one number: CanSpellBeCast compares combatActorCountA to a literal 7,
         // and combat_actor_slot_append refuses past `#define MAX_COMBAT_ACTORS 7`.
         // Pinned together so the castability side cannot drift from the add's own bound.
         Assert.Equal(7, GameData.Resources.Combat.MonsterSummon.FightActorCapacity);

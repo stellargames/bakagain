@@ -15,7 +15,7 @@ namespace BakAgain.UI.InGame {
     public sealed class ClassicMovementDriver {
         /// <summary>
         /// Seconds a held direction does NOTHING before the repeat starts — the original's
-        /// <c>g_nFrameTickCountdown = 0x5a</c>, which is 90 ticks of its own 236.7 Hz timer.
+        /// <c>autoDecreasingTimer = 0x5a</c>, which is 90 ticks of its own 236.7 Hz timer.
         /// </summary>
         /// <remarks>
         /// <b>The countdown is a TIMER, not a frame counter, and the difference is ~4x.</b>

@@ -148,7 +148,7 @@ namespace BakAgain.Combat {
         /// </summary>
         public System.Func<RuntimeContainer, UniTask> OpenStolenPack { get; set; }
 
-        /// <summary>Whether the zone this fight is in is underground — <c>g_game_mode == 2</c>.</summary>
+        /// <summary>Whether the zone this fight is in is underground — <c>zoneLocation == 2</c>.</summary>
         /// <remarks>
         /// <b>A supplier rather than a value, because the runtime outlives the zone.</b>
         /// <c>HotspotService.Combat</c> is <c>??=</c>-cached for the life of the service and the
@@ -241,7 +241,7 @@ namespace BakAgain.Combat {
         /// <remarks>
         /// <b>Null is the old behaviour, not a neutral default.</b> Every swing in the game ran with
         /// a hard-coded modifier of 0 because the ROW selector for these tables
-        /// (<c>g_aClassCombatGroup</c>) was never extracted — only the modifier table beside it was.
+        /// (<c>classCombatGroup</c>) was never extracted — only the modifier table beside it was.
         /// <see cref="GameData.Resources.Combat.CombatAffinityTables.ModifierFor"/> answers 0 for an
         /// unloaded table, so a fight built without one behaves exactly as it did.
         /// </remarks>
@@ -553,7 +553,7 @@ namespace BakAgain.Combat {
             _enemyStats[summon] = stats;
 
             // *** A SUMMON FIGHTS FOR THE PARTY. *** combat_summon_creature builds its actor with
-            // combat_actor_slot_append, which appends to g_combat_actors_A — and A is the party's
+            // combat_actor_slot_append, which appends to pSevenActors? — and A is the party's
             // side: combat_arena_enter assigns Active = A and Other = B (combat_arena_mode_enter @0x5f2c0),
             // IsActorInActorTable scans OTHER, and the sprite index splits A from B at
             // 100, the enemy-roster base. It joined the enemies here, so every conjured creature
@@ -620,7 +620,7 @@ namespace BakAgain.Combat {
         /// <b>On the party's SIDE without being one of the party's CHARACTERS</b> — which is what
         /// <see cref="Summon"/> builds and nothing else does. The original has the same
         /// discriminator by construction: <c>combat_actor_slot_append</c> appends to
-        /// <c>g_combat_actors_A</c> with no roster slot, and every other occupant of that array is a
+        /// <c>pSevenActors?</c> with no roster slot, and every other occupant of that array is a
         /// real party member.
         ///
         /// <para>Asked because a summon's AI differs from its kind's in one measurable way — see
@@ -1374,7 +1374,7 @@ namespace BakAgain.Combat {
         private List<(int X, int Y)> ShortestMove(Combatant actor, int x, int y) =>
             CombatWalk.ShortestPath(Grid, actor.X, actor.Y, x, y, actor.Speed);
 
-        // The approach gets the original's one extra step (g_acting_actor_speed++, the original's combat_actor_melee_approach @0x5ea16).
+        // The approach gets the original's one extra step (combat_moveStepsRemaining++, the original's combat_actor_melee_approach @0x5ea16).
         private List<(int X, int Y)> ShortestThrust(Combatant actor, Combatant target) =>
             CombatWalk.ShortestApproach(Grid, actor.X, actor.Y, target.X, target.Y, actor.Speed + 1);
 
@@ -1974,8 +1974,8 @@ namespace BakAgain.Combat {
         /// <c>handleActorDeath</c> ends with
         /// <code>
         /// if (removed)
-        ///     for (i = 0; i &lt; g_combat_count_B; i++)
-        ///         if (&amp;g_combat_actors_B[i] == actor) { rgnEnc_clearSlotObject(g_encounter_id, i); return; }
+        ///     for (i = 0; i &lt; npcPartySize?; i++)
+        ///         if (&amp;pNpcActors[i] == actor) { rgnEnc_clearSlotObject(encounterNumber, i); return; }
         /// </code>
         /// so:
         /// <list type="number">
@@ -2053,7 +2053,7 @@ namespace BakAgain.Combat {
         /// the live tiles rather than a snapshot.</para>
         ///
         /// <para><b>Known divergence: the animation facing is not modelled.</b> The original composes
-        /// <c>anim_facing * 45° + snapped camera yaw + 180°</c> from <c>g_anim_pool_B</c>, which has
+        /// <c>anim_facing * 45° + snapped camera yaw + 180°</c> from the original's actor animation pool, which has
         /// no equivalent here — our arena draws every combatant at the party's heading. Index 0 is
         /// used, giving "facing back down the party's bearing", which is right for an actor that was
         /// fighting the party and wrong only by however far it had itself turned.</para>
@@ -2100,7 +2100,7 @@ namespace BakAgain.Combat {
             int slots = System.Math.Min(Encounter.Enemies.Count,
                 GameData.Resources.World.EncounterObjectStates.SlotsPerRecord);
             for (var slot = 0; slot < slots; slot++) {
-                // *** BODIES, NOT SURVIVORS (TASK-534). *** g_active_combatants holds only the dead:
+                // *** BODIES, NOT SURVIVORS (TASK-534). *** p25pActor holds only the dead:
                 // combat_actor_place_on_free_tile registers an actor there only when CAF_DEAD is set
                 // (combat_actor_place_on_free_tile @0x5c3f4) and a death registers it (handleActorDeath @0x5f5f6), so the original writes
                 // each BODY as placed and leaves a survivor's state word alone.
@@ -2157,7 +2157,7 @@ namespace BakAgain.Combat {
         /// The record currently in the save for an actor slot — <c>GameSession.CombatRecordOf</c>.
         /// </param>
         /// <remarks>
-        /// <b>The ENEMY side only.</b> The original walks <c>g_combat_actors_B</c> and writes each at
+        /// <b>The ENEMY side only.</b> The original walks <c>pNpcActors</c> and writes each at
         /// its roster slot; the party's combat state is not in this block, which is consistent with
         /// the party being written back through its character records instead.
         ///
@@ -2874,7 +2874,7 @@ namespace BakAgain.Combat {
         /// </remarks>
         /// <summary>Whether the next cast resolved is amplified by the Infinity Pool.</summary>
         /// <remarks>
-        /// <c>g_bStormAmplify</c>. One-shot: <see cref="ResolveCast"/> takes it and clears it, so an
+        /// <c>infinityPoolCastAmplify</c>. One-shot: <see cref="ResolveCast"/> takes it and clears it, so an
         /// amplified cast that is never resolved does not amplify a later one.
         ///
         /// <para><b>The original clears it at the END of the resolution, not at the read, and that
@@ -2900,7 +2900,7 @@ namespace BakAgain.Combat {
         /// <param name="groundCell">
         /// The cell the cast was aimed at, for a spell whose target is a CELL rather than an actor
         /// (<c>SpellTargetingRules.CastsWithoutATarget</c>). Null for an actor-aimed cast. The
-        /// original reads <c>g_cursor_tile_x/y</c> at the moment the handler runs; we carry it in
+        /// original reads <c>cursorGridX/y</c> at the moment the handler runs; we carry it in
         /// because our resolve is not on the same call stack as the click.
         /// </param>
         /// <param name="billOnPlacement">
@@ -3218,7 +3218,7 @@ namespace BakAgain.Combat {
             // result doubles numbers the original leaves untouched — and its divide arm truncates,
             // so 2c/m and 2*(c/m) part company too. This method had it the wrong way round.
             //
-            // *** THE AMPLIFIER IS AN INVENTORY ITEM, NOT WEATHER. *** g_bStormAmplify is raised in
+            // *** THE AMPLIFIER IS AN INVENTORY ITEM, NOT WEATHER. *** infinityPoolCastAmplify is raised in
             // exactly one place — the Infinity Pool's arm of the arena's item dispatch — and read
             // here. The "storm" in the 1993 name is the AoE spell that reads it a SECOND time, not
             // the source. See SurchargeNextCast.
@@ -4162,7 +4162,7 @@ namespace BakAgain.Combat {
         /// <remarks>
         /// <b>This is how a target is picked, and it is the whole rule.</b>
         /// <c>combat_actor_terr_under_cur</c> (@0x5d155) is nothing but
-        /// <c>GetActorFromCombatGridCell(g_cursor_tile_x, g_cursor_tile_y)</c> — the grid's
+        /// <c>GetActorFromCombatGridCell(cursorGridX, cursorGridY)</c> — the grid's
         /// tile-to-occupant map at the cursor's cell. There is no sprite test anywhere in the
         /// original's pick, which is why a tall creature cannot be grabbed from a cell it does not
         /// stand on (TASK-589).
@@ -4191,7 +4191,7 @@ namespace BakAgain.Combat {
                         occupiedByLiveCombatant: TileHoldsLiveCombatant).Arrived));
 
         /// <summary>
-        /// The body lying on a tile, or null — <c>g_active_combatants</c>, which a death with its
+        /// The body lying on a tile, or null — <c>p25pActor</c>, which a death with its
         /// animation fills (handleActorDeath @0x5f5f6 -> combat_actor_register, @0x5c6b1) and Final Rest
         /// or a vanishing class empties (combat_actor_grid_remove).
         /// </summary>
@@ -5015,7 +5015,7 @@ namespace BakAgain.Combat {
         /// </summary>
         public bool HoldSwingCues { get; set; }
 
-        /// <summary>A flaming quarrel's fire burst: <c>g_nVfxParticleColor = 200</c>, spread 10 (resolveRangedAttack @0x66114).</summary>
+        /// <summary>A flaming quarrel's fire burst: <c>vfxParticleColor = 200</c>, spread 10 (resolveRangedAttack @0x66114).</summary>
         public const int FlamingQuarrelBurstColour = 200, FlamingQuarrelBurstSpread = 10;
 
         /// <summary>Plays and clears every held landing cue; the arena calls it when a bolt lands.</summary>
@@ -5920,7 +5920,7 @@ namespace BakAgain.Combat {
         /// room unsolvable. Slots the file does not place keep their P1.DAT tile.</para>
         ///
         /// <para><b>Underground the arena is 8x7, not 8x13.</b> <c>Load_grid</c> walls
-        /// off rows 7..12 whenever <c>g_game_mode == 2</c> — and does it BEFORE loading TRAPS.DAT, so
+        /// off rows 7..12 whenever <c>zoneLocation == 2</c> — and does it BEFORE loading TRAPS.DAT, so
         /// it applies to a trap puzzle too and the puzzle's own cells then overwrite it. This asks
         /// <see cref="Underground"/> for the ordinary path; the puzzle path gets the same flag from
         /// <c>TrapPuzzleBuilder.Build</c>, which walls the rows off in the same order.</para>
@@ -6035,7 +6035,7 @@ namespace BakAgain.Combat {
         /// </summary>
         /// <remarks>
         /// *** A WOUNDED FIGHTER IS A WORSE FIGHTER, AND THAT WAS MISSING ENTIRELY. ***
-        /// <c>g_abStatRatio</c> is <b>1 — fully weighted</b> for Speed, Strength, Defense and all
+        /// <c>statHealthRatio</c> is <b>1 — fully weighted</b> for Speed, Strength, Defense and all
         /// three accuracies, and the original game applies it OUTSIDE the <c>charSlot != 0</c> guard, so it
         /// reaches monsters as well as party members. Measured in the running original with
         /// Locklear's health written from 55 down to 10 of 100: melee accuracy <b>58 -> 11</b>,
@@ -6417,7 +6417,7 @@ namespace BakAgain.Combat {
         /// <see cref="GameSession.RecomputePartyDeathState"/> for why the timing matters.</para>
         ///
         /// <para><c>inCombat</c> suppresses the Near-death announcement, matching
-        /// <c>g_wInCombatMode</c>: the arena is no place for a condition popup. Health and stamina
+        /// <c>bool_In_Combat</c>: the arena is no place for a condition popup. Health and stamina
         /// are set here to what the original's Near-death write leaves (1 and 0), and
         /// <see cref="WriteBack"/> carries them to the save.</para>
         /// </remarks>
@@ -6452,7 +6452,7 @@ namespace BakAgain.Combat {
         /// then overwritten by the fight's stale value on the way out.
         ///
         /// <para>The original does this by copying every party combatant into
-        /// <c>g_gameState.characters</c> before opening the screen and copying them back after,
+        /// the save's character records before opening the screen and copying them back after,
         /// restoring each saved <c>inner</c> pointer — see
         /// <see cref="CombatItemUse.PartyStateRoundTripsThroughTheScreen"/>. We have no snapshot to
         /// restore because the containers are already shared; only the stats need bringing back.</para>

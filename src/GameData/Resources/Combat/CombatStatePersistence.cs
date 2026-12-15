@@ -14,7 +14,7 @@ using System.Diagnostics.CodeAnalysis;
 /// already there and returns a copy with the live fields replaced, exactly as
 /// <c>SaveGameWriter</c> patches a body rather than composing one.
 ///
-/// <para><b>Only the ENEMY side is persisted.</b> The original walks <c>g_combat_actors_B</c> —
+/// <para><b>Only the ENEMY side is persisted.</b> The original walks <c>pNpcActors</c> —
 /// count B, the encounter's actors — and writes each at its ROSTER slot. The party's combat state is
 /// not in this block at all, which is consistent with the party being written back through its
 /// character records instead.</para>

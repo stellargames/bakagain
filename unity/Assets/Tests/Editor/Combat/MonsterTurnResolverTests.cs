@@ -31,7 +31,7 @@ namespace BakAgain.Tests.Editor.Combat {
             };
 
         // *** HEALTH 20, NOT 10, AND THE DIFFERENCE IS LOAD-BEARING FOR THE CAST TESTS. ***
-        // The cast gate is `health > g_anStatCheckThreshold[i]` and those entries hold 10, so a
+        // The cast gate is `health > statCheckThresholds[i]` and those entries hold 10, so a
         // caster on exactly 10 can never commit an attempt. It still SELECTS on every attempt —
         // combat_selectTargetByMode clears and refills actor->inner->target each time — so
         // such a caster ends its turn aiming wherever the LAST slot in its row pointed, which is

@@ -21,7 +21,7 @@ public class ObjectInfoSet : IResource {
     /// <remarks>
     /// A Magical Scroll's own <see cref="ObjectInfo.Price"/> is 0, so it cannot be priced the
     /// ordinary way. <c>computeItemValue</c> (@0x578a9) special-cases it:
-    /// <c>value = ((int far *)(g_pItemDefTable + 0x2b20))[slot->condition]</c> — and a scroll's
+    /// <c>value = ((int far *)(pObjectInfo_data + 0x2b20))[slot->condition]</c> — and a scroll's
     /// condition byte is the SPELL NUMBER, the same field <c>SpellBook.Learn</c> reads.
     /// See docs/shop-pricing.md line 60.
     /// </remarks>

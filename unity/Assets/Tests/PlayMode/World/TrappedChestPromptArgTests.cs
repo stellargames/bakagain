@@ -16,7 +16,7 @@ namespace BakAgain.Tests.PlayMode.World {
     /// </summary>
     /// <remarks>
     /// Dialog 79's root picks its wording by Var 0 = 0..3 (chest, door, building, ladder), and
-    /// The original's handle_Container @0x77284 sets <c>g_gameState.nEvtArgCount = 0</c> before playing it. The port left
+    /// The original's handle_Container @0x77284 sets <c>global_30000_evtArgCount = 0</c> before playing it. The port left
     /// whatever was there — 78 on t117/SAVE02 — so no branch matched, nothing was shown, the empty
     /// walk answered 0 = Yes, and the chest went off without asking. TASK-117.
     /// </remarks>

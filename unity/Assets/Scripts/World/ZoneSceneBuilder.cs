@@ -98,7 +98,7 @@ namespace BakAgain.World {
         /// With <see cref="ZoneFlags.DrawEdgeObjects"/> set, <c>czone</c> records each of the eight
         /// tiles around the party that <c>GetZoneMapBit</c> says is absent (UpdateWorldItemsForTile @0x72d3f), and
         /// <c>worldRender_frameFull</c> draws shape 0xB5 centred on each before the visible list
-        /// (worldRender_frameFull @0x21941). That frame is the overhead map's (<c>g_full_redraw_needed</c>,
+        /// (worldRender_frameFull @0x21941). That frame is the overhead map's (<c>fullRedrawNeeded</c>,
         /// the original's map_runFullMapLoop @0x6d49f), so the travel view never shows it; on the map it fills what would otherwise
         /// be the flat map pen. Measured in the original at dir:1:1 (TASK-993): the four recorded
         /// tiles are (11,13), (9,12), (11,12), (9,11), and clearing the count blanks them on the map.

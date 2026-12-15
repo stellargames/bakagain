@@ -570,7 +570,7 @@ namespace BakAgain.UI.Spells {
         /// </summary>
         /// <remarks>
         /// <b>The original remembers, it does not compute.</b> the original game's cast case reaches
-        /// <c>UI_Cast_Spell</c> with <c>&amp;g_gameState.nSpellMenuCasterSlot</c> and
+        /// <c>UI_Cast_Spell</c> with <c>&amp;partyMember</c> and
         /// <c>&amp;nSpellMenuPreselect</c>, so the caster and spell are persisted state — which is
         /// why the shipped probe save opens on Owyn with "Scent of Sarig" rather than on whoever
         /// happens to be first.
@@ -1246,7 +1246,7 @@ namespace BakAgain.UI.Spells {
         /// <remarks>
         /// <b>This is the summon cap, reached through castability rather than through the summon.</b>
         /// <c>CanSpellBeCast</c> ends with
-        /// <c>if ((kind == 6 || spellId == 1) &amp;&amp; g_combat_count_A == 7) castable = 0;</c>
+        /// <c>if ((kind == 6 || spellId == 1) &amp;&amp; combatActorCountA == 7) castable = 0;</c>
         /// (CanSpellBeCast @0x68c46) — so with a full field a summon does not fail, it never appears on the
         /// ring at all. <see cref="SpellCasting.IsCastable"/> has carried that rule the whole time
         /// and this screen passed a literal 0 for the count, which made it unreachable.
@@ -1523,7 +1523,7 @@ namespace BakAgain.UI.Spells {
         ///
         /// <para><b>These names come from SPELLS.DAT, and the hovered title's come from SPELLDOC —
         /// the two tables disagree.</b> <c>UI_drawSpellNames</c> prints
-        /// <c>g_pSpellDefs[id].pName</c> (UI_drawSpellNames @0x69448) while
+        /// <c>pArrayOfSpellData[id].pName</c> (UI_drawSpellNames @0x69448) while
         /// <c>cspell_menu_draw_spell_info</c> prints row 0 of the spell's SPELLDOC block
         /// (UI_show_spell_info @0x6950f), so one screen legitimately uses both. Four of the six combat spells are
         /// spelled identically in the two tables, which is why drawing this list from SPELLDOC

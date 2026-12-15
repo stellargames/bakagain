@@ -11,7 +11,7 @@ public class CampRefusalTests {
     public void AROAMINGActorInTheOpenForbidsCampOnlyWithinTheVISIBLELISTSOwnReach() {
         // *** THIS TEST USED TO ASSERT THE OPPOSITE, AT 60000. *** Being in the visible list IS the
         // whole condition above ground — but that list is distance-filtered as it is BUILT
-        // (`metric < g_aFilterTable[kind]`), so "any distance the scan listed" has a limit and the
+        // (`metric < filterDrawDistances_43[kind]`), so "any distance the scan listed" has a limit and the
         // old expectation read the original's anyHostileActorInView_impl @0x44515's underground cap as the only one there is.
         //
         // Measured on the running original 2026-09-13 by parking the party at a series of distances

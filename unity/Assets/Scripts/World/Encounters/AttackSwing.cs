@@ -86,7 +86,7 @@ namespace BakAgain.World.Encounters {
 
         /// <summary>
         /// Whether the run draws mirrored: the facing it stores (forced even in mode 3) is past 4
-        /// (startCreatureBitmapAnimation @0x5ec23 store it, 891-894 set g_nActorSpriteFlip from it), whatever the
+        /// (startCreatureBitmapAnimation @0x5ec23 store it, 891-894 set bitmap_flags_048E from it), whatever the
         /// standing sprite was.
         /// </summary>
         /// <remarks>A slot that is not an attack takes the swing's (three-facing) rule, as it always did.</remarks>

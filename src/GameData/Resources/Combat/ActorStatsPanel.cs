@@ -23,7 +23,7 @@ public static class ActorStatsPanel {
     /// <summary>The acting character's portrait, drawn beside the panel.</summary>
     /// <remarks>
     /// <b>The same routine draws the head and the text</b>, from
-    /// <c>g_pHeadsBmxAssetTable[actor-&gt;charSlot - 1]</c> — so the face in the HUD is whoever is
+    /// <c>pBitmap_heads.bmx[actor-&gt;charSlot - 1]</c> — so the face in the HUD is whoever is
     /// acting, not a fixed party slot. <b>COMBAT.DAT and SHOOT.DAT carry no portrait elements at
     /// all</b> (only the hidden character-screen zone, id 22, sits in this region), so the travel
     /// HUD's three portraits are not drawn during a fight and this is the only head on screen.

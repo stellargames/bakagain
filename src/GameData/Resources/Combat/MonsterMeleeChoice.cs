@@ -19,7 +19,7 @@ public static class MonsterMeleeChoice {
     /// The speed a swing costs. Below it the monster thrusts however good its roll was.
     /// </summary>
     /// <remarks>
-    /// <c>if (g_acting_actor_speed &lt; 2) goto thrust</c> — the AI's counterpart of the player's
+    /// <c>if (combat_moveStepsRemaining &lt; 2) goto thrust</c> — the AI's counterpart of the player's
     /// <see cref="CombatActionDispatch.SwingMinimumPool"/> gate, and a different quantity: the
     /// player's is a health+stamina pool, this is the movement allowance left in the turn.
     /// </remarks>

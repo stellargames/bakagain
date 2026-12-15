@@ -28,7 +28,7 @@ public static class GroundContainerPool {
     public const short UndergroundBagWorldItemId = 0x89;
 
     /// <summary>
-    /// The bag's world item for the zone it lies in: 0x89 when <c>g_game_mode == 2</c>, which is
+    /// The bag's world item for the zone it lies in: 0x89 when <c>zoneLocation == 2</c>, which is
     /// the UNDERGROUND mode (not combat, as this note once read), else 0xA6 (actor_allocEncounterSlotEvictingLru @0x5aea4).
     /// 0xA6 is "null" in Z10/Z11 and a corpse in Z12, so a bag stamped with it there is invisible.
     /// </summary>

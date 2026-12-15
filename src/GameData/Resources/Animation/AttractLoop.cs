@@ -50,7 +50,7 @@ public static class AttractLoop {
     /// The wait between the credits and the next pass: <b>140 timer ticks</b>.
     /// </summary>
     /// <remarks>
-    /// <c>deadline = g_timer_ticks + 0x8C</c>, spun on while polling for input. Its absence does not
+    /// <c>deadline = Timer2 + 0x8C</c>, spun on while polling for input. Its absence does not
     /// break anything — it makes the attract loop restart immediately, so the title screen cycles
     /// faster than the original and never rests on the fade-out.
     ///

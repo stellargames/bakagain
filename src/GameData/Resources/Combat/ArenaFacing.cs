@@ -4,7 +4,7 @@ using System;
 
 /// <summary>
 /// Turning the party to face an encounter before an underground fight —
-/// <c>combTrigger_phase2</c>'s <c>g_game_mode == 2</c> arm (@0x7409d)
+/// <c>combTrigger_phase2</c>'s <c>zoneLocation == 2</c> arm (@0x7409d)
 /// and the rect centre it aims at (hotspot_tileRectCentreToWorld @0x74fa1).
 ///
 /// <para>Underground only. Above ground the party fights facing wherever they were walking; below

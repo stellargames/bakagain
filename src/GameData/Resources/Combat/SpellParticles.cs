@@ -173,7 +173,7 @@ public static class SpellParticles {
         /// </summary>
         /// <remarks>
         /// Every drawn mote closer than 200 rolls one in fifty, and a strike adds <c>2 + RND2(4)</c>
-        /// to <c>g_nSnowParticleSeedX</c> (<c>fluxZapDamage</c> @0x3efbc). The back pass takes
+        /// to <c>fluxZapDamage</c> (<c>fluxZapDamage</c> @0x3efbc). The back pass takes
         /// the motes whose angle is positive and the front pass those whose angle is negative, so a
         /// mote at angle exactly 0 is in neither and cannot strike.
         /// </remarks>

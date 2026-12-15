@@ -43,7 +43,7 @@ public static class GameStateEventFields {
         /// </summary>
         /// <remarks>
         /// <b>It writes ZERO whatever value was supplied.</b> The arm is
-        /// <c>g_gameState.dwLastActionTimeSnapshot = 0;</c> with the value ignored, so this id is a
+        /// <c>global_30006_time = 0;</c> with the value ignored, so this id is a
         /// RESET and not an assignment — passing 5 does not make it 5.
         /// </remarks>
         ClearLastActionSnapshot,

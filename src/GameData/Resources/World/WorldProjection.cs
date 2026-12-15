@@ -10,13 +10,13 @@ using System;
 /// point at horizontal offset <c>X</c> and depth <c>Z</c> to <c>X * (1 &lt;&lt; zoom) / Z</c> VGA
 /// pixels from the view centre, and
 /// <c>zoom</c> is the first member of the view. <c>resource_loadZoneDataFiles</c> reads it from the second word of
-/// <c>Z##DEF.DAT</c> on every zone change (resource_loadZoneDataFiles @0x7313b, <c>readFromFile(g_world_widget, 2, 1, file)</c>),
+/// <c>Z##DEF.DAT</c> on every zone change (resource_loadZoneDataFiles @0x7313b, <c>readFromFile(pRenderView, 2, 1, file)</c>),
 /// so it is <see cref="ZoneDefinition.ViewZoomShift"/>: 9 in zones 1-9, 8 underground. The
 /// extractors turn the shift into <see cref="ZoneDefinition.FocalLength"/> and
 /// <c>StartData.FocalLength</c> (START.DAT's 9, the default before a zone loads).
 ///
 /// <para><b>Measured, 2026-10-02 (TASK-706):</b> read live from the original in zone 4, with the
-/// overhead map open: <c>g_world_widget-&gt;zoom</c> = 9 and <c>g_active_window-&gt;zoom</c> = 9.
+/// overhead map open: <c>pRenderView-&gt;zoom</c> = 9 and <c>pRenderViewDescriptor_3DC00-&gt;zoom</c> = 9.
 /// TASK-374 had given the map views a fixed 7 (<c>VIEW_ZOOM_DEFAULT</c>, which
 /// <c>new_renderViewDescriptor</c> sets and <c>resource_loadZoneDataFiles</c> then overwrites), so the overhead map,
 /// the locator and the Spyglass showed four times the ground the original shows; landmark distances

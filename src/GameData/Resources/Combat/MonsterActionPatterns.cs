@@ -116,7 +116,7 @@ public static class MonsterActionPatterns {
         }
     }
 
-    /// <summary><c>g_encounter_ai_action_table</c>, slots 1-8.</summary>
+    /// <summary><c>crossbowPattern_actionPriority</c>, slots 1-8.</summary>
     /// <remarks>Six of the eight are one shot routine with a different (radius, mode) pair; mode is the
     /// <see cref="TargetRole"/> number. Note the 4000a/5000a/3000a names are not in mode order.</remarks>
     private static readonly Slot[] CrossbowSlots = {
@@ -130,7 +130,7 @@ public static class MonsterActionPatterns {
         new Slot(SlotKind.Engage, 10, TargetRole.Engaged),            // 8 select_and_engage → action_4000a
     };
 
-    /// <summary><c>g_combat_ai_action_table</c>, slots 1-8.</summary>
+    /// <summary><c>meleeMovePattern_actionPriority</c>, slots 1-8.</summary>
     private static readonly Slot[] MeleeMoveSlots = {
         new Slot(SlotKind.RestWhenWorn),                              // 1 low_health_action
         new Slot(SlotKind.Follow, 6, TargetRole.Anyone),              // 2 action_6

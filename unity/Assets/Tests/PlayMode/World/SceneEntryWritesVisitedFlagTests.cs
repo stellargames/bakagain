@@ -12,8 +12,8 @@ namespace BakAgain.Tests.PlayMode.World {
     /// <remarks>
     /// The original game writes it in the entry block that also starts the scene music:
     /// <code>
-    /// if ((g_pCurrentTownScene->wFlags &amp; 0x80) != 0)
-    ///     SetValue(TOWN_VISITED(g_pCurrentTownScene->wFlags &amp; 0x7f), 1);
+    /// if ((pGdsData_3A9D2->wFlags &amp; 0x80) != 0)
+    ///     SetValue(TOWN_VISITED(pGdsData_3A9D2->wFlags &amp; 0x7f), 1);
     /// </code>
     /// with <c>#define TOWN_VISITED(idx) ((idx) + 6480)</c>, which is our
     /// <see cref="TeleportMenu.VisitedFlagFor"/>. Nothing in the port wrote it, so no temple ever

@@ -142,8 +142,8 @@ namespace BakAgain.World.Scenes {
         /// Record that the party has been here — the original's GDS_RunScene @0x4de9d, the entry block that also
         /// starts the scene's music:
         /// <code>
-        /// if ((g_pCurrentTownScene->wFlags &amp; 0x80) != 0)
-        ///     SetValue(TOWN_VISITED(g_pCurrentTownScene->wFlags &amp; 0x7f), 1);
+        /// if ((pGdsData_3A9D2->wFlags &amp; 0x80) != 0)
+        ///     SetValue(TOWN_VISITED(pGdsData_3A9D2->wFlags &amp; 0x7f), 1);
         /// </code>
         /// with <c>#define TOWN_VISITED(idx) ((idx) + 6480)</c>.
         /// </summary>
@@ -1250,7 +1250,7 @@ namespace BakAgain.World.Scenes {
         /// </remarks>
         /// <summary>
         /// Put the shop's repair-category mask where the hotspot's dialog can branch on it —
-        /// <c>g_gameState.lEvtArgAuxValue</c> (GDS_RunScene @0x4de9d), which the walker reads as
+        /// <c>global_30018_evtArgAuxValue</c> (GDS_RunScene @0x4de9d), which the walker reads as
         /// <c>VarCondition</c> Var 18.
         /// </summary>
         /// <remarks>

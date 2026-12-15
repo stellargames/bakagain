@@ -185,7 +185,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         /// <summary>
         /// A spotted ambush springs on the NEXT click (TASK-1154, forum p108: Mitchel's house).
-        /// The click path runs the trap with <c>g_wHotspotEventEnabled = 0</c>
+        /// The click path runs the trap with <c>hotspotEventEnabled = 0</c>
         /// (hotspot_dispatchTypeAtPoint @0x73c46), which skips the walking-only arm of <c>trapTrigger_phase2</c>:
         /// no movement-cell gate and no Stealth slip-past. So the second click fights even mid-cell
         /// and with a Stealth roll that would succeed — the port silently refused it.

@@ -224,8 +224,8 @@ public class DialogSlotPopulatorTests {
         Assert.Equal("Lockpick", Slot(1, 29, context));
     }
 
-    // The engine hardcodes both kind-27 destinations (PopulateDialogSlotText @0x48b66: `g_speaker_names[0]` and
-    // `g_speaker_names[1]` are literals) — the requested slot is ignored entirely. Request slot 3
+    // The engine hardcodes both kind-27 destinations (PopulateDialogSlotText @0x48b66: `six32byteStrings[0]` and
+    // `six32byteStrings[1]` are literals) — the requested slot is ignored entirely. Request slot 3
     // to prove the write still lands on 0/1 and that slot 3 is untouched, rather than clobbered.
     [Fact]
     public void Kind27IgnoresTheRequestedSlotAndAlwaysWritesZeroAndOne() {

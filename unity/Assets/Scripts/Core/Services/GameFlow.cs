@@ -151,7 +151,7 @@ namespace BakAgain.Core.Services {
             // key / clicks — which exits to the main menu. The attract-pass counter is 1-based so
             // the credits' cycle-gated easter eggs (cycle % 30 == 8) line up with word_dseg_5E6.
             // Skippable: the original gates the whole intro on a preference bit —
-            // `if (g_engine_prefs->flags & 8) PlayIntro()` (@0x21645), checked
+            // `if (pConfiguration->flags & 8) PlayIntro()` (@0x21645), checked
             // once at startup before the menu loop. Turning it off lands straight on the menu.
             bool playIntro = _preferences?.Current?.Introduction ?? true;
             if (!playIntro) {
@@ -710,7 +710,7 @@ namespace BakAgain.Core.Services {
         /// same dialog writes Field.Chapter, so the session carries the destination" and that is
         /// false.</b> Across all 32 shipped DDX files the dialogs write Vars 0, 4, 14, 15, 16 and
         /// 17 — never Var 7, the chapter field. The original does not expect one either: it stores
-        /// the CURRENT chapter at the exit (<c>g_nChapterAtLoopExit = g_gameState.nChapter</c>,
+        /// the CURRENT chapter at the exit (<c>chapterNr = global_30007_chapter</c>,
         /// the original's MainGameLoop @0x6c1da) and every consumer adds one itself (StartGameOrLoadSave @0x20835 and _main @0x21645). Passing the
         /// session's own chapter here re-applied the chapter the party was already in, so a
         /// transition restarted it — measured live on 2026-09-07: raising the flag in chapter 1

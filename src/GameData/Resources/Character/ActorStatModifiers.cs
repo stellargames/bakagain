@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// The party's eight timed stat modifiers per member — <c>g_gameState.aActorStatModifiers</c>
+/// The party's eight timed stat modifiers per member — <c>six_arrays_of_8_14byte_structs</c>
 /// (gstate.inc:41, 672 bytes) and <c>stat_applyModifierToValue</c> (@0x42ea0).
 ///
 /// <para>The hook <see cref="StatEngine.Get"/> has always taken and nothing has ever filled: its

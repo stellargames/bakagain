@@ -143,7 +143,7 @@ namespace BakAgain.Tests.Editor.Combat {
         }
         [Test]
         public void TheInfinityPoolAmplifiesEXACTLYONECast() {
-            // *** ONE-SHOT. *** g_bStormAmplify is raised by the Pool's arm and cleared by the
+            // *** ONE-SHOT. *** infinityPoolCastAmplify is raised by the Pool's arm and cleared by the
             // resolution that reads it. A flag that stuck would amplify every later cast in the
             // fight for free — the item is spent, so the second cast must be plain again.
             var (runtime, fight) = Fight();

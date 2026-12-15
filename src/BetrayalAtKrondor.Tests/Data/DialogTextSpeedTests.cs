@@ -44,7 +44,7 @@ public class DialogTextSpeedTests {
 
     [Fact]
     public void TheDeadlineCountsTheSixtyHertzTimer_NotTheInterruptRate() {
-        // The deadline is `+ g_timer_ticks` (WaitForDialogInput @0x483a8), and g_timer_ticks is bumped by
+        // The deadline is `+ Timer2` (WaitForDialogInput @0x483a8), and Timer2 is bumped by
         // incrementTimers, registered with interval 4 (InitializeGameHardware @0x419ed) — every fourth IRQ0, so
         // 59.17 Hz (GameTick), not 236.7. Measured 2026-10-21 in the original (TASK-912): Timer2
         // advanced 900 while the BIOS tick advanced 277, i.e. 13/4 per BIOS tick.
@@ -68,7 +68,7 @@ public class DialogTextSpeedTests {
 
     [Fact]
     public void ARecordCarrying0x20NeverTimesOut() {
-        // `while (deadline > g_timer_ticks || (flags & 0x20))` (WaitForDialogInput @0x483a8): with 0x20 the
+        // `while (deadline > Timer2 || (flags & 0x20))` (WaitForDialogInput @0x483a8): with 0x20 the
         // deadline never ends the wait, whatever the text speed.
         Assert.Null(DialogTextSpeed.AutoDismissSeconds(100, TextSpeed.Fast,
             GameData.Resources.Dialog.DialogEntryFlags.KeepAcceptingKeyboard));
@@ -109,7 +109,7 @@ public class DialogTextSpeedTests {
 
     [Fact]
     public void OnlyTheDrawnCharactersCount() {
-        // g_wTextWrapXAccum sums `lines[fl].end - lines[fl].start` (font_DrawWrappedTextBlock @0x4b93f): tabs, line
+        // textWrapCharsDrawn sums `lines[fl].end - lines[fl].start` (font_DrawWrappedTextBlock @0x4b93f): tabs, line
         // breaks and markup are not drawn. Read live in the original after dial_z27:1203: 213,
         // where the extracted text is 220 long (two tabs, one line break, `<i/>`).
         const string text = "\tThe trip was <i/>dull.\n\tWith only the occasional cold draft to chill their bones as they moved through the pass, it was a relief to finally feel the more temperate winds typical to the southern reaches of the Kingdom...";

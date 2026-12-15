@@ -69,7 +69,7 @@ public static class CombatCapability {
     /// <remarks>
     /// <b>"Nearest actor" means nearest OPPONENT, and the original's loop hides that.</b>
     /// <c>combatenc_find_nearest_living_enemy</c> walks
-    /// <c>g_pCombatActiveActors</c> with no faction test at all, which reads as "any actor,
+    /// <c>pActorTable_B</c> with no faction test at all, which reads as "any actor,
     /// allies included". What makes it opponents-only is the line above the loop: when the
     /// asking actor is <i>not</i> an encounter actor — i.e. is a party member — it calls
     /// <c>switchActorTablesAandB()</c> first and swaps back afterwards, so the list it
@@ -176,7 +176,7 @@ public static class CombatCapability {
     }
 
     /// <summary>
-    /// The shipped threshold ladder — <c>g_anStatCheckThreshold</c>.
+    /// The shipped threshold ladder — <c>statCheckThresholds</c>.
     /// </summary>
     /// <remarks>
     /// <b>Six of the nine entries are zero, so the whole health gate reduces to "health &gt; 0".</b>

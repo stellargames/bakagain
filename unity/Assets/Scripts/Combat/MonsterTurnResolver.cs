@@ -1041,7 +1041,7 @@ namespace BakAgain.Combat {
         /// The acting creature's opponents, in the shape the opportunistic passes read them.
         /// </summary>
         /// <remarks>
-        /// <b>Opponents, because that is what <c>g_pCombatActiveActors</c> is during an AI turn</b>
+        /// <b>Opponents, because that is what <c>pActorTable_B</c> is during an AI turn</b>
         /// — see <see cref="OpportunisticCasts"/>, which carried the opposite claim marked
         /// "SETTLED" until the spells were looked up. Handing it the ally list here would have a
         /// monster casting Strength Drain on its own pack.

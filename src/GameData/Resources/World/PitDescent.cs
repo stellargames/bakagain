@@ -151,7 +151,7 @@ public static class PitDescent {
     /// <b>THE NAME IS WRONG IN THREE WAYS, AND EACH ONE MISLEADS DIFFERENTLY.</b> There is no
     /// paging, no cursor and no "next":
     /// <code>
-    /// for (i = g_nVisibleEntryCount - 1; i >= 0; i--)
+    /// for (i = worldItemCount - 1; i >= 0; i--)
     ///     if (worldItemIndexToPtr(entry[i]-&gt;shapeId)-&gt;kind == 0x0f) return 1;
     /// </code>
     /// It scans the visible-entity list <b>backwards</b> and takes the first match — so the answer is
@@ -160,7 +160,7 @@ public static class PitDescent {
     /// <para><b>This is a PROXIMITY-FILTERED set, not the zone.</b> <c>proxScan_buildVisibleListCombat</c>
     /// rebuilds the list every pass: each combat-zone region in order, then the world-object pool,
     /// keeping only entries inside their own kind's threshold from the party
-    /// (<c>g_aFilterTable[kind]</c>). So the party lands on a pit that is <i>near</i> them, and the
+    /// (<c>filterDrawDistances_43[kind]</c>). So the party lands on a pit that is <i>near</i> them, and the
     /// list is <b>appended in the zone's own entity order and never sorted</b> — the backwards scan
     /// is reverse insertion order, NOT "the farthest" or "the nearest".</para>
     ///
@@ -197,7 +197,7 @@ public static class PitDescent {
     /// <b>A pending full redraw suppresses the descent — but nothing else.</b>
     /// </summary>
     /// <remarks>
-    /// The original gates the lookup on <c>g_full_redraw_needed == 0</c>, so the same branch that
+    /// The original gates the lookup on <c>fullRedrawNeeded == 0</c>, so the same branch that
     /// handles "no pit found" also handles "the screen is about to be rebuilt". Both land in
     /// <see cref="NoTarget"/> territory, and the conditions, sound and dialog happen either way.
     /// Modelled rather than folded into the caller because it is the one input that makes an

@@ -109,7 +109,7 @@ namespace BakAgain.Tests.PlayMode.World {
                         "the new description is painted while the old frame is still held, so it "
                         + "appears with its picture at the cut (GDS_RunScene @0x4de9d)");
 
-                    // Leaving still fades: the original's GDS_RunScene @0x4de9d raises g_nSceneReloadPending and the world
+                    // Leaving still fades: the original's GDS_RunScene @0x4de9d raises sceneReloadPending and the world
                     // loop fades out, repaints and fades in (MainGameLoop @0x6c1da).
                     fade.Events.Clear();
                     Choose(player, 0);

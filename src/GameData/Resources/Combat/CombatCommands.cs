@@ -250,7 +250,7 @@ public static class CombatCommands {
     /// <param name="anyPartyMemberDown">Whether any slot on the party's side is not alive.</param>
     /// <remarks>
     /// <b>The two refusals are not interchangeable flavour — they answer different failures.</b> The
-    /// original compares <c>combatenc_alive_actor_count()</c> against <c>g_nCombatOtherCount</c>
+    /// original compares <c>combatenc_alive_actor_count()</c> against <c>g_combat_actor_count</c>
     /// while the target state is SWAPPED (<c>switchActorTablesAandB</c> exchanges the active and
     /// other lists around the test), so both sides of that comparison are the PARTY: living members
     /// against total slots. Unequal means someone is down.

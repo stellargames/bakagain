@@ -78,7 +78,7 @@ public class CombatAffinityTables : IResource {
     public ResourceType Type => ResourceType.DAT;
 
     /// <summary>
-    /// <c>g_aClassGroupModifier[classGroup][itemGroup]</c> (<c>racialMods?</c> @0x3B646), a
+    /// <c>racialMods?[classGroup][itemGroup]</c> (<c>racialMods?</c> @0x3B646), a
     /// <b>percentage delta</b>: the caller computes <c>value * (modifier + 100) / 100</c>.
     ///
     /// <para>Shipping data is a clean diagonal — 0 where the class group matches the item group,
@@ -90,7 +90,7 @@ public class CombatAffinityTables : IResource {
     public int[][] ClassGroupModifier { get; set; } = new int[0][];
 
     /// <summary>
-    /// <c>g_aClassCombatGroup</c> (<c>creatures_word_dseg_188E</c> @0x3B65E), indexed by the
+    /// <c>classCombatGroup</c> (<c>creatures_word_dseg_188E</c> @0x3B65E), indexed by the
     /// combatant's creature class — the ROW selector for <see cref="ClassGroupModifier"/>.
     /// </summary>
     /// <remarks>
@@ -180,7 +180,7 @@ public class CombatAffinityTables : IResource {
     public List<CreatureAffinity> Creatures { get; set; } = new List<CreatureAffinity>();
 
     /// <summary>
-    /// <c>g_anStatCheckThreshold</c> (@0x3B246) — health thresholds the can-cast check sums over.
+    /// <c>statCheckThresholds</c> (@0x3B246) — health thresholds the can-cast check sums over.
     ///
     /// <para><b>The shipping values make that check far simpler than it looks.</b> They are
     /// {10, 10, 10, 0, 0, 0, 0, 0, 0}, and the caller passes when health exceeds <i>any</i> of the
@@ -191,7 +191,7 @@ public class CombatAffinityTables : IResource {
     public int[] StatCheckThresholds { get; set; } = new int[0];
 
     /// <summary>
-    /// <c>g_ai_flee_threshold_table</c> (@0x3B258) — the morale check's flee chance as a percentage,
+    /// <c>aiFleeThresholds</c> (@0x3B258) — the morale check's flee chance as a percentage,
     /// indexed by the combined stamina-and-morale index.
     ///
     /// <para>{85, 55, 45, 35, 25, 20, 10, 5, 5, 0}: a steep descent, so a creature at the low end
@@ -212,8 +212,7 @@ public class CreatureAffinity {
     /// (<c>value + value&gt;&gt;1</c>). Matched against the attack's effect mask.
     /// </summary>
     /// <remarks>
-    /// From <c>g_aClassProficiencyMask</c> — the old name for it, which is misleading: our name for it in the original is
-    /// <c>creatureWeaknessFlags</c> and that is what the body does. The bits are the same effect-mask
+    /// From <c>creatureWeaknessFlags</c> (@0x3b6d4), and that is what the body does. The bits are the same effect-mask
     /// space <c>applyDamageToActor</c> uses (1 = poison, 2 = Skin of the Dragon, 4 = Flamecast,
     /// 0x10 = Candle Glow, 0x20 = Grief of 1000 Nights); the rest are not yet identified, so they are
     /// kept raw rather than guessed at.
@@ -221,8 +220,7 @@ public class CreatureAffinity {
     public int WeaknessFlags { get; set; }
 
     /// <summary>Damage types this class takes <b>half</b> from (<c>value &gt;&gt; 1</c>).</summary>
-    /// <remarks>From <c>g_aClassWeaknessMask</c> — a misleading name; it holds
-    /// <c>creatureResistanceFlags</c>.</remarks>
+    /// <remarks>From <c>creatureResistanceFlags</c> (@0x3b754).</remarks>
     public int ResistanceFlags { get; set; }
 
     /// <summary>Whether this class has any affinity at all. Most classes have none.</summary>

@@ -50,7 +50,7 @@ namespace BakAgain.World {
         private readonly BakAgain.UI.InputCore.ICombatOverlayInput _overlayInput;
 
         /// <summary>
-        /// The original's <c>g_bCombatGridLinesEnabled</c> — the one flag the whole tactical
+        /// The original's <c>combatGridOverlayShown</c> — the one flag the whole tactical
         /// overlay hangs off.
         /// </summary>
         /// <remarks>
@@ -204,7 +204,7 @@ namespace BakAgain.World {
             Camera probe = probeObject.AddComponent<Camera>();
             probe.CopyFrom(_worldCamera);
             probe.enabled = false;
-            // START.DAT's zoom, which g_active_window carries for travel and combat alike
+            // START.DAT's zoom, which pRenderViewDescriptor_3DC00 carries for travel and combat alike
             // (WorldProjection). Measured against the original at ambush 305: 94 of 104 cells, the
             // 10 this zoom puts off screen.
             // The arena is never full-screen, so the probe takes the original's lens even while the
@@ -1234,7 +1234,7 @@ namespace BakAgain.World {
             }
 
             // *** THE GRID IS BEHIND THE SAME FLAG THE OVERLAY IS, AND THIS DREW IT ALWAYS. ***
-            // The original's renderCombatGridScene @0x5dea8 is `if (g_bCombatGridLinesEnabled) { crystalChain_drawLinks();
+            // The original's renderCombatGridScene @0x5dea8 is `if (combatGridOverlayShown) { crystalChain_drawLinks();
             // drawCombatGridOutline(); }` — BOTH calls, one flag, the one G toggles. This
             // ports the second of them and ran unconditionally, so every fight showed a faint
             // permanent lattice the original only shows on demand. Confirmed by driving: with the
@@ -2572,7 +2572,7 @@ namespace BakAgain.World {
         /// <para>Measured 2026-09-12 with <c>scripts/re/statediff.py</c>, which is what this comment
         /// used to get wrong: the shipped <c>dir.G01/SAVE01.GAM</c> carries a baseline of 1600/2048,
         /// the running preferences resolve to 400/1024, and after loading it the ORIGINAL's live
-        /// <c>g_gameState</c> read 400/1024 while ours still read 1600/2048. With the baseline stuck
+        /// the original's game state read 400/1024 while ours still read 1600/2048. With the baseline stuck
         /// high, <c>ResetsRoamers</c> answers false for every step size below 1600 — so raising the
         /// setting from Small to Medium, which resets the roamers in the original, did nothing
         /// here.</para>
@@ -2662,7 +2662,7 @@ namespace BakAgain.World {
         /// <b>One roaming tick per party step, at any step size.</b> The world loop passes the result
         /// of <c>MoveParty_impl</c> as <c>animate</c> (MainGameLoop @0x6c1da), and
         /// <c>drawMap(animate)</c> steps every roamer once when it is set
-        /// (drawMap @0x21711; MainGameLoop pushes DI before drawMap at 0x6c3b1). A step is <c>g_nWorldStepSpeed</c> from MOVEMENT.DAT
+        /// (drawMap @0x21711; MainGameLoop pushes DI before drawMap at 0x6c3b1). A step is <c>stepSize</c> from MOVEMENT.DAT
         /// (Load_movement.dat @0x71790 and MoveParty_impl @0x71902), the player's step size: 400, 800 or 1,600. A roamer always moves
         /// 400 (<see cref="RoamingStepDistance"/>), so at Large it walks a quarter of the party's pace.
         /// (An older note here said the main loop passed 0 and metered roaming by distance, which ran
@@ -2760,7 +2760,7 @@ namespace BakAgain.World {
         /// <remarks>
         /// <b>It scans the PARTY'S candidate list, and that is faithful rather than a compromise.</b>
         /// <c>checkOffsetMoveCollision</c> calls <c>testCollisionInWorldItemList</c> over
-        /// <c>g_pwVisibleEntryOffsets</c> / <c>g_nVisibleEntryCount</c> — the visible set built once
+        /// <c>p1200Bytes</c> / <c>worldItemCount</c> — the visible set built once
         /// per frame around the party — so in the original a road-follower far from the party finds
         /// no road either and about-faces. Rebuilding the candidate list per actor would be a
         /// different game, and an O(records) sort per actor per tick besides.
@@ -3146,7 +3146,7 @@ namespace BakAgain.World {
             // *** The original game's SETUP TAIL, IN ITS ORDER . ***
             //     if (nZoneId != nPrevZoneId) worldMove_resetStepTick();
             //     worldMove_applyRegionChapterTransition();
-            //     g_gameState.nPrevZoneId = g_gameState.nZoneId;
+            //     previousZoneNumber = currentZoneNumber;
             // A zone CHANGE re-arms the movement-cell boundary so the first step in the new zone
             // counts; a rebuild of the same zone leaves the counter where it was. The original's
             // else-arm — resuming a pending step — belongs to PartyMovement and is not duplicated

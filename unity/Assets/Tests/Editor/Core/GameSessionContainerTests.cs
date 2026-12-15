@@ -16,7 +16,7 @@ namespace BakAgain.Tests.Editor.Core {
                 timestamp: null, globalStateIndex: null);
 
         // Zone 0, (x=7, y=0) — where LoadActorsFromTempGamStream (@0x417e2) binds
-        // g_gameState.shared_inventory. Its type is SharedKeys (the DOS RES_PICKLOCK_BUFFER
+        // pInventory_dseg_40F3. Its type is SharedKeys (the DOS RES_PICKLOCK_BUFFER
         // residence), NOT Inventory, which is exactly why it can't be found through the by-actor
         // member-pack index.
         private static SaveGameContainerData Keyring() =>

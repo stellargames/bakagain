@@ -2,7 +2,7 @@ namespace GameData.Resources.Dialog;
 
 /// <summary>
 /// The six text-variable slots a dialog's <c>@N</c> tokens read — the engine's
-/// <c>g_speaker_names[6][32]</c> / <c>g_speaker_kinds[6]</c> pair (the original, /// <c>six32byteStrings</c> @0x3ebb4 / <c>dialogActorSlots</c> @0x3ec74).
+/// <c>six32byteStrings[6][32]</c> / <c>dialogActorSlots[6]</c> pair (the original, /// <c>six32byteStrings</c> @0x3ebb4 / <c>dialogActorSlots</c> @0x3ec74).
 ///
 /// <para><b>Lifetime is one dialog play, not one entry.</b> <c>ExecuteDialog</c> (@0x494bb)
 /// resets and seeds the table once, before it starts walking records; each record it then displays
@@ -71,7 +71,7 @@ public sealed class DialogSlotTable {
     /// </summary>
     /// <remarks>
     /// <para>The operand is <b>not</b> a member id. The original writes it as
-    /// <c>g_speaker_kinds[operand - 2]</c>, and guards that with <c>operand &gt; 1</c> — so 0 and 1
+    /// <c>dialogActorSlots[operand - 2]</c>, and guards that with <c>operand &gt; 1</c> — so 0 and 1
     /// are reserved to mean "the whole active party" and everything above indexes this table, biased
     /// by two. Reading the operand directly as a member id would act on the wrong character, and
     /// would do it silently.</para>

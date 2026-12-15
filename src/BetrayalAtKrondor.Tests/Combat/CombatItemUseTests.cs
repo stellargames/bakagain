@@ -10,7 +10,7 @@ using Xunit;
 /// </summary>
 /// <remarks>
 /// <b>Found while chasing TASK-109's "the storm amplifier has no source on our side yet".</b> It has
-/// one, and it is not weather: <c>g_bStormAmplify</c> is set by <c>case 0x0d</c>, which is object 13,
+/// one, and it is not weather: <c>infinityPoolCastAmplify</c> is set by <c>case 0x0d</c>, which is object 13,
 /// the <b>Infinity Pool</b>. the old name for the flag describes something the routine does not do.
 /// </remarks>
 public class CombatItemUseTests {

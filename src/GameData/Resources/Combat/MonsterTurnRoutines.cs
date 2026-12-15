@@ -170,7 +170,7 @@ public static class MonsterTurnRoutines {
     /// </remarks>
     public const int HeavyShotImpactCue = 0x15;
 
-    /// <summary>The heavy shot's spark burst on the target — <c>g_nVfxParticleColor = 0xa0</c>,
+    /// <summary>The heavy shot's spark burst on the target — <c>vfxParticleColor = 0xa0</c>,
     /// <c>playParticleBurstAtActor(target, 0x2d)</c> (monster_heavyOrLightRangedShot @0x6a899); the target glows through
     /// its knockback ramp meanwhile. The light shot has none.</summary>
     public const int HeavyShotBurstColour = 0xa0;

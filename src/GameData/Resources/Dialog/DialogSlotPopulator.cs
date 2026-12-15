@@ -220,8 +220,8 @@ public static class DialogSlotPopulator {
                 return;
             // Kind 27 writes TWO slots, and both destinations are hardcoded in the engine — slot 0
             // for the name, slot 1 for the value — regardless of which slot was requested
-            // (PopulateDialogSlotText @0x48b66, `g_speaker_names[0]` / `g_speaker_names[1]` are literals, not
-            // `g_speaker_names[slot]`). That second write is why DIAL_Z24's "@1" was blank while
+            // (PopulateDialogSlotText @0x48b66, `six32byteStrings[0]` / `six32byteStrings[1]` are literals, not
+            // `six32byteStrings[slot]`). That second write is why DIAL_Z24's "@1" was blank while
             // every other token in the corpus resolved. Do NOT "fix" this to use `slot` — a real
             // request for a non-zero slot would be a bug in the dialog data, not in this port.
             case KindAttributeNameAndValue:

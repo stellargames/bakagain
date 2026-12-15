@@ -56,7 +56,7 @@ namespace BakAgain.UI.Navigation {
         /// </summary>
         /// <remarks>Measured in Spice86 on t802 (the SPIDER wordlock chest), breakpoints on
         /// <c>fadeOut</c> and <c>clear_screen</c> reading the timer ISR's
-        /// counter (<c>g_timer_ticks</c>, 305 a second against the wall clock in that session):
+        /// counter (<c>Timer2</c>, 305 a second against the wall clock in that session):
         /// 15 ticks, about 0.05 s.</remarks>
         public const float CipherFadeOutSeconds = 0.05f;
 

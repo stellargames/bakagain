@@ -126,7 +126,7 @@ public enum SubActionType {
     /// <para><b>The first argument is the ZONE.</b> <c>GetContainerAtLocation</c> names it
     /// <c>kind</c> and matches it against the OBJFIXED record's <c>kind</c> header field, which
     /// reads as an object category — but every caller passes a zone id, plainly so in
-    /// <c>itemUse_openGroundPile</c>, which passes <c>g_gameState.nZoneId</c>.</para>
+    /// <c>itemUse_openGroundPile</c>, which passes <c>currentZoneNumber</c>.</para>
     ///
     /// <para>The <see cref="ItemFlags.Equipped"/> bit is cleared on every item copied
     /// (<c>flags &amp;= 0xffbf</c>): something being worn where it came from must not read as worn

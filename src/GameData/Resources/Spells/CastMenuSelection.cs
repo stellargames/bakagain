@@ -81,7 +81,7 @@ public static class CastMenuSelection {
     ///
     /// <para>The "the original names Scent of Sarig on open" observation that supported the change
     /// is a SYMBOL5 reading, and the screen is sticky
-    /// (<c>g_gameState.nSpellMenuPreselect</c>, the original's Cast_field_spell @0x6ca30) — a save that last browsed SYMBOL5
+    /// (<c>lastSpellSymbolFile</c>, the original's Cast_field_spell @0x6ca30) — a save that last browsed SYMBOL5
     /// reopens there. It says nothing about the value used when nothing is remembered.</para>
     ///
     /// <para><b>Confirmed live in both games, 2026-09-12, and this paragraph is why it did not become

@@ -17,7 +17,7 @@ using System;
 ///   <item>the blow's mask carries <see cref="PoisonBit"/> — <c>CombatDamageMask.ForSwing</c> sets
 ///     it from the sword slot's 0x80;</item>
 ///   <item>the target's class does not RESIST poison —
-///     <c>g_aClassWeaknessMask[creatureType] &amp; 1</c>, which is the original's
+///     <c>creatureResistanceFlags[creatureType] &amp; 1</c>, which is the original's
 ///     <c>creatureResistanceFlags</c> and our <see cref="CreatureAffinity.ResistanceFlags"/>;</item>
 ///   <item>the target's worn armour does not protect against poison — the original passes a damage
 ///     of 1 and a type of 0x80 through <c>SubtractOpponentItemEffect</c> and asks whether

@@ -8,7 +8,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
     /// <summary>
     /// The temple's blessing is a MODE on the ordinary inventory screen, not a screen of its own —
-    /// the original sets <c>g_inventory_screen_mode = 2</c> and runs the same screen.
+    /// the original sets <c>inventoryScreenMode = 2</c> and runs the same screen.
     /// </summary>
     [TestFixture]
     public class BlessingModeTests {

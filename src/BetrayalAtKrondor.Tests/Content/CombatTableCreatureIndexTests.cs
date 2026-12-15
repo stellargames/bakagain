@@ -13,11 +13,11 @@ using Xunit;
 /// </summary>
 /// <remarks>
 /// <b>How the original reaches it.</b> <c>renderEncounterEnemySprite</c> sets
-/// <c>shapeId = g_nProximityTableCount + creatureNumber</c> and draws through the ordinary entity
+/// <c>shapeId = gidEntityCount + creatureNumber</c> and draws through the ordinary entity
 /// path. <c>worldItemIndexToPtr</c> walks the shape-table SLOTS subtracting each one's count
 /// (worldItemIndexToPtr @0x3165c), and <c>resource_loadZoneDataFiles</c> fills slot 0 from the zone's own <c>Z##.TBL</c> and
 /// slot 1 from <c>combat.tbl</c> (resource_loadZoneDataFiles @0x7313b). The zone's GID block has one proximity zone per
-/// shape, so <c>g_nProximityTableCount</c> is exactly slot 0's count — and the sum lands on
+/// shape, so <c>gidEntityCount</c> is exactly slot 0's count — and the sum lands on
 /// <c>COMBAT.TBL[creatureNumber]</c>.
 ///
 /// <para>So a creature's extent comes from data like every other world sprite's, and the "pick a

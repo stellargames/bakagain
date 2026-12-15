@@ -56,8 +56,8 @@ public static class GdsActionDispatch {
     /// The original game's loop handles it after the <c>action &lt; 0x80</c> skip:
     /// <code>
     /// if (action == 1) {
-    ///     playAnimationScene(g_pCurrentTownScene->nExitAnim);
-    ///     sceneIdx = g_pCurrentTownScene->nExitScene;
+    ///     playAnimationScene(pGdsData_3A9D2->nExitAnim);
+    ///     sceneIdx = pGdsData_3A9D2->nExitScene;
     ///     if (sceneIdx &lt;= 0) exitFlag = 1;
     /// }
     /// </code>

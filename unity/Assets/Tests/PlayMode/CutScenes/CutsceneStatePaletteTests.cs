@@ -179,7 +179,7 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
             // palette (TASK-427).
             //
             // The original has no snapshot to go stale: palette_cycleTick (@0x19117) rotates
-            // g_graphics_context.pPaletteScratchBuf in place, and loading a palette writes that same
+            // the palette scratch buffer in place, and loading a palette writes that same
             // buffer.
             _state.SetPalette(Ramp(FullPalette));
             _state.SetPaletteCycles(new List<CutsceneState.PaletteCycle> { Cycle(0, 7, 1) });

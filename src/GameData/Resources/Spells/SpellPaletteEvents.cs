@@ -22,7 +22,7 @@ public static class SpellPaletteEvents {
     public const int Count = 9;
 
     /// <summary>
-    /// The bit for one effect. The shipped <c>g_aPalEventBitMask</c> table is written out
+    /// The bit for one effect. The shipped <c>nine_bit_mask</c> table is written out
     /// longhand as {0x0001, 0x0002, … 0x0100}, but it is exactly <c>1 &lt;&lt; id</c> — worth
     /// knowing before anyone treats the table as an arbitrary mapping worth extracting.
     /// </summary>

@@ -466,7 +466,7 @@ namespace BakAgain.Tests.Editor.Core {
         /// <remarks>
         /// The original game runs <c>party_consumeRationsForAll</c> only
         /// <c>if (recompute_party != 0)</c>, and the original's <c>ExecuteDialog</c> @0x494bb sets that to
-        /// <c>g_dwDialogInputCooldown == 0</c>. The cooldown is set by exactly one thing —
+        /// <c>dialogAutoAdvanceDeadline == 0</c>. The cooldown is set by exactly one thing —
         /// <c>WaitForDialogInput</c>'s <c>flags &amp; 0x40</c> branch
         /// (<c>AutoAdvanceTimer</c>), where the page dismisses itself instead of waiting for the
         /// player. So a page that advanced itself does not earn the party a meal.

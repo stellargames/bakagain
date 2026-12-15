@@ -13,18 +13,18 @@ using System.Collections.Generic;
 /// this routine calls first; the scenery walls land on a grid that is already pruned.
 ///
 /// <para><b>Only the party's own map tile.</b> The first list is
-/// <c>g_apCombat_zone_actor_lists[0]</c>, the tile the party stands on (handle_Building @0x76b39 compares it
+/// <c>worldTilePointerArray[0]</c>, the tile the party stands on (handle_Building @0x76b39 compares it
 /// to <c>pos / 64000</c>). A tree across the tile edge neither walls its cell nor is drawn in the
 /// fight (<see cref="HiddenInFight"/>).</para>
 ///
-/// <para>Not ported: the second list, <c>g_pVisible_entry_pool</c>, which holds the time-of-day
+/// <para>Not ported: the second list, <c>p93worldItems</c>, which holds the time-of-day
 /// spawns rather than scenery.</para>
 /// </remarks>
 public static class ArenaScenery {
     /// <summary>A placed world object: its shape kind and world position.</summary>
     public readonly record struct Placement(int Kind, long X, long Y);
 
-    /// <summary><c>g_combatant_table</c> holds 15 entries; the walk stops when it is full.</summary>
+    /// <summary><c>p15TrapElements</c> holds 15 entries; the walk stops when it is full.</summary>
     public const int TableCapacity = 0xf;
 
     /// <summary>
@@ -44,7 +44,7 @@ public static class ArenaScenery {
         return walled;
     }
 
-    /// <summary>The objects <c>g_combatant_table</c> keeps — the scenery the fight draws (TASK-790).</summary>
+    /// <summary>The objects <c>p15TrapElements</c> keeps — the scenery the fight draws (TASK-790).</summary>
     public static HashSet<Placement> Kept(IEnumerable<Placement> tileObjects,
         long partyX, long partyY, int heading, int cellSize) {
         var kept = new HashSet<Placement>();

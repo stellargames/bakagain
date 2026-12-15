@@ -630,7 +630,7 @@ namespace BakAgain.Core.Services {
         /// <summary>
         /// True when this entry both skips time and dismisses ITSELF — the original's
         /// <c>flags &amp; 0x40</c> branch in <c>WaitForDialogInput</c>, which is the only
-        /// thing that sets <c>g_dwDialogInputCooldown</c> and so the only thing that makes
+        /// thing that sets <c>dialogAutoAdvanceDeadline</c> and so the only thing that makes
         /// <c>recomputeParty</c> false. A page the player acknowledges does not.
         /// </summary>
         private static bool SkipsTimeUnacknowledged(DialogEntry entry) =>
@@ -673,7 +673,7 @@ namespace BakAgain.Core.Services {
             bool countsAsRest = ticks > RestingSkipTicks;
             // Not time spent awake (TASK-494) — see GameSession.DialogTimeSkipInProgress.
             _session.DialogTimeSkipInProgress = true;
-            // Mirrors g_dwDialogInputCooldown: a page that dismissed itself does not earn a meal.
+            // Mirrors dialogAutoAdvanceDeadline: a page that dismissed itself does not earn a meal.
             _session.DialogTimeSkipAutoAdvanced = autoAdvanced;
             try {
                 for (long remaining = ticks; remaining > 0; remaining -= GameClock.TicksPerHour) {
@@ -990,7 +990,7 @@ namespace BakAgain.Core.Services {
         // *** THE FIRST ARGUMENT IS THE ZONE, THOUGH IT WAS ONCE CALLED `kind`. ***
         // GetContainerAtLocation(kind, x, y) matches it against the OBJFIXED record's `kind` header
         // field, which reads as an object category — but every caller passes a zone id, plainly so
-        // in itemUse_openGroundPile, which passes g_gameState.nZoneId for it. So these are
+        // in itemUse_openGroundPile, which passes currentZoneNumber for it. So these are
         // (zone, x, y) triples and GetLiveContainerAt takes them directly.
         private const int StockroomZone = 0;
         private const int StockroomX = 20;
@@ -1734,7 +1734,7 @@ namespace BakAgain.Core.Services {
         ///   <see cref="SpendGold"/> already does.</item>
         ///   <item><b>The SHARED inventory is searched too</b>, after the active members — the loop
         ///   runs <c>i &lt;= partySize</c> and the extra pass is
-        ///   <c>g_gameState.shared_inventory</c>. Searching only the party would leave a dialog
+        ///   <c>pInventory_dseg_40F3</c>. Searching only the party would leave a dialog
         ///   unable to take back something stowed in the keys pack.</item>
         ///   <item><b>Exactly ONE item goes, whatever <c>Amount</c> says.</b> The original sets both
         ///   loop counters to 999 on the first match. <c>Amount</c> is the condition filter, not a

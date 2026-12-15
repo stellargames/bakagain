@@ -7,11 +7,11 @@ namespace GameData.Resources.Spells;
 /// <b>It is an image, not a drawn ellipse.</b> <c>CASTFACE.BMX</c> holds seven entries: 0..5 are the
 /// ring beads and <b>6 is this highlight</b> — a 280x270 circle outline in blue-grey, at canonical
 /// scale. <c>UI_Cast_Spell</c> blits it over the caster's face
-/// (<c>emsImg_mapPagesAndCallVmcode(&amp;g_pCastfaceSpriteTable[6]-&gt;wImageData, ...)</c>,
+/// (<c>emsImg_mapPagesAndCallVmcode(&amp;pBitmap_castface_bmp[6]-&gt;wImageData, ...)</c>,
 /// the original's UI_Cast_Spell @0x69a97) and never draws a shape.
 ///
 /// <para><b>The strip is regular; the REQ click areas are not.</b> The original saves and restores
-/// the whole portrait band as one rect — <c>cga_save_rect_to_buffer(pDest, 0xf, 0x8e, 0xa8, 0x2d)</c>
+/// the whole portrait band as one rect — <c>saveRect(pDest, 0xf, 0x8e, 0xa8, 0x2d)</c>
 /// — which is VGA (15, 142) 168x45. 168 is exactly three slots of 56, and 56x45 is exactly the
 /// sprite, so the three slots tile that band with no gap. REQ_CAST's party click areas sit at
 /// canonical x 70 / 365 / 660, which drift from this band by +5, -10 and -25 as you go along, so a

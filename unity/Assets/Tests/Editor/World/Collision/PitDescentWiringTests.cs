@@ -108,7 +108,7 @@ namespace BakAgain.Tests.Editor.World.Collision {
         /// so <c>SelectTarget</c> picks it and they "fall" onto their own position. The original is
         /// the same — <c>proxScan_visibleListReverseIter</c> scans the visible list, which contains
         /// the pit you are standing in — so in practice the branch is reached through
-        /// <c>g_full_redraw_needed</c> rather than through an absent pit.
+        /// <c>fullRedrawNeeded</c> rather than through an absent pit.
         ///
         /// <para><c>indexInTile: -1</c> is what excludes a record from the automap set while leaving
         /// it in the collision set, so the step still crosses a pit and the lookup still fails.</para>
@@ -296,7 +296,7 @@ namespace BakAgain.Tests.Editor.World.Collision {
 
         [Test]
         public void APitDoesNothingABOVEGround() {
-            // The whole routine is gated on g_game_mode == 2. Hoisting the pit rule above the mode
+            // The whole routine is gated on zoneLocation == 2. Hoisting the pit rule above the mode
             // test would open holes in every outdoor zone that happens to use the kind.
             Rig rig = Build(World((Pit, 4000, 4000, 400)), underground: false);
             rig.Movement.MoveForward();

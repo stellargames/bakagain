@@ -6,7 +6,7 @@ using GameData.Resources.World;
 using Xunit;
 
 /// <summary>
-/// The party-down byte's readers — <c>g_gameState.bCombatExitRequest</c>, ours
+/// The party-down byte's readers — <c>global_30016_combatExitRequest</c>, ours
 /// <c>PartyDeathState</c>.
 /// </summary>
 /// <remarks>

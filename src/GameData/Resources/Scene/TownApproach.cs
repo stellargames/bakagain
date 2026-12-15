@@ -130,7 +130,7 @@ public static class TownApproach {
     /// <summary>The walk's frames: the first and last (approachWalkToScenePosition @0x6dc6a), one per world step,
     /// and one per <paramref name="turnStride"/> of each bend (<c>HandleMoveEvent</c>).</summary>
     /// <param name="step">The world step, already through <see cref="StepFor"/>.</param>
-    /// <param name="turnStride">The Preferences turn angle (<c>g_nWorldGridStride</c>); 0 turns at once.</param>
+    /// <param name="turnStride">The Preferences turn angle (<c>headingTurnStep</c>); 0 turns at once.</param>
     public static int FramesFor(List<(int X, int Y, ushort Heading)> path, int step, int turnStride) {
         if (step <= 0) {
             return 0;

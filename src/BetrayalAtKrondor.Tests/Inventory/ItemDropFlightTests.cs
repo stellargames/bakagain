@@ -83,7 +83,7 @@ public class ItemDropFlightTests {
 
     [Fact]
     public void EachStepWaitsNineTimerTicks() {
-        // UI_DrawPartyHeadHighlightCircles busy-waits g_nFrameTickCountdown and re-arms it to 9 on
+        // UI_DrawPartyHeadHighlightCircles busy-waits autoDecreasingTimer and re-arms it to 9 on
         // every step (UI_DrawPartyHeadHighlightCircles @0x562a5, called from the flight loop): 15 steps of ~38 ms,
         // about 0.57 s. The port stepped once per frame, about 0.25 s (TASK-1129 row 5).
         Assert.Equal(9, ItemDropFlight.StepWaitTicks);

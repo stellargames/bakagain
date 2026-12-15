@@ -2330,7 +2330,7 @@ namespace BakAgain.UI {
                     play.Context.PrimaryActorId = primaryActor;
                 }
                 // The original writes the GLOBAL, not a per-play copy:
-                // `g_gameState.nEvtArgActor0 = g_speaker_kinds[idx]` (ExecuteDialog @0x494bb). Mirroring it
+                // `evtArgActor0 = dialogActorSlots[idx]` (ExecuteDialog @0x494bb). Mirroring it
                 // onto the session is what lets a LATER dialog's slot 0 see who this one was about.
                 if (_gameSession != null) {
                     _gameSession.EventActor = primaryActor;
@@ -2730,7 +2730,7 @@ namespace BakAgain.UI {
                     mine = narrativeLayer;
 
                     // *** A LONG RECORD IS PAGED, NOT CLIPPED. *** The original's ExecuteDialog @0x494bb: the wait
-                    // returns, `i += g_wTextWrapLinesDrawn`, the frame is redrawn and the body
+                    // returns, `i += textWrapLinesDrawn`, the frame is redrawn and the body
                     // re-rendered from line `i`, and only the page with nothing remaining closes
                     // the panel. Same input either way — a page turn IS a dismiss that did not
                     // land. Without this the tail of a 467-character record simply vanished under
@@ -2748,7 +2748,7 @@ namespace BakAgain.UI {
                     bool paged = false;
                     while (true) {
                         // The wait is called with the record's flags replaced by 0 whenever
-                        // g_wTextWrapLinesRemaining != 0, and `wFlags &= ~0x40` kills auto-dismiss
+                        // textWrapLinesRemaining != 0, and `wFlags &= ~0x40` kills auto-dismiss
                         // for the whole record up front. The text-speed deadline still runs at
                         // Medium/Fast (see the wait below).
                         bool more = body != null && body.LinesRemaining > 0;
@@ -2989,7 +2989,7 @@ namespace BakAgain.UI {
             }
             DialogEntryFlags flags = entry?.Flags ?? 0;
             if (paged) {
-                // `if (g_wTextWrapLinesRemaining != 0) record->wFlags &= ~0x40;` (ExecuteDialog @0x494bb):
+                // `if (textWrapLinesRemaining != 0) record->wFlags &= ~0x40;` (ExecuteDialog @0x494bb):
                 // a record that pages loses its auto-advance, and its last page waits like any other.
                 flags &= ~DialogEntryFlags.AutoAdvanceTimer;
             }

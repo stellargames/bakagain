@@ -9,7 +9,7 @@ using Xunit;
 /// </summary>
 /// <remarks>
 /// <b>The modifier reached <c>CombatFormulas</c> as a hard-coded 0 for every swing in the game</b>,
-/// because the row selector (<c>g_aClassCombatGroup</c> @0x3B65E) was never extracted — only the
+/// because the row selector (<c>classCombatGroup</c> @0x3B65E) was never extracted — only the
 /// modifier table beside it was. These pin the two-table lookup and, more importantly, the two ways
 /// the shipped data leaves the range the table was built for.
 /// </remarks>

@@ -63,7 +63,7 @@ namespace BakAgain.Tests.Editor.Core {
         public void TheChapterEventREADSBACKTheLiveChapter() {
             // TASK-570. The write half above has always worked; the READ fell through to the parsed
             // save, so the two halves disagreed about one key. The original's GetGlobalValue @0x42250 answers Var 7 from
-            // g_gameState.nChapter — one storage read both ways — while the port has the Chapter
+            // global_30007_chapter — one storage read both ways — while the port has the Chapter
             // property (live) and the save's ChapterNumber (frozen at load).
             //
             // On a bare session there is no parsed save at all, which is the shape TASK-485 hit and

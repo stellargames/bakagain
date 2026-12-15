@@ -56,7 +56,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
         });
 
         /// <summary>TASK-1177 row 11: resource.cfg's "bookmarkverify = 0" skips the prompt (saveMenu_writeBookmark @0x6fbad tests
-        /// g_cfgBookmarkVerify, the original's LoadConfig @0x43a40): the bookmark is written at once, silently.</summary>
+        /// bool_bookmarkverify, the original's LoadConfig @0x43a40): the bookmark is written at once, silently.</summary>
         [UnityTest]
         public IEnumerator VerifyOff_WritesWithoutAsking() => UniTask.ToCoroutine(async () => {
             var d = new Recording { Accept = false };

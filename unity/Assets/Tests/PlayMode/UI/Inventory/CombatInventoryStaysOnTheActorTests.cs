@@ -14,7 +14,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
     /// </summary>
     /// <remarks>
     /// The original's <c>inventoryScreen_run</c> @0x546f3 gates the portrait-switch arm on
-    /// <c>(target != memberIdx) &amp;&amp; (g_wInCombatMode == 0)</c>, so the original refuses it
+    /// <c>(target != memberIdx) &amp;&amp; (bool_In_Combat == 0)</c>, so the original refuses it
     /// outright mid-combat. The port had no combat gate, so a player could open the acting
     /// character's pack and then rummage through anyone's (TASK-592).
     ///

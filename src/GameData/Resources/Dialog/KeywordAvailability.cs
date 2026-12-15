@@ -169,7 +169,7 @@ public static class KeywordAvailability {
     /// The character every <see cref="Requirement.SpellNotKnown"/> gate asks about.
     /// </summary>
     /// <remarks>
-    /// Both gates read <c>g_gameState.characters[CHR_OWYN].spellsKnown[...]</c> — the character is
+    /// Both gates read Owyn's known-spells bits in the save's character records — the character is
     /// fixed in the code, not a parameter, so it is a constant here rather than a field on the case.
     /// </remarks>
     public const int SpellGateCharacter = 1;        // Owyn

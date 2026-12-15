@@ -421,7 +421,7 @@ namespace BakAgain.Tests.Editor.World.Collision {
         [Test]
         public void MoveForward_WhenTheOnlyOpeningIsBeyond45Degrees_StillPivots() {
             // *** THE SWEEP REACHES 90 DEGREES, NOT 45. *** This test asserted a bump until
-            // TASK-416: TryAlternativeMove runs max_iters = 0x4000 / g_nWorldGridStride,
+            // TASK-416: TryAlternativeMove runs max_iters = 0x4000 / headingTurnStep,
             // and 0x4000 IS 90 degrees, so the widest probe is a quarter turn either way. The
             // 45-degree reading came from a spec note, not from the routine, and it left the party
             // stopping dead in gaps the original walks straight through — which is what the user
@@ -623,7 +623,7 @@ namespace BakAgain.Tests.Editor.World.Collision {
         [Test]
         public void TheButtonsGateIsTheGroundUnderfoot_NotTheSnap() {
             // updateMovementButtonGate (@0x6c97b) gates the button on
-            // g_nWorldCrossingKind: the kind every move, zone load and teleport landing writes for the
+            // worldCrossingKind: the kind every move, zone load and teleport landing writes for the
             // party's OWN position (MoveParty_impl @0x71902 and worldMove_applyCameraCrossing @0x71b0f and TryMoveStep @0x71f54 and TryAutoTravelStep @0x71fbc). The snap belongs to the
             // action. Off-centre in a road cell the button is inactive in the original; measured
             // after leaving Romney, where the original shows the bare stone (TASK-738).

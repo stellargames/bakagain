@@ -9,7 +9,7 @@ using System;
 /// scene reaches on hotspot action code 16.
 ///
 /// <para><b>It is the inventory screen in mode 2, not a shop.</b> The routine sets
-/// <c>g_inventory_screen_mode = 2</c> and loads the same <c>req_inv.dat</c> / <c>INVENTOR.SCR</c>
+/// <c>inventoryScreenMode = 2</c> and loads the same <c>req_inv.dat</c> / <c>INVENTOR.SCR</c>
 /// the ordinary pack view uses: the player browses the party's own items and the mender mends them.
 /// Nothing is bought.</para>
 ///

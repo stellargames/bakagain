@@ -29,7 +29,7 @@ using System.Collections.Generic;
 ///
 /// <para><b>Sentinel use in the shipped data</b>, over all 8203 entries of the 32 DDX files:
 /// 0xff 221 times, 0xfe 15, 0xfd once, and 0xf0..0xf5 192 times. All four are resolved here.
-/// The last family indexes the six text-variable slots — <c>g_speaker_kinds</c>, which
+/// The last family indexes the six text-variable slots — <c>dialogActorSlots</c>, which
 /// this port already models as <see cref="DialogSlotTable.Kinds"/>. An earlier note here said the
 /// port had no equivalent of that table; it was written after grepping a GUESSED type name instead
 /// of the concept, and the table had been there the whole time.</para>
@@ -58,7 +58,7 @@ public sealed class DialogSpeakerSentinel {
 
     /// <summary>
     /// Set by the last <see cref="Resolve"/> when — and only when — a combat slot named a party
-    /// member: the original writes <c>g_gameState.nEvtArgActor0</c> in that one arm of the ladder
+    /// member: the original writes <c>evtArgActor0</c> in that one arm of the ladder
     /// and nowhere else in it (ExecuteDialog @0x494bb). Null otherwise, so a caller can mirror the write
     /// without guessing which records should make it.
     /// </summary>
@@ -112,7 +112,7 @@ public sealed class DialogSpeakerSentinel {
 
         if (IsCombatSpeakerSlot(id)) {
             // *** 0xf0+n IS "whoever slot n holds", and it LATCHES like a literal id. ***
-            // The original's ExecuteDialog @0x494bb reads g_speaker_kinds[n], makes it the primary actor, and assigns
+            // The original's ExecuteDialog @0x494bb reads dialogActorSlots[n], makes it the primary actor, and assigns
             // kind+1 to BOTH wSpeaker_id and partySpeaker — so a later 0xff in the same
             // conversation follows the combatant this record named.
             int slot = id - FirstCombatSpeakerSlot;

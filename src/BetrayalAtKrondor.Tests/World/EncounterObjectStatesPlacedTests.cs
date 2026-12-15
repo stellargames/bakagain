@@ -142,7 +142,7 @@ public class EncounterObjectStatesPlacedTests {
     /// </summary>
     /// <remarks>
     /// <b>The bug this pins put every dungeon body at its tile's origin.</b> The original assigns
-    /// the kind word alone — <c>g_pEncounterObjectState[base + j].wKind_state = 0x400;</c>
+    /// the kind word alone — <c>p5x7x12bytes[base + j].wKind_state = 0x400;</c>
     /// (<c>rgnEnc_roamingSlotsToPlaced</c>, @0x75c1b) — and leaves the pose beside it untouched.
     /// <see cref="EncounterObjectStates.StopRoaming"/> used to go through the private Write helper,
     /// which replaces the WHOLE entry, so the offsets and facing were blanked. An offset of (0,0)

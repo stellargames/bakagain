@@ -36,7 +36,7 @@ public static class FrameBudget {
     /// <b>Frame duration and palette cycling run off ONE clock in the original.</b>
     /// </summary>
     /// <remarks>
-    /// The scheduler compares a frame's expiry against <c>g_dwSysTickCount</c>, and the palette
+    /// The scheduler compares a frame's expiry against <c>Timer1?</c>, and the palette
     /// cycling that shimmers during a hold advances on that same counter — there is one timer and
     /// everything animated hangs off it. So whatever rate a port picks, the two must be the SAME
     /// rate: if frames run on one clock and colour cycling on another, a shimmer that should take

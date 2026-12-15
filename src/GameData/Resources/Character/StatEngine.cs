@@ -73,30 +73,30 @@ public static class StatEngine {
     /// <remarks><b>Deliberately callerless.</b> The pool is addressed through ModifyHealthPool and HealthPoolMax; this names the row.</remarks>
     public const int ComboIndex = (int)ActorAttribute.HealthStaminaCombo;
 
-    // Floor a READ may return, per attribute (g_abStatMin @ 0x3a600).
+    // Floor a READ may return, per attribute (minimumAttributeValues @ 0x3a600).
     private static readonly byte[] ReadMin =
         { 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
-    // Ceiling a READ may return (g_awStatMax @ 0x3a611). Words, not bytes — reads are not capped
+    // Ceiling a READ may return (maximumAttributeValues @ 0x3a611). Words, not bytes — reads are not capped
     // at 255 even though the stored byte is.
     private static readonly ushort[] ReadMax =
         { 500, 500, 500, 500, 200, 200, 200, 200, 200, 200, 200, 200, 200, 100, 200, 200, 1000 };
 
     // Floor/ceiling the STORED value is clamped to after a change
-    // (g_abStatClampMin @ 0x3a633, g_abStatClampMax @ 0x3a644).
+    // (statClampMin @ 0x3a633, statClampMax @ 0x3a644).
     private static readonly byte[] StoredMin =
         { 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
     private static readonly byte[] StoredMax =
         { 250, 250, 250, 250, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 244 };
 
-    // How strongly a read is dragged down by the actor's health (g_abStatRatio @ 0x3a655).
+    // How strongly a read is dragged down by the actor's health (statHealthRatio @ 0x3a655).
     // 0 = not at all (Health, Stamina, combo), 1 = fully, 2 = half-weighted.
     private static readonly byte[] HealthRatio =
         { 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 0 };
 
-    // Skill-use advancement rate at value 0 and at value 100 (g_abStatRatioBase @ 0x3a666,
-    // g_abStatRatioMax @ 0x3a677). 1.02 CD values — see the type remarks.
+    // Skill-use advancement rate at value 0 and at value 100 (statAdvanceRateBase @ 0x3a666,
+    // statAdvanceRateMax @ 0x3a677). 1.02 CD values — see the type remarks.
     //
     // *** ALL SIX TABLES IN THIS FILE WERE READ BACK OUT OF THE RUNNING 1.02 CD BINARY ON
     // 2026-09-13 AND AGREE BYTE FOR BYTE *** — ReadMin, ReadMax (as words), StoredMin, StoredMax,

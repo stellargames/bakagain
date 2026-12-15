@@ -22,7 +22,7 @@ public class AttractLoopTests {
 
     [Fact]
     public void TheresAPauseBeforeTheLoopRepeats() {
-        // deadline = g_timer_ticks + 0x8C, spun on while polling for input. Missing it makes the
+        // deadline = Timer2 + 0x8C, spun on while polling for input. Missing it makes the
         // attract restart immediately and never rest on the fade.
         Assert.Equal(140, AttractLoop.PauseTicksBeforeRepeat);
     }

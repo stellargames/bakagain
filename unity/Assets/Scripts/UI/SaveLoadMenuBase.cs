@@ -68,7 +68,7 @@ namespace BakAgain.UI {
         protected abstract void Activate();
 
         // *** THE LAST-USED DIRECTORY AND GAME ARE ONE PAIR SHARED BY BOTH DIALOGS. *** The original's
-        // g_szSaveSlotDirName + g_abSaveFileHeader, each with a valid flag: memory
+        // saveDirectoryName + saveGameName, each with a valid flag: memory
         // only, never written to a file. Every exit of either dialog records the current pair
         // (load and save cancel), a save records the directory and name it wrote,
         // and a bookmark forgets the game. On open each dialog looks

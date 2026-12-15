@@ -16,7 +16,7 @@ namespace BakAgain.World.Encounters {
     /// </summary>
     /// <remarks>
     /// <b>An encounter actor is an ordinary world sprite whose shape lives in a different table.</b>
-    /// The original draws it by setting <c>shapeId = g_nProximityTableCount + creatureNumber</c> and
+    /// The original draws it by setting <c>shapeId = gidEntityCount + creatureNumber</c> and
     /// going through the same entity path as everything else; <c>worldItemIndexToPtr</c> walks the
     /// shape-table slots subtracting each one's count, and <c>resource_loadZoneDataFiles</c> fills slot 0 from the
     /// zone's own table and slot 1 from <c>COMBAT.TBL</c>. So the creature's extent, anchor and

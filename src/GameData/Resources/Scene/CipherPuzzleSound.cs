@@ -49,7 +49,7 @@ public static class CipherPuzzleSound {
     public const int AfterBoltsDelayTicks = 0xc8;
 
     /// <summary>That hold, in seconds.</summary>
-    /// <remarks>These waits are <c>g_nFrameTickCountdown</c>, which the IRQ0 handler itself decrements
+    /// <remarks>These waits are <c>autoDecreasingTimer</c>, which the IRQ0 handler itself decrements
     /// (int8timerInterrupt @0x198e2), so they count interrupts at <see cref="GameTick.Irq0Hz"/>, not the 4x slower
     /// animation tick. On that slower clock the chest took 6.9 s to open instead of 1.7 s (TASK-1300).</remarks>
     public static double AfterBoltsSeconds => AfterBoltsDelayTicks / GameTick.Irq0Hz;

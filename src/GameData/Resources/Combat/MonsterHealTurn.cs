@@ -34,7 +34,7 @@ public static class MonsterHealTurn {
     public const int WardSpell = SpellIds.HochosHaven;
 
     /// <summary>
-    /// The <c>g_anStatCheckThreshold</c> index the caster's own health must clear.
+    /// The <c>statCheckThresholds</c> index the caster's own health must clear.
     /// </summary>
     /// <remarks>
     /// <b>A third distinct index.</b> <see cref="MonsterCasterTurn"/> names 0 on its first pass and

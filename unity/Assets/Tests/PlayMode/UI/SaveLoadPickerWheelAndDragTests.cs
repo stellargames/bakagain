@@ -20,7 +20,7 @@ namespace BakAgain.Tests.PlayMode.UI {
     /// TASK-907: the Save and Restore dialogs' two lists scroll with the mouse wheel and follow a drag
     /// on their scrollbars, driven through the real REQ-built dialog.
     /// <para>The drag is the original's: a press held on the scrollbar track sets the list's CURRENT ROW
-    /// from the cursor's place on the track (menu_hitTestElementRegion region 3 -> g_nScrollTrackOffset,
+    /// from the cursor's place on the track (menu_hitTestElementRegion region 3 -> clamp_backup,
     /// filePicker_updateSelectionFromMouseY, the original's menu_hitTestElementRegion @0x2b5e8 and 220-248, re-run every poll while the
     /// button is held, the original's menu_pollInput @0x2c704), and listWidget_setSelection centres it
     /// (listWidget_setSelection @0x47d49). The wheel is a port addition (a DOS mouse has none): one notch moves the

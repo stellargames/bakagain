@@ -29,7 +29,7 @@ public static class SpellCasting {
     public const int PowerSourceChapter = 8;
 
     /// <summary>
-    /// The zone kind (<c>g_game_mode</c>, the first field of <c>Z##DEF.DAT</c>) that has no sky.
+    /// The zone kind (<c>zoneLocation</c>, the first field of <c>Z##DEF.DAT</c>) that has no sky.
     ///
     /// <para>Do not read this as "in combat" — it is a property of the <i>zone</i>, not the
     /// encounter. The spell data is what makes that unambiguous: Candle Glow is castable only here
@@ -339,7 +339,7 @@ public sealed class SpellCastContext {
     /// <summary>Current chapter; only <see cref="SpellCasting.PowerSourceChapter"/> is special.</summary>
     public int Chapter { get; set; }
 
-    /// <summary>The zone's kind — <c>g_game_mode</c>, not a combat flag. See
+    /// <summary>The zone's kind — <c>zoneLocation</c>, not a combat flag. See
     /// <see cref="SpellCasting.EnclosedZoneKind"/>.</summary>
     public int ZoneKind { get; set; }
 
@@ -355,6 +355,6 @@ public sealed class SpellCastContext {
     /// <summary>Combined health and stamina, the pool spell cost is paid from.</summary>
     public int HealthStaminaPool { get; set; }
 
-    /// <summary>Actors on the combat grid (<c>g_combat_count_A</c>), which gates summoning.</summary>
+    /// <summary>Actors on the combat grid (<c>combatActorCountA</c>), which gates summoning.</summary>
     public int CombatActorCount { get; set; }
 }

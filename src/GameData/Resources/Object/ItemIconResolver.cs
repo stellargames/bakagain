@@ -14,7 +14,7 @@ public static class ItemIconResolver {
     /// <remarks>
     /// <c>getIconImageData</c> (@0x56185) replaces the sprite outright:
     /// <c>if (slot-&gt;item_id == 0x54 &amp;&amp; (slot-&gt;flags &amp; 1)) pSprite =
-    /// g_pInvSpriteHiAssetTable[8];</c>. The Hi table IS INVSHP2, so this is index 8 of that sheet
+    /// pBitmaps_invshp2.bmx[8];</c>. The Hi table IS INVSHP2, so this is index 8 of that sheet
     /// and NOT 120 + 8.
     /// </remarks>
     public const int LitTorchIcon = 8;

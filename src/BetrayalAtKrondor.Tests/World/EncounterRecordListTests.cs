@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// The chunk's encounter record list — <c>g_anEncounterRecordIds</c>, and the lookup every write to
+/// The chunk's encounter record list — <c>encounterRecordIds</c>, and the lookup every write to
 /// the encounter-state block starts with.
 /// </summary>
 public class EncounterRecordListTests {

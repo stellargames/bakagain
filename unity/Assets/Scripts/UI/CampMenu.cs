@@ -72,7 +72,7 @@ namespace BakAgain.UI {
         /// <b>The original's heal rest has TWO endings, and this used to stand in for the second.</b>
         /// The original's UI_Encamp @0x703d0 keeps stepping hours while
         /// <c>party_allMembersAboveStatPercent(0x50) == 0</c>, and the loop leaves on either the 80% test
-        /// passing or <c>g_gameState.bCombatExitRequest != 0</c>. That flag is set by
+        /// passing or <c>global_30016_combatExitRequest != 0</c>. That flag is set by
         /// The original's UpdateActorCondition @0x43600, which raises it when <b>every</b> active member's Near-death rank is
         /// non-zero and clears it the moment one of them reads 0 — the same rule
         /// <see cref="GameData.Resources.GameState.PartyDownState.Recompute"/> already implements
@@ -527,7 +527,7 @@ namespace BakAgain.UI {
         /// How long the finished dial stays up before the camp screen leaves by itself.
         /// </summary>
         /// <remarks>
-        /// <b>Measured, not chosen.</b> the original's UI_Encamp @0x703d0 sets <c>g_nFrameTickCountdown = 0x6e</c> (110)
+        /// <b>Measured, not chosen.</b> the original's UI_Encamp @0x703d0 sets <c>autoDecreasingTimer = 0x6e</c> (110)
         /// and spins presenting frames until it drains, then <c>running = 0</c>. The counter is
         /// decremented once per IRQ0 (int8timerInterrupt @0x198e2), and <c>timer_install(0xd)</c> (InitializeGameHardware @0x419ed)
         /// programs the PIT with <c>0xffff / 13 = 5041</c>, so IRQ0 runs at

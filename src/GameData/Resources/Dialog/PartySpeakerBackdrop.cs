@@ -4,7 +4,7 @@ namespace GameData.Resources.Dialog;
 /// What a party member's portrait is drawn on inside a location — the original's ExecuteDialog @0x494bb.
 /// </summary>
 /// <remarks>
-/// In a location (<c>g_dialog_in_scene</c>) a speaker from the character pool gets the scene
+/// In a location (<c>dialogInScene</c>) a speaker from the character pool gets the scene
 /// script's image slot <see cref="Slot"/> blitted under the face first, and that slot's palette
 /// fills the portrait's surround. The location scripts load a plain backdrop there for this
 /// (<c>g_bkbar2</c> brick in the TVRN2/4 taverns, <c>g_bkston</c>, <c>g_bkwood</c>, …), so a

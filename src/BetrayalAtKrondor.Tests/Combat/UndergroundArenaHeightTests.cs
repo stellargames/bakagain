@@ -10,7 +10,7 @@ using Xunit;
 /// </summary>
 /// <remarks>
 /// <c>Load_grid</c> walls off rows 7..12 across all eight columns whenever
-/// <c>g_game_mode == 2</c> (Load_grid @0x2e7ee), and it does so <b>before</b> loading TRAPS.DAT — so the
+/// <c>zoneLocation == 2</c> (Load_grid @0x2e7ee), and it does so <b>before</b> loading TRAPS.DAT — so the
 /// smaller arena applies to a trap puzzle as well, with the puzzle's own cells overwriting it
 /// afterwards.
 ///
@@ -54,7 +54,7 @@ public class UndergroundArenaHeightTests {
     /// <summary>The two far corners are walled off in both, which is not the underground rule.</summary>
     /// <remarks>
     /// <c>apply_to_combat_grid_cell(0,0,...)</c> and <c>(7,0,...)</c> run before the
-    /// <c>g_game_mode</c> test, so they are unconditional. Pinned here so the corners are not
+    /// <c>zoneLocation</c> test, so they are unconditional. Pinned here so the corners are not
     /// mistaken for part of the underground walling and moved with it.
     /// </remarks>
     [Fact]

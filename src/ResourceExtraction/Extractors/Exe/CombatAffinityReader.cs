@@ -21,22 +21,22 @@ public static class CombatAffinityReader {
     /// <summary>The original is addressed at a 0x10000 bias over the file's post-header bytes.</summary>
     public const int IdaLoadBias = 0x10000;
 
-    /// <summary><c>racialMods?</c> / <c>g_aClassGroupModifier[3][4]</c>.</summary>
+    /// <summary><c>racialMods?</c> / <c>racialMods?[3][4]</c>.</summary>
     public const int ClassGroupModifierAddress = 0x3B646;
 
     /// <summary>
-    /// <c>g_aClassCombatGroup</c> (<c>creatures_word_dseg_188E</c> @0x3B65E) — the class-indexed
+    /// <c>classCombatGroup</c> (<c>creatures_word_dseg_188E</c> @0x3B65E) — the class-indexed
     /// ROW selector for <see cref="ClassGroupModifierAddress"/>.
     /// </summary>
     /// <remarks>
     /// <b>It sits immediately after the modifier table</b>, which is not a coincidence worth relying
     /// on but is a useful cross-check: 3 x 4 words is 0x18, and 0x3B646 + 0x18 is exactly 0x3B65E.
     /// <c>getCreatureCombatGroup</c> (ovr177 @0x6B621) is the whole routine —
-    /// <c>return g_aClassCombatGroup[actor-&gt;combatData.creatureType]</c>.
+    /// <c>return classCombatGroup[actor-&gt;combatData.creatureType]</c>.
     /// </remarks>
     public const int ClassCombatGroupAddress = 0x3B65E;
 
-    /// <summary><c>creatureWeaknessFlags</c> / <c>g_aClassProficiencyMask[64]</c>.</summary>
+    /// <summary><c>creatureWeaknessFlags</c> / <c>creatureWeaknessFlags[64]</c>.</summary>
     public const int WeaknessAddress = 0x3B6D4;
 
     /// <summary>
@@ -53,14 +53,14 @@ public static class CombatAffinityReader {
     /// </remarks>
     public static int ClassCombatGroupCount => (WeaknessAddress - ClassCombatGroupAddress) / 2;
 
-    /// <summary><c>creatureResistanceFlags</c> / <c>g_aClassWeaknessMask[64]</c>.</summary>
+    /// <summary><c>creatureResistanceFlags</c> / <c>creatureResistanceFlags[64]</c>.</summary>
     public const int ResistanceAddress = 0x3B754;
 
-    /// <summary><c>g_anStatCheckThreshold[9]</c>, the can-cast health thresholds.</summary>
+    /// <summary><c>statCheckThresholds[9]</c>, the can-cast health thresholds.</summary>
     public const int StatCheckThresholdAddress = 0x3B246;
     public const int StatCheckThresholdCount = 9;
 
-    /// <summary><c>g_ai_flee_threshold_table[10]</c>, the morale check's flee chances. Sits
+    /// <summary><c>aiFleeThresholds[10]</c>, the morale check's flee chances. Sits
     /// immediately after the stat thresholds, which is a useful cross-check on both.</summary>
     public const int AiFleeThresholdAddress = 0x3B258;
     public const int AiFleeThresholdCount = 10;

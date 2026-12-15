@@ -58,7 +58,7 @@ public static class CombatMovement {
     /// <summary>
     /// Moves one tile from <paramref name="x"/>,<paramref name="y"/> toward the destination.
     /// </summary>
-    /// <param name="adjacentToTarget">The original's <c>g_bActorAdjacentToTarget</c>; a pushable
+    /// <param name="adjacentToTarget">The original's <c>combat_walkTargetAdjacent</c>; a pushable
     /// element is only shoved when this is set.</param>
     /// <param name="probe">Test reachability without committing. Only changes behaviour at a
     /// pushable element, which a probe steps past rather than shoving.</param>

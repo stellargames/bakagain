@@ -10,7 +10,7 @@ using Xunit;
 /// </summary>
 /// <remarks>
 /// <c>computeItemValue</c> (@0x578a9) prices a Magical Scroll as
-/// <c>((int far *)(g_pItemDefTable + 0x2b20))[slot->condition]</c>, and a scroll's condition byte
+/// <c>((int far *)(pObjectInfo_data + 0x2b20))[slot->condition]</c>, and a scroll's condition byte
 /// is the spell number. 138 records x 80 bytes = 11040 = 0x2b20, so the table starts immediately
 /// after them. See docs/shop-pricing.md line 60.
 /// </remarks>

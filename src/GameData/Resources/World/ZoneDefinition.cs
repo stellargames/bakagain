@@ -5,7 +5,7 @@ public class ZoneDefinition : IResource
     public ZoneDefinition(string id) { Id = id; }
     /// <summary>
     /// What kind of place this zone is — the first field of <c>Z##DEF.DAT</c>, read into the
-    /// original's <c>g_game_mode</c> / our <c>zoneLocation</c> by <c>resource_loadZoneDataFiles</c>.
+    /// original's <c>zoneLocation</c> / our <c>zoneLocation</c> by <c>resource_loadZoneDataFiles</c>.
     /// <list type="bullet">
     ///   <item><b>0</b> — ordinary outdoor zone (1, 3–8).</item>
     ///   <item><b>1</b> — zones 2 and 9. Distinguished only in <c>drawGroundStripFill</c>, which
@@ -34,7 +34,7 @@ public class ZoneDefinition : IResource
     /// <remarks>
     /// <b>It is per-zone, and the shipped data is not uniform.</b> <c>resource_loadZoneDataFiles</c>
     /// (@0x7313b) reads it out of <c>Z##DEF.DAT</c> straight after
-    /// <see cref="ZoneLocation"/>, into the first two bytes of <c>g_world_widget</c>, on every zone
+    /// <see cref="ZoneLocation"/>, into the first two bytes of <c>pRenderView</c>, on every zone
     /// change. Zones 1-9 ship <b>9</b>; the three dungeons, 10-12, ship <b>8</b> — one bit of shift,
     /// so the original's dungeon camera sees twice as much ground at the same height.
     ///

@@ -306,7 +306,7 @@ namespace BakAgain.World.Collision {
         /// <summary>
         /// Point the scan at the save's automap table. Until this is called nothing is recorded, so
         /// an above-ground zone (or a debug harness with no session) simply never marks — which is
-        /// also the original's gate, since it allocates the table only in <c>g_game_mode == 2</c>.
+        /// also the original's gate, since it allocates the table only in <c>zoneLocation == 2</c>.
         /// </summary>
         public void EnableAutomapRecording(EncounterVisitTable table, byte zone, int zoneKind) {
             _automapTable = table;
@@ -331,7 +331,7 @@ namespace BakAgain.World.Collision {
         /// happens while you stand still and turn, not only when you move. It is a separate method
         /// only because the two walk different record sets (see the constructor).</para>
         ///
-        /// <para>The caller supplies the zone gate: the original tests <c>g_game_mode == 2</c>, and
+        /// <para>The caller supplies the zone gate: the original tests <c>zoneLocation == 2</c>, and
         /// no mark is ever written above ground. Distance is the raw octagonal distance with no
         /// allowance for the entity's size, so a big door and a small one record at the same range.
         /// </para>

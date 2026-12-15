@@ -41,7 +41,7 @@ public static class TunnelClick {
     /// </summary>
     /// <remarks>
     /// Before the sound, before the dialog, before anything:
-    /// <c>pos.nWorld_x / 64000 == g_apCombat_zone_actor_lists[0]-&gt;bParty_x</c> and the same for
+    /// <c>pos.nWorld_x / 64000 == worldTilePointerArray[0]-&gt;bParty_x</c> and the same for
     /// y — the object must be in the party's own map tile. A click from outside returns in silence,
     /// with no message at all.
     ///

@@ -194,7 +194,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>
         /// Underground the corpse reach is 2500, not 7000: handle_Corpse
-        /// (handle_Corpse @0x76a0a) picks 0x9c4 when g_game_mode == 2. 26 shipped corpses lie in
+        /// (handle_Corpse @0x76a0a) picks 0x9c4 when zoneLocation == 2. 26 shipped corpses lie in
         /// zones 10-12, and the port's zone kind was hard-wired to overground.
         /// </summary>
         [UnityTest]

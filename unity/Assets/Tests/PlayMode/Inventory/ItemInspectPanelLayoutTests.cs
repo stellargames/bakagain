@@ -265,7 +265,7 @@ namespace BakAgain.Tests.PlayMode.Inventory {
 
         /// <summary>
         /// The flying icon carries the item's enchantment icons at its source cell's top-left
-        /// (<c>DrawEffectIcons(flags, x + g_nInvSelItemIconDx + 1, ...)</c>, the original's invInspect_animateItemMove @0x5a0cb):
+        /// (<c>DrawEffectIcons(flags, x + iconDx + 1, ...)</c>, the original's invInspect_animateItemMove @0x5a0cb):
         /// relative to the sprite they sit where they sat in the cell. James's blessed sword keeps
         /// its gold cross while it is inspected.
         /// </summary>

@@ -19,7 +19,7 @@ public static class EncounterCorpseLoot {
     /// The hotspot's slot number carries BOTH coordinates: record above, roster slot below.
     /// </summary>
     /// <remarks>
-    /// The original indexes <c>g_anEncounterRecordIds[nSlot / 7]</c> and passes <c>nSlot % 7</c> as
+    /// The original indexes <c>encounterRecordIds[nSlot / 7]</c> and passes <c>nSlot % 7</c> as
     /// the roster slot. Reading the number as a single index finds the wrong body — or, for any
     /// slot under seven, always the first record's.
     /// </remarks>
@@ -36,7 +36,7 @@ public static class EncounterCorpseLoot {
     /// Reach underground — <b>well under half</b> the above-ground one.
     /// </summary>
     /// <remarks>
-    /// <c>g_game_mode == 2</c> picks this. It is the same "a dungeon is a tighter space" rule the
+    /// <c>zoneLocation == 2</c> picks this. It is the same "a dungeon is a tighter space" rule the
     /// movement code applies by quartering the step underground, so a port that uses one reach
     /// everywhere lets the party loot through walls in exactly the place the original will not.
     /// </remarks>
@@ -63,7 +63,7 @@ public static class EncounterCorpseLoot {
     public const int ClickSoundId = 0x30;
 
     /// <summary>Played when the body is clicked with any button but the primary one.</summary>
-    /// <remarks><c>menu_getButtonClicked</c> returns <c>g_wMenuDragState</c>, the button that pressed (menu_resolveHoverAndClick @0x2c97f); anything but 1 refuses.</remarks>
+    /// <remarks><c>menu_getButtonClicked</c> returns <c>menuLastButtonClicked?</c>, the button that pressed (menu_resolveHoverAndClick @0x2c97f); anything but 1 refuses.</remarks>
     public const int RefusedDialog = 0x5f;
 
     /// <summary>Played when the slot yields no lootable body.</summary>

@@ -16,7 +16,7 @@ namespace BakAgain.Audio {
     /// turn on it would be a worse trade than letting it play out.</para>
     /// </remarks>
     public static class SpellArmAudio {
-        /// <summary>A tick, in milliseconds. The storm's gap is <c>g_nFrameTickCountdown</c>, which
+        /// <summary>A tick, in milliseconds. The storm's gap is <c>autoDecreasingTimer</c>, which
         /// the IRQ0 handler decrements at ~236.7 Hz — about 4.2 ms, not the 40 ms this
         /// used to guess, which made the four cracks up to ten times too far apart.</summary>
         private static readonly double TickMilliseconds =

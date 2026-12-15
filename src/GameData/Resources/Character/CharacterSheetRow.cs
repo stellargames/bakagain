@@ -89,7 +89,7 @@ public static class CharacterSheetRow {
 
     /// <summary>
     /// The <c>bPartyDirtyFlags</c> bit an attribute GAIN sets — the original's <c>ChangeAttributeValue</c> @0x431fc,
-    /// <c>if (origBase &lt; slot->base) g_gameState.bPartyDirtyFlags |= 1;</c>.
+    /// <c>if (origBase &lt; slot->base) attributeIncreasedFlag |= 1;</c>.
     /// </summary>
     /// <remarks>
     /// <b>Bit 0, and it is not the affliction bit.</b>

@@ -110,7 +110,7 @@ namespace BakAgain.UI.Inventory {
         private const int CircleFrameCount = 5;                        // #7..#11
         private const int ActiveCircleFrame = 7;
         private static readonly int[] HoverCirclePulse = { 8, 9, 10, 11, 10, 9 };
-        // One pulse step per 9 timer ticks (~38 ms): the ring draw busy-waits g_nFrameTickCountdown
+        // One pulse step per 9 timer ticks (~38 ms): the ring draw busy-waits autoDecreasingTimer
         // and re-arms it to 9 (UI_DrawPartyHeadHighlightCircles @0x562a5) — the same wait as a drop-flight step (TASK-1129 row 6).
         private static readonly long PulseStepMs =
             (long)System.Math.Round(GameData.Resources.Inventory.ItemDropFlight.StepSeconds * 1000);
@@ -198,7 +198,7 @@ namespace BakAgain.UI.Inventory {
         /// </remarks>
         private RuntimeContainer _displayed;
         // The ground bag a discard claimed during this screen session (the original's
-        // g_pDroppedItemActor), kept so leaving settles it alongside the looted container —
+        // dropped-item actor), kept so leaving settles it alongside the looted container —
         // The original's inventoryScreen_run @0x546f3 destroys exactly these two.
         private RuntimeContainer _droppedBag;
         private BakAgain.UI.Navigation.IScreenNavigator _navigator;
@@ -323,7 +323,7 @@ namespace BakAgain.UI.Inventory {
             // screen" mode to be in: cmbinv_transfer branches on the CONTAINER carrying a shop
             // subrecord (`container_GetOffsetToData(.., SUBREC_EVENT_STATE)`, the original's transferItem @0x5555e) and
             // hands off to BuyItem there. Its one screen-wide flag,
-            // `g_bInventoryShopMode`, is the PICKLOCK screen's — set only by the original game, whatever
+            // `inventoryPicklockMode`, is the PICKLOCK screen's — set only by the original game, whatever
             // its name suggests.
             //
             // So this cannot clear the shop the way it clears a lock: location action codes 5/6/8
@@ -390,7 +390,7 @@ namespace BakAgain.UI.Inventory {
         /// </remarks>
         /// <param name="lockDifficulty">The lock's score, from the container's lock record.</param>
         /// <param name="openInPlace">For a lock with an owner — a chest, the original's
-        /// <c>g_pPicklockOwnerActor</c> — points this screen at what the lock kept shut, and answers
+        /// The original's picklock owner actor — points this screen at what the lock kept shut, and answers
         /// whether there was anything; the screen then turns into it rather than closing. Null for a
         /// door, a crossing or a building, whose screen closes on success.</param>
         public bool SetLock(int lockDifficulty, Func<bool> openInPlace = null) {
@@ -440,7 +440,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// Open on a member's own pack with the temple's blessing offer attached — the original's
-        /// <c>g_inventory_screen_mode = 2</c>.
+        /// <c>inventoryScreenMode = 2</c>.
         /// </summary>
         /// <remarks>
         /// <b>It is not a screen of its own.</b> <c>modalScreen_runShopBuySell</c> sets a mode and runs
@@ -475,7 +475,7 @@ namespace BakAgain.UI.Inventory {
         /// </summary>
         /// <remarks>
         /// <b>Not a shop and not a screen of its own.</b> The original sets
-        /// <c>g_inventory_screen_mode = 2</c> and runs this very screen on <c>req_inv.dat</c> /
+        /// <c>inventoryScreenMode = 2</c> and runs this very screen on <c>req_inv.dat</c> /
         /// <c>INVENTOR.SCR</c>; the player browses the party's OWN items and the mender mends them.
         /// Nothing is bought, so <see cref="SetShop"/> is the wrong door — it was the one the port
         /// used, and it showed a price list where the original shows the party's worn gear.
@@ -567,7 +567,7 @@ namespace BakAgain.UI.Inventory {
         /// </summary>
         /// <remarks>
         /// <b>THE PAGE THAT IS UP DECIDES, so this hangs off the `_displayed` setter.</b> the original's inventoryScreen_buildPage @0x54210
-        /// zeroes <c>g_bIsRestEncounter</c> as the first act of building an inventory page and
+        /// zeroes <c>shopOrTavern</c> as the first act of building an inventory page and
         /// re-raises it only from the DISPLAYED actor's <c>SUBREC_EVENT_STATE</c> — which a party
         /// member does not have. It used to be written at the five places that OPEN something, which
         /// is the same idea one step less reliable: every new way of switching had to remember, and
@@ -1321,10 +1321,10 @@ namespace BakAgain.UI.Inventory {
                         (byte)character) >= 0,
                 SpellsOfCharacter = character => _gameSession.KnownSpellsOf(character),
                 ClearCombatPoison = ClearActingCombatantPoison,
-                // g_game_mode: the zone's kind, Z##DEF's first word (2 = underground).
+                // zoneLocation: the zone's kind, Z##DEF's first word (2 = underground).
                 ZoneKind = (int)((_resolver?.Resolve(typeof(BakAgain.World.WorldRuntime)) as BakAgain.World.WorldRuntime)
                     ?.ZoneDefinition?.ZoneLocation ?? 0),
-                // g_dialog_in_scene: a location (GDS) screen is up behind this inventory.
+                // dialogInScene: a location (GDS) screen is up behind this inventory.
                 InLocationScene = UnityEngine.Object.FindAnyObjectByType<BakAgain.World.Scenes.LocationScreen>()
                     is BakAgain.World.Scenes.LocationScreen location && location.gameObject.activeInHierarchy,
             };
@@ -2336,7 +2336,7 @@ namespace BakAgain.UI.Inventory {
         /// then exhaustion. The first match wins, so an out-of-charges combat-only item held by the
         /// wrong member reports the member problem, not the charges.</para>
         ///
-        /// <para><b>No combat mode yet.</b> <c>g_wInCombatMode</c> is effectively 0, so
+        /// <para><b>No combat mode yet.</b> <c>bool_In_Combat</c> is effectively 0, so
         /// <see cref="ObjectFlags.OnlyUsableInCombat"/> always refuses (right — those items genuinely
         /// cannot be used here) and <see cref="ObjectFlags.NotUsableInCombat"/> never fires. Both stay
         /// written against a flag so wiring combat later is a one-line change, not a re-read of
@@ -2391,7 +2391,7 @@ namespace BakAgain.UI.Inventory {
         private const ushort EquippedItemFlag = 0x0040;
 
         /// <summary>
-        /// Whether this screen was opened from a fight — the original's <c>g_wInCombatMode</c>.
+        /// Whether this screen was opened from a fight — the original's <c>bool_In_Combat</c>.
         /// </summary>
         /// <remarks>
         /// <b>It changes which items are refused, both ways.</b>
@@ -2417,7 +2417,7 @@ namespace BakAgain.UI.Inventory {
         /// </summary>
         public System.Action ClearActingCombatantPoison { get; set; }
 
-        /// <summary>Whether the fight this pack was opened from is underground (<c>g_game_mode ==
+        /// <summary>Whether the fight this pack was opened from is underground (<c>zoneLocation ==
         /// 2</c>) -- staff 2 will not fire there.</summary>
         public bool CombatUnderground { get; set; }
 
@@ -2828,7 +2828,7 @@ namespace BakAgain.UI.Inventory {
         /// TASK-397.</para>
         ///
         /// <para>Both users want this key and both say so. <c>picklock_openScreenWithBestPicker</c>
-        /// (picklock_openScreenWithBestPicker @0x5bd7f) is literally <c>g_gameState.nEvtArgCount = mode;</c>, and the shipped
+        /// (picklock_openScreenWithBestPicker @0x5bd7f) is literally <c>global_30000_evtArgCount = mode;</c>, and the shipped
         /// prompt confirms it: dialog 79's four branches are <c>VarCondition Var 0</c> with
         /// Min=Max=0, 1, 2 and 3 — exactly the four <c>LockContext</c> values. Writing 30016 never
         /// selected any of them, so a tunnel got a chest's wording as well as ending the session.
@@ -3217,11 +3217,11 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// Resolve a drop onto the container window. The original runs
-        /// <c>transferItem(g_other_inventory_actor, actor, item)</c> (invui_handleItemDrag @0x57063),
+        /// <c>transferItem(pContainer1, actor, item)</c> (invui_handleItemDrag @0x57063),
         /// gated on the displayed actor being a party member — dropping while the loot container
         /// itself is displayed does nothing.
         ///
-        /// <para><c>g_other_inventory_actor</c> is the container the screen was opened on, or NULL
+        /// <para><c>pContainer1</c> is the container the screen was opened on, or NULL
         /// when it was opened on a member from travel (inventoryScreen_run @0x546f3). With a container it's a plain
         /// transfer — "put this back". With NULL the transfer falls through to
         /// <c>dropItemToGround</c>, which puts the item on the ground at the party's
@@ -3353,7 +3353,7 @@ namespace BakAgain.UI.Inventory {
             }
             _groundBags?.SpawnAsync(bag).Forget();
             // *** THE BAG IS NOW THE SCREEN'S OTHER INVENTORY. *** dropItemToGround stores it in
-            // g_other_inventory_actor (dropItemToGround @0x55eb8): the window shows the bag and opens it,
+            // pContainer1 (dropItemToGround @0x55eb8): the window shows the bag and opens it,
             // and the next drop on the window is a plain transfer into it (385-392), until the
             // screen closes. The port kept the keyring (TASK-1129 row 2).
             if (_container == null) {
@@ -3753,7 +3753,7 @@ namespace BakAgain.UI.Inventory {
         /// <b>In lock mode a portrait picks WHO IS PICKING, and changes nothing on screen but the
         /// ring.</b> the original game has two portrait arms and they are not the same: the party-inventory
         /// one reassigns <c>actor</c> to that member's record, so the grid becomes their
-        /// pack; the shop/picklock one (guarded by <c>g_bInventoryShopMode</c>) does
+        /// pack; the shop/picklock one (guarded by <c>inventoryPicklockMode</c>) does
         /// <c>memberIdx = target;</c> and nothing else. The displayed actor stays the picklock
         /// working set — swapping it out would take the party's tools off the screen the player is
         /// dragging them from.
@@ -3769,7 +3769,7 @@ namespace BakAgain.UI.Inventory {
                 return;
             }
             // *** IN A FIGHT THE PACK STAYS ON WHOEVER IS ACTING. *** The original's inventoryScreen_run @0x546f3 gates the
-            // switch arm on `(target != memberIdx) && (g_wInCombatMode == 0)`, so the original
+            // switch arm on `(target != memberIdx) && (bool_In_Combat == 0)`, so the original
             // refuses it outright mid-combat -- the member whose turn it is is the member whose
             // belongings you may rummage in. Ours had no combat gate at all (TASK-592).
             //
@@ -3797,7 +3797,7 @@ namespace BakAgain.UI.Inventory {
                 _displayed = inventory;
                 NoteKeeperKind();
                 // *** A MEMBER'S PACK CLEARS THE KEEPER KIND. *** The original's inventoryScreen_buildPage @0x54210 zeroes
-                // g_bIsRestEncounter as the first act of building a page and only re-raises it from
+                // shopOrTavern as the first act of building a page and only re-raises it from
                 // the displayed actor's SUBREC_EVENT_STATE — which a party member does not have — so
                 // whatever page is up decides the word, not which shop is open. Measured at Joftaz's
                 // in Silden on 2026-09-13: the original says "tavernkeeper" on a BUY, dragged off the
@@ -4027,7 +4027,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// The lock's owner takes this screen over, with no close and no fade — the original's inventoryScreen_run @0x546f3,
-        /// where a successful drop with <c>g_pPicklockOwnerActor</c> set swaps the screen's actor for
+        /// where a successful drop with the picklock owner actor set swaps the screen's actor for
         /// the owner and redraws inside the same loop (TASK-969).
         /// </summary>
         /// <returns>False when there is no owner to show, and the screen closes as before.</returns>

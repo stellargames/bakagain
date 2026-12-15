@@ -110,7 +110,7 @@ public class CombatCapabilityTests {
 
     [Fact]
     public void TheShippedLadderMakesTheHealthGateMeanExactlyAlive() {
-        // *** The table is misleading and this pins what it actually does. *** g_anStatCheckThreshold
+        // *** The table is misleading and this pins what it actually does. *** statCheckThresholds
         // is {10,10,10,0,0,0,0,0,0}: clearing ANY entry suffices, and every living character clears
         // the six zeros, so the three 10s never decide anything. A reader of the nine-entry table and
         // the summing loop would expect a minimum-health rule. There is none.

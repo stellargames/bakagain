@@ -39,7 +39,7 @@ public static class MeleeExchange {
     /// <remarks>
     /// <b>The pool, and it really is the plain sum.</b> <c>GetAttributeFromActor</c> answers index
     /// <c>0x10</c> by returning <c>stat 0 + stat 1</c> for the same mode (GetAttributeFromActor @0x42fca), and mode 4
-    /// differs from mode 0 only in skipping the <c>g_abStatRatio</c> health-scaling — which is
+    /// differs from mode 0 only in skipping the <c>statHealthRatio</c> health-scaling — which is
     /// <c>0x00</c> for both health and stamina and <c>0x01</c> for every other stat. So for this
     /// index the two modes are identical and the value is simply the current pool.
     ///

@@ -314,7 +314,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         /// <summary>After a discard the dropped bag is the screen's other inventory: the window shows the
         /// bag and opens it, and the next drop on the window goes straight into that bag
-        /// (g_other_inventory_actor, the original's dropItemToGround @0x55eb8 and inventoryScreen_run @0x546f3). The port kept the keyring
+        /// (pContainer1, the original's dropItemToGround @0x55eb8 and inventoryScreen_run @0x546f3). The port kept the keyring
         /// (TASK-1129 row 2).</summary>
         [UnityTest]
         [Timeout(15000)]

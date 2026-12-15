@@ -37,7 +37,7 @@ public static class InventoryAcquire {
     /// LAST with a null for conditions.
     /// <b>The original does not give up when the named member is full.</b>
     /// <c>acquireItemIntoParty</c> (@0x55d15) falls out of the space test into a loop over
-    /// <c>g_gameState.activeParty</c> and then a single attempt at <c>g_gameState.ground_pile</c>,
+    /// <c>activePartyCharacters</c> and then a single attempt at <c>pInventory_dseg_40F7</c>,
     /// returning 0 only when none of them had room. Passing nothing keeps the old single-container
     /// behaviour, which is what a caller with no party to hand should get.
     ///

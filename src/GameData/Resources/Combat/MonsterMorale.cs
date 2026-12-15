@@ -62,7 +62,7 @@ public static class MonsterMorale {
     /// <param name="morale">Its morale. Both <see cref="NeverFleesMorale"/> and 0 never rout.</param>
     /// <param name="rollPercent">A <c>RND(100)</c> roll.</param>
     /// <param name="thresholds">
-    /// <c>g_ai_flee_threshold_table</c> — <c>AiFleeThresholds</c> in
+    /// <c>aiFleeThresholds</c> — <c>AiFleeThresholds</c> in
     /// <see cref="CombatAffinityTables"/>, extracted as {85, 55, 45, 35, 25, 20, 10, 5, 5, 0}.
     /// </param>
     /// <param name="isUnderground">

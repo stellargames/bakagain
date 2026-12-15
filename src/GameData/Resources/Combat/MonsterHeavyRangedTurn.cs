@@ -42,7 +42,7 @@ public static class MonsterHeavyRangedTurn {
     /// (monster_rangedPoisonAttack @0x6ad76).</summary>
     public const int ProjectileShape = 4;
 
-    /// <summary>The spit's spark burst — <c>g_nVfxParticleColor = 0xe8</c>,
+    /// <summary>The spit's spark burst — <c>vfxParticleColor = 0xe8</c>,
     /// <c>playParticleBurstAtActor(target, 0x23)</c> (monster_rangedPoisonAttack @0x6ad76), no tint meanwhile.</summary>
     public const int BurstColour = 0xe8;
 

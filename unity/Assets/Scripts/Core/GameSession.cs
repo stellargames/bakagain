@@ -31,7 +31,7 @@ namespace BakAgain.Core {
         /// The save directory this game was last written to or loaded from, or null.
         /// </summary>
         /// <remarks>
-        /// <b>The original's <c>g_szSaveSlotDirName</c> + <c>g_wSaveSlotDirValid</c>.</b> A bookmark
+        /// <b>The original's <c>saveDirectoryName</c> + <c>selectedDirectory</c>.</b> A bookmark
         /// writes slot 0 of THIS directory, so without it the quick-save has nowhere to go — which is
         /// exactly the condition the original refuses on. A new game has none until it is saved.
         /// </remarks>
@@ -191,10 +191,10 @@ namespace BakAgain.Core {
 
         /// <summary>
         /// The dialog whose time is being skipped AUTO-ADVANCED, so the skip must not feed the
-        /// party — this mirrors <c>g_dwDialogInputCooldown != 0</c>.
+        /// party — this mirrors <c>dialogAutoAdvanceDeadline != 0</c>.
         /// </summary>
         /// <remarks>
-        /// The original's <c>ExecuteDialog</c> @0x494bb computes <c>recomputeParty = (g_dwDialogInputCooldown == 0)</c> and
+        /// The original's <c>ExecuteDialog</c> @0x494bb computes <c>recomputeParty = (dialogAutoAdvanceDeadline == 0)</c> and
         /// hands it to every <c>AdvanceGameTimeAndHourlyUpkeep</c> pass of the skip; in the original game the day
         /// block then runs <c>party_consumeRationsForAll</c> <b>only</b> when it is set, while the
         /// near-death recovery immediately below runs unconditionally. So a skip can age the party
@@ -919,7 +919,7 @@ namespace BakAgain.Core {
         /// </summary>
         /// <remarks>
         /// <b>Already parsed, under two names that do not say so.</b> These are
-        /// <c>g_gameState.nSpellMenuCasterSlot</c> and <c>nSpellMenuPreselect</c> at body offsets
+        /// <c>partyMember</c> and <c>nSpellMenuPreselect</c> at body offsets
         /// 1622/1624, and the parser files them on <c>LightingStateData</c> as
         /// <c>PartyMember</c>/<c>LastSpellSymbolFile</c> — that block starts at the timer pool's end
         /// and its first three words are not lighting state at all (see
@@ -982,7 +982,7 @@ namespace BakAgain.Core {
         /// </remarks>
         public bool OpenShopRunsAnInn { get; set; }
 
-        /// <summary>Set the object a following dialog is "about" — <c>g_gameState.nEvtArgItemId</c>,
+        /// <summary>Set the object a following dialog is "about" — <c>global_key_objectId_dseg_43E0</c>,
         /// which the object-name text variable resolves through. Discarding an item writes it first
         /// thing (dropItemToGround @0x55eb8), the same way <c>UI_showItem</c> does for a description.</summary>
         /// <summary>
@@ -1026,12 +1026,12 @@ namespace BakAgain.Core {
         public void SetDialogKeyObjectId(int objectId) => _dialogKeyObjectIdOverride = objectId;
 
         /// <summary>Set the actor a following dialog names through slot kind 11 —
-        /// <c>g_gameState.nEvtArgActor1</c>. Dragging an item over a portrait writes it
+        /// <c>dialogSecondaryActorNr</c>. Dragging an item over a portrait writes it
         /// (invui_handleItemDrag @0x57063), which is who "@0 waved off the @1" refuses on behalf of.</summary>
         public void SetDialogSecondaryActorId(int characterIndex) =>
             _dialogSecondaryActorOverride = characterIndex;
 
-        /// <summary>Set the creature a following dialog is "about" — <c>g_gameState.nEvtArgAux1</c>,
+        /// <summary>Set the creature a following dialog is "about" — <c>creatureType</c>,
         /// which the creature-name text variable (slot kind 17) resolves through MNAMES.DAT.</summary>
         /// <remarks>
         /// <b>Written by whatever is about to play the line, exactly as the object id is.</b> The
@@ -1376,7 +1376,7 @@ namespace BakAgain.Core {
         }
 
         /// <summary>
-        /// <c>g_gameState.bPartyDirtyFlags</c>. <see cref="ConditionAnnouncements.DirtyBit"/> means a
+        /// <c>attributeIncreasedFlag</c>. <see cref="ConditionAnnouncements.DirtyBit"/> means a
         /// member caught an affliction the hourly tick has not announced yet.
         /// </summary>
         public int PartyDirtyFlags { get; set; }
@@ -1555,7 +1555,7 @@ namespace BakAgain.Core {
                 : tempGamOffset - ResourceExtraction.ContainerGeometry.ZoneContainerSectionStart;
 
         /// <summary>
-        /// The party's ONE shared keys inventory — <c>g_gameState.shared_inventory</c>, which
+        /// The party's ONE shared keys inventory — <c>pInventory_dseg_40F3</c>, which
         /// <c>LoadActorsFromTempGamStream</c> (@0x417e2) binds to
         /// <c>GetContainerAtLocation(0, 7, 0)</c>: the zone-0 container at (x=7, y=0), typed
         /// <see cref="SaveGameContainerType.SharedKeys"/>. Keys never enter a member's own pack;
@@ -1574,7 +1574,7 @@ namespace BakAgain.Core {
         public System.Action SnapshotEncounterActors { get; set; }
 
         /// <summary>
-        /// The party's overflow pile — <c>g_gameState.ground_pile</c>, bound by
+        /// The party's overflow pile — <c>pInventory_dseg_40F7</c>, bound by
         /// <c>LoadActorsFromTempGamStream</c> (@0x417e2) to
         /// <c>GetContainerAtLocation(0, 8, 0)</c>: the zone-0 container one slot past the keys,
         /// shipped with capacity 18.
@@ -1989,7 +1989,7 @@ namespace BakAgain.Core {
             PartyCompositionChanged?.Invoke();
         }
 
-        /// <summary><c>g_chapterDefaultSpeaker</c>, by chapter: Locklear, James,
+        /// <summary>The original's default speaker by chapter: Locklear, James,
         /// James, Gorath, James, Owyn, James, Owyn, Pug.</summary>
         private static readonly byte[] ChapterDefaultSpeaker = { 0, 4, 4, 1, 4, 2, 4, 2, 3 };
 
@@ -2165,7 +2165,7 @@ namespace BakAgain.Core {
                 if (wantLowest ? value < best : value > best) {
                     best = value;
                     memberIndex = character;
-                    _dialogTertiaryActorOverride = character;   // g_gameState.nEvtArgStat = member_idx
+                    _dialogTertiaryActorOverride = character;   // evtArgStat = member_idx
                 }
             }
             // Strictly beyond the seed, exactly as the original: if nobody has any of this skill
@@ -2296,7 +2296,7 @@ namespace BakAgain.Core {
         /// <b>The port had two.</b> <see cref="EventActor"/> took every runtime write, while
         /// <c>GetGlobalValue(30004)</c> answered the byte parsed out of the save — so the readers
         /// never saw what the writers had done. Measured 2026-09-10: Limm's seal is given to
-        /// operand 2, which is <c>g_speaker_kinds[0]</c>, seeded by the hub's own
+        /// operand 2, which is <c>dialogActorSlots[0]</c>, seeded by the hub's own
         /// <c>SetTextVariable(slot 0, source 30)</c> from this global; the stale byte said Pug, who
         /// is not in the party, and the Glazer's Guild Seal landed in his pack where the bridge's
         /// item gate — active packs plus the shared inventory — cannot see it.
@@ -2321,7 +2321,7 @@ namespace BakAgain.Core {
             }
 
             // *** THE GOLD GLOBALS READ THE LIVE PURSE, NOT THE LOADED SAVE. *** The original game computes
-            // 30001/30002/30003 from g_gameState.nParty_gold and lEvtArgGoldCost at the moment the
+            // 30001/30002/30003 from global_30001_party_gold and lEvtArgGoldCost at the moment the
             // branch is taken. Falling through to the parsed save answers with the purse as it stood
             // at the LOAD and with the save's own copy of the quote — so every priced offer's own
             // affordability gate passed on a question nobody asked.
@@ -2351,7 +2351,7 @@ namespace BakAgain.Core {
                 case 30029:
                     return EstablishmentFund > 0 ? 1 : 0;
                 // *** VAR 5, THE CHAPTER'S SPEAKER, IS COMPUTED, NOT STORED. *** The original's GetGlobalValue @0x42250:
-                // Pug when he is in the party, else g_chapterDefaultSpeaker[chapter - 1]. Falling
+                // Pug when he is in the party, else the chapter's default speaker. Falling
                 // through read whatever the save carried, so in chapter 4 -- Gorath and Owyn alone --
                 // every dialog's slot 4 still named James ("James gritted his teeth" at their own
                 // belongings chest, 2026-09-23).
@@ -2360,7 +2360,7 @@ namespace BakAgain.Core {
                         ? PugCharacter
                         : ChapterDefaultSpeaker[Math.Max(1, Math.Min(ChapterDefaultSpeaker.Length, Chapter)) - 1];
                 // *** THE CHAPTER READS THE LIVE SESSION, NOT THE LOADED SAVE. *** Var 7 is this
-                // key. The original's GetGlobalValue @0x42250 answers it from `g_gameState.nChapter` — ONE storage the engine
+                // key. The original's GetGlobalValue @0x42250 answers it from `global_30007_chapter` — ONE storage the engine
                 // reads both ways, kept current because go_to_chapter_impl freads
                 // CHAPx.DAT straight over the state head (which is why, as ChapterTransition says,
                 // no shipped dialog ever writes 30007). The port splits that into the Chapter
@@ -2408,7 +2408,7 @@ namespace BakAgain.Core {
             // 52002 -> bit 1 and so on: the bit is t - 1, not t. (52000 itself computes 0xFFFF and
             // would index a 9-entry table wildly out of bounds; no shipped dialog asks it, and this
             // answers 0 rather than reproducing the read.) The mask itself is
-            // g_gameState.wPalEventMask, which is PaletteEventMask here.
+            // activeSpellTimerFlags?, which is PaletteEventMask here.
             if (key >= DialogBranchWalker.SpellTimerGlobalBase
                 && key < DialogBranchWalker.SpellTimerGlobalBase + SpellTimerGlobalSpan) {
                 int bit = key - DialogBranchWalker.SpellTimerGlobalBase - 1;
@@ -2455,7 +2455,7 @@ namespace BakAgain.Core {
         /// <summary>The 0xcf08..0xcf6c window the original game tests — 101 bounds.</summary>
         private const int RandomGlobalSpan = 101;
 
-        /// <summary><c>g_aPalEventBitMask</c> has nine entries.</summary>
+        /// <summary><c>nine_bit_mask</c> has nine entries.</summary>
         private const int PaletteEventBitCount = 9;
 
         /// <summary>The object id every note shares; its condition byte is the note number.</summary>

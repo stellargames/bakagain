@@ -20,7 +20,7 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
     /// toggle and played its press sound; the portraits and the edges of map, bookmark and options
     /// were reachable the same way. TASK-590 already refuses the actions, but the pick, the hover face
     /// and the sound still happened. The original never polls REQ_MAIN in a fight (combat_arena_mode_enter @0x5f2c0, the
-    /// loop runs menu_pollInput(g_combat_menu)), and a click on a gated entry hits nothing
+    /// loop runs menu_pollInput(pMenuData_combat_dat)), and a click on a gated entry hits nothing
     /// (menu_resolveHoverAndClick @0x2c97f), so there is no sound either.
     /// </remarks>
     public class TravelHudUnderTheCombatHudTakesNoClickTests {

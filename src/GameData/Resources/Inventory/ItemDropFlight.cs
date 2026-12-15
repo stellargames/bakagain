@@ -29,7 +29,7 @@ public static class ItemDropFlight {
     public const int Steps = 15;
 
     /// <summary>
-    /// Timer ticks each step waits: UI_DrawPartyHeadHighlightCircles busy-waits g_nFrameTickCountdown
+    /// Timer ticks each step waits: UI_DrawPartyHeadHighlightCircles busy-waits autoDecreasingTimer
     /// and re-arms it to 9 (UI_DrawPartyHeadHighlightCircles @0x562a5), called once per step from the loop .
     /// </summary>
     public const int StepWaitTicks = 9;

@@ -12,7 +12,7 @@ using System.Linq;
 /// <b>THIS IS WHAT THE ASSESSMENT SKILL IS FOR, and it was the one thing our port had no consumer
 /// for.</b> Each row is offered separately and drawn only if <c>RND(100) &lt;= inspectorAssessment</c>
 /// — a poor assessor learns one or two of the enemy's numbers, a good one learns most of them. The
-/// roll is against the <b>inspector's</b> skill (<c>GetAttributeFromActor(g_current_actor, 8, 0)</c>), not
+/// roll is against the <b>inspector's</b> skill (<c>GetAttributeFromActor(pCurrentActor, 8, 0)</c>), not
 /// against anything the target has.
 ///
 /// <para><b>You always learn something.</b> The whole set is re-offered until at least one row
@@ -23,7 +23,7 @@ using System.Linq;
 /// <para><b>It is NOT the HUD stats panel</b>, which is
 /// <see cref="ActorStatsPanel"/>: different rows, different place, and a dialog record either side.
 /// <c>combat_arena_switch_active_actor?</c> — the routine the Inspect arm calls — never assigns
-/// <c>g_current_actor</c>; it unloads the spell subsystem for heap room, calls this, and reloads.
+/// <c>pCurrentActor</c>; it unloads the spell subsystem for heap room, calls this, and reloads.
 /// See <see cref="InspectAction"/>.</para>
 /// </remarks>
 public static class CombatAssessment {

@@ -389,7 +389,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         /// <summary>
         /// The hover ring steps once per 9 timer ticks, about 38 ms: UI_DrawPartyHeadHighlightCircles
-        /// busy-waits g_nFrameTickCountdown and re-arms it to 9 (UI_DrawPartyHeadHighlightCircles @0x562a5). The port stepped
+        /// busy-waits autoDecreasingTimer and re-arms it to 9 (UI_DrawPartyHeadHighlightCircles @0x562a5). The port stepped
         /// every 0.11 s, about three times slower (TASK-1129 row 6).
         /// </summary>
         [Test]

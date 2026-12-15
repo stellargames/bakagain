@@ -930,7 +930,7 @@ namespace BakAgain.UI.InGame {
 
         /// <summary>
         /// Greys the bookmark out while the game has no save directory, as the original does on every redraw of the
-        /// travel screen (MainGameLoop @0x6c1da: REQ_MAIN entry 7, action 0x30, gated on !g_wSaveSlotDirValid). The port's
+        /// travel screen (MainGameLoop @0x6c1da: REQ_MAIN entry 7, action 0x30, gated on !selectedDirectory). The port's
         /// "has a directory" is <see cref="GameSession.HasSaveLocation"/> (TASK-855), set by the first save or a
         /// restore. Edge-triggered from a null seed, so the opening state is always applied (TASK-1177 row 3).
         /// </summary>
@@ -1272,7 +1272,7 @@ namespace BakAgain.UI.InGame {
         ///
         /// <para>The original cannot have this bug because it never runs the page. The original's combat_arena_mode_enter @0x5f2c0
         /// loads combat.dat and shoot.dat and the fight loop polls those —
-        /// <c>menu_pollInput(g_combat_menu)</c>, <c>g_shoot_menu</c> — while
+        /// <c>menu_pollInput(pMenuData_combat_dat)</c>, <c>pMenuData_shoot_dat</c> — while
         /// REQ_MAIN's page, which owns portrait actions 2/3/4, is simply not polled. The faithful
         /// port of "not polled" is "answers nothing".</para>
         ///
@@ -1837,7 +1837,7 @@ namespace BakAgain.UI.InGame {
         /// <summary>
         /// The camera rises 0x1194 world units and back down, held 35 frames at the top, one height
         /// per original frame; left/right turn it and up/down tilt it while it is up, and it is put
-        /// back exactly as it was (<c>*g_world_camera = savedCamera</c>).
+        /// back exactly as it was (<c>*pCameraEntity = savedCamera</c>).
         /// </summary>
         /// <remarks>
         /// Paced at the rate measured in the original, about 11 s in all

@@ -10,7 +10,7 @@ namespace BakAgain.Tests.PlayMode.UI {
     /// A REQ button's +1 face is its PRESSED face, not its hover face.
     /// </summary>
     /// <remarks>
-    /// menu_drawElements passes <c>(entry == g_pMenuPressAnchor) ? g_wMenuDragSubMode : 0</c>
+    /// menu_drawElements passes <c>(entry == pUiElement_word_3E754) ? menuDragSubMode : 0</c>
     /// (menu_drawElements @0x2c3ee), and the poll sets the anchor only while the button is held on the entry
     /// (menu_resolveHoverAndClick @0x2c97f). Measured in combat: the original's shield stays on face 28 under the
     /// pointer; the port lit face 29 on every hover.

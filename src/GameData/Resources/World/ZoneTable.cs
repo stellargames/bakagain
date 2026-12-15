@@ -130,8 +130,8 @@ public class TableDatInfo
     /// higher = painted first/under. Renamed from the misnomer <c>TerrainType</c>.</summary>
     public byte DrawPriority { get; set; }
 
-    /// <summary>+0x03. On-disk shift count for vertex coords (RenderWorldItem 0x2a939 →
-    /// g_vertexScale) — the format's 16-bit compression exponent.
+    /// <summary>+0x03. On-disk shift count for vertex coords (RenderWorldItem 0x2a939 stores
+    /// it in a global) — the format's 16-bit compression exponent.
     /// <b>Provenance only: do not apply it.</b> As of 2026-07-20 the extractor bakes this shift
     /// into <see cref="LodLevel.VertexPools"/>, <see cref="Min"/>/<see cref="Max"/> and
     /// <see cref="Extent"/>, so those ship in plain model space. Retained so a write-path can
@@ -450,7 +450,7 @@ public class SpriteBMeshFace : MeshFaceRecord
     ///
     /// Derivation (renderSprite2 0x23031 + RenderWorldItem 0x2a95a): <c>cx = (SizeScale * word_380F) >> 8</c>
     /// and the bitmap's larger dim is scaled to <c>2*cx</c> px; <c>word_380F</c> is the entity's
-    /// extent (<c>g_entityWorldExtent = Extent &lt;&lt; VertexScale</c>) projected to screen by
+    /// extent (<c>Extent &lt;&lt; VertexScale</c>) projected to screen by
     /// ComputeZoneDrawDistance, so the projection cancels and the result is depth-independent.
     /// No runtime constant required. Observed range 0–255, clustered around 100–130.</summary>
     public byte SizeScale { get; set; }
