@@ -197,7 +197,7 @@ public static class PitDescent {
     /// <b>A pending full redraw suppresses the descent — but nothing else.</b>
     /// </summary>
     /// <remarks>
-    /// The original gates the lookup on <c>fullRedrawNeeded == 0</c>, so the same branch that
+    /// The original gates the lookup on <c>mapCameraActive == 0</c>, so the same branch that
     /// handles "no pit found" also handles "the screen is about to be rebuilt". Both land in
     /// <see cref="NoTarget"/> territory, and the conditions, sound and dialog happen either way.
     /// Modelled rather than folded into the caller because it is the one input that makes an

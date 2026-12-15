@@ -5,7 +5,7 @@ namespace BakAgain.Tests.Editor.Core {
 
     /// <summary>
     /// Var 5, the chapter's speaker, is computed (GetGlobalValue @0x42250): Pug when he is in the party, else
-    /// the chapter's default speaker. Read from the save, chapter 4's dialogs named James.
+    /// chapterCharacterNumbers[chapter - 1]. Read from the save, chapter 4's dialogs named James.
     /// </summary>
     public class GameSessionChapterSpeakerTests {
         private static GameSession InChapter(int chapter, params byte[] party) {

@@ -2053,7 +2053,7 @@ namespace BakAgain.Combat {
         /// the live tiles rather than a snapshot.</para>
         ///
         /// <para><b>Known divergence: the animation facing is not modelled.</b> The original composes
-        /// <c>anim_facing * 45° + snapped camera yaw + 180°</c> from the original's actor animation pool, which has
+        /// <c>anim_facing * 45° + snapped camera yaw + 180°</c> from <c>pNpcBitmapAnims</c> (@0x3efa6), which has
         /// no equivalent here — our arena draws every combatant at the party's heading. Index 0 is
         /// used, giving "facing back down the party's bearing", which is right for an actor that was
         /// fighting the party and wrong only by however far it had itself turned.</para>

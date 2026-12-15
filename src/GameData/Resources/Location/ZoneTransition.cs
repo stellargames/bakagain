@@ -132,12 +132,12 @@ public static class ZoneTransition {
     /// Whether arriving resets the camera's height and pitch to the zone's defaults.
     /// </summary>
     /// <remarks>
-    /// The original guards this on a flag (<c>word_dseg_1A76</c> at 0x73624) and, when it is set,
+    /// The original guards this on a flag (<c>mapCameraActive</c> at 0x73624) and, when it is set,
     /// leaves eye altitude and pitch exactly as they were. Facing is reset either way — only the
     /// vertical pair is conditional. Modelled as a parameter rather than assumed, because a teleport
     /// that silently levelled the camera would undo whatever set that flag.
     ///
-    /// <para><b>Deliberately callerless.</b> The port has no camera-override flag (word_dseg_1A76), so there is nothing to test; arrival lays the camera out afresh.</para>
+    /// <para><b>Deliberately callerless.</b> The port has no camera-override flag (mapCameraActive), so there is nothing to test; arrival lays the camera out afresh.</para>
     /// </remarks>
     public static bool ResetsCameraHeightAndPitch(bool cameraOverrideActive) => !cameraOverrideActive;
 }

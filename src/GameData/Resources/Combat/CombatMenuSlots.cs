@@ -96,7 +96,7 @@ public static class CombatMenuSlots {
 
     /// <summary>
     /// The action id for each quarrel kind, in kind order — the original's
-    /// the original's quarrel item-id table.
+    /// <c>quarrelKindItemIds</c> (@0x3b128).
     /// </summary>
     /// <remarks>
     /// <b>This is the only static thing about the shoot menu.</b> Kind 0 is always id 2, kind 7

@@ -395,7 +395,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// The item's enchantment icons, riding on the flying icon at the source cell's top-left —
-        /// <c>DrawEffectIcons(flags, x + iconDx + 1, y + ...Dy + 1)</c>
+        /// <c>DrawEffectIcons(flags, x + selItemIconDx + 1, y + ...Dy + 1)</c>
         /// (invInspect_animateItemMove @0x5a0cb), the same offset from the sprite they had in the cell. The rule is
         /// <see cref="ItemStatusIcons"/>; inset and step are the grid's layout data.
         /// </summary>

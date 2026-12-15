@@ -76,7 +76,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>
         /// Zone 1 around tile (10,12), where dir:1:1 stands: the original recorded exactly these four
-        /// open tiles, in this order (the open-tile X/Y tables read live, TASK-993).
+        /// open tiles, in this order (openTileX/openTileY @0x3f09b/0x3f092 read live, TASK-993).
         /// </summary>
         [Test]
         public void TheOpenTilesAroundTheRoadAreTheOnesTheOriginalRecords() {

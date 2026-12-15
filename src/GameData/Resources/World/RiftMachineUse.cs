@@ -57,7 +57,7 @@ public static class RiftMachineUse {
     /// Frames drawn with the effect flag <b>set</b>.
     /// </summary>
     /// <remarks>
-    /// The handler raises a global render flag, redraws ten times,
+    /// The handler raises a global render flag (<c>g_bRiftMachineRunning</c>), redraws ten times,
     /// clears it, and redraws twice more. So the effect is a property of the WORLD for its duration
     /// rather than of the object — the opposite of the catapult, which steps its own item's frame
     /// and touches nothing global. Two objects, two mechanisms; a shared "play the effect" helper

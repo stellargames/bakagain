@@ -1989,7 +1989,7 @@ namespace BakAgain.Core {
             PartyCompositionChanged?.Invoke();
         }
 
-        /// <summary>The original's default speaker by chapter: Locklear, James,
+        /// <summary><c>chapterCharacterNumbers</c> (@0x3a53e), by chapter: Locklear, James,
         /// James, Gorath, James, Owyn, James, Owyn, Pug.</summary>
         private static readonly byte[] ChapterDefaultSpeaker = { 0, 4, 4, 1, 4, 2, 4, 2, 3 };
 
@@ -2351,7 +2351,7 @@ namespace BakAgain.Core {
                 case 30029:
                     return EstablishmentFund > 0 ? 1 : 0;
                 // *** VAR 5, THE CHAPTER'S SPEAKER, IS COMPUTED, NOT STORED. *** The original's GetGlobalValue @0x42250:
-                // Pug when he is in the party, else the chapter's default speaker. Falling
+                // Pug when he is in the party, else chapterCharacterNumbers[chapter - 1]. Falling
                 // through read whatever the save carried, so in chapter 4 -- Gorath and Owyn alone --
                 // every dialog's slot 4 still named James ("James gritted his teeth" at their own
                 // belongings chest, 2026-09-23).

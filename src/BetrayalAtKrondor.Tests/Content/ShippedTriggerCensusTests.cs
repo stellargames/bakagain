@@ -11,7 +11,7 @@ using Xunit;
 /// </summary>
 /// <remarks>
 /// <b>The DEF family table has twelve entries and the game ships nine files.</b>
-/// The original's DEF file-name table names <c>def_comm.dat</c>, <c>def_heal.dat</c> and
+/// <c>defFileNames</c> (@0x3bd18) names <c>def_comm.dat</c>, <c>def_heal.dat</c> and
 /// <c>def_soun.dat</c> alongside the nine that exist — none of the three is on disk or in
 /// KRONDOR.001. Reading the table as the list of kinds to port would put three arms on the backlog
 /// that no data can ever reach.

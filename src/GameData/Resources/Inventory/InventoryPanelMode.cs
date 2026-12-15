@@ -10,7 +10,7 @@ using GameData.Resources.Data;
 /// <code>
 ///   cmp containerType, 1     ; a party member's own pack
 ///   jz  narrow
-///   cmp byte_dseg_12C4, 0    ; the shop/picklock mode flag
+///   cmp inventoryPicklockMode, 0    ; the shop/picklock mode flag
 ///   jz  wide
 ///   ; falls through to narrow
 /// </code>
@@ -22,7 +22,7 @@ using GameData.Resources.Data;
 /// </remarks>
 public static class InventoryPanelMode {
     /// <summary>
-    /// The flag the original calls <c>byte_dseg_12C4</c>: the screen is showing a SCRATCH container
+    /// The original's flag <c>inventoryPicklockMode</c> (@0x3b094): the screen is showing a SCRATCH container
     /// rather than a real one.
     /// </summary>
     /// <remarks>

@@ -50,7 +50,7 @@ public class DialogTypeResolverTests {
 
     [Fact]
     public void FullScreenFlag2_NoActor_SourceByteZero_ReturnsRow6() {
-        // Either full-screen flag alone is sufficient (cmp byte_dseg_FBC, 0
+        // Either full-screen flag alone is sufficient (cmp dialogInCharScreen, 0
         // at 0x48585; jnz to dx=6 path).
         var ctx = new DialogContext(false, false, FullScreenFlag2Active: true);
 

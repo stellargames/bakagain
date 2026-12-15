@@ -396,7 +396,7 @@ namespace BakAgain.UI {
             // of the panel and spilled the text below the border. Centring is
             // both correct and resize-proof. Borderless narrative strips
             // (PlainWithoutBox / PlainFullScreen) keep their tuned top offset.
-            // A full-screen parchment centres too: every dialog style table row carries 0x10,
+            // A full-screen parchment centres too: every dialogSections row carries 0x10,
             // which font_DrawWrappedTextBlock reads as "centre the block" (@0x4b93f).
             // Measured on the naphtha record (0x1b776e): four lines sit mid-page in the original.
             // EVERY body is centred, strips and speaker lines included: font_DrawWrappedTextBlock centres

@@ -218,7 +218,7 @@ using GameData.Resources.Scene;
         /// <summary>Plays the approach walk on the overhead map and returns when it is over.</summary>
         private readonly Func<List<(int X, int Y, ushort Heading)>, UniTask> _showApproach;
 
-        /// <summary>Whether the overhead map is already up (<c>fullRedrawNeeded</c>).</summary>
+        /// <summary>Whether the overhead map is already up (<c>mapCameraActive</c>).</summary>
         private readonly Func<bool> _mapIsOpen;
 
         /// <summary>Trigger indices the last activate pass queued for a dispatch pass we do not have yet.</summary>

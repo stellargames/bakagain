@@ -21,7 +21,7 @@ using Data;
 public static class EncounterActorPlacement {
     /// <summary>
     /// Actors that can be on the field across the whole chunk at once — the original's
-    /// fixed-object count &lt; 0x23.
+    /// <c>fixedObjectCount &lt; 0x23</c>.
     /// </summary>
     /// <remarks>
     /// <b>The same 0x23 that is the per-ref-pair stride in the save block</b>

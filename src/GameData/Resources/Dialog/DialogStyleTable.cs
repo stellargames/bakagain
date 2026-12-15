@@ -301,7 +301,7 @@ public class DialogStyleTable : IResource {
         },
 
         // Row 6: source DialogType.PlainFullScreen, OR forced by either
-        // full-screen flag (bool_word_dseg_C08, byte_dseg_FBC). The renderer
+        // full-screen flag (dialogInScene, dialogInCharScreen). The renderer
         // also draws corner-vine sprites for this row (via the
         // `dec ax; cmp ax, 5` branch at 0x4886c, which fires when
         // dialogType == 6). Raw bytes (0x3a8a9): field_2=0 → body text pen 0;

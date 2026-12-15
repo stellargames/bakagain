@@ -164,7 +164,7 @@ public class PitDescentTests {
 
     [Fact]
     public void APendingFullRedrawSuppressesTheDescentEvenWithAValidTarget() {
-        // fullRedrawNeeded == 0 gates the lookup, so the same branch handles "no pit" and "the
+        // mapCameraActive == 0 gates the lookup, so the same branch handles "no pit" and "the
         // screen is about to be rebuilt".
         Assert.True(PitDescent.DescentIsAnimated(fullRedrawPending: false, target: 4));
         Assert.False(PitDescent.DescentIsAnimated(fullRedrawPending: true, target: 4));

@@ -48,7 +48,7 @@ public class ZoneAppearance : IResource {
     /// The third value, which nothing reads.
     /// </summary>
     /// <remarks>
-    /// It is passed to the band setup with the other two and stored in a global, but no
+    /// It is passed to the band setup with the other two and stored (<c>skyColorB</c> @0x3eba2), but no
     /// code reads it back; the overhead map's box fill also copies it into the draw pattern byte. It
     /// is <b>0 in every shipped zone</b>, so no behaviour has ever depended on it — kept because
     /// leaving a field out of a format is how the next reader ends up mis-aligned.

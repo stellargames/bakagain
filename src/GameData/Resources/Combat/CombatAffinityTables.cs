@@ -90,7 +90,7 @@ public class CombatAffinityTables : IResource {
     public int[][] ClassGroupModifier { get; set; } = new int[0][];
 
     /// <summary>
-    /// <c>classCombatGroup</c> (<c>creatures_word_dseg_188E</c> @0x3B65E), indexed by the
+    /// <c>classCombatGroup</c> (@0x3B65E), indexed by the
     /// combatant's creature class — the ROW selector for <see cref="ClassGroupModifier"/>.
     /// </summary>
     /// <remarks>

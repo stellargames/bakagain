@@ -25,7 +25,7 @@ public static class CombatAffinityReader {
     public const int ClassGroupModifierAddress = 0x3B646;
 
     /// <summary>
-    /// <c>classCombatGroup</c> (<c>creatures_word_dseg_188E</c> @0x3B65E) — the class-indexed
+    /// <c>classCombatGroup</c> (@0x3B65E) — the class-indexed
     /// ROW selector for <see cref="ClassGroupModifierAddress"/>.
     /// </summary>
     /// <remarks>

@@ -18,7 +18,7 @@ public static class KeyLocks {
     /// Each named lock's difficulty, indexed by lock number. Index 0 is the no-match slot.
     /// </summary>
     /// <remarks>
-    /// From <c>locks_byte_dseg_12C5</c>. Lock <i>n</i> is opened by object <c>60 + n</c>, so this
+    /// From <c>keyLockScores</c> (@0x3b095). Lock <i>n</i> is opened by object <c>60 + n</c>, so this
     /// runs from the Peasant's Key at 61 to the Royal Key of Krondor at 71. The six entries over
     /// 100 are the key-only locks — no lockpicking skill can reach them.
     /// </remarks>

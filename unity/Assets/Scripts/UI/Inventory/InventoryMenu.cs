@@ -198,7 +198,7 @@ namespace BakAgain.UI.Inventory {
         /// </remarks>
         private RuntimeContainer _displayed;
         // The ground bag a discard claimed during this screen session (the original's
-        // dropped-item actor), kept so leaving settles it alongside the looted container —
+        // pDropGroundBag @0x3ac9d), kept so leaving settles it alongside the looted container —
         // The original's inventoryScreen_run @0x546f3 destroys exactly these two.
         private RuntimeContainer _droppedBag;
         private BakAgain.UI.Navigation.IScreenNavigator _navigator;
@@ -390,7 +390,7 @@ namespace BakAgain.UI.Inventory {
         /// </remarks>
         /// <param name="lockDifficulty">The lock's score, from the container's lock record.</param>
         /// <param name="openInPlace">For a lock with an owner — a chest, the original's
-        /// The original's picklock owner actor — points this screen at what the lock kept shut, and answers
+        /// The original's <c>pContainer</c> (@0x3ed66) — points this screen at what the lock kept shut, and answers
         /// whether there was anything; the screen then turns into it rather than closing. Null for a
         /// door, a crossing or a building, whose screen closes on success.</param>
         public bool SetLock(int lockDifficulty, Func<bool> openInPlace = null) {
@@ -883,20 +883,20 @@ namespace BakAgain.UI.Inventory {
             _renderer.Clear();
             // NOT simply "this is not a member's pack": UI_DrawInventory @0x56880 draws the narrow
             // split panel when the container is a member's pack OR the shop/picklock mode flag
-            // (byte_dseg_12C4) is set, and the wide loot panel only when NEITHER holds. The rule
+            // (inventoryPicklockMode) is set, and the wide loot panel only when NEITHER holds. The rule
             // lives in InventoryPanelMode so both halves are stated once.
             //
             // ShopMode.Off is today's truth: the only writer that sets the flag is the picklock
             // screen (sub_ovr166_DF @0x5be4f), which this port does not have yet — see TASK-161.
             // When it lands it must pass On, or its scratch container (typed SharedKeys, not
             // Inventory) will be drawn as a loot window.
-            // Lock mode IS the shop-mode flag the original sets (byte_dseg_12C4 = 1 in
+            // Lock mode IS the shop-mode flag the original sets (inventoryPicklockMode = 1 in
             // sub_ovr166_DF), and that flag is half of UI_DrawInventory's panel test — so the
             // picklock screen gets the NARROW split panel, which is the box the lock is drawn in.
             // Passing Off here would give the scratch container the wide loot background and leave
             // the lock floating in it.
             //
-            // A SHOP does not set it. `byte_dseg_12C4` has exactly one writer and the shop screens
+            // A SHOP does not set it. `inventoryPicklockMode` has exactly one writer and the shop screens
             // are not it, so a shelf gets the same wide loot panel any other non-member container
             // does — see InventoryPanelMode.ShopMode, whose name is the original's misnomer.
             bool lootMode = InventoryPanelMode.UsesWideBackground(
@@ -4027,7 +4027,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// The lock's owner takes this screen over, with no close and no fade — the original's inventoryScreen_run @0x546f3,
-        /// where a successful drop with the picklock owner actor set swaps the screen's actor for
+        /// where a successful drop with <c>pContainer</c> set swaps the screen's actor for
         /// the owner and redraws inside the same loop (TASK-969).
         /// </summary>
         /// <returns>False when there is no owner to show, and the screen closes as before.</returns>

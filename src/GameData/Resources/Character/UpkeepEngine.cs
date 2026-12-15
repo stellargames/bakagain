@@ -60,13 +60,13 @@ public static class UpkeepEngine {
 
     /// <summary>
     /// Health lost per hour, per character, once past <see cref="ExhaustionDrainTicks"/>
-    /// (a per-character table). Indexed by character id — Gorath (index 5) tires fastest and
+    /// (<c>hourlyExhaustionDrainPerChar</c> @0x3a549). Indexed by character id — Gorath (index 5) tires fastest and
     /// the second character slowest.
     /// </summary>
     public static readonly sbyte[] ExhaustionDrainPerCharacter = { -2, -1, -2, -2, -2, -3 };
 
     /// <summary>
-    /// Health regained per hour of rest, per character (a per-character table). Flat 1 for
+    /// Health regained per hour of rest, per character (<c>hourlyRestRegenPerChar</c> @0x3a54f). Flat 1 for
     /// everyone in the shipped data — the per-character table exists but was never varied.
     /// </summary>
     public static readonly byte[] RegenerationPerCharacter = { 1, 1, 1, 1, 1, 1 };

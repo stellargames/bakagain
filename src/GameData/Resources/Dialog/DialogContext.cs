@@ -15,11 +15,11 @@ namespace GameData.Resources.Dialog;
 /// will still take precedence.
 /// </param>
 /// <param name="FullScreenFlag1Active">
-/// Mirrors <c>bool_word_dseg_C08</c>. One of two flags that force the
+/// Mirrors <c>dialogInScene</c>. One of two flags that force the
 /// effective style id to 6 (full-screen panel).
 /// </param>
 /// <param name="FullScreenFlag2Active">
-/// Mirrors <c>byte_dseg_FBC</c>. The other full-screen flag — checked only if
+/// Mirrors <c>dialogInCharScreen</c>. The other full-screen flag — checked only if
 /// <see cref="FullScreenFlag1Active"/> is false. Either flag is sufficient.
 /// </param>
 public record struct DialogContext(
