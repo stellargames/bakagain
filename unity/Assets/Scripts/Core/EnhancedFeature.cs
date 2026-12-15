@@ -30,5 +30,9 @@ namespace BakAgain.Core {
 
         /// <summary>A fight keeps the full-screen travel view and gets the Enhanced combat interface (TASK-972).</summary>
         Combat,
+
+        /// <summary>Above ground the map hides what the party has not been near (TASK-873, TASK-1301). Off shows the whole map;
+        /// the game keeps recording either way, so switching it back on hides nothing already seen.</summary>
+        FogOfWar,
     }
 }

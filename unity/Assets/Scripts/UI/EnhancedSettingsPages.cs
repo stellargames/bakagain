@@ -49,6 +49,7 @@ namespace BakAgain.UI {
                 Feature("continuous_walking", T.EnhancedFeatureContinuousMovement, T.HintContinuousWalking),
                 Feature("inventory", T.EnhancedFeatureInventory, T.HintInventory),
                 Feature("casting", T.EnhancedFeatureCasting, T.HintCasting),
+                Feature("fog_of_war", T.EnhancedFeatureFogOfWar, T.HintFogOfWar),
                 new SettingItem("restore_shop_buyback_bug", SettingKind.Check, T.RestoreShopBuybackBug, T.HintRestoreShopBuybackBug, true),
             },
             [SettingsPage.Combat] = new[] {
@@ -78,6 +79,7 @@ namespace BakAgain.UI {
             ["turning_pages"] = EnhancedFeature.PageTurn, ["inventory"] = EnhancedFeature.Inventory,
             ["sky"] = EnhancedFeature.Sky, ["lighting"] = EnhancedFeature.Lighting, ["casting"] = EnhancedFeature.Casting,
             ["continuous_walking"] = EnhancedFeature.ContinuousMovement, ["enhanced_combat"] = EnhancedFeature.Combat,
+            ["fog_of_war"] = EnhancedFeature.FogOfWar,
         };
 
         public static IReadOnlyList<SettingItem> ItemsOn(SettingsPage page) => Pages[page];

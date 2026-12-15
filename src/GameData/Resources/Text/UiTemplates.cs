@@ -166,6 +166,7 @@ public static class UiTemplates {
     public const string EnhancedFeatureCasting = "port:template:enhanced_feature_casting";
     public const string EnhancedFeatureContinuousMovement = "port:template:enhanced_feature_continuous_movement";
     public const string EnhancedFeatureCombat = "port:template:enhanced_feature_combat";
+    public const string EnhancedFeatureFogOfWar = "port:template:enhanced_feature_fog_of_war";
 
     /// <summary>The Enhanced settings' shadows row: "Shadows: <c>{state}</c>", Off (the On/Off "Off"),
     /// Blobs or Sun.</summary>
@@ -505,6 +506,7 @@ public static class UiTemplates {
     public const string HintContinuousWalking = "port:template:settings_hint_continuous_walking";
     public const string HintInventory = "port:template:settings_hint_inventory";
     public const string HintCasting = "port:template:settings_hint_casting";
+    public const string HintFogOfWar = "port:template:settings_hint_fog_of_war";
     public const string HintRestoreShopBuybackBug = "port:template:settings_hint_restore_shop_buyback_bug";
     public const string HintEnhancedCombat = "port:template:settings_hint_enhanced_combat";
     public const string HintCombatSpeed = "port:template:settings_hint_combat_speed";
@@ -550,6 +552,7 @@ public static class UiTemplates {
         (HintContinuousWalking, _ => "Holding forward or back glides the party instead of stepping, at the original's pace."),
         (HintInventory, _ => "The inventory fills the window, with examine and give made plain."),
         (HintCasting, _ => "The casting screen fills the window, its ring of spells set in stone."),
+        (HintFogOfWar, _ => "The map shows only where you have been. Older saves always show the whole map."),
         (HintRestoreShopBuybackBug, _ => "As in the original, an item you sell stays on the shelf for good and can be bought again and again."),
         (HintEnhancedCombat, _ => "Fights keep the full-screen view and get the Enhanced combat buttons."),
         (HintCombatSpeed, _ => "How fast fights play. Normal matches the original in DOSBox at 15,000 cycles."),
@@ -586,6 +589,7 @@ public static class UiTemplates {
         (EnhancedFeatureCasting, _ => "Casting"),
         (EnhancedFeatureContinuousMovement, _ => "Continuous walking"),
         (EnhancedFeatureCombat, _ => "Enhanced combat"),
+        (EnhancedFeatureFogOfWar, _ => "Fog of war"),
         (EnhancedShadowsKey, _ => "Shadows: {state}"),
         (EnhancedShadowsBlobs, _ => "Blobs"),
         (EnhancedShadowsSun, _ => "Sun"),

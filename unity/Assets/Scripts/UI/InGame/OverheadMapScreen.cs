@@ -735,7 +735,8 @@ namespace BakAgain.UI.InGame {
         // Above ground in Enhanced, a game that tracks its fog shows only what the party has been near
         // (TASK-873). Underground has the automap instead; an untracked save is shown whole.
         private void ShowFog() {
-            if (_fog != null || _world?.Automap != null || _world?.Environment == null || !GameOptions.Enhanced
+            if (_fog != null || _world?.Automap != null || _world?.Environment == null
+                || !GameOptions.IsOn(EnhancedFeature.FogOfWar)
                 || _session?.Enhanced.Fog.Tracked != true) {
                 return;
             }
