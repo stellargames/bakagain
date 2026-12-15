@@ -26,6 +26,7 @@ namespace BakAgain.UI.Character {
 
         private readonly List<Button> _schools = new();
         private readonly Dictionary<int, Sprite> _runes = new();
+        private readonly List<Sprite> _made = new();   // symbols drawn from SPELL.FNT here, ours to destroy
         private SpellBookPage _page;
         private ushort[] _known;
         private SpellDescriptions _descriptions;
@@ -46,9 +47,16 @@ namespace BakAgain.UI.Character {
             _root = null;
             _schools.Clear();
             _runes.Clear();
+            foreach (Sprite made in _made) {
+                if (made == null) continue;
+                UnityEngine.Object.Destroy(made.texture);
+                UnityEngine.Object.Destroy(made);
+            }
+            _made.Clear();
         }
 
-        internal async UniTask RenderAsync(VisualElement host, SpellBookPage page, ushort[] known,
+        /// <returns>False when the book was closed or reopened while it loaded: nothing was shown.</returns>
+        internal async UniTask<bool> RenderAsync(VisualElement host, SpellBookPage page, ushort[] known,
             string exitCaption, Action exit, IResourceCache resources) {
             Clear();
             int generation = _generation;
@@ -60,7 +68,7 @@ namespace BakAgain.UI.Character {
             foreach (SpellBookGroup group in page.Groups) {
                 icons.Add(await resources.GetOrLoadAsync<Sprite>($"{SpellBookPageLayout.IconSet}#{group.Icon}"));
             }
-            if (generation != _generation) return;   // closed while loading
+            if (generation != _generation) return false;   // closed while loading
             foreach ((int id, Sprite rune) in runes) _runes[id] = rune;
 
             _root = Element(RootClass);
@@ -84,6 +92,7 @@ namespace BakAgain.UI.Character {
             _root.Add(_exit);
             host.Add(_root);
             Open(Mathf.Max(0, _schools.FindIndex(b => b.enabledSelf)));
+            return true;
         }
 
         /// <summary>Turns to a school's page, with its first spell described.</summary>
@@ -126,7 +135,7 @@ namespace BakAgain.UI.Character {
         }
 
         /// <summary>Each spell's symbol, as the casting ring draws it: the six SYMBOL files name the glyphs.</summary>
-        private static async UniTask<Dictionary<int, Sprite>> RunesAsync(IResourceCache resources) {
+        private async UniTask<Dictionary<int, Sprite>> RunesAsync(IResourceCache resources) {
             const string fontKey = "SPELL.FNT";
             var font = await resources.GetOrLoadAsync<FontResource>(fontKey);
             var palette = await resources.GetOrLoadAsync<GameData.Resources.Palette.PaletteResource>(
@@ -140,6 +149,7 @@ namespace BakAgain.UI.Character {
                     Sprite picture = key == null ? null : await resources.GetOrLoadAsync<Sprite>(key);
                     if (picture == null && font != null) {
                         picture = FontGlyphConverter.ToSprite(font, font.GlyphFor(node.FontGlyph), Color.white, palette);
+                        if (picture != null) _made.Add(picture);
                     }
                     if (picture != null) runes[node.SpellId] = picture;
                 }

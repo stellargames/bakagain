@@ -352,9 +352,9 @@ namespace BakAgain.UI.Character {
             foreach (BakAgain.UI.InputCore.NavWidget widget in _ui.CurrentNavWidgets) {
                 if (widget.ActionId == ExitActionId) exit = widget.Label;
             }
-            await _readingBook.RenderAsync(stage, page, known, exit, CloseSpellBook, _resources);
-            if (!_bookOpen) {
-                return;   // left while it loaded
+            bool shown = await _readingBook.RenderAsync(stage, page, known, exit, CloseSpellBook, _resources);
+            if (!shown || !_bookOpen) {
+                return;   // left, or reopened, while it loaded
             }
             _readingLayer = new BakAgain.UI.InputCore.NavigableLayer("spellbook",
                 BakAgain.UI.InputCore.CaptureMode.Exclusive, ReadingWidgets(), CloseSpellBook, _cursor);

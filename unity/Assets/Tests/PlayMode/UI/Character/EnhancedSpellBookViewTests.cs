@@ -59,6 +59,36 @@ namespace BakAgain.Tests.PlayMode.UI.Character {
             Assert.IsEmpty(_book.Buttons);
         }
 
+        [Test]
+        public void ALoadOvertakenByAReopenShowsNothingAndSaysSo() {
+            var held = new Held();
+            var page = new SpellBookPage("INVSPELL.DAT");
+            page.Groups.Add(Group(3));
+            var host = new VisualElement();
+            var book = new EnhancedSpellBookView();
+            UniTask<bool> first = book.RenderAsync(host, page, new ushort[] { 1 << 3 }, "Exit", () => { }, held);
+
+            book.Clear();   // the sheet was left (or the book reopened) before the load finished
+            held.Release();
+
+            Assert.AreEqual(UniTaskStatus.Succeeded, first.Status);
+            Assert.IsFalse(first.GetAwaiter().GetResult(), "the caller must not push an input layer for it");
+            Assert.AreEqual(0, host.childCount);
+        }
+
+        private sealed class Held : IResourceCache {
+            private readonly UniTaskCompletionSource _gate = new();
+
+            public void Release() => _gate.TrySetResult();
+
+            public async UniTask<T> GetOrLoadAsync<T>(string key) where T : class {
+                await _gate.Task;
+                return null;
+            }
+
+            public void Clear() { }
+        }
+
         private string[] About() => _host.Q("enhanced-spells__about").Query<Label>().ToList().Select(l => l.text).ToArray();
 
         private static SpellBookGroup Group(params int[] spells) => new() {
