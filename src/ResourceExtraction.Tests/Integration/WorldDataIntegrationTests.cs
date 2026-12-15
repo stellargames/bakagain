@@ -7,9 +7,21 @@ using Xunit;
 
 public class WorldDataIntegrationTests
 {
-    private const string GamePath = "/home/revai/bak/OriginalGame";
+    /// <summary>The workspace's OriginalGame folder, found by walking up from the test output dir.</summary>
+    private static readonly string GamePath = FindGameDir() ?? "";
 
-    private static bool GameFilesExist => Directory.Exists(GamePath);
+    private static bool GameFilesExist => GamePath.Length > 0;
+
+    private static string? FindGameDir()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+        {
+            string candidate = Path.Combine(dir.FullName, "OriginalGame");
+            if (File.Exists(Path.Combine(candidate, "Z01DEF.DAT")))
+                return candidate;
+        }
+        return null;
+    }
 
     [SkippableFact]
     public void ZoneDef_AllZonesParseWithoutErrors()
