@@ -48,7 +48,7 @@ public class RangedExchangeTests {
     public void TheStatusEffectOnKindThreeIsARenderingHack_NotAGameplayEffect() {
         // Identified 2026-08-22: type 4 is never queried anywhere (find_type is called with 1, 3, 6,
         // 0xd, 0x17, 0x1f - never 4), the expiry switch handles only type 1, and the add/remove pair
-        // brackets the PARTICLE BURST rather than the damage. Its only job is to make statusHead
+        // brackets the PARTICLE BURST rather than the damage. Its only job is to make activeSpellEffectSlot_
         // non-empty while worldfx renders. So AppliesStatusEffect is about the visual, and a port
         // that implements "effect 4" as a status is implementing nothing.
         Assert.True(RangedExchange.AppliesStatusEffect(RangedExchange.StatusEffectQuarrelKind));

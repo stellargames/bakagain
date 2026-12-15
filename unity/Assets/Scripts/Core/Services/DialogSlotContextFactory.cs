@@ -34,7 +34,7 @@ namespace BakAgain.Core.Services {
 
             // *** THE ACTOR REGISTER NEVER NAMES SOMEONE WHO IS NOT HERE. *** V102CD's
             // InitDialogActorSlots (@0x49430) runs at the start of every play:
-            // if nEvtArgActor0 is not in the active party it becomes global 30005, the chapter's
+            // if evtArgActor0 is not in the active party it becomes global 30005, the chapter's
             // speaker, and the global itself is rewritten (TASK-493).
             if (rosterIds.Length > 0 && Array.IndexOf(rosterIds, primaryActor) < 0) {
                 primaryActor = chapterSpeaker;
@@ -68,7 +68,7 @@ namespace BakAgain.Core.Services {
                 // Kind 27's second write — DIAL_Z24's "@1", the value in "My @0 rating is limited
                 // to a mere @1". Resolved against the PRIMARY actor, captured here rather than read
                 // per-invoke so the value cannot drift mid-play if the global moves: the engine
-                // reads `actors_Locklear[nEvtArgActor0]` (0x48ce9), the same actor global this
+                // reads `actors_Locklear[evtArgActor0]` (0x48ce9), the same actor global this
                 // context's PrimaryActorId comes from.
                 AttributeValueOf = index => AttributeMaximumFor(session, primaryActor, index),
                 Random = bound => bound <= 0 ? 0 : UnityEngine.Random.Range(0, bound),

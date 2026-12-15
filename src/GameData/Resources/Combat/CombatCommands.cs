@@ -175,7 +175,7 @@ public static class CombatCommands {
     /// </summary>
     /// <remarks>
     /// On a SUCCESSFUL roll the escape dialog (<see cref="RetreatEscapeDialog"/>) plays and combat is
-    /// cancelled. On a FAILURE the actor merely loses its turn — <c>CAF_READY</c> is cleared — and
+    /// cancelled. On a FAILURE the actor merely loses its turn — <c>combatStatus_mayAct</c> is cleared — and
     /// one of two refusal dialogs plays, chosen by comparing the living actor count against the
     /// other side's count.
     ///
@@ -198,7 +198,7 @@ public static class CombatCommands {
     /// </summary>
     /// <param name="anyPartyMemberDead">
     /// Whether any actor on the party's side is dead. A combatant counts only if it is a real party
-    /// member (the original tests <c>charSlot != 0</c>), so a dead summon does not block the escape.
+    /// member (the original tests <c>actorNumber_ != 0</c>), so a dead summon does not block the escape.
     /// </param>
     /// <param name="roll">A roll in <c>[0, 100)</c>.</param>
     /// <param name="encounterAllowsEscape">
@@ -297,7 +297,7 @@ public static class CombatCommands {
     /// the most common path in combat, and the right one behind a modifier nobody would think to try.
     ///
     /// <para><b>The party is copied OUT to the save's character records before the screen and back
-    /// afterwards</b>, with each combatant's <c>inner</c> pointer preserved across the round trip.
+    /// afterwards</b>, with each combatant's <c>pCombatData</c> pointer preserved across the round trip.
     /// The screens read the save, not the fight, so without that copy a character would show its
     /// pre-battle health while standing there wounded. Any port that opens a real screen mid-combat
     /// has to reconcile the same two representations — see <c>CombatRuntime.ResolveMelee</c>, which
@@ -311,7 +311,7 @@ public static class CombatCommands {
     /// </summary>
     /// <remarks>
     /// <b>It does, unless the screen left something to aim.</b> Case 22 (combat_arena_show_message_by_id @0x61f79) clears
-    /// <c>CAF_READY</c> and ends the turn after <c>combat_arena_suspend_char_screen</c> returns, with
+    /// <c>combatStatus_mayAct</c> and ends the turn after <c>combat_arena_suspend_char_screen</c> returns, with
     /// one exception: <c>combat_arena_resume_dispatch</c> opened the cast menu (a scroll) and set the
     /// spell result, which goes on to target selection instead. The port arms its targeted items the
     /// same way, so "armed" is the exception. Measured on t739 (zone-1 ambush): Owyn opened his pack

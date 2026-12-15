@@ -131,7 +131,7 @@ namespace BakAgain.Tests.Editor.World.Collision {
 
         [Test]
         public void TryScan_FlatFlaggedModel_ReportsZeroGroundHeight() {
-            // ProximityZoneSettings.bFlat_flag is the DAT DrawPriority byte; non-zero forces nZ_delta = 0
+            // entityDatHeader.drawPriority is the DAT DrawPriority byte; non-zero forces the hit's height to 0
             // (no shift, no record z).
             var billboardish = Entry(kind: 0, Square(1000, baseElevation: 250), radius: 1000, drawPriority: 7);
             var world = World(Filter(), new ProximityRecord(billboardish, 0, 0, zBase: 900, angle: 0));
@@ -152,7 +152,7 @@ namespace BakAgain.Tests.Editor.World.Collision {
 
         [Test]
         public void TryScan_RecordWithNoGidRegions_IsNeverAHit() {
-            // testCollisionForWorldItem bails on !zone->bVertex_count before any other test.
+            // testCollisionForWorldItem bails on !zone->regionCount before any other test.
             var propWithoutRegions = Entry(kind: 0, region: null, radius: 1000);
             var world = World(Filter(), new ProximityRecord(propWithoutRegions, 0, 0, 0, 0));
 

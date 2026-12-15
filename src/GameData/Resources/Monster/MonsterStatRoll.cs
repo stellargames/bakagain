@@ -143,7 +143,7 @@ public static class MonsterStatRoll {
     /// <b>Morale is rolled ONLY when it is already non-zero.</b>
     /// </summary>
     /// <remarks>
-    /// <c>if (actor->inner->morale != '\0')</c>, and it is the last field read. This is the guard
+    /// <c>if (actor->pCombatData->fleeThreshold != '\0')</c>, and it is the last field read. This is the guard
     /// that makes <see cref="Combat.MonsterSummon.Morale"/> stick: the summon routine zeroes morale
     /// before calling the roll, so the template's own nerve is skipped and the creature never routs.
     /// Rolling unconditionally hands every summon a morale and undoes that.
@@ -155,8 +155,8 @@ public static class MonsterStatRoll {
     /// The three AI profile fields <b>overwrite</b> whatever the caller set, with no guard.
     /// </summary>
     /// <remarks>
-    /// Fields 9, 10 and 11 go straight into <c>aiTurnProfile</c>, <c>aiEncounterProfile</c> and
-    /// <c>aiPathProfile</c>. That is why <see cref="Combat.MonsterSummon"/>'s profile assignment is
+    /// Fields 9, 10 and 11 go straight into <c>spellcastPattern</c>, <c>crossbowPattern</c> and
+    /// <c>meleeMovePattern</c>. That is why <see cref="Combat.MonsterSummon"/>'s profile assignment is
     /// dead code — it happens three lines before this roll runs over it.
     /// <para><b>Deliberately callerless.</b> The port never pins a summon's AI profiles; its profile is built from the creature's own MONST stats.</para>
     /// </remarks>

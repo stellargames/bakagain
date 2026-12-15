@@ -823,7 +823,7 @@ using GameData.Resources.Scene;
         /// The original tips the camera down to the map height, walks it along the road from the
         /// record's cell (<see cref="TownApproach.WalkPath"/>), puts it back on that cell facing
         /// away from the town, and stores the height it walked at as the map's zoom (approachWalkToScenePosition @0x6dc6a ->'s
-        /// <c>lInsetCameraPosZ = z</c>). Opened from the map itself it keeps the map's own zoom.
+        /// <c>savedCameraZPosition = z</c>). Opened from the map itself it keeps the map's own zoom.
         /// </remarks>
         private async UniTask ApproachAsync(TileEventTrigger trigger) {
             if (!TryApproach(trigger, out int x, out int y, out int heading)) {
@@ -915,7 +915,7 @@ using GameData.Resources.Scene;
                 }
 
                 HotspotRules.ApplyOnFire(this, trigger);
-                // A crossing marks itself done only when it inhibits (bInhibitChapter), and never as tried
+                // A crossing marks itself done only when it inhibits (fireOnce), and never as tried
                 // this chunk: zoneTrigger_phase2 (@0x74af2) has no scout_tried_set. The
                 // mark copied from the Dial arm landed, after the zone change, on slot 0 of the zone just
                 // entered -- the way back -- so the mine's stairs and entrance answered "must not be
@@ -1211,7 +1211,7 @@ using GameData.Resources.Scene;
         /// </summary>
         /// <remarks>
         /// <b>The sibling of <see cref="FireTrapEncounterAt"/>, and it exists for the same reason:
-        /// the (x,y) is the OBJECT'S, not the party's.</b> A tunnel's <c>SUBREC_HOTSPOT</c> carries
+        /// the (x,y) is the OBJECT'S, not the party's.</b> A tunnel's <c>dataType_Encounter</c> carries
         /// a grid coordinate that names which of the tile's hotspots to run, and
         /// <c>get_applicable_def_struct</c> does a plain bbox containment on it. Nothing requires the
         /// party to be standing there — which is just as well, because in the Mac Mordain Cadal it
@@ -1305,7 +1305,7 @@ using GameData.Resources.Scene;
                 (int)encounter.Value);
 
             // *** THE ENCOUNTER'S FIRST MONSTER NAMES THE FIGHT. *** Both of the original's
-            // encounter arms set nEvtArgAux1 from pCombatants[0].wMonster_index immediately before
+            // encounter arms set creatureType (0x3e1ae) from enemySetup[0].creatureNumber immediately before
             // playing the entry dialog and opening the arena (combTrigger_phase2 @0x7409d), and 72 DDX
             // records read it -- "The @1 shouted in surprise", "eyeing the @1's corpse". Without it
             // every one of them says INVALID MONSTER. Inspect narrows it to the actor under the
@@ -2650,7 +2650,7 @@ using GameData.Resources.Scene;
                 GameData.Resources.Data.EncounterActorSetup setup = SetupOf(trigger);
                 bool standingOnly = StandingOnly(trigger);
 
-                // Only the template's own actors: j < pTmpl->pActors[0].kind (placeEncounterActors @0x75359). The other roster
+                // Only the template's own actors: j < pTmpl->slotCount (placeEncounterActors @0x75359). The other roster
                 // slots read creature 0 and were placed as unseen actors the camp check still counted (TASK-1238).
                 int slots = Math.Min((int)GameData.Resources.World.EncounterObjectStates.SlotsPerRecord,
                     (int?)setup?.SlotCount ?? GameData.Resources.World.EncounterObjectStates.SlotsPerRecord);
@@ -2782,8 +2782,8 @@ using GameData.Resources.Scene;
 
         /// <summary>Whether a roster combatant is dead, read the way a fight reads it.</summary>
         private bool RosterActorIsDead(int actorSlot) =>
-            // *** THE CAF_DEAD FLAG, NOT THE HEALTH. *** placeEncounterActors makes exactly
-            // one test before it seeds — inner.flags & CAF_DEAD (placeEncounterActors @0x75359) — and never reads a
+            // *** THE combatStatus_incapacitated FLAG, NOT THE HEALTH. *** placeEncounterActors makes exactly
+            // one test before it seeds — pCombatData->combatStatus_ & combatStatus_incapacitated (placeEncounterActors @0x75359) — and never reads a
             // stat. This used to ask whether the stored health was zero, which calls every
             // un-rolled monster dead: measured on dir.G01/SAVE07, where the original seeded three
             // slots of the party's ref-pair to Unplaced and we seeded none. See
@@ -3044,7 +3044,7 @@ using GameData.Resources.Scene;
             int crossbow = StatBase(live, GameData.ActorAttribute.AccuracyCrossbow);
             return new BakAgain.Combat.MonsterTurnResolver.Profile(
                 // ponytail: morale 0 (never routs), as the template path's summon case. The original reads the
-                // actor's saved inner->morale (combatenc_morale_flee_check @0x63f23); Nago's is 0. Read the saved byte if a templateless
+                // actor's saved pCombatData->fleeThreshold (combatenc_morale_flee_check @0x63f23); Nago's is 0. Read the saved byte if a templateless
                 // creature that routs turns up.
                 0, PercentOf(live, GameData.ActorAttribute.Stamina),
                 canCastSpells: !summoned && casting > 0,
@@ -3093,7 +3093,7 @@ using GameData.Resources.Scene;
         /// </summary>
         /// <remarks>
         /// <b>Cost and the known-spell bit.</b> <c>CanSpellBeCast</c> tests the actor's
-        /// <c>spellsKnown</c> words for everyone, and a creature carries them in its roster record.
+        /// <c>knownSpells</c> words for everyone, and a creature carries them in its roster record.
         /// This once skipped that test on the belief that creatures have no spellbook, and entry 306's
         /// Rogue Mage paid 30 for an Evil Seek it does not know (TASK-539). The component test is not
         /// ported here: no creature knows a component spell in the data seen so far.
@@ -3501,7 +3501,7 @@ using GameData.Resources.Scene;
         /// </summary>
         /// <remarks>
         /// <b>-1 covers both "no fight" and "a monster's turn"</b> — the original's portrait blit
-        /// sits behind the same <c>actor-&gt;charSlot</c> guard as the stats panel's text, so an
+        /// sits behind the same <c>actor-&gt;actorNumber_</c> guard as the stats panel's text, so an
         /// enemy acting leaves the last face up rather than showing one for a creature. We hide it
         /// instead: keeping a stale face beside a panel that has also gone blank reads as a bug,
         /// and nothing in the original depends on it lingering.
@@ -3743,10 +3743,10 @@ using GameData.Resources.Scene;
             // melee clicks were accepted -- the second moved the body from (2,3) to (2,4).
             //
             // *** AND THE READY FLAG ON A CORPSE IS FAITHFUL, SO DO NOT "FIX" IT THERE. *** The
-            // original's kill sets CAF_DEAD without clearing CAF_READY (handleActorDeath @0x5f5f6) -- our
+            // original's kill sets combatStatus_incapacitated without clearing combatStatus_mayAct (handleActorDeath @0x5f5f6) -- our
             // CombatEncounter.Kill matches it exactly. What the original does instead is gate at the
             // point the acting actor is CHOSEN: a dead pCurrentActor never becomes pActingActor
-            // (combat_actor_pick_next @0x5e209, `(flags & CAF_DEAD) == 0 && CanActInCombat(cur, 1)`).
+            // (combat_actor_pick_next @0x5e209, `(flags & combatStatus_incapacitated) == 0 && CanActInCombat(cur, 1)`).
             // That predicate is CanActInCombat (@0x63fa2), which is precisely
             // Combatant.CanAct(strict) -- so applying it per click is the same rule, reached by the
             // door our architecture has. Clearing Ready on death would deviate from the original for
@@ -3894,7 +3894,7 @@ using GameData.Resources.Scene;
             if (GameData.Resources.Combat.CombatTargetSelection.SpendsTheTurn(outcome)
                 && _pendingDecoyOf == null) {
                 // *** CLEARING READY IS WHAT SPENDS THE TURN. *** case 4 of
-                // combat_arena_resolve_menu_action does `pCurrentActor->inner->flags &= ~CAF_READY`
+                // combat_arena_resolve_menu_action does `pCurrentActor->pCombatData->combatStatus_ &= ~combatStatus_mayAct`
                 // on every acting outcome, and RefreshCombatHud only advances past a character who
                 // is no longer ready. Without it the shooter keeps their turn: verified live on
                 // 2026-08-29 that a shot resolved, wore the crossbow and left the SAME character
@@ -4312,7 +4312,7 @@ using GameData.Resources.Scene;
                 return;
             }
             // A summon item's tile pick is armed too: the original picks inside the pack's dispatch and
-            // clears CAF_READY after it (combat_arena_resume_dispatch @0x61b6c and combat_arena_show_message_by_id @0x61f79), so the placement spends it.
+            // clears combatStatus_mayAct after it (combat_arena_resume_dispatch @0x61b6c and combat_arena_show_message_by_id @0x61f79), so the placement spends it.
             bool armed = _pendingCombatMode
                 != GameData.Resources.Combat.CombatCommandOutcome.PendingMode.None
                 || _pendingSummonsLeft > 0;
@@ -4395,7 +4395,7 @@ using GameData.Resources.Scene;
         /// <remarks>
         /// <b>The item pick sits inside case 22, so its Escape still spends the turn.</b>
         /// combatTargetingLoop returns on menuResult == 1 (@0x61a67), the dispatch
-        /// returns before consuming the item (combat_arena_resume_dispatch @0x61b6c), and case 22 clears CAF_READY after
+        /// returns before consuming the item (combat_arena_resume_dispatch @0x61b6c), and case 22 clears combatStatus_mayAct after
         /// it (combat_arena_show_message_by_id @0x61f79). A spell aimed from the turn loop is case 1 instead: the spell is
         /// dropped and the same actor goes on (combat_arena_show_message_by_id @0x61f79). The tile picks take no Escape
         /// (combat_pick_summon_tile @0x6758f), and with nothing armed it does nothing.
@@ -4491,7 +4491,7 @@ using GameData.Resources.Scene;
 
             EndTargetSelection();
             if (acted) {
-                // *** THE USE SPENDS THE TURN. *** Case 22 clears CAF_READY once the pack's dispatch has
+                // *** THE USE SPENDS THE TURN. *** Case 22 clears combatStatus_mayAct once the pack's dispatch has
                 // run the item's pick and effect (combat_arena_show_message_by_id @0x61f79); here the pick outlives the screen,
                 // so the spend waits for it. Live: the Idol on E#0 ended Owyn's turn (TASK-931).
                 acting.Flags &= ~GameData.Resources.Combat.CombatantFlags.Ready;
@@ -4817,7 +4817,7 @@ using GameData.Resources.Scene;
         /// </summary>
         /// <remarks>
         /// <b>The cell is the target.</b> <c>Cast_Spell</c> nulls the target for these
-        /// spells on the way in (<c>nSpell_kind == 8</c>) and their handlers read
+        /// spells on the way in (<c>targetingType == 8</c>) and their handlers read
         /// <c>cursorGridX/y</c> instead, so the cell has to travel with the cast — passing null
         /// alone, as this seam did, leaves the handler with nothing to act on.
         ///
@@ -4849,7 +4849,7 @@ using GameData.Resources.Scene;
         /// </summary>
         /// <remarks>
         /// combat_arena_disp_spell_action: 5/6 an unblocked cell with no crystal (@0x62360);
-        /// 8 a cell whose grid combatant is a crystal, paged_id 7 or 8 (combat_arena_disp_spell_action @0x62360). Anything
+        /// 8 a cell whose grid combatant is a crystal, type 7 or 8 (combat_arena_disp_spell_action @0x62360). Anything
         /// else is invalid -- stateA -1, no marker, and move cost 1000, so the click is not acted on
         /// (combat_arena_disp_spell_action @0x62360 and combat_arena_resolve_menu_action @0x626ca). Before TASK-931 a type-8 click cast on any cell.
         /// </remarks>
@@ -5406,8 +5406,8 @@ using GameData.Resources.Scene;
                 GameData.Resources.Spells.SpellTargetingRules.AimOf(targetingType);
             switch (aim) {
                 case GameData.Resources.Spells.SpellTargetingRules.Aim.NamedCharacter:
-                    // Types 2 and 3: charSlot != 0, alive, not CAF_AI_SUMMON (combat_arena_disp_spell_action @0x62360). A
-                    // summon has no charSlot (zero-allocated, the original's combat_actors_build_from_party @0x5c160), so PartySlot covers both.
+                    // Types 2 and 3: actorNumber_ != 0, alive, not combatStatus_notRosterMember (combat_arena_disp_spell_action @0x62360). A
+                    // summon has no actorNumber_ (zero-allocated, the original's combat_actors_build_from_party @0x5c160), so PartySlot covers both.
                     // The tile_blocked term there cannot fire with an occupant: the original's CurrentGridCellHasActor @0x5d180 is
                     // "blocked AND nobody on it".
                     return target != null && target.IsPartyMember && !target.IsDead;
@@ -5905,7 +5905,7 @@ using GameData.Resources.Scene;
                 return line;
             }
 
-            // nEvtArgActor0 is whoever acted last on the party's side (charSlot - 1); the fallen-
+            // evtArgActor0 is whoever acted last on the party's side (actorNumber_ - 1); the fallen-
             // member line names the downed one instead, and the first still standing as actor 1.
             Combatant acting = GameData.Resources.Combat.CombatOutcomeDialog.NamedActor(fight);
             if (line == GameData.Resources.Combat.CombatOutcomeDialog.PartyMemberDown) {
@@ -5956,7 +5956,7 @@ using GameData.Resources.Scene;
         /// exactly the mistake <see cref="EncounterAftermath"/>'s own summary warns about.</para>
         ///
         /// <para><b>*** THE POST EVENT WAS WRITTEN WHEN THE FIGHT STARTED. ***</b> It is
-        /// <c>OnFire</c> — the field IS <c>wEvent_key_post</c>, at the same offset, with the same
+        /// <c>OnFire</c> — the field IS <c>setOnFireKey</c>, at the same offset, with the same
         /// <c>write(key, 1)</c> behind it; the task note claiming our trigger does not carry it was
         /// wrong. What was wrong in the code is the TIMING: the original writes it only in the
         /// resolved branch, so a party that walked into an ambush and was wiped, or that ran, still
@@ -6066,7 +6066,7 @@ using GameData.Resources.Scene;
                         // combatant from, so zeroing it is the same statement both make.
                         stats[(int)ActorAttribute.Health].Base = 0;
                         killed.Add(new GameData.Resources.Data.DirtyRosterActorEdit(slot, stats));
-                        // And CAF_DEAD on its combat record, as rgnEnc_roamingSlotsToPlaced sets (@0x75c1b).
+                        // And combatStatus_incapacitated on its combat record, as rgnEnc_roamingSlotsToPlaced sets (@0x75c1b).
                         if (_session?.CombatRecordOf(slot) is { } record) {
                             deadRecords.Add(new GameData.Resources.Data.DirtyCombatantEdit(slot,
                                 GameData.Resources.Combat.CombatStatePersistence.MarkedDead(record)));
@@ -6810,7 +6810,7 @@ using GameData.Resources.Scene;
         /// the outcome — so a body that turns out to hold nothing still clicks.</para>
         ///
         /// <para><b>A loot SPEAKS before the pack opens</b> (the original game <c>handle_Corpse_0</c>): the
-        /// body's own <c>SUBREC_INTERACT_MSG</c> line, else 0x4e. The corpse container's Dialog
+        /// body's own <c>dataType_Dialog</c> line, else 0x4e. The corpse container's Dialog
         /// subrecord is that same 6-byte record ({kind, flags, message id}), so its
         /// <c>DialogId</c> is the id the original plays.</para>
         /// </remarks>
@@ -7089,7 +7089,7 @@ using GameData.Resources.Scene;
         /// the original's behaviour and not a rounding artefact.</para>
         ///
         /// <para><b>The visit stamp is <see cref="GameSession.EncounterVisitedTimes"/></b> — TEMP.GAM's
-        /// <c>GAM_ENC_VISITED_TIME</c>, written when the player picks the group out by clicking it in
+        /// visited-time table, written when the player picks the group out by clicking it in
         /// the world (<see cref="HintEncounter"/>, TASK-795).</para>
         /// </remarks>
         private bool RollEncounterOpening(long encounter) {
@@ -7107,7 +7107,7 @@ using GameData.Resources.Scene;
                 : GameData.Resources.World.CombatEncounterOpening.Opening.NotRecent;
 
             // *** THE ENTRY LINE IS TOLD HOW THE FIGHT OPENS. *** The original's combTrigger_phase2 @0x7409d (and
-            // for a trap) write nEvtArgCount = 0/1/2 before ExecuteDialog, and the entry records
+            // for a trap) write global_30000_evtArgCount = 0/1/2 before ExecuteDialog, and the entry records
             // branch on it as Var 0 (dialog 21: 0 "caught off guard", 1 "sensed their approach",
             // else level terms). Never written here, the line read whatever an earlier dialog left,
             // so it promised the drop on fights the enemy opened and the reverse (forum p99).

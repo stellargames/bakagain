@@ -16,8 +16,8 @@ using System;
 /// <para>Two numbers parameterise the whole thing, and both come from the location's shop block:
 /// <see cref="Data.SaveGameContainerShopData.RepairCategories"/> (which categories this mender will
 /// touch) and <see cref="Data.SaveGameContainerShopData.RepairCostMarkup"/> (what he charges over
-/// the base rate). They are <c>bInvreq_arg_x</c> and <c>bInvreq_arg_y</c> in the original's
-/// <c>ActorSubrec04_EventState</c> — the same two bytes, at the same offsets.</para>
+/// the base rate). They are <c>repairCategories</c> and <c>repairCostMarkup</c> in the original's
+/// <c>containerData_shop</c> — the same two bytes, at the same offsets.</para>
 ///
 /// <para>Pure functions over plain values. The screen owns the loop, the gold and the clock.</para>
 /// </summary>

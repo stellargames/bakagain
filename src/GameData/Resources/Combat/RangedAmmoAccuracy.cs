@@ -48,7 +48,7 @@ public static class RangedAmmoAccuracy {
     /// </summary>
     /// <param name="quarrelKind">The kind being fired.</param>
     /// <param name="accuracyOfRecord">
-    /// The <c>nDefense_or_range_close</c> field of the object <see cref="RecordFor"/> names.
+    /// The <c>swingAccuracy_armorMod</c> field of the object <see cref="RecordFor"/> names.
     /// </param>
     /// <remarks>
     /// A kind with no record contributes <b>zero</b>, not a default — the original never touches the

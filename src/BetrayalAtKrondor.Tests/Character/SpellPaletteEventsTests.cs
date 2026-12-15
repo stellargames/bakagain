@@ -4,7 +4,7 @@ using GameData.Resources.Spells;
 using Xunit;
 
 /// <summary>
-/// wPalEventMask, maintained by ApplyActiveSpellTimerFlag on every timer tick. The clear-on-zero
+/// activeSpellTimerFlags?, maintained by ApplyActiveSpellTimerFlag on every timer tick. The clear-on-zero
 /// behaviour is the part a port loses, because it only happens on the tick before removal.
 /// </summary>
 public class SpellPaletteEventsTests {

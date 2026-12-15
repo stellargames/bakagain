@@ -9,7 +9,7 @@ using System;
 ///
 /// <para>Rank is an intensity, not a boolean: 0 means the actor is free of it, and everything above
 /// that scales both how fast it worsens and how hard it bites. The DOS engine keeps this as
-/// <c>abActorStatusRanks[partySlot][7]</c>, a per-party-slot row — non-party actors have no row at
+/// <c>actorStatusEffects_0[partySlot][7]</c>, a per-party-slot row — non-party actors have no row at
 /// all, which is why afflictions simply do not apply to them.</para>
 /// </summary>
 public sealed class ActorConditions {

@@ -1561,7 +1561,7 @@ namespace BakAgain.UI.InGame {
             // *** THE FACE IN THE HUD IS WHOEVER IS ACTING. *** The stats-panel routine draws it,
             // and the travel HUD's own three portraits are not drawn during a fight at all -- see
             // ActorStatsPanel.PortraitImage. A fight with no acting party member (a monster's turn)
-            // hides it, which is what the original's charSlot guard does.
+            // hides it, which is what the original's actorNumber_ guard does.
             int head = _actingHeadId?.Invoke() ?? -1;
             _combatPanel.ShowPortrait(head);
             _partyHeads?.SetVisible(head < 0 && !(_inCombat?.Invoke() ?? false));

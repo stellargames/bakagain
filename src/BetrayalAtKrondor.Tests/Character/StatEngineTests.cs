@@ -309,7 +309,7 @@ public class StatEngineTests {
         Assert.Equal(0, stamina.Base);
     }
 
-    /// <summary>A monster has no condition row — <c>actor->charSlot != 0</c> in the original.</summary>
+    /// <summary>A monster has no condition row — <c>actor->actorNumber_ != 0</c> in the original.</summary>
     [Fact]
     public void WithNoConditionRowACollapseOnlyEmptiesThePool() {
         ActorStat health = Stat(10, 60);

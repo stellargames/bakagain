@@ -22,7 +22,7 @@ namespace BakAgain.Core.Services {
     /// step hour by hour, which is what the rest loop does (<c>gstate_advance_half_hours</c>,
     /// called once per increment from the original game).</para>
     ///
-    /// <para>Owned elsewhere: the last-rest snapshot (<c>dwLastActionTimeSnapshot</c>) is
+    /// <para>Owned elsewhere: the last-rest snapshot (<c>global_30006_time</c>) is
     /// <see cref="GameSession.LastRestTicks"/>, read by <c>PartyUpkeepService</c> for the hourly
     /// exhaustion check, and a loaded save's timer block is put back by
     /// <c>GameStateLoader.RestoreTimers</c>.</para>
@@ -37,7 +37,7 @@ namespace BakAgain.Core.Services {
         /// <summary>0xa8c0 ticks — 43200 × 2s = one day.</summary>
         public const long TicksPerDay = GameData.Resources.GameState.GameTime.UnitsPerDay;
 
-        /// <summary>The engine's fixed pool size (<c>aTimerEventPool[0x14]</c>); a 21st timer is dropped.</summary>
+        /// <summary>The engine's fixed pool size (<c>expiry_timers[0x14]</c>); a 21st timer is dropped.</summary>
         public const int MaxTimers = 0x14;
 
         private readonly GameSession _session;
@@ -246,7 +246,7 @@ namespace BakAgain.Core.Services {
         /// <returns>How many entries were expired.</returns>
         /// <remarks>
         /// <b>Zero the entries and tick by ZERO — the two halves are the original's, in that
-        /// order.</b> the original game case 13 writes <c>nValue = 0</c> over the matching pool entries and
+        /// order.</b> the original game case 13 writes <c>time = 0</c> over the matching pool entries and
         /// then calls <c>TickExpiryTimers(0)</c>, and the tick is what actually ends the effect:
         /// <see cref="TickTimers"/> runs the per-tick hooks and removes the zeroed entries. Writing
         /// the zeroes without ticking would leave dead entries in the pool holding their effect on

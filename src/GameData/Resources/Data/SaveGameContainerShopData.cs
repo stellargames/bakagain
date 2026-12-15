@@ -71,7 +71,7 @@ public class SaveGameContainerShopData {
     public byte InnRestHours { get; }
     public byte InnCostPerNight { get; }
 
-    /// <summary>This block with a different nightly rate — the rest arm's <c>bRest_gold_cost</c> write (GDS_RunScene @0x4de9d).</summary>
+    /// <summary>This block with a different nightly rate — the rest arm's <c>innCostPerNight</c> write (GDS_RunScene @0x4de9d).</summary>
     public SaveGameContainerShopData WithInnCostPerNight(byte cost) =>
         new SaveGameContainerShopData(ShopType, MarkupPercentage, MaxHagglingDiscount, MarkDownPercentage,
             ShopkeeperSkill, TeleportParam, BardingDifficulty, BardingReward, BaseBardingReward,

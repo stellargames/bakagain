@@ -19,7 +19,7 @@ public class ActorStatModifiersTests {
 
     [Fact]
     public void TheBlockSizeCrossChecksWithTheStructAndTheReadersStride() {
-        // 6 x 8 x 14 = 672, which is gstate.inc's declared length; 14 is what the reader's
+        // 6 x 8 x 14 = 672, which is the length the original declares (@0x3df04); 14 is what the reader's
         // `modPtr += 7` on a unsigned short* steps. Two derivations, one number.
         Assert.Equal(672, ActorStatModifiers.BlockSize);
         Assert.Equal(14, ActorStatModifiers.SlotSize);
@@ -140,7 +140,7 @@ public class ActorStatModifiersTests {
     [Fact]
     public void ClearingSelectsOnTheFLAGSWordNotTheStatMask() {
         // *** Both words are masks and they sit next to each other. *** clear_mods_mask ANDs against
-        // wMaskFlags, so it selects on the modifier's KIND; reading it as the stat mask clears the
+        // flags, so it selects on the modifier's KIND; reading it as the stat mask clears the
         // wrong modifiers and plausibly.
         // Cost 0 so the low byte cannot muddy the comparison.
         ActorStatModifiers.Slot combat = Slot(ActorStatModifiers.ModifierFlags.CombatOnly,

@@ -125,7 +125,7 @@ public class CombatActionDispatchTests {
 
     [Fact]
     public void ALeftClickOnlyStoresTheChoice() {
-        // The dispatcher records selectedMenuCmd and returns; acting on it happens afterwards.
+        // The dispatcher records menuSelectedItem and returns; acting on it happens afterwards.
         // Performing the action in the click handler runs it a step too early.
         Assert.True(CombatActionDispatch.LeftClickOnlyRecordsTheChoice);
     }

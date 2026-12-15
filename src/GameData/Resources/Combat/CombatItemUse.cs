@@ -151,7 +151,7 @@ public static class CombatItemUse {
     /// <remarks>
     /// <c>combat_arena_suspend_char_screen</c> is the only caller:
     /// <code>
-    /// cmdId = inventoryScreen_run(actor->actor_record, partySlot + 1, 0);
+    /// cmdId = inventoryScreen_run(actor->inventory, partySlot + 1, 0);
     /// ...
     /// combat_arena_resume_dispatch(cmdId, ...);
     /// </code>
@@ -181,8 +181,8 @@ public static class CombatItemUse {
     /// </summary>
     /// <remarks>
     /// Before opening the screen the routine copies every party combatant out into
-    /// the save's character records (nulling <c>inner</c>, the combat-only state), and afterwards
-    /// copies them back while <b>restoring each saved <c>inner</c> pointer</b>. So an item consumed
+    /// the save's character records (nulling <c>pCombatData</c>, the combat-only state), and afterwards
+    /// copies them back while <b>restoring each saved <c>pCombatData</c> pointer</b>. So an item consumed
     /// or a stat changed in the screen survives into the rest of the fight, and the combat state does
     /// not. Skipping either half loses the consumption or resets the turn's flags.
     /// <para><b>Deliberately callerless.</b> HotspotService.RunCombatInventoryAsync calls RefreshPartyStatsFromSession when the screen closes.</para>

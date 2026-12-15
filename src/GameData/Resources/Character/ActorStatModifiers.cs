@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 /// <summary>
 /// The party's eight timed stat modifiers per member — <c>six_arrays_of_8_14byte_structs</c>
-/// (gstate.inc:41, 672 bytes) and <c>stat_applyModifierToValue</c> (@0x42ea0).
+/// (six_arrays_of_8_14byte_structs @0x3df04, 672 bytes) and <c>stat_applyModifierToValue</c> (@0x42ea0).
 ///
 /// <para>The hook <see cref="StatEngine.Get"/> has always taken and nothing has ever filled: its
 /// doc says "the eight timed modifiers still have no owner". This is them.</para>
@@ -26,7 +26,7 @@ public static class ActorStatModifiers {
     /// <summary>Bytes per slot — seven 16-bit words.</summary>
     public const int SlotSize = 14;
 
-    /// <summary>Size of the whole block, and the figure gstate.inc declares.</summary>
+    /// <summary>Size of the whole block, and the figure the original declares.</summary>
     public const int BlockSize = Characters * SlotsPerCharacter * SlotSize;
 
     /// <summary>
@@ -249,7 +249,7 @@ public static class ActorStatModifiers {
     /// </summary>
     /// <remarks>
     /// <b>The test is on the FLAGS word, not the stat mask.</b> The routine ANDs the caller's mask
-    /// against <c>wMaskFlags</c> — the word carrying the flags and the cost — so what it selects on
+    /// against <c>flags</c> — the word carrying the flags and the cost — so what it selects on
     /// is the modifier's KIND, not which attribute it touches. Reading it as a stat mask clears the
     /// wrong modifiers, and plausibly: both words are masks and they sit next to each other.
     /// </remarks>
@@ -270,7 +270,7 @@ public static class ActorStatModifiers {
     ///
     /// <para><b>It is permanent</b>, because <see cref="ModifierFlags.Expires"/> is absent and
     /// <see cref="Apply"/> only consults <see cref="Slot.ExpiresAt"/> when that bit is set. The
-    /// routine does write an expiry — <c>game_time &lt;&lt; 1</c>, which is not a duration at all —
+    /// routine does write an expiry — <c>GameTimeIn2Seconds &lt;&lt; 1</c>, which is not a duration at all —
     /// and nothing ever reads it. Treating that value as a deadline would give a lapse time that
     /// drifts further away the longer the game has been running. Spell statuses come off through
     /// the clear-by-mask path instead.</para>

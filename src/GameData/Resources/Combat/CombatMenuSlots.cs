@@ -42,7 +42,7 @@ public static class CombatMenuSlots {
     /// unreachable anyway.</b>
     ///
     /// <para><b>There is no precedence in code.</b> <c>combat_arena_menu_refr_avail?</c>
-    /// (combat_arena_menu_refr_avail? @0x611f4) sets all three entries INDEPENDENTLY, and <c>bActive_flag</c> gates both
+    /// (combat_arena_menu_refr_avail? @0x611f4) sets all three entries INDEPENDENTLY, and <c>visible</c> gates both
     /// drawing (menu_drawElement @0x2b73a) and hit-testing (combat_arena_shootmenu_qrl_cur? @0x60983). What decides a click is ENTRY ORDER:
     /// the hit-test scans forward and breaks on the first active entry whose rect contains the
     /// cursor. In the shipped COMBAT.DAT, Shoot (31) is entry 0, Cast (46) entry 1, the label (14)
@@ -63,9 +63,9 @@ public static class CombatMenuSlots {
     /// <code>
     /// 0x1f -> combat_canShootCrossbow(actor)
     /// 0x2e -> canCastSpells(actor, 1)
-    /// 0x0e -> neither of the above, and wEnable_gate = 1 always
+    /// 0x0e -> neither of the above, and disabled = 1 always
     /// </code>
-    /// with no precedence between them, and <c>bActive_flag</c> gates both drawing (menu_drawElement @0x2b73a)
+    /// with no precedence between them, and <c>visible</c> gates both drawing (menu_drawElement @0x2b73a)
     /// and hit-testing (combat_arena_shootmenu_qrl_cur? @0x60983). So an actor who could shoot AND cast would have the original
     /// drawing BOTH at the same cell.
     ///
@@ -235,7 +235,7 @@ public static class CombatMenuSlots {
     /// The one entry the shoot menu never activates — the hidden character-screen zone.
     /// </summary>
     /// <remarks>
-    /// <c>combat_arena_menu_entry_flags?</c> sets <c>bActive_flag = 1</c> on every entry whose action
+    /// <c>combat_arena_menu_entry_flags?</c> sets <c>visible = 1</c> on every entry whose action
     /// id is not <c>0x16</c>. So this zone keeps whatever the file gave it, and SHOOT.DAT ships it
     /// <c>Visible: false</c> — it is present, hit-testable in the original's sense, and never
     /// activated by the menu itself.
@@ -244,7 +244,7 @@ public static class CombatMenuSlots {
 
     /// <summary>The one entry that is given the OTHER value of the enable gate — Back.</summary>
     /// <remarks>
-    /// The same routine writes <c>wEnable_gate = 1</c> for every id except <c>0x21</c>, which gets
+    /// The same routine writes <c>disabled = 1</c> for every id except <c>0x21</c>, which gets
     /// <c>0</c>. <b>What that field then does is not established</b>, so this models the write
     /// rather than an interpretation of it — naming it "enabled" or "disabled" would be a guess
     /// that a renderer could then invert. See <see cref="EnableGateFor"/>.

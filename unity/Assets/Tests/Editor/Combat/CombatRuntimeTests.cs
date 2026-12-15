@@ -430,7 +430,7 @@ namespace BakAgain.Tests.Editor.Combat {
         [Test]
         public void ADeadSUMMONDoesNotBlockTheAttemptButDoesChangeTheLine() {
             // The two "someone is down" tests are DIFFERENT: the escape gate counts only real party
-            // members (charSlot != 0), the refusal selector counts every slot on the party's side.
+            // members (actorNumber_ != 0), the refusal selector counts every slot on the party's side.
             // Collapsing them puts the wrong line on screen whenever a conjured ally has fallen.
             (CombatRuntime runtime, CombatEncounter fight) = RetreatFight();
             fight.Party.Add(new Combatant { PartySlot = 0, Flags = CombatantFlags.Dead });
@@ -494,7 +494,7 @@ namespace BakAgain.Tests.Editor.Combat {
         [Test]
         public void AMonsterRestsAndRecovers() {
             // It used to recover NOTHING, for want of a stat block rather than by any rule. The
-            // original's gate opens `!actor->charSlot ||`, so a creature with no character slot is
+            // original's gate opens `!actor->actorNumber_ ||`, so a creature with no character slot is
             // never suppressed — only a party member can be.
             var session = new GameSession();
             var runtime = new CombatRuntime(session);
@@ -654,7 +654,7 @@ namespace BakAgain.Tests.Editor.Combat {
             // *** THIS ASSERTED THE OPPOSITE UNTIL 2026-09-09, ON A WRONG READING OF THE ORIGINAL. ***
             // The old comment said "the move arm clears mayAct with no 'did it get anywhere' test".
             // It has one, and it is the first thing the arm does: the original's combat_arena_resolve_menu_action @0x626ca gates the whole
-            // block on `CombatGrid_IsCellFlagged()`, clears CAF_READY and the target only
+            // block on `CombatGrid_IsCellFlagged()`, clears combatStatus_mayAct and the target only
             // INSIDE it, and the else branch merely returns to the idle state. A click on a tile
             // the actor cannot reach costs nothing at all.
             //
@@ -1811,7 +1811,7 @@ namespace BakAgain.Tests.Editor.Combat {
         [Test]
         public void AFleeingMonsterDoesNotAlsoAttack() {
             // monster_combatTurn jumps past the whole species switch and capability cascade once
-            // CAF_FLEE is set, so a routing creature adjacent to someone does not get a free swing
+            // combatStatus_fleeing is set, so a routing creature adjacent to someone does not get a free swing
             // on its way out.
             (CombatRuntime runtime, CombatEncounter fight) =
                 FightWithEnemiesAt(StatBlock(health: 30), ((byte)4, (byte)4));
@@ -2163,7 +2163,7 @@ namespace BakAgain.Tests.Editor.Combat {
             // *** RestAction.RecoveryAllowed had no caller, so resting healed through any
             // affliction. *** The gate is the character's CONDITION ranks — not, as a comment here
             // said for most of a day, "skill-train bytes": the base+displacement runs past
-            // aSkillTrainRate into abActorStatusRanks.
+            // skillStudyBonusPer52 into actorStatusEffects_0.
             var session = new GameSession();
             session.SetActorStatsForTest(0, StatBlock(health: 20));
             session.SetActiveParty(1, new byte[] { 0 });
@@ -2376,7 +2376,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void APartyMemberEntersOnItsP1DatTile() {
-            // Character index 0 is charSlot 1, so it reads entry slot 0 - the same "position is one
+            // Character index 0 is actorNumber_ 1, so it reads entry slot 0 - the same "position is one
             // below the actor number" convention the container owner numbering uses.
             GameSession session = SessionWithParty(1);
             var runtime = new CombatRuntime(session, null, Entries(((byte)3, (byte)4)));

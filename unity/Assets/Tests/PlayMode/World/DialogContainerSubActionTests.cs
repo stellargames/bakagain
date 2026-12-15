@@ -221,7 +221,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>Consuming names the member who actually supplied it.</summary>
         /// <remarks>
-        /// party_consumeOneOfKindFromAnyMember sets nEvtArgActor0 to the first member up front and
+        /// party_consumeOneOfKindFromAnyMember sets evtArgActor0 to the first member up front and
         /// overwrites it with whoever had one, so a following line can speak about the character who
         /// paid. Asserting the DEFAULT too, since a test that only checks the supplier would pass
         /// with the field never written at all when the supplier happens to be first.

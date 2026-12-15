@@ -46,7 +46,7 @@ public class GameStateEventFieldsTests {
 
     [Fact]
     public void ClearingTheLastActionSnapshotIgnoresTheValue() {
-        // The arm is `dwLastActionTimeSnapshot = 0;` with the value unread — a RESET, not an
+        // The arm is `global_30006_time = 0;` with the value unread — a RESET, not an
         // assignment. Passing 5 does not make it 5.
         Assert.Equal(0, GameStateEventFields.ValueWritten(
             GameStateEventFields.Field.ClearLastActionSnapshot, 5));

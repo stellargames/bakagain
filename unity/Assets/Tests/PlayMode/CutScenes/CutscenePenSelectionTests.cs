@@ -12,12 +12,12 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
     /// </summary>
     /// <remarks>
     /// <b>TTM <c>0x2002</c> sets two different pens and the names do not tell you which is which.</b>
-    /// Its first word goes to <c>bGfx_outline_color</c> and <c>bText_fg_color</c>; its second goes to
-    /// <c>bGfx_fill_color</c>. Our model calls them <c>ForegroundColor</c> and
+    /// Its first word goes to <c>pen_color</c> and <c>textColor</c>; its second goes to
+    /// <c>pen_background_color</c>. Our model calls them <c>ForegroundColor</c> and
     /// <c>BackgroundColor</c> in that order, so <b>the "background" pen is the one a fill paints
     /// with</b> — which reads backwards and is exactly how both consumers came to be swapped.
     ///
-    /// <para><c>0xa104</c> (FillArea) sets <c>bGfx_fill_enabled = 1</c> before
+    /// <para><c>0xa104</c> (FillArea) sets <c>fillEnabled = 1</c> before
     /// <c>draw_rect_filled</c> and <c>0xa114</c> (DrawBorder) clears it, and the routine picks its
     /// pen from that flag — fill colour for the interior, outline colour for the edge.</para>
     ///
@@ -95,7 +95,7 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
 
             RenderTexture buffer = _state.CurrentIndexedBuffer;
             Assert.AreEqual(FillPen, PenAt(buffer, buffer.width / 2, buffer.height / 2),
-                "the interior takes bGfx_fill_color, which is SetColors' second word");
+                "the interior takes pen_background_color, which is SetColors' second word");
         }
 
         [Test]
@@ -110,7 +110,7 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
             // now read as the outline pen while the middle still reads as the fill pen.
             RenderTexture buffer = _state.CurrentIndexedBuffer;
             Assert.AreEqual(OutlinePen, PenAt(buffer, 0, 0),
-                "the edge takes bGfx_outline_color, which is SetColors' first word");
+                "the edge takes pen_color, which is SetColors' first word");
             Assert.AreEqual(FillPen, PenAt(buffer, buffer.width / 2, buffer.height / 2),
                 "and the border did not repaint the interior");
         }

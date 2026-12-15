@@ -25,20 +25,20 @@ public class InventoryUseTests {
         ArmorersHammer = 75, AlthafainsIcer = 103, ClericalOilcloth = 104, ColtariPoison = 105,
         DragonStone = 106, Silverthorn = 112, Broadsword = 18, DragonPlate = 44, DalatailMilk = 114;
 
-    // ItemSlot.flags bits the branches read and write (spec §1).
+    // inventoryItem.itemFlags bits the branches read and write (spec §1).
     private const ushort Broken = (ushort)ItemFlags.Broken;          // 0x10
     private const ushort Repairable = (ushort)ItemFlags.Repairable;  // 0x20
     private const ushort Equipped = (ushort)ItemFlags.Equipped;      // 0x40
     private const ushort Poisoned = (ushort)ItemFlags.Poisoned;      // 0x80
     private const ushort Frosted = (ushort)ItemFlags.Frosted;        // 0x400
     private const ushort Enhanced1 = (ushort)ItemFlags.Enhanced1;    // 0x800
-    private const ushort CoatingMask = 0xE07F;                       // wEffect_arg_b on most coatings
+    private const ushort CoatingMask = 0xE07F;                       // effectArgB on most coatings
 
     private const int UsedRecord = 1800002;      // 0x1B7742, the tail's "applied" record
     private const int NoEffectRecord = 1800003;  // 0x1B7743, the tail's outcome-0 record
     private const int NoRepairRecord = 1800030;  // 0x1B775E, "it needs no repair"
 
-    // wEffect_arg_a / wEffect_arg_b are ObjectInfo.EffectArgA / .EffectArgB — raw words, because
+    // effectArgA / effectArgB are ObjectInfo.EffectArgA / .EffectArgB — raw words, because
     // what they mean depends on the category: an ItemFlags set/keep pair here, a bare target
     // category number for a repair kit (see InventoryUse's remarks).
     private static ObjectInfo Obj(byte id, ObjectType type, ObjectFlags flags = 0,
@@ -280,7 +280,7 @@ public class InventoryUseTests {
     /// <remarks>
     /// The original's Use_Item @0x58cbd is <c>GetAttributeFromActor(member, stat_idx, <b>0</b>)</c>, and @0x42fca runs
     /// the eight timed modifiers and the seven condition penalties inside the
-    /// <c>charSlot != 0</c> block. The repair read the raw skill, so a modifier did nothing here —
+    /// <c>actorNumber_ != 0</c> block. The repair read the raw skill, so a modifier did nothing here —
     /// invisible for the usual reason, since an unmodified stat looks like a perfectly ordinary
     /// skill.
     /// </remarks>

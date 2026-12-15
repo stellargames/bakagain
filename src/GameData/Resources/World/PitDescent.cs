@@ -52,8 +52,8 @@ public static class PitDescent {
     /// </summary>
     /// <remarks>
     /// <b>It is not a "world loop exit request", and the distinction is not cosmetic.</b> The
-    /// original has TWO adjacent bytes and this writes the first: <c>bCombatExitRequest</c> at
-    /// offset 14 (ours: <c>PartyDeathState</c>), not <c>nWorldLoopExitRequest</c> at offset 15
+    /// original has TWO adjacent bytes and this writes the first: <c>global_30016_combatExitRequest</c> at
+    /// offset 14 (ours: <c>PartyDeathState</c>), not <c>global_30017</c> at offset 15
     /// (ours: <c>ChapterTransitionPending</c>). Wiring this constant into the byte its old name
     /// named would ask the world loop for a plain reload and leave the party un-flagged.
     ///
@@ -152,7 +152,7 @@ public static class PitDescent {
     /// paging, no cursor and no "next":
     /// <code>
     /// for (i = worldItemCount - 1; i >= 0; i--)
-    ///     if (worldItemIndexToPtr(entry[i]-&gt;shapeId)-&gt;kind == 0x0f) return 1;
+    ///     if (worldItemIndexToPtr(entry[i]-&gt;typeId)-&gt;kind == 0x0f) return 1;
     /// </code>
     /// It scans the visible-entity list <b>backwards</b> and takes the first match — so the answer is
     /// the <b>LAST</b> pit the visibility pass appended.

@@ -136,7 +136,7 @@ public class CombatEncounterTests {
 
     [Fact]
     public void AnEnemyAtZeroHealthWithoutTheDeadFlagDoesNotKeepTheFightAlive() {
-        // A deliberate deviation (TASK-618, owner 2026-10-17): the original tests only CAF_DEAD, and
+        // A deliberate deviation (TASK-618, owner 2026-10-17): the original tests only combatStatus_incapacitated, and
         // five shipped encounters (315, 426, 558, 631, 643) field a 0-health slot left ready from a
         // new game, and 180 was found with one in a save, so they could never be won.
         Combatant killed = Enemy(5);
@@ -205,7 +205,7 @@ public class CombatEncounterTests {
         // TASK-959. The round reset is two loops: combat_actor_refresh_all_stats readies a party
         // member and drops their defend order only when they are neither dead nor fled
         // (combat_actor_refresh_all_stats @0x5e095); combatenc_begin_round_reset_flags readies every enemy, the dead included
-        // (combatenc_begin_round_reset_flags @0x640ff). A death only ORs CAF_DEAD (handleActorDeath @0x5f5f6), so a corpse keeps whatever Ready it had.
+        // (combatenc_begin_round_reset_flags @0x640ff). A death only ORs combatStatus_incapacitated (handleActorDeath @0x5f5f6), so a corpse keeps whatever Ready it had.
         Combatant fallen = Member(5);
         fallen.Flags = CombatantFlags.Dead | CombatantFlags.DefendCommand;
         Combatant living = Member(4, slot: 2);
@@ -224,7 +224,7 @@ public class CombatEncounterTests {
     [Fact]
     public void ARoundResetStopsAnEnemyPointingAtACorpse_ButThePartyKeepsItsTarget() {
         // TASK-961. Only combatenc_begin_round_reset_flags drops a dead target, and it runs over the
-        // enemies alone (combatenc_begin_round_reset_flags @0x640ff); the party's loop never touches inner->target
+        // enemies alone (combatenc_begin_round_reset_flags @0x640ff); the party's loop never touches pCombatData->targetActor_
         // (combat_actor_refresh_all_stats @0x5e095). A member who killed its target last round still faces the corpse
         // after its next turn (combat_arena_advance_turn? @0x6141c -> the original's combatenc_face_target_or_nearest @0x64673) and still counts as "target dead" for
         // the enemy AI's role 6 (combat_selectTargetByCriterion @0x64ff6, the original's combat_selectTargetByMode @0x63ce6). This test used to pin the member's
@@ -423,7 +423,7 @@ public class CombatEncounterTests {
 
     [Fact]
     public void ADeadCombatantKeepsItsTarget() {
-        // handleActorDeath never writes inner->target, and nor does the
+        // handleActorDeath never writes pCombatData->targetActor_, and nor does the
         // round reset for a target that is still alive (combatenc_begin_round_reset_flags @0x640ff). Measured: the original's
         // dead E#0 still read Gorath a round after it died (TASK-962). The corpse cannot act on it
         // and the attacker count skips it (combat_selectTargetByCriterion @0x64ff6), so nothing reads it in a fight.
@@ -471,7 +471,7 @@ public class CombatEncounterTests {
 
     [Fact]
     public void TheSummonTestIsInsideONECaseAndDoesNotGeneralise() {
-        // The original tests CAF_AI_SUMMON inside case 56/57 only. A summoned creature of another
+        // The original tests combatStatus_notRosterMember inside case 56/57 only. A summoned creature of another
         // vanishing class is still persisted; generalising to "any summon is deleted" would change
         // which creatures survive a revisit.
         var summonedOther = new Combatant { ClassId = 49, Flags = CombatantFlags.AiSummon };

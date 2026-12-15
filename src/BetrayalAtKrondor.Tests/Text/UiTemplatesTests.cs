@@ -30,7 +30,7 @@ public class UiTemplatesTests {
     [Fact]
     public void TheHudWeaponLineLabelsThrustAndSwing_AsTheOriginalsInspectDoes() {
         // Owyn's staff read "Dmg -7/3", which looks like a range. It is two base damages: the original's UI_showItemStats @0x5a1da
-        // prints "%d+Strength" under Thrust (nThrust_damage) and under Swing (nSwing_damage).
+        // prints "%d+Strength" under Thrust (thrustBase_) and under Swing (swingBase_).
         // Written Strength-first with the sum (owner, 2026-11-01): "Str-7 = 5".
         Assert.Equal("Thrust Str\u22127 = 5 \u00b7 Swing Str+3 = 15",
             UiTemplates.Format(UiTemplates.HudWeaponLine, ("thrust", (object)"\u22127"), ("thrustTotal", (object)5),

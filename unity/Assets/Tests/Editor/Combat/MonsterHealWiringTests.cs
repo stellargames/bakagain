@@ -65,7 +65,7 @@ namespace BakAgain.Tests.Editor.Combat {
         [Test]
         public void TheRecipientIsNOTRecordedAsTheCastersTarget() {
             // *** THE ONE THING THE WIRING MUST NOT DO. *** monster_healAnAlly casts straight and
-            // never writes actor->inner->target. That field feeds AttackersAlready and
+            // never writes actor->pCombatData->targetActor_. That field feeds AttackersAlready and
             // TargetsTheLeader, so an ally in it would have the pack counting a healer among the
             // attackers converging on a party member nobody is attacking.
             var fight = new CombatEncounter();

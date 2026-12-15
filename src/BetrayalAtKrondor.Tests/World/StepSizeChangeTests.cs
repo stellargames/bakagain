@@ -23,7 +23,7 @@ public class StepSizeChangeTests {
     [Fact]
     public void THEBASELINEMovesEvenWhenNothingFired() {
         // *** THE ASYMMETRY, AND THE ONLY REASON NewBaseline IS A FUNCTION. *** The original assigns
-        // nLastSeenStepSpeed OUTSIDE the increase check. Storing it only when the sweep ran would
+        // stepSize_3E6C OUTSIDE the increase check. Storing it only when the sweep ran would
         // leave the baseline high after a decrease, and the next increase back to a previously-seen
         // value would then be judged "not an increase" and silently skip the reset.
         Assert.Equal(1600, StepSizeChange.NewBaseline(2400, 1600));

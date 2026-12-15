@@ -51,8 +51,8 @@ public sealed class EncounterVisitTable {
     public const byte FreeMarker = 0xff;
 
     /// <summary>
-    /// Offset of the block <b>within the save body</b> — <c>GAM_ENCOUNTER_TABLE</c>, defined as
-    /// <c>sizeof(GameState)</c>, so the table sits immediately after the game-state block.
+    /// Offset of the block <b>within the save body</b> — the end of the game-state block: the
+    /// table (<c>dungeonAutomapVisited</c>) sits immediately after it.
     ///
     /// <para><b>Do not confuse this with where the block appears in a SAVE##.GAM FILE.</b> A save
     /// file is a 100-byte header followed by the body, so the same block is at
@@ -95,9 +95,9 @@ public sealed class EncounterVisitTable {
     }
 
     /// <summary>
-    /// Read the block out of a save body. The layout is three parallel coordinate arrays followed
-    /// by the per-slot flag bitmaps — <c>xCoord[40]</c>, <c>yCoord[40]</c>, <c>zCoord[40]</c>,
-    /// <c>flags[40][38]</c>, which is exactly <see cref="SaveSize"/>.
+    /// Read the block out of a save body. The layout is three parallel arrays followed by the
+    /// per-slot flag bitmaps — <c>zone[40]</c>, <c>tileX[40]</c>, <c>tileY[40]</c>,
+    /// <c>seenBits[40][38]</c> (<c>dungeonAutomapVisited</c>), which is exactly <see cref="SaveSize"/>.
     /// </summary>
     public void Load(byte[] body, int offset = BodyOffset) {
         if (body == null || offset < 0 || offset + SaveSize > body.Length) {

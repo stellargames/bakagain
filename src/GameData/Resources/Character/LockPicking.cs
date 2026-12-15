@@ -12,7 +12,7 @@ public static class LockPicking {
     /// Which lock is being picked, passed to the prompt dialog as an event argument.
     ///
     /// <para><b>It is not a difficulty.</b> The original hands it straight to the DDX as
-    /// <c>nEvtArgCount</c>, so it only selects which wording the prompt uses — the actual challenge
+    /// <c>global_30000_evtArgCount</c>, so it only selects which wording the prompt uses — the actual challenge
     /// comes from the score. Naming it "mode" invites reading it as a tier.</para>
     ///
     /// <para><b>Named from the WORDING each value selects</b>, not from a guessed name: dialog 79 branches on

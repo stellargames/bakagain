@@ -12,7 +12,7 @@ namespace BakAgain.Tests.PlayMode.World {
     /// </summary>
     /// <remarks>
     /// <b>Action code 15 raises the world-loop exit request; leaving the scene is only the second
-    /// half.</b> the original's <c>GDS_RunScene</c> @0x4de9d is two lines — <c>nWorldLoopExitRequest = 1; exitFlag = 1;</c>
+    /// half.</b> the original's <c>GDS_RunScene</c> @0x4de9d is two lines — <c>global_30017 = 1; exitFlag = 1;</c>
     /// — and the port had the exit without the request, so the click read as an ordinary way out
     /// and the chapter never turned.
     ///

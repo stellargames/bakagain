@@ -139,7 +139,7 @@ public static class SkillEmphasis {
     /// <param name="attribute">Which rating is changing.</param>
     /// <param name="isPartyMember">
     /// False for anyone who is not in the party. The original's <c>ChangeAttributeValue</c> @0x431fc gates the whole bonus on
-    /// <c>actor-&gt;charSlot != 0</c>, so a monster gets none however its flags read.
+    /// <c>actor-&gt;actorNumber_ != 0</c>, so a monster gets none however its flags read.
     /// </param>
     /// <remarks>
     /// <b>The rate is per ACTOR but the test is per RATING.</b> Emphasising Lockpicking does not

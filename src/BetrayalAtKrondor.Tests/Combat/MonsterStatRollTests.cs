@@ -106,7 +106,7 @@ public class MonsterStatRollTests {
 
     [Fact]
     public void MORALEIsRolledOnlyWhenItIsAlreadyNonZero_whichIsWhatMakesASummonFearless() {
-        // `if (actor->inner->morale != 0)`. MonsterSummon zeroes morale before the roll, so the
+        // `if (actor->pCombatData->fleeThreshold != 0)`. MonsterSummon zeroes morale before the roll, so the
         // template's nerve is skipped and the zero survives — the mechanism behind
         // MonsterSummon.Morale, asserted here rather than left implicit two files apart.
         Assert.False(MonsterStatRoll.RollsMorale(MonsterSummon.Morale));

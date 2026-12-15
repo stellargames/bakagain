@@ -34,7 +34,7 @@ public static class StashDecay {
     /// <summary>
     /// Decide one container against its surroundings.
     /// </summary>
-    /// <param name="container">The live container. Its type IS the actor's <c>bResidence</c>.</param>
+    /// <param name="container">The live container. Its type IS the actor's <c>containerType</c>.</param>
     /// <param name="now">Game time, in the 2-second units the save uses.</param>
     /// <param name="inCombat">Nothing is pilfered mid-fight.</param>
     /// <param name="surroundings">Every loaded placement — see <see cref="StashExposure.AccumulateWeights"/>.</param>

@@ -29,7 +29,7 @@ public class FixedObjectClickTests {
     /// <remarks>
     /// The gate used to be handed "the encounter subrecord exists", which pinned 28 of the 96
     /// encounter-bearing containers to the party's own tile. The original's handle_Building @0x76b39 tests the subrecord AND
-    /// <c>bHas_hotspot</c>, the byte inside it that we name <c>hasHotspot</c> — and
+    /// <c>firesTrapEncounter</c>, the byte inside it that we name <c>hasHotspot</c> — and
     /// <c>handle_Grave</c> @0x77d5b tests the same byte the same way. the old name is the
     /// misleading half: it reads as "there is a hotspot" when it is a field within one.
     /// </remarks>

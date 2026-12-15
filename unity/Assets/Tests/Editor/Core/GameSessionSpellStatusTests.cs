@@ -23,7 +23,7 @@ namespace BakAgain.Tests.Editor.Core {
         [Test]
         public void ASpellStatusIsCombatOnlyAndCarriesNoExpiresBit() {
             // The routine writes flags 0x100 flat: CombatOnly, cost 0, and NO Expires. It stores
-            // game_time << 1 in the expiry field, which is not a duration and which nothing reads —
+            // GameTimeIn2Seconds << 1 in the expiry field, which is not a duration and which nothing reads —
             // spell statuses come off by clear-by-mask. Reading that field as a lifetime invents one.
             GameSession s = Session();
 
@@ -36,7 +36,7 @@ namespace BakAgain.Tests.Editor.Core {
             Assert.AreEqual(0, ActorStatModifiers.CostOf(slot.Flags), "cost 0 — evicted first");
             Assert.AreEqual(-20, slot.Value);
             Assert.AreEqual(MeleeMask, slot.StatMask);
-            Assert.AreEqual(1000u, slot.ExpiresAt, "game_time << 1, and it is not a duration");
+            Assert.AreEqual(1000u, slot.ExpiresAt, "GameTimeIn2Seconds << 1, and it is not a duration");
         }
 
         [Test]

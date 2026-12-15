@@ -133,7 +133,7 @@ namespace BakAgain.Tests.PlayMode.UI.Character {
         // ---- the cure itself (charScreen_runTempleHealMenu @0x5877e) ----------------------------------------------
 
         /// <summary>
-        /// A paid cure restarts the awake clock from NOW: <c>dwLastActionTimeSnapshot = game_time</c>
+        /// A paid cure restarts the awake clock from NOW: <c>global_30006_time = GameTimeIn2Seconds</c>
         /// (charScreen_runTempleHealMenu @0x5877e), as the inn does. Zero would make the whole game's age read as time awake,
         /// and the next hourly tick would drain the party (gstate_hourly_tick @0x4291e).
         /// </summary>

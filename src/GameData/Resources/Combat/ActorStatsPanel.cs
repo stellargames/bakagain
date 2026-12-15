@@ -15,7 +15,7 @@ using System.Collections.Generic;
 /// arm clears the actor's Ready bit and switches the active actor, after which this draws for
 /// whoever is now current. See <see cref="InspectAction"/>.</para>
 ///
-/// <para><b>Party members only.</b> The routine's whole body is behind <c>actor-&gt;charSlot</c>,
+/// <para><b>Party members only.</b> The routine's whole body is behind <c>actor-&gt;actorNumber_</c>,
 /// so a monster's turn draws nothing at all — the parchment is not even blitted, which is a blank
 /// strip rather than an empty panel.</para>
 /// </remarks>
@@ -23,7 +23,7 @@ public static class ActorStatsPanel {
     /// <summary>The acting character's portrait, drawn beside the panel.</summary>
     /// <remarks>
     /// <b>The same routine draws the head and the text</b>, from
-    /// <c>pBitmap_heads.bmx[actor-&gt;charSlot - 1]</c> — so the face in the HUD is whoever is
+    /// <c>pBitmap_heads.bmx[actor-&gt;actorNumber_ - 1]</c> — so the face in the HUD is whoever is
     /// acting, not a fixed party slot. <b>COMBAT.DAT and SHOOT.DAT carry no portrait elements at
     /// all</b> (only the hidden character-screen zone, id 22, sits in this region), so the travel
     /// HUD's three portraits are not drawn during a fight and this is the only head on screen.

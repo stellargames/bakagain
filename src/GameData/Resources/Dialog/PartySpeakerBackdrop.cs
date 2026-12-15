@@ -18,6 +18,6 @@ public static class PartySpeakerBackdrop {
     /// <summary><c>CHARACTER_POOL_SIZE</c>: speaker ids 1..6 are the party.</summary>
     public const int CharacterPoolSize = 6;
 
-    /// <summary>Whether this speaker is drawn on the backdrop (<c>wSpeaker_id &lt;= CHARACTER_POOL_SIZE</c>).</summary>
+    /// <summary>Whether this speaker is drawn on the backdrop (<c>actorNr &lt;= CHARACTER_POOL_SIZE</c>).</summary>
     public static bool Applies(int speakerActor) => speakerActor >= 1 && speakerActor <= CharacterPoolSize;
 }

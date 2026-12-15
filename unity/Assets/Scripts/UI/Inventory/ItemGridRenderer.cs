@@ -212,7 +212,7 @@ namespace BakAgain.UI.Inventory {
             /// </summary>
             /// <remarks>
             /// <b>It is how the text stays readable over a tall icon.</b> UI_DrawInventory guards
-            /// each of the three draws with <c>if (wDefault_qty_or_1 == 4)</c> and, when it holds,
+            /// each of the three draws with <c>if (inventorySlots == 4)</c> and, when it holds,
             /// draws the same string first at (x-1, y-1) in colour 0. The eleven items that carry
             /// a 4 are exactly the bulky ones — the staves, the six armours and the bag of grain —
             /// whose sprites reach down into the name lines. Without it their names read as
@@ -469,7 +469,7 @@ namespace BakAgain.UI.Inventory {
                 host.Add(cell);
                 _built.Add(cell);
                 // The cell as a menu entry. In the original an item cell is not a special kind of
-                // thing: inventoryScreen_buildPage appends one MenuEntry per item to the same
+                // thing: inventoryScreen_buildPage appends one uiElement per item to the same
                 // page->pEntries list the chrome hotspots live in (inventoryScreen_buildPage @0x54210), and
                 // menu_navigateFocus walks that whole list. So the screen's keyboard/gamepad model
                 // gets the cells the same way it gets its buttons.
@@ -499,7 +499,7 @@ namespace BakAgain.UI.Inventory {
                 // (UI_DrawInventory @0x5674d, UI_DrawInventory @0x56caf-0x56d45). Four outcomes:
                 //   0x1000+0x8            → condition as "N%", always
                 //   0x8000                → the stack count, always (rations, quarrels)
-                //   SharedKeys container  → the count, always (DOS RES_PICKLOCK_BUFFER; the original reads
+                //   SharedKeys container  → the count, always (DOS containerType_sharedKeys; the original reads
                 //                           it as container.metaData.containerType == 8)
                 //   0x1000 or 0x2000      → the bare number, but ONLY while this slot is the
                 //                           highlighted one — that is how a charged item shows its
@@ -1264,9 +1264,9 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// Action id of the item at slot 0. The original numbers item entries
-        /// <c>wEntry_count + 0x79</c> (inventoryScreen_buildPage @0x54210) — with seven chrome entries that
+        /// <c>numElements + 0x79</c> (inventoryScreen_buildPage @0x54210) — with seven chrome entries that
         /// makes the first item 0x80, and the drag handler recovers the item index as
-        /// <c>wAction_id - 0x80</c>.
+        /// <c>actionId - 0x80</c>.
         ///
         /// <para>0x80 is also REQ_INV's full-screen catch-all action, and that is not a clash to be
         /// designed away: the original never has both live at once — it trims the page's live list

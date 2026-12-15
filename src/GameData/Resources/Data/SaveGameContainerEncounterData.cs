@@ -35,19 +35,19 @@ public class SaveGameContainerEncounterData {
     public int GlobalDataKey1 { get; }
 
     /// <summary>
-    /// The global this container WRITES when it is opened — <c>wGame_state_event_id</c>.
+    /// The global this container WRITES when it is opened — <c>globalDataKey2</c>.
     /// </summary>
     /// <remarks>
     /// <b>*** NOT A GATE, AND THIS USED TO INHERIT Key1'S DOC SAYING IT WAS. ***</b>
     /// <c>inventoryScreen_run</c> writes it as the
     /// container screen comes up, before the screen's loop:
     /// <code>
-    /// pSub08 = container_GetOffsetToData(actor, SUBREC_HOTSPOT);
-    /// if (pSub08 != 0 &amp;&amp; pSub08->wGame_state_event_id != 0)
-    ///     SetValue(pSub08->wGame_state_event_id, 1);
+    /// pSub08 = container_GetOffsetToData(actor, dataType_Encounter);
+    /// if (pSub08 != 0 &amp;&amp; pSub08->globalDataKey2 != 0)
+    ///     SetValue(pSub08->globalDataKey2, 1);
     /// </code>
-    /// In the 9-byte <c>ActorSubrec08_HotspotAction</c> (<c>wPad_0, wGame_state_event_id,
-    /// bWarp_kind, bWarp_dest, bHas_hotspot, bHotspot_x, bHotspot_y</c>) this is the second word,
+    /// In the 9-byte <c>containerData_encounter</c> (<c>globalDataKey1, globalDataKey2,
+    /// gds_number_, gds_letter_, firesTrapEncounter, x, y</c>) this is the second word,
     /// which is why it is Key2 and not Key1.
     ///
     /// <para>The inherited wording cost a session: it reads as "something reads this", so the
@@ -64,7 +64,7 @@ public class SaveGameContainerEncounterData {
     /// </summary>
     /// <remarks>
     /// <b>It was called <c>FiresTrapEncounter</c>, and the "trap" was wrong.</b> The original's
-    /// subrecord is <c>hotspot_action { bHas_hotspot, bHotspot_x, bHotspot_y }</c> (handle_Building @0x76b39)
+    /// subrecord is <c>containerData_encounter { firesTrapEncounter, x, y }</c> (handle_Building @0x76b39)
     /// and the DISPATCH KIND is the caller's, not the field's:
     /// <c>handle_Ladder</c> dispatches type <b>7</b> at the original's handle_Building @0x76b39 — a trap —
     /// while <c>handle_Tunnel</c> dispatches type <b>8</b>, a zone crossing, which is

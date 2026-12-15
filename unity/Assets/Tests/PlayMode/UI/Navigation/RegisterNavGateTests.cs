@@ -5,7 +5,7 @@ namespace BakAgain.Tests.PlayMode.UI.Navigation {
 
     /// <summary>
     /// The keyboard-nav gate. menu_navigateFocus (@0x2c50b) skips an entry only on
-    /// wEnable_gate — our <see cref="UiElement.Disabled"/>. It does NOT consult the draw flag
+    /// disabled — our <see cref="UiElement.Disabled"/>. It does NOT consult the draw flag
     /// (<see cref="UiElement.Visible"/>), which is 0 for every hit-only zone backed by SCX art:
     /// REQ_INV's portraits, container window and gold readout, and CONTENTS' nine chapter rows.
     /// </summary>

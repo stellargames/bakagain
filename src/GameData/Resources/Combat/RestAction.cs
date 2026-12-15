@@ -70,10 +70,10 @@ public static class RestAction {
     /// drunk, starving or near death, while a character being healed still recovers.
     ///
     /// <para><b>How the table was identified (2026-08-22).</b> The original reads
-    /// <c>skill-train-rate base + N + charSlot * 7</c> for N in 5, 6, 7, 8, 10, 11 —
-    /// which cannot be that field, since <c>aSkillTrainRate</c> is an array of SHORTS and a stride of
+    /// <c>skill-train-rate base + N + actorNumber_ * 7</c> for N in 5, 6, 7, 8, 10, 11 —
+    /// which cannot be that field, since <c>skillStudyBonusPer52</c> is an array of SHORTS and a stride of
     /// 7 does not align with it. The struct has exactly one per-character row of seven bytes right
-    /// after it, <c>abActorStatusRanks[..][7]</c>, so the decompiler attributed a base+displacement
+    /// after it, <c>actorStatusEffects_0[..][7]</c>, so the decompiler attributed a base+displacement
     /// to the neighbouring field. The offsets clinch it: they are consecutive except for a gap where
     /// 9 would be, i.e. six of seven slots with the fifth skipped — and the fifth condition is
     /// Healing.</para>

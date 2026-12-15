@@ -18,7 +18,7 @@ namespace BakAgain.World.Interaction {
     /// <para>Everything it needs is on the one record: the interact message and its flag bits in
     /// the dialog block, the lookup key in the lock block, and the GDS scene it leads to — plus
     /// whether it has a hotspot at all — in the encounter block, which IS the original's
-    /// <c>SUBREC_HOTSPOT</c>.</para>
+    /// <c>dataType_Encounter</c>.</para>
     /// </remarks>
     public sealed class BuildingInteractionHandler : IWorldInteractionHandler {
         private readonly GameSession _session;
@@ -234,7 +234,7 @@ namespace BakAgain.World.Interaction {
         /// The global the gate argument is published through.
         /// </summary>
         /// <remarks>
-        /// The original writes <c>nEvtArgCount</c> (handle_Building @0x76b39 for the gate for the
+        /// The original writes <c>global_30000_evtArgCount</c> (handle_Building @0x76b39 for the gate for the
         /// describe), GameState field +0 = global 30000 = the dialogs' Var 0, which is what 0x60's
         /// arms and the entry messages test. This was 30011, a global nothing reads, so every
         /// building was described by arm 0, "Private residence" (TASK-1123).

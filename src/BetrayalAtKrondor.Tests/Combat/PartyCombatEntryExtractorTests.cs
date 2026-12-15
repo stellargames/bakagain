@@ -70,7 +70,7 @@ public class PartyCombatEntryExtractorTests {
 
     [Fact]
     public void CharSlotIsOneBased() {
-        // The original seeks to (charSlot - 1) * sizeof(CombatantState); slot 0 is "not in the party".
+        // The original seeks to (actorNumber_ - 1) * sizeof(combatData); slot 0 is "not in the party".
         var entries = Parse();
         Assert.Same(entries.Slots[0], entries.EntryFor(1));
         Assert.Same(entries.Slots[5], entries.EntryFor(6));

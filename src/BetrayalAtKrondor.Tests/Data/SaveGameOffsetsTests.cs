@@ -53,7 +53,7 @@ public class SaveGameOffsetsTests {
 
     [Fact]
     public void TheCastScreensCasterAndSchoolAreTheTwoWordsAfterThePaletteMask() {
-        // gstate.inc: wPalEventMask, nSpellMenuCasterSlot, nSpellMenuPreselect. The reader has
+        // The game state: activeSpellTimerFlags?, partyMember, lastSpellSymbolFile. The reader has
         // called the pair PartyMember and LastSpellSymbolFile; these offsets are what binds the
         // writer's names to it.
         byte[] body = MakeBody();

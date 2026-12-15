@@ -10,8 +10,8 @@ namespace BakAgain.World.Collision {
     /// See docs/specs/collision-system.md §2.3 / §2.4 / §1.
     ///
     /// <para>All of it is integer maths on the values the extractor already surfaces
-    /// (<see cref="GidSubedge"/> = the original's <c>ProximityVertex</c>, <see cref="GidRegion"/> =
-    /// <c>ProximityPolygon</c>, <see cref="GidSlopePlane"/> = the polygon's reference vertex), so it
+    /// (<see cref="GidSubedge"/> = the original's <c>gidSubedge</c>, <see cref="GidRegion"/> =
+    /// <c>gidRegionSloped</c>, <see cref="GidSlopePlane"/> = the polygon's reference vertex), so it
     /// stays free of UnityEngine and is unit-testable on its own.</para>
     /// </summary>
     public static class ProximityMath {

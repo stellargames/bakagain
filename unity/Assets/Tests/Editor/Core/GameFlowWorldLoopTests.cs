@@ -8,7 +8,7 @@ namespace BakAgain.Tests.Editor.Core {
     /// When the world loop may act on a dialog's exit request.
     /// </summary>
     /// <remarks>
-    /// The original reads <c>nWorldLoopExitRequest</c> at the bottom of a loop pass (MainGameLoop @0x6c1da),
+    /// The original reads <c>global_30017</c> at the bottom of a loop pass (MainGameLoop @0x6c1da),
     /// after the dialog that wrote it has returned. The port's pump ran every frame the travel
     /// screen was visible — which it is under a dialog — so Finn's chapter-4 conversation, whose
     /// first page writes Var 17, had chapter 5's scenes start under its remaining pages.

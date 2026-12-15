@@ -497,7 +497,7 @@ namespace BakAgain.UI.InGame {
 
         /// <summary>
         /// A step onto a pit, or the party going down, ends the map: the original's map loop drops
-        /// the party and sets bCombatExitRequest, which stops it (worldCross_pitDescent @0x79ae0, the original's map_runFullMapLoop @0x6d49f),
+        /// the party and sets global_30016_combatExitRequest, which stops it (worldCross_pitDescent @0x79ae0, the original's map_runFullMapLoop @0x6d49f),
         /// and a party down closes it before dialog 0x145 (map_runFullMapLoop @0x6d49f). The travel HUD's own pass runs
         /// the fall and the party-down exit once the map is gone; here the pending crossing waited
         /// for the map to close and the next step overwrote it, so a pit walked on the map never
@@ -813,7 +813,7 @@ namespace BakAgain.UI.InGame {
             _loader.SetEntryState(ZoomUpActionId, visible: true, navigable: up);
             _loader.SetEntryState(ZoomDownActionId, visible: true, navigable: down);
             // The original's gate is a picture too: a zoom that no longer fits is drawn as the bare
-            // stone (map_runFullMapLoop @0x6d49f sets wEnable_gate). Without this the map opened at its top
+            // stone (map_runFullMapLoop @0x6d49f sets disabled). Without this the map opened at its top
             // height still showed the zoom-out icon, under camp as well (TASK-791).
             _loader.SetEntryGate(ZoomUpActionId, !up);
             _loader.SetEntryGate(ZoomDownActionId, !down);

@@ -92,7 +92,7 @@ public static class GdsSceneRules {
         }
 
         // The chapter list is a HIDE list, not a show list — the original tests the chapter's bit in
-        // wChapterMask and creates the hotspot when it is CLEAR. Reading it the other way round
+        // field_8_flag and creates the hotspot when it is CLEAR. Reading it the other way round
         // hides exactly the hotspots that should be showing.
         if (!preserve && hotspot.HiddenInChapters != null
             && hotspot.HiddenInChapters.Contains(chapter)) {
@@ -135,8 +135,7 @@ public static class GdsSceneRules {
     /// <c>gds_loadSceneFile</c>'s tail (@0x4d878): once per chapter the fund is set to the base
     /// unit scaled by <c>(chapter + 19) / 20</c>, capped at 250.
     ///
-    /// <para>the bytes was once called <c>bRest_gold_unit</c> and <c>bPopup_retry_counter</c>, which is what
-    /// sent this model to the inn. By offset they are <c>SaveGameContainerShopData.BaseBardingReward</c>
+    /// <para>A misreading of these bytes once sent this model to the inn. By offset they are <c>SaveGameContainerShopData.BaseBardingReward</c>
     /// (+8) into <c>BardingReward</c> (+7), gated on <c>LastRestockChapter</c> (+9). The inn's own price
     /// (+11, <c>InnCostPerNight</c>) is untouched. The floppy build scales by <c>(chapter + 9) / 10</c>;
     /// this is the V102CD formula. Applied on scene entry through

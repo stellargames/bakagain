@@ -165,7 +165,7 @@ namespace BakAgain.UI.InputCore {
         /// own — the inventory's item cells — composes chrome + its own widgets and hands the whole
         /// list over on every rebuild. Mirrors the original, where the screen code (not the menu
         /// system) builds and trims page->pEntries: inventoryScreen_buildPage sets
-        /// wEntry_count = 7 and appends one entry per item (inventoryScreen_buildPage @0x54210).
+        /// numElements = 7 and appends one entry per item (inventoryScreen_buildPage @0x54210).
         ///
         /// <para>Returns false when there is nothing to set — the loader has not built yet, or this
         /// is a ScreenInputLayer screen — so a caller can invoke it unconditionally.</para>

@@ -340,7 +340,7 @@ public class SaveGameWriterTests {
 
     [Fact]
     public void ThePaletteEventMaskRoundTripsAtTheOffsetGstateGivesIt() {
-        // wPalEventMask sits immediately after the 160-byte timer pool. Pinned against the body so
+        // activeSpellTimerFlags? sits immediately after the 160-byte timer pool. Pinned against the body so
         // a shift in the pool's size cannot move it silently.
         Assert.Equal(SaveGameOffsets.TimerPool + (8 * 20), SaveGameOffsets.PaletteEventMask);
 
@@ -369,7 +369,7 @@ public class SaveGameWriterTests {
     [Fact]
     public void TheCastScreensStickyPairIsTheTwoWORDSAfterThePaletteMask() {
         // *** THESE ARE ALREADY PARSED, UNDER NAMES THAT DO NOT SAY SO. ***
-        // gstate.inc runs wPalEventMask, nSpellMenuCasterSlot, nSpellMenuPreselect — and the parser
+        // The game state runs activeSpellTimerFlags?, partyMember, lastSpellSymbolFile — and the parser
         // files that whole run on the LIGHTING block, so the cast screen's sticky caster and school
         // arrive as PartyMember and LastSpellSymbolFile. Nothing consumed them until GameSession
         // grew CastMenuCasterSlot/CastMenuSchool, so the screen always opened on the default.

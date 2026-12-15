@@ -9,8 +9,8 @@ using Xunit;
 public class CombatantFlagsTests {
     [Fact]
     public void TheBitsAreTheOnesTheHeaderDefines() {
-        // CAF_READY 0x01, CAF_DEAD 0x02, CAF_DEFEND_CMD 0x04, CAF_PARRY 0x08,
-        // CAF_FLEE 0x10, CAF_POISON 0x20, CAF_KNOCKBACK 0x40, CAF_AI_SUMMON 0x80.
+        // combatStatus_mayAct 0x01, combatStatus_incapacitated 0x02, combatStatus_defendStance 0x04, combatStatus_defending 0x08,
+        // combatStatus_fleeing 0x10, combatStatus_poisoned 0x20, combatStatus_hitReaction 0x40, combatStatus_notRosterMember 0x80.
         //
         // Pinned one by one because two of them were wrong: Fleeing was 0x20 (which is POISON) and
         // 0x10 held a speculative "Defending". Nothing caught it, because no test compared the enum
@@ -43,7 +43,7 @@ public class CombatantFlagsTests {
     [Fact]
     public void TheRoundResetLeavesARoutingMonsterRouting() {
         // *** What the wrong bit actually cost. *** combatenc_begin_round_reset_flags clears
-        // CAF_DEFEND_CMD and nothing else. While Fleeing was numbered 0x10 and BeginRound cleared
+        // combatStatus_defendStance and nothing else. While Fleeing was numbered 0x10 and BeginRound cleared
         // the flag called "Defending" — also 0x10 — a monster that decided to run had the decision
         // wiped at the next round boundary and went back to fighting.
         var encounter = new CombatEncounter();

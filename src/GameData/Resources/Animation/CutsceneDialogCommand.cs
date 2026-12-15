@@ -38,7 +38,7 @@ public static class CutsceneDialogCommand {
         DrawActor,
     }
 
-    /// <summary>The image slot <see cref="Kind.DrawActor"/> draws from (<c>pAhPagedImage[1]</c>).</summary>
+    /// <summary>The image slot <see cref="Kind.DrawActor"/> draws from (<c>pBitmapArrayArray[1]</c>).</summary>
     public const int ActorImageSlot = 1;
 
     /// <summary>

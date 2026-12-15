@@ -189,7 +189,7 @@ namespace BakAgain.Tests.PlayMode.World {
             yield return handler.TryTrappedAsync(chest, null, 1, 0, 0,
                 GameData.Resources.World.WorldEntityType.Container).ToCoroutine();
 
-            Assert.AreEqual(0, dialogs.ArgAtPrompt, "dialog 79 is played with nEvtArgCount = 0");
+            Assert.AreEqual(0, dialogs.ArgAtPrompt, "dialog 79 is played with global_30000_evtArgCount = 0");
         }
     }
 }

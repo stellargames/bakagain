@@ -8,7 +8,7 @@ using GameData.Resources.Data;
 
 /// <summary>
 /// Parses <c>P1.DAT</c> — the party's combat entry states, one 22-byte
-/// <c>CombatantState</c> per character slot.
+/// <c>combatData</c> per character slot.
 /// </summary>
 /// <remarks>
 /// Reuses <see cref="CombatRecordReader"/> rather than re-describing the layout: this is the same

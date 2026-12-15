@@ -46,7 +46,7 @@ public static class ItemDropFlight {
 
     /// <summary>The icon's width and height at step <paramref name="step"/>.</summary>
     /// <remarks>
-    /// <c>(image-&gt;nWidth * i) / 0xf</c>. At the first drawn step (14) the icon is 14/15 of full
+    /// <c>(image-&gt;Width * i) / 0xf</c>. At the first drawn step (14) the icon is 14/15 of full
     /// size, and at the last (0) it is nothing — the item is absorbed rather than set down.
     /// </remarks>
     public static (double Width, double Height) SizeAt(double fullWidth, double fullHeight,

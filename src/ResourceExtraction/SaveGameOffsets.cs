@@ -37,9 +37,9 @@ public static class SaveGameOffsets {
     //           our model to match a reserved block.
     //   33      zone default camera heading            = our Rotation. Exact match.
     //
-    // 14/15/17 are the three bytes the reader already models on SaveGameSection0. They were
-    // once called bCombatExitRequest / nWorldLoopExitRequest / nPrevZoneId, but the first two names
-    // describe the world loop's reaction rather than the state: 14 is set to 1 only when EVERY
+    // 14/15/17 are the three bytes the reader already models on SaveGameSection0. The original's
+    // global_30016_combatExitRequest / global_30017 / previousZoneNumber; the first name describes
+    // the world loop's reaction rather than the state: 14 is set to 1 only when EVERY
     // active party member's condition[6] is set and to 2 when the arena kills the last
     // of them, and 15 == 1 means the loop exits to the next chapter (the original game mode 5).
     // Our reader's names are the accurate ones, so they win.
@@ -73,7 +73,7 @@ public static class SaveGameOffsets {
     public const int IsAutoTravelling = 50;  // Int16
 
     /// <summary>
-    /// The step counter inside the current 1600-unit movement cell — <c>nWorldStepTickCount</c>,
+    /// The step counter inside the current 1600-unit movement cell — <c>subTileStepCount</c>,
     /// a BYTE at body offset 52. Already parsed as
     /// <see cref="GameData.Resources.Data.SaveGameMovementData.SubTileStepCount"/>; this constant
     /// exists so the offset has a name for tooling that works on raw bodies.
@@ -86,14 +86,14 @@ public static class SaveGameOffsets {
     /// is what makes 52 and 53 trustworthy without a probe of their own.
     ///
     /// <para>Corroborated live the same day: after loading the chapter-3 save, whose
-    /// <c>nPrevZoneId</c> differs from its <c>nZoneId</c>, the original's running state read
-    /// <c>world_step_tick == 1</c> — the value <c>worldMove_resetStepTick()</c> writes on a zone
+    /// <c>previousZoneNumber</c> differs from its <c>currentZoneNumber</c>, the original's running state read
+    /// <c>tileBoundaryCrossed == 1</c> — the value <c>worldMove_resetStepTick()</c> writes on a zone
     /// change — while the chapter-1 save, whose two zone ids agree, read 0.</para>
     /// </remarks>
     public const int SubTileStepCount = 52;  // byte
 
     /// <summary>
-    /// <b>The cell-boundary flag</b> — <c>world_step_tick</c>, an Int16 at body offset 53, parsed as
+    /// <b>The cell-boundary flag</b> — <c>tileBoundaryCrossed</c>, an Int16 at body offset 53, parsed as
     /// <see cref="GameData.Resources.Data.SaveGameMovementData.TileBoundaryCrossed"/>.
     /// </summary>
     /// <remarks>
@@ -107,7 +107,7 @@ public static class SaveGameOffsets {
     public const int MapCameraZ = 55;  // Int32
 
     /// <summary>
-    /// The world step speed as it stood when the game last compared it — <c>nLastSeenStepSpeed</c>.
+    /// The world step speed as it stood when the game last compared it — <c>stepSize_3E6C</c>.
     /// </summary>
     /// <remarks>
     /// <b>Derived by instrumenting the reader, not counted by hand.</b> The extractor reaches these
@@ -124,7 +124,7 @@ public static class SaveGameOffsets {
     public const int LastSeenGridStride = 48;  // Int16
 
     /// <summary>
-    /// Int32. When the party last rested (<c>dwLastActionTimeSnapshot</c>) — exhaustion is measured
+    /// Int32. When the party last rested (<c>global_30006_time</c>) — exhaustion is measured
     /// from here, so leaving it unwritten loses how tired everyone is.
     /// </summary>
     public const int TimeSnapshot = 10;
@@ -135,12 +135,12 @@ public static class SaveGameOffsets {
     public const int TimerPool = 1460;        // 20 slots of {type u8, mode u8, key i16, time i32}
 
     /// <summary>
-    /// Int16 — <c>wPalEventMask</c>, which overworld spell palette effects are running.
+    /// Int16 — <c>activeSpellTimerFlags?</c>, which overworld spell palette effects are running.
     /// </summary>
     /// <remarks>
-    /// Immediately after the 160-byte timer pool, per <c>gstate.inc</c>: <c>nTimerEventPoolCount</c>
-    /// (1458), <c>aTimerEventPool</c> (1460, 160 bytes), then this. Corroborated by its neighbours
-    /// in the shipped saves — 1622/1624 are <c>nSpellMenuCasterSlot</c>/<c>nSpellMenuPreselect</c>,
+    /// Immediately after the 160-byte timer pool, per the game-state layout: <c>currentTimerAmount</c>
+    /// (1458), <c>expiry_timers</c> (1460, 160 bytes), then this. Corroborated by its neighbours
+    /// in the shipped saves — 1622/1624 are <c>partyMember</c>/<c>lastSpellSymbolFile</c>,
     /// which read a real party slot and spell in the played saves and exactly the -1/-1 sentinel
     /// the original game writes on a new game.
     ///
@@ -149,11 +149,11 @@ public static class SaveGameOffsets {
     /// </remarks>
     public const int PaletteEventMask = 1620;
 
-    /// <summary>The cast screen's remembered caster slot, Int16 — gstate.inc <c>nSpellMenuCasterSlot</c>.</summary>
+    /// <summary>The cast screen's remembered caster slot, Int16 — <c>partyMember</c>.</summary>
     /// <remarks>Read back as <c>SaveGameLightingStateData.PartyMember</c>; -1 is "none".</remarks>
     public const int CastMenuCasterSlot = 1622;
 
-    /// <summary>The cast screen's remembered school, Int16 — gstate.inc <c>nSpellMenuPreselect</c>.</summary>
+    /// <summary>The cast screen's remembered school, Int16 — <c>lastSpellSymbolFile</c>.</summary>
     /// <remarks>Read back as <c>SaveGameLightingStateData.LastSpellSymbolFile</c>; -1 is "none".</remarks>
     public const int CastMenuSchool = 1624;
     public const int TimerStride = 8;
@@ -223,25 +223,25 @@ public static class SaveGameOffsets {
     /// <summary>First actor's seven affliction ranks; 7 bytes each, in character-id order.</summary>
     /// <remarks>
     /// <b>0x2cc, not 0x2c5.</b> It read 709 until 2026-08-24, seven bytes early, because the reader
-    /// modelled <c>aSkillTrainRate</c> as two int16 and a pad rather than the six int16 the struct
+    /// modelled <c>skillStudyBonusPer52</c> as two int16 and a pad rather than the six int16 the struct
     /// declares. Character N therefore carried character N-1's ranks and character 0 carried seven
     /// bytes of the preceding array. The writer used the same constant, so every round trip agreed
     /// with itself — see TASK-203.
     ///
-    /// <para>Confirmed three ways: <c>gstate.inc</c> sums to <see cref="StateDataSize"/>; its other
+    /// <para>Confirmed three ways: the game-state fields sum to <see cref="StateDataSize"/>; its other
     /// offsets land on <see cref="PartyActors"/>, <see cref="TimerPoolCount"/> and
     /// <see cref="PaletteEventMask"/>; and the engine's rest gate indexes
-    /// <c>aSkillTrainRate + N + charSlot * 7</c> with a 1-BASED slot, which puts character 0 here.</para>
+    /// <c>skillStudyBonusPer52 + N + actorNumber_ * 7</c> with a 1-BASED slot, which puts character 0 here.</para>
     /// </remarks>
     public const int ActorStatusEffects = 0x2cc;
     public const int ActorStatusEffectsStride = 7;
     public const int ActorStatusEffectCount = 7;
 
     /// <summary>
-    /// The low event bitmap — <c>event_bitmap_lo[1063]</c>, one bit per id below 0x2134.
+    /// The low event bitmap — <c>global_flags[1063]</c>, one bit per id below 0x2134.
     /// </summary>
     /// <remarks>
-    /// <b>Derived by summing gstate.inc, not probed.</b> The struct totals to
+    /// <b>Derived by summing the game-state fields, not probed.</b> The struct totals to
     /// <see cref="StateDataSize"/> and its other offsets land on <see cref="PartyActors"/>,
     /// <see cref="TimerPoolCount"/>, <see cref="PaletteEventMask"/> and
     /// <see cref="ActorStatusEffects"/> — four independent agreements, which is what makes these
@@ -254,7 +254,7 @@ public static class SaveGameOffsets {
     public const int GlobalFlagsSize = 1063;
 
     /// <summary>
-    /// The high event bitmap — <c>event_bitmap_hi[50]</c>.
+    /// The high event bitmap — <c>global_flags2[50]</c>.
     /// </summary>
     /// <remarks>
     /// <b>Not a linear bitfield.</b> Ten flags per byte from a 16-bit-wrapped index; see

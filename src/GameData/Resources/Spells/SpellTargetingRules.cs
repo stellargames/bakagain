@@ -27,7 +27,7 @@ public static class SpellTargetingRules {
         ClearGround,
 
         /// <summary>
-        /// A dead actor — type 7, which only Final Rest carries. The cursor tests <c>CAF_DEAD</c>
+        /// A dead actor — type 7, which only Final Rest carries. The cursor tests <c>combatStatus_incapacitated</c>
         /// (combat_arena_disp_spell_action @0x62360), so a Grief-frozen enemy (incapacitated, not dead) is refused.
         /// </summary>
         DownedActor,

@@ -16,7 +16,7 @@ namespace BakAgain.Tests.Editor.Core {
     /// kill into a file whose own timeline had never fought them (TASK-619).
     ///
     /// <para><b>Why that is worse than a stale number:</b> the victims come back at zero health with
-    /// no <c>CAF_DEAD</c> flag, and <c>CombatEncounter.EnemiesAlive</c> counts the FLAG, not the
+    /// no <c>combatStatus_incapacitated</c> flag, and <c>CombatEncounter.EnemiesAlive</c> counts the FLAG, not the
     /// health — so they are counted as living, <c>IsOver()</c> never becomes true, and the party is
     /// trapped in a fight it can neither win nor leave. Found while playing: <c>walk/SAVE346</c> was
     /// written that way and its road to Silden is impassable (TASK-618 records the symptom).</para>
@@ -47,7 +47,7 @@ namespace BakAgain.Tests.Editor.Core {
         }
 
         /// <summary>
-        /// The combat-table half of the same leak (TASK-1190): a kill's CAF_DEAD record staged before
+        /// The combat-table half of the same leak (TASK-1190): a kill's combatStatus_incapacitated record staged before
         /// a load was written into the loaded timeline's next save, marking enemies dead that it never
         /// fought. The original cannot: <c>CopyGameToTempGam</c> (@0x41dae) copies the whole body over
         /// TEMP.GAM, where the fight wrote those records (SaveEncounterNpcsToTempGam @0x63265).

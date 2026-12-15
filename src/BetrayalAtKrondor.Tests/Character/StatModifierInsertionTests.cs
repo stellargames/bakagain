@@ -71,7 +71,7 @@ public class StatModifierInsertionTests {
     [Fact]
     public void ASpellStatusNeverExpiresThroughThisTable() {
         // No Expires bit, so Apply never consults ExpiresAt. The routine DOES store a value there
-        // (game_time << 1), and treating that as a deadline would give a lapse that drifts further
+        // (GameTimeIn2Seconds << 1), and treating that as a deadline would give a lapse that drifts further
         // away the longer the game has run.
         Assert.Equal(0,
             ActorStatModifiers.SpellStatusFlags & (int)ActorStatModifiers.ModifierFlags.Expires);

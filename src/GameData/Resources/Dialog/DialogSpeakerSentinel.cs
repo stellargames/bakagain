@@ -7,7 +7,7 @@ using System.Collections.Generic;
 /// "whoever is speaking right now" as often as it is a literal actor id.
 /// </summary>
 /// <remarks>
-/// <b>255 does not mean "nobody".</b> <c>ExecuteDialog</c> rewrites <c>record-&gt;wSpeaker_id</c> at
+/// <b>255 does not mean "nobody".</b> <c>ExecuteDialog</c> rewrites <c>record-&gt;actorNr</c> at
 /// the top of its record loop, before anything is drawn and before the name is looked up
 /// (ExecuteDialog @0x494bb):
 /// <code>
@@ -113,7 +113,7 @@ public sealed class DialogSpeakerSentinel {
         if (IsCombatSpeakerSlot(id)) {
             // *** 0xf0+n IS "whoever slot n holds", and it LATCHES like a literal id. ***
             // The original's ExecuteDialog @0x494bb reads dialogActorSlots[n], makes it the primary actor, and assigns
-            // kind+1 to BOTH wSpeaker_id and partySpeaker — so a later 0xff in the same
+            // kind+1 to BOTH actorNr and partySpeaker — so a later 0xff in the same
             // conversation follows the combatant this record named.
             int slot = id - FirstCombatSpeakerSlot;
             if (slotKinds == null || slot < 0 || slot >= slotKinds.Count) {
@@ -138,7 +138,7 @@ public sealed class DialogSpeakerSentinel {
         if (id > 0 && id <= LastPartyActorNumber) {
             PartySpeaker = id;
             // *** A LITERAL PARTY SPEAKER MOVES THE PRIMARY ACTOR TOO. *** The original's ExecuteDialog @0x494bb is
-            // `partySpeaker = wSpeaker_id; nEvtArgActor0 = partySpeaker - 1;`, so a later bare '@'
+            // `partySpeaker = actorNr; evtArgActor0 = partySpeaker - 1;`, so a later bare '@'
             // names whoever last spoke — "Locklear motioned up the road" makes the mender's "@
             // rummaged around" say Locklear (TASK-493). 0xfe reaches this branch too, as it does there.
             NewPrimaryActor = id - 1;

@@ -156,7 +156,7 @@ namespace BakAgain.Tests.Editor.World.Collision {
         }
 
         /// <summary>
-        /// The step onto a pit costs no time: the descent sets bCombatExitRequest, and the world
+        /// The step onto a pit costs no time: the descent sets global_30016_combatExitRequest, and the world
         /// loop then skips phase 2 and AdvanceGameTimeAndHourlyUpkeep for that step (MainGameLoop @0x6c1da,
         /// the original's worldCross_pitDescent @0x79ae0). The port charged the quarter step (TASK-1112 row 8).
         /// </summary>

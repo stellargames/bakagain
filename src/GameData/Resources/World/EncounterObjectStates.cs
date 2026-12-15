@@ -9,10 +9,9 @@ namespace GameData.Resources.World;
 /// <c>WriteObjectToTempGam</c>.</para>
 ///
 /// <para><b>Where the block is, and why that is worth stating.</b> The original addresses it with a
-/// chain of macros, each based on the end of the previous region
-/// (<c>GAM_ENC_OBJ_STATE</c> -> <c>GAM_ENC_VISITED_TIME(700)</c> -> <c>GAM_ENC_FOUGHT_TIME(700)</c>
-/// -> <c>GAM_ENC_ROSTER(700)</c> -> <c>GAM_OBJFIXED_LOCATION(20) + 0x28</c> ->
-/// <c>GAM_ENCOUNTER_TABLE + sizeof(EncounterTable)</c> -> <c>sizeof(GameState)</c>). Walking that
+/// chain of offsets, each based on the end of the previous region (object states -> visited
+/// times (700) -> fought times (700) -> encounter rosters (700) -> the fixed-object location
+/// cache (20 entries + 0x28) -> <c>dungeonAutomapVisited</c> (1640 bytes) -> the game state). Walking that
 /// chain puts the block at <see cref="BodyOffset"/> and puts the block AFTER it exactly where our
 /// independently-measured <c>StateDataSize + WorldDataSize</c> already said the combatant pool
 /// starts — two derivations meeting at 0x90e7, which is what makes this offset trustworthy rather
@@ -93,8 +92,8 @@ public sealed class EncounterObjectStates {
             int at = IndexOf(refPair, recordIndex, slot);
             if (_entries[at].Kind == KindRoaming) {
                 // *** THE POSE SURVIVES. *** The original assigns the kind word and nothing else —
-                // `p5x7x12bytes[base + j].wKind_state = 0x400;` (rgnEnc_roamingSlotsToPlaced,
-                // @0x75c1b), leaving pose.nWorld_x_offset/nWorld_y_offset/nFacing untouched.
+                // `p5x7x12bytes[base + j].kindState = 0x400;` (rgnEnc_roamingSlotsToPlaced,
+                // @0x75c1b), leaving pose.xPosition/yPosition/zRotation untouched.
                 // Going through Write() here replaced the WHOLE entry and blanked all three, so a
                 // roaming actor that had a real pose became a body at offset (0,0) — and offset zero
                 // from the party's tile IS the tile origin. That is TASK-558: five corpses in the
@@ -131,7 +130,7 @@ public sealed class EncounterObjectStates {
         /// Kind in the high byte, state flags in the low byte.
         /// </summary>
         /// <remarks>
-        /// The original tests it as <c>(wKind_state &amp; 0xff08) >> 8 == 3</c>, which after the
+        /// The original tests it as <c>(kindState &amp; 0xff08) >> 8 == 3</c>, which after the
         /// shift is just the high byte — the <c>0x08</c> in the mask cannot survive it. So the kind
         /// is <see cref="Kind"/> and the low byte is carried untouched.
         /// </remarks>

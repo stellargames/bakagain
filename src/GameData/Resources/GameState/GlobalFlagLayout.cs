@@ -32,10 +32,10 @@ public static class GlobalFlagLayout {
     /// </remarks>
     public const int HighFlagsPerByte = 10;
 
-    /// <summary>Bytes the high bitmap occupies — <c>event_bitmap_hi[50]</c>.</summary>
+    /// <summary>Bytes the high bitmap occupies — <c>global_flags2[50]</c>.</summary>
     public const int HighByteCount = 50;
 
-    /// <summary>Bytes the low bitmap occupies — <c>event_bitmap_lo[1063]</c>.</summary>
+    /// <summary>Bytes the low bitmap occupies — <c>global_flags[1063]</c>.</summary>
     public const int LowByteCount = 1063;
 
     /// <summary>Whether an id is a plain low-bitmap flag.</summary>

@@ -13,7 +13,7 @@ using Xunit;
 /// </summary>
 /// <remarks>
 /// <b>How the original reaches it.</b> <c>renderEncounterEnemySprite</c> sets
-/// <c>shapeId = gidEntityCount + creatureNumber</c> and draws through the ordinary entity
+/// <c>typeId = gidEntityCount + creatureNumber</c> and draws through the ordinary entity
 /// path. <c>worldItemIndexToPtr</c> walks the shape-table SLOTS subtracting each one's count
 /// (worldItemIndexToPtr @0x3165c), and <c>resource_loadZoneDataFiles</c> fills slot 0 from the zone's own <c>Z##.TBL</c> and
 /// slot 1 from <c>combat.tbl</c> (resource_loadZoneDataFiles @0x7313b). The zone's GID block has one proximity zone per

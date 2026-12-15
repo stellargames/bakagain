@@ -18,7 +18,7 @@ namespace GameData.Resources.World;
 ///
 /// <para><b>What counts as watching:</b> <c>anyHostileActorInView_impl</c> rebuilds the visible-entry
 /// list and returns 1 for the first entry that is an encounter actor
-/// (<c>shapeId == gidEntityCount</c>) whose state kind is 3 —
+/// (<c>typeId == gidEntityCount</c>) whose state kind is 3 —
 /// <c>worldItemIsHostileActor</c>, which is <see cref="EncounterObjectStates.KindRoaming"/>.
 /// A standing guard or a corpse does not stop you sleeping; something on the move does.</para>
 ///

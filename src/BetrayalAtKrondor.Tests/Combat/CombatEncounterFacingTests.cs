@@ -57,7 +57,7 @@ public class CombatEncounterFacingTests {
 
     [Fact]
     public void ADeadCombatantDoesNotTurn() {
-        // anim0_if_not_dead returns first for CAF_DEAD.
+        // anim0_if_not_dead returns first for combatStatus_incapacitated.
         var encounter = new CombatEncounter();
         var corpse = new Combatant { X = 0, Y = 0, Flags = CombatantFlags.Dead, FacingOctant = 0 };
         encounter.Enemies.Add(corpse);

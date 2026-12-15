@@ -67,8 +67,8 @@ public static class KeywordAvailability {
         /// <c>condition &lt; 100</c>, across every active party member (party_surveyArmourAndOptionallyRepair @0x40a60).
         ///
         /// <para>Which is why an armourer has something to say. The same routine does the repairing
-        /// when its third argument is set — and it writes the count to <c>lEvtArgValue</c> and
-        /// MULTIPLIES <c>lEvtArgGoldCost</c> by it, so the price quoted is per damaged piece. That
+        /// when its third argument is set — and it writes the count to <c>global_30015</c> and
+        /// MULTIPLIES <c>global_30014_money?</c> by it, so the price quoted is per damaged piece. That
         /// half is not modelled here; it belongs with whoever builds the repair service.</para>
         /// </remarks>
         PartyHasDamagedArmour,
@@ -212,11 +212,11 @@ public static class KeywordAvailability {
     /// report themselves unevaluated rather than guessing.
     /// </param>
     /// <param name="spellsKnownWord">
-    /// Owyn's <c>spellsKnown[i]</c> for a ZERO-BASED word index. Null when unavailable.
+    /// Owyn's <c>knownSpells[i]</c> for a ZERO-BASED word index. Null when unavailable.
     /// </param>
     /// <remarks>
     /// <b>Not a (character, spell) lookup.</b> Both spell gates read
-    /// <c>characters[CHR_OWYN].spellsKnown[n] &amp; mask</c> with the character fixed in the code —
+    /// <c>actor_Owyn.knownSpells[n] &amp; mask</c> with the character fixed in the code —
     /// so the case's <see cref="SpecialCase.First"/> is the WORD, one-based, and
     /// <see cref="SpecialCase.Second"/> the mask. Reading First as a character id (as this did when
     /// first written) asks the wrong question of the wrong table.
@@ -293,7 +293,7 @@ public static class KeywordAvailability {
                 // The id is the literal operand of CountItemInWholeParty, resolved 2026-08-25.
                 return partyCarriesItem == null ? null : !partyCarriesItem(special.First);
             case Requirement.SpellNotKnown:
-                // First is the ONE-BASED spellsKnown word; the mask is Second.
+                // First is the ONE-BASED knownSpells word; the mask is Second.
                 return spellsKnownWord == null
                     ? null
                     : (spellsKnownWord(special.First - 1) & special.Second) == 0;

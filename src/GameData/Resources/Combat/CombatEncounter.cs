@@ -129,7 +129,7 @@ public sealed class CombatEncounter {
     /// <summary>Living combatants on the opposing side.</summary>
     /// <remarks>
     /// <b>A deliberate deviation (TASK-618, owner 2026-10-17):</b> an enemy at 0 health counts as
-    /// gone even without the Dead flag. The original tests only CAF_DEAD, and five shipped encounters
+    /// gone even without the Dead flag. The original tests only combatStatus_incapacitated, and five shipped encounters
     /// (315, 426, 558, 631, 643) field a 0/0 roster slot loaded ready, which made them unwinnable
     /// (and 180 was found carrying one in a save; TASK-618).
     /// </remarks>
@@ -168,7 +168,7 @@ public sealed class CombatEncounter {
     /// </summary>
     /// <remarks>
     /// <b>The dead count.</b> <c>HasAnyoneReachedTheExit</c> tests only
-    /// <c>charSlot != 0 &amp;&amp; gridY &gt;= exitRow</c> (HasAnyoneReachedTheExit @0x2f83b), and a fallen member keeps
+    /// <c>actorNumber_ != 0 &amp;&amp; y_on_grid &gt;= exitRow</c> (HasAnyoneReachedTheExit @0x2f83b), and a fallen member keeps
     /// both (<c>handleActorDeath</c>, @0x5f5f6). The port skipped the dead until the
     /// 2026-11-19 trap audit, on reasoning with no source line behind it.
     /// </remarks>
@@ -219,12 +219,12 @@ public sealed class CombatEncounter {
             // *** TWO LOOPS, AND ONLY THE PARTY'S SKIPS THE DEAD. *** combat_actor_refresh_all_stats
             // readies a party-side actor only when it is neither dead nor fled (combat_actor_refresh_all_stats @0x5e095);
             // combatenc_begin_round_reset_flags readies every enemy, corpses included (@0x640ff). A
-            // death only ORs CAF_DEAD (handleActorDeath @0x5f5f6), so a corpse keeps whatever Ready it had: a dead
+            // death only ORs combatStatus_incapacitated (handleActorDeath @0x5f5f6), so a corpse keeps whatever Ready it had: a dead
             // enemy reads Ready|Dead in the original too. CanAct excludes the dead either way (TASK-959).
             bool partySide = Party.Contains(c);
             if (!partySide || (c.Flags & (CombatantFlags.Dead | CombatantFlags.Fleeing)) == 0) {
                 c.Flags |= CombatantFlags.Ready;
-                // Both loops clear CAF_DEFEND_CMD and nothing else. This used to clear "Defending",
+                // Both loops clear combatStatus_defendStance and nothing else. This used to clear "Defending",
                 // which was numbered 0x10 — the FLEE bit — so a routing monster had its decision
                 // wiped every round and never left the field.
                 c.Flags &= ~CombatantFlags.DefendCommand;
@@ -345,9 +345,9 @@ public sealed class CombatEncounter {
         if (combatant.IsPartyMember) {
             LastFallenMember = combatant;
         }
-        // The target is left as it stands: handleActorDeath never writes inner->target
+        // The target is left as it stands: handleActorDeath never writes pCombatData->targetActor_
         //. A corpse cannot act on it, and the attacker count skips it on
-        // CAF_DEAD (combat_selectTargetByCriterion @0x64ff6). TASK-962.
+        // combatStatus_incapacitated (combat_selectTargetByCriterion @0x64ff6). TASK-962.
 
         if (grid != null) {
             // Occupancy goes; terrain stays exactly as it was.

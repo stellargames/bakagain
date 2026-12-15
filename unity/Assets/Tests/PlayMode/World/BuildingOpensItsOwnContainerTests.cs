@@ -156,7 +156,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>
         /// A right-click describes the building by its examine index, handed to dialog 0x60 in
-        /// nEvtArgCount (handle_Building @0x76b39) - Var 0, global 30000, which is what 0x60's arms test.
+        /// global_30000_evtArgCount (handle_Building @0x76b39) - Var 0, global 30000, which is what 0x60's arms test.
         /// The port wrote 30011, so every building was described by arm 0, "Private residence"
         /// (TASK-1123: the Crossroads Shop).
         /// </summary>

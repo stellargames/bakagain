@@ -7,7 +7,7 @@ namespace BakAgain.Book {
     /// </summary>
     /// <remarks>
     /// The original resumes from a pointer, skipping the spaces after the break
-    /// (<c>pResumeSave</c>, the original's bookText_layoutAndRenderLine @0x4d09f), and lays the rest out with the new page's geometry.
+    /// (<c>resumeTextPos</c>, the original's bookText_layoutAndRenderLine @0x4d09f), and lays the rest out with the new page's geometry.
     /// Resuming by line number re-wrapped the whole paragraph against the new page and skipped N
     /// lines; page 1's drop cap had wrapped it differently, so C21's page 2 lost "the".
     /// </remarks>

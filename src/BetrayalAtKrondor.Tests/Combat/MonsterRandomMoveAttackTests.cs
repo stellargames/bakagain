@@ -12,7 +12,7 @@ using Xunit;
 /// names, and only MonsterTurnRoutines had a caller (MonsterTurnResolver dispatches
 /// WalkRandomTileThenAttackOrBrace to it). These moved onto the survivor.
 ///
-/// <para>The duplicate was not useless: it had IDENTIFIED the post-move guard's flag as CAF_DEAD
+/// <para>The duplicate was not useless: it had IDENTIFIED the post-move guard's flag as combatStatus_incapacitated
 /// where the survivor said only "the creature's second flag". That identification was carried
 /// across before deleting it — a duplicate can hold the better note as easily as the worse one.</para>
 /// </remarks>
@@ -57,7 +57,7 @@ public class MonsterRandomMoveAttackTests {
 
     [Fact]
     public void ACreatureThatDIEDDuringItsOwnWalkDoesNotAttack() {
-        // Flag 2 is CAF_DEAD, and this guard exists only in the 1.02 CD build — the floppy attacks
+        // Flag 2 is combatStatus_incapacitated, and this guard exists only in the 1.02 CD build — the floppy attacks
         // regardless. Porting the floppy behaviour gives these creatures a free action every turn.
         Assert.False(MonsterTurnRoutines.ActsAfterMoving(secondFlagSet: true));
         Assert.True(MonsterTurnRoutines.ActsAfterMoving(secondFlagSet: false));

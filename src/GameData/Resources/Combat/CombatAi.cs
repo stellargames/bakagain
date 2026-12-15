@@ -105,7 +105,7 @@ public enum AiAction {
 
     /// <summary>
     /// Raise a guard and end the turn — <c>combat_defend</c> (@0x64201), which
-    /// sets <c>CAF_PARRY</c> and clears <c>CAF_READY</c>.
+    /// sets <c>combatStatus_defending</c> and clears <c>combatStatus_mayAct</c>.
     /// </summary>
     /// <remarks>
     /// <b>Added because the routines genuinely produce it and this enum could not say so.</b>
@@ -271,7 +271,7 @@ public static class CombatAi {
     /// preempts everything, then a per-class routine may take over, and only what is left falls
     /// through the spellcast → shoot → melee cascade.
     /// </remarks>
-    /// <param name="isFleeing">CAF_FLEE, as left by the morale check that runs before this.</param>
+    /// <param name="isFleeing">combatStatus_fleeing, as left by the morale check that runs before this.</param>
     public static AiAction ChooseAction(int classId, bool isFleeing, bool canCastSpells, bool canShoot) {
         if (isFleeing) {
             return AiAction.Flee;
@@ -506,12 +506,12 @@ public static class CombatAi {
     /// <remarks>
     /// <b>The original never walks at the target.</b> <c>combatai_*</c> target selection
     /// (<c>combat_selectTargetByCriterion</c> @0x64ff6) computes an approach cell and stores it in
-    /// <c>inner-&gt;dest</c>:
+    /// <c>pCombatData-&gt;target_x/y_on_grid_</c>:
     /// <code>
-    /// approachX = target.gridX + (target.gridX &lt; actor.gridX ?  1 : -1);
-    /// approachY = target.gridY + (target.gridY &lt; actor.gridY ?  1 : -1);
-    /// dest = !blocked(approachX, target.gridY) ? (approachX, target.gridY)
-    ///                                          : (target.gridX, approachY);
+    /// approachX = target.x_on_grid + (target.x_on_grid &lt; actor.x_on_grid ?  1 : -1);
+    /// approachY = target.y_on_grid + (target.y_on_grid &lt; actor.y_on_grid ?  1 : -1);
+    /// dest = !blocked(approachX, target.y_on_grid) ? (approachX, target.y_on_grid)
+    ///                                          : (target.x_on_grid, approachY);
     /// </code>
     /// The x-adjacent cell on the actor's own side is preferred; the y-adjacent one is the fallback.
     /// A cell the ACTOR is already standing on counts as available — it reads as blocked only
@@ -548,7 +548,7 @@ public static class CombatAi {
     /// <code>
     /// r = RND(100);
     /// if (r > 0x19) { combatenc_ai_attempt_melee(actor); return; }
-    /// combat_defend(actor);      /* set CAF_PARRY, clear CAF_READY */
+    /// combat_defend(actor);      /* set combatStatus_defending, clear combatStatus_mayAct */
     /// </code>
     /// so **a quarter of the time it raises its guard instead**, spending the turn without swinging.
     /// A port that attacks on every adjacent turn makes every melee enemy a third again as
@@ -572,8 +572,8 @@ public static class CombatAi {
     /// <code>
     /// if (GridCellIsBlocked(approachX, tile_y) == 0 ||
     ///     GridCellIsBlocked(tile_x, approachY) == 0 ||
-    ///     (actor-&gt;inner-&gt;gridX == approachX &amp;&amp; actor-&gt;inner-&gt;gridY == tile_y) ||
-    ///     (actor-&gt;inner-&gt;gridX == tile_x   &amp;&amp; actor-&gt;inner-&gt;gridY == approachY)) {
+    ///     (actor-&gt;pCombatData-&gt;x_on_grid == approachX &amp;&amp; actor-&gt;pCombatData-&gt;y_on_grid == tile_y) ||
+    ///     (actor-&gt;pCombatData-&gt;x_on_grid == tile_x   &amp;&amp; actor-&gt;pCombatData-&gt;y_on_grid == approachY)) {
     ///     ... consider this candidate ...
     /// }
     /// </code>

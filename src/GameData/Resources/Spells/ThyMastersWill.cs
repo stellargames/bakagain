@@ -11,7 +11,7 @@ namespace GameData.Resources.Spells;
 /// Status 0xc has no reader anywhere in the source, so it is not modelled.
 /// </remarks>
 public static class ThyMastersWill {
-    /// <summary><c>pSpell->nEffect_kind</c> for this spell.</summary>
+    /// <summary><c>pSpell->animationEffectType</c> for this spell.</summary>
     public const int EffectKind = 18;
 
     public const int FirstAffectedCreatureType = 0x29;

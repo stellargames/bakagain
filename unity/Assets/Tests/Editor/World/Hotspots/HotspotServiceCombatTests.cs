@@ -60,7 +60,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
                 : new SetFlagEffect { Flag = postEventFlag, Set = true },
         };
 
-        // The story flag a Comb hotspot guards — the original's wEvent_key_post, which our extractor
+        // The story flag a Comb hotspot guards — the original's setOnFireKey, which our extractor
         // reads into OnFire at the same offset.
         private const int PostEventFlag = 8100;
         private const int HotspotIndex = 3;
@@ -131,7 +131,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             rig.Session.GetGlobalValue(HotspotRules.EncounterFoughtKey(EncounterNumber)) ?? 0;
 
         /// <summary>
-        /// The entry line's wording follows the surprise roll: dialog Var 0 (<c>nEvtArgCount</c>) is 0
+        /// The entry line's wording follows the surprise roll: dialog Var 0 (<c>global_30000_evtArgCount</c>) is 0
         /// when the party got the drop, 1 when the roll failed and 2 when they were not here recently,
         /// written before the record plays (combTrigger_phase2 @0x7409d). Dialog 21 branches on it, so
         /// left stale it told the player they had the drop on fights where the enemy moved first.
@@ -344,7 +344,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             }
 
             foreach (int type in new[] { 2, 3 }) {
-                // Already refused before TASK-930: charSlot 0 (combat_arena_disp_spell_action @0x62360), which every summon has.
+                // Already refused before TASK-930: actorNumber_ 0 (combat_arena_disp_spell_action @0x62360), which every summon has.
                 (Rig rig, CombatEncounter fight, Combatant acting) = ArmedFight(type);
                 acting.X = 2; acting.Y = 2;
                 fight.Party.Add(Bystander(0, 3, 3));
@@ -510,7 +510,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         public void ASummonItemHoldsTheTurnUntilItsTileIsPicked_AndNothingElseAnswersMeanwhile() {
             // The item summons pick their tile inside the pack's dispatch (combat_summon_creature(id, 1) ->
             // combat_pick_summon_tile, the original's combat_arena_resume_dispatch @0x61b6c, @0x6758f), a loop that draws only the
-            // tile marker and takes only a tile; case 22 clears CAF_READY after it (combat_arena_show_message_by_id @0x61f79).
+            // tile marker and takes only a tile; case 22 clears combatStatus_mayAct after it (combat_arena_show_message_by_id @0x61f79).
             // Live with Eliaem's Heart: Owyn's green square stayed up, E#0's cell had no marker, and the
             // placement ended Owyn's turn. The port spent the turn at the pack's close, so the next
             // member's melee preview drew its yellow ring during the pick.
@@ -551,7 +551,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         public void AnArmedItemThatActsOnItsTargetSpendsTheTurn() {
             // Case 22 of combat_arena_show_message_by_id: after combat_arena_suspend_char_screen returns
             // (its resume_dispatch ran the item's pick and effect, the original's combat_arena_resume_dispatch @0x61b6c), a use that armed no
-            // spell clears CAF_READY (combat_arena_show_message_by_id @0x61f79). Live: the Idol of Lassur on E#0 left Owyn's flags
+            // spell clears combatStatus_mayAct (combat_arena_show_message_by_id @0x61f79). Live: the Idol of Lassur on E#0 left Owyn's flags
             // 0x00 and the turn went to Locklear; the port kept Owyn ready.
             (Rig rig, CombatEncounter fight, Combatant acting) = PartyTurn();
             Combatant enemy = fight.Enemies[0];
@@ -722,7 +722,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         public void EscapeEndsAnItemsPick_NothingIsTaken_AndTheTurnIsSpent() {
             // combatTargetingLoop ends on menuResult == 1, Escape's scancode (@0x61a67), with
             // no target, so resume_dispatch returns before inventory_consumeOneOfKind (combat_arena_resume_dispatch @0x61b6c) and
-            // case 22 then clears CAF_READY (combat_arena_show_message_by_id @0x61f79).
+            // case 22 then clears combatStatus_mayAct (combat_arena_show_message_by_id @0x61f79).
             (Rig rig, CombatEncounter fight, Combatant acting) = PartyTurn();
             Combatant enemy = fight.Enemies[0];
             rig.Service.UseCombatItemForTest(0x0c);
@@ -901,7 +901,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void BlackNimbusMarksACrystalInCyan_AndAnEmptyCellIsNeitherMarkedNorCastAt() {
-            // Type 8 takes a cell whose grid combatant is a crystal, paged_id 7 or 8 (combat_arena_disp_spell_action @0x62360);
+            // Type 8 takes a cell whose grid combatant is a crystal, type 7 or 8 (combat_arena_disp_spell_action @0x62360);
             // anywhere else is invalid, stateA -1 and move cost 1000 (combat_arena_disp_spell_action @0x62360), so no marker and
             // the click is not acted on (combat_arena_resolve_menu_action @0x626ca). Over a crystal the click casts with no actor
             // (combat_arena_resolve_menu_action @0x626ca).
@@ -1492,7 +1492,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             Assert.AreEqual(travellingAfter, rig.Session.IsAutoTravelling);
         }
 
-        /// <summary>TASK-1221: the original writes each enemy's whole CombatantState when the party gets
+        /// <summary>TASK-1221: the original writes each enemy's whole combatData when the party gets
         /// away (SaveEncounterNpcsToTempGam @0x63265) and reads it back on the next fight (combatenc_load_encounter_actors @0x6306d), so a routed or
         /// poisoned enemy stays so. The port kept only Dead.</summary>
         [Test]
@@ -2136,7 +2136,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
     [Test]
     public void OnlyTheTemplatesOwnActorCountIsPlaced() {
-        // The original's placeEncounterActors @0x75359 places j < pTmpl->pActors[0].kind (the setup's SlotCount), however many of the
+        // The original's placeEncounterActors @0x75359 places j < pTmpl->slotCount (the setup's SlotCount), however many of the
         // seven roster slots are live. The port placed all seven, so slots past the count came up as
         // creature 0: never drawn (no sprite), yet in the placed list the camp check walks (TASK-1238).
         Rig rig = PlacementRig();
@@ -2158,7 +2158,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
     [Test]
     public void ADEADRosterActorIsNeverSeededAndSoNeverPlaced() {
         // *** DEAD IS A FLAG, NOT A HEALTH OF ZERO. *** placeEncounterActors reads the
-        // combat record and tests inner.flags & CAF_DEAD (placeEncounterActors @0x75359); it never looks at a stat.
+        // combat record and tests pCombatData->combatStatus_ & combatStatus_incapacitated (placeEncounterActors @0x75359); it never looks at a stat.
         // This used to pass `health: 0` and so asserted a rule the game does not have — and the port
         // implemented that rule, which called every un-rolled monster dead and seeded nothing.
         // Measured on dir.G01/SAVE07: the original seeded three slots of the party's ref-pair and we
@@ -2633,8 +2633,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
     /// A CORPSE CANNOT SWING, AND CANNOT BE WALKED BY A CLICK. (TASK-562)
     /// </summary>
     /// <remarks>
-    /// <b>The dead actor keeping Ready is faithful</b> -- the original's kill sets CAF_DEAD and
-    /// leaves CAF_READY alone (handleActorDeath @0x5f5f6), exactly as <c>CombatEncounter.Kill</c> does.
+    /// <b>The dead actor keeping Ready is faithful</b> -- the original's kill sets combatStatus_incapacitated and
+    /// leaves combatStatus_mayAct alone (handleActorDeath @0x5f5f6), exactly as <c>CombatEncounter.Kill</c> does.
     /// The original refuses at the point the ACTING actor is chosen: a dead <c>pCurrentActor</c>
     /// never becomes <c>pActingActor</c> (combat_actor_pick_next @0x5e209). <c>ResolveCombatTargetClick</c> is
     /// where our architecture reaches that same predicate, and it was the one of three sibling

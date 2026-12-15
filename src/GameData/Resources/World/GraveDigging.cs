@@ -162,10 +162,10 @@ public static class GraveDigging {
     /// does <c>disposeContainer(record)</c> — the paired free — then **re-reads the
     /// record immediately afterwards**, because the spawn may have rewritten it:
     /// <code>
-    /// disposeContainer(actor_record);            /* flush + free */
-    /// actor_record = 0;
+    /// disposeContainer(inventory);            /* flush + free */
+    /// inventory = 0;
     /// if (hotspot_dispatchTypeAtPoint(7, x, y, &amp;extra) != 0) { ... }
-    /// actor_record = GetContainerAtLocation(zone, pos_x, pos_y);  /* re-read */
+    /// inventory = GetContainerAtLocation(zone, pos_x, pos_y);  /* re-read */
     /// </code>
     /// The grave is not taken off the field by this; the same routine flushes the record again on
     /// every exit path, trap or no trap.

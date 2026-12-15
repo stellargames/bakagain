@@ -12,8 +12,8 @@ namespace BakAgain.Tests.Editor.Combat {
     /// An enemy that died in an earlier attempt at the same encounter is fielded dead (TASK-1061).
     /// </summary>
     /// <remarks>
-    /// combatenc_load_encounter_actors copies each roster actor's whole saved CombatantState into the
-    /// arena (combatenc_load_encounter_actors @0x6306d) and resets only its target (combatenc_load_encounter_actors @0x6306d), so the flags byte, CAF_DEAD
+    /// combatenc_load_encounter_actors copies each roster actor's whole saved combatData into the
+    /// arena (combatenc_load_encounter_actors @0x6306d) and resets only its target (combatenc_load_encounter_actors @0x6306d), so the flags byte, combatStatus_incapacitated
     /// included, is what the fight starts with. Measured in the original on the c49 barn save: Nago
     /// read flags 0x03, never acted, and the fight ended when his three warriors fell.
     /// </remarks>
@@ -48,7 +48,7 @@ namespace BakAgain.Tests.Editor.Combat {
         public void ASavedDeadEnemyIsFieldedDead() {
             var (_, fight) = Fight();
 
-            Assert.IsTrue(fight.Enemies[0].IsDead, "CAF_DEAD in the saved record");
+            Assert.IsTrue(fight.Enemies[0].IsDead, "combatStatus_incapacitated in the saved record");
             Assert.IsFalse(fight.Enemies[1].IsDead, "a live record stays live");
         }
 
@@ -56,7 +56,7 @@ namespace BakAgain.Tests.Editor.Combat {
         /// A saved corpse's fall is not played again when the encounter is re-engaged (TASK-1181).
         /// </summary>
         /// <remarks>
-        /// combat_arena_mode_enter gives a CAF_DEAD enemy the death run's last frame, no wait
+        /// combat_arena_mode_enter gives a combatStatus_incapacitated enemy the death run's last frame, no wait
         /// (combat_arena_mode_enter @0x5f2c0, the original's combat_actor_anim_spr1_alt @0x5ef2d and startCreatureBitmapAnimation @0x5ec23), and outside a trap grid never places or
         /// registers it (combat_actor_place_on_free_tile @0x5c3f4), so the original does not draw it at all. Measured on the
         /// p145 save after a retreat: npc flags 0x03, three figures from the first frame.

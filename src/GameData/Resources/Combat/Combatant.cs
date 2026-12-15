@@ -34,8 +34,8 @@ public enum CombatantFlags {
     Dead = 0x02,
 
     /// <summary>
-    /// The Defend command was ordered this round — <c>CAF_DEFEND_CMD</c>. <b>This is the bit the
-    /// round reset clears</b> (<c>flags &amp;= ~CAF_DEFEND_CMD</c>), which is what makes Defend last
+    /// The Defend command was ordered this round — <c>combatStatus_defendStance</c>. <b>This is the bit the
+    /// round reset clears</b> (<c>flags &amp;= ~combatStatus_defendStance</c>), which is what makes Defend last
     /// exactly one round.
     /// </summary>
     /// <remarks>
@@ -44,15 +44,15 @@ public enum CombatantFlags {
     /// </remarks>
     DefendCommand = 0x04,
 
-    /// <summary>Parrying — <c>CAF_PARRY</c>. Raises an attacker's roll by 20, and is cleared the
+    /// <summary>Parrying — <c>combatStatus_defending</c>. Raises an attacker's roll by 20, and is cleared the
     /// moment this combatant is picked to act again, so it lasts exactly one round.</summary>
     /// <remarks>0x08, verified: <c>combat_defend</c> @0x64201 sets exactly this bit.</remarks>
     Parry = 0x08,
 
-    /// <summary>Routed: heading for the edge of the field to leave the battle — <c>CAF_FLEE</c>.</summary>
+    /// <summary>Routed: heading for the edge of the field to leave the battle — <c>combatStatus_fleeing</c>.</summary>
     /// <remarks>
     /// <b>0x10, and this was modelled as 0x20 until 2026-08-22.</b> 0x10 held a speculative
-    /// <c>Defending</c> and 0x20 is really <c>CAF_POISON</c>. Not cosmetic:
+    /// <c>Defending</c> and 0x20 is really <c>combatStatus_poisoned</c>. Not cosmetic:
     /// <see cref="CombatEncounter.BeginRound"/> cleared <c>Defending</c> — i.e. this bit — so a
     /// monster that had decided to rout would have had the decision wiped at the next round
     /// boundary and gone back to fighting. The round reset clears
@@ -60,12 +60,12 @@ public enum CombatantFlags {
     /// </remarks>
     Fleeing = 0x10,
 
-    /// <summary>Poisoned — <c>CAF_POISON</c>. Read by <see cref="PoisonTick"/> at the end of the
+    /// <summary>Poisoned — <c>combatStatus_poisoned</c>. Read by <see cref="PoisonTick"/> at the end of the
     /// bearer's own turn.</summary>
     Poisoned = 0x20,
 
     /// <summary>
-    /// Knocked back — <c>CAF_KNOCKBACK</c>, which is also the <b>hit-reaction</b> state.
+    /// Knocked back — <c>combatStatus_hitReaction</c>, which is also the <b>hit-reaction</b> state.
     /// </summary>
     /// <remarks>
     /// No longer "here for the bit": <c>markActorHit</c> @0x6157d sets it together with a 2-tick
@@ -75,7 +75,7 @@ public enum CombatantFlags {
     /// </remarks>
     Knockback = 0x40,
 
-    /// <summary>Summoned by the AI — <c>CAF_AI_SUMMON</c>. Here for the bit; nothing reads it yet.</summary>
+    /// <summary>Summoned by the AI — <c>combatStatus_notRosterMember</c>. Here for the bit; nothing reads it yet.</summary>
     AiSummon = 0x80,
 }
 
@@ -117,14 +117,14 @@ public sealed class Combatant {
     public CombatantFlags Flags { get; set; } = CombatantFlags.Ready;
 
     /// <summary>The quarrel kind this member last picked on the shoot menu this fight
-    /// (<c>selectedMenuCmd</c>, read fresh from P1.DAT, which ships 0, at each fight).</summary>
+    /// (<c>menuSelectedItem</c>, read fresh from P1.DAT, which ships 0, at each fight).</summary>
     public int RememberedQuarrelKind { get; set; }
 
     /// <summary>When this combatant died in the fight, counting from 1; 0 while alive. Falls play in
     /// this order, each after the last (handleActorDeath @0x5f5f6; TASK-1125 #2).</summary>
     public int DeathOrder { get; set; }
 
-    /// <summary>Which spell school this combatant's cast screen opens on — <c>spellSchool</c>.</summary>
+    /// <summary>Which spell school this combatant's cast screen opens on — <c>castSymbolFile</c>.</summary>
     /// <remarks>
     /// <b>The combatant remembers, not the party.</b> <c>UI_Cast_Spell</c> reads it on open
     /// and writes it back on close (UI_Cast_Spell @0x69a97), and takes that branch precisely because
@@ -132,7 +132,7 @@ public sealed class Combatant {
     /// (<c>CastMenuSelection.OpeningSchool</c>) is left untouched, so browsing schools mid-fight
     /// cannot change what the travel screen opens on, or the reverse.
     ///
-    /// <para>Starts at 0 because <c>CombatantState</c> is zeroed when the arena is built, and 0 is a
+    /// <para>Starts at 0 because <c>combatData</c> is zeroed when the arena is built, and 0 is a
     /// school <c>SPELL.DAT</c> offers — the field default of 5 is one of the two schools that
     /// layout disables.</para>
     /// </remarks>
@@ -197,7 +197,7 @@ public sealed class Combatant {
     /// (Spell_HealTarget @0x682f3, drawn as its magnitude in pens <c>0xEF - frames</c>, the original's drawFloatingCombatNumber @0x5d6dd),
     /// null for none.</summary>
     /// <remarks>
-    /// <c>applyDamageToActor</c> (@0x5f852) sets <c>dmgFloatValue</c>/<c>dmgFloatFrames</c>
+    /// <c>applyDamageToActor</c> (@0x5f852) sets <c>floatingNumberValue</c>/<c>floatingNumberFrames</c>
     /// on any blow with knockback: the damage for 8 frames when it is 1..999, "miss" when it is 0.
     /// Carried across the resolve-then-redraw gap like <see cref="SwingPending"/>.
     /// </remarks>
@@ -210,7 +210,7 @@ public sealed class Combatant {
     /// <summary>What kind of action caused <see cref="DamageFloat"/>.</summary>
     public FloatCause DamageFloatCause { get; set; }
 
-    /// <summary>Frames a floating number stays up — <c>dmgFloatFrames = 8</c> (applyDamageToActor @0x5f852).</summary>
+    /// <summary>Frames a floating number stays up — <c>floatingNumberFrames = 8</c> (applyDamageToActor @0x5f852).</summary>
     public const int DamageFloatFrames = 8;
 
     /// <summary>The <see cref="CombatEffectSprite"/> id flying from this combatant to
@@ -347,8 +347,8 @@ public sealed class Combatant {
     public Combatant? Target { get; set; }
 
     /// <summary>
-    /// The three AI priority rows this actor walks — <c>aiTurnProfile</c> (spellcast),
-    /// <c>aiEncounterProfile</c> (crossbow) and <c>aiPathProfile</c> (melee/move), CombatantState +15..+17.
+    /// The three AI priority rows this actor walks — <c>spellcastPattern</c> (spellcast),
+    /// <c>crossbowPattern</c> (crossbow) and <c>meleeMovePattern</c> (melee/move), combatData +15..+17.
     /// </summary>
     /// <remarks>
     /// Rolled per actor inside the MONST range (resource_load_monstXX_dat @0x6a3b2), so three rogues of one kind can walk
@@ -406,7 +406,7 @@ public sealed class Combatant {
     /// </summary>
     /// <remarks>
     /// <b>A FIELD OF ITS OWN, WHERE THE ORIGINAL OVERLOADS ONE.</b> The engine keeps this in
-    /// <c>dmgFloatFrames</c> — the same byte that counts down a floating damage number — which is
+    /// <c>floatingNumberFrames</c> — the same byte that counts down a floating damage number — which is
     /// free on a corpse because nothing is showing a number over it. That is an implementation
     /// economy, not a rule: porting the overload would tie the revival clock to a presentation
     /// counter and break the first time something floats a number over a dead Black Slayer.

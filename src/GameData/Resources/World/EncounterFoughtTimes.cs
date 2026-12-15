@@ -1,7 +1,7 @@
 namespace GameData.Resources.World;
 
 /// <summary>
-/// When each encounter was last fought — <c>GAM_ENC_FOUGHT_TIME</c>, one four-byte game time per
+/// When each encounter was last fought — the save's fought-time table, one four-byte game time per
 /// encounter — and the recovery that buys its survivors on the way back in.
 /// </summary>
 /// <remarks>

@@ -15,8 +15,8 @@ namespace BakAgain.Tests.Editor.Core {
     /// the three subtypes whose enum remarks describe the WRONG behaviour.
     ///
     /// <para>Case 7 is what pins the variable mapping the other two depend on: the original's body is
-    /// <c>lEvtArgValue += Field2</c>, which is this enum's <c>IncrementGlobal30015</c> — so
-    /// <c>lEvtArgValue</c> IS global 30015, and <c>lEvtArgGoldCost</c> is 30014.</para>
+    /// <c>global_30015 += Field2</c>, which is this enum's <c>IncrementGlobal30015</c> — so
+    /// <c>global_30015</c> IS global 30015, and <c>global_30014_money?</c> is 30014.</para>
     /// </remarks>
     [TestFixture]
     public class DialogSubActionTests {
@@ -196,8 +196,8 @@ namespace BakAgain.Tests.Editor.Core {
 
         [Test]
         public void RepairArmour_MultipliesTheQuotedPriceByWhatWasMended() {
-            // *** THE QUOTED PRICE IS A UNIT PRICE. *** The original sets lEvtArgValue to the count
-            // and multiplies lEvtArgGoldCost by it before PayPartyMoney (a separate authored
+            // *** THE QUOTED PRICE IS A UNIT PRICE. *** The original sets global_30015 to the count
+            // and multiplies global_30014_money? by it before PayPartyMoney (a separate authored
             // sub-action) deducts the total. With no party there is nothing to mend, so the count
             // is zero and the price multiplies to zero — the original's own behaviour, not a guard,
             // and the reason a party with pristine armour is charged nothing rather than a unit.
@@ -226,7 +226,7 @@ namespace BakAgain.Tests.Editor.Core {
 
         [Test]
         public void TheHouseFundStartsAtZeroAndIsNotSaveState() {
-            // It is the original's dwPopup_retry_state: loaded from the establishment before its
+            // It is the original's global_reward?_money?: loaded from the establishment before its
             // dialog and cleared after, never carried between conversations. Where it actually
             // lives is SaveGameContainerShopData.BardingReward on the container.
             Assert.AreEqual(0, new GameSession().EstablishmentFund);
@@ -304,7 +304,7 @@ namespace BakAgain.Tests.Editor.Core {
 
         [Test]
         public void BoostingASkillUsesTheEVENTActor_notTheSpeaker() {
-            // *** nEvtArgActor0, not the slot table. *** The member is named "PrimarySpeaker" and
+            // *** evtArgActor0, not the slot table. *** The member is named "PrimarySpeaker" and
             // that is not what the original reads: the actor comes from whatever last picked one out
             // of the party — for barding, the performer getHighestValueInParty chose. Resolving a
             // speaker instead boosts a different character whenever the two differ.

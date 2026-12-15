@@ -7,12 +7,12 @@ namespace GameData.Resources.Data;
 /// <para>The container record's optional blocks are the actor subrecords, one for one — the bits
 /// line up exactly (<c>SaveGameContainerDataType</c> already records this):</para>
 /// <list type="table">
-/// <item><term>0x01 Lock</term><description><c>SUBREC_PARAMS</c>, 4 bytes</description></item>
-/// <item><term>0x02 Dialog</term><description><c>SUBREC_INTERACT_MSG</c>, 6 bytes</description></item>
-/// <item><term>0x04 Shop</term><description><c>SUBREC_EVENT_STATE</c>, 16 bytes</description></item>
-/// <item><term>0x08 Encounter</term><description><c>SUBREC_HOTSPOT_ACTION</c>, 9 bytes</description></item>
-/// <item><term>0x10 Timestamp</term><description><c>SUBREC_LAST_TOUCH</c>, 4 bytes</description></item>
-/// <item><term>0x20 GlobalState</term><description><c>SUBREC_DOOR_VARIANT</c>, 2 bytes</description></item>
+/// <item><term>0x01 Lock</term><description><c>dataType_Lock</c>, 4 bytes</description></item>
+/// <item><term>0x02 Dialog</term><description><c>dataType_Dialog</c>, 6 bytes</description></item>
+/// <item><term>0x04 Shop</term><description><c>dataType_Shop</c>, 16 bytes</description></item>
+/// <item><term>0x08 Encounter</term><description><c>dataType_Encounter</c>, 9 bytes</description></item>
+/// <item><term>0x10 Timestamp</term><description><c>dataType_TimeStamp</c>, 4 bytes</description></item>
+/// <item><term>0x20 GlobalState</term><description><c>dataType_unknown20</c>, 2 bytes</description></item>
 /// </list>
 ///
 /// <para><b>The 4-byte params block is a union with several readings</b>, which is why our field
@@ -24,7 +24,7 @@ namespace GameData.Resources.Data;
 /// </summary>
 public static class FixedObjectAccess {
     /// <summary>
-    /// The door's identity, from the <c>SUBREC_DOOR_VARIANT</c> block — our
+    /// The door's identity, from the <c>dataType_unknown20</c> block — our
     /// <c>GlobalStateIndex</c>, which is that subrecord and not a global-state key despite the name.
     /// Its open/shut state lives in global flag <c>7000 + variant</c>.
     /// </summary>
@@ -34,8 +34,8 @@ public static class FixedObjectAccess {
     /// <summary>
     /// The lock strength guarding this object, or 0 for unlocked.
     ///
-    /// <para>Byte 1 of the params block, which doors read as <c>interact_msg.bFlags</c> and ladders
-    /// as <c>door_or_npc_key.bLookup_key</c> — the same byte under two names. Feed it to
+    /// <para>Byte 1 of the params block (<c>containerData_lock.difficulty</c>), which doors and ladders
+    /// both read. Feed it to
     /// <c>LockPicking.DifficultyTier</c>.</para>
     /// </summary>
     public static int LockValue(SaveGameContainerData? container) =>
@@ -46,7 +46,7 @@ public static class FixedObjectAccess {
     public static bool IsLocked(SaveGameContainerData? container) => LockValue(container) != 0;
 
     /// <summary>
-    /// The dialog played when the object is used — <c>SUBREC_INTERACT_MSG</c>'s message id.
+    /// The dialog played when the object is used — <c>dataType_Dialog</c>'s message id.
     ///
     /// <para>For a ladder or tunnel this is <b>where the traversal lives</b>: the handler runs the
     /// lock check and then plays this, and the dialog's own Teleport action moves the party.</para>

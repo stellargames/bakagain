@@ -62,7 +62,7 @@ public class TunnelClickTests {
 
     [Fact]
     public void TheLadderRefusesWhenItHasNoLockSubrecord() {
-        // Distinct from LockFlowAlwaysRuns, which is about the VALUE. A missing SUBREC_PARAMS is
+        // Distinct from LockFlowAlwaysRuns, which is about the VALUE. A missing dataType_Lock is
         // "nothing happens"; a present one holding zero runs the whole flow.
         Assert.False(TraversalClick.HasLockToRun(hasLockSubrecord: false));
         Assert.True(TraversalClick.HasLockToRun(hasLockSubrecord: true));

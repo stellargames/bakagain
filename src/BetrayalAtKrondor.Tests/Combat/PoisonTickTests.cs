@@ -69,7 +69,7 @@ public class PoisonTickTests {
         Assert.Equal(0, result.Damage);
         Assert.False(result.Died);
         // Poison cannot finish off someone already killed earlier in the round — the original tests
-        // CAF_DEAD before rolling.
+        // combatStatus_incapacitated before rolling.
         Assert.Equal(1, actor.Health);
     }
 

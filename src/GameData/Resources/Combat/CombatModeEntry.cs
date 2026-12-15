@@ -63,7 +63,7 @@ public static class CombatModeEntry {
     /// <remarks>
     /// <b>Corrected 2026-08-20; this said the opposite.</b> The two tables are filled from
     /// unambiguous sources: A is copied straight out of the save's active party
-    /// (<c>actors_A[i] = characters[activeParty[i]]</c>), and B is read from the ENCOUNTER roster —
+    /// (<c>actors_A[i] = actors_Locklear[activeParty[i]]</c>), and B is read from the ENCOUNTER roster —
     /// creature types, monster names, and a stamina top-up scaled by how long ago the encounter was
     /// last fought. Neither is ever refilled from the other.
     ///

@@ -16,7 +16,7 @@ using Xunit;
 /// <remarks>
 /// With Pug in the party, Pug learns one random spell, with a second roll if the first was already
 /// known. Then Owyn's and Pug's books become their union. Whether the roll taught anything goes into
-/// <c>lEvtArgGoldCost</c> (global 30014), and the scene record 0x1B7742 branches on it for item 8.
+/// <c>global_30014_money?</c> (global 30014), and the scene record 0x1B7742 branches on it for item 8.
 /// Without Pug nothing happens (outcome 0, record 0x1B7743).
 /// </remarks>
 public class CupOfRlnnSkrTests {

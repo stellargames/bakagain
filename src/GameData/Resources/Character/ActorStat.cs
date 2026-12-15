@@ -6,7 +6,7 @@ using GameData.Resources.Data;
 /// One actor attribute as the engine holds it at runtime — the mutable counterpart of the
 /// read-only <see cref="SaveGameAttributeValuesData"/> the save game parses into.
 ///
-/// <para>Field-for-field this is the DOS <c>StatSlot</c>:</para>
+/// <para>Field-for-field this is the DOS <c>attributeValues</c>:</para>
 /// <list type="bullet">
 /// <item><see cref="Base"/> — <c>base</c>, the stored value skills advance through.</item>
 /// <item><see cref="Max"/> — <c>max</c>; a stat whose Max is 0 does not exist for this actor and
@@ -14,7 +14,7 @@ using GameData.Resources.Data;
 /// <item><see cref="Experience"/> — <c>frac</c>, the sub-unit remainder that carries between
 /// changes. This is what makes skill use accumulate: a change worth less than one whole point
 /// is banked here instead of being lost.</item>
-/// <item><see cref="Modifier"/> — <c>perm_mod</c>, the permanent bonus recomputed from equipped
+/// <item><see cref="Modifier"/> — <c>modifier</c>, the permanent bonus recomputed from equipped
 /// items. Signed.</item>
 /// <item><see cref="Effective"/> — <c>cached</c>, the last value a read computed. The engine
 /// writes it as a side effect of reading; nothing should treat it as an input.</item>
@@ -40,7 +40,7 @@ public sealed class ActorStat {
     /// <summary>Banked sub-unit progress (<c>frac</c>), 0..255.</summary>
     public byte Experience { get; set; }
 
-    /// <summary>Permanent equipment bonus (<c>perm_mod</c>), signed.</summary>
+    /// <summary>Permanent equipment bonus (<c>modifier</c>), signed.</summary>
     public sbyte Modifier { get; set; }
 
     /// <summary>Last computed read (<c>cached</c>); an output of <see cref="StatEngine.Get"/>.</summary>

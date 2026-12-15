@@ -99,7 +99,7 @@ public class GlobalFlagPersistenceTests {
 
     [Fact]
     public void TheTwoBlocksSitWhereTheStructSaysAndFillItToTheLastByte() {
-        // Derived by summing gstate.inc, cross-checked four ways (see SaveGameOffsets.GlobalFlags).
+        // Derived by summing the game-state fields, cross-checked four ways (see SaveGameOffsets.GlobalFlags).
         Assert.Equal(1662, SaveGameOffsets.GlobalFlags);
         Assert.Equal(2725, SaveGameOffsets.GlobalFlags2);
         Assert.Equal(SaveGameOffsets.StateDataSize,

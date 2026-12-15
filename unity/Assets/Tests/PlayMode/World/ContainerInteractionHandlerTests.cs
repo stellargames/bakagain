@@ -27,8 +27,8 @@ namespace BakAgain.Tests.PlayMode.World {
         /// </summary>
         /// <remarks>
         /// <c>inventoryScreen_run</c> writes
-        /// <c>wGame_state_event_id</c> as the container screen comes up, and in the 9-byte
-        /// <c>ActorSubrec08_HotspotAction</c> that word is our <c>GlobalDataKey2</c>. Brother
+        /// <c>globalDataKey2</c> as the container screen comes up, and in the 9-byte
+        /// <c>containerData_encounter</c> that word is our <c>GlobalDataKey2</c>. Brother
         /// Jeremy's box carries 56012 and he withholds Thiful's Bird Migrations until it is set.
         /// TASK-560.
         /// </remarks>

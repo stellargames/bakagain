@@ -45,7 +45,7 @@ public static class InventoryQuery {
     /// </summary>
     /// <remarks>
     /// Every active member's pack, then the shared inventory, summed with <see cref="CountByKind"/>
-    /// — charges and all. <paramref name="holderSlot"/> is the original's <c>nEvtArgActor0</c>
+    /// — charges and all. <paramref name="holderSlot"/> is the original's <c>evtArgActor0</c>
     /// write, which a dialog uses to name whoever is carrying the thing: it starts at slot 0 and
     /// moves to the LAST member found holding one, exactly as the loop does. -1 only when there are
     /// no packs at all; the shared inventory is nobody's, so finding it there leaves the slot alone.
@@ -78,7 +78,7 @@ public static class InventoryQuery {
     /// </remarks>
     /// <remarks>
     /// <b>The original's party-wide form returns more than a count.</b>
-    /// <c>CountItemInWholeParty</c> (@0x579ef) also writes <c>nEvtArgActor0</c> — WHICH
+    /// <c>CountItemInWholeParty</c> (@0x579ef) also writes <c>evtArgActor0</c> — WHICH
     /// member has one — for the dialog to name them. Nothing consumes that yet, so only the
     /// boolean is modelled; a caller that needs the name should extend this rather than re-walk
     /// the packs.
@@ -170,7 +170,7 @@ public static class InventoryQuery {
     /// of pieces and fix another.
     ///
     /// <para><b>The caller owes the money handling, and it is per PIECE.</b> The original also
-    /// writes the count into <c>lEvtArgValue</c> and multiplies <c>lEvtArgGoldCost</c> by it before
+    /// writes the count into <c>global_30015</c> and multiplies <c>global_30014_money?</c> by it before
     /// returning, so the quoted price is a unit price. Charging the unquoted figure mends a whole
     /// party's armour for the price of one piece.</para>
     /// </remarks>

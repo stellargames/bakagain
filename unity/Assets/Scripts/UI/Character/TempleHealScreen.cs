@@ -245,7 +245,7 @@ namespace BakAgain.UI.Character {
                 return;
             }
             // *** AND THE SHOWN MEMBER IS THE DIALOG'S ACTOR. *** The original's charScreen_runTempleHealMenu @0x5877e sets
-            // `nEvtArgActor0 = activeParty[slot]` immediately before drawing the quote, so the
+            // `evtArgActor0 = activeParty[slot]` immediately before drawing the quote, so the
             // sentence's bare `@` names whoever the sheet is showing — and Next changes it.
             // Measured at the Chapel of Ishap 2026-09-13: the original opened on Locklear and said
             // "Locklear was studied"; we said "Gorath", the byte the save was written with. TASK-493.
@@ -410,7 +410,7 @@ namespace BakAgain.UI.Character {
             _session.PartyGold -= (int)bill;
             await _dialogs.ShowById(TempleHealMenu.CuredDialog);
             Audio.MenuSoundService.Cue(CureCue);
-            // The awake clock restarts NOW (charScreen_runTempleHealMenu @0x5877e, dwLastActionTimeSnapshot = game_time), as
+            // The awake clock restarts NOW (charScreen_runTempleHealMenu @0x5877e, global_30006_time = GameTimeIn2Seconds), as
             // the inn's does. Not through event key 30006: that key CLEARS the snapshot to zero
             // (SetValue @0x424c2), which made the whole game's age read as time awake.
             _session.LastRestTicks = _session.GameTimeIn2Seconds;

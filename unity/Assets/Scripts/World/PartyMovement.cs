@@ -483,7 +483,7 @@ namespace BakAgain.World {
                 // *** A REFUSED TRAVEL STEP TURNS THE PARTY; IT DOES NOT END TRAVEL. ***
                 // `MoveParty_impl`'s L_fail is shared by the walking and the
                 // road-following branches, and the `mode == 1` sweep that follows is what puts the
-                // party back on the road. Nothing there touches `nWorldStepPending`: the only
+                // party back on the road. Nothing there touches `isAutoTraveling`: the only
                 // writers that clear it are `finishPartyMovementAndUpdateGate` (the button, a fled fight and the end of a
                 // trap fight, the original's combTrigger_phase2 @0x7409d; TASK-1219) and the step-speed change at the original's worldMove_applyRegionChapterTransition @0x718a8.
                 //
@@ -805,7 +805,7 @@ namespace BakAgain.World {
                     // happened, so the crossing it probed must not drop the party from a tile they
                     // were pushed off.
                     _pendingCrossingKind = crossingKind;
-                    // A step onto a pit costs no time: the descent sets bCombatExitRequest and the
+                    // A step onto a pit costs no time: the descent sets global_30016_combatExitRequest and the
                     // world loop then skips AdvanceGameTimeAndHourlyUpkeep for it (MainGameLoop @0x6c1da; TASK-1112).
                     _uncharged = PitDescent.Triggers(crossingKind, ZoneKind);
                     AdvanceClockForStep(stepStands: true, size);
@@ -1187,7 +1187,7 @@ namespace BakAgain.World {
         ///
         /// <para><b>One deviation, recorded because it is deliberate:</b> the original never restores
         /// the camera height — it leaves the eye <c>8 x 0x50</c> below where the pit was and relies
-        /// on the world loop exiting (<c>bCombatExitRequest = 2</c>) to make that unobservable. Ours
+        /// on the world loop exiting (<c>global_30016_combatExitRequest = 2</c>) to make that unobservable. Ours
         /// re-grounds on the last frame, because our camera is in a 3D scene and one left inside
         /// geometry looks broken where a 2D raster did not care.</para>
         /// </remarks>
@@ -1338,7 +1338,7 @@ namespace BakAgain.World {
         /// headings and would simply refuse to travel until the player re-aligns.</para>
         /// </summary>
         /// <summary>
-        /// The blocked-forward recovery while TRAVELLING — the <c>nWorldStepPending != 0</c> arm of
+        /// The blocked-forward recovery while TRAVELLING — the <c>isAutoTraveling != 0</c> arm of
         /// <c>TryAlternativeMove</c> (@0x71c06).
         /// </summary>
         /// <remarks>
@@ -1604,7 +1604,7 @@ namespace BakAgain.World {
             // scanned GROUND z into the camera position and then adds the zone default on top:
             //
             //     result = TryMoveStep(&camera.pos, ...);   // pos.z = ground
-            //     camera.pos.nWorld_z += defaultCameraZ;                // + 230
+            //     camera.pos.z += defaultCameraZ;                // + 230
             //
             // which is exactly _cameraHeightZ + groundZ. worldMove_tryStepAlongAxis and
             // worldMove_applyCameraCrossing (run at zone load, after a fight, and on

@@ -80,7 +80,7 @@ public static class MeleeExchange {
         /// </summary>
         /// <remarks>
         /// <b>The caller has to write this back.</b> The original decrements
-        /// <c>nDuration_or_hp</c> in the pool slot in place and removes the slot when it goes
+        /// <c>duration</c> in the pool slot in place and removes the slot when it goes
         /// negative (applyDamageToActor @0x5f852); a port that absorbs without persisting gives an endless shield.
         /// </remarks>
         public int? AbsorbPool { get; }
@@ -225,7 +225,7 @@ public static class MeleeExchange {
         /// <b>Per actor, for the same reason the study bonuses are.</b> One exchange advances three
         /// ratings across two people, and each one's mark belongs to their own sheet.
         ///
-        /// <para>Null for a monster, which the original excludes with <c>charSlot != 0</c> — and
+        /// <para>Null for a monster, which the original excludes with <c>actorNumber_ != 0</c> — and
         /// the stats above are null for one too, so nothing is awarded to mark.</para>
         /// </remarks>
         public Action<ActorAttribute, StatEngine.StatChange>? AttackerMark { get; }

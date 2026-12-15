@@ -325,7 +325,7 @@ public static class StatEngine {
                 // the rank's own pool cap below never engaged, so the character healed straight
                 // back to full. Four saves from one chapter-3 run carry members at 0/0 with rank 0.
                 //
-                // `conditions != null` IS the original's `actor->charSlot != 0` guard -- a party
+                // `conditions != null` IS the original's `actor->actorNumber_ != 0` guard -- a party
                 // character has a condition row, a monster does not.
                 //
                 // The refill Apply performs is then DISCARDED by the write-back below, which stores

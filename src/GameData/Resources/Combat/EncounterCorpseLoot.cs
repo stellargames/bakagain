@@ -80,7 +80,7 @@ public static class EncounterCorpseLoot {
     /// The line a successful loot plays.
     /// </summary>
     /// <param name="interactMessageId">
-    /// The actor's <c>SUBREC_INTERACT_MSG</c> id, or 0 when it has none.
+    /// The actor's <c>dataType_Dialog</c> id, or 0 when it has none.
     /// </param>
     /// <remarks>
     /// <b>Zero means "no message", not "message zero".</b> The original tests both that the

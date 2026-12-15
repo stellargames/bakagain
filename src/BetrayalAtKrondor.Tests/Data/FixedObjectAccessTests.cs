@@ -30,7 +30,7 @@ public class FixedObjectAccessTests {
 
     [Fact]
     public void TheDoorVariantIsTheGlobalStateBlock() {
-        // Bit 0x20 is SUBREC_DOOR_VARIANT, 2 bytes — our field is named GlobalStateIndex but it is
+        // Bit 0x20 is dataType_unknown20, 2 bytes — our field is named GlobalStateIndex but it is
         // the door's identity, not a global-state key.
         Assert.Equal(37, FixedObjectAccess.DoorVariant(Object(globalStateIndex: 37)));
         Assert.Null(FixedObjectAccess.DoorVariant(Object()));
@@ -38,8 +38,8 @@ public class FixedObjectAccessTests {
 
     [Fact]
     public void TheLockValueIsByteOneOfTheParamsBlock() {
-        // Doors read it as interact_msg.bFlags, ladders as door_or_npc_key.bLookup_key — the same
-        // byte under two names, which our chest-flavoured model calls Difficulty.
+        // Doors and ladders both read it (containerData_lock.difficulty), which our chest-flavoured
+        // model calls Difficulty.
         var locked = new SaveGameContainerLockData(flags: 0, difficulty: 60, puzzleChest: 0, trapDamage: 0);
 
         Assert.Equal(60, FixedObjectAccess.LockValue(Object(lockData: locked)));

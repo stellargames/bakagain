@@ -26,7 +26,7 @@ public static class TextVariableResolver {
         Substitute(text, table?.Names, currentActorName, table?.Kinds, table?.Nouns);
 
     /// <param name="currentActorName">The name a bare <c>@</c> resolves to (the engine's
-    /// <c>nEvtArgActor0</c>). Empty leaves a bare <c>@</c> verbatim rather than silently deleting
+    /// <c>evtArgActor0</c>). Empty leaves a bare <c>@</c> verbatim rather than silently deleting
     /// it, so a missing actor is visible instead of quietly changing the sentence.</param>
     /// <param name="kinds">Each slot's kind, when known. Only slots marked
     /// <see cref="DialogSlotTable.CreatureActor"/> take the article/possessive reshaping; without

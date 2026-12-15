@@ -2,7 +2,7 @@ namespace GameData.Resources.Spells;
 
 /// <summary>
 /// Which overworld spell palette-effects are currently running, as the original's
-/// <c>wPalEventMask</c> — one bit per effect, maintained by <c>ApplyActiveSpellTimerFlag</c>.
+/// <c>activeSpellTimerFlags?</c> — one bit per effect, maintained by <c>ApplyActiveSpellTimerFlag</c>.
 ///
 /// <para>This is what a <c>timerType_Spell</c> entry in the timer pool actually does. It is
 /// <b>not</b> an expiry action: <c>TickExpiryTimers</c> calls the hook on <i>every</i> tick, and the

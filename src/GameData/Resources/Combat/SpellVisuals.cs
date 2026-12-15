@@ -180,11 +180,11 @@ public static class SpellVisuals {
     /// (Spell_ApplyHitWithProjectile @0x66ec9).</summary>
     public static int ProjectileTint(int spellId) => spellId == SpellIds.Flamecast ? 1 : 3;
 
-    /// <summary>Frames the impact tint holds — <c>knockbackTimer = 10</c> (Spell_ApplyHitWithProjectile @0x66ec9).</summary>
+    /// <summary>Frames the impact tint holds — <c>hitReactionTimer = 10</c> (Spell_ApplyHitWithProjectile @0x66ec9).</summary>
     public const int ImpactTintFrames = 10;
 
     /// <summary>A tint that holds for the whole burst and two redraws after: a monster's heavy shot sets
-    /// <c>knockbackTimer = 100</c> before its burst and the damage call then sets 2 (monster_heavyOrLightRangedShot @0x6a899, the original's applyDamageToActor @0x5f852).</summary>
+    /// <c>hitReactionTimer = 100</c> before its burst and the damage call then sets 2 (monster_heavyOrLightRangedShot @0x6a899, the original's applyDamageToActor @0x5f852).</summary>
     public const int TintThroughBurst = -1;
 
     /// <summary>A coated blade's fire or steelfire burst: colour 0x6f, spread 0xf (applyDamageToActor @0x5f852).</summary>
@@ -205,7 +205,7 @@ public static class SpellVisuals {
             yield return new SpellVisual(SpellVisualKind.SparkBurst, CoatedBlowBurstColour, CoatedBlowBurstSpread,
                 AtLanding: true);
         }
-        // Bit 2 was once named CAF_DEAD; here it is the damage mask, a frosted blade's (slot 0x400).
+        // Bit 2 is not combatStatus_incapacitated here: it is the damage mask, a frosted blade's (slot 0x400).
         foreach ((int bit, int spell) in new[] { (0x02, 0x17), (0x10, 2), (0x20, 0xd) }) {
             if ((damageMask & bit) == 0) {
                 continue;

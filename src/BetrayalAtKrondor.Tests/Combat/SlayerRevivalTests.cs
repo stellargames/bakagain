@@ -109,7 +109,7 @@ public class SlayerRevivalTests {
 
     [Fact]
     public void RisingASSIGNSReadyRatherThanORingIt() {
-        // *** THE ONE LINE A PORT GETS WRONG. *** flags = CAF_READY (monster_riseAsBlackSlayer @0x6ae5b) is a plain
+        // *** THE ONE LINE A PORT GETS WRONG. *** flags = combatStatus_mayAct (monster_riseAsBlackSlayer @0x6ae5b) is a plain
         // assignment, so Dead, Fleeing, Poison, Parry and Knockback all go together. `flags |=
         // Ready` — what "it gets up ready to act" suggests, and what the same subsystem does in four
         // OTHER places — leaves the Dead bit set: a fully-healed corpse that never acts, never
@@ -126,7 +126,7 @@ public class SlayerRevivalTests {
 
     [Fact]
     public void TheRiseClearsItsOwnCountdown() {
-        // dmgFloatFrames IS the revival countdown, and the rise zeroes it — so a risen creature
+        // floatingNumberFrames IS the revival countdown, and the rise zeroes it — so a risen creature
         // that falls again starts a fresh count rather than rising instantly.
         Assert.True(SlayerRevival.ClearsItsOwnCountdown);
     }

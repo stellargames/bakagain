@@ -28,7 +28,7 @@ public static class CombatCapability {
     /// <para>The chain, each step read rather than inferred:</para>
     /// <list type="number">
     ///   <item><c>apply_to_combat_grid_cell(x, y, type, timer)</c> (@0x2d971) writes the
-    ///     effect kind straight into the cell's <c>wTerrain</c> field with a countdown beside it —
+    ///     effect kind straight into the cell's <c>grid_element</c> field with a countdown beside it —
     ///     so a spell field OVERWRITES the terrain rather than overlaying it.</item>
     ///   <item><c>Cast_Spell</c>'s grid arm calls it with the record's own fields:
     ///     kind = the spell's damage word, timer = its duration word times the invested power (see

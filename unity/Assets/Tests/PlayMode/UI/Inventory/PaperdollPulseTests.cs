@@ -97,7 +97,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
             UpdateBorder(menu, dragging: true, slot: 0, point: new Vector2(100f, 100f));
 
             Assert.IsNull(Border(fill),
-                "the equip branch requires bResidence == 1; a container view has no paperdoll at all");
+                "the equip branch requires containerType == 1; a container view has no paperdoll at all");
         }
 
         // ---- harness -------------------------------------------------------------------

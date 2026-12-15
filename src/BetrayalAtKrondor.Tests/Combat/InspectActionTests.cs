@@ -8,7 +8,7 @@ public class InspectActionTests {
     [Fact]
     public void InspectingAnEnemyCOSTSTheActingCharacterTheirTurn() {
         // *** The detail the help text hides. *** "Allows the current character to inspect one enemy"
-        // sounds free; the code clears CAF_READY on the current actor before switching the view. A
+        // sounds free; the code clears combatStatus_mayAct on the current actor before switching the view. A
         // port that missed this makes inspection a free action usable every round.
         InspectAction.Result r = InspectAction.Resolve(
             moveCost: 3, confirmed: true, targetIsEncounterActor: true);

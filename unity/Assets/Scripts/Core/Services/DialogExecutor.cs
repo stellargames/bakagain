@@ -826,10 +826,10 @@ namespace BakAgain.Core.Services {
             }
         }
 
-        /// <summary>The dialog's quoted price — <c>lEvtArgGoldCost</c>, global 30014.</summary>
+        /// <summary>The dialog's quoted price — <c>global_30014_money?</c>, global 30014.</summary>
         private const int QuotedPriceKey = 30014;
 
-        /// <summary>The dialog's working value — <c>lEvtArgValue</c>, global 30015.</summary>
+        /// <summary>The dialog's working value — <c>global_30015</c>, global 30015.</summary>
         private const int EventValueKey = 30015;
 
         /// <summary>The wager's second roll — global 30018.</summary>
@@ -896,8 +896,8 @@ namespace BakAgain.Core.Services {
         ///
         /// <para>These three are implemented because the dispatch body confirms them and the
         /// machinery is already here. Case 7 is what pins the variable mapping:
-        /// <c>lEvtArgValue += Field2</c> is this enum's <c>IncrementGlobal30015</c>, so
-        /// <c>lEvtArgValue</c> IS global 30015 and <c>lEvtArgGoldCost</c> is 30014 — which then makes
+        /// <c>global_30015 += Field2</c> is this enum's <c>IncrementGlobal30015</c>, so
+        /// <c>global_30015</c> IS global 30015 and <c>global_30014_money?</c> is 30014 — which then makes
         /// sense of case 0 subtracting the quoted price and case 1 paying out the working value.</para>
         ///
         /// <para><b>Several subtypes are documented WRONG on the enum</b> — 2 repairs rather than
@@ -1063,7 +1063,7 @@ namespace BakAgain.Core.Services {
         /// Empties one fixed container.
         /// </summary>
         /// <remarks>
-        /// <c>itemCount = 0</c> then <c>disposeContainer</c> (the original game case 14): the
+        /// <c>numberOfItems = 0</c> then <c>disposeContainer</c> (the original game case 14): the
         /// items are dropped, the record is written back and the actor freed. The container itself
         /// stays where it is.
         /// </remarks>
@@ -1114,9 +1114,9 @@ namespace BakAgain.Core.Services {
         /// Two points of a skill for the actor the last event selected.
         /// </summary>
         /// <remarks>
-        /// <b>Which skill comes from global 30015 and which actor from <c>nEvtArgActor0</c></b> —
+        /// <b>Which skill comes from global 30015 and which actor from <c>evtArgActor0</c></b> —
         /// neither is in the sub-action's own fields. The original is
-        /// <c>ChangeAttributeValue(&amp;characters[nEvtArgActor0], lEvtArgValue, 0x200, 0)</c>
+        /// <c>ChangeAttributeValue(&amp;actors_Locklear[evtArgActor0], global_30015, 0x200, 0)</c>
         /// (0x41270), so a dialog sets the attribute number in a global first and this reads it back.
         ///
         /// <para><b>It is NOT the speaker, despite the member's name.</b>
@@ -1152,10 +1152,10 @@ namespace BakAgain.Core.Services {
                 attribute, actor, change.Value);
         }
 
-        /// <summary>Owyn — character 2 of the six-strong roster (<c>CHR_OWYN</c>).</summary>
+        /// <summary>Owyn — character 2 of the six-strong roster (<c>Character_Owyn</c>).</summary>
         private const int Owyn = 2;
 
-        /// <summary>Pug — character 3 (<c>CHR_PUG</c>).</summary>
+        /// <summary>Pug — character 3 (<c>Character_Pug</c>).</summary>
         /// <remarks>
         /// <c>SaveGameSection0.ChapterSpeaker</c> names the same id the same way, from the same
         /// table; these are the character-table indices, not party positions.
@@ -1167,7 +1167,7 @@ namespace BakAgain.Core.Services {
         /// </summary>
         /// <remarks>
         /// <b>It reaches them through the character table, not the party</b> — the original indexes
-        /// <c>characters[CHR_OWYN]</c> and <c>characters[CHR_PUG]</c> directly, so it works on
+        /// <c>actor_Owyn</c> and <c>actor_Pug</c> directly, so it works on
         /// whichever of them is out of the party as much as on the one in it. Resolving them
         /// through the active roster would silently do nothing whenever Pug is not travelling,
         /// which for most of the game he is not.
@@ -1190,8 +1190,8 @@ namespace BakAgain.Core.Services {
         /// still broken. See <see cref="SubActionType" />.
         ///
         /// <para><b>The two global writes are not optional, and they are what makes the price
-        /// right.</b> The original sets <c>lEvtArgValue</c> to the number repaired and then
-        /// multiplies <c>lEvtArgGoldCost</c> by it, so the quoted price is a UNIT price and
+        /// right.</b> The original sets <c>global_30015</c> to the number repaired and then
+        /// multiplies <c>global_30014_money?</c> by it, so the quoted price is a UNIT price and
         /// <see cref="SubActionType.PayPartyMoney" /> (authored as a separate sub-action) deducts
         /// the total. Skipping the multiply mends a whole party's armour for the price of one
         /// piece.</para>
@@ -1602,7 +1602,7 @@ namespace BakAgain.Core.Services {
 
         /// <summary>Where a queried attribute lands for a later condition to read — global 30013.</summary>
         /// <remarks>
-        /// <c>nEvtArgDlgResult</c>, returned by <c>gstate</c>'s case 13 (GetGlobalValue @0x42250). Our save model
+        /// <c>global_30013_attributeValue</c>, returned by <c>gstate</c>'s case 13 (GetGlobalValue @0x42250). Our save model
         /// already named the field <c>Global30013AttributeValue</c> — it knew what the slot was for
         /// before anything wrote it.
         /// </remarks>
@@ -1741,7 +1741,7 @@ namespace BakAgain.Core.Services {
         ///   quantity — removing <c>Amount</c> copies would strip a stack the author meant to
         ///   thin by one.</item>
         ///   <item><b>The freed slot takes the LAST item</b>, rather than the rest shifting up:
-        ///   <c>ACTOR_ITEM(p, slot) = ACTOR_ITEM(p, --itemCount)</c>. That reorders what is left,
+        ///   <c>ACTOR_ITEM(p, slot) = ACTOR_ITEM(p, --numberOfItems)</c>. That reorders what is left,
         ///   and the grid packs from list order, so it is visible.</item>
         /// </list>
         /// </remarks>
@@ -1792,7 +1792,7 @@ namespace BakAgain.Core.Services {
         /// <c>slot &lt; partySize</c> and stops there.</para>
         ///
         /// <para><b>It names the supplier as the event actor.</b> The routine sets
-        /// <c>nEvtArgActor0</c> to the first member up front and overwrites it with whoever actually
+        /// <c>evtArgActor0</c> to the first member up front and overwrites it with whoever actually
         /// had one — so a line that follows can speak about the character who paid. That is the same
         /// register <see cref="GameSession.EventActor"/> holds for the barding performer.</para>
         ///

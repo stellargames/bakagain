@@ -92,6 +92,6 @@ public readonly struct HudPanelRule {
 
     public int Width { get; }
 
-    /// <summary>Palette pen — the original's <c>bGfx_outline_color</c>.</summary>
+    /// <summary>Palette pen — the original's <c>pen_color</c>.</summary>
     public int Pen { get; }
 }

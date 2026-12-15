@@ -60,13 +60,13 @@ public static class CombatOutcomeDialog {
         return trapPuzzle ? 0x1f : 0x82;
     }
 
-    /// <summary>The downed party member the 0x83 line names (<c>nEvtArgActor0</c>): the last one
+    /// <summary>The downed party member the 0x83 line names (<c>evtArgActor0</c>): the last one
     /// in roster order, as the original's loop leaves it.</summary>
     public static Combatant DownedMember(CombatEncounter fight) =>
         fight.Party.LastOrDefault(c => c.IsPartyMember && IsDown(c));
 
     /// <summary>
-    /// Who <c>nEvtArgActor0</c> names as the fight ends: the party member acting, else the first
+    /// Who <c>evtArgActor0</c> names as the fight ends: the party member acting, else the first
     /// still standing, else the last one to fall — handleActorDeath@0x5f5f6 makes each falling
     /// member the acting actor (handleActorDeath @0x5f5f6, read at 2588-2599).
     /// </summary>
@@ -74,7 +74,7 @@ public static class CombatOutcomeDialog {
         fight.Current is { IsPartyMember: true } current ? current
             : StandingMember(fight) ?? fight.LastFallenMember;
 
-    /// <summary>The first member still standing (<c>nEvtArgActor1</c> for the 0x83 line).</summary>
+    /// <summary>The first member still standing (<c>dialogSecondaryActorNr</c> for the 0x83 line).</summary>
     public static Combatant StandingMember(CombatEncounter fight) =>
         fight.Party.FirstOrDefault(c => c.IsPartyMember && !c.IsDead);
 

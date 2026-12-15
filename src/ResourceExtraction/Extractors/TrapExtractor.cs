@@ -6,7 +6,7 @@ using System.IO;
 
 /// <summary>
 /// Parses TRAPS.DAT — per-combat-encounter grid layouts. The file is a flat array of fixed
-/// 62-byte blocks (u16 count + 15 × {i16 type, u8 gridX, u8 gridY}). The block count is derived
+/// 62-byte blocks (u16 count + 15 × {i16 type, u8 grid_x, u8 grid_y}). The block count is derived
 /// from the stream length. The header count is read signed, matching the engine's
 /// <c>while (i &lt; recordCount)</c>, so a negative count yields no elements.
 ///

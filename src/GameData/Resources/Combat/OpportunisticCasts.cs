@@ -25,7 +25,7 @@ using System.Collections.Generic;
 /// <item><c>IsActorInActorTable</c> tests membership of <c>pActorTable_A</c>, and
 /// the turn loop at the original's combat_arena_advance_turn? @0x6141c runs the AI for exactly the actors it accepts — so during an
 /// ordinary monster turn Other holds the monsters.</item>
-/// <item>The party-side AI case swaps first: <c>if (flags &amp; CAF_AI_SUMMON) { swap;
+/// <item>The party-side AI case swaps first: <c>if (flags &amp; combatStatus_notRosterMember) { swap;
 /// combatenc_ai_run_turn(); swap; }</c> (combat_arena_turn_actor_inact @0x62636). The swap exists to keep "Active = my
 /// enemies" true for an actor on the other side.</item>
 /// <item>The spells, which is the check that makes it unarguable — see the constants below.</item>
@@ -108,7 +108,7 @@ public static class OpportunisticCasts {
         /// <summary><see cref="CombatantFlags.Fleeing"/> — a creature that ran is not raised.</summary>
         public bool IsFleeing { get; set; }
 
-        /// <summary>Whether it still occupies a tile; off-grid is <c>gridX == -1</c>.</summary>
+        /// <summary>Whether it still occupies a tile; off-grid is <c>x_on_grid == -1</c>.</summary>
         public bool IsOnGrid { get; set; } = true;
 
         /// <summary>Whether a projectile path traces from the caster to it.</summary>

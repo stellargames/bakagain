@@ -56,8 +56,8 @@ public static class GdsActionDispatch {
     /// The original game's loop handles it after the <c>action &lt; 0x80</c> skip:
     /// <code>
     /// if (action == 1) {
-    ///     playAnimationScene(pGdsData_3A9D2->nExitAnim);
-    ///     sceneIdx = pGdsData_3A9D2->nExitScene;
+    ///     playAnimationScene(pGdsData_3A9D2->exitAnimation);
+    ///     sceneIdx = pGdsData_3A9D2->exitScene;
     ///     if (sceneIdx &lt;= 0) exitFlag = 1;
     /// }
     /// </code>
@@ -84,7 +84,7 @@ public static class GdsActionDispatch {
     /// </summary>
     /// <remarks>
     /// The original game's <c>di == 0x10</c> arm calls
-    /// <c>modalScreen_runRepairService(bInvreq_arg_x, bInvreq_arg_y)</c>, i.e. the shop block's
+    /// <c>modalScreen_runRepairService(repairCategories, repairCostMarkup)</c>, i.e. the shop block's
     /// repair-category mask and its repair markup. Buying and selling is a CONTAINER arm (codes 5,
     /// 6 and 8), which is why <see cref="ActionKind.ShopScreen"/> covers exactly one code and its
     /// summary says "buy/repair" — the repair half is the one that reaches it.

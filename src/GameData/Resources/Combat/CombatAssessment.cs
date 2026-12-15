@@ -29,8 +29,8 @@ using System.Linq;
 public static class CombatAssessment {
     /// <summary>Dialog record played before the numbers appear.</summary>
     /// <remarks>
-    /// Set up with <c>nEvtArgActor0 = inspector's character slot - 1</c> and
-    /// <c>nEvtArgAux1 = the target's creature type</c>, so the line names both.
+    /// Set up with <c>evtArgActor0 = inspector's character slot - 1</c> and
+    /// <c>creatureType</c> (0x3e1ae) <c>= the target's creature type</c>, so the line names both.
     /// </remarks>
     public const int OpeningDialog = 0x84;
 

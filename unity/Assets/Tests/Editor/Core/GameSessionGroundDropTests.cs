@@ -45,7 +45,7 @@ namespace BakAgain.Tests.Editor.Core {
             return session;
         }
 
-        // Hand-placed loot: residence RES_SELF_SPAWN, drawn with the box row, no WLD placement.
+        // Hand-placed loot: residence containerType_scriptedLoot, drawn with the box row, no WLD placement.
         private static SaveGameContainerData Loot(int x, int y, int minChapter, int maxChapter) =>
             new SaveGameContainerData(
                 new SaveGameContainerLocationData(zone: 3, minChapter: minChapter, maxChapter: maxChapter,
@@ -57,7 +57,7 @@ namespace BakAgain.Tests.Editor.Core {
                 timestamp: null, globalStateIndex: null);
 
         /// <summary>
-        /// The original's actor_spawnLocationActorsForChapter @0x5ab67 spawns a RES_SELF_SPAWN record when the chapter is inside its band. That is
+        /// The original's actor_spawnLocationActorsForChapter @0x5ab67 spawns a containerType_scriptedLoot record when the chapter is inside its band. That is
         /// the only thing that puts the DIE chest south of Yabon in the world (TASK-557): a plain
         /// chest is a WLD placement and not this pass's business, and a record banded to another
         /// chapter stays out.

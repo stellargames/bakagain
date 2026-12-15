@@ -793,7 +793,7 @@ namespace BakAgain.UI {
                 return;
             }
             // The RESOLVED speaker: the original's camera block tests the same rewritten
-            // wSpeaker_id the portrait does, so a 255 record frames the party member speaking.
+            // actorNr the portrait does, so a 255 record frames the party member speaking.
             int slot = DialogBackdropCamera.SpeakerSlot(_gameSession.ActivePartyIndices, _speakerActor);
             if (slot < 0) {
                 return;
@@ -1328,7 +1328,7 @@ namespace BakAgain.UI {
                     // leaves record_key at 0, which is how its play loop stops.
                     //
                     // A 0x200 confirm continues the same way — its picked branch IS the
-                    // continuation (`record_key = choices[nResult].dwTarget_key`). The original
+                    // continuation (`record_key = dialogBranchData[nResult].offset`). The original
                     // offers no cancel on one of these, so a -1 can only come from our own Esc
                     // affordance, and ending the conversation is the honest reading of it.
                     DialogPlay chosen = picked < 0 ? null : await _executor.FollowChoiceAsync(play, picked);
@@ -1463,7 +1463,7 @@ namespace BakAgain.UI {
 
             // *** AND THE PICKED BRANCH IS STILL FOLLOWED. *** The index is only where
             // `ExecuteDialog` STARTS (@0x494bb seeds nResult with it and then walks to
-            // `choices[nResult].dwTarget_key`) — answering the index and stopping threw the whole
+            // `dialogBranchData[nResult].offset`) — answering the index and stopping threw the whole
             // conversation behind the option away.
             //
             // Measured at the Chapel of Ishap, Malac's Cross, 2026-09-13: the temple's service menu
@@ -2004,7 +2004,7 @@ namespace BakAgain.UI {
         /// <remarks>
         /// <b>Through the global, not through the packs.</b> The original asks these gates with
         /// <c>CountItemInWholeParty</c> (EvaluateDialogCondition @0x4acc1), which WRITES
-        /// <c>nEvtArgActor0</c> on its way past — so merely opening a topic menu re-points the
+        /// <c>evtArgActor0</c> on its way past — so merely opening a topic menu re-points the
         /// actor global at somebody holding the thing. <see cref="InventoryQuery.AnyHolds"/> could
         /// not do that and said so in its own remarks; asking global 50000+id does, because
         /// <c>GameSession</c> answers it with the party-wide count.
@@ -2031,7 +2031,7 @@ namespace BakAgain.UI {
         /// </summary>
         /// <remarks>
         /// <b>The character is fixed in the original's code, not carried by the case</b> — both
-        /// spell gates read <c>characters[CHR_OWYN].spellsKnown[n]</c>, so
+        /// spell gates read <c>actor_Owyn.knownSpells[n]</c>, so
         /// <see cref="KeywordAvailability.SpellGateCharacter"/> is who to ask and the case's first
         /// field is the WORD. Asking the case for a character id reads the wrong table.
         /// </remarks>
@@ -2316,13 +2316,13 @@ namespace BakAgain.UI {
             // show's — see RemovePanel. Declared out here so the catch below can reach it too.
             BakAgain.UI.InputCore.IInputLayer mine = null;
 
-            // BEFORE anything reads a speaker, exactly as the original rewrites wSpeaker_id at the
+            // BEFORE anything reads a speaker, exactly as the original rewrites actorNr at the
             // top of its record loop. Everything downstream — portrait, name plate, camera turn —
             // uses this and never entry.ActorNumber.
             _speakerActor = _speakers.Resolve(entry?.ActorNumber ?? 0, ChapterSpeakerId,
                 play?.Slots?.Kinds);
             // The one write the ladder makes: a 0xf0..0xfc speaker becomes the primary actor
-            // (nEvtArgActor0, the original's ExecuteDialog @0x494bb), which is who a later bare '@' or kind-10 slot names.
+            // (evtArgActor0, the original's ExecuteDialog @0x494bb), which is who a later bare '@' or kind-10 slot names.
             // Mirrored onto the play's context rather than global 30004, which this port exposes
             // read-only.
             if (_speakers.NewPrimaryActor is int primaryActor) {

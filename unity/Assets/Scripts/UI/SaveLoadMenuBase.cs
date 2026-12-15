@@ -198,7 +198,7 @@ namespace BakAgain.UI {
         // same OnItemSelected path a click takes, then redraw the picker (nothing else does after
         // a key). Clamps at the ends rather than wrapping — the original's widget_scrollList
         // (widget_scrollList @0x2b7cc) stops at row 0 and at count-1, for both dialogs alike. The
-        // original has no "nothing selected" row: a non-empty list always has its wSub_state row
+        // original has no "nothing selected" row: a non-empty list always has its stateOn row
         // current (listWidget_getCurrentEntry @0x47c98), starting at 0 and reset to 0 by every remove (listWidget_removeItem @0x47c19). The
         // port reaches -1 only for an empty list, which returns early; a -1 would land on row 0.
         protected bool MoveGamesSelection(int delta) => MoveSelection(FilePickerAction, _slots.Count, _selectedSlot, delta);

@@ -33,7 +33,7 @@ public class MonsterNamedTurnsTests {
 
     [Fact]
     public void TheKnockbackIsAnimatedBEFORETheDamageLands() {
-        // The routine steps knockbackFrame 1..4 presenting frames, THEN applies damage. Applying
+        // The routine steps hitReactionDir 1..4 presenting frames, THEN applies damage. Applying
         // damage first would kill the target before the animation it is meant to play.
         Assert.Equal(4, MonsterMeleeTurn.KnockbackFrames);
         Assert.Equal((0xf, 0x22), MonsterMeleeTurn.Damage);

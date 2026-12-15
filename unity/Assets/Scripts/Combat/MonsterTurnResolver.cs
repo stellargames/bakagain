@@ -279,7 +279,7 @@ namespace BakAgain.Combat {
                     // the creature's own melee row (TASK-1137); only 0x13 and 0x31 swing at the nearest.
                     species = WalkMeleeMoveRow(encounter, monster, profile);
                 }
-                // Only a melee writes inner->target (resolveSwingAttack @0x5fc69, the original's combat_selectTargetByCriterion @0x64ff6); the species shots
+                // Only a melee writes pCombatData->targetActor_ (resolveSwingAttack @0x5fc69, the original's combat_selectTargetByCriterion @0x64ff6); the species shots
                 // and casts leave it as it was (monster_heavyOrLightRangedShot @0x6a899; TASK-1148).
                 if (species.Action == AiAction.MeleeOrMove) {
                     monster.Target = species.Target;
@@ -353,7 +353,7 @@ namespace BakAgain.Combat {
                 if (recordAsTarget) {
                     monster.Target = castTarget;
                 }
-                // monster_chooseSpellcastAction ends `actor->inner->target = 0` whatever happened (@0x65e3e).
+                // monster_chooseSpellcastAction ends `actor->pCombatData->targetActor_ = 0` whatever happened (@0x65e3e).
                 return spellId != OpportunisticCasts.NoSpell
                     ? new Decision(action, castTarget, spellId, clearsTargetAfterTurn: true,
                         rollsToHit: rollsToHit)
@@ -897,7 +897,7 @@ namespace BakAgain.Combat {
                     AiTurnPackets.RoleFor(mode));
 
                 // *** EVERY ATTEMPT OVERWRITES THE TARGET, INCLUDING WITH NOTHING. ***
-                // combat_selectTargetByMode opens with `actor->inner->target = 0` and then
+                // combat_selectTargetByMode opens with `actor->pCombatData->targetActor_ = 0` and then
                 // fills it only if a candidate is accepted (combat_selectTargetByMode @0x63ce6), so what the actor is left
                 // aiming at is the LAST attempt's answer — null included. The gates that follow
                 // decide only whether the cast happens; they never un-choose. Keeping the last
@@ -979,7 +979,7 @@ namespace BakAgain.Combat {
         /// <remarks>
         /// <b>The recipient is deliberately NOT recorded as the caster's target.</b>
         /// <c>monster_healAnAlly</c> calls <c>Cast_Spell</c> straight and never writes
-        /// <c>actor->inner->target</c> — and it must not, because that field feeds the
+        /// <c>actor->pCombatData->targetActor_</c> — and it must not, because that field feeds the
         /// target-selection heuristics (<c>AttackersAlready</c>, <c>TargetsTheLeader</c>). Writing
         /// an ally into it would have the pack counting a healer as one of the attackers converging
         /// on a party member who is not being attacked at all.

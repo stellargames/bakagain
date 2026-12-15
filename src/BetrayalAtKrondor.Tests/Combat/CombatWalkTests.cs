@@ -407,7 +407,7 @@ public class CombatWalkTests {
 /// </summary>
 /// <remarks>
 /// Every case is a path recorded in the ORIGINAL (TASK-970, t931.G01 SAVE02, the chapter-1 fight),
-/// read cell by cell from each combatant's <c>inner->gridX/gridY</c> while the walk ran.
+/// read cell by cell from each combatant's <c>pCombatData->x_on_grid/y_on_grid</c> while the walk ran.
 /// </remarks>
 public class MeleeApproachTests {
     private static (CombatGrid Grid, Combatant Attacker) Board(int ax, int ay, int speed,

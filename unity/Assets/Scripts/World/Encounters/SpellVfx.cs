@@ -307,7 +307,7 @@ namespace BakAgain.World.Encounters {
         }
 
         /// <summary>The Rusalka's shove (monster_rangedKnockbackElseCloseIn @0x6aa74): once the shot lands, the victim is drawn
-        /// through knockbackFrame 1..<paramref name="ramps"/>, one redraw each.</summary>
+        /// through hitReactionDir 1..<paramref name="ramps"/>, one redraw each.</summary>
         private async UniTask KnockbackSweepAsync(Combatant target, int ramps) {
             await UniTask.Delay(TimeSpan.FromSeconds(ProjectileFlight.Seconds));
             Renderer r = RendererOf(target);

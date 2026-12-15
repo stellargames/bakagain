@@ -24,7 +24,7 @@ namespace BakAgain.UI {
     ///
     /// <para><b>Only two of the three buttons are live at once</b>: Camp and Exit while idle, Stop
     /// while a rest runs. REQ_CAMP ships Stop as Visible=false/Disabled=1 and the original swaps
-    /// which entries are live by writing their <c>bActive_flag</c>/<c>wEnable_gate</c>; this does
+    /// which entries are live by writing their <c>visible</c>/<c>disabled</c>; this does
     /// the same through <c>UserInterfaceLoader.SetEntryState</c>.</para>
     ///
     /// <para><b>This is not a navigator screen — it is an overlay on the travel HUD.</b> REQ_CAMP's

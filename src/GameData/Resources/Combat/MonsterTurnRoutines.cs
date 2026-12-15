@@ -138,7 +138,7 @@ public static class MonsterTurnRoutines {
     /// floppy build attacks regardless, so porting the floppy behaviour would give these creatures
     /// a free action every turn.
     ///
-    /// <para><b>Flag 2 is CAF_DEAD</b> — so what the guard actually says is that a creature which
+    /// <para><b>Flag 2 is combatStatus_incapacitated</b> — so what the guard actually says is that a creature which
     /// DIED DURING ITS OWN WALK does not then attack. Named here because "the creature's second
     /// flag" was all this said until a duplicate model of this routine was merged away, and that
     /// copy had identified it; the abstract wording reads like an unknown state flag rather than

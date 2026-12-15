@@ -426,7 +426,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
             Assert.IsTrue(InventoryMenu.ShouldShowContainerBorder(true, false, memberView: false),
                 "container view: the whole drag, wherever the cursor is");
-            // The screen REDRAW draws it too — `if (actor->bResidence != RES_PARTY_SLOT)
+            // The screen REDRAW draws it too — `if (actor->containerType != containerType_inventory)
             // invUi_drawPortraitPanel(-1, 0)` (UI_DrawInventory @0x5674d) — so a shop, chest or corpse
             // shows it with no drag at all. Measured at Romney's Port Exchange, 2026-10-02.
             Assert.IsTrue(InventoryMenu.ShouldShowContainerBorder(false, false, memberView: false),

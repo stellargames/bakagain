@@ -291,7 +291,7 @@ public static class DialogBranchWalker {
     /// the seal that opens Romney's bridge.</para>
     ///
     /// <para><b>The 56000-stride keys are not a range test at all</b> — they are a masked bitfield
-    /// test over one byte of <c>event_bitmap_hi</c>, ANDed or ORed with a chapter mask, and the
+    /// test over one byte of <c>global_flags2</c>, ANDed or ORed with a chapter mask, and the
     /// extractor already splits them into an <see cref="AllOf"/> / <see cref="AnyOf"/> of per-bit
     /// <see cref="FlagCondition"/>s plus an <see cref="InChapters"/>. The original's ExecuteDialog @0x494bb is the
     /// original: with the selector byte set it takes the branch only when every selected bit matches
@@ -386,7 +386,7 @@ public static class DialogBranchWalker {
     /// <b>This is where a priced offer's own refusal lives.</b> The inn, the temple, the shop and
     /// the mender all reach a text-less router on their accept branch whose only test is this key;
     /// its default arm is the line that turns a pauper away. Both operands are LIVE — the purse as
-    /// it stands and <c>lEvtArgGoldCost</c> as the quoting screen just wrote it — so an
+    /// it stands and <c>global_30014_money?</c> as the quoting screen just wrote it — so an
     /// implementation that answers from a loaded save's copy of either lets every one of those
     /// gates pass.
     /// </remarks>

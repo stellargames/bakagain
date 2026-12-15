@@ -33,7 +33,7 @@ namespace BakAgain.Tests.Editor.Combat {
         // *** HEALTH 20, NOT 10, AND THE DIFFERENCE IS LOAD-BEARING FOR THE CAST TESTS. ***
         // The cast gate is `health > statCheckThresholds[i]` and those entries hold 10, so a
         // caster on exactly 10 can never commit an attempt. It still SELECTS on every attempt —
-        // combat_selectTargetByMode clears and refills actor->inner->target each time — so
+        // combat_selectTargetByMode clears and refills actor->pCombatData->targetActor_ each time — so
         // such a caster ends its turn aiming wherever the LAST slot in its row pointed, which is
         // usually nowhere. Every "the row's mode decides WHO" test below reads the FIRST committing
         // slot, so they need a caster that can actually commit. At 10 they passed by accident.
@@ -298,7 +298,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void OnceRoutingItKeepsRoutingOnLaterTurns() {
-            // The flag persists across rounds — which only holds because CAF_FLEE is 0x10 and the
+            // The flag persists across rounds — which only holds because combatStatus_fleeing is 0x10 and the
             // round reset clears 0x04. It was 0x20 until the flags were fixed, and BeginRound wiped
             // the decision every round.
             Combatant m = Monster();
@@ -333,7 +333,7 @@ namespace BakAgain.Tests.Editor.Combat {
         [TestCase(false, 1, TestName = "ALivingAllysTargetDoesCrowdIt_TheControl")]
         public void TheAttackerCountSkipsTheDead(bool allyIsDead, int expectedPick) {
             // A corpse keeps its target (TASK-962: handleActorDeath never clears it), so the
-            // per-target attacker count has to skip it, as the original's combat_selectTargetByCriterion @0x64ff6 does on CAF_DEAD.
+            // per-target attacker count has to skip it, as the original's combat_selectTargetByCriterion @0x64ff6 does on combatStatus_incapacitated.
             // One chooser, one other enemy, two members: the cap is (1 + 2 - 1) / 2 = 1, so an ally
             // that counts saturates the near member and sends the chooser to the far one.
             Combatant chooser = Monster(x: 0, y: 0);
@@ -706,7 +706,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void ACreaturesShotLeavesItsRememberedTargetAlone() {
-            // TASK-1148. The species shots never write inner->target (monster_heavyOrLightRangedShot @0x6a899,
+            // TASK-1148. The species shots never write pCombatData->targetActor_ (monster_heavyOrLightRangedShot @0x6a899,
             // the original's resolveRangedAttack @0x66114); only a melee or the melee row does (resolveSwingAttack @0x5fc69, the original's combat_selectTargetByCriterion @0x64ff6).
             Combatant m = Monster(CoinFlipRangedSpeciesClass, x: 0, y: 0);
             Combatant near = Member(2, 0);
@@ -723,7 +723,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void TheChargeRoutineForgetsItsTargetAfterTheTurn() {
-            // TASK-1148. action_charge_near ends both branches with inner->target = 0 (monster_shootAtRangeElseSelectAction @0x6ab78).
+            // TASK-1148. action_charge_near ends both branches with pCombatData->targetActor_ = 0 (monster_shootAtRangeElseSelectAction @0x6ab78).
             Combatant m = Monster(ShootAtRangeSpeciesClass, x: 0, y: 0);
             CombatEncounter enc = Fight(m, Member(2, 0));
 

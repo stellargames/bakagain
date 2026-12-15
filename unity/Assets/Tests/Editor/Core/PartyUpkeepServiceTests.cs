@@ -109,7 +109,7 @@ namespace BakAgain.Tests.Editor.Core {
 
         [Test]
         public void AScriptedDeathSilencesTheNotices() {
-            // The original's notifyPartyStatChanges @0x412e1 returns on any bCombatExitRequest, including the 2 a scripted-death dialog
+            // The original's notifyPartyStatChanges @0x412e1 returns on any global_30016_combatExitRequest, including the 2 a scripted-death dialog
             // writes with nobody Near-death (event 30016); the port read only the Near-death ranks.
             ConditionEngine.Apply(_session.ConditionsOf(1), ActorCondition.Poisoned, 20);
             _session.PartyDeathState = 2;
@@ -207,7 +207,7 @@ namespace BakAgain.Tests.Editor.Core {
 
         [Test]
         public void TheDailyMealLeavesTheLastMemberFedInTheActorRegister() {
-            // TASK-493: party_memberEatOrStarve writes nEvtArgActor0 for each member it feeds.
+            // TASK-493: party_memberEatOrStarve writes evtArgActor0 for each member it feeds.
             _session.EventActor = -1;
 
             _clock.Advance(GameClock.TicksPerDay - _clock.Ticks % GameClock.TicksPerDay);

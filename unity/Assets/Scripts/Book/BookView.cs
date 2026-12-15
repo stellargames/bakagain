@@ -243,7 +243,7 @@ namespace BakAgain.Book {
 
                 var tmp = numGo.AddComponent<TextMeshProUGUI>();
                 // The DISPLAY number, not the page's index in the file: bok_drawPageNumber
-                // prints page->wDisplayNumber (bok_drawPageNumber @0x4d3fb), so C92's first page is 456, not 3.
+                // prints page->displayNumber (bok_drawPageNumber @0x4d3fb), so C92's first page is 456, not 3.
                 tmp.text = GameData.Resources.Book.BookPageNumeral.For(page.PageDisplayNumber);
                 tmp.fontSize = BookFontEmHeight * sx;
                 tmp.color = Color.black;

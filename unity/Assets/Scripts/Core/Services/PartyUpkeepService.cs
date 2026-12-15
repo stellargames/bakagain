@@ -154,7 +154,7 @@ namespace BakAgain.Core.Services {
         public bool AnnouncementsHoldTheWorld => _announcing || _announcements.Count > 0;
 
         /// <summary>
-        /// The tail of <c>gstate_hourly_tick</c>: <c>if (arg0 &amp;&amp; (bPartyDirtyFlags &amp; 2))
+        /// The tail of <c>gstate_hourly_tick</c>: <c>if (arg0 &amp;&amp; (attributeIncreasedFlag &amp; 2))
         /// notifyPartyStatChanges()</c> (TASK-500).
         /// </summary>
         /// <remarks>
@@ -162,10 +162,10 @@ namespace BakAgain.Core.Services {
         /// time skip all pass <c>arg0 = 1</c>. Only the mender's repair batch latches it after the first
         /// event (modalScreen_runRepairService @0x4f9c0), which is not modelled: a repair spanning two catches tells both.
         ///
-        /// <para>With every active member at Near-death (<c>bCombatExitRequest</c>) the process returns
+        /// <para>With every active member at Near-death (<c>global_30016_combatExitRequest</c>) the process returns
         /// without reading anything, so the flags stay set and only the dirty bit is lost.</para>
         /// </remarks>
-        /// <summary><c>lEvtArgAuxValue</c>, which a SetTextVariable of source 29 reads.</summary>
+        /// <summary><c>global_30018_evtArgAuxValue</c>, which a SetTextVariable of source 29 reads.</summary>
         private const int EventAuxValueGlobal = 30018;
 
         /// <summary>
@@ -178,8 +178,8 @@ namespace BakAgain.Core.Services {
                 return;
             }
             byte[] roster = _session.ActivePartyIndices;
-            if (roster == null || roster.Length == 0 || _session.PartyDeathState != 0 || EveryoneIsNearDeath(roster)) {   // bCombatExitRequest, any value (notifyPartyStatChanges @0x412e1)
-                return;   // bCombatExitRequest: the original returns before reading anything
+            if (roster == null || roster.Length == 0 || _session.PartyDeathState != 0 || EveryoneIsNearDeath(roster)) {   // global_30016_combatExitRequest, any value (notifyPartyStatChanges @0x412e1)
+                return;   // global_30016_combatExitRequest: the original returns before reading anything
             }
             _session.PartyDirtyFlags &= ~CharacterSheetRow.ImprovedDirtyBit;
             var party = new int[roster.Length];
@@ -296,7 +296,7 @@ namespace BakAgain.Core.Services {
                     MarkGrowthOnTheSheet(characterId);
                 }
 
-                // party_memberEatOrStarve opens with `nEvtArgActor0 = member_slot`, so after the
+                // party_memberEatOrStarve opens with `evtArgActor0 = member_slot`, so after the
                 // meal the register names the last member fed — who a day's "@ yawned" then names
                 // (TASK-493).
                 _session.EventActor = characterId;

@@ -47,7 +47,7 @@ public class PotionModifierTests {
         // *** THREE OF THE FOUR RECORD WORDS ARE READ FOR A DIFFERENT PURPOSE HERE. *** EffectArgA
         // is the FLAGS word, EffectArgB the STAT MASK, UseEffectAmount
         // the VALUE rather than a percentage, and EffectDurationHours (its
-        // wEffect_stat_value) the DURATION rather than a stat. Reading them by their names puts a
+        // durationInHours_) the DURATION rather than a stat. Reading them by their names puts a
         // chance where the value belongs.
         (RuntimeContainer pack, ItemUseContext ctx, ActorStatModifiers.Slot[] slots) = Drinker();
 

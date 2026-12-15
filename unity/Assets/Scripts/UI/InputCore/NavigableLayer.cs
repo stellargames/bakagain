@@ -360,7 +360,7 @@ namespace BakAgain.UI.InputCore {
 
         private bool Accelerate(char c) {
             // *** A REQ MENU MATCHES THE KEY'S SCANCODE AGAINST ACTION IDS, NOT LABEL LETTERS. ***
-            // menu_pollInput (@0x2c704) presses the entry whose wAction_id equals the scancode,
+            // menu_pollInput (@0x2c704) presses the entry whose actionId equals the scancode,
             // and a gated entry swallows its key. Only the dialog choice row scans first letters
             // (ShowDialogChoiceMenu @0x4b54c). Matching labels made the options menu's S start a new game where
             // the original saves (0x1f), and left N, D and E dead (TASK-796).

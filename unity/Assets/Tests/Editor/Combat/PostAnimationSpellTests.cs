@@ -72,7 +72,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void FinalRestTakesABodyOffTheFieldSoItNeverRises() {
-            // The type-7 cursor (combat_arena_disp_spell_action @0x62360) only accepts a CAF_DEAD actor; Final Rest's
+            // The type-7 cursor (combat_arena_disp_spell_action @0x62360) only accepts a combatStatus_incapacitated actor; Final Rest's
             // arm then removes it from the grid and kills it again with no animation.
             var (runtime, fight) = Fight();
             Combatant target = fight.Enemies[0];

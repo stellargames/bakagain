@@ -35,7 +35,7 @@ public static class GroundContainerPool {
     public static short BagWorldItemIdFor(bool underground) =>
         underground ? UndergroundBagWorldItemId : BagWorldItemId;
 
-    /// <summary>The chapter band a claim stamps: <c>chap_band = '\n'</c> = 0x0A, i.e. min 0 /
+    /// <summary>The chapter band a claim stamps: <c>minMaxChapter = '\n'</c> = 0x0A, i.e. min 0 /
     /// max 10 — visible in every chapter. The pool records already ship with it.</summary>
     public const int BagMinChapter = 0;
     public const int BagMaxChapter = 10;
@@ -92,7 +92,7 @@ public static class GroundContainerPool {
     /// <summary>
     /// Stamp a selected slot into a ground bag at (<paramref name="x"/>, <paramref name="y"/>) in
     /// <paramref name="zone"/> — the assignment block at the original's actor_allocEncounterSlotEvictingLru @0x5aea4. A recycled bag's
-    /// previous contents are dropped here, matching <c>result-&gt;itemCount = 0</c>. The world item
+    /// previous contents are dropped here, matching <c>result-&gt;numberOfItems = 0</c>. The world item
     /// follows the zone (<see cref="BagWorldItemIdFor"/>), so a bag claimed underground is saved as
     /// the dungeon's bag.
     /// </summary>
@@ -118,8 +118,8 @@ public static class GroundContainerPool {
 
     /// <summary>
     /// Return an emptied self-spawning bag to the pool —
-    /// <c>disposeContainer</c>'s <c>(flags &amp; 0x80) &amp;&amp; itemCount == 0</c>
-    /// branch, which sets residence back to RES_FREE and drops the bag out of the visible pool.
+    /// <c>disposeContainer</c>'s <c>(flags &amp; 0x80) &amp;&amp; numberOfItems == 0</c>
+    /// branch, which sets residence back to containerType_free and drops the bag out of the visible pool.
     /// Returns true when the record was freed, so the caller can despawn its world entity.
     /// </summary>
     public static bool ReleaseIfEmpty(RuntimeContainer container) {

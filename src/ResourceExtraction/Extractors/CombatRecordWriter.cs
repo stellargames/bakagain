@@ -8,7 +8,7 @@ using GameData.Resources.Data;
 /// <see cref="CombatRecordReader"/>.
 /// </summary>
 /// <remarks>
-/// <b>The field ORDER is the format.</b> These 22 bytes are the original's <c>CombatantState</c>,
+/// <b>The field ORDER is the format.</b> These 22 bytes are the original's <c>combatData</c>,
 /// written with a plain <c>fwrite</c>, so there is no tag or length to catch a transposition: two
 /// adjacent bytes swapped still reads back as a valid record with the wrong meaning. The order here
 /// must match <see cref="CombatRecordReader.Read"/> exactly, which is what
@@ -19,7 +19,7 @@ using GameData.Resources.Data;
 /// no-value marker both use) into 255.</para>
 /// </remarks>
 public static class CombatRecordWriter {
-    /// <summary>Bytes per record — the same <c>sizeof(CombatantState)</c> the reader uses.</summary>
+    /// <summary>Bytes per record — the same <c>sizeof(combatData)</c> the reader uses.</summary>
     public const int RecordSize = CombatRecordReader.RecordSize;
 
     /// <summary>Write one record at the writer's current position.</summary>

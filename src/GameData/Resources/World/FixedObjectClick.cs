@@ -105,11 +105,10 @@ public static class FixedObjectClick {
     /// used to be <c>hasHotspot</c> and callers passed "the encounter subrecord exists", which
     /// wrongly pinned 28 of the 96 encounter-bearing containers to the party's own tile. The
     /// original is
-    /// <c>pSub8 != 0 &amp;&amp; pSub8-&gt;hotspot_action.bHas_hotspot != 0</c> (handle_Building @0x76b39) — the
+    /// <c>pSub8 != 0 &amp;&amp; pSub8-&gt;firesTrapEncounter != 0</c> (handle_Building @0x76b39) — the
     /// subrecord AND a non-zero byte inside it, which we name
     /// <c>containerData_encounter.hasHotspot</c> and <c>handle_Grave</c> @0x77d5b tests the
-    /// same way. The old name <c>bHas_hotspot</c> is the misleading half: it reads as "there is a
-    /// hotspot" when it is a field within one.</para>
+    /// same way.</para>
     ///
     /// <para>An object that fires no trap has no such restriction.</para>
     /// </remarks>

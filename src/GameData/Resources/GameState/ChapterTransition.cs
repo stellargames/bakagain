@@ -10,7 +10,7 @@ namespace GameData.Resources.GameState;
 /// around reading it were never written down, and several of them are not recoverable from the file.
 ///
 /// <para><b>The chapter number is not assigned — it ARRIVES.</b> The routine reads the new chapter's
-/// file straight over the head of the game state, so <c>nChapter</c> changes as a side effect of the
+/// file straight over the head of the game state, so <c>global_30007_chapter</c> changes as a side effect of the
 /// load. That is why no shipped dialog writes global 30007 and why two prior censuses of write
 /// effects correctly found nothing: the write is an <c>fread</c> through a pointer.</para>
 ///
@@ -80,7 +80,7 @@ public static class ChapterTransition {
     /// </summary>
     /// <remarks>
     /// <b>The field is not a boolean, and the two values are different exits.</b>
-    /// <c>worldloop</c> (MainGameLoop @0x6c1da) branches on <c>nWorldLoopExitRequest</c>: 1 leaves with
+    /// <c>worldloop</c> (MainGameLoop @0x6c1da) branches on <c>global_30017</c>: 1 leaves with
     /// exit_mode 5, anything else with exit_mode 7. Only mode 5 advances — it plays the current
     /// chapter's closing cutscene, then the NEXT chapter's opening one, then dispatches into
     /// <c>go_to_chapter_impl(chapterNr + 1)</c> (_main @0x21645 and StartGameOrLoadSave @0x20835). Mode 7

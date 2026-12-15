@@ -14,8 +14,8 @@ namespace BakAgain.CutScenes.AnimationCommands {
             return cutsceneState => {
                 Logger.LogDebug("Running frame command: {Args}", args);
 
-                // The mirror of FillArea: 0xa114 clears bGfx_fill_enabled before the same
-                // draw_rect_filled, so only the outline is drawn and it uses bGfx_outline_color —
+                // The mirror of FillArea: 0xa114 clears fillEnabled before the same
+                // draw_rect_filled, so only the outline is drawn and it uses pen_color —
                 // p0, our FOREGROUND colour. Invisible in the shipped scripts, where every
                 // DrawBorder runs under a SetColors whose two pens are equal, and wrong anyway.
                 Drawing.DrawBorder(args, cutsceneState.ForegroundColorIndex, cutsceneState);

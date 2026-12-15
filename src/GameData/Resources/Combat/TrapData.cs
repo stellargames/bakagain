@@ -8,7 +8,7 @@ namespace GameData.Resources.Combat;
 /// On-disk layout: a flat array of <see cref="EncounterCount"/> fixed 62-byte records, one
 /// per combat encounter number, seeked directly as <c>encounterNumber * 62</c>. Each record:
 ///   +0x00 u16            count        — number of active elements (read signed; ≤ 0 → none)
-///   +0x02 element[15]     slots        — 15 fixed 4-byte slots {i16 type, u8 gridX, u8 gridY}
+///   +0x02 element[15]     slots        — 15 fixed 4-byte slots {i16 type, u8 grid_x, u8 grid_y}
 /// (2 + 15×4 = 62). Only the first <c>count</c> slots are read by the engine; the rest are
 /// stale editor data and are dropped here.
 ///

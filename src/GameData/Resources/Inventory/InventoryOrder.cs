@@ -17,7 +17,7 @@ public static class InventoryOrder {
     private const int StackableFlag = 0x800;        // ObjectFlags.Stackable (wFlags & 0x800)
 
     /// <summary>Sort + merge stacks until stable. <paramref name="equippedOrder"/> is the original's
-    /// <c>bResidence == RES_PARTY_SLOT</c>: party members float equipped items to the front by
+    /// <c>containerType == containerType_inventory</c>: party members float equipped items to the front by
     /// descending category. Returns true when anything changed (callers mark the container dirty).</summary>
     public static bool Consolidate(RuntimeContainer container, ObjectInfoSet? objects,
         bool equippedOrder, int? shopChapter = null) {
@@ -48,7 +48,7 @@ public static class InventoryOrder {
                 changed = true;
                 if (sum <= max) {
                     a.Variable = (byte)sum;
-                    // swap-with-last removal, like the original's itemCount-- + copy-from-end
+                    // swap-with-last removal, like the original's numberOfItems-- + copy-from-end
                     int last = container.Items.Count - 1;
                     container.Items[i] = container.Items[last];
                     container.Items.RemoveAt(last);
@@ -66,7 +66,7 @@ public static class InventoryOrder {
     /// </summary>
     /// <param name="shopChapter">
     /// The visiting chapter when this container is a SHOP's shelf, else null. The original picks
-    /// its mode the same way — <c>sort_mode = container_GetOffsetToData(actor, SUBREC_EVENT_STATE)
+    /// its mode the same way — <c>sort_mode = container_GetOffsetToData(actor, dataType_Shop)
     /// != 0</c>, i.e. "does this container carry a shop block", the very test that also makes a
     /// transfer out of it a purchase.
     /// </param>

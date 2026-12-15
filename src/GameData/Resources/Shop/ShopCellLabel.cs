@@ -76,7 +76,7 @@ public static class ShopCellLabel {
     /// <remarks>
     /// <b>The test is the item's bulk, and the original spells it <c>== 4</c>.</b>
     /// <c>UI_DrawInventory</c> guards each of the three text draws with
-    /// <c>if (wDefault_qty_or_1 == 4)</c> and, when it holds, draws the same string first at
+    /// <c>if (inventorySlots == 4)</c> and, when it holds, draws the same string first at
     /// (x-1, y-1) in colour 0. The eleven items carrying a 4 are exactly the bulky ones — four
     /// staves, six armours and the bag of grain — whose sprites are tall enough to reach down into
     /// the name lines. The original does not move the text out of the way; it outlines it.
@@ -85,8 +85,8 @@ public static class ShopCellLabel {
     /// only the equality is evidenced.</para>
     /// </remarks>
     /// <param name="inventorySlots">
-    /// <see cref="ObjectInfo.InventorySlots"/> — the <c>wDefault_qty_or_1</c> word, by position in
-    /// <c>ItemRecord</c>.
+    /// <see cref="ObjectInfo.InventorySlots"/> — the <c>inventorySlots</c> word, by position in
+    /// <c>objectInfo</c>.
     /// </param>
     public static bool NeedsTextOutline(int inventorySlots) => inventorySlots == BulkySlots;
 

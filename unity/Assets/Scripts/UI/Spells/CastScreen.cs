@@ -571,7 +571,7 @@ namespace BakAgain.UI.Spells {
         /// <remarks>
         /// <b>The original remembers, it does not compute.</b> the original game's cast case reaches
         /// <c>UI_Cast_Spell</c> with <c>&amp;partyMember</c> and
-        /// <c>&amp;nSpellMenuPreselect</c>, so the caster and spell are persisted state — which is
+        /// <c>&amp;lastSpellSymbolFile</c>, so the caster and spell are persisted state — which is
         /// why the shipped probe save opens on Owyn with "Scent of Sarig" rather than on whoever
         /// happens to be first.
         ///
@@ -1523,7 +1523,7 @@ namespace BakAgain.UI.Spells {
         ///
         /// <para><b>These names come from SPELLS.DAT, and the hovered title's come from SPELLDOC —
         /// the two tables disagree.</b> <c>UI_drawSpellNames</c> prints
-        /// <c>pArrayOfSpellData[id].pName</c> (UI_drawSpellNames @0x69448) while
+        /// <c>pArrayOfSpellData[id].pSpellName</c> (UI_drawSpellNames @0x69448) while
         /// <c>cspell_menu_draw_spell_info</c> prints row 0 of the spell's SPELLDOC block
         /// (UI_show_spell_info @0x6950f), so one screen legitimately uses both. Four of the six combat spells are
         /// spelled identically in the two tables, which is why drawing this list from SPELLDOC

@@ -94,7 +94,7 @@ public class SaveGameStateData {
     public short CurrentZRotation { get; }
     public TeleportDestination TeleportDestination { get; }
     /// <summary>
-    /// The world step speed as it was when the game last looked — <c>nLastSeenStepSpeed</c>.
+    /// The world step speed as it was when the game last looked — <c>stepSize_3E6C</c>.
     /// </summary>
     /// <remarks>
     /// <b>Not a movement setting.</b> It is a CHANGE DETECTOR, and it is easy to mistake for
@@ -112,7 +112,7 @@ public class SaveGameStateData {
     public short LastSeenStepSpeed { get; }
 
     /// <summary>
-    /// The world grid stride as it was when the game last looked — <c>nLastSeenGridStride</c>.
+    /// The world grid stride as it was when the game last looked — <c>turnSize_3E6E</c>.
     /// </summary>
     /// <remarks>
     /// Same shape as <see cref="LastSeenStepSpeed"/> and compared in the same routine; an increase
@@ -196,7 +196,7 @@ public class SaveGameStateData {
 
         return key switch {
             30000 => MiscStateData.Global30000,
-            // The dialog's primary actor (nEvtArgActor0, TEMP.GAM +0x0596): text-variable kinds 10
+            // The dialog's primary actor (evtArgActor0, TEMP.GAM +0x0596): text-variable kinds 10
             // and 30, and the actor a bare '@' names.
             30004 => MiscStateData.DialogPrimaryActorNumber,
             // *** THESE THREE ARE THE SAVE'S OWN VIEW OF ITS PURSE, AND A LIVE SESSION OVERRIDES

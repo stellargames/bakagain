@@ -79,8 +79,8 @@ public class ShopPurchaseTests {
 
     [Fact]
     public void ADrinkCannotLiftANearDeathDrinkerPastTheirCeiling() {
-        // The original's BuyItem @0x5b6d2 is ChangeAttributeValue(&characters[partySlot], 0x10, 0x300, 0x3c) -- a real
-        // party character, so charSlot != 0 and the original's ChangeAttributeValue @0x431fc REPLACES the 60% target with
+        // The original's BuyItem @0x5b6d2 is ChangeAttributeValue(&actors_Locklear[partySlot], 0x10, 0x300, 0x3c) -- a real
+        // party character, so actorNumber_ != 0 and the original's ChangeAttributeValue @0x431fc REPLACES the 60% target with
         // ((100 - rank) * 0x1e) / 100 + 1. At rank 90 that is 4, so a 3-point drink on a pool of 4
         // may add nothing at all.
         //

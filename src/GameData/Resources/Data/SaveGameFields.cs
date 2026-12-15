@@ -95,7 +95,7 @@ public readonly record struct SaveGameFields(
 
     /// <summary>
     /// Steps taken inside the current 1600-unit movement cell — body offset 52,
-    /// <c>nWorldStepTickCount</c>.
+    /// <c>subTileStepCount</c>.
     /// </summary>
     /// <remarks>
     /// Nullable for the same reason the camera and follow-road scalars are: the writer clones the
@@ -111,12 +111,12 @@ public readonly record struct SaveGameFields(
     /// </remarks>
     byte? SubTileStepCount = null,
 
-    /// <summary>The cell-boundary flag — body offset 53, <c>world_step_tick</c>.</summary>
+    /// <summary>The cell-boundary flag — body offset 53, <c>tileBoundaryCrossed</c>.</summary>
     /// <inheritdoc cref="SubTileStepCount"/>
     short? TileBoundaryCrossed = null,
 
     /// <summary>
-    /// The cast screen's remembered caster slot — body offset 1622, <c>nSpellMenuCasterSlot</c>.
+    /// The cast screen's remembered caster slot — body offset 1622, <c>partyMember</c>.
     /// </summary>
     /// <remarks>
     /// The screen reopens on whoever cast last, and a chapter start resets it to -1
@@ -126,7 +126,7 @@ public readonly record struct SaveGameFields(
     /// </remarks>
     short? CastMenuCasterSlot = null,
 
-    /// <summary>The cast screen's remembered school — body offset 1624, <c>nSpellMenuPreselect</c>.</summary>
+    /// <summary>The cast screen's remembered school — body offset 1624, <c>lastSpellSymbolFile</c>.</summary>
     /// <inheritdoc cref="CastMenuCasterSlot"/>
     short? CastMenuSchool = null,
 

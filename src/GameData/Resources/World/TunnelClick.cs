@@ -13,7 +13,7 @@ namespace GameData.Resources.World;
 /// action is.
 ///
 /// <para><b>The traversal here is a HOTSPOT DISPATCH, not a dialog.</b> A tunnel's
-/// <c>SUBREC_HOTSPOT</c> carries a grid coordinate naming which of the tile's hotspots to run, and
+/// <c>dataType_Encounter</c> carries a grid coordinate naming which of the tile's hotspots to run, and
 /// the routine calls <c>hotspot_dispatchTypeAtPoint(8, x, y)</c> with it. The interact message is
 /// only the fallback for an object that has no hotspot — the reverse of the ladder, where the
 /// message's own Teleport is the mechanism.</para>
@@ -41,7 +41,7 @@ public static class TunnelClick {
     /// </summary>
     /// <remarks>
     /// Before the sound, before the dialog, before anything:
-    /// <c>pos.nWorld_x / 64000 == worldTilePointerArray[0]-&gt;bParty_x</c> and the same for
+    /// <c>pos.x / 64000 == worldTilePointerArray[0]-&gt;xCoordinate</c> and the same for
     /// y — the object must be in the party's own map tile. A click from outside returns in silence,
     /// with no message at all.
     ///

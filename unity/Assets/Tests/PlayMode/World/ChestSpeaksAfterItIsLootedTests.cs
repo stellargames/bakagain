@@ -21,7 +21,7 @@ namespace BakAgain.Tests.PlayMode.World {
     /// </summary>
     /// <remarks>
     /// The chest click (the original, the <c>bHandled</c> arm) runs the inventory
-    /// screen and then plays SUBREC_INTERACT_MSG as <c>deferred_msg</c> in its cleanup.
+    /// screen and then plays dataType_Dialog as <c>deferred_msg</c> in its cleanup.
     /// The port never did, so Moraeulf's VICTORY chest never said "the Waani isn't here", never set
     /// 8110, and Squire Phillip never offered the Waani: chapter 7 could not be finished.
     /// </remarks>

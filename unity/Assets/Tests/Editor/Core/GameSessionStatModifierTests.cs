@@ -160,7 +160,7 @@ namespace BakAgain.Tests.Editor.Core {
             Assert.AreEqual(2, who);
         }
 
-        // getHighestValueInParty writes nEvtArgStat (@0x43538), which dialog slot kind 12 names
+        // getHighestValueInParty writes evtArgStat (@0x43538), which dialog slot kind 12 names
         // (PopulateDialogSlotText @0x48b66). Read from the save alone, the scouting warning named roster 0, Locklear,
         // to a chapter-3 party he was not in.
         [Test]

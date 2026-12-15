@@ -90,7 +90,7 @@ public class KeywordAvailabilityEvaluateTests {
     [Fact]
     public void TheSpellGateReadsAWORDAndAMask_NotACharacter() {
         // *** This was written wrong first. *** The original reads
-        // characters[CHR_OWYN].spellsKnown[0] & 0x10 for key 71 and spellsKnown[2] & 0x200 for 106
+        // actor_Owyn.knownSpells[0] & 0x10 for key 71 and knownSpells[2] & 0x200 for 106
         // — the CHARACTER is fixed in the code, so the case's First is the (one-based) WORD and
         // Second the mask. Reading First as a character id asks the wrong table.
         //

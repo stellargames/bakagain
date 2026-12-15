@@ -89,7 +89,7 @@ public static class RangedExchange {
     /// The pair also brackets the <i>particle burst</i>, not the damage — the remove happens before
     /// <c>applyDamageToActor</c>.</para>
     ///
-    /// <para>What it actually does is make <c>statusHead</c> non-empty for the duration of the
+    /// <para>What it actually does is make <c>activeSpellEffectSlot_</c> non-empty for the duration of the
     /// burst. That field is <b>overloaded</b>: <c>vfx_playActorPoseThenExpandingSparkSweep</c> temporarily
     /// overwrites it with <c>0x13</c> and restores it afterwards, so the renderer reads it as an
     /// effect selector rather than as a status list. <b>A port that models status effects faithfully
@@ -136,7 +136,7 @@ public static class RangedExchange {
     /// The equipped crossbow's contribution: its accuracy, scaled by its condition.
     /// </summary>
     /// <param name="bowAccuracy">
-    /// The weapon's <c>nDefense_or_range_close</c> — our
+    /// The weapon's <c>swingAccuracy_armorMod</c> — our
     /// <c>ObjectInfo.SwingAccuracy_ArmorMod_BowAccuracy</c>, whose name already records that this
     /// one file slot means swing accuracy, armour rating or BOW ACCURACY depending on the item.
     /// </param>

@@ -164,7 +164,7 @@ public class SpellCastingTests {
     [Fact]
     public void DannonsDelusionsIsGatedTOO_ThoughItIsNotASummonKind() {
         // *** THE RULE HAS TWO ARMS AND ONLY ONE IS THE KIND. ***
-        // `if ((nSpell_kind == 6 || spell_id == 1) && combatActorCountA == 7)` — spell 1 is named
+        // `if ((targetingType == 6 || spell_id == 1) && combatActorCountA == 7)` — spell 1 is named
         // outright alongside the kind test (CanSpellBeCast @0x68c46). Dannon's Delusions is targeting type 5,
         // not 6, so a port that gated on the kind alone would keep offering it on a full field.
         SpellCastContext context = ContextKnowing(SpellIds.DannonsDelusions);

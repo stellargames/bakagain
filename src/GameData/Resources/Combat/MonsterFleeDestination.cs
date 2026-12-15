@@ -21,7 +21,7 @@ public static class MonsterFleeDestination {
     ///
     /// <para><b>CORRECTED 2026-08-29 against the original — this used to say a morale-0 creature "can be
     /// routed but will not move", and that is wrong.</b> <c>combatenc_pick_flee_destination</c>
-    /// (@0x63ea1) sets <c>CAF_FLEE</c> and clears the target only <i>after</i> the morale-0 test,
+    /// (@0x63ea1) sets <c>combatStatus_fleeing</c> and clears the target only <i>after</i> the morale-0 test,
     /// so a morale-0 creature never carries the flag at all: it does not rout, it fights on
     /// normally. It never reaches "routed but standing still", because it is never routed.</para>
     ///

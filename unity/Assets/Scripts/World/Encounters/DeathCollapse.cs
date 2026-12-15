@@ -128,7 +128,7 @@ namespace BakAgain.World.Encounters {
 
         /// <summary>
         /// The pictures a run shows, in order: the four death frames, ending on the last, which stays
-        /// (sprite1 is four frames, the original's combat_actor_play_anim_sprite1 @0x5ef0c; a non-0 slot holds end_frame).
+        /// (sprite1 is four frames, the original's combat_actor_play_anim_sprite1 @0x5ef0c; a non-0 slot holds endFrame).
         /// </summary>
         public static int[] FramesFor(int lastFrame) {
             int count = Frames;

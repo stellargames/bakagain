@@ -563,7 +563,7 @@ public static class MonsterSpellcasting {
     /// into itself. The caster path passes one.</para>
     ///
     /// <para><b>And what it hands over to is an ACTION table, not a movement AI.</b>
-    /// <c>monster_chooseMeleeMoveAction</c> (@0x65652) runs the actor's <c>aiPathProfile</c> row of
+    /// <c>monster_chooseMeleeMoveAction</c> (@0x65652) runs the actor's <c>meleeMovePattern</c> row of
     /// the action-function table and only falls back to <c>monster_meleeEngageOrApproachTarget</c> — the
     /// approach — when none of the eight entries commits. So a caster that gives up on retreating
     /// most often ends up attacking, which is the opposite of what this method's old name implies.

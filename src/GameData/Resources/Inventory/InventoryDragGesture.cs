@@ -57,7 +57,7 @@ public static class InventoryDragGesture {
     /// <b>The origin cell is EMPTIED, not dimmed.</b>
     /// </summary>
     /// <remarks>
-    /// On the frame the drag starts, the routine sets <c>focused-&gt;wSprite_base = 0</c> and
+    /// On the frame the drag starts, the routine sets <c>focused-&gt;icon_ = 0</c> and
     /// re-renders — the cell's sprite is removed outright. Our screen instead sets the cell's opacity
     /// to 0.25, which reads as a ghost left behind. Same intent, different picture: the original
     /// shows an empty slot with the item on the cursor, so at no point are there two of it.

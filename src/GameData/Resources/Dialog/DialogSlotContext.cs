@@ -24,7 +24,7 @@ public sealed class DialogSlotContext {
     public int ChapterSpeakerId { get; set; }
 
     /// <summary>The actor a bare <c>@</c> (one not followed by a digit) names — the engine's
-    /// <c>nEvtArgActor0</c>, global 30004.</summary>
+    /// <c>evtArgActor0</c>, global 30004.</summary>
     public int CurrentActorId { get; set; }
 
     /// <summary>Global 30004 — the dialog's primary actor (kinds 10 and 30, and the actor a bare

@@ -10,7 +10,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
     /// <summary>
     /// A refused transfer names the item it refused — "For a moment he'd thought to discard his
-    /// @1..." — and the name is resolved through the engine's <c>nEvtArgItemId</c>. Whoever is about
+    /// @1..." — and the name is resolved through the engine's <c>global_key_objectId_dseg_43E0</c>. Whoever is about
     /// to run a transfer has to stamp it, or the sentence prints with a hole in it.
     /// </summary>
     [TestFixture]
@@ -83,7 +83,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         // ---- which leaf of the "no room" record a refusal reads (TASK-944) --------------------
         // The original's invui_handleItemDrag @0x57063: a drop on a PORTRAIT that the member refuses sets Var 0 to whether the
-        // SOURCE is a party member's pack (actor->bResidence == 1); the original's invui_handleItemDrag @0x57063: a drop on the
+        // SOURCE is a party member's pack (actor->containerType == 1); the original's invui_handleItemDrag @0x57063: a drop on the
         // container window sets it to the DESTINATION's type. From a chest the portrait refusal is
         // "Owyn scowled. 'There isn't enough room...'", not "Owyn waved off the ...".
 

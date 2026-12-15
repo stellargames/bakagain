@@ -65,7 +65,7 @@ public class CombatLineOfFireTests {
 
     [Fact]
     public void THEDEADDoNotBlock() {
-        // *** The original nulls the occupant when CAF_DEAD is set. *** Without this a lane full of
+        // *** The original nulls the occupant when combatStatus_incapacitated is set. *** Without this a lane full of
         // corpses is impassable to arrows, and monsters stop firing for no visible reason -- the
         // kind of bug that reads as "the AI is being cautious".
         Combatant shooter = Actor(0, 0);

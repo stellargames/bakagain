@@ -342,7 +342,7 @@ namespace BakAgain.Tests.Editor.Graphics {
         }
 
         // *** Saved rects are the script's OWN slots, not screen pages. *** 0x1121 picks a slot in
-        // pFreemem[12] (structs.h:1228), 0x4214 saves the rect into fresh memory there, 0xa601
+        // pBufferArray[12] (animationResource.pBufferArray), 0x4214 saves the rect into fresh memory there, 0xa601
         // pastes it back at its own position and 0xc0 frees it (anim_handle_drawing @0x52955 and anim_executeFrameFunctions @0x52c9f). The port
         // aliased slot N to screen buffer N, so C61's slot 1 WAS the draw buffer: the save copied
         // it onto itself, the scene cleared it, and every later Makala/Pug shot restored black.

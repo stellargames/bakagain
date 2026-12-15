@@ -4,7 +4,7 @@ using GameData.Resources.Spells;
 using Xunit;
 
 /// <summary>
-/// The +10 field's polymorphism (<c>nEffect_sprite_id</c>). The shipped values are the point: a
+/// The +10 field's polymorphism (<c>color</c>). The shipped values are the point: a
 /// summoning spell's 44 means <i>spider</i>, not a colour, and only the spell's kind says which.
 /// </summary>
 public class SpellEffectSubjectTests {

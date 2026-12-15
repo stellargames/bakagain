@@ -16,7 +16,7 @@ namespace BakAgain.CutScenes.AnimationCommands {
         /// <remarks>
         /// TTM opcode <c>0x1071</c> stores the slot on the anim node and activates that slot's font
         /// handle. The only consumer is the TTM text-drawing opcode range (<c>0xa204</c> and up),
-        /// which re-activates <c>pAhFont[slot]</c> and calls <c>displayText</c>.
+        /// which re-activates <c>pFontArray[slot]</c> and calls <c>displayText</c>.
         ///
         /// <para><b>Not one of the 42 shipped scripts contains a text-drawing command.</b> A census
         /// of every command in <c>generated/TTM</c> finds the whole font story is two occurrences of

@@ -20,7 +20,7 @@ public static class InventoryAcquire {
     /// <param name="sharedKeys">
     /// The party's one shared keys inventory. A KEY never reaches the member's pack:
     /// <c>acquireItemIntoParty</c> (@0x55d15) opens with
-    /// <c>if (rec-&gt;wCategory == 7) { pickupItem(...); return 1; }</c>, before the
+    /// <c>if (rec-&gt;objectType == 7) { pickupItem(...); return 1; }</c>, before the
     /// space test. Null disables the diversion, which is what a save with no such container gets.
     ///
     /// <para><b>This is not cosmetic.</b> The picklock screen builds its working set from the ring,
@@ -46,7 +46,7 @@ public static class InventoryAcquire {
     /// either way.</para>
     ///
     /// <para><b>Each entry carries its OWN conditions</b> because the original re-reads
-    /// <c>actor-&gt;loc.party_slot.wSlot_id</c> inside the loop: the member who ends up holding the
+    /// <c>actor-&gt;loc.party_slot.actorNr</c> inside the loop: the member who ends up holding the
     /// food is the one who eats it, not the one the gift was addressed to. The ground pile has no
     /// slot and no hunger, which is why its entry takes a null.</para>
     /// </param>
@@ -106,8 +106,8 @@ public static class InventoryAcquire {
     /// </summary>
     /// <remarks>
     /// <b>This is the only recovery from Starving the game offers you in the field.</b> The original
-    /// tests <c>rec-&gt;wCategory == 0x17</c> — category 23, <see cref="ObjectType.Food"/> — and then
-    /// <c>abActorStatusRanks[partySlot][5]</c>, which is the <see cref="ActorCondition.Starving"/>
+    /// tests <c>rec-&gt;objectType == 0x17</c> — category 23, <see cref="ObjectType.Food"/> — and then
+    /// <c>actorStatusEffects_0[partySlot][5]</c>, which is the <see cref="ActorCondition.Starving"/>
     /// rank, before calling <c>party_memberEatOrStarve(partySlot, 1)</c>. Measured in the
     /// Krondor sewers on 2026-09-10: with all three members at Starving 5, resting and camping heal
     /// nothing — which is faithful — so a party that runs out of food has no way back without this.

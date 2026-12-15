@@ -194,7 +194,7 @@ public sealed class TrapPropEmergence {
 
     /// <summary>
     /// How far a prop on this cell is still buried, in world Z units — the original draws it at
-    /// <c>Z = -nEffectTimer</c>. Zero once it has surfaced, so a settled arena needs no special case.
+    /// <c>Z = -value_</c>. Zero once it has surfaced, so a settled arena needs no special case.
     /// </summary>
     public int BurialAt(CombatGrid grid, int x, int y) {
         if (!Running || grid == null || (int)grid.TerrainAt(x, y) != RisingKind) {

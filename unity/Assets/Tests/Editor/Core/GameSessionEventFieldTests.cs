@@ -17,7 +17,7 @@ namespace BakAgain.Tests.Editor.Core {
 
         [Test]
         public void TheActorRegisterIsResetWhenItNamesSomeoneNotInTheParty() {
-            // TASK-493, V102CD InitDialogActorSlots: every play re-checks nEvtArgActor0
+            // TASK-493, V102CD InitDialogActorSlots: every play re-checks evtArgActor0
             // against the active party and falls back to global 30005, rewriting the global.
             var session = new GameSession();
             session.SetActiveParty(3, new byte[] { 0, 1, 2 });

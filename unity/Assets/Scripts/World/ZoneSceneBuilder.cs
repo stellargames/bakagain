@@ -298,7 +298,7 @@ namespace BakAgain.World {
                         }
 
                         // The proximity record is the raw BaK-space placement (the original's
-                        // WorldObject read through a collision lens) — never the Unity transform.
+                        // worldItem read through a collision lens) — never the Unity transform.
                         proximityRecords.Add(new Collision.ProximityRecord(entry,
                             (int)item.Position.X, (int)item.Position.Y, (int)item.Position.Z,
                             item.Rotation.Z, (byte)tileCx, (byte)tileCy, indexInTile));
@@ -542,7 +542,7 @@ namespace BakAgain.World {
                 }
             }
 
-            // RES_SELF_SPAWN loot (actor_spawnLocationActorsForChapter @0x5ab67): no WLD placement, so the record itself is what
+            // containerType_scriptedLoot loot (actor_spawnLocationActorsForChapter @0x5ab67): no WLD placement, so the record itself is what
             // puts the object in the world, drawn with the row its WorldItemId names (TASK-557).
             foreach (var loot in _gameSession.SelfSpawnedLootInZone(zoneNumber)) {
                 ZoneTableEntry lootEntry = null;
@@ -673,7 +673,7 @@ namespace BakAgain.World {
 
         /// <summary>
         /// The colours a struck combatant flashes: combat loads RED, GREEN, WHITE and BLUE.RMP behind the
-        /// cursor table (LoadColorRMPs @0x5f4d7) and a hit draws through table <c>knockbackFrame % 5</c> of them
+        /// cursor table (LoadColorRMPs @0x5f4d7) and a hit draws through table <c>hitReactionDir % 5</c> of them
         /// (renderSprite2 @0x23031, the original's renderCombatGridScene @0x5dea8), not through the zone's fog blocks (TASK-1136).
         /// </summary>
         private async UniTask<List<Dictionary<byte, byte>>> LoadHitRemapsAsync(GameObject owner) {

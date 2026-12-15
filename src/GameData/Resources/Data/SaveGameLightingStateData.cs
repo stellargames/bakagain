@@ -26,13 +26,13 @@ public class SaveGameLightingStateData {
     }
 
     /// <summary>
-    /// <b>This is <c>wPalEventMask</c></b> — the bitmask of running overworld spell palette
+    /// <b>This is <c>activeSpellTimerFlags?</c></b> — the bitmask of running overworld spell palette
     /// effects, one bit per effect (<see cref="Spells.SpellPaletteEvents"/>).
     /// </summary>
     /// <remarks>
     /// It sits at the head of this block only because the block starts immediately after the timer
-    /// pool; <c>gstate.inc</c> lists <c>wPalEventMask</c>, <c>nSpellMenuCasterSlot</c>,
-    /// <c>nSpellMenuPreselect</c> and <c>nPalFadeDirty</c> there, which are the four fields before
+    /// pool; the game state lists <c>activeSpellTimerFlags?</c>, <c>partyMember</c>,
+    /// <c>lastSpellSymbolFile</c> and <c>lightNeedsUpdate</c> there, which are the four fields before
     /// <see cref="PreviousDayLightLevel"/>. So the first three are not lighting state at all, and
     /// the name of this one hid the fact that the save already carries the palette mask.
     /// </remarks>

@@ -11,9 +11,9 @@ namespace GameData.Resources.World;
 /// counter runs 0..n-1 and the flag is raised only on the press that completes the cell:
 /// <code>
 /// void worldMove_advanceStepTick(void) {
-///     nWorldStepTickCount++;
-///     if (nWorldStepTickCount == 0x640 / stepSize) worldMove_resetStepTick();
-///     else world_step_tick = 0;
+///     subTileStepCount++;
+///     if (subTileStepCount == 0x640 / stepSize) worldMove_resetStepTick();
+///     else tileBoundaryCrossed = 0;
 /// }
 /// </code>
 ///
@@ -46,7 +46,7 @@ public static class WorldStepTick {
         stepDistance > 0 ? CellSize / stepDistance : 1;
 
     /// <summary>The counter and flag after one step — <c>worldMove_advanceStepTick</c>.</summary>
-    /// <param name="count">The current <c>nWorldStepTickCount</c>.</param>
+    /// <param name="count">The current <c>subTileStepCount</c>.</param>
     /// <param name="stepDistance">The RESOLVED step distance, not the preference index.</param>
     /// <returns>The new counter and flag.</returns>
     public static (int Count, int Tick) Advance(int count, int stepDistance) {

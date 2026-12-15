@@ -6,7 +6,7 @@ namespace GameData.Resources.Combat;
 /// </summary>
 /// <remarks>
 /// <b>The flag is <see cref="CombatantFlags.Knockback"/>, and the two names describe the same
-/// state.</b> <c>defines.h</c> calls the bit <c>CAF_KNOCKBACK</c>; our earlier notes call the state
+/// state.</b> The original's bit is <c>combatStatus_hitReaction</c>; our earlier notes call the state
 /// "hit-reaction". An actor knocked back and an actor recoiling from a blow are one thing, and
 /// this is what finally answers that member's "here for the bit; nothing reads it yet".
 ///

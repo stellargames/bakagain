@@ -99,13 +99,13 @@ public sealed class RuntimeContainer {
     /// emptied.</summary>
     public SaveGameContainerDataType DataTypes;
 
-    /// <summary>The container's own interaction dialog (the SUBREC_INTERACT_MSG record), which
+    /// <summary>The container's own interaction dialog (the dataType_Dialog record), which
     /// overrides the interaction profile's action dialog when non-zero. Authored data that never
     /// changes at runtime; carried here so a live container is a complete substitute for its save
     /// snapshot when deciding what a click on it says.</summary>
     public uint? DialogId;
 
-    /// <summary>The SUBREC_LAST_TOUCH game time, present only when
+    /// <summary>The dataType_TimeStamp game time, present only when
     /// <see cref="SaveGameContainerDataType.Timestamp"/> is set. The ground-bag recycler picks the
     /// smallest one, so it must be stamped on every claim.</summary>
     public int? Timestamp;
@@ -139,7 +139,7 @@ public sealed class RuntimeContainer {
     public SaveGameContainerShopData? Shop;
 
     /// <summary>
-    /// The <c>SUBREC_PARAMS</c> bytes, present only when
+    /// The <c>dataType_Lock</c> bytes, present only when
     /// <see cref="SaveGameContainerDataType.Lock"/> is set.
     /// </summary>
     /// <remarks>

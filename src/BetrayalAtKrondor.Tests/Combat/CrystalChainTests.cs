@@ -85,7 +85,7 @@ public class CrystalChainTests {
     public void TheWildcardACCEPTSCrystals_WhichIsTheOppositeOfWhatThisUsedToAssert() {
         // *** THIS TEST DEFENDED AN INVERTED RULE. *** It read "any-kind tracing rejects crystals
         // and accepts everything else". checkTrapCrystalAtCell computes
-        // !(cmbt && paged_id != 7 && paged_id != 8): true for an empty tile OR one holding a
+        // !(cmbt && type != 7 && type != 8): true for an empty tile OR one holding a
         // crystal, false for a foreign element. A crystal passes; something else does not.
         TrapPuzzle puzzle = PuzzleWith((Crystal, 3, 3), (Diamond, 4, 3));
 
@@ -97,7 +97,7 @@ public class CrystalChainTests {
     [Fact]
     public void TheWildcardIsAMOVEMENTQuestion_NotARunTracingOne() {
         // Nothing in the crystal-push path passes it: the push probes with the pushed element's own
-        // paged_id. Its callers are the combat cursor and the AI's step check, and the answer agrees
+        // trap_element.type. Its callers are the combat cursor and the AI's step check, and the answer agrees
         // with SummonPlacement — crystal ground does not block, which is how the trap goes off.
         TrapPuzzle puzzle = PuzzleWith((Crystal, 3, 3), (Diamond, 4, 3));
 

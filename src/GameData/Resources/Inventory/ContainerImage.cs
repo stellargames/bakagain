@@ -27,7 +27,7 @@ public static class ContainerImage {
     /// NOTHING is selected (the selector returns 0xB only when its caller passes <c>flag == 0</c>,
     /// computed as <c>highlight_slot != -1</c>), and — unconditionally, selection or not — the
     /// party's shared keys inventory itself (<see cref="Data.SaveGameContainerType.SharedKeys"/>,
-    /// the DOS <c>RES_PICKLOCK_BUFFER</c> residence).</summary>
+    /// the DOS <c>containerType_sharedKeys</c> residence).</summary>
     public const int MemberInventoryIndex = 11;
 
     /// <summary>

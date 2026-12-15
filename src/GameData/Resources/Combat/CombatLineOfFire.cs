@@ -22,7 +22,7 @@ using System;
 /// implementation.</para>
 ///
 /// <para><b>Terrain is NOT modelled here.</b> The original also lets
-/// <c>combat_actor_tile_entry_effect</c> stop the projectile by setting <c>shapeId = -1</c>. That is
+/// <c>combat_actor_tile_entry_effect</c> stop the projectile by setting <c>typeId = -1</c>. That is
 /// a separate mechanism with its own table, so this answers only the actor question and takes the
 /// terrain answer from the caller when there is one.</para>
 /// </remarks>
@@ -40,7 +40,7 @@ public static class CombatLineOfFire {
     ///
     /// <list type="number">
     /// <item><b>The DEAD do not block.</b> The original nulls the occupant when
-    /// <c>CAF_DEAD</c> is set, so a corpse on the line is shot straight through. A port that asked
+    /// <c>combatStatus_incapacitated</c> is set, so a corpse on the line is shot straight through. A port that asked
     /// "is this tile occupied" would have monsters refusing to fire down a lane full of bodies.</item>
     /// <item><b>The SHOOTER does not block itself</b>, which matters because the ray starts inside
     /// the shooter's own tile.</item>

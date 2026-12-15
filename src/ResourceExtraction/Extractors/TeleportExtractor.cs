@@ -10,7 +10,7 @@ using System.IO;
 /// a dialog <c>Teleport</c> action names a destination by id, so the table has to be loadable
 /// through the resource system, not merely dumped to JSON at build time.</para>
 ///
-/// <para>Each record is a <c>PlayerSpawnRecord</c> in the original — zone, tile x/y, sub-tile x/y
+/// <para>Each record is a <c>location</c> in the original — zone, tile x/y, sub-tile x/y
 /// and a camera heading — followed by the GDS scene to enter on arrival, if any.</para>
 /// </summary>
 public class TeleportExtractor : ExtractorBase<TeleportDestinationSet> {

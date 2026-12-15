@@ -36,7 +36,7 @@ namespace BakAgain.UI.Combat {
 
         private const string PanelAddress = ShootTargetPanel.PanelImage + "#0";
 
-        // Pen 0 — the routines set bText_fg_color = 0 and draw with no shadow, unlike the inventory
+        // Pen 0 — the routines set textColor = 0 and draw with no shadow, unlike the inventory
         // screen's text, which asks for a shadow explicitly.
         private static readonly Color InkColor = Color.black;
 

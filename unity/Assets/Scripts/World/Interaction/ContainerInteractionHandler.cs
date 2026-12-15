@@ -243,7 +243,7 @@ namespace BakAgain.World.Interaction {
         internal async UniTask TryTrappedAsync(SaveGameContainerData snapshot,
             RuntimeContainer container, int zone, int bakX, int bakY,
             GameData.Resources.World.WorldEntityType entityType) {
-            // *** Var 0 = 0 FIRST. *** The original's handle_Container @0x77284 sets nEvtArgCount = 0 before either prompt:
+            // *** Var 0 = 0 FIRST. *** The original's handle_Container @0x77284 sets global_30000_evtArgCount = 0 before either prompt:
             // dialog 79 picks its wording by Var 0 = 0..3 (chest/door/building/ladder). Left stale
             // (78 on a shipped-path save) no branch matched, nothing showed, and the empty walk
             // answered 0 = Yes — the chest went off without asking. TASK-117.
@@ -538,7 +538,7 @@ namespace BakAgain.World.Interaction {
         /// <remarks>
         /// <b>A chest speaks AFTER it is looted, not before.</b> The chest click
         /// (the original, the <c>bHandled</c> arm) runs
-        /// <c>inventoryScreen_run</c> and only then keeps SUBREC_INTERACT_MSG as
+        /// <c>inventoryScreen_run</c> and only then keeps dataType_Dialog as
         /// <c>deferred_msg</c>, which the cleanup plays. Nothing here did, so every
         /// chest's message went unsaid -- and Moraeulf's VICTORY chest's ("This is the chest Moreaulf
         /// told us about, but the Waani isn't here!") is the one that sets 8110 and opens Squire
@@ -570,15 +570,15 @@ namespace BakAgain.World.Interaction {
         ///, which writes it as the screen comes up, before
         /// its loop begins:
         /// <code>
-        /// pSub08 = container_GetOffsetToData(actor, SUBREC_HOTSPOT);
-        /// if (pSub08 != 0 &amp;&amp; pSub08->wGame_state_event_id != 0)
-        ///     SetValue(pSub08->wGame_state_event_id, 1);
+        /// pSub08 = container_GetOffsetToData(actor, dataType_Encounter);
+        /// if (pSub08 != 0 &amp;&amp; pSub08->globalDataKey2 != 0)
+        ///     SetValue(pSub08->globalDataKey2, 1);
         /// </code>
         /// </summary>
         /// <remarks>
         /// <b>*** IT IS GlobalDataKey2, AND THAT FIELD IS A WRITE, NOT A GATE. ***</b> The 9-byte
-        /// <c>ActorSubrec08_HotspotAction</c> is <c>wPad_0, wGame_state_event_id, bWarp_kind,
-        /// bWarp_dest, bHas_hotspot, bHotspot_x, bHotspot_y</c>, so the subrecord's second word is
+        /// <c>containerData_encounter</c> is <c>globalDataKey1, globalDataKey2, gds_number_,
+        /// gds_letter_, firesTrapEncounter, x, y</c>, so the subrecord's second word is
         /// what the extractor calls <c>GlobalDataKey2</c>.
         /// <see cref="GameData.Resources.Data.SaveGameContainerEncounterData.GlobalDataKey2"/>
         /// documents itself by inheriting Key1's "the global whose value GATES this encounter",
@@ -606,12 +606,12 @@ namespace BakAgain.World.Interaction {
         /// </summary>
         /// <remarks>
         /// <b>The SECOND word of the encounter subrecord, not the first.</b> Key1's name in the
-        /// original is <c>wPad_0</c> and it is read as a gate (the rift machine and the catapult
-        /// do so); <c>wGame_state_event_id</c> — our Key2 — is the one <c>SetValue</c>
+        /// original is <c>globalDataKey1</c> and it is read as a gate (the rift machine and the catapult
+        /// do so); <c>globalDataKey2</c> — our Key2 — is the one <c>SetValue</c>
         /// takes on open. Static so the mapping is pinned by a test; whether it actually fires on
         /// open is proven by opening a chest, not by a mock.
         /// </remarks>
-        /// <summary>The open event that is the world-loop exit (<c>nWorldLoopExitRequest</c>, global 30017).</summary>
+        /// <summary>The open event that is the world-loop exit (<c>global_30017</c>, global 30017).</summary>
         public const int WorldLoopExitKey = 30017;
 
         /// <summary>Whether opening this container ends the chapter instead of showing its loot.</summary>

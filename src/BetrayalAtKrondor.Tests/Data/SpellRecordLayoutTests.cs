@@ -25,7 +25,7 @@ using Xunit;
 /// itself.</para>
 ///
 /// <para><b>The kind==5 pair below is the point.</b> On 2026-09-06 an analysis read the original's
-/// <c>nEffect_kind</c> gate as this model's <see cref="Spell.TargetingType"/>. It is
+/// <c>animationEffectType</c> gate as this model's <see cref="Spell.TargetingType"/>. It is
 /// <see cref="Spell.AnimationEffectType"/> — one field later — and the two select DIFFERENT SPELLS,
 /// which sent the analysis after the wrong three. Both sets are asserted here so the distinction is
 /// executable rather than a paragraph in a note.
@@ -80,11 +80,11 @@ public class SpellRecordLayoutTests {
             return;
         }
 
-        // nSpell_kind == 5 — decides how EffectSubject is read (a tile-effect id here).
+        // targetingType == 5 — decides how EffectSubject is read (a tile-effect id here).
         List<int> targetingFive = spells.Spells
             .Where(kv => kv.Value.TargetingType == 5).Select(kv => kv.Key).OrderBy(i => i).ToList();
 
-        // nEffect_kind == 5 — what the original's combat renderer switches on for the actor's
+        // animationEffectType == 5 — what the original's combat renderer switches on for the actor's
         // wireframe box (combat_actor_rndr_stat_vfx_pre?, @0x5d5ad).
         List<int> effectKindFive = spells.Spells
             .Where(kv => kv.Value.AnimationEffectType == 5).Select(kv => kv.Key).OrderBy(i => i)

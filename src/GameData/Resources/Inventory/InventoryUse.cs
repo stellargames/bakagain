@@ -37,11 +37,11 @@ public sealed class ItemUseContext {
     /// <summary>The chapter being played (<c>global_30007_chapter</c>).</summary>
     public int Chapter { get; set; }
 
-    /// <summary>A rating rose: <c>bPartyDirtyFlags |= 1</c>, so the travel screen announces it once the
+    /// <summary>A rating rose: <c>attributeIncreasedFlag |= 1</c>, so the travel screen announces it once the
     /// pack closes (ChangeAttributeValue @0x431fc, the original's notifyPartyStatChanges @0x412e1; TASK-1225).</summary>
     public Action? SkillImproved { get; set; }
 
-    /// <summary>In a fight: clear <c>CAF_POISON</c> on the acting combatant (Use_Item @0x58cbd) —
+    /// <summary>In a fight: clear <c>combatStatus_poisoned</c> on the acting combatant (Use_Item @0x58cbd) —
     /// the flag the arena's poison tick reads, which the condition alone does not reach.</summary>
     public Action? ClearCombatPoison { get; set; }
 
@@ -56,7 +56,7 @@ public sealed class ItemUseContext {
     public Func<int, bool>? IsPartyMember { get; set; }
 
     /// <summary>A character's known-spell bitmap by character-table index, whether or not they are
-    /// in the party — the Cup reaches <c>characters[CHR_OWYN]</c> and <c>[CHR_PUG]</c> directly.</summary>
+    /// in the party — the Cup reaches <c>actor_Owyn</c> and <c>actor_Pug</c> directly.</summary>
     public Func<int, ushort[]?>? SpellsOfCharacter { get; set; }
 
     /// <summary>The zone the party is in (<c>currentZoneNumber</c>).</summary>
@@ -88,7 +88,7 @@ public sealed class ItemUseContext {
     /// <summary>Game time in two-second ticks, for stamping and expiring those slots.</summary>
     public uint GameTime { get; }
 
-    /// <summary>1-based character slot — the original's <c>charSlot</c>, which is the 0-based
+    /// <summary>1-based character slot — the original's <c>actorNumber_</c>, which is the 0-based
     /// position in the party record set plus one.</summary>
     public int PartySlot { get; }
 
@@ -217,7 +217,7 @@ public readonly struct ItemUseResult {
 /// original has no branch for (keys, drinks, misc): those fall to its outcome-0 tail, dialog
 /// 1800003, which has no line for them, so the player sees nothing in either game.</para>
 ///
-/// <para><b>On <c>wEffect_arg_a</c> / <c>wEffect_arg_b</c></b> (<see cref="ObjectInfo.EffectArgA"/>
+/// <para><b>On <c>effectArgA</c> / <c>effectArgB</c></b> (<see cref="ObjectInfo.EffectArgA"/>
 /// and <see cref="ObjectInfo.EffectArgB"/>): both are polymorphic, read differently per category —
 /// this class is the dispatch that decides which reading applies, and the full table is on
 /// <see cref="ObjectInfo.EffectArgA"/>. For the coating categories (9, 10, 11) they are an
@@ -267,7 +267,7 @@ public static class InventoryUse {
     private const ushort DiscardWhenEmpty = (ushort)ObjectFlags.DiscardWhenEmpty;
     private const ushort ChargeBearing = (ushort)(ObjectFlags.LimitedUses | ObjectFlags.B8000);
 
-    // ItemSlot.flags bits (spec §1).
+    // inventoryItem.itemFlags bits (spec §1).
     private const ushort Broken = (ushort)ItemFlags.Broken;
     private const ushort Repairable = (ushort)ItemFlags.Repairable;
     private const ushort Poisoned = (ushort)ItemFlags.Poisoned;
@@ -307,7 +307,7 @@ public static class InventoryUse {
             return new ItemUseResult(ItemUseOutcome.NotPorted, 0, 0, false);
         }
         // An item is never its own target: the gesture refuses it upstream
-        // (focused->wAction_id != hovered->wAction_id), so the dispatch only ever sees a real
+        // (focused->actionId != hovered->actionId), so the dispatch only ever sees a real
         // second item or none at all.
         RuntimeItem? target = targetIndex >= 0 && targetIndex < container.Items.Count
             && targetIndex != sourceIndex
@@ -683,8 +683,8 @@ public static class InventoryUse {
         // "Before using the Practice Lutes make sure that Owyn's Barding Skill is the only one
         // Selected - this will make it rise 50% faster." The bonus applies to EVERY change mode, not
         // only SkillUse: the original's ChangeAttributeValue @0x431fc puts it after the mode switch and before the frac banking,
-        // so this Absolute gain is boosted too. charSlot is 1-based, and the flag rows are
-        // charSlot - 1 (GetAttributeFromActor @0x42fca) — which also gives the "party members only" gate for free.
+        // so this Absolute gain is boosted too. actorNumber_ is 1-based, and the flag rows are
+        // actorNumber_ - 1 (GetAttributeFromActor @0x42fca) — which also gives the "party members only" gate for free.
         MarkOnTheSheet(context, ActorAttribute.Barding,
             StatEngine.Modify(barding, ActorAttribute.Barding, gain, StatChangeMode.Absolute,
                 Character.SkillEmphasis.BonusFor(context.ReadFlag, context.PartySlot - 1,
@@ -722,13 +722,13 @@ public static class InventoryUse {
         return new ItemUseResult(ItemUseOutcome.Returned, UsedRecord, source.ObjectId, removed);
     }
 
-    /// <summary>Character-table indices (<c>CHR_OWYN</c>, <c>CHR_PUG</c>).</summary>
+    /// <summary>Character-table indices (<c>Character_Owyn</c>, <c>Character_Pug</c>).</summary>
     private const int OwynCharacter = 2, PugCharacter = 3;
 
     /// <summary><c>RND(0x2d)</c>: the spell the Cup teaches Pug is drawn from ids 0..44.</summary>
     private const int CupSpellRoll = 0x2d;
 
-    /// <summary><c>lEvtArgGoldCost</c>, global 30014 — the Cup's "taught something" for its scene.</summary>
+    /// <summary><c>global_30014_money?</c>, global 30014 — the Cup's "taught something" for its scene.</summary>
     private const int EvtArgGoldCostGlobal = 30014;
 
     /// <summary>
@@ -737,7 +737,7 @@ public static class InventoryUse {
     /// union. Without Pug the outcome stays 0: "nothing happens", and the cup is kept.
     /// </summary>
     /// <remarks>
-    /// Whether the roll taught anything is written to <c>lEvtArgGoldCost</c> (0 first, then the
+    /// Whether the roll taught anything is written to <c>global_30014_money?</c> (0 first, then the
     /// result), and the item-8 arm of record 0x1B7742 branches on it (var 14 &gt;= 1): the two
     /// scenes differ in what the joined minds find. The union reaches both characters through the
     /// character table, as the original does, so it works with Owyn out of the party.
@@ -839,7 +839,7 @@ public static class InventoryUse {
     /// <see cref="ObjectInfo.EffectArgB"/> is the STAT MASK,
     /// <see cref="ObjectInfo.UseEffectAmount"/> is the VALUE
     /// and not a percentage, and <see cref="ObjectInfo.EffectDurationHours"/> (its
-    /// <c>wEffect_stat_value</c>) is the DURATION and not a stat. Reading them by the names gives a
+    /// <c>durationInHours_</c>) is the DURATION and not a stat. Reading them by the names gives a
     /// chance where the value belongs.
     ///
     /// <para><b>The dedupe is STRICTER than the spell path's.</b> ANY non-empty slot on that stat
@@ -932,7 +932,7 @@ public static class InventoryUse {
     /// <b>Item use reads skills at mode 0, so it gets the whole pipeline.</b> `the original's Use_Item @0x58cbd` is
     /// <c>GetAttributeFromActor(member, stat_idx, 0)</c> on a party member, and `@0x42fca` runs the
     /// eight timed modifiers and then the seven condition penalties inside the
-    /// <c>charSlot != 0</c> block. Reading without them returned the raw skill, so a repair made
+    /// <c>actorNumber_ != 0</c> block. Reading without them returned the raw skill, so a repair made
     /// while drunk or plagued — or under a skill-boosting potion — used the wrong number.
     ///
     /// <para>That omission was invisible for the usual reason: a missing modifier just means the
@@ -1038,7 +1038,7 @@ public static class InventoryUse {
     private static ItemUseResult UseNote(RuntimeItem source, ItemUseContext context) {
         if (!NoteMapView.ShowsAMap(source.ObjectId)) {
             // *** VAR 0 IS THE ITEM, AND THE ITEM IS WHAT THIS DIALOG IS ABOUT. *** Use_Item sets
-            // nEvtArgCount = item_id before it dispatches (Use_Item @0x58cbd), and 0x1b7742 branches on
+            // global_30000_evtArgCount = item_id before it dispatches (Use_Item @0x58cbd), and 0x1b7742 branches on
             // it: the Abbot's Journal (124) and the dwarf's journal (125) are READ here, 124 setting
             // flag 8138. Passing 0 matched no arm, so reading the journal showed nothing at all.
             return new ItemUseResult(ItemUseOutcome.Silent, NoteMapView.WrongNoteDialogId,

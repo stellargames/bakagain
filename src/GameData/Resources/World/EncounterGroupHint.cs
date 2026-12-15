@@ -65,7 +65,7 @@ public static class EncounterGroupHint {
 }
 
 /// <summary>
-/// When each encounter group was last picked out — <c>GAM_ENC_VISITED_TIME</c>, the 700-entry table
+/// When each encounter group was last picked out — the save's visited-time table, 700 entries
 /// right after <see cref="EncounterFoughtTimes"/>. Written by
 /// <see cref="EncounterGroupHint"/>, read by the surprise roll.
 /// </summary>

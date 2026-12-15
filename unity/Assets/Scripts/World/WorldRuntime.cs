@@ -2592,7 +2592,7 @@ namespace BakAgain.World {
             bool reset = _hotspots.OnStepSizeChanged(
                 stepDistance,
                 // The stride is resolved from the TURN preference, not the step one:
-                // Load_movement.dat seeks (combat_step_speed + 3) * 2 into movement.dat, which is
+                // Load_movement.dat seeks (turnSize + 3) * 2 into movement.dat, which is
                 // the TurnAngles third of the file.
                 _movementTable.TurnAngleFor(_preferences.Current.TurnSize));
             if (stepGrew) {
@@ -2969,7 +2969,7 @@ namespace BakAgain.World {
             }
 
             // Seed the overhead map's remembered height — but only on a CHANGE of zone, which is the
-            // condition resource_loadZoneDataFiles applies (nZoneId != nPrevZoneId). Seeding on every build would
+            // condition resource_loadZoneDataFiles applies (currentZoneNumber != previousZoneNumber). Seeding on every build would
             // reset the player's zoom every time the world is rebuilt for the same zone (returning
             // from a location scene), which the original does not do.
             if (_gameSession.MapCameraZone != _gameSession.CurrentZone) {
@@ -3144,7 +3144,7 @@ namespace BakAgain.World {
             _preferences.Changed += OnPreferencesChangedForRoamers;
 
             // *** The original game's SETUP TAIL, IN ITS ORDER . ***
-            //     if (nZoneId != nPrevZoneId) worldMove_resetStepTick();
+            //     if (currentZoneNumber != previousZoneNumber) worldMove_resetStepTick();
             //     worldMove_applyRegionChapterTransition();
             //     previousZoneNumber = currentZoneNumber;
             // A zone CHANGE re-arms the movement-cell boundary so the first step in the new zone

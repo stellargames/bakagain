@@ -87,7 +87,7 @@ public static class TempleBlessing {
     }
 
     /// <summary>
-    /// The value the price dialog is handed to pick its wording — <c>nEvtArgCount</c>, set to 1 for
+    /// The value the price dialog is handed to pick its wording — <c>global_30000_evtArgCount</c>, set to 1 for
     /// armour and 0 for a sword.
     /// </summary>
     public static int OfferWordingFor(ObjectType category) => category == ObjectType.Armor ? 1 : 0;

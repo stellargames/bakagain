@@ -135,7 +135,7 @@ public static class DoorMechanics {
     /// <para><b>These two constants were the wrong way round until 2026-08-21</b>, on the reasoning
     /// that "0x5d has a region, so 0x5d is the solid one" — which reads a GID as a collider and is
     /// backwards for this engine. Three independent places in the original say otherwise, and they
-    /// agree with each other: <c>worldDoor_loadDoorRecords</c> sets shapeId 0x5d when the door's
+    /// agree with each other: <c>worldDoor_loadDoorRecords</c> sets typeId 0x5d when the door's
     /// open flag is set and 0x5c when it is clear; <c>worldDoor_renderEncounterMarkActor</c> re-derives
     /// the shape from the same <see cref="OpenBit"/>; and the click handler in the original game treats a
     /// set flag as open (it plays <see cref="OpenDoorDescriptionDialog"/>, refuses to close from

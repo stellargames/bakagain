@@ -10,7 +10,7 @@ using Xunit;
 
 /// <summary>
 /// Verifies TRAPS.DAT parsing: fixed 62-byte encounter records (u16 count + 15 ×
-/// {i16 type, u8 gridX, u8 gridY}); count read signed and clamped to 15; only active
+/// {i16 type, u8 grid_x, u8 grid_y}); count read signed and clamped to 15; only active
 /// elements emitted. See <see cref="TrapData"/> / docs/FileFormats/TRAPS.DAT.md.
 /// </summary>
 public class TrapExtractorTests {

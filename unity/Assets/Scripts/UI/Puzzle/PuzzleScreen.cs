@@ -621,7 +621,7 @@ namespace BakAgain.UI.Puzzle {
 
             // Only the live columns are here at all: a space in the target word is switched off in
             // LightTheLiveColumns and so is not a nav widget — which is also why no dead column gets
-            // a box, matching the original's skip on wEnable_gate.
+            // a box, matching the original's skip on disabled.
             foreach (InputCore.NavWidget widget in _ui.CurrentNavWidgets) {
                 int column = widget.ActionId - CipherPuzzleLayout.FirstColumnActionId;
                 if (column < 0 || column >= _rows.Length) {
@@ -854,7 +854,7 @@ namespace BakAgain.UI.Puzzle {
             // fifty-seven — the wheel still lands correctly and just crawls, which is the sort of
             // wrong that looks deliberate.
             //
-            // The count and the travel come from the font being DRAWN (pFont_height is the
+            // The count and the travel come from the font being DRAWN (fontHeights? is the
             // current font's), not the game font: PUZZLE.FNT and ALIEN.FNT are not its height.
             int frames = CipherPuzzleLayout.RollFrames(font.Height);
             int travel = CipherPuzzleLayout.RollTravel(font.Height);

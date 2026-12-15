@@ -13,7 +13,7 @@ using Xunit;
 /// the heal target rather than scaling it:
 /// <code>
 ///     target = (mode * uMaxSum) / 100;
-///     if (charSlot != 0) { rank = ranks[rowIdx][6];
+///     if (actorNumber_ != 0) { rank = ranks[rowIdx][6];
 ///                          if (rank != 0) target = ((100 - rank) * 0x1e) / 100 + 1; }
 /// </code>
 /// So the 80% ceiling a camp rest normally heals to does not apply to a Near-death member at all.

@@ -33,7 +33,7 @@ public enum SubActionType {
     /// have mended stays broken.</para>
     ///
     /// <para>The gold is NOT charged here — the count path multiplies the per-item cost into
-    /// <c>lEvtArgGoldCost</c> and <see cref="PayPartyMoney" /> (subtype 0) deducts it, so a repair
+    /// <c>global_30014_money?</c> and <see cref="PayPartyMoney" /> (subtype 0) deducts it, so a repair
     /// service is authored as separate sub-actions.</para>
     ///
     /// <para><b>The member keeps its inaccurate name on purpose.</b> This enum serialises BY NAME
@@ -70,7 +70,7 @@ public enum SubActionType {
     /// <para><b>What it actually needs is the ROSTER RE-ARM</b>, and that routine is already
     /// CONFIRMED in the original @0x64977: for every live slot of the encounter's seven-entry
     /// roster it FULL-HEALS the actor (Health.Current &lt;- Health.Maximum) and sets its
-    /// <c>CombatantState.combatStatus</c> back to 1. So a re-armed encounter is fought against
+    /// <c>combatData.combatStatus_</c> back to 1. So a re-armed encounter is fought against
     /// monsters at full health that are no longer dead.</para>
     ///
     /// <para><b>Implemented by REUSING the routine the world already had.</b>
@@ -159,7 +159,7 @@ public enum SubActionType {
     /// on a loss the party pays the quoted price and it goes ON, capped by a guard at 0xea60.
     ///
     /// <para><b>The counter is the establishment's own fund</b>, byte 7 of its
-    /// <c>SUBREC_EVENT_STATE</c> — the same one a barding performance is paid out of. See
+    /// <c>dataType_Shop</c> — the same one a barding performance is paid out of. See
     /// <see cref="CapReward" /> for how that was established, and for the two wrong names it had
     /// before.</para>
     ///
@@ -216,7 +216,7 @@ public enum SubActionType {
     /// (the original game case 11).
     ///
     /// <para><b>And it is not the reward money — it is the ESTABLISHMENT'S FUND</b>, byte 7 of the
-    /// speaking actor's <c>SUBREC_EVENT_STATE</c> block. The town scene loads it from that actor,
+    /// speaking actor's <c>dataType_Shop</c> block. The town scene loads it from that actor,
     /// plays the dialog, writes it back clamped to 0xfa and zeroes its working copy
     /// (GDS_RunScene @0x4de9d), so it is per-establishment state that survives the conversation.</para>
     ///
@@ -228,8 +228,8 @@ public enum SubActionType {
     /// quartered for a poor one, then zeroes it. Byte 6 is the difficulty. Those are exactly
     /// <c>SaveGameContainerShopData.BardingDifficulty</c> and <c>BardingReward</c>, which
     /// <c>Scene.Barding</c> and <c>LocationScreen.RunBardingAsync</c> have read and spent all
-    /// along. The old names <c>bPopup_retry_counter</c> and <c>b_pad06</c> are wrong, and
-    /// "ledger" was a third wrong one invented to replace them.</para>
+    /// along. Earlier readings of these two bytes were wrong, and "ledger" was a third wrong one
+    /// invented to replace them.</para>
     ///
     /// <para>So the coherent reading is a POT the house holds for the party: barding earns it,
     /// <see cref="GambleRoll" /> moves it either way, and this subtype puts a floor under it. A
@@ -278,7 +278,7 @@ public enum SubActionType {
     /// </summary>
     /// <remarks>
     /// <b>The key is the light SOURCE, not an object id.</b> The body matches
-    /// <c>bKind == 1 &amp;&amp; wSub_id == 0</c> (the original game case 13), and source 0 is the lit item
+    /// <c>type == 1 &amp;&amp; key == 0</c> (the original game case 13), and source 0 is the lit item
     /// in the party's hands — <c>World.LightSourceDecay.Source.Item</c>. Sources 1..3 are dragon's
     /// breath, candle glow and stardusk, and this leaves them burning; a port that read "torches"
     /// as "all light" would blow out the spell that lights caves.
@@ -291,7 +291,7 @@ public enum SubActionType {
 
     /// <summary>Clears the container at (zone 3, 1308000, 1002400).</summary>
     /// <remarks>
-    /// <c>itemCount = 0</c> then <c>disposeContainer</c>: the items go, the record is
+    /// <c>numberOfItems = 0</c> then <c>disposeContainer</c>: the items go, the record is
     /// written back and the container stays where it is. Checked against the body — this summary
     /// was right.
     /// </remarks>
@@ -301,8 +301,8 @@ public enum SubActionType {
     /// Raises one of the primary speaker's stats — the stat named by global 30015 — by two points.
     /// </summary>
     /// <remarks>
-    /// <b>512 is 2.0, not 512.</b> <c>ChangeAttributeValue(&amp;characters[nEvtArgActor0],
-    /// lEvtArgValue, 0x200, 0)</c>: the delta is in 256ths, added to the slot's own fractional
+    /// <b>512 is 2.0, not 512.</b> <c>ChangeAttributeValue(&amp;actors_Locklear[evtArgActor0],
+    /// global_30015, 0x200, 0)</c>: the delta is in 256ths, added to the slot's own fractional
     /// accumulator, and only the whole part carries into <c>base</c> (ChangeAttributeValue @0x431fc). So this is two
     /// points of skill, awarded through the same machinery every other skill gain uses.
     ///
@@ -325,8 +325,8 @@ public enum SubActionType {
     /// <b>The one summary in this enum that survived being checked against its body.</b> the original game
     /// case 16 is exactly this, and the member name says what it does.
     ///
-    /// <para>Two things worth keeping anyway: it addresses <c>characters[CHR_OWYN]</c> and
-    /// <c>characters[CHR_PUG]</c> in the CHARACTER table, so it reaches whichever of them is not
+    /// <para>Two things worth keeping anyway: it addresses <c>actor_Owyn</c> and
+    /// <c>actor_Pug</c> in the CHARACTER table, so it reaches whichever of them is not
     /// travelling; and it writes the union back to BOTH, so neither is the source and neither
     /// loses a spell.</para>
     /// </remarks>

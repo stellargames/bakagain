@@ -88,7 +88,7 @@ public static class CharacterSheetRow {
     public const int ChangedFlagBase = 6350;
 
     /// <summary>
-    /// The <c>bPartyDirtyFlags</c> bit an attribute GAIN sets — the original's <c>ChangeAttributeValue</c> @0x431fc,
+    /// The <c>attributeIncreasedFlag</c> bit an attribute GAIN sets — the original's <c>ChangeAttributeValue</c> @0x431fc,
     /// <c>if (origBase &lt; slot->base) attributeIncreasedFlag |= 1;</c>.
     /// </summary>
     /// <remarks>
@@ -119,8 +119,8 @@ public static class CharacterSheetRow {
     /// <see cref="ImprovedDirtyBit"/>; engine-independent code has only a write-flag delegate, and
     /// two copies of a three-line rule is how rules drift.
     ///
-    /// <para><paramref name="partySlot"/> is the original's <c>charSlot</c>: <b>1-based, and 0
-    /// means nobody</b>, which is the <c>charSlot != 0</c> gate at the original's ChangeAttributeValue @0x431fc for free. The flag row
+    /// <para><paramref name="partySlot"/> is the original's <c>actorNumber_</c>: <b>1-based, and 0
+    /// means nobody</b>, which is the <c>actorNumber_ != 0</c> gate at the original's ChangeAttributeValue @0x431fc for free. The flag row
     /// is <c>partySlot - 1</c> (GetAttributeFromActor @0x42fca).</para>
     /// </remarks>
     public static void MarkChanged(Action<int, int>? writeFlag, int partySlot,
@@ -130,7 +130,7 @@ public static class CharacterSheetRow {
         }
         writeFlag(ChangedFlagFor(partySlot - 1, (int)attribute), 1);
         if (change.Increased) {
-            improved?.Invoke();   // bPartyDirtyFlags |= 1 (ChangeAttributeValue @0x431fc)
+            improved?.Invoke();   // attributeIncreasedFlag |= 1 (ChangeAttributeValue @0x431fc)
         }
     }
 

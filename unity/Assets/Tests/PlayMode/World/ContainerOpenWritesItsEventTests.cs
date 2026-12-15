@@ -20,7 +20,7 @@ namespace BakAgain.Tests.PlayMode.World {
     /// </summary>
     /// <remarks>
     /// <c>inventoryScreen_run</c> writes the
-    /// container's <c>wGame_state_event_id</c> as the screen comes up, and that field is our
+    /// container's <c>globalDataKey2</c> as the screen comes up, and that field is our
     /// <see cref="SaveGameContainerEncounterData.GlobalDataKey2"/>. Nothing in the port wrote it, so
     /// six shipped containers never set their story flag — Brother Jeremy withholds Thiful's Bird
     /// Migrations until 56012 is set, which is the chapter-1 case. TASK-560.
@@ -103,7 +103,7 @@ namespace BakAgain.Tests.PlayMode.World {
             await UniTask.Yield();
 
             Assert.AreEqual(1, session.GetGlobalValue(JeremysBoxFlag) ?? 0,
-                "opening the chest writes its wGame_state_event_id, as inventoryScreen_run does");
+                "opening the chest writes its globalDataKey2, as inventoryScreen_run does");
         });
 
         /// <summary>

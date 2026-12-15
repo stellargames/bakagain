@@ -35,11 +35,11 @@ public static class GameStateEventFields {
         /// <summary>Not one of them — the id is a bitmap flag, or an unmapped id in the range.</summary>
         None = 0,
 
-        /// <summary>+0 — <c>nEvtArgCount</c>, the dialog's arg count.</summary>
+        /// <summary>+0 — <c>global_30000_evtArgCount</c>, the dialog's arg count.</summary>
         EventArgCount,
 
         /// <summary>
-        /// +6 — clears <c>dwLastActionTimeSnapshot</c>.
+        /// +6 — clears <c>global_30006_time</c>.
         /// </summary>
         /// <remarks>
         /// <b>It writes ZERO whatever value was supplied.</b> The arm is
@@ -51,19 +51,19 @@ public static class GameStateEventFields {
         /// <summary>+7 — the chapter number.</summary>
         Chapter,
 
-        /// <summary>+14 — <c>lEvtArgGoldCost</c>, the price a dialog quotes.</summary>
+        /// <summary>+14 — <c>global_30014_money?</c>, the price a dialog quotes.</summary>
         EventArgGoldCost,
 
-        /// <summary>+15 — <c>lEvtArgValue</c>.</summary>
+        /// <summary>+15 — <c>global_30015</c>.</summary>
         EventArgValue,
 
-        /// <summary>+16 — <c>bCombatExitRequest</c>; our <c>PartyDeathState</c>.</summary>
+        /// <summary>+16 — <c>global_30016_combatExitRequest</c>; our <c>PartyDeathState</c>.</summary>
         PartyDeathState,
 
-        /// <summary>+17 — <c>nWorldLoopExitRequest</c>; our <c>ChapterTransitionPending</c>.</summary>
+        /// <summary>+17 — <c>global_30017</c>; our <c>ChapterTransitionPending</c>.</summary>
         WorldLoopExitRequest,
 
-        /// <summary>+18 — <c>lEvtArgAuxValue</c>.</summary>
+        /// <summary>+18 — <c>global_30018_evtArgAuxValue</c>.</summary>
         EventArgAuxValue,
     }
 

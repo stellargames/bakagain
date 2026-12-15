@@ -5,7 +5,7 @@ namespace GameData.Resources.World;
 /// (actor_maybeEmptyStashByExposure @0x5b148, the original at 0x5B148).
 ///
 /// <para><b>A whole mechanic with no counterpart in the port until now.</b> A periodic check sets
-/// <c>itemCount = 0</c> on a roll weighted by how exposed the spot is and how long the cache has
+/// <c>numberOfItems = 0</c> on a roll weighted by how exposed the spot is and how long the cache has
 /// sat there. A player who never goes back never sees it happen, which is exactly why it can be
 /// missing without anything looking broken.</para>
 /// </summary>
@@ -30,7 +30,7 @@ public static class StashExposure {
     /// <summary>Game-time units in one day — the elapsed-time divisor.</summary>
     /// <remarks>
     /// <c>0xa8c0</c> = 43200. The original game gates its hourly update on
-    /// <c>(game_time % 0xa8c0) / 0x708</c> changing, and 43200/1800 = 24 — so <c>0x708</c> is an
+    /// <c>(GameTimeIn2Seconds % 0xa8c0) / 0x708</c> changing, and 43200/1800 = 24 — so <c>0x708</c> is an
     /// hour, this is a day, and one unit is two seconds of game time.
     /// </remarks>
     public const int UnitsPerDay = 0xa8c0;
@@ -232,13 +232,13 @@ public static class StashExposure {
 
     /// <summary>
     /// Whether a record's residence zeroes the score outright —
-    /// <c>bResidence == RES_PARTY_SLOT || bResidence == RES_COMBAT</c>.
+    /// <c>containerType == containerType_inventory || containerType == containerType_npcInventory</c>.
     /// </summary>
     /// <remarks>
-    /// <b>Our container-type byte IS the DOS <c>bResidence</c></b>, so this is a direct test rather
+    /// <b>Our container-type byte IS the DOS <c>containerType</c></b>, so this is a direct test rather
     /// than a mapping — see <see cref="Data.SaveGameContainerType"/>, whose own summary records the
     /// correspondence. Spelled out here because the two exempt values wear domain names on our
-    /// side: RES_PARTY_SLOT is <c>Inventory</c> and RES_COMBAT is <c>NpcInventory</c>. Both are
+    /// side: containerType_inventory is <c>Inventory</c> and containerType_npcInventory is <c>NpcInventory</c>. Both are
     /// somebody's carried inventory rather than a stash left in the world, which is why nothing can
     /// be pilfered from them.
     ///

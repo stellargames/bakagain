@@ -62,14 +62,14 @@ public static class EncounterRearm {
     }
 
     /// <summary>
-    /// Whether a saved encounter is STRANDED: every actor in its roster carries CAF_DEAD, yet its
+    /// Whether a saved encounter is STRANDED: every actor in its roster carries combatStatus_incapacitated, yet its
     /// fought flag is clear. The original never writes that state (no shipped or original-made save
     /// holds one, 326 scanned); old port builds did, and such a fight then opened and was won on entry
     /// (forum p152: 22 of them in one save). The port re-arms these on load (TASK-1214, a port-only
     /// repair).
     /// </summary>
     /// <param name="roster">The encounter's actor slots; negative entries are empty.</param>
-    /// <param name="isDead">Whether an actor slot carries CAF_DEAD.</param>
+    /// <param name="isDead">Whether an actor slot carries combatStatus_incapacitated.</param>
     /// <param name="fought">The encounter's fought flag (global 5220 + encounter).</param>
     public static bool IsStranded(System.Collections.Generic.IReadOnlyList<short>? roster,
         System.Func<int, bool> isDead, bool fought) {

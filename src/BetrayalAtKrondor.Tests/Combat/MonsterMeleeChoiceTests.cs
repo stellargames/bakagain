@@ -47,9 +47,9 @@ public class MeleeAttackFieldPairingTests {
 
     [Fact]
     public void EachAttackReadsItsOwnAccuracyAndItsOwnDamage() {
-        // resolveSwingAttack (the SWING) rolls nDefense_or_range_close and does
-        // nSwing_damage; resolve_melee_swing (the THRUST) rolls nAttack_or_range_long and does
-        // nThrust_damage. Taking the to-hit from one body and the damage from the other -- which is
+        // resolveSwingAttack (the SWING) rolls swingAccuracy_armorMod and does
+        // swingBase_; resolve_melee_swing (the THRUST) rolls thrustAccuracy and does
+        // thrustBase_. Taking the to-hit from one body and the damage from the other -- which is
         // what our port did -- produces an attack that does not exist.
         Assert.Equal(SwingAccuracy, CombatActionDispatch.AccuracyOf(
             CombatActionDispatch.MeleeAttack.Swing, SwingAccuracy, ThrustAccuracy));

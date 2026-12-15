@@ -83,7 +83,7 @@ public class CombatCapabilityTests {
 
     [Fact]
     public void DeadOpponentsDoNotTakeAwayYourShot() {
-        // The original skips CAF_DEAD candidates. A corpse beside you is not a threat, and counting
+        // The original skips combatStatus_incapacitated candidates. A corpse beside you is not a threat, and counting
         // it would silently disarm anyone standing over one.
         var corpse = At(1, 0);
         corpse.Flags |= CombatantFlags.Dead;

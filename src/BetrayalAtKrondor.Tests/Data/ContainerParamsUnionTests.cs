@@ -4,12 +4,12 @@ using GameData.Resources.Data;
 using Xunit;
 
 /// <summary>
-/// <c>SUBREC_PARAMS</c> is a three-way union, and our model names only one arm.
+/// <c>dataType_Lock</c> is a three-way union, and our model names only one arm.
 /// </summary>
 public class ContainerParamsUnionTests {
     [Fact]
     public void TheProximityReadingIsTheSameBytesUnderDifferentNames() {
-        // bFlags / bIntensity / bHundred_flag / pad — byte for byte with the lock arm.
+        // bFlags / difficulty / puzzleChest / pad — byte for byte with the lock arm.
         var subrecord = new SaveGameContainerLockData(
             flags: 0x04, difficulty: 7, puzzleChest: 1, trapDamage: 0);
 
@@ -43,7 +43,7 @@ public class ContainerParamsUnionTests {
 
     [Fact]
     public void AnEventStateSubrecordIsWHATTheShopFlagMARKS() {
-        // SUBREC_EVENT_STATE is flag 0x04, which our enum calls Shop. The stash sweep's
+        // dataType_Shop is flag 0x04, which our enum calls Shop. The stash sweep's
         // "isEventState" test is the presence of THAT subrecord, so a caller looking for a
         // separate event-state field would find none and conclude the data is unparsed.
         Assert.Equal(0x04, (int)SaveGameContainerDataType.Shop);
@@ -52,11 +52,11 @@ public class ContainerParamsUnionTests {
     [Fact]
     public void TheContainerTypeByteISTheActorsResidence() {
         // Which is what makes the stash sweep's residence test a direct comparison rather than a
-        // mapping. The two exempt values wear domain names on our side — RES_PARTY_SLOT is
-        // Inventory and RES_COMBAT is NpcInventory — so reading the enum for RES_* names finds
+        // mapping. The two exempt values wear domain names on our side — containerType_inventory is
+        // Inventory and containerType_npcInventory is NpcInventory — so reading the enum for the original's names finds
         // neither and the exemption gets written as "unknown".
-        Assert.Equal(1, (int)SaveGameContainerType.Inventory);      // RES_PARTY_SLOT
-        Assert.Equal(7, (int)SaveGameContainerType.NpcInventory);   // RES_COMBAT
+        Assert.Equal(1, (int)SaveGameContainerType.Inventory);      // containerType_inventory
+        Assert.Equal(7, (int)SaveGameContainerType.NpcInventory);   // containerType_npcInventory
 
         Assert.True(GameData.Resources.World.StashExposure.ResidenceZeroesScore(
             SaveGameContainerType.Inventory));

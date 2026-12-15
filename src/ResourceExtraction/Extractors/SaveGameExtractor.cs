@@ -318,7 +318,7 @@ public class SaveGameExtractor : ExtractorBase<SaveGame> {
         uint sharedInventoryPointer2 = sectionReader.ReadUInt32();
         byte attributeIncreasedFlag = sectionReader.ReadByte();
         short rewardMoneyCounter = sectionReader.ReadInt16();
-        // *** SIX int16, NOT two-and-a-pad. *** gstate.inc declares this `dw 6 dup` (12 bytes) and
+        // *** SIX int16, NOT two-and-a-pad. *** the original declares this `dw 6 dup` (12 bytes) and
         // reading five bytes here left every following field in this section SEVEN BYTES EARLY —
         // most visibly the condition ranks, which begin at 0x2cc and were being read from 0x2c5, so
         // each character got the previous one's row. The reader and the writer shared the offset, so
@@ -353,7 +353,7 @@ public class SaveGameExtractor : ExtractorBase<SaveGame> {
 
         // *** THE "TRAILING UNUSED 7 BYTES" WERE CHARACTER 0's ROW, READ AT THE WRONG END. ***
         // This block is exactly 6 x 7 = 42 bytes and every one of them belongs to a character. The
-        // old reader started seven bytes early (see the aSkillTrainRate read above), consumed six
+        // old reader started seven bytes early (see the skillStudyBonusPer52 read above), consumed six
         // rows, and then swallowed a seventh "unused" run to get back into step — which is why the
         // section's TOTAL was always right and nothing ever failed. TASK-203.
 
@@ -520,12 +520,12 @@ public class SaveGameExtractor : ExtractorBase<SaveGame> {
 
 
     /// <summary>
-    /// Entries in the <c>aSkillTrainRate</c> array — <c>dw 6 dup</c>, one per party character.
+    /// Entries in the <c>skillStudyBonusPer52</c> array — <c>dw 6 dup</c>, one per party character.
     /// </summary>
     /// <remarks>
     /// <b>Its purpose is NOT established.</b> The name is ours;
     /// the one routine that appeared to read it — the combat rest gate — turned out to be a
-    /// base+displacement into the NEXT array (<c>abActorStatusRanks</c>), so nothing known reads this
+    /// base+displacement into the NEXT array (<c>actorStatusEffects_0</c>), so nothing known reads this
     /// at all. What is established is its SIZE, which is what the surrounding fields depend on.
     /// </remarks>
     private const int InitialAttributeGainModifierCount = 6;
@@ -542,7 +542,7 @@ public class SaveGameExtractor : ExtractorBase<SaveGame> {
         return combatData;
     }
 
-    // Shared with P1.DAT, which carries the same CombatantState records — see CombatRecordReader.
+    // Shared with P1.DAT, which carries the same combatData records — see CombatRecordReader.
     private static SaveGameCombatData ParseCombat(BinaryReader reader) => CombatRecordReader.Read(reader);
 
     private static SaveGameZoneContainerStateData ParseZoneContainerStateData(byte[] zoneContainerDataBytes, SaveGameWorldData worldStateData) {

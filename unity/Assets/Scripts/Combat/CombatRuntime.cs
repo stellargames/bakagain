@@ -44,7 +44,7 @@ namespace BakAgain.Combat {
         private readonly Dictionary<Combatant, int> _enemySlots = new Dictionary<Combatant, int>();
 
         // Each enemy's place in its encounter roster, and the encounter's number. Together they address
-        // the body container the original binds as a monster's actor_record — see PackOf.
+        // the body container the original binds as a monster's inventory — see PackOf.
         private readonly Dictionary<Combatant, int> _enemyRosterIndex = new Dictionary<Combatant, int>();
         private int _encounterNumber = -1;
 
@@ -89,7 +89,7 @@ namespace BakAgain.Combat {
                 return;   // apply_damage returned before the float (applyDamageToActor @0x5f852)
             }
             if (dealt <= 0) {
-                struck.DamageFloat = 0;   // "miss", and no CAF_KNOCKBACK (applyDamageToActor @0x5f852)
+                struck.DamageFloat = 0;   // "miss", and no combatStatus_hitReaction (applyDamageToActor @0x5f852)
                 StampFloat(struck);
                 return;
             }
@@ -386,8 +386,8 @@ namespace BakAgain.Combat {
                         Stamina = StatValue(stats, ActorAttribute.Stamina),
                         Speed = StatValue(stats, ActorAttribute.Speed),
                         // *** A SAVED CORPSE IS FIELDED DEAD (TASK-1061). *** The original copies the
-                        // whole saved CombatantState into the arena (combatenc_load_encounter_actors @0x6306d), so an enemy killed
-                        // in an earlier attempt keeps CAF_DEAD: inert, and not needed for the win.
+                        // whole saved combatData into the arena (combatenc_load_encounter_actors @0x6306d), so an enemy killed
+                        // in an earlier attempt keeps combatStatus_incapacitated: inert, and not needed for the win.
                         // The rest of the saved flags come with it: an enemy that was running or
                         // poisoned when the party fled still is (TASK-1221).
                         Flags = CombatantFlags.Ready | (CombatantFlags)_session.RosterCombatStatusOf(actorSlot)
@@ -433,7 +433,7 @@ namespace BakAgain.Combat {
         /// <b>A summon spell is still a cast.</b> The original reaches <c>combat_summon_creature</c>
         /// from inside <c>Cast_Spell</c> (@0x6850c), whose kind-5/6/8 tail then bills the
         /// caster through <c>Spell_ChargeCasterForCast</c> (Cast_Spell @0x6850c), and the arena clears
-        /// <c>CAF_READY</c> straight after (combat_arena_resolve_menu_action @0x626ca). Placing the creature through
+        /// <c>combatStatus_mayAct</c> straight after (combat_arena_resolve_menu_action @0x626ca). Placing the creature through
         /// <see cref="Summon"/> alone — which the ITEM path rightly does, the item having been spent —
         /// made the spell free. The caster is billed even if the field is full, because the original's
         /// tail runs whether or not the append succeeded.
@@ -940,7 +940,7 @@ namespace BakAgain.Combat {
         /// stat block.</returns>
         /// <remarks>
         /// <b>Party members only, and that is the whole guard in the original</b> — the routine's
-        /// body sits behind <c>actor-&gt;charSlot</c>, so a monster's turn leaves the strip blank
+        /// body sits behind <c>actor-&gt;actorNumber_</c>, so a monster's turn leaves the strip blank
         /// rather than drawing an empty parchment.
         ///
         /// <para>The values are read through <see cref="StatValue"/>, the same path every other
@@ -1332,7 +1332,7 @@ namespace BakAgain.Combat {
             MoveTo(acting, endX, endY);
 
             // *** A REFUSED MOVE COSTS NOTHING. *** The original gates the whole arm on
-            // `CombatGrid_IsCellFlagged()` (combat_arena_resolve_menu_action @0x626ca) and only clears CAF_READY — and
+            // `CombatGrid_IsCellFlagged()` (combat_arena_resolve_menu_action @0x626ca) and only clears combatStatus_mayAct — and
             // the target — INSIDE it; the else branch just drops back to the idle state. Clearing
             // Ready unconditionally spends the turn on a click that moved nobody, which from the
             // player's side is indistinguishable from a broken control: measured in a live fight,
@@ -1684,13 +1684,13 @@ namespace BakAgain.Combat {
         /// </summary>
         /// <remarks>
         /// <b>A monster has a pack, and it is the container its corpse is looted from.</b> The original
-        /// binds every enemy's <c>actor_record</c> to <c>GetContainerAtLocation(100, slot, encounter)</c>
+        /// binds every enemy's <c>inventory</c> to <c>GetContainerAtLocation(100, slot, encounter)</c>
         /// (combatenc_load_encounter_actors @0x6306d), and every gear lookup — quarrels, the crossbow, armour, wear — reads that
         /// record whoever the actor is. This used to answer only for the party, so no monster ever
         /// had a quarrel to fire (TASK-502). A summon or decoy has no roster slot, and no pack.
         /// </remarks>
         /// <summary>
-        /// Whether this combatant knows the spell — the <c>spellsKnown</c> bit that closes
+        /// Whether this combatant knows the spell — the <c>knownSpells</c> bit that closes
         /// <c>CanSpellBeCast</c> for every actor, creature or party member.
         /// </summary>
         /// <remarks>
@@ -1830,14 +1830,14 @@ namespace BakAgain.Combat {
             }
 
             // *** THE GATE IS THE CHARACTER'S CONDITIONS, AND RestAction ALREADY COMPUTES IT. ***
-            // My earlier comment here called it "six skill-train bytes on its aSkillTrainRate row",
+            // My earlier comment here called it "six skill-train bytes on its skillStudyBonusPer52 row",
             // which is what the expression LOOKS like and is not what it reads: the base+
-            // displacement runs past that 12-byte array into abActorStatusRanks, the per-character
+            // displacement runs past that 12-byte array into actorStatusEffects_0, the per-character
             // row of seven condition ranks. RestAction.RecoveryAllowed had established that on
             // 2026-08-22 and had no caller — so resting healed a poisoned, plagued or starving
             // character, which the original refuses.
             //
-            // A monster passes null and always recovers, which is the `!actor->charSlot ||` arm.
+            // A monster passes null and always recovers, which is the `!actor->actorNumber_ ||` arm.
             int healed = RestAction.Apply(actor, recovers: RestAction.RecoveryAllowed(ConditionRanksOf(actor)),
                 maxHealth: health.Max, maxStamina: stamina.Max);
 
@@ -2048,7 +2048,7 @@ namespace BakAgain.Combat {
         ///
         /// <para><b>The de-confliction MOVES the actor, and looks at the whole field.</b> The
         /// original asks <c>combat_actor_visible_at_tile</c>, which sees party members too, and
-        /// assigns the walked tile back onto <c>actor-&gt;inner-&gt;gridX/Y</c> as it goes — so the
+        /// assigns the walked tile back onto <c>actor-&gt;pCombatData-&gt;x_on_grid/y_on_grid</c> as it goes — so the
         /// occupancy each actor tests against includes the moves already made. Reproduced by reading
         /// the live tiles rather than a snapshot.</para>
         ///
@@ -2101,7 +2101,7 @@ namespace BakAgain.Combat {
                 GameData.Resources.World.EncounterObjectStates.SlotsPerRecord);
             for (var slot = 0; slot < slots; slot++) {
                 // *** BODIES, NOT SURVIVORS (TASK-534). *** p25pActor holds only the dead:
-                // combat_actor_place_on_free_tile registers an actor there only when CAF_DEAD is set
+                // combat_actor_place_on_free_tile registers an actor there only when combatStatus_incapacitated is set
                 // (combat_actor_place_on_free_tile @0x5c3f4) and a death registers it (handleActorDeath @0x5f5f6), so the original writes
                 // each BODY as placed and leaves a survivor's state word alone.
                 Combatant survivor = Encounter.Enemies[slot];
@@ -2253,7 +2253,7 @@ namespace BakAgain.Combat {
         /// longer exists.
         ///
         /// <para><b>The two "someone is down" tests are deliberately different.</b> The escape gate
-        /// counts only real party members (the original tests <c>charSlot != 0</c>), so a dead summon
+        /// counts only real party members (the original tests <c>actorNumber_ != 0</c>), so a dead summon
         /// does not stop you leaving; the refusal selector compares living slots against all slots on
         /// the party's side, which a dead summon DOES change. Collapsing them into one predicate is
         /// the easy mistake and it puts the wrong line on screen whenever a conjured ally has
@@ -2318,7 +2318,7 @@ namespace BakAgain.Combat {
         /// </summary>
         /// <remarks>
         /// Null for anyone who is not a party member — the original's <c>ChangeAttributeValue</c> @0x431fc gates the whole bonus on
-        /// <c>charSlot != 0</c>, so a monster gets none whatever the flags say. The character index
+        /// <c>actorNumber_ != 0</c>, so a monster gets none whatever the flags say. The character index
         /// is <c>ClassId</c>, which is what <see cref="StatsFor"/> already uses to reach the same
         /// actor's stats.
         /// </remarks>
@@ -2328,7 +2328,7 @@ namespace BakAgain.Combat {
         /// </summary>
         /// <remarks>
         /// <b>Null for anything that is not a party member</b>, which is the original's
-        /// <c>charSlot != 0</c> gate and the same shape <see cref="StudyOf"/> uses — a monster has
+        /// <c>actorNumber_ != 0</c> gate and the same shape <see cref="StudyOf"/> uses — a monster has
         /// no sheet and no row in the 6350 range to write to. <c>ClassId</c> is the character index
         /// for a party member, as it is everywhere else on this path.
         /// </remarks>
@@ -3228,7 +3228,7 @@ namespace BakAgain.Combat {
                 targetIsWeak: TargetIsVulnerableTo(target, spellId));
 
             // *** A COST-TIMES-DURATION SPELL REGISTERS A LINGERING EFFECT, IT DOES NOT DEAL
-            // DAMAGE. *** Cast_Spell switches on nEffect_subkind — which is what our
+            // DAMAGE. *** Cast_Spell switches on calculation — which is what our
             // SpellCalculation enum IS, offset by one — and its case for this kind adds a status
             // effect rather than falling through to the magnitude. SpellEffectMagnitude answers 0
             // for it deliberately (see DurationMagnitude's remarks): treating that zero as "no
@@ -3372,7 +3372,7 @@ namespace BakAgain.Combat {
             // amplified and weakness-doubled, as the original's `intensity` is at this point.
             switch (SpellCastTail.HookFor(spellId)) {
                 case SpellCastTail.PostAnimationHook.KillOutright:
-                    // Its target is always a body (the type-7 cursor wants CAF_DEAD), so this is
+                    // Its target is always a body (the type-7 cursor wants combatStatus_incapacitated), so this is
                     // the corpse leaving the field: quietly, persisted as gone, and off the grid,
                     // which is what keeps a Black Slayer from ever rising (SlayerRevival.RisesThisTick).
                     KillAndSettle(target, playAnimation: false);
@@ -3586,7 +3586,7 @@ namespace BakAgain.Combat {
         /// </summary>
         /// <remarks>
         /// <b>The two arms are not an implementation detail; the original branches on
-        /// <c>charSlot != 0</c> at every call site.</b> Only party members have a modifier table at
+        /// <c>actorNumber_ != 0</c> at every call site.</b> Only party members have a modifier table at
         /// all — it is six characters wide — so a monster takes the change straight onto its stat
         /// instead, with the value shifted into the fixed-point form
         /// <see cref="StatEngine.Modify"/> expects. Routing a monster through the table would be
@@ -3872,7 +3872,7 @@ namespace BakAgain.Combat {
         /// </summary>
         /// <remarks>
         /// When the screen closes, a target whose item count changed flies the item (shape 5) back
-        /// to the caster (Cast_Nightfingers @0x680ac). Counting slots, like the original's <c>itemCount</c>:
+        /// to the caster (Cast_Nightfingers @0x680ac). Counting slots, like the original's <c>numberOfItems</c>:
         /// part of a stack taken changes nothing, so it flies nothing.
         /// </remarks>
         private void Steal(Combatant caster, Combatant target) {
@@ -4606,8 +4606,8 @@ namespace BakAgain.Combat {
         /// <remarks>
         /// <b>Hocho's Haven IS the shield.</b> <c>applyDamageToActor</c> looks the pool up by
         /// type 6 (applyDamageToActor @0x5f852), and the persistent register writes the SPELL ID into that field
-        /// (Cast_Spell @0x6850c) — so type 6 is spell 6. Its slot's duration doubles as the shield's
-        /// points, which is why the original names the field <c>nDuration_or_hp</c>: the record's
+        /// (Cast_Spell @0x6850c) — so type 6 is spell 6. Its slot's duration (<c>activeSpellEffect.duration</c>)
+        /// doubles as the shield's points: the record's
         /// Duration word is 4, so a power-10 cast is a 40-point shield.
         ///
         /// <para>The neighbouring type-1 test in that guard is NOT spell 1. Dannon's Delusions is
@@ -4672,7 +4672,7 @@ namespace BakAgain.Combat {
         /// <see cref="Combatant.ClassId"/> for a party member</b>, which carries the roster index.
         /// </summary>
         /// <remarks>
-        /// The original's <c>CombatantState.creatureType</c> is a real creature class for everybody,
+        /// The original's <c>combatData.creatureType</c> is a real creature class for everybody,
         /// party included — read live from the chapter-1 arena on 2026-09-12: Locklear 17, Gorath 15,
         /// Owyn 16, and the save's own <c>SaveGameCombatData.CreatureType</c> carries the same three.
         /// Three of those rows have affinity flags, so asking the table for class 0/1/2 answers "no
@@ -4865,7 +4865,7 @@ namespace BakAgain.Combat {
         /// the only sites passing 1 are self-damage and recoil.</para>
         /// </remarks>
         private void ApplySpellDamage(Combatant target, int magnitude, System.Func<int, int> rnd) {
-            // applyDamageToActor skips a CAF_DEAD actor (@0x5f852); a downed party
+            // applyDamageToActor skips a combatStatus_incapacitated actor (@0x5f852); a downed party
             // member keeps 1 health, so its health cannot stand in for the flag.
             if (target == null || target.IsDead) {
                 return;
@@ -4911,7 +4911,7 @@ namespace BakAgain.Combat {
         /// <summary>The accuracy field of the object <see cref="RangedAmmoAccuracy"/> names, or 0.</summary>
         private int AmmoAccuracyOfRecord(int quarrelKind) {
             int objectId = RangedAmmoAccuracy.RecordFor(quarrelKind);
-            // nDefense_or_range_close is the fourth stat word, which our extractor names for its
+            // swingAccuracy_armorMod is the fourth stat word, which our extractor names for its
             // other two meanings; on ammunition it is the accuracy the shot adds.
             return objectId == RangedAmmoAccuracy.NoRecord
                 ? 0
@@ -5248,7 +5248,7 @@ namespace BakAgain.Combat {
             if (GameData.Resources.Combat.CombatAi.SpeciesRoutineOf(monster.ClassId)
                 == GameData.Resources.Combat.CombatAi.SpeciesRoutine.WalkRandomTileThenAttackOrBrace) {
                 WanderToRandomTile(monster, rnd);
-                // flags & 2 is CAF_DEAD: a creature that died on its own walk does not then act.
+                // flags & 2 is combatStatus_incapacitated: a creature that died on its own walk does not then act.
                 // The guard is 1.02-CD-only and we target that build — the floppy attacks anyway.
                 if (!GameData.Resources.Combat.MonsterTurnRoutines.ActsAfterMoving(monster.IsDead)) {
                     return default;
@@ -5341,7 +5341,7 @@ namespace BakAgain.Combat {
             MonsterTurnResolver.Decision decision, System.Func<int, int> rnd) {
 
             // A routing monster leaves the field instead of taking any other action —
-            // monster_combatTurn (@0x64501) tests CAF_FLEE right after the morale check and jumps
+            // monster_combatTurn (@0x64501) tests combatStatus_fleeing right after the morale check and jumps
             // past the whole species switch and capability cascade when it is set.
             if (decision.Action == AiAction.Flee) {
                 RunFleeStep(monster, rnd);
@@ -5415,7 +5415,7 @@ namespace BakAgain.Combat {
             int startY = monster.Y;
             System.Func<int, int> hazardRoll = rnd ?? (n => UnityEngine.Random.Range(0, n));
             // *** BESIDE the target, not ON it. *** The original stores an approach cell in
-            // inner->dest (combat_selectTargetByCriterion @0x64ff6) and walks to that; passing target.X/target.Y walked at
+            // pCombatData->target_x/y_on_grid_ (combat_selectTargetByCriterion @0x64ff6) and walks to that; passing target.X/target.Y walked at
             // a cell that is always occupied and, as often as not, on the wrong side. Measured
             // 2026-09-12 in the same fight on both sides: the original's monster went (6,7) ->
             // (5,4) with dest (5,1), ours went (6,7) -> (4,4). See CombatAi.ApproachCell.
@@ -5446,7 +5446,7 @@ namespace BakAgain.Combat {
 
             // *** A REFUSED LAST STEP DROPS THE TARGET; A SHORT WALK KEEPS IT. ***
             // combat_selectTargetByCriterion ends
-            //     if (target && (gridX != destX || gridY != destY)
+            //     if (target && (x_on_grid != target_x_on_grid_ || y_on_grid != target_y_on_grid_)
             //         && combat_actor_walkToTargetCell(actor, 0) == 0) target = 0;
             // (combat_selectTargetByCriterion @0x64ff6), and walk_path returns its LAST step's result (combat_actor_walkToTargetCell @0x64e9f):
             // 0 only when that step was refused outright, 1 for one that moved and for a shove
@@ -5983,7 +5983,7 @@ namespace BakAgain.Combat {
 
         private Combatant PartyCombatant(byte characterIndex, int slot) {
             ActorStat[] stats = _session?.StatsOf(characterIndex);
-            // charSlot is 1-based and equals the character's position + 1 — the same convention the
+            // actorNumber_ is 1-based and equals the character's position + 1 — the same convention the
             // container owner numbering already uses (position is always one below the actor number).
             GameData.Resources.Data.SaveGameCombatData entry =
                 _partyEntries?.EntryFor(characterIndex + 1);
@@ -6036,7 +6036,7 @@ namespace BakAgain.Combat {
         /// <remarks>
         /// *** A WOUNDED FIGHTER IS A WORSE FIGHTER, AND THAT WAS MISSING ENTIRELY. ***
         /// <c>statHealthRatio</c> is <b>1 — fully weighted</b> for Speed, Strength, Defense and all
-        /// three accuracies, and the original game applies it OUTSIDE the <c>charSlot != 0</c> guard, so it
+        /// three accuracies, and the original game applies it OUTSIDE the <c>actorNumber_ != 0</c> guard, so it
         /// reaches monsters as well as party members. Measured in the running original with
         /// Locklear's health written from 55 down to 10 of 100: melee accuracy <b>58 -> 11</b>,
         /// crossbow 47 -> 9, strength 17 -> 4. <see cref="StatValue"/> returns the stored byte, so
@@ -6049,7 +6049,7 @@ namespace BakAgain.Combat {
         /// they walked in.</para>
         ///
         /// <para><b>Modifiers and afflictions are party-only</b>, matching the
-        /// <c>if (a-&gt;charSlot != 0)</c> the original wraps that half in — a monster has no
+        /// <c>if (a-&gt;actorNumber_ != 0)</c> the original wraps that half in — a monster has no
         /// modifier table and no condition ranks. <c>inCombat: true</c> is what lets a combat-only
         /// buff count, which is the flag's whole purpose.</para>
         /// </remarks>
@@ -6079,7 +6079,7 @@ namespace BakAgain.Combat {
         ///
         /// <para>The rank goes to the party member's condition table as well as to the flag, and to
         /// a MONSTER only as the flag: <c>UpdateActorCondition</c> writes
-        /// <c>abActorStatusRanks</c> under <c>charSlot != 0</c>, so a creature carries the poison
+        /// <c>actorStatusEffects_0</c> under <c>actorNumber_ != 0</c>, so a creature carries the poison
         /// without carrying a rank.</para>
         /// </remarks>
         private void PoisonOnHitFrom(Combatant defender, int damageMask, int damage,
@@ -6453,7 +6453,7 @@ namespace BakAgain.Combat {
         ///
         /// <para>The original does this by copying every party combatant into
         /// the save's character records before opening the screen and copying them back after,
-        /// restoring each saved <c>inner</c> pointer — see
+        /// restoring each saved <c>pCombatData</c> pointer — see
         /// <see cref="CombatItemUse.PartyStateRoundTripsThroughTheScreen"/>. We have no snapshot to
         /// restore because the containers are already shared; only the stats need bringing back.</para>
         ///

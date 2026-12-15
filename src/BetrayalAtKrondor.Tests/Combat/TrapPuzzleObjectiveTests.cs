@@ -36,9 +36,9 @@ public class TrapPuzzleObjectiveTests {
 
     [Fact]
     public void ACorpsePastTheLineEndsThePuzzleAsInTheOriginal() {
-        // HasAnyoneReachedTheExit tests `charSlot != 0 && gridY >= exitRow` with no dead check
+        // HasAnyoneReachedTheExit tests `actorNumber_ != 0 && y_on_grid >= exitRow` with no dead check
         // (HasAnyoneReachedTheExit @0x2f83b), and a dead party member keeps both: handleActorDeath neither
-        // clears charSlot nor moves the corpse (handleActorDeath @0x5f5f6). So a member killed on the exit row
+        // clears actorNumber_ nor moves the corpse (handleActorDeath @0x5f5f6). So a member killed on the exit row
         // (a blaster on the step that reached it) gets the party out.
         var encounter = new CombatEncounter { HasObjective = true, ObjectiveExitRow = 6 };
         encounter.Party.Add(new Combatant { PartySlot = 1, Y = 6, Flags = CombatantFlags.Dead });

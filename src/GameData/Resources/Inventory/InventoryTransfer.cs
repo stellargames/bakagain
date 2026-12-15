@@ -41,8 +41,8 @@ public static class InventoryTransfer {
     public const int SilverRoyalId = 54;
     private const int TorchId = 0x54;
     private const int RingOfPrandurId = 6;
-    private const ushort ActivatedFlag = 0x0001;      // ItemSlot flag 1: lit torch / active ring
-    private const int StackableFlag = 0x800;          // record wFlags: merges up to bMax_stack
+    private const ushort ActivatedFlag = 0x0001;      // inventoryItem flag 1: lit torch / active ring
+    private const int StackableFlag = 0x800;          // record wFlags: merges up to maxAmount
     private const int CountableFlag = 0x8000;         // record wFlags: shows (N), always asks quantity
     private const int CharSlotBudget = 20;
     private const int OtherSlotBudget = 28;
@@ -419,7 +419,7 @@ public static class InventoryTransfer {
     /// count, a new kind is appended with count 1, and there is no fit test — the ring never
     /// refuses. Shared with <see cref="InventoryAcquire"/>, because a key a DIALOG hands over goes
     /// to the same place as one picked up: <c>acquireItemIntoParty</c> (@0x55d15) opens
-    /// with <c>if (rec-&gt;wCategory == 7) pickupItem(...)</c> before it looks at the
+    /// with <c>if (rec-&gt;objectType == 7) pickupItem(...)</c> before it looks at the
     /// member's pack at all.
     /// </remarks>
     public static void AddKeyToRing(RuntimeItem item, RuntimeContainer keys, ObjectInfoSet? objects) {
@@ -471,7 +471,7 @@ public static class InventoryTransfer {
     }
 
     // The top-up path (pickupItem @0x558c2, @0x558c2): bump the destination stack
-    // (clamped to bMax_stack) and reduce the source. The original never removes the source here
+    // (clamped to maxAmount) and reduce the source. The original never removes the source here
     // (giving everything leaves 1 behind); the port removes it, since its quantity is capped at
     // what is carried (TASK-1192).
     private static Result TopUp(TransferPlan plan, int quantity) {

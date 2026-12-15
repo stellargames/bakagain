@@ -110,8 +110,8 @@ public class PitDescentTests {
 
     [Fact]
     public void TheFallFlagsThePartyAsDown_NotAWorldLoopReload() {
-        // The routine writes bCombatExitRequest, which is the byte at save offset 14 — the one we
-        // model as PartyDeathState. It is NOT nWorldLoopExitRequest at offset 15. The constant was
+        // The routine writes global_30016_combatExitRequest, which is the byte at save offset 14 — the one we
+        // model as PartyDeathState. It is NOT global_30017 at offset 15. The constant was
         // named for the wrong one of the two adjacent bytes, and nothing had wired it yet, so this
         // pins which field it belongs in before something does.
         Assert.Equal(2, PitDescent.PartyDeathStateOnFall);

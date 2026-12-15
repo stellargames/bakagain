@@ -163,7 +163,7 @@ namespace BakAgain.CutScenes {
             BakAgain.UI.BookSpreadBackdrop.Show(ContainerImage.Graphic, page);
         }
 
-        /// <summary>The script's saved-rect slots: <c>pFreemem[12]</c> (structs.h:1228).</summary>
+        /// <summary>The script's saved-rect slots: <c>pBufferArray[12]</c> (animationResource.pBufferArray).</summary>
         public const int SavedRectSlotCount = 12;
 
         /// <summary>

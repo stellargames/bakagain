@@ -15,7 +15,7 @@ using System.Collections.Generic;
 /// barding is the party's performance.
 /// </remarks>
 public static class SkillImprovedNotice {
-    /// <summary>The record to play, the member it names (<c>nEvtArgActor0</c>) and the attribute (<c>lEvtArgAuxValue</c>).</summary>
+    /// <summary>The record to play, the member it names (<c>evtArgActor0</c>) and the attribute (<c>global_30018_evtArgAuxValue</c>).</summary>
     public readonly record struct Notice(int DialogId, int Actor, int Attribute);
 
     private const int FirstAttribute = 2;

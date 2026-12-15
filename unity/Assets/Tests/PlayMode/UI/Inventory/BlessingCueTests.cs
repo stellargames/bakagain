@@ -62,7 +62,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
         }
 
         /// <summary>
-        /// The already-blessed page names the item: the original sets <c>nEvtArgItemId</c> before
+        /// The already-blessed page names the item: the original sets <c>global_key_objectId_dseg_43E0</c> before
         /// <c>ExecuteDialog(0x13d66f)</c> (modalScreen_runShopBuySell @0x4f589), so "@ presented the @1 to a
         /// priest" reads "the Moredhel Lamprey". The port named it only after that page (TASK-990).
         /// </summary>

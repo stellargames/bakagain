@@ -33,7 +33,7 @@ public static class DialogSpeakerNamePill {
     /// First speaker id that gets no plate.
     /// </summary>
     /// <remarks>
-    /// <c>if (record->wSpeaker_id &lt; 0x46)</c>. Ids at or above it are still speakers with names —
+    /// <c>if (record->actorNr &lt; 0x46)</c>. Ids at or above it are still speakers with names —
     /// they just narrate without being captioned.
     /// </remarks>
     public const int MaxSpeakerId = 0x46;

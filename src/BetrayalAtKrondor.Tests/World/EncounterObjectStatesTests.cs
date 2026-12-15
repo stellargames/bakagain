@@ -131,7 +131,7 @@ public class EncounterObjectStatesTests {
     [Fact]
     public void TheBlockEndsWhereTheCombatantPoolBegins() {
         // Two independent derivations of the same boundary. This class walked the save's layout chain
-        // (GAM_ENC_OBJ_STATE <- GAM_ENC_VISITED_TIME(700) <- ... <- sizeof(GameState)); the save
+        // (object states <- visited times (700) <- ... <- the game state); the save
         // writer's block sizes were measured separately. They must meet, and if a future edit moves
         // either, this says so instead of leaving one of them quietly wrong.
         Assert.Equal(ResourceExtraction.SaveGameOffsets.StateDataSize
@@ -177,7 +177,7 @@ public class EncounterObjectStatesTests {
 
     [Fact]
     public void THEZONECHANGEInitLeavesSlotZeroOfEachPairAtABareZero() {
-        // The original's loop is `if (i != 0) p->wKind_state = 0x100; else p->wKind_state = 0;` —
+        // The original's loop is `if (i != 0) p->kindState = 0x100; else p->kindState = 0;` —
         // an asymmetry that would look like a tidying opportunity and is not.
         var states = new EncounterObjectStates();
         states.SetKindForTest(0, 0, 0, EncounterObjectStates.KindRoaming);

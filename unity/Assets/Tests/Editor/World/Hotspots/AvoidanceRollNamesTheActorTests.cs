@@ -10,7 +10,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
     /// <summary>
     /// The Stealth avoidance roll names its actor before it rolls, so a FAILED roll leaves @0 on the
-    /// party's quietest member too. The original stores nEvtArgActor0 right after finding the extreme
+    /// party's quietest member too. The original stores evtArgActor0 right after finding the extreme
     /// and before RND (combTrigger_phase2 @0x7409d, the original at 0x74120); the port stored it on success only, so after
     /// a failed roll the entry line's @0 was whatever an earlier write left (TASK-1223 D8).
     /// </summary>

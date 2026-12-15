@@ -107,7 +107,7 @@ public static class CombatEncounterOpening {
     ///
     /// <para><b>*** THE OLD NAME FOR THIS PARAMETER IS WRONG. ***</b> It was once called
     /// <c>b_has_fired</c> in <c>combat_arena_turn_loop</c>, and its body has exactly this
-    /// shape — run the AI when clear, clear <c>CAF_READY</c> when set. Nothing about it concerns
+    /// shape — run the AI when clear, clear <c>combatStatus_mayAct</c> when set. Nothing about it concerns
     /// firing; it is "the party got the drop". Naming a port after it would leave the surprise
     /// mechanic looking like ammunition bookkeeping.</para>
     ///

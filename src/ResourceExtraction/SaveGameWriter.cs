@@ -102,7 +102,7 @@ public static class SaveGameWriter {
             PatchI16(SaveGameOffsets.CastMenuSchool, fields.CastMenuSchool.Value);
         }
         // Offsets 14, 15 and 17 — cross-checked against the original's state layout. Offset 16 between
-        // them is rsvd_10, a genuine reserved byte, so it stays in passthrough rather than being
+        // them is reservedByte_3DC1E, a genuine reserved byte, so it stays in passthrough rather than being
         // written as a zero we cannot justify.
         PatchU8(SaveGameOffsets.PartyDeathState, fields.PartyDeathState);
         PatchU8(SaveGameOffsets.ChapterTransitionPending, fields.ChapterTransitionPending);
@@ -254,7 +254,7 @@ public static class SaveGameWriter {
 
         // Live party state. Without this, anything that changes an actor at runtime — upkeep,
         // healing, skill advancement — would be applied and then silently lost on save.
-        // The combat block: one 22-byte CombatantState per actor, 1730 of them. Patched per slot
+        // The combat block: one 22-byte combatData per actor, 1730 of them. Patched per slot
         // like every other edit, so an untouched slot stays byte-identical to what the engine wrote.
         if (combatantEdits != null) {
             foreach (DirtyCombatantEdit edit in combatantEdits) {

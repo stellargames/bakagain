@@ -5,7 +5,7 @@ namespace GameData.Resources.Combat;
 /// </summary>
 /// <remarks>
 /// <b>One animation step per drawn arena frame.</b> <c>advanceCreatureAnimationFrame</c> (@0x5d37a)
-/// increments each actor's tick counter and advances on <c>tick_counter % loop_period</c>, and it is
+/// increments each actor's tick counter and advances on <c>tickCounter % frameDelay</c>, and it is
 /// called from <c>worldRender_actorAtTile</c> (@0x21f05) — once per actor per render of the
 /// arena. The attack and death runs wait in <c>playCreatureAnimationToCompletion</c> (@0x5ebfe),
 /// which renders the arena until the run is done, so they step on the same clock. The loop has no

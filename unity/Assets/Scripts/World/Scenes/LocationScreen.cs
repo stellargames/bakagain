@@ -509,7 +509,7 @@ namespace BakAgain.World.Scenes {
 
             int outcome = hotspot.ActionCode;
             // *** A HOTSPOT DIALOG THAT QUEUES A TELEPORT ENDS THE LOCATION. *** The original's GDS_RunScene @0x4de9d
-            // snapshots abTeleportRecord[0] before ExecuteDialog compares it after:
+            // snapshots teleportationData[0] before ExecuteDialog compares it after:
             // a changed id (and not the 0xff "none" marker) sets exitFlag, so the loop closes and
             // ProcessTeleportation moves the party. Without it Krondor's sewer door queued the
             // move and the town scene carried on drawing over a party already in zone 11.
@@ -517,8 +517,8 @@ namespace BakAgain.World.Scenes {
             bool dialogQueuedATeleport = false;
             if (GdsSceneInteraction.ShowsActionDialogFirst(hotspot)) {
                 // *** THE SHOPKEEPER'S LINE BRANCHES ON WHAT HIS MENDER CAN FIX. ***
-                // The original's GDS_RunScene @0x4de9d loads bInvreq_arg_x — the shop block's repair-category mask — into
-                // lEvtArgAuxValue before ExecuteDialog, and dialog 1800038 dispatches on it as
+                // The original's GDS_RunScene @0x4de9d loads repairCategories — the shop block's repair-category mask — into
+                // global_30018_evtArgAuxValue before ExecuteDialog, and dialog 1800038 dispatches on it as
                 // Var 18: 1 "sharpens swords", 2 "fixes armor", 4 "repairs crossbows", and the sums.
                 // Its DEFAULT arm has no text and no branches, so leaving the global unwritten made
                 // the whole exchange silent and dropped the player straight into the screen.
@@ -682,7 +682,7 @@ namespace BakAgain.World.Scenes {
 
                 case GdsActionDispatch.ActionKind.EndChapter:
                     // *** IT RAISES THE WORLD-LOOP EXIT, AND THAT IS THE WHOLE ACTION. ***
-                    // The original's GDS_RunScene @0x4de9d is two lines — `nWorldLoopExitRequest = 1; exitFlag = 1;` — so
+                    // The original's GDS_RunScene @0x4de9d is two lines — `global_30017 = 1; exitFlag = 1;` — so
                     // leaving the scene is only the second half. Without the first the click reads
                     // as an ordinary exit and the chapter never turns: GDS6A is the ONLY scene in
                     // the shipped data carrying code 15, and its ActionDialogId is 0, so there is
@@ -752,7 +752,7 @@ namespace BakAgain.World.Scenes {
             }
 
             // *** THE PERFORMER IS REMEMBERED, NOT DISCARDED. *** getHighestValueInParty's answer
-            // goes into nEvtArgActor0 (container_PerformBarding @0x4dd1e), which is what a dialog sub-action means by
+            // goes into evtArgActor0 (container_PerformBarding @0x4dd1e), which is what a dialog sub-action means by
             // "the actor" — sub-action 15 boosts a skill on whoever this names. Reading it back out
             // was the missing half; the lookup itself was already right.
             int skill = _session.PartyExtreme(GameData.ActorAttribute.Barding, out int performer);
@@ -886,7 +886,7 @@ namespace BakAgain.World.Scenes {
                 return;
             }
 
-            // The bag image, not a chest: the original's invUi_actorInventoryKind @0x565ee switches on worldItemIndexToPtr(world_item_id)->kind,
+            // The bag image, not a chest: the original's invUi_actorInventoryKind @0x565ee switches on worldItemIndexToPtr(worldItemId_)->kind,
             // and every scene container (zone 15, all 98 in STARTUP) carries world item 0, whose kind
             // is Ground (or MineCorridor underground) -> the default #0. Seen live at GDS2E's hole.
             _inventoryMenu.SetContainer(container, GameData.Resources.World.WorldEntityType.Ground);
@@ -1270,7 +1270,7 @@ namespace BakAgain.World.Scenes {
             // location's container is filed under (zone 15, scene number, scene letter), so a
             // lookup by world position finds nothing and the shop reads as having no stock.
             // *** CODE 16 IS THE MENDER, NOT A COUNTER. *** The original game's `di == 0x10` arm calls
-            // modalScreen_runRepairService(bInvreq_arg_x, bInvreq_arg_y) — the inventory screen in
+            // modalScreen_runRepairService(repairCategories, repairCostMarkup) — the inventory screen in
             // mode 2, browsing the PARTY's items — while buying and selling is a container arm
             // (codes 5, 6 and 8). The port ran both through SetShop, so Romney's tinker offered a
             // price list.
@@ -1319,7 +1319,7 @@ namespace BakAgain.World.Scenes {
         /// </summary>
         /// <remarks>
         /// <b>Written into the container, not just used.</b> the original's GDS_RunScene @0x4de9d stores
-        /// <c>bRest_gold_cost</c> in the scene container's own record before the stay, so the rate
+        /// <c>innCostPerNight</c> in the scene container's own record before the stay, so the rate
         /// persists with the save. Only scene 62E (the Rapid Rooks Inn) does this
         /// (<see cref="GdsActionDispatch.ScriptedInnRate"/>): 10 once story flag 56092 is set, else 72.
         /// </remarks>

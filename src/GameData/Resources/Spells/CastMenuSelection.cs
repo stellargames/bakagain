@@ -87,7 +87,7 @@ public static class CastMenuSelection {
     /// <para><b>Confirmed live in both games, 2026-09-12, and this paragraph is why it did not become
     /// a second wrong change.</b> Opening the cast screen from <c>dir.G01/SAVE01</c> names Scent of
     /// Sarig in the original — the same observation, made again — and the sticky field explains it on
-    /// both sides: the original's live <c>nSpellMenuPreselect</c> reads <b>4</b>, the save's own byte
+    /// both sides: the original's live <c>lastSpellSymbolFile</c> reads <b>4</b>, the save's own byte
     /// at body offset 1624 reads <b>4</b>, and our screen opens on <c>_school = 4</c>. The two agree,
     /// SYMBOL5 is school index 4, and nothing here is a default. The trap is that the spell NAME on
     /// screen invites you to match it against the spellbook's group order, which is INVSPELL.DAT's

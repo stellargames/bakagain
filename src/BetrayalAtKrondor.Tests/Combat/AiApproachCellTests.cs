@@ -13,7 +13,7 @@ using Xunit;
 /// <b>The fixture is the measurement.</b> Both games were driven into the same chapter-1 encounter
 /// from the same save on 2026-09-12, rosters verified identical cell for cell, and the same Defend
 /// played on both sides. On the enemy's turn the original's monster at (6,7), speed 3, went to
-/// <b>(5,4)</b> with <c>inner-&gt;dest</c> reading <b>(5,1)</b>; ours walked at the target's own
+/// <b>(5,4)</b> with <c>pCombatData-&gt;target_x/y_on_grid_</c> reading <b>(5,1)</b>; ours walked at the target's own
 /// (4,1) and went to <b>(4,4)</b>. These pin the rule that produces (5,1).
 /// </remarks>
 public class AiApproachCellTests {
@@ -23,7 +23,7 @@ public class AiApproachCellTests {
 
     [Fact]
     public void ItIsTheXAdjacentCellOnTheACTORsSide() {
-        // The original's combat_selectTargetByCriterion @0x64ff6 — approachX = target.gridX + (target.gridX < actor.gridX ? 1 : -1).
+        // The original's combat_selectTargetByCriterion @0x64ff6 — approachX = target.x_on_grid + (target.x_on_grid < actor.x_on_grid ? 1 : -1).
         // The monster is to the RIGHT of its target, so it approaches from the right.
         Assert.Equal((5, 1), CombatAi.ApproachCell(MonsterX, MonsterY, TargetX, TargetY));
 

@@ -54,7 +54,7 @@ public class InventoryDragGestureTests {
 
     [Fact]
     public void TheOriginCellIsEMPTIED_exceptInAShop() {
-        // focused->wSprite_base = 0 under `if (!dragging && !is_shop)`. Our 0.25 opacity leaves a
+        // focused->icon_ = 0 under `if (!dragging && !is_shop)`. Our 0.25 opacity leaves a
         // ghost behind, so the item appears twice; the original shows an empty slot.
         Assert.True(InventoryDragGesture.EmptiesTheOriginCell(isShop: false));
         Assert.False(InventoryDragGesture.EmptiesTheOriginCell(isShop: true));

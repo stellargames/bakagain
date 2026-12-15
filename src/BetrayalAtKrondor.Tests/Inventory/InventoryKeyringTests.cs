@@ -94,7 +94,7 @@ public class InventoryKeyringTests {
 
     [Fact]
     public void KeyToANonMemberContainer_TakesTheNormalPath() {
-        // The diversion is gated on the DESTINATION being a party member (RES_PARTY_SLOT):
+        // The diversion is gated on the DESTINATION being a party member (containerType_inventory):
         // dropping a key into a chest is an ordinary move.
         var member = C(24, SaveGameContainerType.Inventory, new RuntimeItem(PeasantsKey, 0, 0));
         var chest = C(10, SaveGameContainerType.Chest);

@@ -13,7 +13,7 @@ public class UiElement {
     /// </summary>
     /// <remarks>
     /// The question mark this comment used to carry is settled: <c>menu_drawElement</c>
-    /// (menu_drawElement @0x2b73a) wraps its whole type switch in <c>if (widget-&gt;bActive_flag != 0)</c> and
+    /// (menu_drawElement @0x2b73a) wraps its whole type switch in <c>if (widget-&gt;visible != 0)</c> and
     /// tests nothing else — no colorset, no screen kind. So an entry with this clear is skipped
     /// outright, and a "Plain" screen is no exception.
     ///

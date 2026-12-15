@@ -96,7 +96,7 @@ public static class CrystalChain {
     /// <para><b>CORRECTED — the wildcard arm was INVERTED, and a test defended it.</b> It read
     /// <c>!IsCrystalElement(...)</c>, documented as "anything that is not a crystal".
     /// <c>checkTrapCrystalAtCell</c> computes
-    /// <c>!(cmbt &amp;&amp; paged_id != 7 &amp;&amp; paged_id != 8)</c>, which is true for an empty
+    /// <c>!(cmbt &amp;&amp; type != 7 &amp;&amp; type != 8)</c>, which is true for an empty
     /// tile OR one holding element 7 or 8 — so a crystal PASSES and a foreign element FAILS, the
     /// other way round. The named constant exists so the next reader does not have to re-derive a
     /// bare <c>-1</c>.</para>
@@ -121,7 +121,7 @@ public static class CrystalChain {
     /// <remarks>
     /// <c>checkTrapCrystalAtCell</c> serves both, chosen by its <c>kind</c> argument, and
     /// <b>nothing in the crystal-push path ever passes the wildcard</b>: the push probes with the
-    /// pushed element's own <c>paged_id</c>. The wildcard's only callers are the combat cursor
+    /// pushed element's own <c>type</c>. The wildcard's only callers are the combat cursor
     /// (combat_arena_disp_spell_action @0x62360) and the AI's step check (adjustStepForTrapCrystals @0x64b5a) — so it means "can I move here", not
     /// "does the run continue here".
     ///

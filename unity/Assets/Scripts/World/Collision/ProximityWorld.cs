@@ -5,7 +5,7 @@ namespace BakAgain.World.Collision {
 
     /// <summary>
     /// One placed world entity as the proximity scan sees it — the original's
-    /// <c>ProximityRecord</c> (a <c>WorldObject</c> read through a collision-shaped lens). The TBL
+    /// <c>ProximityRecord</c> (a <c>worldItem</c> read through a collision-shaped lens). The TBL
     /// entry is resolved once at build time instead of being re-looked-up by index per probe.
     /// </summary>
     public readonly struct ProximityRecord {
@@ -87,7 +87,7 @@ namespace BakAgain.World.Collision {
             Placements = records;
             _records = new List<ProximityRecord>(records.Count);
             foreach (ProximityRecord record in records) {
-                // testCollisionForWorldItem bails on `!zone->bVertex_count` before anything else, so a
+                // testCollisionForWorldItem bails on `!zone->regionCount` before anything else, so a
                 // record whose entity owns no GID regions can never be a hit. Dropping them here is
                 // what makes chests, trees, signposts and corpses non-obstacles (spec §2.6) and keeps
                 // the per-probe scan to the ~15% of entries that carry collision polygons.
@@ -498,7 +498,7 @@ namespace BakAgain.World.Collision {
 
             kind = (byte)dat.EntityType;
             if (dat.DrawPriority != 0) {
-                // ProximityZoneSettings.bFlat_flag — this model contributes no ground height at all.
+                // entityDatHeader.drawPriority — this model contributes no ground height at all.
                 groundZ = 0;
             } else {
                 int local = gid.IsSloped ? ProximityMath.RegionHeight(region, mx, my) : region.BaseElevation;

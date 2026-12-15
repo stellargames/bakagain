@@ -158,8 +158,8 @@ public class CharacterSheetRowTests {
     /// <see cref="CharacterSheetRow.MarkChanged"/> — the rule for callers with no session.
     /// </summary>
     /// <remarks>
-    /// <b>partySlot is the original's charSlot: 1-based, and 0 means nobody.</b> That zero is the
-    /// <c>charSlot != 0</c> gate at the original's ChangeAttributeValue @0x431fc, which is why a monster never gets a sheet row —
+    /// <b>partySlot is the original's actorNumber_: 1-based, and 0 means nobody.</b> That zero is the
+    /// <c>actorNumber_ != 0</c> gate at the original's ChangeAttributeValue @0x431fc, which is why a monster never gets a sheet row —
     /// and why an off-by-one here would write every mark onto the wrong character.
     /// </remarks>
     [Fact]

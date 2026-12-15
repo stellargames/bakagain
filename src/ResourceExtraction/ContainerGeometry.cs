@@ -39,7 +39,7 @@ public static class ContainerGeometry {
     }
 
     /// <summary>
-    /// Offset of the SUBREC_LAST_TOUCH timestamp within a container, or -1 when the record
+    /// Offset of the dataType_TimeStamp timestamp within a container, or -1 when the record
     /// carries no <see cref="SaveGameContainerDataType.Timestamp"/> subrecord. Subrecords follow
     /// the item array in ascending bit order, so this is the item array plus every lower-bit
     /// subrecord — mirroring the order SaveGameExtractor.ParseContainer reads them in.
@@ -77,7 +77,7 @@ public static class ContainerGeometry {
     }
 
     /// <summary>
-    /// Byte offset of the container's LOCK sub-record (SUBREC_PARAMS) within its own record, or -1
+    /// Byte offset of the container's LOCK sub-record (dataType_Lock) within its own record, or -1
     /// when it carries none. It is the first sub-record after the item array.
     /// </summary>
     public static int LockOffset(int capacity, SaveGameContainerDataType dataTypes) =>

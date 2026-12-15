@@ -121,7 +121,7 @@ public class SkillEmphasisTests {
 
     [Fact]
     public void ANonPartyActorGetsNothingHoweverItsFlagsRead() =>
-        // The original's ChangeAttributeValue @0x431fc gates the whole bonus on charSlot != 0.
+        // The original's ChangeAttributeValue @0x431fc gates the whole bonus on actorNumber_ != 0.
         Assert.Equal(0, SkillEmphasis.BonusFor(Marks(1, (int)ActorAttribute.AccuracyMelee), 1,
             (int)ActorAttribute.AccuracyMelee, isPartyMember: false));
 

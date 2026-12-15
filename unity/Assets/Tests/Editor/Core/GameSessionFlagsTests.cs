@@ -7,7 +7,7 @@ namespace BakAgain.Tests.Editor.Core {
     public class GameSessionFlagsTests {
         [Test]
         public void Var29ReadsTheLiveEstablishmentFund() {
-            // The original's GetGlobalValue @0x42250: `return dwPopup_retry_state > 0`, the working copy the original's GDS_RunScene @0x4de9d
+            // The original's GetGlobalValue @0x42250: `return global_reward?_money? > 0`, the working copy the original's GDS_RunScene @0x4de9d
             // loads from the house before its dialog. Answered from the save instead, Romney's
             // gambler said "I have come to the end of my funds" while the original deals cards.
             var session = new GameSession { EstablishmentFund = 40 };

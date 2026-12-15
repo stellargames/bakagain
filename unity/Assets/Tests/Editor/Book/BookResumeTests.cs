@@ -8,7 +8,7 @@ namespace BakAgain.Tests.Editor.Book {
     /// A paragraph continued on the next page resumes at a CHARACTER, not a line number.
     /// </summary>
     /// <remarks>
-    /// The original keeps a pointer (<c>pResumeSave</c>, the original's bookText_layoutAndRenderLine @0x4d09f). The port re-wrapped
+    /// The original keeps a pointer (<c>resumeTextPos</c>, the original's bookText_layoutAndRenderLine @0x4d09f). The port re-wrapped
     /// the whole paragraph with the new page's geometry and skipped N lines; page 1's drop cap had
     /// wrapped it differently, so C21's page 2 lost "the" from "the enemy...".
     /// </remarks>

@@ -49,15 +49,15 @@ public static class CombatActionDispatch {
     /// <summary>
     /// The weapon's accuracy field this attack rolls against.
     /// </summary>
-    /// <param name="swingAccuracy"><c>nDefense_or_range_close</c> —
+    /// <param name="swingAccuracy"><c>swingAccuracy_armorMod</c> —
     /// <c>ObjectInfo.SwingAccuracy_ArmorMod_BowAccuracy</c>.</param>
-    /// <param name="thrustAccuracy"><c>nAttack_or_range_long</c> — <c>ObjectInfo.ThrustAccuracy</c>.</param>
+    /// <param name="thrustAccuracy"><c>thrustAccuracy</c> — <c>ObjectInfo.ThrustAccuracy</c>.</param>
     /// <remarks>
     /// <b>The fields pair EXACTLY as their names say, and a note here used to claim otherwise.</b>
     /// The swing (<c>resolveSwingAttack</c>, @0x5fc69) rolls
-    /// <c>nDefense_or_range_close</c> and does <c>nSwing_damage</c>; the thrust
-    /// (<c>resolveThrustAttack</c>, @0x5ff37) rolls <c>nAttack_or_range_long</c>
-    /// and does <c>nThrust_damage</c>. Nothing is crossed.
+    /// <c>swingAccuracy_armorMod</c> and does <c>swingBase_</c>; the thrust
+    /// (<c>resolveThrustAttack</c>, @0x5ff37) rolls <c>thrustAccuracy</c>
+    /// and does <c>thrustBase_</c>. Nothing is crossed.
     ///
     /// <para><b>The reason a crossed reading was believable is that THE TWO OLD FUNCTION NAMES ARE
     /// SWAPPED.</b> <c>resolve_melee_swing</c> is the THRUST — it is the left-click arm, it
@@ -66,9 +66,9 @@ public static class CombatActionDispatch {
     /// get a hybrid attack that does not exist, which is what our port did until 2026-08-31.</para>
     ///
     /// <para>The shipped HUD panel corroborates it independently:
-    /// <c>combat_arena_hud_melee_panel</c> prints the thrust column from <c>nThrust_damage</c> and
-    /// <c>nAttack_or_range_long</c>, and the swing column from <c>nSwing_damage</c> and
-    /// <c>nDefense_or_range_close</c>.</para>
+    /// <c>combat_arena_hud_melee_panel</c> prints the thrust column from <c>thrustBase_</c> and
+    /// <c>thrustAccuracy</c>, and the swing column from <c>swingBase_</c> and
+    /// <c>swingAccuracy_armorMod</c>.</para>
     /// </remarks>
     public static int AccuracyOf(MeleeAttack attack, int swingAccuracy, int thrustAccuracy) =>
         attack == MeleeAttack.Thrust ? thrustAccuracy : swingAccuracy;
@@ -97,7 +97,7 @@ public static class CombatActionDispatch {
     /// </summary>
     /// <remarks>
     /// <c>CalculateMeleeAttackDamage(weapon, attacker, defender, attack_type)</c> reads
-    /// <c>nThrust_damage</c> for <c>attack_type == 1</c> and <c>nSwing_damage</c> for 0; the thrust
+    /// <c>thrustBase_</c> for <c>attack_type == 1</c> and <c>swingBase_</c> for 0; the thrust
     /// arm passes 1 and the swing arm passes 0. See <see cref="AccuracyOf"/> for why that is easy to
     /// pair up wrongly.
     /// </remarks>
@@ -157,7 +157,7 @@ public static class CombatActionDispatch {
     /// </summary>
     /// <remarks>
     /// <b>The ids are not contiguous and the help records are.</b> The dispatcher's first eight
-    /// branches — commands 0..7, the ones stored on the actor as <c>selectedMenuCmd</c> — come from
+    /// branches — commands 0..7, the ones stored on the actor as <c>menuSelectedItem</c> — come from
     /// ids <c>2, 3, 4, 5, 6, 8, 9, 7</c>: the run skips 7 and returns to it last, so command 6 is
     /// id 9 and command 7 is id 7. The remaining ids are menu controls rather than actor commands
     /// (50 flips the menu page).
@@ -196,7 +196,7 @@ public static class CombatActionDispatch {
     /// </summary>
     /// <remarks>
     /// Every command branch has the same two sides: right-click (<c>menu_getButtonClicked() == 2</c>)
-    /// plays the help record and returns, and left-click writes <c>selectedMenuCmd</c> and returns.
+    /// plays the help record and returns, and left-click writes <c>menuSelectedItem</c> and returns.
     /// The choice is acted on after the dispatcher, not inside it — so a port that performs the
     /// action in the click handler runs it a step too early.
     /// <para><b>Deliberately callerless.</b> The port resolves a HUD command in HotspotService's command handler; no step between storing the choice and acting on it is modelled.</para>

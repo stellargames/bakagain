@@ -19,7 +19,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
     /// Leaving the loot screen settles the container it was opened on — the Unity counterpart of
     /// <c>disposeContainer</c>, which every world-container handler calls the moment
     /// <c>inventoryScreen_run</c> returns (handle_Bag @0x76905 and handle_Corpse @0x76a0a and handle_Dirt @0x7805e). A self-spawning bag
-    /// looted dry there goes back to RES_FREE and out of the visible pool; anything else is left
+    /// looted dry there goes back to containerType_free and out of the visible pool; anything else is left
     /// exactly as it is.
     ///
     /// <para>Regression guard: the release existed (<c>GroundContainerPool.ReleaseIfEmpty</c>) but

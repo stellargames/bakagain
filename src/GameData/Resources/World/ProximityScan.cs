@@ -151,7 +151,7 @@ public static class ProximityScan {
     /// <remarks>
     /// <b>Renamed 2026-08-20; this was called <c>TriggersEncounter</c> and it raises no encounter.</b>
     /// The condition it models sits in the proximity scan's loop and its body is
-    /// <c>rec_prox(&amp;list-&gt;bZone, i)</c> — the automap recorder, marking entity <c>i</c> of
+    /// <c>rec_prox(&amp;list-&gt;zoneNumber, i)</c> — the automap recorder, marking entity <c>i</c> of
     /// this chunk as seen. Both scan functions carry the same call and neither has an encounter
     /// path. The old name came from the buffer's old name ("encounter table") and would have
     /// sent an implementer to the wrong system; nothing consumed it but its own tests.

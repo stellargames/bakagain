@@ -88,7 +88,7 @@ namespace BakAgain.Tests.Editor.World {
 
         /// <summary>
         /// A face without flag 0x80 is drawn as its OUTLINE, not filled: r3d_polygon_resolve_shade_color
-        /// sets bGfx_fill_enabled = (flags &amp; 0x80) (the original's calculateFaceShading @0x248f4) and draw_polygon draws only the
+        /// sets fillEnabled = (flags &amp; 0x80) (the original's calculateFaceShading @0x248f4) and draw_polygon draws only the
         /// edges when it is 0. COMBAT.TBL's see-through diamond 'wirecrys' is all such
         /// faces and the original draws it as a wireframe (TASK-1120).
         /// </summary>

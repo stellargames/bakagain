@@ -474,7 +474,7 @@ namespace BakAgain.Tests.Editor.Combat {
         /// its body container holding <paramref name="quarrels"/> and, optionally, an equipped crossbow.
         /// </summary>
         /// <remarks>
-        /// The body is the monster's pack: the original binds actor_record to
+        /// The body is the monster's pack: the original binds inventory to
         /// GetContainerAtLocation(100, slot, encounter), so it sits in zone 100 at (roster slot, encounter).
         /// </remarks>
         private static (CombatRuntime Runtime, GameSession Session, Combatant Member, Combatant Monster,
@@ -518,7 +518,7 @@ namespace BakAgain.Tests.Editor.Combat {
             // *** EVERY SHOOTER IN THE GAME USED TO FORFEIT THIS TURN (TASK-502). *** ResolveEnemyTurn
             // logged Shoot as "decided but not carried out", and wiring it alone would not have fired
             // either: the quarrel count answered zero for every monster. The original counts
-            // actor_record, which is the body a corpse is later looted from — corpses carry quarrels.
+            // inventory, which is the body a corpse is later looted from — corpses carry quarrels.
             var (runtime, session, member, monster, cues) = MonsterShooterFight(creatureType: 12, quarrels: 10);
             int before = Pool(member);
 
@@ -651,7 +651,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void TheRusalkasShotSweepsItsVictimsTintThroughFourRamps() {
-            // The original's monster_rangedKnockbackElseCloseIn @0x6aa74: shape 0x3b flies, then knockbackFrame 1..4 is drawn a frame each before
+            // The original's monster_rangedKnockbackElseCloseIn @0x6aa74: shape 0x3b flies, then hitReactionDir 1..4 is drawn a frame each before
             // the damage.
             var (runtime, _, member, monster, _) = MonsterShooterFight(
                 creatureType: 0x38, quarrels: 0, crossbow: false);
@@ -1230,7 +1230,7 @@ namespace BakAgain.Tests.Editor.Combat {
             // target and GIVES it to the caster. That transfer is what makes the spell worth its
             // 10-20 cost against a strong enemy rather than being a plain debuff.
             //
-            // THE TWO HALVES LAND IN DIFFERENT PLACES, which is the whole point of the charSlot
+            // THE TWO HALVES LAND IN DIFFERENT PLACES, which is the whole point of the actorNumber_
             // branch: the monster target's loss is a permanent attribute change and shows on its
             // stat, while the party caster's gain is a TIMED MODIFIER and shows only in the eight-
             // slot table. Asserting both against the same surface would fail whichever way round

@@ -8,8 +8,8 @@ using GameData.Resources.Data;
 /// Where each party slot starts a fight — the contents of <c>P1.DAT</c>.
 ///
 /// <para><c>combat_actors_build_from_party</c> (@0x5c160) builds the party side of an encounter
-/// and then reads each member's <c>CombatantState</c> straight out of this file, seeking to
-/// <c>(charSlot - 1) * sizeof(CombatantState)</c>. So a party member's combat entry tile is shipped
+/// and then reads each member's <c>combatData</c> straight out of this file, seeking to
+/// <c>(actorNumber_ - 1) * sizeof(combatData)</c>. So a party member's combat entry tile is shipped
 /// data, not something the arena computes.</para>
 ///
 /// <para><b>The entry tiles REPEAT across slots</b> — in the shipped file (1,1), (6,2) and (4,0) each
@@ -30,7 +30,7 @@ public sealed class PartyCombatEntries : IResource {
 
     public ResourceType Type => ResourceType.DAT;
 
-    /// <summary>The records, in file order — index 0 is <c>charSlot</c> 1.</summary>
+    /// <summary>The records, in file order — index 0 is <c>actorNumber_</c> 1.</summary>
     public IReadOnlyList<SaveGameCombatData> Slots { get; }
 
     /// <summary>
@@ -38,7 +38,7 @@ public sealed class PartyCombatEntries : IResource {
     /// </summary>
     /// <remarks>
     /// <b><paramref name="charSlot"/> is 1-based</b>, as the original's seek makes plain
-    /// (<c>charSlot - 1</c>). Slot 0 means "not a party member" elsewhere in this codebase, so it has
+    /// (<c>actorNumber_ - 1</c>). Slot 0 means "not a party member" elsewhere in this codebase, so it has
     /// no entry here either.
     /// </remarks>
     public SaveGameCombatData? EntryFor(int charSlot) {

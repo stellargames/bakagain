@@ -69,7 +69,7 @@ public class CipherCellSizeTests {
     [Fact]
     public void EveryCellIsTheFontsNominalWidthWhateverLetterItShows() {
         // The original's menu_sub_79269 @0x79269: nCellW = the font header's width byte + 6 (ResourceLoadFont @0x1b264 reads it into
-        // pFont_glyph_width_bits[slot]), nCellH = font height + 6, the same for every column.
+        // fontWidths?[slot]), nCellH = font height + 6, the same for every column.
         var font = new GameData.Resources.Font.FontResource("PUZZLE") {
             PixelWidth = 5, PixelHeight = 6, Height = 9, FirstCharacter = ' ', NominalWidth = 8,
         };

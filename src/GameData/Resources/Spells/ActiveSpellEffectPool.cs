@@ -14,14 +14,14 @@ public sealed class ActiveSpellEffect {
     public int SpellNumber { get; set; } = ActiveSpellEffectPool.None;
 
     /// <summary>The power the caster invested, which is what the effect scales from.</summary>
-    /// <remarks><b>Deliberately unread</b>: the original never reads nSource either — the original's ApplySpellToActor @0x66951 writes it and nothing else touches it; TASK-1006.</remarks>
+    /// <remarks><b>Deliberately unread</b>: the original never reads investedCost either — the original's ApplySpellToActor @0x66951 writes it and nothing else touches it; TASK-1006.</remarks>
     public int InvestedCost { get; set; }
 
     /// <summary>How long the effect lasts.</summary>
     public int Duration { get; set; }
 
     /// <summary>Ticks elapsed. Zeroed when the effect is registered.</summary>
-    /// <remarks><b>Deliberately unread</b>: nAge_ticks only phases the wire box's colour cycle (combat_actor_rndr_stat_vfx_pre? @0x5d5ad and combat_actor_render_status_vfx? @0x5d7cc); the port's WireBox cycles on its own frame count; TASK-1006.</remarks>
+    /// <remarks><b>Deliberately unread</b>: ageTicks only phases the wire box's colour cycle (combat_actor_rndr_stat_vfx_pre? @0x5d5ad and combat_actor_render_status_vfx? @0x5d7cc); the port's WireBox cycles on its own frame count; TASK-1006.</remarks>
     public int Age { get; set; }
 
     /// <summary>The effect's byte payload (<c>field_A</c>); its meaning is per-spell.</summary>

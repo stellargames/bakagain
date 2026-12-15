@@ -408,7 +408,7 @@ namespace BakAgain.Core.Services {
                         session.GetRuntimeContainerAt(12, 0xa9a10, 0xab180));
                     CloneInventory(session.GetActorInventory(CharacterGorath),
                         session.GetRuntimeContainerAt(12, 0xaa820, 0xaa1e0));
-                    // for (i = 1; i <= 2; i++): characters[1] is Gorath and gets the lit one.
+                    // for (i = 1; i <= 2; i++): actors_Locklear[1] is Gorath and gets the lit one.
                     GiveOnlyATorch(session.GetActorInventory(CharacterGorath), lit: true);
                     GiveOnlyATorch(session.GetActorInventory(CharacterOwyn), lit: false);
                     // updateLightSources(SetLightTimer(0, 0x2a30)): not a fade, the
@@ -489,7 +489,7 @@ namespace BakAgain.Core.Services {
 
         private const byte ChapterFourTorchCondition = 6;
 
-        /// <summary>The original game: CHR_LOCKLEAR 0, CHR_GORATH 1, CHR_OWYN 2 — the character index, not the roster slot.</summary>
+        /// <summary>The original game: Character_Locklear 0, Character_Gorath 1, Character_Owyn 2 — the character index, not the roster slot.</summary>
         private const int CharacterLocklear = 0;
 
         private const int CharacterGorath = 1;

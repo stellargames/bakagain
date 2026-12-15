@@ -140,7 +140,7 @@ public static class UpkeepEngine {
             // inside the stat 0x10 branch:
             //
             //     target = (mode * uMaxSum) / 100;
-            //     if (charSlot != 0) { rank = ranks[rowIdx][6];
+            //     if (actorNumber_ != 0) { rank = ranks[rowIdx][6];
             //                          if (rank != 0) target = ((100 - rank) * 0x1e) / 100 + 1; }
             //
             // So a member at Near-death 100 can be healed to a pool of exactly 1, and at 95 to 2 --

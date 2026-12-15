@@ -106,7 +106,7 @@ public class CannonLineTests {
     [Fact]
     public void ONEHalfOfThePushablePairStopsAShotAndTheOtherDoesNot() {
         // *** Not a tidy rule, and that is the point. *** Ids 9 and 10 are both pushables, but the
-        // original's test is `paged_id != 10`, so 9 blocks a shot and 10 is shot straight through.
+        // original's test is `type != 10`, so 9 blocks a shot and 10 is shot straight through.
         // A port that generalised this to "pushables are transparent" would let one of them shield.
         TrapPuzzle blocks = TrapPuzzleBuilder.Build(Elements((LaysCannonEast, 1, 5), (9, 2, 5)));
         Assert.Empty(CannonLine.ShotsOn(blocks, 4, 5));

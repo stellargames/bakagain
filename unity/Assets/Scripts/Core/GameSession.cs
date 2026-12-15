@@ -178,7 +178,7 @@ namespace BakAgain.Core {
         public long GameTimeIn2Seconds { get; set; }
 
         /// <summary>
-        /// When the party last rested, in game ticks (<c>dwLastActionTimeSnapshot</c>). Exhaustion
+        /// When the party last rested, in game ticks (<c>global_30006_time</c>). Exhaustion
         /// is measured from here, and the rest screen stamps it. Loaded saves carry it.
         /// </summary>
         public long LastRestTicks { get; set; }
@@ -226,7 +226,7 @@ namespace BakAgain.Core {
         public Action<GameData.Resources.Inventory.RuntimeContainer> ExposeStashOnOpen { get; set; }
 
         /// <summary>
-        /// Which overworld spell palette-effects are running (<c>wPalEventMask</c>), one bit per
+        /// Which overworld spell palette-effects are running (<c>activeSpellTimerFlags?</c>), one bit per
         /// effect. Maintained by the clock's Spell timers every tick — see
         /// <see cref="GameData.Resources.Spells.SpellPaletteEvents"/>.
         ///
@@ -271,7 +271,7 @@ namespace BakAgain.Core {
         /// 16 have bytes 19/20 equal to <c>PositionX/Y / 64000</c>. Of 36 saves this port wrote
         /// during the chapter-1 run, <b>29 did not</b> — SAVE39 sat at tile (19,10) by position and
         /// recorded (10,18), the tile it entered zone 2 on. The original keeps its own
-        /// <c>nPlayerTileX/Y</c> in step (SyncWorldCoordsFromTile @0x72f25), which is why its saves always agree.</para>
+        /// <c>worldXcoordinate/Y</c> in step (SyncWorldCoordsFromTile @0x72f25), which is why its saves always agree.</para>
         ///
         /// <para>Derived rather than kept in sync on move: it is a pure function of the position
         /// already in this object, and a second copy of a derived value is what went stale.</para>
@@ -290,7 +290,7 @@ namespace BakAgain.Core {
         /// The overhead map's camera height, remembered between visits to the screen.
         /// </summary>
         /// <remarks>
-        /// The original keeps it in the game state (<c>lInsetCameraPosZ</c>, body offset 55) rather than in the
+        /// The original keeps it in the game state (<c>savedCameraZPosition</c>, body offset 55) rather than in the
         /// map screen, so the player's zoom survives closing the map — and it is re-seeded from the
         /// zone definition only when the zone changes (<see cref="MapCameraZone"/>). See
         /// <see cref="GameData.Resources.World.LocalMapScreen.ZoomIsRemembered"/>.
@@ -372,26 +372,26 @@ namespace BakAgain.Core {
             return saved == null ? null : (_rosterStats[actorSlot] = StatEngine.FromSaved(saved));
         }
 
-        /// <summary>The roster actor's saved combat flags (<c>CombatantState</c> byte 8), 0 when there is no record.</summary>
+        /// <summary>The roster actor's saved combat flags (<c>combatData</c> byte 8), 0 when there is no record.</summary>
         public byte RosterCombatStatusOf(int actorSlot) =>
             actorSlot >= 0 && actorSlot < _combatActors.Length && _combatActors[actorSlot] != null
                 ? _combatActors[actorSlot].CombatStatus
                 : (byte)0;
 
         /// <summary>
-        /// Whether a roster actor carries the <c>CAF_DEAD</c> flag — the ONE test
+        /// Whether a roster actor carries the <c>combatStatus_incapacitated</c> flag — the ONE test
         /// <c>placeEncounterActors</c> makes before seeding a placement.
         /// </summary>
         /// <remarks>
         /// <b>The FLAG, not the health.</b> the original's placeEncounterActors @0x75359 reads the actor's
-        /// <c>CombatantState</c> out of TEMP.GAM and tests <c>inner.flags &amp; CAF_DEAD</c>; it never
+        /// <c>combatData</c> out of TEMP.GAM and tests <c>pCombatData->combatStatus_ &amp; combatStatus_incapacitated</c>; it never
         /// looks at a stat. Asking "is its stored health zero" instead calls every un-rolled monster
         /// dead — measured 2026-09-12, and it is why the port seeded nothing where the original
         /// seeded three slots of the party's ref-pair.
         ///
         /// <para><c>SaveGameCombatData.CombatStatus</c> is that byte: the combat record's field order
-        /// is target, creatureType, gridX, gridY, destX, destY, <b>flags</b>, knockbackFrame — so the
-        /// seventh field is <c>CombatantState.flags</c> under a different name.</para>
+        /// is targetActor_, creatureType, x_on_grid, y_on_grid, target_x_on_grid_, target_y_on_grid_, <b>combatStatus_</b>, hitReactionDir — so the
+        /// seventh field is <c>combatData.combatStatus_</c> under a different name.</para>
         ///
         /// <para><b>A missing record reads as ALIVE</b>, which is the opposite of the old health
         /// path's fallback and deliberate: the original makes one test and has no "cannot tell" arm,
@@ -450,8 +450,8 @@ namespace BakAgain.Core {
         /// The three AI rows a roster actor was rolled — <see cref="Combatant.AiPatterns"/>.
         /// </summary>
         /// <remarks>
-        /// CombatantState +15/+16/+17 (<c>aiTurnProfile</c>, <c>aiEncounterProfile</c>,
-        /// <c>aiPathProfile</c>); <see cref="SaveGameCombatData"/> carries them under the older names
+        /// combatData +15/+16/+17 (<c>spellcastPattern</c>, <c>crossbowPattern</c>,
+        /// <c>meleeMovePattern</c>); <see cref="SaveGameCombatData"/> carries them under the older names
         /// MeleeAttackType, RangedAttackType and MovementAiType. Section 3, like the grid cell.
         /// </remarks>
         public (int Spellcast, int Crossbow, int MeleeMove)? AiPatternsOf(int actorSlot) {
@@ -629,7 +629,7 @@ namespace BakAgain.Core {
         /// </summary>
         /// <remarks>
         /// <b>Only party members have a table at all</b> — the original gates the whole loop on
-        /// <c>charSlot != 0</c>, so a monster's buffs are a different mechanism and must not be
+        /// <c>actorNumber_ != 0</c>, so a monster's buffs are a different mechanism and must not be
         /// forced through this one.
         /// </remarks>
         private int ApplyStatModifiers(int characterIndex, ActorAttribute attribute, int value,
@@ -668,7 +668,7 @@ namespace BakAgain.Core {
         /// <c>Character_AddTimedAttributeModifier</c> (@0x68016).
         /// </summary>
         /// <param name="characterIndex">
-        /// The ROSTER index, which is <c>charSlot - 1</c>. <b>Not the active-party position.</b> The
+        /// The ROSTER index, which is <c>actorNumber_ - 1</c>. <b>Not the active-party position.</b> The
         /// table is six characters wide and addressed by roster index, so using a combatant's
         /// PartySlot would write the wrong character's modifiers on any party that is not the first
         /// three in order.
@@ -686,7 +686,7 @@ namespace BakAgain.Core {
         /// same debuff STACK while a potion's buff shuts the spell out entirely.</para>
         ///
         /// <para>The slot it writes is CombatOnly and PERMANENT. The original stores
-        /// <c>game_time &lt;&lt; 1</c> as the expiry, which is not a duration and which nothing
+        /// <c>GameTimeIn2Seconds &lt;&lt; 1</c> as the expiry, which is not a duration and which nothing
         /// reads because the Expires bit is never set — spell statuses come off by clear-by-mask,
         /// not by lapsing. It is also cost 0, so it is the first thing evicted when all eight fill.
         /// </para>
@@ -919,7 +919,7 @@ namespace BakAgain.Core {
         /// </summary>
         /// <remarks>
         /// <b>Already parsed, under two names that do not say so.</b> These are
-        /// <c>partyMember</c> and <c>nSpellMenuPreselect</c> at body offsets
+        /// <c>partyMember</c> and <c>lastSpellSymbolFile</c> at body offsets
         /// 1622/1624, and the parser files them on <c>LightingStateData</c> as
         /// <c>PartyMember</c>/<c>LastSpellSymbolFile</c> — that block starts at the timer pool's end
         /// and its first three words are not lighting state at all (see
@@ -945,22 +945,22 @@ namespace BakAgain.Core {
         public int DialogCreatureType => _dialogCreatureTypeOverride ?? _state?.MiscStateData.CreatureType ?? 0;
         public int DialogKeyObjectId => _dialogKeyObjectIdOverride ?? _state?.MiscStateData.KeyObjectId ?? 0;
 
-        // The live value of the engine's nEvtArgItemId, which several screens write just before
+        // The live value of the engine's global_key_objectId_dseg_43E0, which several screens write just before
         // playing a record that names an object ("@ shoved the @1 into a spare bag"). It is a dseg
         // global in the original, so it shadows whatever the save was hydrated with.
         private int? _dialogKeyObjectIdOverride;
 
-        // nEvtArgActor1, the same shape: a dseg global whichever screen is about to play a line
+        // dialogSecondaryActorNr, the same shape: a dseg global whichever screen is about to play a line
         // stamps, so it shadows the save's value for the rest of the session.
         private int? _dialogSecondaryActorOverride;
 
-        // nEvtArgStat, which slot kind 12 names (PopulateDialogSlotText @0x48b66). Its only writer is
+        // evtArgStat, which slot kind 12 names (PopulateDialogSlotText @0x48b66). Its only writer is
         // getHighestValueInParty (@0x43538), so PartyExtreme stamps it: the scout who spotted
         // an ambush, the best lockpick. Read from the save alone, the chapter-3 scouting warning
         // (dialog 41) named Locklear -- roster 0, a save's zero -- to a party he was not in.
         private int? _dialogTertiaryActorOverride;
 
-        // The same shape for nEvtArgAux1, the creature a following record is about. Without a
+        // The same shape for creatureType (0x3e1ae), the creature a following record is about. Without a
         // writer every line naming a monster showed whatever the save was hydrated with -- seen
         // live as "grossly misjudging some of the INVALID MONSTER's abilities" when inspecting.
         private int? _dialogCreatureTypeOverride;
@@ -997,7 +997,7 @@ namespace BakAgain.Core {
         public bool IsAutoTravelling { get; set; }
 
         /// <summary>
-        /// Steps taken inside the current 1600-unit movement cell — <c>nWorldStepTickCount</c>,
+        /// Steps taken inside the current 1600-unit movement cell — <c>subTileStepCount</c>,
         /// body offset 52.
         /// </summary>
         /// <remarks>
@@ -1009,7 +1009,7 @@ namespace BakAgain.Core {
         public int SubTileStepCount { get; set; }
 
         /// <summary>
-        /// The cell-boundary flag — <c>world_step_tick</c>, body offset 53.
+        /// The cell-boundary flag — <c>tileBoundaryCrossed</c>, body offset 53.
         /// </summary>
         /// <remarks>
         /// <b>1 means "this step completed a movement cell"</b>, which at the Small step preset is
@@ -1110,10 +1110,10 @@ namespace BakAgain.Core {
             // which CollectDirtyActorEdits recomputes from _actorStats at save time, these ACCUMULATE
             // in a dictionary that nothing emptied — so an enemy killed before a load was still
             // staged after it, and the next save wrote that kill into a file whose own timeline had
-            // never fought them. The victims come back at zero health with no CAF_DEAD, which
+            // never fought them. The victims come back at zero health with no combatStatus_incapacitated, which
             // EnemiesAlive counts as living, and the encounter can then never be won or left
             // (TASK-619; the symptom is TASK-618's). The combat records leaked the same way and wrote
-            // CAF_DEAD for enemies the loaded save never fought (TASK-1190).
+            // combatStatus_incapacitated for enemies the loaded save never fought (TASK-1190).
             _rosterActorEdits = null;
             _combatantEdits = null;
 
@@ -1154,7 +1154,7 @@ namespace BakAgain.Core {
             PartyGold = state.PartyGold;
             GameTimeIn2Seconds = state.GameTimeIn2Seconds;
             LastRestTicks = state.TimeSnapshot;
-            // wPalEventMask, which the parser reads under the lighting block's
+            // activeSpellTimerFlags?, which the parser reads under the lighting block's
             // ActiveSpellTimerFlags. Without this a save restored while a palette spell is running
             // comes back with the timer live and the mask clear, so the effects strip shows nothing
             // and PuzzleScreen reads the spell as inactive — until the clock next moves and the
@@ -1392,7 +1392,7 @@ namespace BakAgain.Core {
         /// <item>the attribute's "changed since you last looked" mark, on
         /// <see cref="StatEngine.StatChange.SignalsImprovement"/> — any change to a skill, but only
         /// a GAIN for Health or Stamina;</item>
-        /// <item><c>bPartyDirtyFlags |= 1</c> on any increase.</item>
+        /// <item><c>attributeIncreasedFlag |= 1</c> on any increase.</item>
         /// </list>
         ///
         /// <para>The port returns that signal instead of acting on it, and until 2026-09-21 all
@@ -1402,7 +1402,7 @@ namespace BakAgain.Core {
         /// sibling of <see cref="RecordConditionEvent"/>, which does the same job for afflictions.
         /// </para>
         ///
-        /// <para><b>Monsters are excluded by construction</b> — <c>charSlot != 0</c> in the
+        /// <para><b>Monsters are excluded by construction</b> — <c>actorNumber_ != 0</c> in the
         /// original. This takes a character index, so there is no monster to exclude.</para>
         /// </remarks>
         public StatEngine.StatChange ModifyStatOf(int characterIndex, ActorAttribute attribute,
@@ -1602,7 +1602,7 @@ namespace BakAgain.Core {
         /// </summary>
         /// <remarks>
         /// <b>Indexes the 1730-entry ACTOR table, not the party.</b> One 22-byte
-        /// <c>CombatantState</c> per actor, which is what a combat save patches by slot — resolving
+        /// <c>combatData</c> per actor, which is what a combat save patches by slot — resolving
         /// a slot through the six-entry party array would field a party member for any slot under
         /// six, the same trap <see cref="RosterStatsOf"/> exists to avoid.
         /// </remarks>
@@ -1728,7 +1728,7 @@ namespace BakAgain.Core {
         }
 
         /// <summary>
-        /// Hand-placed loot the engine spawns into the world itself — the RES_SELF_SPAWN arm of
+        /// Hand-placed loot the engine spawns into the world itself — the containerType_scriptedLoot arm of
         /// <c>actor_spawnLocationActorsForChapter</c> (@0x5ab67), which appends a record to the
         /// visible pool when its residence is 9 and the chapter is inside its band. No WLD placement
         /// stands there: the DIE chest south of Yabon (zone 1 container 40) is one of these, and
@@ -1943,7 +1943,7 @@ namespace BakAgain.Core {
             PartyGold = ChapterTransition.GoldAfter(PartyGold, chapter.Gold);
 
             // *** THE CAST SCREEN'S STICKY PAIR IS CLEARED AT EVERY CHAPTER START. ***
-            // go_to_chapter_impl writes wPalEventMask = 0 and both of these to -1
+            // go_to_chapter_impl writes activeSpellTimerFlags? = 0 and both of these to -1
             // together (go_to_chapter_impl @0x41f0a), so a new chapter opens the cast screen on the first
             // caster and the default school rather than wherever the last one left it.
             //
@@ -1954,7 +1954,7 @@ namespace BakAgain.Core {
             CastMenuSchool = GameData.Resources.Spells.CastMenuSelection.None;
 
             // *** A CHAPTER START IS A ZONE CHANGE, EVEN INTO THE SAME ZONE. *** The original's go_to_chapter_impl @0x41f0a
-            // zeroes nPrevZoneId, so the zone load reseeds the overhead-map height (resource_loadZoneDataFiles @0x7313b)
+            // zeroes previousZoneNumber, so the zone load reseeds the overhead-map height (resource_loadZoneDataFiles @0x7313b)
             // and re-arms the transient hotspot flags and the encounter table (InitWorldTileSystem @0x72a00).
             // Chapter 3 ends at zone 12's riddle chest and chapter 4 starts in zone 12; without
             // this the map kept its zoom and the scout flags carried over (TASK-1175 row 9).
@@ -2251,9 +2251,9 @@ namespace BakAgain.Core {
         /// The establishment's unpaid fund, while one of its dialogs is running.
         /// </summary>
         /// <remarks>
-        /// <b>This is the original's <c>dwPopup_retry_state</c>, and it is deliberately a
+        /// <b>This is the original's <c>global_reward?_money?</c>, and it is deliberately a
         /// conversation-scoped global rather than a field on the container.</b> the original's GDS_RunScene @0x4de9d
-        /// loads it out of the speaking actor's <c>SUBREC_EVENT_STATE</c> before
+        /// loads it out of the speaking actor's <c>dataType_Shop</c> before
         /// <c>ExecuteDialog</c>, lets the dialog's sub-actions move it, writes it back clamped
         /// to <see cref="EstablishmentFundMax"/>, and zeroes it again. So a sub-action can change
         /// the fund without knowing which establishment it is talking to — which is what makes
@@ -2261,7 +2261,7 @@ namespace BakAgain.Core {
         ///
         /// <para><b>The byte it comes from is the BARDING FUND</b> — the money the house owes for a
         /// performance (<c>SaveGameContainerShopData.BardingReward</c>, offset 7 of the block).
-        /// it was once called <c>bPopup_retry_counter</c>, which is wrong: the original's container_PerformBarding @0x4dd1e pays out
+        /// The original's <c>bardingReward</c>: container_PerformBarding @0x4dd1e pays out
         /// <c>counter * 10</c> gold gated on the party's best Barding against offset 6, halving and
         /// quartering it by how well they played. Our own <c>Barding</c> port already names and
         /// spends it correctly.</para>
@@ -2275,7 +2275,7 @@ namespace BakAgain.Core {
         public const int EstablishmentFundMax = 0xfa;
 
         /// <summary>
-        /// The character an event has selected — the original's <c>nEvtArgActor0</c>.
+        /// The character an event has selected — the original's <c>evtArgActor0</c>.
         /// </summary>
         /// <remarks>
         /// <b>Not "the speaker", and that distinction is the whole of it.</b> It is a global the
@@ -2290,7 +2290,7 @@ namespace BakAgain.Core {
         public int EventActor { get; set; } = -1;
 
         /// <summary>
-        /// <c>nEvtArgActor0</c> is global 30004, and it is ONE location.
+        /// <c>evtArgActor0</c> is global 30004, and it is ONE location.
         /// </summary>
         /// <remarks>
         /// <b>The port had two.</b> <see cref="EventActor"/> took every runtime write, while
@@ -2321,7 +2321,7 @@ namespace BakAgain.Core {
             }
 
             // *** THE GOLD GLOBALS READ THE LIVE PURSE, NOT THE LOADED SAVE. *** The original game computes
-            // 30001/30002/30003 from global_30001_party_gold and lEvtArgGoldCost at the moment the
+            // 30001/30002/30003 from global_30001_party_gold and global_30014_money? at the moment the
             // branch is taken. Falling through to the parsed save answers with the purse as it stood
             // at the LOAD and with the save's own copy of the quote — so every priced offer's own
             // affordability gate passed on a question nobody asked.
@@ -2335,7 +2335,7 @@ namespace BakAgain.Core {
             // stood at the load, so a party that loaded at 02:20 stayed in the dark all morning:
             // Brother Jeremy's door (dial_z19:8862, Var 9 arm) answered "No one answered" at 07:34
             // because 30009 still said night (TASK-549). 30009/30010/30012 are the three globals
-            // computed from game_time.
+            // computed from GameTimeIn2Seconds.
             switch (key) {
                 case 30009:
                     return GameData.Resources.GameState.GameTime.IsNight(GameTimeIn2Seconds) ? 1 : 0;
@@ -2344,7 +2344,7 @@ namespace BakAgain.Core {
                 case 30012:
                     return GameData.Resources.GameState.GameTime.HourOfDay(GameTimeIn2Seconds);
                 // *** VAR 29 IS THE HOUSE'S FUND, LIVE. *** The original's GetGlobalValue @0x42250 answers it from
-                // dwPopup_retry_state, which the original's GDS_RunScene @0x4de9d loads from the scene container before
+                // global_reward?_money?, which the original's GDS_RunScene @0x4de9d loads from the scene container before
                 // the hotspot's dialog. The save holds the same dword (RewardMoneyCounter), but it is
                 // zeroed after every conversation, so reading it made every gambler and paying
                 // tavern "out of funds" (Romney's Black Sheep, 2026-10-03).
@@ -2535,7 +2535,7 @@ namespace BakAgain.Core {
         ///
         /// <para><b>Recorded, not modelled: checks 3 and 4 are reads WITH A SIDE EFFECT in the
         /// original.</b> <c>party_surveyArmourAndOptionallyRepair</c> ends by writing the damaged count into
-        /// <c>lEvtArgValue</c> and MULTIPLYING <c>lEvtArgGoldCost</c> by it, so asking the
+        /// <c>global_30015</c> and MULTIPLYING <c>global_30014_money?</c> by it, so asking the
         /// condition is also what prices the job. The port does that multiply in the repair
         /// sub-action instead (<c>DialogExecutor.RepairPartyArmour</c>), which is where the player
         /// actually pays; a dialog that quoted a price off the CONDITION alone, without running
@@ -2715,7 +2715,7 @@ namespace BakAgain.Core {
         /// <c>CountItemInWholeParty</c>: the party's total of an object, and who has it.
         /// </summary>
         /// <remarks>
-        /// The original writes <c>nEvtArgActor0</c> as it goes, so a dialog that asks whether the
+        /// The original writes <c>evtArgActor0</c> as it goes, so a dialog that asks whether the
         /// party carries something can then name the member holding it. <see cref="EventActor"/> is
         /// that global here, and it is set for the same reason and at the same moment.
         /// </remarks>
@@ -3021,7 +3021,7 @@ namespace BakAgain.Core {
             _creatureTypes[actorSlot] = creatureType;
 
             // *** THE COMBAT RECORD TOO, because that is where "is it dead" lives. ***
-            // RosterActorIsFlaggedDead reads CombatStatus (the CombatantState flags byte), which is
+            // RosterActorIsFlaggedDead reads CombatStatus (the combatData flags byte), which is
             // what placeEncounterActors tests — so a fixture that sets only the STATS can
             // not express a dead actor at all, and one that expresses it by zeroing health is
             // asserting a rule the game does not have.

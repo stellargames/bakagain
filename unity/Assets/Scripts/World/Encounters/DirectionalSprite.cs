@@ -408,7 +408,7 @@ namespace BakAgain.World.Encounters {
         /// </summary>
         /// <remarks>
         /// <b>This is what a hit reaction looks like.</b> The original re-tints a struck actor for
-        /// two redraws through a colour remap picked by <c>knockbackFrame</c> (red for a blow), rather
+        /// two redraws through a colour remap picked by <c>hitReactionDir</c> (red for a blow), rather
         /// than being moved — see <c>HitReaction</c>
         /// for why a displacement would be inventing the effect.
         ///

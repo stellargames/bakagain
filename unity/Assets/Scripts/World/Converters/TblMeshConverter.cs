@@ -540,7 +540,7 @@ namespace BakAgain.World.Converters {
             if (!IsRenderable(face, meshVerts)) return;
 
             // *** NO FILL FLAG, NO FILL: THE FACE IS ITS OUTLINE. *** r3d_polygon_resolve_shade_color
-            // sets bGfx_fill_enabled = (flags & 0x80) (the original's calculateFaceShading @0x248f4), and draw_polygon draws only the
+            // sets fillEnabled = (flags & 0x80) (the original's calculateFaceShading @0x248f4), and draw_polygon draws only the
             // edges, in the outline pen, when it is 0. Shipped: COMBAT.TBL's 'wirecrys'
             // (the see-through diamond) and 'square', Z07 'gate2' (TASK-1120).
             // A TEXTURED face (0x10) is exempt: the original submits it as a textured quad and moves

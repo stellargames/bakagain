@@ -11,7 +11,7 @@ public sealed class TrapGridElement {
         Y = y;
     }
 
-    /// <summary>The original's <c>paged_id</c>: 7/8 crystals, 9/10 diamonds, 11 for every cannon.</summary>
+    /// <summary>The original's <c>type</c>: 7/8 crystals, 9/10 diamonds, 11 for every cannon.</summary>
     public int ElementId { get; internal set; }
 
     /// <summary>Grid position.</summary>

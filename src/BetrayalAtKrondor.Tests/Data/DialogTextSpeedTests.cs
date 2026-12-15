@@ -89,7 +89,7 @@ public class DialogTextSpeedTests {
 
     [Fact]
     public void AnAutoAdvanceRecordGetsBrieferAsTheChaptersGoOn() {
-        // `/ (nChapter / 5 + 3)`: chapters 5-9 divide by 4.
+        // `/ (global_30007_chapter / 5 + 3)`: chapters 5-9 divide by 4.
         double early = DialogTextSpeed.AutoDismissSeconds(213, TextSpeed.Slow,
             GameData.Resources.Dialog.DialogEntryFlags.AutoAdvanceTimer, chapter: 4)!.Value;
         double late = DialogTextSpeed.AutoDismissSeconds(213, TextSpeed.Slow,

@@ -89,7 +89,7 @@ namespace BakAgain.Tests.Editor.Combat {
         /// The Near-death write ends in <c>ChangeAttributeValue(actor, 0x10, 0x7fff, 100)</c>
         /// (UpdateActorCondition @0x43600), whose cap at rank 100 is <c>(100-100)*30/100+1</c> = 1 (ChangeAttributeValue @0x431fc): the
         /// downed member lies at 1 health and 0 stamina for the rest of the fight. Seen in the
-        /// original: Gorath downed by blaster shots read health 1, stamina 0, CAF_DEAD (TASK-1096 row 9).
+        /// original: Gorath downed by blaster shots read health 1, stamina 0, combatStatus_incapacitated (TASK-1096 row 9).
         /// </summary>
         [Test]
         public void ADownedPartyMemberLiesAtOneHealthForTheRestOfTheFight() {
@@ -131,7 +131,7 @@ namespace BakAgain.Tests.Editor.Combat {
         }
 
         /// <summary>A monster dying changes nothing about the party — the write is gated on
-        /// <c>charSlot</c> in the original, and on IsPartyMember here.</summary>
+        /// <c>actorNumber_</c> in the original, and on IsPartyMember here.</summary>
         [Test]
         public void AMonsterDyingLeavesThePartyStanding() {
             (CombatRuntime runtime, GameSession session, CombatEncounter fight) = Fight();

@@ -116,7 +116,7 @@ public class CombatMenuSlotsTests {
 
     [Fact]
     public void TheHiddenCharacterZoneIsTheOneEntryTheMenuNeverActivates() {
-        // Every other id gets bActive_flag = 1 each turn; 0x16 keeps whatever the file gave it,
+        // Every other id gets visible = 1 each turn; 0x16 keeps whatever the file gave it,
         // and SHOOT.DAT ships it invisible.
         Assert.False(CombatMenuSlots.IsActivatedByTheMenu(CombatMenuSlots.NeverActivatedActionId));
         Assert.True(CombatMenuSlots.IsActivatedByTheMenu(CombatMenuSlots.PageFlipActionId));
@@ -152,7 +152,7 @@ public class CombatMenuSlotsTests {
 
     [Fact]
     public void ShootOpensOnTheRememberedKindWhenItIsStillCarried() {
-        // The original's combat_arena_menu_sync_sel_actor? @0x6078a: selectedMenuCmd (P1.DAT ships 0) if carried, else the highest kind carried.
+        // The original's combat_arena_menu_sync_sel_actor? @0x6078a: menuSelectedItem (P1.DAT ships 0) if carried, else the highest kind carried.
         int[] carried = { 3, 0, 5, 0, 0, 0, 0, 0 };
         Assert.Equal(2, CombatMenuSlots.InitialQuarrelKind(2, carried));
         Assert.Equal(0, CombatMenuSlots.InitialQuarrelKind(0, carried));

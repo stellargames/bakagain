@@ -4,7 +4,7 @@ using System;
 
 /// <summary>
 /// The CUES a spell's effect arm makes — <c>Spell_RunAnimationEffect</c> (@0x6782f) switched on
-/// <c>nEffect_kind</c>, which the port calls <see cref="Spell.AnimationEffectType"/>.
+/// <c>animationEffectType</c>, which the port calls <see cref="Spell.AnimationEffectType"/>.
 /// </summary>
 /// <remarks>
 /// <b>The audio of these arms does not need their visuals.</b> Cue 69 proved the shape: the sound
@@ -28,9 +28,9 @@ public static class SpellEffectArmSound {
     /// <remarks>
     /// <b>ITS KILL IS DEAD CODE IN THE SHIPPED GAME, AND PORTING IT WOULD BE A NEW SPELL.</b> The
     /// routine ends
-    /// <code>if (!(signed char)actor-&gt;inner-&gt;flags &amp; CAF_DEAD) handleActorDeath(...)</code>
-    /// which C parses as <c>(!flags) &amp; CAF_DEAD</c>. <c>!flags</c> is 0 or 1 and
-    /// <c>CAF_DEAD</c> is <c>0x02</c>, so the test is <b>always zero</b> and the death never fires —
+    /// <code>if (!(signed char)actor-&gt;pCombatData-&gt;combatStatus_ &amp; combatStatus_incapacitated) handleActorDeath(...)</code>
+    /// which C parses as <c>(!flags) &amp; combatStatus_incapacitated</c>. <c>!flags</c> is 0 or 1 and
+    /// <c>combatStatus_incapacitated</c> is <c>0x02</c>, so the test is <b>always zero</b> and the death never fires —
     /// the same precedence class as the unreachable routine behind
     /// <c>MonsterSpellcasting.SlotAction.SpecialLast</c>. the original does this, so this is what the
     /// binary does, not a transcription slip.

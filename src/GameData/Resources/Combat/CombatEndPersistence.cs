@@ -91,7 +91,7 @@ public static class CombatEndPersistence {
     /// </param>
     /// <remarks>
     /// <b>The original MOVES the actor, it does not merely choose a spot.</b> It assigns the walked
-    /// coordinates back onto the combatant (<c>actor->inner->gridX/Y</c>) as it goes, so the actor's
+    /// coordinates back onto the combatant (<c>actor->pCombatData->x_on_grid/y_on_grid</c>) as it goes, so the actor's
     /// own grid position ends up wherever the search stopped. Anything reading that position
     /// afterwards — the persisted pose included — sees the new tile.
     ///

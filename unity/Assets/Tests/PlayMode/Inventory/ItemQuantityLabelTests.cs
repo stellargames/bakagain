@@ -110,7 +110,7 @@ namespace BakAgain.Tests.PlayMode.Inventory {
 
         /// <summary>
         /// The shared keys inventory shows every count outright — the original tests the container
-        /// type (RES_PICKLOCK_BUFFER, <c>containerType == 8</c>) before the highlight gate, so a
+        /// type (containerType_sharedKeys, <c>containerType == 8</c>) before the highlight gate, so a
         /// key's number does not wait for a selection.
         /// </summary>
         [Test]

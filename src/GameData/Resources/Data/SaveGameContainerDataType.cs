@@ -4,17 +4,17 @@ using System;
 
 /// <summary>
 /// The container record's flag byte — the DOS <c>Actor::flags</c>. Two concerns share
-/// it: the low six bits are the <c>SUBREC_MASK</c> presence mask selecting which optional
+/// it: the low six bits are the <c>0x3f</c> presence mask selecting which optional
 /// subrecords follow the item array (so they fix the record's serialized size and are immutable
 /// once authored), and the high two bits are mutable runtime state.
 /// </summary>
 [Flags]
 public enum SaveGameContainerDataType : byte {
-    Lock = 0x01,          // SUBREC_PARAMS, 4 bytes
-    Dialog = 0x02,        // SUBREC_INTERACT_MSG, 6 bytes
-    Shop = 0x04,          // SUBREC_EVENT_STATE, 16 bytes
-    Encounter = 0x08,     // SUBREC_HOTSPOT_ACTION, 9 bytes
-    Timestamp = 0x10,     // SUBREC_LAST_TOUCH, 4 bytes
+    Lock = 0x01,          // dataType_Lock, 4 bytes
+    Dialog = 0x02,        // dataType_Dialog, 6 bytes
+    Shop = 0x04,          // dataType_Shop, 16 bytes
+    Encounter = 0x08,     // dataType_Encounter, 9 bytes
+    Timestamp = 0x10,     // dataType_TimeStamp, 4 bytes
     GlobalState = 0x20,   // 2 bytes
 
     /// <summary>

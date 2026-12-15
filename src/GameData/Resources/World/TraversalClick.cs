@@ -61,13 +61,13 @@ public static class TraversalClick {
     public static bool LockFlowAlwaysRuns => true;
 
     /// <summary>
-    /// Whether there is a lock to run at all: the <c>SUBREC_PARAMS</c> subrecord must be
+    /// Whether there is a lock to run at all: the <c>dataType_Lock</c> subrecord must be
     /// <b>present</b>.
     /// </summary>
     /// <remarks>
     /// <b>The one condition <see cref="LockFlowAlwaysRuns"/> does not cover, and it is easy to lose
     /// to a defaulting getter.</b> The original's guard is an assignment inside the test —
-    /// <c>(pSubrec1 = container_GetOffsetToData(actor_record, SUBREC_PARAMS)) != 0</c> — so an object
+    /// <c>(pSubrec1 = container_GetOffsetToData(inventory, dataType_Lock)) != 0</c> — so an object
     /// with no params block plays <see cref="NothingToDoDialog"/> and never opens the picklock
     /// screen.
     ///

@@ -13,7 +13,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
     /// <remarks>
     /// <b>Shop-ness belongs to the container, not to the screen.</b> The original has no shop mode
     /// to be in: <c>cmbinv_transfer</c> branches on the container carrying a shop subrecord
-    /// (<c>container_GetOffsetToData(.., SUBREC_EVENT_STATE)</c>, the original's transferItem @0x5555e) and hands off to
+    /// (<c>container_GetOffsetToData(.., dataType_Shop)</c>, the original's transferItem @0x5555e) and hands off to
     /// <c>BuyItem</c> there. Its one screen-wide flag, <c>inventoryPicklockMode</c>, is
     /// the picklock screen's — the original game is its only writer.
     ///

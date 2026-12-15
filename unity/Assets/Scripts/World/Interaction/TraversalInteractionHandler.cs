@@ -48,8 +48,8 @@ namespace BakAgain.World.Interaction {
                 _session.GetContainerAt(_session.CurrentZone, bakX, bakY);
 
             // *** THE PARAMS SUBRECORD MUST BE PRESENT, NOT MERELY ZERO. *** The original's guard
-            // is an assignment inside the test — `(pSubrec1 = container_GetOffsetToData(actor_record,
-            // SUBREC_PARAMS)) != 0` — so an object with no lock block says "nothing happens" and
+            // is an assignment inside the test — `(pSubrec1 = container_GetOffsetToData(inventory,
+            // dataType_Lock)) != 0` — so an object with no lock block says "nothing happens" and
             // the picklock screen never opens. `LockValue` defaults a missing block to 0, which is
             // indistinguishable from a real lock of zero, and the whole prompt-screen-verdict
             // sequence then runs against a lock that is not there. See TraversalClick.HasLockToRun.

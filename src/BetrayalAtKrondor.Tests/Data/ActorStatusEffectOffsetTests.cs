@@ -21,8 +21,8 @@ using Xunit;
 public class ActorStatusEffectOffsetTests {
     [Fact]
     public void TheRanksBlockStartsWhereTheStructSaysAndFillsExactlySixRows() {
-        // 0x2cc, immediately after aSkillTrainRate's twelve bytes at 0x2c0 — and it ends exactly on
-        // aActorStatModifiers, so there is no room for a "trailing unused" run.
+        // 0x2cc, immediately after skillStudyBonusPer52's twelve bytes at 0x2c0 — and it ends exactly on
+        // six_arrays_of_8_14byte_structs, so there is no room for a "trailing unused" run.
         Assert.Equal(0x2cc, SaveGameOffsets.ActorStatusEffects);
         Assert.Equal(0x2f6,
             SaveGameOffsets.ActorStatusEffects

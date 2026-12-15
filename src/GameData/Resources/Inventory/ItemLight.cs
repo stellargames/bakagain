@@ -17,7 +17,7 @@ public static class ItemLight {
     public const long TicksPerHour = 0x708;
 
     /// <summary>
-    /// How long one lighting burns: <c>SetLightTimer(0, wEffect_arg_a * 0x708)</c> — the
+    /// How long one lighting burns: <c>SetLightTimer(0, effectArgA * 0x708)</c> — the
     /// record's first effect argument, in hours.
     /// </summary>
     public static long DurationTicks(ObjectInfo record) => (record?.EffectArgA ?? 0) * TicksPerHour;

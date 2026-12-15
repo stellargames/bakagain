@@ -24,13 +24,13 @@ public class Spell : IResource {
     public int MaximumCost { get; set; }
     public bool IsMartial { get; set; }
     /// <summary>
-    /// The spell's kind (<c>nSpell_kind</c>), which decides how <see cref="EffectSubject"/> is
+    /// The spell's kind (<c>targetingType</c>), which decides how <see cref="EffectSubject"/> is
     /// read — see there.
     /// </summary>
     public int TargetingType { get; set; }
 
     /// <summary>
-    /// The polymorphic +10 field (<c>nEffect_sprite_id</c>). <b>Its meaning depends on
+    /// The polymorphic +10 field (<c>color</c>). <b>Its meaning depends on
     /// <see cref="TargetingType"/></b>, so it must never be rendered as one thing:
     /// <list type="bullet">
     /// <item>kind 5 — a combat-grid tile effect id (<c>ApplyElementToGridOnMouseClick</c>);
@@ -65,19 +65,19 @@ public class Spell : IResource {
     private const int SummonKind = 6;
 
     /// <summary>
-    /// The spell's effect kind (<c>nEffect_kind</c>) — the field the original's combat renderer
+    /// The spell's effect kind (<c>animationEffectType</c>) — the field the original's combat renderer
     /// switches on, NOT <see cref="TargetingType"/>.
     /// </summary>
     /// <remarks>
     /// <b>These two are one field apart and read like synonyms, and that has already cost an
-    /// analysis.</b> The original's <c>SpellDef</c> runs <c>nCost, nCost_max, nSchool,
-    /// nSpell_kind, nEffect_sprite_id, nEffect_kind, ...</c>, which the extractor reads straight
+    /// analysis.</b> The original's <c>spellData</c> runs <c>minimumCost, maximumCost, isMartial,
+    /// targetingType, color, animationEffectType, ...</c>, which the extractor reads straight
     /// down as <c>MinimumCost, MaximumCost, IsMartial, TargetingType, EffectSubject,
-    /// AnimationEffectType</c>. So <c>nSpell_kind</c> is <see cref="TargetingType"/> and
-    /// <c>nEffect_kind</c> is this.
+    /// AnimationEffectType</c>. So <c>targetingType</c> is <see cref="TargetingType"/> and
+    /// <c>animationEffectType</c> is this.
     ///
     /// <para>Concretely: <c>combat_actor_rndr_stat_vfx_pre?</c> (@0x5d5ad) switches on
-    /// <c>nEffect_kind - 3</c>, and case 2 draws the actor's wireframe box. Read as this field it
+    /// <c>animationEffectType - 3</c>, and case 2 draws the actor's wireframe box. Read as this field it
     /// means Hocho's Haven (6) and Mirrorwall (14); read as <see cref="TargetingType"/> it wrongly
     /// gives Mirrorwall, Gambit of the Eight (29) and Asphyxiation (40). Map a rule from the
     /// original by POSITION, never by matching a name — see

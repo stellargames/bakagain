@@ -14,7 +14,7 @@ using System.Collections.Generic;
 /// <para><b>The name is the usual trap.</b> "Combat exit request" describes one of its writers, not
 /// the byte — it is read by the world loop, the map screen, the encampment screen, the in-combat
 /// inventory screen and the dialog event sweep, none of which are combat exiting. Its neighbour at
-/// offset 15 (<c>nWorldLoopExitRequest</c>, ours <c>ChapterTransitionPending</c>) is the one that
+/// offset 15 (<c>global_30017</c>, ours <c>ChapterTransitionPending</c>) is the one that
 /// really is a loop-exit request, which is how the two got confused.</para>
 /// </remarks>
 /// <remarks>

@@ -47,7 +47,7 @@ public static class MonsterMeleeTurn {
     /// How many frames the knockback animation steps through.
     /// </summary>
     /// <remarks>
-    /// The routine loops <c>knockbackFrame</c> from 1 to 4, presenting a frame each time, before
+    /// The routine loops <c>hitReactionDir</c> from 1 to 4, presenting a frame each time, before
     /// applying the damage. So <b>the shove is animated first and the damage lands after</b> — a port
     /// that applies damage up front and animates afterwards will kill the target before the
     /// animation it is supposed to play.

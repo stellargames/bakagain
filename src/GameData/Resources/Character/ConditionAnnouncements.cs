@@ -18,7 +18,7 @@ public static class ConditionAnnouncements {
     /// <summary>The first CONDITION global — <c>#define CONDITION(idx) ((idx) + 7320)</c>.</summary>
     public const int FlagBase = 7320;
 
-    /// <summary>The <c>bPartyDirtyFlags</c> bit a caught affliction sets. Bit 0 is a skill improving.</summary>
+    /// <summary>The <c>attributeIncreasedFlag</c> bit a caught affliction sets. Bit 0 is a skill improving.</summary>
     public const int DirtyBit = 2;
 
     /// <summary>The global recording that one character caught one affliction.</summary>
@@ -47,16 +47,16 @@ public static class ConditionAnnouncements {
 
         public int DialogId { get; }
 
-        /// <summary><c>nEvtArgActor0</c> — the first afflicted member in party order.</summary>
+        /// <summary><c>evtArgActor0</c> — the first afflicted member in party order.</summary>
         public int FirstActor { get; }
 
-        /// <summary><c>nEvtArgActor1</c> — the LAST further afflicted member, or -1.</summary>
+        /// <summary><c>dialogSecondaryActorNr</c> — the LAST further afflicted member, or -1.</summary>
         public int SecondActor { get; }
 
-        /// <summary><c>nEvtArgCount</c> — how many, which the dialog reads as Var 0.</summary>
+        /// <summary><c>global_30000_evtArgCount</c> — how many, which the dialog reads as Var 0.</summary>
         public int Count { get; }
 
-        /// <summary><c>lEvtArgAuxValue</c> (global 30018) to set before playing, or -1 to leave it —
+        /// <summary><c>global_30018_evtArgAuxValue</c> (global 30018) to set before playing, or -1 to leave it —
         /// the attribute a skill notice names.</summary>
         public int AuxValue { get; init; }
     }
@@ -67,7 +67,7 @@ public static class ConditionAnnouncements {
     /// <param name="clear">Clears a global flag.</param>
     /// <remarks>
     /// <b>The second actor is the last further member, not the second.</b> The original assigns
-    /// <c>nEvtArgActor1</c> on every hit after the first, so with three afflicted the dialog names the
+    /// <c>dialogSecondaryActorNr</c> on every hit after the first, so with three afflicted the dialog names the
     /// first and the third. Drunk and Healing flags are cleared like the rest and announce nothing.
     /// </remarks>
     public static List<Announcement> Drain(IReadOnlyList<int> activeParty, Func<int, bool> isSet,

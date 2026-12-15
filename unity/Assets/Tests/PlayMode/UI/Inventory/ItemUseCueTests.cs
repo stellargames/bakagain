@@ -13,7 +13,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
     /// <summary>
     /// An item that its own use spends still makes its use sound (forum p=50: the scroll, the Herbal
-    /// Pack, the last Aventurine). The original plays <c>wUse_sfx</c> from the record it already holds
+    /// Pack, the last Aventurine). The original plays <c>soundId_nrOfTimes</c> from the record it already holds
     /// and only then removes the item (Use_Item @0x58cbd); the port looked the sound up in the slot
     /// after the use, where the next item had moved up.
     /// </summary>

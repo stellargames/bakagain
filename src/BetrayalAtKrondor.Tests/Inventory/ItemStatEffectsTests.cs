@@ -30,8 +30,8 @@ public class ItemStatEffectsTests {
             ObjectType = ObjectType.Book,
             EffectArgA = mask,
             EffectArgB = firstAmount,
-            UseEffectAmount = chancePercent,      // +0x42 — wEffect_chance_pct in this category
-            EffectDurationHours = laterValue,     // +0x44 — wEffect_stat_value in this category
+            UseEffectAmount = chancePercent,      // +0x42 — useEffectAmount in this category
+            EffectDurationHours = laterValue,     // +0x44 — durationInHours_ in this category
         };
 
     private static RuntimeItem Item(byte objectId = 5, byte condition = 1) =>
@@ -92,7 +92,7 @@ public class ItemStatEffectsTests {
 
     [Fact]
     public void ARiseFromABookRaisesThePartyNotice() {
-        // bPartyDirtyFlags |= 1 when a rating rises (ChangeAttributeValue @0x431fc), so the travel screen
+        // attributeIncreasedFlag |= 1 when a rating rises (ChangeAttributeValue @0x431fc), so the travel screen
         // announces it (TASK-1225); a read that raises nothing does not.
         var flags = new Flags();
         int raised = 0;
@@ -351,7 +351,7 @@ public class ItemStatEffectsTests {
     }
 
     /// <summary>
-    /// The original's Use_Item @0x58cbd: in a fight it also clears CAF_POISON on the acting combatant, which is what
+    /// The original's Use_Item @0x58cbd: in a fight it also clears combatStatus_poisoned on the acting combatant, which is what
     /// the arena's poison tick reads — clearing only the condition left the poison ticking.
     /// </summary>
     [Fact]

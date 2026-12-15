@@ -121,7 +121,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         /// <summary>
         /// The original's resolveSwingAttack @0x5fc69: a melee blow that misses floats "miss" over the defender
-        /// (dmgFloatValue 1 with a negative countdown). The port marked only hits, so a miss showed
+        /// (floatingNumberValue 1 with a negative countdown). The port marked only hits, so a miss showed
         /// nothing. DamageFloat 0 is the port's "miss".
         /// </summary>
         [Test]
@@ -160,7 +160,7 @@ namespace BakAgain.Tests.Editor.Combat {
         [Test]
         public void ANegatedBlowFloatsMissWithoutAFlinch() {
             // Skin of the Dragon zeroes it (applyDamageToActor @0x5f852); damage 0 with knockback floats "miss"
-            // and sets no CAF_KNOCKBACK (applyDamageToActor @0x5f852).
+            // and sets no combatStatus_hitReaction (applyDamageToActor @0x5f852).
             (CombatRuntime runtime, GameSession _, Combatant member, Combatant monster) =
                 Fight(Objects(), (SwordId, 100));
             runtime.Encounter.Effects.Register(monster, SpellIds.SkinOfTheDragon, investedCost: 1,

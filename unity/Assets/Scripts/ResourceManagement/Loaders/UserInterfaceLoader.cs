@@ -325,7 +325,7 @@ namespace BakAgain.ResourceManagement.Loaders {
 
         /// <summary>
         /// Whether an entry takes part in keyboard/gamepad navigation. menu_navigateFocus
-        /// (@0x2c50b) gates on <c>wEnable_gate</c> — which the extractor emits as
+        /// (@0x2c50b) gates on <c>disabled</c> — which the extractor emits as
         /// <see cref="UiElement.Disabled"/> — and never on the draw flag.
         ///
         /// <para><see cref="UiElement.Visible"/> IS that draw flag ("0 = skipped by menu_drawEntry,
@@ -374,7 +374,7 @@ namespace BakAgain.ResourceManagement.Loaders {
 
         /// <summary>
         /// Shows or hides a built entry and sets whether it takes part in navigation — the runtime
-        /// half of the original's <c>bActive_flag</c> / <c>wEnable_gate</c> writes.
+        /// half of the original's <c>visible</c> / <c>disabled</c> writes.
         ///
         /// <para>A REQ can ship an entry the data marks invisible and disabled and still expect it
         /// live later: REQ_CAMP's Stop button replaces Camp and Exit for the duration of a rest.
@@ -451,7 +451,7 @@ namespace BakAgain.ResourceManagement.Loaders {
         /// <returns>False when no entry carries that action, or the entry is switched off.</returns>
         /// <summary>
         /// The sprite base the entry carrying <paramref name="actionId"/> currently shows -- its
-        /// IconBase, or the override a screen has put on it (<c>wSprite_base</c> as the original
+        /// IconBase, or the override a screen has put on it (<c>icon_</c> as the original
         /// reads it for a right-click's help text).
         /// </summary>
         public bool TryGetIconBase(int actionId, out int iconBase) {
@@ -535,7 +535,7 @@ namespace BakAgain.ResourceManagement.Loaders {
         /// <remarks>
         /// <b>A gated widget does not dim; it wears a different sprite.</b> <c>menu_type_3_4</c>
         /// (<c>menu_type_3_4</c> @0x2b898) is
-        /// <c>if (wEnable_gate != 0) { blit(0x32); return; }</c> — the entry's own IconBase is never
+        /// <c>if (disabled != 0) { blit(0x32); return; }</c> — the entry's own IconBase is never
         /// reached, and neither is the hover frame. <see cref="DisabledButtonIcon"/> is that sprite,
         /// BICONS1#25, the bare stone disc.
         ///
@@ -857,7 +857,7 @@ namespace BakAgain.ResourceManagement.Loaders {
                 }
 
                 element.focusable = navigable;
-                // The original has ONE gate, not two: menupage checks wEnable_gate in its mouse
+                // The original has ONE gate, not two: menupage checks disabled in its mouse
                 // hit-test loop as well as in navigation, so a disabled entry cannot be clicked
                 // either. Leaving picking on would give a visible-but-disabled button a working
                 // mouse path — which is exactly the case a travel-HUD button that greys out hits.

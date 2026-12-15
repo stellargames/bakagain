@@ -4,7 +4,7 @@ using GameData.Resources.Data;
 using System.Diagnostics.CodeAnalysis;
 
 /// <summary>
-/// Turning a live <see cref="Combatant"/> into the 22-byte <c>CombatantState</c> record a save
+/// Turning a live <see cref="Combatant"/> into the 22-byte <c>combatData</c> record a save
 /// holds — <c>SaveEncounterNpcsToTempGam</c> (@0x63265).
 /// </summary>
 /// <remarks>
@@ -24,11 +24,11 @@ public static class CombatStatePersistence {
     /// <b>The stored target is a raw pointer, and writing zero is safer than reproducing it.</b>
     /// </summary>
     /// <remarks>
-    /// <c>CombatantState.target</c> holds a heap address from the session that saved it. That
+    /// <c>combatData.targetActor_</c> holds a heap address from the session that saved it. That
     /// address is meaningless in any later run — the original's own save/load carries a dangling
     /// value across the boundary, so a port is not making anything worse by not reproducing it.
     /// Zero is additionally the value the engine's own code tests for
-    /// (<c>if (target != NULL &amp;&amp; target-&gt;inner-&gt;flags &amp; CAF_DEAD) target = NULL</c>),
+    /// (<c>if (target != NULL &amp;&amp; target-&gt;pCombatData-&gt;combatStatus_ &amp; combatStatus_incapacitated) target = NULL</c>),
     /// so it reads as "no target" rather than as a wild pointer.
     /// </remarks>
     public const ushort NoTargetPointer = 0;
@@ -80,7 +80,7 @@ public static class CombatStatePersistence {
     }
 
     /// <summary>
-    /// The combat status byte with CAF_DEAD as the fight left it. The original's arena sets it at death
+    /// The combat status byte with combatStatus_incapacitated as the fight left it. The original's arena sets it at death
     /// (handleActorDeath @0x5f5f6) and writes the combatant back, and the zone-entry re-seed reads it (placeEncounterActors @0x75359): a
     /// beaten group is never placed again. Copying the stored byte unchanged lost every kill, so after a
     /// zone change a defeated roamer walked again (owner, 2026-11-01).
@@ -88,7 +88,7 @@ public static class CombatStatePersistence {
     public static byte WithDead(byte status, bool dead) =>
         (byte)(dead ? status | (int)CombatantFlags.Dead : status & ~(int)CombatantFlags.Dead);
 
-    /// <summary>A copy of <paramref name="existing"/> marked dead (CAF_DEAD), as rgnEnc_roamingSlotsToPlaced does.</summary>
+    /// <summary>A copy of <paramref name="existing"/> marked dead (combatStatus_incapacitated), as rgnEnc_roamingSlotsToPlaced does.</summary>
     public static Data.SaveGameCombatData MarkedDead(Data.SaveGameCombatData existing) => new(
         existing.TargetActorPointer, existing.CreatureType,
         existing.XOnGrid, existing.YOnGrid, existing.TargetXOnGrid, existing.TargetYOnGrid,

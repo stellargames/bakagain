@@ -14,7 +14,7 @@ namespace BakAgain.CutScenes.AnimationCommands {
     /// neighbouring commands are different operations in the original:
     /// <list type="bullet">
     ///   <item><c>0x4214</c> (CopyToTargetBuffer) allocates a buffer, saves the rect into it, AND
-    ///     stores the rect's coordinates in <c>pRectSrcX/Y</c> and <c>pRectDstX/Y</c> under the
+    ///     stores the rect's coordinates in <c>area_x_array/Y</c> and <c>area_width_array/Y</c> under the
     ///     slot — geometry kept alongside the pixels, which is what <c>CutsceneState.SaveRect</c> models.</item>
     ///   <item><c>0x4204</c> (this) is <c>gfx_draw_from_bufB_to_bufC</c>: a straight page-to-page
     ///     blit (VGA page 2 -&gt; page 1) that keeps nothing.</item>
