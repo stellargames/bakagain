@@ -74,8 +74,8 @@ namespace BakAgain.UI.Rest {
             ActorStat health = stats?[(int)ActorAttribute.Health];
             ActorStat stamina = stats?[(int)ActorAttribute.Stamina];
             // *** THE CURRENT FIGURE IS THE EFFECTIVE READ, NOT THE STORED PAIR. ***
-            // ENCAMP.C:495-496 prints `stat_actor_get(char, 0x10, 0)` over
-            // `stat_actor_get(char, 0x10, 1)`, and STAT.C:109 defines stat 0x10 as
+            // The original's UI_show_actor_healthStatus @0x70d2d prints `GetAttributeFromActor(char, 0x10, 0)` over
+            // `GetAttributeFromActor(char, 0x10, 1)`, and @0x42fca defines stat 0x10 as
             // `get(0, mode) + get(1, mode)` — so "current" is health and stamina each put through
             // the modifier and affliction pipeline, while "max" is the plain stored pair.
             //

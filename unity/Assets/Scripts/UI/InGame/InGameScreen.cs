@@ -378,8 +378,8 @@ namespace BakAgain.UI.InGame {
         /// The popped screen's press then reached this freshly built viewport, and its release
         /// clicked the arena: River Song summoned on the cell under the spell's symbol (TASK-935).
         /// The original returns from its cast screen to stateA 4 and asks for the target
-        /// (COMBAT.C:2043-2047); driven on dir.G01 SAVE04, the click on the symbol placed nothing.
-        /// Its menu acts on a release only for a press anchored on that entry (MENUPAGE.C:500-504).
+        /// (combat_arena_show_message_by_id @0x61f79); driven on dir.G01 SAVE04, the click on the symbol placed nothing.
+        /// Its menu acts on a release only for a press anchored on that entry (menu_resolveHoverAndClick @0x2c97f).
         /// </remarks>
         private bool _pressFromAbove;
 
@@ -469,8 +469,8 @@ namespace BakAgain.UI.InGame {
         }
 
         /// <summary>
-        /// Float a combat number over a point in the world — <c>combat_actor_draw_float_damage</c>
-        /// (CACTOR.C:973): its top 5 px above the sprite's top, centred, clamped inside the view, one pen a
+        /// Float a combat number over a point in the world — <c>drawFloatingCombatNumber</c>
+        /// (drawFloatingCombatNumber @0x5d6dd): its top 5 px above the sprite's top, centred, clamped inside the view, one pen a
         /// frame for <paramref name="pens"/>.Count combat frames, then gone.
         /// </summary>
         /// <param name="pens">The colour on each frame — the original walks the pen with the
@@ -495,7 +495,7 @@ namespace BakAgain.UI.InGame {
                 if (cam == null || label.panel == null) {
                     break;
                 }
-                // Re-read every frame: the number follows a falling body (CACTOR.C:1000-1001; TASK-1100).
+                // Re-read every frame: the number follows a falling body (drawFloatingCombatNumber @0x5d6dd; TASK-1100).
                 Vector3 vp = cam.WorldToViewportPoint(world());
                 Rect r = viewport.contentRect;
                 float x = FloatLeft(vp.x, r.width, label.resolvedStyle.width,
@@ -537,7 +537,7 @@ namespace BakAgain.UI.InGame {
             // *** A SCREEN RAISED OVER A LOCATION CLOSES ONTO THE LOCATION (TASK-923). *** A location
             // is not on the navigator's stack, so this HUD is what a raised screen's pop reveals. The
             // original returns to the town: its refresh repaints the picture and the description
-            // under the fade (TOWNSCN.C:624-650), with no travel screen in between.
+            // under the fade (GDS_RunScene @0x4de9d), with no travel screen in between.
             if (_locations?.RaisedOver is { } location) {
                 await location.RevealAsync();
                 return;
@@ -627,7 +627,7 @@ namespace BakAgain.UI.InGame {
 
         /// <summary>
         /// Greys out the cast button when nobody in the party can cast —
-        /// <c>worldloop_pty_stat7_flag_cd</c>, which writes REQ_MAIN entry 6's enable gate from
+        /// <c>UI_UpdateCastingIcon</c>, which writes REQ_MAIN entry 6's enable gate from
         /// "does any active member have a non-zero AccuracyCasting MAXIMUM".
         ///
         /// <para>The maximum, not the current value, so a caster drained to nothing still gets the
@@ -643,7 +643,7 @@ namespace BakAgain.UI.InGame {
             }
             bool caster = PartyHasACaster();
             _loader.SetEntryState(ActionCastSpell, visible: true, navigable: caster);
-            // *** "Greys out" is a SPRITE SWAP, not a shade. *** widget_menu_draw returns on the
+            // *** "Greys out" is a SPRITE SWAP, not a shade. *** menu_type_3_4 returns on the
             // enable gate and blits BICONS1#25, the bare stone, so a partyless-of-casters HUD shows
             // an empty disc where the sigil is. Turning navigation off alone left the sigil lit and
             // the button silently dead — this doc already claimed the greying that was missing.
@@ -797,7 +797,7 @@ namespace BakAgain.UI.InGame {
                 // Resolved on demand for the reason the trap springers above are (TASK-795).
                 hintEncounter: (member, isPrimary) => World
                     ?.HintEncounter(member.EncounterNumber, member.CreatureNumber, isPrimary),
-                // The corpse reach shrinks underground (WCURSOR.C:225-229).
+                // The corpse reach shrinks underground (handle_Corpse @0x76a0a).
                 underground: () => World?.Underground ?? false,
                 anchorDialog: p => _dialogManager?.SetWorldAnchor(p),
                 lootCorpse: (corpse, isPrimary) => {
@@ -930,7 +930,7 @@ namespace BakAgain.UI.InGame {
 
         /// <summary>
         /// Greys the bookmark out while the game has no save directory, as the original does on every redraw of the
-        /// travel screen (WORLDLP.C:120-124: REQ_MAIN entry 7, action 0x30, gated on !g_wSaveSlotDirValid). The port's
+        /// travel screen (MainGameLoop @0x6c1da: REQ_MAIN entry 7, action 0x30, gated on !g_wSaveSlotDirValid). The port's
         /// "has a directory" is <see cref="GameSession.HasSaveLocation"/> (TASK-855), set by the first save or a
         /// restore. Edge-triggered from a null seed, so the opening state is always applied (TASK-1177 row 3).
         /// </summary>
@@ -1021,11 +1021,11 @@ namespace BakAgain.UI.InGame {
         // stops movement (the old poller ran unconditionally). Movement itself lives in the
         // ClassicMovementDriver.
         /// <summary>
-        /// The bookmark quick-save — <c>mainmenu_save_bookmark</c>, reached from the world loop's
+        /// The bookmark quick-save — <c>saveMenu_writeBookmark</c>, reached from the world loop's
         /// action 0x30. The rules (slot, header name, dialogs) are <see cref="BookmarkSave"/>.
         /// </summary>
         private async void SaveBookmark() {
-            // The verify prompt is resource.cfg's "bookmarkverify", on unless set to 0 (CFGPARSE.C:41, 86).
+            // The verify prompt is resource.cfg's "bookmarkverify", on unless set to 0 (LoadConfig @0x43a40).
             await SaveBookmarkFlow(_dialogManager, _gameSession != null && _gameSession.HasSaveLocation,
                 BakAgain.ResourceManagement.BakResourceSettings.ResourceConfig.BookmarkVerify,
                 async () => {
@@ -1041,7 +1041,7 @@ namespace BakAgain.UI.InGame {
         }
 
         /// <summary>
-        /// MAINMENU.C:1450-1499 in order: no directory -> 0x8f; the verify prompt (on by default),
+        /// The original's saveMenu_writeBookmark @0x6fbad in order: no directory -> 0x8f; the verify prompt (on by default),
         /// declined -> 0x14d; accepted -> 0x14e stays drawn while the file is written; then SILENCE on
         /// success and 0x90 only on failure (TASK-752 — this was inverted, so every good bookmark said
         /// it could not be saved).
@@ -1078,7 +1078,7 @@ namespace BakAgain.UI.InGame {
 
 
         /// <summary>
-        /// RShift+Alt+` with RESOURCE.CFG's knockknock switch set opens CHEAT CENTRAL (WORLDLP.C:379).
+        /// RShift+Alt+` with RESOURCE.CFG's knockknock switch set opens CHEAT CENTRAL (MainGameLoop @0x6c1da).
         /// </summary>
         private void OpenCheatCentralOnItsChord() {
             var keys = _resolver?.Resolve<BakAgain.UI.InputCore.ICheatInput>();
@@ -1146,7 +1146,7 @@ namespace BakAgain.UI.InGame {
                 OpenCheatCentralOnItsChord();
             }
             // The world's ambient SFX, ticked where the original ticks it — from the world loop,
-            // which a dialog, a screen or a fight blocks (WORLDLP.C:101), so only while travelling
+            // which a dialog, a screen or a fight blocks (MainGameLoop @0x6c1da), so only while travelling
             // (TASK-1112). The driver converts frames to game ticks itself, so this passing
             // Time.deltaTime does NOT tie the sound rate to the frame rate.
             if (travelling) {
@@ -1211,7 +1211,7 @@ namespace BakAgain.UI.InGame {
         /// </summary>
         /// <remarks>
         /// <b>The original swaps the whole screen for a fight</b>: <c>combat_arena_round_trans_show</c>
-        /// loads <c>cframe.scx</c> (<c>COMBAT.C:879</c>), which has no compass diamond, one portrait
+        /// loads <c>cframe.scx</c> (<c>combat_arena_round_trans_show</c> @0x605ec), which has no compass diamond, one portrait
         /// socket and a parchment where FRAME.SCR has three portrait holes. Above the viewport's
         /// bottom edge the two frames are the same art, and FRAME.SCR's viewport area is opaque (see
         /// <c>CastScreen.DrawChromeAsync</c>), so only the band below it is laid over -- behind the REQ
@@ -1270,9 +1270,9 @@ namespace BakAgain.UI.InGame {
         /// Reported 2026-09-20 (TASK-590), and it was true of every other entry too — map, cast,
         /// encamp, options, bookmark, and the right-click help and character sheet on top of them.
         ///
-        /// <para>The original cannot have this bug because it never runs the page. COMBAT.C:118
+        /// <para>The original cannot have this bug because it never runs the page. The original's combat_arena_mode_enter @0x5f2c0
         /// loads combat.dat and shoot.dat and the fight loop polls those —
-        /// <c>menupage_run(g_combat_menu)</c> at :1736, <c>g_shoot_menu</c> at :1633 — while
+        /// <c>menu_pollInput(g_combat_menu)</c>, <c>g_shoot_menu</c> — while
         /// REQ_MAIN's page, which owns portrait actions 2/3/4, is simply not polled. The faithful
         /// port of "not polled" is "answers nothing".</para>
         ///
@@ -1326,7 +1326,7 @@ namespace BakAgain.UI.InGame {
             // Not the travel layer's state: in a fight the combat menu's layer is on top of it. A screen
             // pushed over the fight deactivates this one, so only a dialog page has to be checked.
             // *** LEFT, BUT THE ARENA IS STILL UP. *** The outcome line is shown over it, and the
-            // original keeps its combat panel drawn under the line (COMBAT.C:2674-2677): the HUD holds
+            // original keeps its combat panel drawn under the line (runCombatEncounter @0x62aaa): the HUD holds
             // its last picture and the Classic menu stays hidden until the arena goes (TASK-1125 #7).
             bool fighting = AFightIsRunning();
             bool outcome = !fighting && ArenaOnScreen();
@@ -1486,8 +1486,8 @@ namespace BakAgain.UI.InGame {
         /// the capability stone is blank and unpickable whenever an enemy is adjacent (COMBAT.DAT ships
         /// entry 14 Disabled). So a click there reached the follow-road toggle, lit its hover face and
         /// played its press sound; the portraits and the edges of map, bookmark and options were
-        /// reachable the same way. The original never polls REQ_MAIN in a fight (COMBAT.C:118, :1736)
-        /// and a click on a gated entry hits nothing (MENUPAGE.C:446-458), so it makes no sound at all.
+        /// reachable the same way. The original never polls REQ_MAIN in a fight (combat_arena_mode_enter @0x5f2c0)
+        /// and a click on a gated entry hits nothing (menu_resolveHoverAndClick @0x2c97f), so it makes no sound at all.
         /// The band is the area <see cref="BuildCombatFrame"/> paints the arena's frame over; the combat
         /// HUD's own stones (tier -1) sit above this document and keep their clicks, and the viewport
         /// above the band keeps the arena's.
@@ -1543,7 +1543,7 @@ namespace BakAgain.UI.InGame {
             }
             (int RosterSlot, bool PartyMember)? hovered = _interaction?.HoverCombatant();
             // The mouse's cursor cell, marked as the original marks it: the move marker on a cell
-            // the actor can walk to (WORLDHIT.C:490; COMBAT.C:2324-2326). Touch sets it itself.
+            // the actor can walk to (RenderWorldView @0x22069; the original's combat_arena_resolve_menu_action @0x626ca). Touch sets it itself.
             if (_pointer != null && _pointer.IsPresent && AFightIsRunning()) {
                 Vector3? floor = _interaction?.HoverGroundPoint();
                 _setCursorCell?.Invoke(floor.HasValue ? _cellAtPoint?.Invoke(floor.Value) : null, false);
@@ -1573,12 +1573,12 @@ namespace BakAgain.UI.InGame {
         internal void SetActingHeadSeam(System.Func<int> head) => _actingHeadId = head;
 
         /// <summary>
-        /// <c>post_dispatch</c> — the world loop's own exit test (<c>WORLDLP.C:399</c>).
+        /// <c>post_dispatch</c> — the world loop's own exit test (<c>MainGameLoop</c> @0x6c1da).
         /// </summary>
         /// <remarks>
         /// <b>Any non-zero party-down state ends the loop</b>, and the original answers by returning
         /// mode 6, which <c>main()</c> turns straight into the main menu
-        /// (<c>GMAIN.C:734</c>: <c>if (mode == 6) mode = mainmenu_save_main_menu(0)</c>). So the
+        /// (<c>_main</c> @0x21645: <c>if (mode == 6) mode = UI_showMainMenu(0)</c>). So the
         /// destination is the original's, not a design choice.
         ///
         /// <para><b>Last in Update because it is last there</b> — the drivers, the ambient tick and
@@ -1598,24 +1598,24 @@ namespace BakAgain.UI.InGame {
         /// <summary>
         /// What holds the game-over exit back: a fall still dropping, a fight still running, or a
         /// dialog still up — the line that ended the fight is modal in the original, and the world
-        /// loop's exit comes after it (COMBAT.C:2588-2604, WORLDLP.C:399-401; TASK-1096).
+        /// loop's exit comes after it (runCombatEncounter @0x62aaa, the original's MainGameLoop @0x6c1da; TASK-1096).
         /// </summary>
         /// <summary>
         /// Whether the movement keys walk the party this frame. A dialog that has started but not
         /// yet raised its input layer holds them too: the original polls input only after the
-        /// hotspot pass returns (WORLDLP.C:206), and its dialogs block (HOTSPOT.C:89-215; TASK-1112).
+        /// hotspot pass returns (MainGameLoop @0x6c1da), and its dialogs block (dispatchTriggers_phase1 @0x73a39 and dispatchTriggers_phase2 @0x73b57; TASK-1112).
         /// </summary>
         internal static bool PartyMayMove(bool travelling, bool lifting, bool clickRunning, int dialogsPlaying,
             bool locationOpen = false) =>
             travelling && !lifting && !clickRunning && dialogsPlaying == 0
-            // A location runs inside the dispatch pass in the original (HOTSPOT.C:636-652): from the
+            // A location runs inside the dispatch pass in the original (townTrigger_phase2 @0x7455b): from the
             // moment its loop starts, before its fade covers the world, no step is read (TASK-1110).
             && !locationOpen;
 
         /// <summary>
         /// The HUD reads no button while a world click's handler runs or a location is opening: the
-        /// original runs both inside the hotspot dispatch pass (HOTSPOT.C:636-652) before its loop
-        /// polls input again (WORLDLP.C:206). Options clicked between the waterfall's Yes and its scene
+        /// original runs both inside the hotspot dispatch pass (townTrigger_phase2 @0x7455b) before its loop
+        /// polls input again (MainGameLoop @0x6c1da). Options clicked between the waterfall's Yes and its scene
         /// opened the menu, and a save from it left the scene without its picture.
         /// </summary>
         internal static bool HudTakesAction(bool clickRunning, bool locationOpen) =>
@@ -1663,17 +1663,17 @@ namespace BakAgain.UI.InGame {
         internal static bool TellQueuedAfflictions(BakAgain.Core.Services.PartyUpkeepService upkeep,
             GameSession session, IDialogManager dialogs, System.Threading.CancellationToken cancellationToken) {
             upkeep?.QueueSkillNotice();
-            upkeep?.QueueConditionNotices();   // after the skill notice, as EVTCOND.C plays bit 0 first
+            upkeep?.QueueConditionNotices();   // after the skill notice, as the original game plays bit 0 first
             if (upkeep == null || upkeep.PendingAnnouncements.Count == 0) {
                 return false;
             }
             // *** NOT OVER A DIALOG THAT IS STILL PLAYING. *** The original plays a hotspot's text
-            // modally inside the passes — a Bloc wall's in the activate pass (HOTSPOT.C:133-134), a
-            // Dial's in the dispatch pass (:173-175) — and advances the clock for the step only after
-            // them (WORLDLP.C:190-198), so the hour's "Locklear yawned" (GSTATE.C:305-318) follows the
+            // modally inside the passes — a Bloc wall's in the activate pass (dispatchTriggers_phase1 @0x73a39), a
+            // Dial's in the dispatch pass — and advances the clock for the step only after
+            // them (MainGameLoop @0x6c1da), so the hour's "Locklear yawned" (gstate_hourly_tick @0x4291e) follows the
             // text. Ours plays fire-and-forget while the step is charged at once; shown now, the yawn
             // replaced the text 5-13 ms after it went up (TASK-911). A dialog's own time skip is spent
-            // when it is dismissed (DIALOG.C:1505), so its announcements wait for it too.
+            // when it is dismissed (ExecuteDialog @0x494bb), so its announcements wait for it too.
             if (session != null && session.DialogsPlaying > 0) {
                 return false;
             }
@@ -1682,7 +1682,7 @@ namespace BakAgain.UI.InGame {
         }
 
         /// <summary>
-        /// <b>Exactly 1 speaks; 2 does not.</b> <c>WORLDLP.C:413</c> tests <c>== 1</c>, not
+        /// <b>Exactly 1 speaks; 2 does not.</b> the original's <c>MainGameLoop</c> @0x6c1da tests <c>== 1</c>, not
         /// non-zero: the pit and the arena's last kill write 2 precisely because each has already
         /// shown a dialog of its own, and widening the test doubles the message.
         /// </summary>
@@ -1737,7 +1737,7 @@ namespace BakAgain.UI.InGame {
             !(failure is System.OperationCanceledException);
 
         // The map gave way to a fight that started on it; the original's map loop resumes after the
-        // fight (MAP.C:214), so the map comes back once the travel view owns input again.
+        // fight (map_runFullMapLoop @0x6d49f), so the map comes back once the travel view owns input again.
         private void ReopenTheMapAfterAFight() {
             if (_overheadMap == null || !_overheadMap.ReopenAfterFight || AFightIsRunning()
                 || _travelHost == null || !_travelHost.IsInputActive) {
@@ -1789,12 +1789,12 @@ namespace BakAgain.UI.InGame {
         internal bool CombatChromeShown => _combatChromeShown;
 
         // Under the outcome line the original redraws the last actor's stat panel
-        // (combat_arena_redraw_hud_bufs(0, 1), COMBAT.C:2672, 1374) until the arena is left.
+        // (combat_arena_redraw_hud_bufs?(0, 1), the original's runCombatEncounter @0x62aaa and @0x6128e) until the arena is left.
         internal bool HoldsTheLastStatsPanel => !AFightIsRunning() && ArenaOnScreen();
 
         // Also held while the arena plays an attack or a spell: the original draws the panel only
         // between them, so a cast's cost shows after its effect, with the damage (TASK-1107 D1;
-        // CSPELL.C:1459 the effect, :1520/:1536 the bill). The Enhanced HUD holds the same way.
+        // The original's Cast_Spell @0x6850c the effect the bill). The Enhanced HUD holds the same way.
         internal bool HoldsTheStatsPanel => HoldsTheLastStatsPanel || (_arenaBusy?.Invoke() ?? false);
 
         /// <summary>A fight is running and the Enhanced combat interface is on (TASK-972).</summary>
@@ -1827,11 +1827,11 @@ namespace BakAgain.UI.InGame {
         // transition would be started once per frame until it completed.
         private bool _partyDownExitStarted;
 
-        // ---- The Wooden Chest's lift (ITEMUSE.C itemuse_cam_vert_raise_anim, CMBINV.C:463-466) ----
+        // ---- The Wooden Chest's lift (the original game itemUse_cameraRaiseAnim, the original's inventoryScreen_run @0x546f3) ----
 
         private bool _lifting;
 
-        /// <summary>The Wooden Chest's lift sound (<c>audio_sfx_play_n_times(0xc, 0, 0)</c>).</summary>
+        /// <summary>The Wooden Chest's lift sound (<c>audio_sound_play(0xc, 0, 0)</c>).</summary>
         private const int LiftCue = 0x0c;
 
         /// <summary>
@@ -2220,7 +2220,7 @@ namespace BakAgain.UI.InGame {
                     break;
                 case ActionFullMap:
                     // F: no button on REQ_MAIN, but the world loop acts on the scancode anyway and
-                    // runs fmap_screen_run (WORLDLP.C:324) — TASK-797.
+                    // runs UI_full_map (MainGameLoop @0x6c1da) — TASK-797.
                     OverheadMapScreen.OpenFullMapAsync(
                         _resolver?.Resolve<BakAgain.UI.FullMap.FullMapView>(), _gameSession, _resources,
                         _navigator, this).Forget();
@@ -2230,7 +2230,7 @@ namespace BakAgain.UI.InGame {
                     // above), so reaching here means the party has a caster.
                     if (_castScreen != null) {
                         // Opening the cast screen unloads the world's sounds, which stops a voice
-                        // still sounding (CSPELL.C:80-82; TASK-1128 row 4).
+                        // still sounding (Load_spells @0x66700; TASK-1128 row 4).
                         BakAgain.Audio.AmbientSoundDriver.Instance?.StopPlaying();
                         _castScreen.PushAsync(_navigator).Forget();
                     }
@@ -2240,9 +2240,9 @@ namespace BakAgain.UI.InGame {
                     SaveBookmark();
                     break;
                 case ActionEncamp:
-                    // *** NOTHING IN VIEW, OR THE PANEL DOES NOT OPEN AT ALL. *** encamp_run's first
-                    // act is `if (proxscan_vis_rec_kind_0e3e()) dialog_play_record(0x65, 1);` and a
-                    // return — no dial, no rest, no time passed (ENCAMP.C:78-80). Measured against
+                    // *** NOTHING IN VIEW, OR THE PANEL DOES NOT OPEN AT ALL. *** UI_Encamp's first
+                    // act is `if (anyHostileActorInView_impl()) ExecuteDialog(0x65, 1);` and a
+                    // return — no dial, no rest, no time passed (UI_Encamp @0x703d0). Measured against
                     // the original on dir.G01/SAVE13: it refused with that line where we rested the
                     // party down to 7/55, 3/40 and 27/60 health with no stamina and no rations left.
                     // Resolved lazily for the reason the interaction handlers above are.
@@ -2269,9 +2269,9 @@ namespace BakAgain.UI.InGame {
                 case ActionPartyMember1:
                 case ActionPartyMember2:
                 case ActionPartyMember3: {
-                    // Portrait click or 1-3 → that member's inventory (WORLDLP.C:367,
-                    // cmbinv_inventory_screen_run(NULL, slot+1, 0)); with Shift held, the character
-                    // sheet (WORLDLP.C:359-364). A right-click arrives as SecondaryAction.
+                    // Portrait click or 1-3 → that member's inventory (MainGameLoop @0x6c1da,
+                    // inventoryScreen_run(NULL, slot+1, 0)); with Shift held, the character
+                    // sheet (MainGameLoop @0x6c1da). A right-click arrives as SecondaryAction.
                     int slot = menuEntryActionId - ActionPartyMember1;
                     if (BakAgain.UI.InputCore.InputDriver.ShiftHeld) {
                         if (slot < _gameSession.ActivePartyIndices.Length) {
@@ -2323,7 +2323,7 @@ namespace BakAgain.UI.InGame {
                 return;
             }
             // Right-click / Shift on a portrait opens that member's CHARACTER SHEET where a plain
-            // click opens their inventory (WORLDLP.C:360). The same secondary-click idiom the rest
+            // click opens their inventory (MainGameLoop @0x6c1da). The same secondary-click idiom the rest
             // of the game uses: asking about a thing rather than working it.
             if (menuEntryActionId >= ActionPartyMember1
                 && menuEntryActionId <= ActionPartyMember1 + 2 && _characterSheet != null) {

@@ -84,7 +84,7 @@ namespace BakAgain.UI.Rest {
         }
 
         /// <summary>The night's own hand: drawn at this tick of the day rather than the clock's
-        /// (MODALSCR.C:777-789 draws it on the hour and at half past). The next Refresh goes back
+        /// (UI_RestUntilTime @0x4ff5c draws it on the hour and at half past). The next Refresh goes back
         /// to the clock.</summary>
         public void ShowHand(int ticksOfDay) {
             _hand = ticksOfDay;

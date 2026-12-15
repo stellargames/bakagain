@@ -216,8 +216,8 @@ namespace BakAgain.CutScenes {
                 return false;
             }
             // No pointer over a played cutscene: the original draws it only while g_cursor_hidden
-            // (misnamed: non-zero = drawn, SCREEN.C:280) is set, and a cutscene's dialog steps clear
-            // it around their text (TTMDLG.C:106-123). Not the tag player: a location keeps its
+            // (misnamed: non-zero = drawn, the original's RefreshMouseCursor @0x2af1e) is set, and a cutscene's dialog steps clear
+            // it around their text (anim_show_dialog @0x53df0). Not the tag player: a location keeps its
             // hotspots under the pointer.
             bool cursorWasHidden = _cursor == null || _cursor.IsHidden;
             _cursor?.Hide();

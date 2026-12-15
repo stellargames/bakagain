@@ -209,7 +209,7 @@ namespace BakAgain.UI {
         }
 
         // A picker selection fills the matching box, select-all'd so it reads as
-        // selected/overwritable, matching the original's screenshot (MAINMENU.C:690-705).
+        // selected/overwritable, matching the original's screenshot (dialog_SaveGame @0x6e7e8).
         protected override void OnDirectorySelected(SaveDirectoryInfo directory) =>
             SetFieldText(0, directory.DisplayName);
 
@@ -282,14 +282,14 @@ namespace BakAgain.UI {
                 saved = await SaveFromBoxes();
             } catch (Exception e) {
                 // An async void press must not throw: the original shows its line and keeps the
-                // screen (MAINMENU.C:931-933, 971-973), and so must a refused mkdir or listing here.
+                // screen (dialog_SaveGame @0x6e7e8), and so must a refused mkdir or listing here.
                 _logger.LogError(e, "Save failed with an exception.");
                 await _dialogManager.ShowById(150); // "...may not have enough free disk space."
             } finally {
                 _saving = saved;
             }
             if (saved) {
-                // A save leaves the dialog AND the Options menu: MAINMENU.C:227-230 ends the menu with
+                // A save leaves the dialog AND the Options menu: the original's UI_showMainMenu @0x6de78 ends the menu with
                 // result 0, as its Cancel does, so play resumes (TASK-850). The menu that opened this
                 // owns that exit (and the world's music); not Close(), which would record the picker rows.
                 Saved?.Invoke();
@@ -300,8 +300,8 @@ namespace BakAgain.UI {
         // showing its line).
         private async UniTask<bool> SaveFromBoxes() {
             // Both boxes lose their TRAILING spaces first, as the original's dlgwidget_dialog_rstrip_widgets does
-            // (UI/DLGWIDG.C:285-297, MAINMENU.C:905): "Day3 " is "Day3", all spaces is empty. A leading space
-            // stays, so the format check below refuses it as the original's validator does (MAINMENU.C:1347).
+            // (dlgwidget_dialog_rstrip_widgets @0x46fcb, the original's dialog_SaveGame @0x6e7e8): "Day3 " is "Day3", all spaces is empty. A leading space
+            // stays, so the format check below refuses it as the original's validator does (checkDirectoryName @0x6f949).
             string dirName = _text[0] = _text[0].TrimEnd(' ');
             string gameName = _text[1] = _text[1].TrimEnd(' ');
 
@@ -338,7 +338,7 @@ namespace BakAgain.UI {
                 string created = await _saves.CreateDirectoryAsync(dirName);
                 if (created == null) {
                     // No free number is "no more slots" (147); a failed mkdir is "could not be
-                    // created... disk space" (148), as MAINMENU.C:926-933 tells them apart.
+                    // created... disk space" (148), as the original's dialog_SaveGame @0x6e7e8 tells them apart.
                     await _dialogManager.ShowById(_saves.LowestFreeDirectoryNumber() < 0 ? 147 : 148);
                     return false;
                 }

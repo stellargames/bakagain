@@ -100,8 +100,8 @@ namespace BakAgain.Book {
 
             // Push an Exclusive page-nav layer: Activate=forward, Cancel=cancel, MoveFocus Left/Prev=
             // back, Right/Next=forward. Replaces the old IInputHandler + Keyboard.current poll.
-            // Any other key turns the page too: bookview_show breaks on any scancode or mouse button
-            // (BOOKVIEW.C:199-205). Back and cancel are the port's additions.
+            // Any other key turns the page too: displayBook breaks on any scancode or mouse button
+            // (displayBook @0x4c91b). Back and cancel are the port's additions.
             var pageLayer = new BakAgain.UI.InputCore.ActionLayer(
                 "book",
                 () => _navResult = PageNavigation.Forward,
@@ -112,8 +112,8 @@ namespace BakAgain.Book {
                     : PageNavigation.Forward,
                 anyIntentActivates: true);
             _stack.Push(pageLayer);
-            // No pointer while a book is open: bookview_show hides it once each page is presented
-            // (BOOKVIEW.C:193). Over the page our book canvas covered it anyway; in the pillars it showed.
+            // No pointer while a book is open: displayBook hides it once each page is presented
+            // (displayBook @0x4c91b). Over the page our book canvas covered it anyway; in the pillars it showed.
             bool cursorWasHidden = _cursor.IsHidden;
             _cursor.Hide();
             try {

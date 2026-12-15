@@ -70,7 +70,7 @@ namespace BakAgain.UI {
                     break;
                 case 18 when _mode == MenuMode.InGame:
                 case EscActionId when _mode == MenuMode.InGame:
-                    // Cancel, or Esc (Android's Back): return to game. MAINMENU.C:283-287 leaves the
+                    // Cancel, or Esc (Android's Back): return to game. The original's UI_showMainMenu @0x6de78 leaves the
                     // menu on scancode 0x01 only when re-entering; the title menu ignores it.
                     _navigator.Pop().Forget();
                     break;
@@ -121,7 +121,7 @@ namespace BakAgain.UI {
                 case 46: await _dialogManager.ShowById(119).AsTask(); break; // Contents help
                 case 31: await _dialogManager.ShowById(117).AsTask(); break; // Save help
                 case 32: await _dialogManager.ShowById(120).AsTask(); break; // Quit help
-                case 18: await _dialogManager.ShowById(0x79).AsTask(); break; // Cancel help (MAINMENU.C:275-278)
+                case 18: await _dialogManager.ShowById(0x79).AsTask(); break; // Cancel help (UI_showMainMenu @0x6de78)
             }
         }
     }

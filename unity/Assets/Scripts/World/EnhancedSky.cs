@@ -207,9 +207,9 @@ namespace BakAgain.World {
 
         /// <summary>
         /// How far the wind has carried the clouds, in the shader's drift unit (TASK-964). It is the game
-        /// clock's, not Unity's: the original's time moves only with the party (gstate_advance_time from
-        /// the step, WORLDLP.C:193; map travel, MAP.C:216; resting, MODALSCR.C:669/774, ENCAMP.C:149;
-        /// dialogs, DIALOG.C:1511), so the clouds stand still when the party does.
+        /// clock's, not Unity's: the original's time moves only with the party (AdvanceGameTimeAndHourlyUpkeep from
+        /// the step, the original's MainGameLoop @0x6c1da; map travel, the original's map_runFullMapLoop @0x6d49f; resting, the original's modalScreen_runRepairService @0x4f9c0 and UI_RestUntilTime @0x4ff5c, the original's UI_Encamp @0x703d0;
+        /// dialogs, the original's ExecuteDialog @0x494bb), so the clouds stand still when the party does.
         /// </summary>
         /// <remarks>
         /// Five units a game hour, which at a walking pace (a medium step is 60 ticks, two game minutes)

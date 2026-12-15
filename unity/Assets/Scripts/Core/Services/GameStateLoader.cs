@@ -138,7 +138,7 @@ namespace BakAgain.Core.Services {
         /// </summary>
         /// <remarks>
         /// <b>Without this most fixed objects cannot be found at all.</b> The save only SHADOWS the
-        /// shipped file — <c>actorspawn_objfixed</c> checks both — and a great many placements are
+        /// shipped file — <c>GetContainerAtLocation</c> checks both — and a great many placements are
         /// never written back to a save. Doors are the plain case: not one door placement exists in
         /// any save, so a save-only lookup answers null for every door in the game.
         ///

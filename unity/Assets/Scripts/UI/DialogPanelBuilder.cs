@@ -204,7 +204,7 @@ namespace BakAgain.UI {
             if (style == null || style is { UsesTexturedFill: false, HasBorder: false, HasDropShadow: false }) {
                 return;
             }
-            // No border and no bevel in the frameless column (DIALOG.C:346-357) — the fill still. That
+            // No border and no bevel in the frameless column (dialog_DrawChrome @0x48632) — the fill still. That
             // column sits against the 4:3 view's own frame; Enhanced has no frame round the world, so
             // there it keeps the original's bevel and shadow instead of floating flat (TASK-1267).
             bool frame = style.DrawsFrame(area) || BakAgain.Core.GameOptions.Enhanced;
@@ -397,10 +397,10 @@ namespace BakAgain.UI {
             // both correct and resize-proof. Borderless narrative strips
             // (PlainWithoutBox / PlainFullScreen) keep their tuned top offset.
             // A full-screen parchment centres too: every g_dialog_style_table row carries 0x10,
-            // which textwrap_draw_aligned reads as "centre the block" (TEXTWRAP.C:127-130).
+            // which font_DrawWrappedTextBlock reads as "centre the block" (@0x4b93f).
             // Measured on the naphtha record (0x1b776e): four lines sit mid-page in the original.
-            // EVERY body is centred, strips and speaker lines included: textwrap_draw_aligned centres
-            // the block on 0x10 (TEXTWRAP.C:127-131) and every style row carries it; CenterText
+            // EVERY body is centred, strips and speaker lines included: font_DrawWrappedTextBlock centres
+            // the block on 0x10 (font_DrawWrappedTextBlock @0x4b93f) and every style row carries it; CenterText
             // only rewrites the low three bits ((field_6 & 0xF8) | 2). Measured 2026-10-02: Romney's
             // six-line description starts higher than the Port Exchange's four, and a one-line
             // cutscene reply sits lower than a four-line one — half a line pitch per line.
@@ -408,7 +408,7 @@ namespace BakAgain.UI {
             // Horizontal only: GameTextBlock takes the vertical placement from its own flex.
             TextAnchor bodyAlign = centered ? TextAnchor.UpperCenter : TextAnchor.UpperLeft;
             // *** A TextWithChoice RECORD KEEPS THE MENU ROW FREE ON EVERY PAGE. ***
-            // `if (record->wFlags & 0x200) applied[3] -= 0x14` (DIALOG.C:645-647), before a line is
+            // `if (record->wFlags & 0x200) applied[3] -= 0x14` (RenderDialogText @0x48d7b), before a line is
             // laid out — so the reserve belongs to the paging box, not to the page that happens to
             // show the buttons. See GameTextBlock.ChoiceMenuReserve. TASK-471.
             bool reservesChoiceRow = (entry.Flags & DialogEntryFlags.TextWithChoice) != 0;
@@ -453,7 +453,7 @@ namespace BakAgain.UI {
                 // top is the resolved inset (the row's pad, or the author's NarrativeBodyTop).
                 block.style.top = top;
                 // A choice record lays out in a rect already shortened by the menu row
-                // (DIALOG.C:645-647), so it centres in what is left above the buttons.
+                // (RenderDialogText @0x48d7b), so it centres in what is left above the buttons.
                 block.style.bottom = padBottom + (reserveChoiceMenu ? GameTextBlock.ChoiceMenuReserve : 0f);
                 block.style.justifyContent = Justify.Center;
             } else {
@@ -504,7 +504,7 @@ namespace BakAgain.UI {
         private static StyleLength ResolveBodyTop(
             DialogLayout layout, DialogStyle style, bool hasSpeaker) =>
             // A speaker does not move the body: the original draws the name, then `applied[1] +=
-            // header[7]` — the style's own top pad, exactly as without one (DIALOG.C:576-641). The
+            // header[7]` — the style's own top pad, exactly as without one (RenderDialogText @0x48d7b). The
             // record's text runs "#Name#\n\t…", so the newline is what puts the body a line below.
             // The port used to add SpeakerTop + a line + a 20 VGA px gap, which put C31's lines
             // 28 VGA px low and left room for two of the original's five (TASK-720).
@@ -582,9 +582,9 @@ namespace BakAgain.UI {
         }
 
         /// <summary>
-        /// The name bubble on its own — <c>dialog_draw_speech_bubble</c> — for a caller that places
+        /// The name bubble on its own — <c>dialog_DrawNameBubble</c> — for a caller that places
         /// it itself. A town scene's "#Romney#" sign is drawn by the same routine as a speaker's
-        /// name (TOWNSCN.C:213).
+        /// name (gds_drawExamineTextInScene @0x4dbcb).
         /// </summary>
         public static VisualElement BuildNamePill(string speaker, DialogLayout layout, Color[] palette) {
             layout = Shipped(layout);

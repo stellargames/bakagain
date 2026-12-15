@@ -6,8 +6,8 @@ namespace BakAgain.UI.Navigation {
     /// </summary>
     /// <remarks>
     /// <b>The original fades whenever a hotspot replaced what was on screen</b> —
-    /// <c>g_nSceneReloadPending</c> (WORLDLP.C:102-139) and <c>g_nMapReloadPending</c>
-    /// (MAP.C:136-167). It fades out, repaints the whole frame — background, menu, world view,
+    /// <c>g_nSceneReloadPending</c> (MainGameLoop @0x6c1da) and <c>g_nMapReloadPending</c>
+    /// (map_runFullMapLoop @0x6d49f). It fades out, repaints the whole frame — background, menu, world view,
     /// compass — and fades back in.
     ///
     /// <para><b>The repaint half is deliberately not ported.</b> Unity redraws every frame; there is
@@ -42,7 +42,7 @@ namespace BakAgain.UI.Navigation {
         /// </summary>
         /// <remarks>
         /// A location's sub-scene change is the one transition that cuts (owner, 2026-10-21; the
-        /// original's <c>fadeFlag</c> is 1 only for a town's first scene, TOWNSCN.C:325/:376/:398).
+        /// original's <c>fadeFlag</c> is 1 only for a town's first scene, the original's GDS_RunScene @0x4de9d).
         /// The default just runs the change, which is what a fade that cannot draw does anyway.
         /// </remarks>
         UniTask CutAsync(System.Func<UniTask> change) => change();
@@ -50,7 +50,7 @@ namespace BakAgain.UI.Navigation {
         /// <summary>
         /// Runs <paramref name="change"/> under a still of the frame now on screen, then uncovers the
         /// new frame inside the canonical rect <paramref name="area"/> answers once the change is
-        /// done, from its centre outwards, as <c>screen_wipe_horizontal</c> does (SCREEN.C:437-472).
+        /// done, from its centre outwards, as <c>gfx_WipeStripesFromCenter</c> does (@0x2b330).
         /// The default just runs the change.
         /// </summary>
         UniTask StripeWipeAsync(System.Func<UniTask> change, System.Func<UnityEngine.Rect> area) => change();

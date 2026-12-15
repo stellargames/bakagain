@@ -12,7 +12,7 @@ namespace BakAgain.Core.Services {
     /// <see cref="UpkeepEngine"/>; this is the thing that decides <i>when</i> to apply them and to
     /// <i>whom</i>, which is the half the engine deliberately leaves to a caller.
     ///
-    /// <para>Faithful to <c>gstate_advance_time</c>, which walks the active party roster — not all
+    /// <para>Faithful to <c>AdvanceGameTimeAndHourlyUpkeep</c>, which walks the active party roster — not all
     /// six characters — on each boundary.</para>
     /// </summary>
     public sealed class PartyUpkeepService : IDisposable {
@@ -30,7 +30,7 @@ namespace BakAgain.Core.Services {
             _clock.TimersLoaded += OnGameLoaded;
         }
 
-        // The original plays these inside the hourly tick (GSTATE.C:351-356), so none outlives a
+        // The original plays these inside the hourly tick (gstate_hourly_tick @0x4291e), so none outlives a
         // load; queued here, one would name the old game's member in the new one (TASK-1201).
         private void OnGameLoaded() {
             _announcements.Clear();
@@ -103,7 +103,7 @@ namespace BakAgain.Core.Services {
 
         /// <summary>
         /// A multi-hour batch that may raise only ONE event dialog — the mender's
-        /// <c>if (gstate_advance_time(...) != 0) allowEventDialog = 0</c> (MODALSCR.C:669). Set it before
+        /// <c>if (AdvanceGameTimeAndHourlyUpkeep(...) != 0) allowEventDialog = 0</c> (modalScreen_runRepairService @0x4f9c0). Set it before
         /// the batch and clear it after; setting it either way starts a fresh batch.
         /// </summary>
         public bool OneEventDialogPerBatch {
@@ -122,7 +122,7 @@ namespace BakAgain.Core.Services {
         }
 
         /// <summary>
-        /// Dialog 64, "We need rest" — the head of <c>gstate_hourly_tick</c> (GSTATE.C:305, TASK-494).
+        /// Dialog 64, "We need rest" — the head of <c>gstate_hourly_tick</c> (@0x4291e, TASK-494).
         /// </summary>
         /// <remarks>
         /// <b>Every hour from the seventeenth awake</b>, and past the eighteenth only after the drain and
@@ -149,18 +149,18 @@ namespace BakAgain.Core.Services {
             PendingAnnouncements => _announcements;
 
         /// <summary>An hour's announcement is queued or on screen. The original plays it modally inside
-        /// the hourly tick, before <c>timerpool_tick</c> and <c>palette_daylight_tick</c>
-        /// (GSTATE.C:402-406), so the light and the spell captions wait for it (TASK-1112 row 9).</summary>
+        /// the hourly tick, before <c>TickExpiryTimers</c> and <c>UpdateLightLevel</c>
+        /// (AdvanceGameTimeAndHourlyUpkeep @0x42b37), so the light and the spell captions wait for it (TASK-1112 row 9).</summary>
         public bool AnnouncementsHoldTheWorld => _announcing || _announcements.Count > 0;
 
         /// <summary>
         /// The tail of <c>gstate_hourly_tick</c>: <c>if (arg0 &amp;&amp; (bPartyDirtyFlags &amp; 2))
-        /// evtcond_pty_dirty_flags_process()</c> (TASK-500).
+        /// notifyPartyStatChanges()</c> (TASK-500).
         /// </summary>
         /// <remarks>
         /// <b>Every hour is allowed to announce.</b> The world step, camping, the inn and a dialog's
         /// time skip all pass <c>arg0 = 1</c>. Only the mender's repair batch latches it after the first
-        /// event (MODALSCR.C:669), which is not modelled: a repair spanning two catches tells both.
+        /// event (modalScreen_runRepairService @0x4f9c0), which is not modelled: a repair spanning two catches tells both.
         ///
         /// <para>With every active member at Near-death (<c>bCombatExitRequest</c>) the process returns
         /// without reading anything, so the flags stay set and only the dirty bit is lost.</para>
@@ -169,8 +169,8 @@ namespace BakAgain.Core.Services {
         private const int EventAuxValueGlobal = 30018;
 
         /// <summary>
-        /// The world loop's half of <c>evtcond_pty_dirty_flags_process</c> for bit 0: announce a
-        /// raised skill (EVTCOND.C:333-361, run from WORLDLP.C:96-99). It reads the sheet's marks and
+        /// The world loop's half of <c>notifyPartyStatChanges</c> for bit 0: announce a
+        /// raised skill (notifyPartyStatChanges @0x412e1, run from the original's MainGameLoop @0x6c1da). It reads the sheet's marks and
         /// leaves them; the character sheet clears those.
         /// </summary>
         public void QueueSkillNotice() {
@@ -178,7 +178,7 @@ namespace BakAgain.Core.Services {
                 return;
             }
             byte[] roster = _session.ActivePartyIndices;
-            if (roster == null || roster.Length == 0 || _session.PartyDeathState != 0 || EveryoneIsNearDeath(roster)) {   // bCombatExitRequest, any value (EVTCOND.C:332)
+            if (roster == null || roster.Length == 0 || _session.PartyDeathState != 0 || EveryoneIsNearDeath(roster)) {   // bCombatExitRequest, any value (notifyPartyStatChanges @0x412e1)
                 return;   // bCombatExitRequest: the original returns before reading anything
             }
             _session.PartyDirtyFlags &= ~CharacterSheetRow.ImprovedDirtyBit;
@@ -196,9 +196,9 @@ namespace BakAgain.Core.Services {
         }
 
         /// <summary>
-        /// The world loop's half of <c>evtcond_pty_dirty_flags_process</c> for bit 1: a condition caught
+        /// The world loop's half of <c>notifyPartyStatChanges</c> for bit 1: a condition caught
         /// outside the clock (a poisoned blow in a fight) is told on the next travel pass, not at the
-        /// next hour (WORLDLP.C:97-99, EVTCOND.C:362-401; forum p164).
+        /// next hour (MainGameLoop @0x6c1da, the original's notifyPartyStatChanges @0x412e1; forum p164).
         /// </summary>
         public void QueueConditionNotices() => QueueAnnouncements();
 
@@ -296,13 +296,13 @@ namespace BakAgain.Core.Services {
                     MarkGrowthOnTheSheet(characterId);
                 }
 
-                // gstate_member_consume_rations opens with `nEvtArgActor0 = member_slot`, so after the
+                // party_memberEatOrStarve opens with `nEvtArgActor0 = member_slot`, so after the
                 // meal the register names the last member fed — who a day's "@ yawned" then names
                 // (TASK-493).
                 _session.EventActor = characterId;
                 // *** A SKIP WHOSE PAGE AUTO-ADVANCED DOES NOT FEED THE PARTY. ***
-                // GSTATE.C runs gstate_consume_rations_tick only `if (recompute_party != 0)`, and
-                // DIALOG.C:1506 sets that to `g_dwDialogInputCooldown == 0` -- which is non-zero
+                // the original game runs party_consumeRationsForAll only `if (recompute_party != 0)`, and
+                // The original's ExecuteDialog @0x494bb sets that to `g_dwDialogInputCooldown == 0` -- which is non-zero
                 // exactly when the page dismissed itself (flags & 0x40). The near-death recovery
                 // below is NOT gated and must keep running.
                 //
@@ -331,9 +331,9 @@ namespace BakAgain.Core.Services {
         /// Light up Health and Stamina on the character sheet after the monthly growth.
         /// </summary>
         /// <remarks>
-        /// <c>GSTATE.C:382-384</c>, inside the same 30-day block as the growth itself:
-        /// <c>n = SKILL_IMPROVED(activeParty[i] * 0x11); gstate_event_write(n, 1);
-        /// gstate_event_write(n + 1, 1);</c> — Health then Stamina, the sheet's first two rows.
+        /// The original's <c>AdvanceGameTimeAndHourlyUpkeep</c> @0x42b37, inside the same 30-day block as the growth itself:
+        /// <c>n = SKILL_IMPROVED(activeParty[i] * 0x11); SetValue(n, 1);
+        /// SetValue(n + 1, 1);</c> — Health then Stamina, the sheet's first two rows.
         ///
         /// <para><b>Unconditional, and deliberately so.</b> The original writes both marks without
         /// testing whether either maximum actually moved, so a member already at the 0xfa ceiling

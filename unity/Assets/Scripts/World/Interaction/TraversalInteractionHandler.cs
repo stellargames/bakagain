@@ -9,8 +9,8 @@ namespace BakAgain.World.Interaction {
     using GameData.Resources.World;
 
     /// <summary>
-    /// Clicking a ladder, tunnel or tunnel exit — <c>wcursor_click_fixedobj_picklock</c>
-    /// (WCURSOR.C:999).
+    /// Clicking a ladder, tunnel or tunnel exit — <c>handle_Ladder</c>
+    /// (handle_Ladder @0x77f52).
     /// </summary>
     /// <remarks>
     /// <b>Shorter than the building click and different in every part that matters.</b> No reach
@@ -48,7 +48,7 @@ namespace BakAgain.World.Interaction {
                 _session.GetContainerAt(_session.CurrentZone, bakX, bakY);
 
             // *** THE PARAMS SUBRECORD MUST BE PRESENT, NOT MERELY ZERO. *** The original's guard
-            // is an assignment inside the test — `(pSubrec1 = actorrec_get_subrecord(actor_record,
+            // is an assignment inside the test — `(pSubrec1 = container_GetOffsetToData(actor_record,
             // SUBREC_PARAMS)) != 0` — so an object with no lock block says "nothing happens" and
             // the picklock screen never opens. `LockValue` defaults a missing block to 0, which is
             // indistinguishable from a real lock of zero, and the whole prompt-screen-verdict

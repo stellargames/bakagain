@@ -17,7 +17,7 @@ namespace BakAgain.World.Hotspots {
 
         /// <summary>
         /// The pending hotspots queued behind a fight that stopped the pass. The original's fight
-        /// runs inside the pass and the pass goes on after a win (HOTSPOT.C:162-190), so the caller
+        /// runs inside the pass and the pass goes on after a win (dispatchTriggers_phase2 @0x73b57), so the caller
         /// runs these once a won fight is over (TASK-1094).
         /// </summary>
         public IReadOnlyList<int> AfterFight { get; init; }
@@ -79,8 +79,8 @@ namespace BakAgain.World.Hotspots {
     }
 
     /// <summary>
-    /// The hotspot dispatch pass — <c>hotspotevt_disp_pending_events</c> (canassa
-    /// <c>SRC/GAME/ENC/HOTSPOT.C</c>), run by the world loop after the activate pass has queued
+    /// The hotspot dispatch pass — <c>dispatchTriggers_phase2</c>,
+    /// run by the world loop after the activate pass has queued
     /// whatever the party stepped onto.
     ///
     /// <para>Two passes, not one: the activate pass decides whether the <i>step</i> stands, and this
@@ -207,7 +207,7 @@ namespace BakAgain.World.Hotspots {
                     case TileEventType.Trap:
                     case TileEventType.Comb:
                         // *** MID-CELL, AN AVOIDABLE ENCOUNTER IS NOT EVALUATED AT ALL. ***
-                        // hotspotevt_activate_at_player returns outright when the movement-cell tick
+                        // dispatchTriggers_phase1 returns outright when the movement-cell tick
                         // is 0, so the encounter stays armed and is offered again from a later step —
                         // which is the same shape as the ground refusal below, not a slip-past.
                         if (!_host.EncounterIsDueThisStep(trigger, index)) {
@@ -221,7 +221,7 @@ namespace BakAgain.World.Hotspots {
                             slippedPast++;
                         } else if (!_host.EnoughGroundToFight(trigger)) {
                             // *** THE ORIGINAL'S ORDER: stealth gate, THEN this, then the fight. ***
-                            // hotspotevt_type1_encounter_run returns outright here — no arena, no
+                            // combTrigger_phase2 returns outright here — no arena, no
                             // dialog, nothing marked — so the encounter is still armed and will be
                             // offered again from somewhere there is room.
                             refused++;
@@ -236,7 +236,7 @@ namespace BakAgain.World.Hotspots {
                             // with the fight for the same reason.
                             fired++;
                             halted = true;
-                            // ...but the original's pass goes on after a won fight (HOTSPOT.C:162-190),
+                            // ...but the original's pass goes on after a won fight (dispatchTriggers_phase2 @0x73b57),
                             // so what is queued behind it is handed back to run then (TASK-1094).
                             afterFight = new List<int>();
                             for (int rest = at + 1; rest < pending.Count; rest++) {
@@ -265,7 +265,7 @@ namespace BakAgain.World.Hotspots {
 
         /// <summary>
         /// The <c>Comb</c> hotspot's opening move — the Stealth gate in
-        /// <c>hotspotevt_type1_encounter_run</c>.
+        /// <c>combTrigger_phase2</c>.
         /// </summary>
         /// <remarks>
         /// <b>An avoidable encounter only offers the roll if the party SPOTTED it.</b> The scouting
@@ -296,14 +296,14 @@ namespace BakAgain.World.Hotspots {
                 return false;
             }
 
-            // No post event: the original's won roll trains Stealth and returns (HOTSPOT.C:486-489), so the
+            // No post event: the original's won roll trains Stealth and returns (combTrigger_phase2 @0x7409d), so the
             // encounter stays armed and every later step through it rolls again (TASK-946). The flag is the
             // fight's outcome; writing it here removed traps and lifted walls gated on it (TASK-1217).
             return true;
         }
 
         /// <summary>
-        /// The <c>Dial</c> hotspot — <c>hotspotevt_monst_load_speak</c>: play the record's dialog.
+        /// The <c>Dial</c> hotspot — <c>dialTrigger_phase2</c>: play the record's dialog.
         /// </summary>
         /// <remarks>
         /// <b>The name is a third lie in this family: it loads no monster.</b> The whole handler is
@@ -368,8 +368,8 @@ namespace BakAgain.World.Hotspots {
             }
 
             // *** A TOWN GATE ASKS FIRST, AND A NO LEAVES YOU ON THE ROAD. ***
-            // `hotspotevt_show_record_message` (HOTSPOT.C:618) writes the entry's PENDING flag as
-            // `dialog_play_record(record.dialogId, 0) == 0`, and the dispatch pass only runs entries
+            // `townTrigger_phase1` (@0x744f6) writes the entry's PENDING flag as
+            // `ExecuteDialog(record.dialogId, 0) == 0`, and the dispatch pass only runs entries
             // whose flag is set — so the town is entered on the FIRST branch (Yes) and on nothing
             // else. Measured on both games 2026-09-13 at LaMut's gate: the original asks "Do you
             // think we should go in for supplies?" and a No leaves the party standing on the road,
@@ -378,10 +378,10 @@ namespace BakAgain.World.Hotspots {
             //
             // Everything after the answer — approach, scene, on-fire and done flags — is phase 2 and
             // none of it happens on a no, which is why it all moves into the asking arm.
-            // *** BOTH KINDS ASK. *** `hotspotevt_dialog_popup_run` (kind 0, Bkgr) and
-            // `hotspotevt_show_record_message` (kind 6, Town) are the same six lines with a
+            // *** BOTH KINDS ASK. *** `bkgrTrigger_phase1` (kind 0, Bkgr) and
+            // `townTrigger_phase1` (kind 6, Town) are the same six lines with a
             // different DEF family, so the gate is the same: the two of the four shipped DEF_BKGR
-            // records whose dialog offers no choice answer 0 — `nResult` opens at 0 (DIALOG.C:837)
+            // records whose dialog offers no choice answer 0 — `nResult` opens at 0 (ExecuteDialog @0x494bb)
             // — and 0 is the yes.
             _host.OfferTownEntry(trigger, scene, index);
 
@@ -417,11 +417,11 @@ namespace BakAgain.World.Hotspots {
         }
 
         /// <summary>
-        /// The <c>Disa</c> / <c>Enab</c> pair — <c>hotspotevt_chance_trigger</c> and its twin.
+        /// The <c>Disa</c> / <c>Enab</c> pair — <c>enabTrigger_phase2</c> and its twin.
         /// </summary>
         /// <remarks>
-        /// One shape, one difference: <b>Enab sets the record's flag and Disa clears it</b>. canassa
-        /// calls the clearing one <c>hotspotevt_combat_play_sfx_voice</c>, which is wrong twice over
+        /// One shape, one difference: <b>Enab sets the record's flag and Disa clears it</b>. The clearing
+        /// one was once called <c>disaTrigger_phase2</c>, which is wrong twice over
         /// — it runs no combat and plays no sound. Going by that name would have put a sound effect
         /// where a flag write belongs.
         ///

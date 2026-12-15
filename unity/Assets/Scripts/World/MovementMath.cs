@@ -10,7 +10,7 @@ namespace BakAgain.World {
         private const int Q14 = 1 << 14;
 
         /// <summary>
-        /// Forward step displacement — <c>worldmove_vec2_rotate_add_q14</c> (WORLDMOV.C:463).
+        /// Forward step displacement — <c>AdvancePosition</c> (@0x7224c).
         /// Backward = negative <paramref name="stepDistance"/>.
         /// </summary>
         /// <remarks>

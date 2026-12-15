@@ -53,7 +53,7 @@ namespace BakAgain.UI.Puzzle {
         /// It is set once, by the resolve pass, and stays set for the life of the open puzzle so
         /// that every later redraw (a wheel turning, a roll) keeps the face the player is now
         /// reading. A party that cannot read the riddle never sets it, which is the original's
-        /// <c>else { font_activate(nFontAlien); }</c>.
+        /// <c>else { fontSelect(nFontAlien); }</c>.
         /// </remarks>
         private bool _resolved;
 
@@ -109,7 +109,7 @@ namespace BakAgain.UI.Puzzle {
         /// carry it into wherever the player came from.
         /// </remarks>
         /// <param name="beforeClose">Run on a solve, after the closing line and before the screen comes
-        /// down: the original fades the riddle to black there (CIPHER.C:205-209), so the caller can
+        /// down: the original fades the riddle to black there (UI_RunCipherPuzzle @0x78c60), so the caller can
         /// cover the screen before the riddle goes (TASK-973).</param>
         public async Cysharp.Threading.Tasks.UniTask<bool> RunAsync(CipherPuzzle puzzle,
             System.Func<Cysharp.Threading.Tasks.UniTask> beforeClose = null) {
@@ -119,8 +119,8 @@ namespace BakAgain.UI.Puzzle {
                     CipherPuzzleLayout.MusicTrack, _provider, owner: this);
             }
 
-            // *** THE OPENING LINE COMES BEFORE THE PUZZLE IS ON SCREEN. *** CIPHER.C plays it at
-            // :63, between starting the track and loading anything — the fade-out and the first
+            // *** THE OPENING LINE COMES BEFORE THE PUZZLE IS ON SCREEN. *** The original game plays it at
+            // between starting the track and loading anything — the fade-out and the first
             // blit are both later — so it is spoken over wherever the player still is, and the
             // chest appears afterwards. Opening the screen first would put it over the puzzle.
             await SayAsync(CipherPuzzleLayout.OpeningDialog);
@@ -134,8 +134,8 @@ namespace BakAgain.UI.Puzzle {
                 await beforeClose();
             }
             Close();
-            // The world's track comes back last, after the fade and the teardown: audio_music_play(nTrack)
-            // is CIPHER.C:229, the routine's final call (TASK-1104).
+            // The world's track comes back last, after the fade and the teardown: audio_song_sub_1505A(nTrack)
+            // is the original's UI_RunCipherPuzzle @0x78c60, the routine's final call (TASK-1104).
             if (_midi != null && _provider != null) {
                 await _midi.PlayTrackAsync(_trackBeforePuzzle, _provider, owner: this);
             }
@@ -178,8 +178,8 @@ namespace BakAgain.UI.Puzzle {
         /// </summary>
         /// <remarks>
         /// <b>This used to set <c>HitTestOnly = true</c>, and that was wrong.</b> The comment
-        /// justifying it said "UI_RunCipherPuzzle never runs a menu draw"; <c>CIPHER.C:135</c> and
-        /// <c>:141</c> are exactly that draw, called twice per loop pass whenever the redraw flag is
+        /// justifying it said "UI_RunCipherPuzzle never runs a menu draw"; @0x78c60
+        /// contains exactly that draw, called twice per loop pass whenever the redraw flag is
         /// set. Painting nothing removed REQ_PUZL's one visible entry — the exit ImageButton at
         /// canonical (1280, 1008) — so our cipher screen had no way out at all: a player who cannot
         /// solve a wordlock was stuck on it.
@@ -306,7 +306,7 @@ namespace BakAgain.UI.Puzzle {
             string[] lines = _puzzle.Description.Split('\n');
 
             // *** ONE PIXEL OF LEADING, AND THE BLOCK IS VERTICALLY CENTRED IN ITS BOX. ***
-            // textwrap_draw_aligned (TEXTWRAP.C:95) advances by `line_height + line_spacing`, and
+            // font_DrawWrappedTextBlock (@0x4b93f) advances by `line_height + line_spacing`, and
             // the dialog renderer passes line_spacing = 1 — so the advance is the font's height plus
             // one, not the height. Its vertical alignment is a flag pair on the style: 0x10 centres
             // (`voff = max_height - advance * lines`, halved), 0x20 bottom-aligns, neither is top.
@@ -405,11 +405,11 @@ namespace BakAgain.UI.Puzzle {
         /// the readable version in over the top.
         /// </summary>
         /// <remarks>
-        /// <b>CIPHER.C renders the whole screen TWICE.</b> It lays out and draws the wheels and the
+        /// <b>the original game renders the whole screen TWICE.</b> It lays out and draws the wheels and the
         /// riddle in ALIEN.FNT for everyone, plays its dialog, and only then tests
-        /// <c>gstate_is_party_member(1) || spellfx_event_mask_test_bit(4)</c>; if that passes it
+        /// <c>characterIsInActiveParty(1) || IsSpellTimerActive(4)</c>; if that passes it
         /// re-blits <c>puzzle.scr</c>, re-lays the letters, re-renders the three text passes in
-        /// PUZZLE.FNT and brings them in with <c>dissolve_transition_lfsr(0, 0, 0x140, 200)</c>.
+        /// PUZZLE.FNT and brings them in with <c>dissolve_transitionLfsr(0, 0, 0x140, 200)</c>.
         ///
         /// <para>So the alien script is not the "cannot read it" state — it is what everyone sees
         /// first, and a party that CAN read it watches the riddle resolve. Drawing straight in the
@@ -422,7 +422,7 @@ namespace BakAgain.UI.Puzzle {
                 VisualElement letters = await DrawLettersAsync();
                 VisualElement riddle = await DrawRiddleAsync();
 
-                // *** BOTH PARTIES HEAR THIS ONE. *** CIPHER.C:110 plays it after the alien screen
+                // *** BOTH PARTIES HEAR THIS ONE. *** The original's UI_RunCipherPuzzle @0x78c60 plays it after the alien screen
                 // is up and BEFORE the legibility test, so it lands on the unreadable riddle whether
                 // or not the party can go on to read it. Playing it after the resolve would give the
                 // line to a screen that had already answered it.
@@ -480,7 +480,7 @@ namespace BakAgain.UI.Puzzle {
         /// </summary>
         /// <remarks>
         /// <b>The original dissolves PIXELS; this dissolves glyphs, and that is deliberate.</b>
-        /// <c>dissolve_transition_lfsr</c> walks every pixel of the 320x200 frame in LFSR order and
+        /// <c>dissolve_transitionLfsr</c> walks every pixel of the 320x200 frame in LFSR order and
         /// copies page 2 over the front page — but the two pages differ only where the text is,
         /// because the chest art either side of the re-blit is identical. So the visible effect is
         /// the letters scattering from one script into the other, which is what this reproduces at
@@ -548,7 +548,7 @@ namespace BakAgain.UI.Puzzle {
         /// </summary>
         /// <remarks>
         /// <b>The row is centred and sized from the FONT, not read out of the REQ.</b>
-        /// <c>cipher_puzzle_layout_letters</c> overwrites every authored rect: a cell is the glyph
+        /// <c>menu_sub_79269</c> overwrites every authored rect: a cell is the glyph
         /// box plus <see cref="CipherPuzzleLayout.CellPaddingVga"/>, cells step by that plus
         /// <see cref="CipherPuzzleLayout.ColumnGapVga"/>, and the whole row is centred across the
         /// screen at <see cref="CipherPuzzleLayout.RowTopVga"/>. So the wheels grow outwards from
@@ -642,7 +642,7 @@ namespace BakAgain.UI.Puzzle {
                 (int cellGlyphW, int cellGlyphH) = CipherPuzzleLayout.GlyphBox(font);
                 Rect box = ColumnBox(column, cellGlyphW, cellGlyphH);
 
-                // *** MOVE THE CLICK AREA ONTO THE WHEEL. *** cipher_puzzle_layout_letters writes
+                // *** MOVE THE CLICK AREA ONTO THE WHEEL. *** menu_sub_79269 writes
                 // the computed rect back into the menu entry (rect.x/.y/.width/.height); until this
                 // call the port drew the wheels centred at y=87 and left their hit areas at the
                 // authored rects marching from x=150, y=192 — so clicking a letter did nothing and
@@ -755,7 +755,7 @@ namespace BakAgain.UI.Puzzle {
         /// The raised box a dial letter sits on — the thing that says the column turns.
         /// </summary>
         /// <remarks>
-        /// <c>cipher_draw_bevelled_box</c>: a filled rect in
+        /// <c>cipher_drawBevelledBox</c>: a filled rect in
         /// <see cref="CipherPuzzleLayout.BevelFillPen"/> outlined in
         /// <see cref="CipherPuzzleLayout.BevelOutlinePen"/>, then the left, right and bottom edges
         /// overpainted in their own pens. UI Toolkit's per-side border colours are that shape
@@ -835,7 +835,7 @@ namespace BakAgain.UI.Puzzle {
             }
 
             // *** THE CELL IS REPAINTED, NOT DRAWN OVER. *** The original redraws the bevelled box
-            // every frame before the two letters (CIPHER.C:332), so the static letter is gone for
+            // every frame before the two letters (cipher_drawColumnLetter @0x7934a), so the static letter is gone for
             // the whole roll. The ring beneath already shows the NEW letter at rest (PrimaryAction
             // repaints first), so a window without its own box let the finished letter show
             // through before the roll had even started. The box, offset into the window and
@@ -884,7 +884,7 @@ namespace BakAgain.UI.Puzzle {
         ///
         /// <para>The same goes for the three emboss passes and the resting position: the original
         /// rolls both letters in pens 65/149/16 at y-1/+1/0 from the static letter's own y
-        /// (CIPHER.C:339-347), so a flat single pen, or a top at the box's edge, changes the letter
+        /// (cipher_drawColumnLetter @0x7934a), so a flat single pen, or a top at the box's edge, changes the letter
         /// the moment it lands. <paramref name="box"/> is the column box in the window's frame;
         /// the returned element is moved by its <c>top</c>.</para>
         /// </remarks>
@@ -1024,7 +1024,7 @@ namespace BakAgain.UI.Puzzle {
 
         /// <summary>Whether the lock is already giving way, so the wheels are no longer live.</summary>
         /// <remarks>
-        /// The original leaves its input loop the moment <c>cipher_puzzle_is_solved</c> returns 1
+        /// The original leaves its input loop the moment <c>cipher_puzzleIsSolved</c> returns 1
         /// and only then runs the bolts, so the word cannot be taken apart while the chest opens.
         /// Ours keeps the screen up for those few seconds, and without this a click would roll a
         /// wheel off the answer under a lock that still opens.
@@ -1067,7 +1067,7 @@ namespace BakAgain.UI.Puzzle {
         private const int ButtonExit = 18;
 
         /// <summary>Right click — the original describes nothing here.</summary>
-        /// <summary>A right-click on a tumbler or on Exit shows that control's help (CIPHER.C:157-176).</summary>
+        /// <summary>A right-click on a tumbler or on Exit shows that control's help (UI_RunCipherPuzzle @0x78c60).</summary>
         public Awaitable SecondaryAction(int actionId) {
             int help = CipherPuzzleLayout.HelpDialogFor(actionId);
             if (help != 0 && !_solving) {

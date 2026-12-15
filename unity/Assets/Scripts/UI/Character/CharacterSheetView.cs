@@ -12,7 +12,7 @@ namespace BakAgain.UI.Character {
     using ILogger = Microsoft.Extensions.Logging.ILogger;
 
     /// <summary>
-    /// Draws a party member's stat sheet — <c>charscreen_info_draw</c> @0x580fe in its compact form:
+    /// Draws a party member's stat sheet — <c>UI_attributes_screen</c> @0x580fe in its compact form:
     /// the portrait, the bordered ratings panel with its four rows, and the condition column.
     /// </summary>
     /// <remarks>
@@ -157,7 +157,7 @@ namespace BakAgain.UI.Character {
                 CharacterSheetLayout.PortraitX, CharacterSheetLayout.PortraitY);
             // The actor number is the roster position plus one — the increment the original does at
             // its own call site (0x5815b) rather than inside the face loader.
-            // INVENTOR.PAL is the sheet's own screen palette (CHARSCRN.C:281), and the portrait's
+            // INVENTOR.PAL is the sheet's own screen palette (charScreen_runInfoLoop @0x58378), and the portrait's
             // surround is painted from it — see ActorFaceView's hostPalette.
             ActorFaceView.ApplyAsync(face, characterIndex + 1, sprites,
                     CharacterSheetLayout.PortraitIsAlternate, logger, sizeToSprite: true,

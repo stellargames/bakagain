@@ -69,7 +69,7 @@ namespace BakAgain.UI.Spells {
         /// <param name="ring">RING.DAT's positions: the bench is fitted to their circle.</param>
         /// <param name="enabledActions">The REQ entries that are live. A school the REQ disables is
         /// opened here anyway (TASK-1023): the field REQ gates the four combat schools and the combat
-        /// one the two field schools (CSPELL.C:2173-2178), which hid a learned spell outside the
+        /// one the two field schools (UI_Cast_Spell @0x69a97), which hid a learned spell outside the
         /// context it is cast in. The loader still refuses the click, so this layout takes it.</param>
         public bool Apply(VisualElement reqStage, IReadOnlyList<RingPosition> ring, ISet<int> enabledActions, bool combat) {
             if (Applied && _layout.panel == null) {

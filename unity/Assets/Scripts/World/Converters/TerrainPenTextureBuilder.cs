@@ -32,7 +32,7 @@ namespace BakAgain.World.Converters {
     /// </summary>
     /// <remarks>
     /// <b>Per zone</b>: the original loads the strip image of the zone it enters
-    /// (<c>zone_load_scx_image</c>, ZONE.C:355). This baked Z01L.SCX once for the whole session, so
+    /// (<c>Load_ZoneTerrainMaterials_scx</c>, @0x73927). This baked Z01L.SCX once for the whole session, so
     /// zone 9's brown dirt was drawn as zone 1's grass (TASK-745).
     /// </remarks>
     public static class TerrainPenTextures {

@@ -188,7 +188,7 @@ namespace BakAgain.UI.InGame {
                 _compass.BuildAsync(CanonicalStage.GetOrCreate(root, _loader.Frame), compassRect, this).Forget();
             }
 
-            // The active-spell plaque, drawn on the map as on travel (MAP.C:154/178/192 -> SPELLFX.C:379-405).
+            // The active-spell plaque, drawn on the map as on travel (map_runFullMapLoop @0x6d49f -> the original's UI_DrawActiveSpellSymbols @0x6d238).
             _effectCaption = new SpellEffectCaptionView(_session, _resources, _logger);
             _effectCaption.BuildAsync(CanonicalStage.GetOrCreate(root, _loader.Frame), this).Forget();
 
@@ -221,22 +221,22 @@ namespace BakAgain.UI.InGame {
         private VisualElement _wheelRoot;
 
         // While the town approach walk plays the map is the original's camera loop, not the player's:
-        // nothing the player does reaches it (MAP.C:537-549 reads no input).
+        // nothing the player does reaches it (approachWalkToScenePosition @0x6dc6a reads no input).
         private bool _approaching;
 
         /// <summary>
-        /// The approach walk to a town — <c>map_animate_camera_to_tile</c> (MAP.C:503-561), opened
-        /// after a Yes at the gate (HOTSPOT.C:640-642).
+        /// The approach walk to a town — <c>approachWalkToScenePosition</c> (@0x6dc6a), opened
+        /// after a Yes at the gate (townTrigger_phase2 @0x7455b).
         /// </summary>
         /// <remarks>
         /// <b>The original moves the party's own camera</b>, so the walk moves the party's pose and
         /// this screen's camera, marker and compass follow it as they follow any step. One world step
         /// per <see cref="GameData.Resources.Scene.TownApproach.SecondsPerFrame"/> frame, and a frame per turn stride at a bend, at the Preferences step halved underground
-        /// (MAP.C:528-530), glided rather than jumped. Never longer than
+        /// (approachWalkToScenePosition @0x6dc6a), glided rather than jumped. Never longer than
         /// <see cref="GameData.Resources.Scene.TownApproach.MaxSeconds"/> (TASK-1020). The caller puts the party back afterwards.
         ///
         /// <para>Opened over the travel screen it cuts in, as the original's first map frame does
-        /// (MAP.C:534-536), and goes under the fade the location opens with. Already up, it stays up:
+        /// (approachWalkToScenePosition @0x6dc6a), and goes under the fade the location opens with. Already up, it stays up:
         /// the original then walks at the map's own zoom and returns to the map.</para>
         /// </remarks>
         public async UniTask PlayApproachAsync(System.Collections.Generic.List<(int X, int Y, ushort Heading)> path,
@@ -437,7 +437,7 @@ namespace BakAgain.UI.InGame {
         private float _cheatHeldSince = -1f;
 
         /// <summary>
-        /// RShift+Alt+` HELD opens CHEAT CENTRAL's cipher chest (MAP.C:423-433). The modifiers are
+        /// RShift+Alt+` HELD opens CHEAT CENTRAL's cipher chest (map_runFullMapLoop @0x6d49f). The modifiers are
         /// tested at the press; letting go of ` before the hold is up cancels it.
         /// </summary>
         private void OpenCheatChestOnALongHold(bool ownsInput) {
@@ -468,7 +468,7 @@ namespace BakAgain.UI.InGame {
 
         /// <summary>
         /// A world-loop exit request ends the map, checked every pass as the map loop does
-        /// (MAP.C:447) — the cheat chest's chapter skip raises one under this screen.
+        /// (map_runFullMapLoop @0x6d49f) — the cheat chest's chapter skip raises one under this screen.
         /// </summary>
         private void CloseOnAWorldExitRequest(bool ownsInput) {
             if (!ownsInput || _closingForWorldExit || _session == null || _session.ChapterTransitionPending == 0) {
@@ -481,7 +481,7 @@ namespace BakAgain.UI.InGame {
         /// <summary>
         /// A fight that starts while the map is up — the party walked into an encounter on it —
         /// takes the screen. The original runs the fight full-screen from inside the map loop
-        /// (hotspotevt_type1_encounter_run via hotspotevt_disp_pending_events, MAP.C:214); here the
+        /// (combTrigger_phase2 via dispatchTriggers_phase2, the original's map_runFullMapLoop @0x6d49f); here the
         /// map closed nothing and the fight played out unseen beneath it. The original's loop then
         /// carries on with the map, so <see cref="ReopenAfterFight"/> asks the travel HUD to bring it
         /// back once the fight is over.
@@ -497,8 +497,8 @@ namespace BakAgain.UI.InGame {
 
         /// <summary>
         /// A step onto a pit, or the party going down, ends the map: the original's map loop drops
-        /// the party and sets bCombatExitRequest, which stops it (WORLDCRS.C:34-83, MAP.C:204, :447),
-        /// and a party down closes it before dialog 0x145 (MAP.C:455). The travel HUD's own pass runs
+        /// the party and sets bCombatExitRequest, which stops it (worldCross_pitDescent @0x79ae0, the original's map_runFullMapLoop @0x6d49f),
+        /// and a party down closes it before dialog 0x145 (map_runFullMapLoop @0x6d49f). The travel HUD's own pass runs
         /// the fall and the party-down exit once the map is gone; here the pending crossing waited
         /// for the map to close and the next step overwrote it, so a pit walked on the map never
         /// fired (TASK-1229). Only while the map is the top screen: the navigator pops the TOP, so with the
@@ -514,8 +514,8 @@ namespace BakAgain.UI.InGame {
         }
 
         // A queued move or a ground pile also takes the map down, so the travel HUD's pass runs it at
-        // once. The original handles both inside the map loop and stays on the map (MAP.C:200-203,
-        // :450-452); closing it is ours, and better than the old wait for the player to close it
+        // once. The original handles both inside the map loop and stays on the map (map_runFullMapLoop @0x6d49f);
+        // closing it is ours, and better than the old wait for the player to close it
         // (TASK-1229 D4/D5).
         private bool WorldLoopEnds() =>
             (Movement?.DescentPending ?? false)
@@ -548,7 +548,7 @@ namespace BakAgain.UI.InGame {
             CloseWhenAFightStarts();
             CloseWhenTheWorldLoopEnds(onTop);
             // The hour's "too tired" line plays on the map: the original's map loop advances the
-            // clock itself (MAP.C:216/220) and its hourly upkeep shows 0x40 there (GSTATE.C:305-316).
+            // clock itself (map_runFullMapLoop @0x6d49f) and its hourly upkeep shows 0x40 there (gstate_hourly_tick @0x4291e).
             if (!_closingForWorldExit) {
                 InGameScreen.TellQueuedAfflictions(_upkeep, _session, _dialogs, destroyCancellationToken);
             }
@@ -813,15 +813,15 @@ namespace BakAgain.UI.InGame {
             _loader.SetEntryState(ZoomUpActionId, visible: true, navigable: up);
             _loader.SetEntryState(ZoomDownActionId, visible: true, navigable: down);
             // The original's gate is a picture too: a zoom that no longer fits is drawn as the bare
-            // stone (MAP.C:126-135 sets wEnable_gate). Without this the map opened at its top
+            // stone (map_runFullMapLoop @0x6d49f sets wEnable_gate). Without this the map opened at its top
             // height still showed the zoom-out icon, under camp as well (TASK-791).
             _loader.SetEntryGate(ZoomUpActionId, !up);
             _loader.SetEntryGate(ZoomDownActionId, !down);
         }
 
         /// <summary>
-        /// Greys out follow-road off the road, as on the travel HUD: worldloop_set_flag_8b_preds
-        /// (WORLDLP.C:460-473) gates REQ_MAIN's entry and REQ_MAP's together, and lights both while travelling.
+        /// Greys out follow-road off the road, as on the travel HUD: updateMovementButtonGate
+        /// (updateMovementButtonGate @0x6c97b) gates REQ_MAIN's entry and REQ_MAP's together, and lights both while travelling.
         /// </summary>
         private void RefreshFollowRoadButton(bool force) {
             if (Movement == null || _loader == null || !_loader.IsBuilt) {
@@ -848,7 +848,7 @@ namespace BakAgain.UI.InGame {
                 return;
             }
             if (IsPortrait(menuEntryActionId)) {
-                // With Shift held, the character sheet (MAP.C:409-411); else the inventory.
+                // With Shift held, the character sheet (map_runFullMapLoop @0x6d49f); else the inventory.
                 int slot = menuEntryActionId - ActionPartyMember1;
                 if (BakAgain.UI.InputCore.InputDriver.ShiftHeld) {
                     if (slot < _session.ActivePartyIndices.Length) {
@@ -876,8 +876,8 @@ namespace BakAgain.UI.InGame {
                 case LocalMapScreen.MapAction.ShowFullMap: ShowFullMap(); break;
                 // Opened directly, not pushed: the camp panel covers the viewport and leaves the
                 // chrome around it, the same way it does over the travel HUD.
-                // The map's Encamp is encamp_run too (MAP.C:389-395), so it is refused with 0x65 when
-                // a hostile is in view, as the HUD's is (ENCAMP.C:78-80; TASK-1108).
+                // The map's Encamp is UI_Encamp too (map_runFullMapLoop @0x6d49f), so it is refused with 0x65 when
+                // a hostile is in view, as the HUD's is (UI_Encamp @0x703d0; TASK-1108).
                 case LocalMapScreen.MapAction.Encamp:
                     if (_world?.CampIsWatched() == true) {
                         _dialogs?.ShowById((int)GameData.Resources.World.CampRefusal.WatchedDialogId).Forget();
@@ -957,7 +957,7 @@ namespace BakAgain.UI.InGame {
 
         /// <summary>
         /// The player's full map — from the local map's button or F there, and F on the travel HUD
-        /// (fmap_screen_run from MAP.C:383 and WORLDLP.C:324).
+        /// (UI_full_map from the original's map_runFullMapLoop @0x6d49f and the original's MainGameLoop @0x6c1da).
         /// </summary>
         internal static async UniTaskVoid OpenFullMapAsync(FullMapView fullMap, GameSession session,
                 IResourceProviderService resources, IScreenNavigator navigator, object owner) {
@@ -1018,8 +1018,8 @@ namespace BakAgain.UI.InGame {
         /// </summary>
         /// <remarks>
         /// <b>One action does both halves in the original.</b> The travel loop sends action 0x32 to
-        /// <c>map_main_loop()</c> (WORLDLP.C:316) and the map screen's own dispatch for 0x32 sets
-        /// <c>keep_running = 0</c> (MAP.C:398) — and 0x32 is simply M's DOS scancode, which is why
+        /// <c>map_runFullMapLoop()</c> (MainGameLoop @0x6c1da) and the map screen's own dispatch for 0x32 sets
+        /// <c>keep_running = 0</c> (map_runFullMapLoop @0x6d49f) — and 0x32 is simply M's DOS scancode, which is why
         /// no key table exists on either side. <see cref="LocalMapScreen.ActionFor"/> already maps
         /// 0x32 to Close; nothing was ever delivering it from a key (TASK-584).
         ///

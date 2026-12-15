@@ -42,7 +42,7 @@ namespace BakAgain.Core.Services {
                 return false;
             }
             try {
-                // The original looks the marker up afresh at every save (MAINMENU.C:963-970), so
+                // The original looks the marker up afresh at every save (dialog_SaveGame @0x6e7e8), so
                 // the header carries where the party is now, not where the game was loaded (TASK-794).
                 await _session.PlaceMapMarkerAsync(_resources, this);
                 var header =

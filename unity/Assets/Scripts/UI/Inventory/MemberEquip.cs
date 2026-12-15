@@ -9,7 +9,7 @@ namespace BakAgain.UI.Inventory {
     /// so they can be pinned by unit tests without a live REQ build:
     ///
     /// <list type="bullet">
-    /// <item><b>Where</b> — <c>invui_handle_item_drag</c> (INVENTOR.C:609) accepts a drop inside
+    /// <item><b>Where</b> — <c>invui_handleItemDrag</c> (@0x57063) accepts a drop inside
     /// the paperdoll box, which is <see cref="InventoryLayout.PaperdollBox"/>: the same box
     /// <see cref="InventoryMenu"/> paints as the member-mode panel fill. The visible box *is* the
     /// drop target — not because both read the same hint, but because the zone is taken from the
@@ -19,7 +19,7 @@ namespace BakAgain.UI.Inventory {
     /// stage px — so a paperdoll authored as <c>Left "4%"</c> painted at x 64 and accepted drops
     /// at x 4, and dropping on the visible paperdoll would never equip. Asking UI Toolkit where the
     /// box actually ended up makes them one thing by construction, in every unit.</item>
-    /// <item><b>What</b> — <c>cmbinv_member_can_equip_cat</c> (CMBINV.C:1084) gates by the actor's
+    /// <item><b>What</b> — <c>CanEquip</c> (@0x55fe2) gates by the actor's
     /// caster-ness: a caster may equip Armor and Staff; a non-caster Armor, Sword and Crossbow.
     /// Everything else (potions, keys, scrolls, …) is never equippable.</item>
     /// </list>
@@ -111,14 +111,14 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>The hit test itself, and the single owner of its edge rule.
         /// <para>The bounds are <b>exclusive on all four edges</b>, matching the original's compares
-        /// at <c>invui_handle_item_drag</c> 0x57307-0x5731e — `cmp x,lo/jle skip`, `cmp x,hi/jge
+        /// at <c>invui_handleItemDrag</c> 0x57307-0x5731e — `cmp x,lo/jle skip`, `cmp x,hi/jge
         /// skip` on both axes. The box's own top-left corner is therefore *outside* the drop zone.
         /// `Rect.Contains` is inclusive at the minimum, so it must not be used here.</para></summary>
         private static bool Inside(Vector2 point, Rect zone) =>
             point.x > zone.xMin && point.x < zone.xMax
             && point.y > zone.yMin && point.y < zone.yMax;
 
-        /// <summary><c>CanEquip</c> @0x55fe2 (CMBINV.C:1084): caster → Armor + Staff; non-caster →
+        /// <summary><c>CanEquip</c> @0x55fe2 (@0x55fe2): caster → Armor + Staff; non-caster →
         /// Armor + Sword + Crossbow. The rule itself lives engine-independent in
         /// <see cref="InventoryEquip"/> (it also drives auto-equip in
         /// <c>InventoryTransfer.Move</c>); this forwarder exists so UI call sites keep one name for

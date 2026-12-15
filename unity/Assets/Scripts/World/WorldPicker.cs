@@ -33,7 +33,7 @@ namespace BakAgain.World {
         ///
         /// <para><b>A billboard's box is passed through where its picture is transparent</b>
         /// (<see cref="HitsDrawnPixel"/>), so a body lying beside another, or in front of an inn, answers only
-        /// where it is drawn (forum p158), and so does a grave, a dirt mound or a way marker. The original picks by the bitmap's rect (WORLDHIT.C:376-379);
+        /// where it is drawn (forum p158), and so does a grave, a dirt mound or a way marker. The original picks by the bitmap's rect (renderAndDetectVisibleItems @0x21a9d);
         /// the port is finer here on purpose.</para>
         /// </remarks>
         private static Collider FirstInteractable(Ray ray, Camera camera) {
@@ -145,7 +145,7 @@ namespace BakAgain.World {
             PickOnInteractionLayer<Encounters.EncounterGroupMember>(camera, viewport, pointerPx, stageScreenRect);
 
         // *** THERE IS NO COMBATANT PICK HERE, AND THAT IS DELIBERATE. *** Target selection does
-        // NOT hit-test a figure: combat_actor_terr_under_cur (CACTOR.C:741) reads the grid's
+        // NOT hit-test a figure: combat_actor_terr_under_cur (@0x5d155) reads the grid's
         // occupant at the cursor's CELL, so the arena picks with PickGroundPoint plus
         // HotspotService.CombatantAtPoint. A ray against the billboard answered a different
         // question and got a different answer -- a tall creature could be grabbed from cells in

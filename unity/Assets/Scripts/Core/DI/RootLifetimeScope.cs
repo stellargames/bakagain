@@ -174,7 +174,7 @@ namespace BakAgain.Core.DI {
             //
             // ScreenFade and IScreenFade are KEPT and still registered: the world and map reload
             // fades in HotspotService and LocationScenePlayer are self-paired, faithful to
-            // WORLDLP.C:102-139 and MAP.C:136-167, and are unaffected. Re-enabling the global layer
+            // The original's MainGameLoop @0x6c1da and the original's map_runFullMapLoop @0x6d49f, and are unaffected. Re-enabling the global layer
             // is one line — hand the resolved IScreenFade back to the navigator's Fade property,
             // which defaults to NullScreenFade.
             builder.Register<BakAgain.UI.Navigation.IScreenFade,

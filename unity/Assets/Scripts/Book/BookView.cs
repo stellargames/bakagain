@@ -52,12 +52,12 @@ namespace BakAgain.Book {
         private static float BookFontEmHeight =>
             GameFonts.BookFont is { } font ? (font.Height + 1) * (float)font.PixelWidth : 32f;
 
-        /// <summary>The original's cap on what one space is widened by, 10 EGA px (BOOKTEXT.C:155-158), x2.</summary>
+        /// <summary>The original's cap on what one space is widened by, 10 EGA px (bookText_computeJustifySpacing @0x4cd12), x2.</summary>
         private const float MaxSpaceExtra = 20f;
 
         /// <summary>
         /// Spread a left-set line to <paramref name="width"/> the way the original does
-        /// (<c>booktext_compute_justify_spacing</c>, BOOKTEXT.C:108-169): the slack goes into the spaces,
+        /// (<c>bookText_computeJustifySpacing</c>, @0x4cd12): the slack goes into the spaces,
         /// at most <paramref name="maxSpaceExtra"/> each, and only what is left into the letters.
         /// TMP's own TopFlush split it 40/60 between words and letters on every line, which
         /// letter-spaced the whole book and opened the word gaps (TASK-1272).
@@ -242,8 +242,8 @@ namespace BakAgain.Book {
                 numGo.transform.SetParent(contentRoot, false);
 
                 var tmp = numGo.AddComponent<TextMeshProUGUI>();
-                // The DISPLAY number, not the page's index in the file: booktext_draw_page_number
-                // prints page->wDisplayNumber (BOOKTEXT.C:404), so C92's first page is 456, not 3.
+                // The DISPLAY number, not the page's index in the file: bok_drawPageNumber
+                // prints page->wDisplayNumber (bok_drawPageNumber @0x4d3fb), so C92's first page is 456, not 3.
                 tmp.text = GameData.Resources.Book.BookPageNumeral.For(page.PageDisplayNumber);
                 tmp.fontSize = BookFontEmHeight * sx;
                 tmp.color = Color.black;
@@ -253,7 +253,7 @@ namespace BakAgain.Book {
                     tmp.font = GameFonts.Book; // Original game uses selectBokFont(1): BOOK.FNT
 
                 bool isOddPage = (page.PageDisplayNumber % 2) != 0;
-                // font_draw_text_ds takes the TOP of the text at y = height - 19 (BOOKTEXT.C:405);
+                // displayText takes the TOP of the text at y = height - 19 (bok_drawPageNumber @0x4d3fb);
                 // anchoring the bottom there put the numeral one text height high (TASK-767).
                 tmp.alignment = isOddPage
                     ? TextAlignmentOptions.TopRight
@@ -327,7 +327,7 @@ namespace BakAgain.Book {
                 int remainingLines = totalLines - startLine;
 
                 // Check how many lines fit in the remaining page space
-                // booktext_layout_next_run (BOOKTEXT.C:78-81) refuses a line whose bottom reaches
+                // bookText_layoutNextRun (@0x4cbb9) refuses a line whose bottom reaches
                 // rect.bottom - 1, so a line needs its height PLUS two EGA rows (TASK-767).
                 float availableSpace = page.Height - nextCursorY - LineFitSlack;
                 int fittingLines;

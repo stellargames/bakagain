@@ -17,7 +17,7 @@ namespace BakAgain.Audio {
     /// </remarks>
     public static class SpellArmAudio {
         /// <summary>A tick, in milliseconds. The storm's gap is <c>g_nFrameTickCountdown</c>, which
-        /// the IRQ0 handler decrements at ~236.7 Hz (TIMER.ASM) — about 4.2 ms, not the 40 ms this
+        /// the IRQ0 handler decrements at ~236.7 Hz — about 4.2 ms, not the 40 ms this
         /// used to guess, which made the four cracks up to ten times too far apart.</summary>
         private static readonly double TickMilliseconds =
             GameData.Resources.Combat.SpellVisuals.IrqSeconds * 1000.0;

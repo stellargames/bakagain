@@ -60,8 +60,8 @@ namespace BakAgain.World.Interaction {
             // *** A TRAPPED GRAVE IS DUG ONLY FROM ITS OWN TILE, AND SILENTLY OTHERWISE. ***
             // Before the sound and before any dialog, so clicking from the neighbouring tile
             // produces nothing whatsoever. Untrapped graves have no such test — and neither does a
-            // grave with nothing under it: WCURSOR.C:938-940 puts this test inside the
-            // `flags & (2|4|8)` branch, so the examine-only `else` at :984 is never gated by it.
+            // grave with nothing under it: the original's handle_Grave @0x77ca9 puts this test inside the
+            // `flags & (2|4|8)` branch, so the examine-only `else` is never gated by it.
             if (GraveDigging.IsDiggable(flags) && hotspot != null && hotspot.HasHotspotSet
                 && !GraveDigging.PartyIsCloseEnough(bakX, bakY,
                     WorldPlacement.TileOf(_session.PositionX),
@@ -70,7 +70,7 @@ namespace BakAgain.World.Interaction {
             }
 
             // *** THE CLICK SOUND PLAYS FOR A NON-DIGGABLE GRAVE TOO. *** Both branches of
-            // wcursor_click_fixedobj_dig open with it — WCURSOR.C:944 (diggable) and :985 (the
+            // wcursor_click_fixedobj_dig open with it — the original's handle_Grave @0x77ca9 (diggable) (the
             // examine-only else) — so it belongs above the IsDiggable split, not inside it.
             // Returning first made a plain tombstone the one clickable object in the world that
             // answers with no sound at all.
@@ -108,7 +108,7 @@ namespace BakAgain.World.Interaction {
             // and, when it reports nothing, clears the flag that gates the dig — so an ambush that
             // fires costs no shovel and turns up no loot.
             if (hotspot != null && hotspot.HasHotspotSet && _fireTrap != null) {
-                // hotspotevt_dispatch_at_point (WCURSOR.C:308-314, :955-962): no trap hotspot at the point says
+                // hotspot_dispatchTypeAtPoint (handle_Building @0x76b39): no trap hotspot at the point says
                 // 154 and stops; a trap that fired, or an armed ambush even when spotted, stops without going on.
                 Hotspots.HotspotService.TrapDispatch trap = _fireTrap(hotspot.HotspotX, hotspot.HotspotY);
                 if (trap == Hotspots.HotspotService.TrapDispatch.NoTrap) {

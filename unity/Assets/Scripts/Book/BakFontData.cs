@@ -85,7 +85,7 @@ namespace BakAgain.Book {
         ///
         /// <para><b>THIS IS THE ONLY TEXT MEASUREMENT IN THE PROJECT — do not write a second one in
         /// GameData.</b> One was written there (<c>Font.FontMetrics</c>, against
-        /// <c>FontResource</c>) and deleted on 2026-08-30: same routine, same two IDA addresses,
+        /// <c>FontResource</c>) and deleted on 2026-08-30: same routine, same two addresses in the original,
         /// same remarks, found only by an unconsumed-model audit. It looks like the better-layered
         /// home right up until you need a width, because this class carries the FNT tables as DATA
         /// and so answers with no font loaded — which is what the dialog row needs, being placed as

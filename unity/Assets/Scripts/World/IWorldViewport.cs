@@ -10,7 +10,7 @@ namespace BakAgain.World {
     /// sizing so the camera setup is testable without a live screen.
     ///
     /// <para>
-    /// Rect is RE-verified (2026-05-31): <c>setupRenderView</c> (IDA <c>0x23d18</c>)
+    /// Rect is RE-verified (2026-05-31): <c>setupRenderView</c> (@0x23d18)
     /// installs it into the <c>renderView_*</c> edge globals, and it is carried as the
     /// four int16 in <c>START.DAT</c> that <c>LoadSTART.DAT</c> (@0x41620) puts into the render
     /// view descriptor. <c>REQ_MAIN.DAT</c>'s invisible <c>ClickArea</c> (ActionId 192) holds the

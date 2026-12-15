@@ -12,13 +12,13 @@ namespace BakAgain.World.Encounters {
 
     /// <summary>
     /// Draws the encounter actors a chunk placed — the visible end of
-    /// <c>rgnenc_render_object</c>.
+    /// <c>renderEncounterEnemySprite</c>.
     /// </summary>
     /// <remarks>
     /// <b>An encounter actor is an ordinary world sprite whose shape lives in a different table.</b>
     /// The original draws it by setting <c>shapeId = g_nProximityTableCount + creatureNumber</c> and
-    /// going through the same entity path as everything else; <c>ts_get_shape</c> walks the
-    /// shape-table slots subtracting each one's count, and <c>zone_load</c> fills slot 0 from the
+    /// going through the same entity path as everything else; <c>worldItemIndexToPtr</c> walks the
+    /// shape-table slots subtracting each one's count, and <c>resource_loadZoneDataFiles</c> fills slot 0 from the
     /// zone's own table and slot 1 from <c>COMBAT.TBL</c>. So the creature's extent, anchor and
     /// sprite-size scale come from <c>COMBAT.TBL[creatureNumber]</c> and there is nothing here to
     /// invent — which is the whole reason this class is short.
@@ -26,7 +26,7 @@ namespace BakAgain.World.Encounters {
     /// <para><b>The images come from the creature's own set, not from a baked key.</b> Every face in
     /// COMBAT.TBL carries a null <c>TextureBitmap</c>: the original swaps the image table to that
     /// creature's bitmaps for the duration of the draw
-    /// (<c>worldrender_table_swap(0, combat_actor_rsrc_cache_val(creature, 0))</c>), and the face's
+    /// (<c>fillBitmapSlot(0, getCreatureBitmaps(creature, 0))</c>), and the face's
     /// <c>BitmapIndex</c> indexes into THAT. <see cref="CreatureBitmaps"/> holds the set names; the
     /// <c>, 0</c> in the original's call is why only the first of a creature's three sets is used
     /// here.</para>
@@ -639,7 +639,7 @@ namespace BakAgain.World.Encounters {
                 return null;
             }
             // The slot picks the bitmap: 3-6 the second, 7-9 (the wind-up, the cast swing) the third
-            // (CombatAnimSlot.BitmapOf; CACTOR.C:577-596).
+            // (CombatAnimSlot.BitmapOf; the original's prepareCreatureAnimSet @0x5ce0a).
             int bitmap = GameData.Resources.Combat.CombatAnimSlot.BitmapOf(slot);
             foreach (CreatureSprite c in _bitmaps.Creatures) {
                 if (c.CreatureId == creatureNumber && c.SpriteKeys.Count > bitmap) {

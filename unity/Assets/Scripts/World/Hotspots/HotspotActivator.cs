@@ -9,10 +9,10 @@ namespace BakAgain.World.Hotspots {
     /// game) and the test fake.
     /// </summary>
     public interface IHotspotHost {
-        /// <summary><c>gstate_event_read</c>.</summary>
+        /// <summary><c>GetGlobalValue</c>.</summary>
         int ReadGlobal(int key);
 
-        /// <summary><c>gstate_event_write</c>.</summary>
+        /// <summary><c>SetValue</c>.</summary>
         void WriteGlobal(int key, int value);
 
         /// <summary>Global key of the persistent per-(zone, chunk, hotspot) "already done" flag.</summary>
@@ -39,8 +39,8 @@ namespace BakAgain.World.Hotspots {
         bool RollEncounterAvoidance(TileEventTrigger trigger, bool scouted);
 
         /// <summary>
-        /// Whether an encounter is evaluated on THIS step at all — <c>worldmove_step_tick_get</c>'s
-        /// gate in <c>hotspotevt_activate_at_player</c> (HOTSPOT.C:474).
+        /// Whether an encounter is evaluated on THIS step at all — <c>get_word_dseg_3E73</c>'s
+        /// gate in <c>dispatchTriggers_phase1</c> (combTrigger_phase2 @0x7409d).
         /// </summary>
         /// <remarks>
         /// <b>False means the encounter does not happen, not that it was not avoided.</b> The
@@ -59,7 +59,7 @@ namespace BakAgain.World.Hotspots {
         /// <summary>The DEF record's "avoidable" bit — this encounter can be spotted in advance.</summary>
         bool IsAmbush(TileEventTrigger trigger);
 
-        /// <summary><c>hotspotevt_enc_fought_read</c> for this trigger's encounter index.</summary>
+        /// <summary><c>GetGlobal5220_6220</c> for this trigger's encounter index.</summary>
         bool EncounterFought(TileEventTrigger trigger);
 
         /// <summary>
@@ -80,7 +80,7 @@ namespace BakAgain.World.Hotspots {
 
         /// <summary>
         /// Whether there is enough open ground here to lay the arena out —
-        /// <c>combatgrid_tiles_over_thresh</c>, the rule in
+        /// <c>grid_countAtLeast24?</c>, the rule in
         /// <see cref="GameData.Resources.Combat.CombatGroundCheck"/>.
         /// </summary>
         /// <remarks>
@@ -152,7 +152,7 @@ namespace BakAgain.World.Hotspots {
         /// <remarks>
         /// The second place in the hotspot system that needs a dialog's ANSWER rather than just
         /// showing one (<see cref="OfferZoneCrossing"/> is the first). The original's gate is
-        /// `dialog_play_record(record.dialogId, 0) == 0` in the ACTIVATE pass — it decides whether
+        /// `ExecuteDialog(record.dialogId, 0) == 0` in the ACTIVATE pass — it decides whether
         /// the entry is pending at all — so approach, scene and flags are all downstream of the
         /// answer. See TASK-470.
         /// </remarks>
@@ -183,15 +183,15 @@ namespace BakAgain.World.Hotspots {
 
         /// <summary>
         /// Mark this hotspot as having acted for as long as the party stays on this chunk —
-        /// <c>hotspotevt_scout_tried_set</c>. Cleared wholesale when the party moves to another
+        /// <c>SetGlobalFlag5200_5209</c>. Cleared wholesale when the party moves to another
         /// chunk or zone, which is what re-arms it.
         /// </summary>
         void MarkActedThisChunk(int hotspotIndex);
     }
 
     /// <summary>
-    /// The hotspot activate pass — <c>hotspotevt_activate_at_player</c> (canassa
-    /// WORLD/ENC/HOTSPOT.C), the second half of a completed move. See
+    /// The hotspot activate pass — <c>dispatchTriggers_phase1</c>,
+    /// the second half of a completed move. See
     /// docs/specs/collision-system.md §3.2-§3.4.
     ///
     /// <para>It decides one thing: does the step stand, or is it undone? Every hotspot overlapping
@@ -211,8 +211,8 @@ namespace BakAgain.World.Hotspots {
         /// Indices of every trigger whose sub-tile rectangle contains the point, in table order.
         /// The original's iteration is stateful (mode 1 restarts, mode 2 continues) but the effect
         /// is exactly this list — all overlapping hotspots fire, not just the first.
-        /// <para><paramref name="onlyKind"/> is <c>hotspotevt_dispatch_at_point</c>'s
-        /// <c>hotspot->wKind == target_type</c> (HOTSPOT.C:228): it skips the other kinds INSIDE the
+        /// <para><paramref name="onlyKind"/> is <c>hotspot_dispatchTypeAtPoint</c>'s
+        /// <c>hotspot->wKind == target_type</c> (hotspot_dispatchTypeAtPoint @0x73c46): it skips the other kinds INSIDE the
         /// table walk, so every index stays the tile table's own — the done and tried flags are keyed
         /// by it. Filtering into a new list first renumbered them.</para>
         /// </summary>
@@ -333,14 +333,14 @@ namespace BakAgain.World.Hotspots {
             return true;
         }
 
-        // hotspotevt_skill_check_trigger / hotspotevt_trap_prefire_scout — one shape, two DEF families.
+        // combTrigger_phase1 / trapTrigger_phase1 — one shape, two DEF families.
         private void SkillCheck(TileEventTrigger trigger, int index, bool isAuto,
             out bool justArmed, out bool noInteraction, out bool queue) {
             justArmed = false;
             noInteraction = true;
             queue = false;
 
-            // Note: this gate deliberately omits the scout-tried flag that hotspotevt_available adds.
+            // Note: this gate deliberately omits the scout-tried flag that isTriggerEnabled adds.
             if (Done(index) || Forbidden(trigger) || Unmet(trigger) || _host.EncounterFought(trigger)) {
                 return;
             }
@@ -355,7 +355,7 @@ namespace BakAgain.World.Hotspots {
                 if (_host.ReadGlobal(scoutKey) == 0) {
                     _host.WriteGlobal(scoutKey, 1);
                     if (_host.RollScouting(trigger)) {
-                        // hotspotevt_scouted_set — success is recorded separately from "a roll was
+                        // SetGlobal5210_5219 — success is recorded separately from "a roll was
                         // spent", because it is what earns the Stealth attempt in the dispatch pass.
                         _host.WriteGlobal(_host.ScoutedFlagKey(index), 1);
                         noInteraction = false; // spotted: stop short, run nothing

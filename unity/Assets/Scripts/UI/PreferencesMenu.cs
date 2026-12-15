@@ -185,7 +185,7 @@ namespace BakAgain.UI {
 
         /// <summary>
         /// OK applied the settings. An opener that closes this screen itself answers true — the
-        /// in-game menu resumes play (MAINMENU.C:240, TASK-854); otherwise OK pops back to the opener.
+        /// in-game menu resumes play (UI_showMainMenu @0x6de78, TASK-854); otherwise OK pops back to the opener.
         /// </summary>
         public Func<bool> Applied { get; set; }
 

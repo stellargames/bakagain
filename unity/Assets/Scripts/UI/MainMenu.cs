@@ -25,7 +25,7 @@ namespace BakAgain.UI {
             _bannerResources = resources;
         }
 
-        /// <summary>V shows the version banner (MAINMENU.C:289-291) — TASK-804.</summary>
+        /// <summary>V shows the version banner (UI_showMainMenu @0x6de78) — TASK-804.</summary>
         public bool OnUnmatchedScancode(int scancode) {
             if (scancode != GameData.Resources.Menu.VersionBanner.Key) {
                 return false;
@@ -54,7 +54,7 @@ namespace BakAgain.UI {
 
         /// <summary>
         /// Starts the menu's theme — <c>UI_showMainMenu</c> @0x6de78 opens with
-        /// <c>audio_music_play(1015)</c>.
+        /// <c>audio_song_sub_1505A(1015)</c>.
         /// </summary>
         /// <remarks>
         /// <b>No restore on the way out from here.</b> Every choice the title screen offers — new

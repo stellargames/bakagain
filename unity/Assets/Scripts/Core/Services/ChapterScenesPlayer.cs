@@ -28,7 +28,7 @@ namespace BakAgain.Core.Services {
         private readonly FullMapView _fullMap;
         private readonly IDialogManager _dialogs;
 
-        /// <summary><c>gmain_cutsc_play_fullmap_scene</c> (GMAIN.C:409) plays record
+        /// <summary><c>gmain_playFullMapCutscene</c> (@0x20fd0) plays record
         /// <c>chapter + 0x186ab5</c>: the chapter's summary over the full map.</summary>
         private const int ChapterSummaryDialogBase = 0x186ab5;
         private readonly CutscenePresenter _presenter;
@@ -113,7 +113,7 @@ namespace BakAgain.Core.Services {
                 await _navigator.Push((IScreen)_view);
                 try {
                     if (intro) {
-                        // The title card plays over 1015, started before it (GMAIN.C:329-332,
+                        // The title card plays over 1015, started before it (playChapterAnimationsAndBook @0x20dd4,
                         // playChapterAnimationsAndBook@0x20e23). The book's CHAPSONG track below
                         // replaces it, unless that is -999 and leaves it playing (TASK-1175).
                         if (_music != null) {
@@ -129,14 +129,14 @@ namespace BakAgain.Core.Services {
                         }
                         ChapterPart part = chapter.Parts[i];
                         // *** THE CHAPTER BOOK OPENS WITH ITS OWN TRACK -- EVEN WHEN THERE IS NO BOOK. ***
-                        // gmain_play_chapter_intro reads CHAPSONG.DAT and starts the song
+                        // playChapterBook reads CHAPSONG.DAT and starts the song
                         // BEFORE showing C<chapter><part>.BOK. Nothing did that here, so the
                         // chapter intros ran on whatever was already playing.
                         //
                         // The loop index IS the original's `part`: it composes the book name as
                         // C + chapter + part, which is why part 1 is C11.BOK and lands at i = 0.
                         //
-                        // gmain_play_chapter_intro starts it before bookview_show, which simply fails
+                        // playChapterBook starts it before displayBook, which simply fails
                         // when the part has no book (chapter 8's close plays 1025 over C82.ADS alone).
                         //
                         // -999 passes straight through — ChapterSongMap.NoChange and
@@ -171,8 +171,8 @@ namespace BakAgain.Core.Services {
         }
 
         /// <summary>
-        /// World-loop exit value 2's scene: <c>gmain_play_chapter_cutscene(chapter, 3, 1)</c>
-        /// (GMAIN.C:756-758). No CHAPTER&lt;n&gt;.ADS has channel 3 (no card, no 1015), part 3 has no
+        /// World-loop exit value 2's scene: <c>playChapterAnimationsAndBook(chapter, 3, 1)</c>
+        /// (_main @0x21645). No CHAPTER&lt;n&gt;.ADS has channel 3 (no card, no 1015), part 3 has no
         /// book and no CHAPSONG entry, so all it shows is C&lt;n&gt;3.ADS -- in the shipped data only
         /// C93, under the archway in chapter 9 (TASK-1175).
         /// </summary>
@@ -188,7 +188,7 @@ namespace BakAgain.Core.Services {
 
         /// <summary>
         /// A finished chapter's Contents replay puts its summary over the full map between the
-        /// opening and the close (GMAIN.C:644-647 → <c>gmain_cutsc_play_fullmap_scene</c>). The
+        /// opening and the close (showTableOfContents @0x210aa → <c>gmain_playFullMapCutscene</c>). The
         /// original draws FULLMAP.SCX with no party marker.
         /// </summary>
         private async UniTask ShowChapterSummaryAsync(int chapterNr) {

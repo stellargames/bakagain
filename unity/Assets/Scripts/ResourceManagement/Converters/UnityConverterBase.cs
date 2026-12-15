@@ -65,7 +65,7 @@ namespace BakAgain.ResourceManagement.Converters {
         /// <remarks>
         /// <b>An actor portrait's palette is partial on purpose.</b> <c>ACT###.PAL</c> defines only
         /// <see cref="ActorFaceCache.FaceRangeFirst"/>..<c>FaceRangeEnd</c>, and
-        /// <c>askabout_actor_spr_blit_pal_swap</c> (canassa <c>SRC/DIALOG/ASKABOUT.C:155-167</c>)
+        /// <c>ShowDialogWithFace</c> (@0x4ab29)
         /// fills every index outside it from the palette the screen has installed. 47 of the 53
         /// shipped <c>ACT*.PAL</c> files are zero out there because the game overwrites it anyway —
         /// so reading the file alone paints the portrait's surround black, which is what

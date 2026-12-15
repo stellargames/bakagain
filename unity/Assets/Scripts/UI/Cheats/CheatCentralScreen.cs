@@ -27,7 +27,7 @@ namespace BakAgain.UI.Cheats {
         /// <summary>DIALOG.SCX's palette (PaletteMapping: DIALOG -&gt; OPTIONS.PAL).</summary>
         private const string Palette = "OPTIONS.PAL";
 
-        /// <summary>The captions' pens: invui_draw_text_aligned_shadow(..., 10, 1).</summary>
+        /// <summary>The captions' pens: DisplayText(..., 10, 1).</summary>
         private const int CaptionPen = 10;
         private const int CaptionShadowPen = 1;
 

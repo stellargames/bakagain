@@ -8,7 +8,7 @@ namespace BakAgain.World.Interaction {
     using GameData.Resources.World;
 
     /// <summary>
-    /// Clicking a building or town gate — <c>wcursor_click_fixedobj_full</c> (WCURSOR.C:259).
+    /// Clicking a building or town gate — <c>handle_Building</c> (@0x76b39).
     /// </summary>
     /// <remarks>
     /// <b>A building is a way IN, not a container.</b> The rules are
@@ -60,7 +60,7 @@ namespace BakAgain.World.Interaction {
             // *** AND "TRAPPED" IS THE FLAG, NOT THE RECORD. *** This passed `hotspot != null`,
             // which pinned every encounter-bearing object to the party's own tile — 28 of the 96
             // that carry encounter data fire no trap and should be clickable from anywhere.
-            // WCURSOR.C:285 tests the subrecord AND the byte inside it.
+            // The original's handle_Building @0x76b39 tests the subrecord AND the byte inside it.
             if (!FixedObjectClick.IsWithinReach(hotspot?.HasHotspotSet ?? false,
                     WorldPlacement.TileOf(bakX), WorldPlacement.TileOf(bakY),
                     WorldPlacement.TileOf(_session.PositionX),
@@ -71,7 +71,7 @@ namespace BakAgain.World.Interaction {
             Audio.MenuSoundService.Instance?.Play(FixedObjectClick.ClickSound);
 
             // *** A SECONDARY CLICK DESCRIBES; IT DOES NOT ENTER. *** The original's gate is
-            // menupage_state_0e7c() != 1 — the poll's "which button", not a mode (see
+            // menu_getButtonClicked() != 1 — the poll's "which button", not a mode (see
             // MenuClickButton). It publishes the object's kind for the message to name and answers
             // with one dialog, so right-clicking a gate tells you what it is and leaves you outside.
             if (!isPrimary) {
@@ -98,14 +98,14 @@ namespace BakAgain.World.Interaction {
                 hotspot != null && hotspot.GdsNumber != 0, flags, eventValue);
 
             // *** THE MESSAGE COMES AFTER THE HOTSPOT, AND A SPRUNG AMBUSH SKIPS IT. ***
-            // WCURSOR.C:297-356: only a record carrying MessageFirstFlag speaks before the hotspot
+            // The original's handle_Building @0x76b39: only a record carrying MessageFirstFlag speaks before the hotspot
             // dispatch (and none shipped does); every other message plays after it, and only when
             // the dispatch let the click go on. Playing it first had the Crystal Grove's dwellings say
             // "finally assured that they were alone, went inside" and then spring their ambush —
             // the original opens straight on "The door burst open".
             bool speaks = dialogId != 0 && outcome != FixedObjectClick.Outcome.NothingToDo;
             if (speaks && (flags & FixedObjectClick.MessageFirstFlag) != 0) {
-                // The early message's refusal drops the hotspot and ends the click (:297-301).
+                // The early message's refusal drops the hotspot and ends the click.
                 if (FixedObjectClick.AnswerCancelsClick(await _dialog.ShowById((int)dialogId))) {
                     return;
                 }
@@ -120,7 +120,7 @@ namespace BakAgain.World.Interaction {
             // *** THE SUB-TILE COMES FROM THE ENCOUNTER RECORD, NOT THE OBJECT. *** Passing the
             // clicked entity's own coordinates looks right and fires the wrong trap, or none.
             if (hotspot != null && hotspot.HasHotspotSet && _fireTrap != null) {
-                // hotspotevt_dispatch_at_point (WCURSOR.C:308-314, :955-962): no trap hotspot at the point says
+                // hotspot_dispatchTypeAtPoint (handle_Building @0x76b39): no trap hotspot at the point says
                 // 154 and stops; a trap that fired, or an armed ambush even when spotted, stops without going on.
                 Hotspots.HotspotService.TrapDispatch trap = _fireTrap(hotspot.HotspotX, hotspot.HotspotY);
                 if (trap == Hotspots.HotspotService.TrapDispatch.NoTrap) {
@@ -132,8 +132,8 @@ namespace BakAgain.World.Interaction {
                 }
             }
 
-            // *** A LOCKED BUILDING RUNS ITS LOCK FIRST. *** WCURSOR.C:331-333: `if (lookupkey != 0)
-            // { if (picklock_screen_run(lookupkey, 2, 0) == 0) goto cleanup; }`, before the message.
+            // *** A LOCKED BUILDING RUNS ITS LOCK FIRST. *** The original's handle_Building @0x76b39: `if (lookupkey != 0)
+            // { if (picklock_openScreenWithBestPicker(lookupkey, 2, 0) == 0) goto cleanup; }`, before the message.
             // Skipping it let Stellan's house (lock 103, Nivek's key only) open in any chapter, and
             // the spy note chapter 6 needs could be taken and lost long before then (forum p169).
             int lockKey = FixedObjectAccess.LockValue(placement);
@@ -141,8 +141,8 @@ namespace BakAgain.World.Interaction {
                 return;
             }
 
-            // *** A NEGATIVE ANSWER CANCELS THE WHOLE CLICK. *** WCURSOR.C:355 is
-            // `if (dialog_play_record(msgId, 0) == -1) goto cleanup;` — no town scene, no
+            // *** A NEGATIVE ANSWER CANCELS THE WHOLE CLICK. *** The original's handle_Building @0x76b39 is
+            // `if (ExecuteDialog(msgId, 0) == -1) goto cleanup;` — no town scene, no
             // inventory, nothing. The refusal leaf says so itself with a `SetReturnValue` of -1,
             // and the armourer is the case in hand: told "Go away! I am very, very busy", the port
             // used to walk into his shop anyway because this result was discarded.
@@ -164,19 +164,19 @@ namespace BakAgain.World.Interaction {
                     return;
 
                 case FixedObjectClick.Outcome.OpensInventory: {
-                    // *** ON THE CLICKED OBJECT'S OWN CONTAINER. *** WCURSOR.C:340/346/370 is
-                    // `cmbinv_inventory_screen_run(actor, 0, 0)` with `actor` the object's record
-                    // from actorspawn_objfixed — so an inn opens on its own shelf, and a container
+                    // *** ON THE CLICKED OBJECT'S OWN CONTAINER. *** The original's handle_Building @0x76b39 is
+                    // `inventoryScreen_run(actor, 0, 0)` with `actor` the object's record
+                    // from GetContainerAtLocation — so an inn opens on its own shelf, and a container
                     // with a shop subrecord IS the shop. Pushing the singleton screen unbound showed
                     // whatever it was last set to: at Tyr-Sog's inn, "What would you like?" opened a
                     // member's pack and no food could be bought (TASK-555).
                     GameData.Resources.Inventory.RuntimeContainer runtime =
                         _session.GetLiveContainerAt(_session.CurrentZone, bakX, bakY);
                     if (runtime != null && _inventoryMenu != null && _navigator != null) {
-                        // No "robbed while away?" here: wcursor_click_fixedobj_full (WCURSOR.C:259-385)
-                        // never calls actorspawn_npc_prox_periodic (TASK-1104).
+                        // No "robbed while away?" here: handle_Building (@0x76b39)
+                        // never calls actor_maybeEmptyStashByExposure (TASK-1104).
                         // The inventory screen writes the container's open event as it comes up, on every
-                        // container with a hotspot subrecord (CMBINV.C:249-254). The chest path writes it too; the zone-3
+                        // container with a hotspot subrecord (inventoryScreen_run @0x546f3). The chest path writes it too; the zone-3
                         // house1 shelf, opened through its dialog (flag 2), sets 7993 only here (TASK-1216).
                         int openEvent = ContainerInteractionHandler.OpenEventKeyOf(
                             _session.GetContainerAt(_session.CurrentZone, bakX, bakY));
@@ -197,7 +197,7 @@ namespace BakAgain.World.Interaction {
 
                 default:
                     // Refused, Locked and MessageOnly have already said their piece, or have nothing
-                    // to say. MessageOnly is WCURSOR.C's cleanup after the message: no warp, no
+                    // to say. MessageOnly is the original game's cleanup after the message: no warp, no
                     // inventory, nothing more (TASK-550).
                     return;
             }
@@ -234,7 +234,7 @@ namespace BakAgain.World.Interaction {
         /// The global the gate argument is published through.
         /// </summary>
         /// <remarks>
-        /// The original writes <c>nEvtArgCount</c> (WCURSOR.C:327-329 for the gate, :379 for the
+        /// The original writes <c>nEvtArgCount</c> (handle_Building @0x76b39 for the gate for the
         /// describe), GameState field +0 = global 30000 = the dialogs' Var 0, which is what 0x60's
         /// arms and the entry messages test. This was 30011, a global nothing reads, so every
         /// building was described by arm 0, "Private residence" (TASK-1123).

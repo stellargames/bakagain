@@ -145,7 +145,7 @@ namespace BakAgain.World.Scenes {
 
         /// <param name="leaving">Run once the player has left, while the location is still on screen
         /// and before any queued teleport: what the world loop's dispatch pass does after the town
-        /// returns (the gate's post key and the step's time, HOTSPOT.C:643-646 and WORLDLP.C:191-198).
+        /// returns (the gate's post key and the step's time, the original's townTrigger_phase2 @0x7455b and the original's MainGameLoop @0x6c1da).
         /// Not run for a loop a load or a newer run has abandoned.</param>
         public async UniTask RunAsync(int sceneNumber, int sub, Action leaving = null) {
             // A high byte on the number IS the sub-scene letter, and it overrides the argument —
@@ -165,16 +165,16 @@ namespace BakAgain.World.Scenes {
             IsOpen = true;
 
             // *** A LOCATION PLAYS ITS OWN SONG AND HANDS THE WORLD'S BACK ON THE WAY OUT. ***
-            // GDS_RunScene queries the playing track on entry (TOWNSCN.C:329), plays each sub-scene's
+            // GDS_RunScene queries the playing track on entry (@0x4de9d), plays each sub-scene's
             // song when it has one (368-371, see ShowAsync), and restores the queried track when the
             // loop ends (671). A letter whose Song is 0 keeps whatever is already playing (TASK-512).
             int trackBefore = await PlayTrackAsync(GameData.Resources.Audio.MusicPlayback.QueryOnly);
 
             int next = sub;
-            // *** ONLY ARRIVING FADES; A SUB-SCENE CUTS. *** fadeFlag starts at 1 (TOWNSCN.C:325), is
-            // tested at :376 and cleared at :398 after the first scene's fade-in, so every later scene
+            // *** ONLY ARRIVING FADES; A SUB-SCENE CUTS. *** fadeFlag starts at 1 (GDS_RunScene @0x4de9d), is
+            // tested and cleared after the first scene's fade-in, so every later scene
             // of the visit (and a temple teleport's destination scene) is presented with a plain
-            // screen_frame_present (:409): the new picture and its description at once. The owner
+            // MouseUpdateCursorImage : the new picture and its description at once. The owner
             // chose that cut for the remake on 2026-10-21; TASK-214's fades stay for the world.
             bool cut = false;
             bool left = false;
@@ -187,7 +187,7 @@ namespace BakAgain.World.Scenes {
                         return;
                     }
                     cut = true;
-                    // TOWNSCN.C:384-392: a hotspot flagged to run on arrival is the action, with no
+                    // The original's GDS_RunScene @0x4de9d: a hotspot flagged to run on arrival is the action, with no
                     // click (Queen's Row opens on Ivan's conversation). PresentAsync left the
                     // description out for it; the hotspot's own redraw puts it up afterwards.
                     if (_loader.ArrivalHotspot(scene) is int arrival) {
@@ -207,8 +207,8 @@ namespace BakAgain.World.Scenes {
             } finally {
                 if (generation == _generation) {
                     // The town has returned into the world loop's dispatch pass, which finishes the
-                    // step there and then, with the town still on screen (WORLDLP.C:191-198) — before
-                    // the next pass moves any queued teleport (:94-95).
+                    // step there and then, with the town still on screen (MainGameLoop @0x6c1da) — before
+                    // the next pass moves any queued teleport.
                     try {
                         leaving?.Invoke();
                     } catch (Exception e) {
@@ -216,10 +216,10 @@ namespace BakAgain.World.Scenes {
                     }
 
                     // *** LEAVING FADES, ONCE, AND A TELEPORT MOVES UNDER IT. *** The loop exit
-                    // raises g_nSceneReloadPending (TOWNSCN.C:680). The world loop's next pass moves
-                    // a queued teleport first (WORLDLP.C:94-95, modalscreen_pending_scene_trans,
-                    // MODALSCR.C:51-92) and only then fades out from the town, repaints the world at
-                    // wherever the party now is, and fades in (WORLDLP.C:102-139): one fade, and the
+                    // raises g_nSceneReloadPending (GDS_RunScene @0x4de9d). The world loop's next pass moves
+                    // a queued teleport first (MainGameLoop @0x6c1da, ProcessTeleportation,
+                    // @0x4ebe7) and only then fades out from the town, repaints the world at
+                    // wherever the party now is, and fades in (MainGameLoop @0x6c1da): one fade, and the
                     // destination is what fades in.
                     // TAKEN BEFORE THE HUD COMES BACK: the restored travel screen pumps the world
                     // loop (GameFlow.PumpWorldLoop), which drains a waiting move by itself, fire-
@@ -227,9 +227,9 @@ namespace BakAgain.World.Scenes {
                     // this fade-in, the zone torn down and rebuilt on screen, and the step charged
                     // after it (measured at the Krondor sewer door, TASK-906 item 3).
                     GameData.Resources.Location.Location destination = left ? _teleport?.TakeLocation() : null;
-                    // The music first, then the fade: audio_music_play(savedMusic) blocks through the
-                    // town song's fade before the world loop fades the screen (TOWNSCN.C:671, then
-                    // WORLDLP.C:102-139; TASK-1110).
+                    // The music first, then the fade: audio_song_sub_1505A(savedMusic) blocks through the
+                    // town song's fade before the world loop fades the screen (GDS_RunScene @0x4de9d, then
+                    // The original's MainGameLoop @0x6c1da; TASK-1110).
                     await PlayTrackAsync(trackBefore);
                     await Fade.FadeOutAsync();
                     try {
@@ -324,8 +324,8 @@ namespace BakAgain.World.Scenes {
                 return null;
             }
 
-            // The town's song before the screen fades: audio_music_play blocks through the old track's
-            // fade (TOWNSCN.C:368-379; TASK-1110). Not before the first frame of a scene that cuts.
+            // The town's song before the screen fades: audio_song_sub_1505A blocks through the old track's
+            // fade (GDS_RunScene @0x4de9d; TASK-1110). Not before the first frame of a scene that cuts.
             if (scene.Song > 0) {
                 await PlayTrackAsync(scene.Song);
             }
@@ -349,10 +349,10 @@ namespace BakAgain.World.Scenes {
             }
 
             // *** DARK FIRST, THEN EVERYTHING ELSE (TASK-904). *** The original's order is
-            // TOWNSCN.C:378-404: fade out, clear, play the idle animation, paint the description
+            // The original's GDS_RunScene @0x4de9d: fade out, clear, play the idle animation, paint the description
             // bubble WHILE THE PALETTE IS STILL BLACK, then fade in — so the description arrives with
             // the picture and is never seen over the world. (It plays the ENTRY script before its
-            // fade-out, :356, but that script only loads — see ResolveTagsAsync — and measured at
+            // fade-out, but that script only loads — see ResolveTagsAsync — and measured at
             // LaMut nothing of the town shows before the screen goes black.)
             // Starting the animation before this fade let its onHeld paint "In many ways the town
             // looked like..." over the travel view for the whole fade-out, and on a sub-scene put
@@ -362,7 +362,7 @@ namespace BakAgain.World.Scenes {
             //
             // *** A SUB-SCENE CUTS INSTEAD (owner, 2026-10-21). *** The same build runs under a
             // still of the frame on screen, which is dropped in one frame once the new picture and
-            // its description are both up: the original's single screen_frame_present (TOWNSCN.C:409)
+            // its description are both up: the original's single MouseUpdateCursorImage (GDS_RunScene @0x4de9d)
             // after painting both. No black frame, and no frame of one without the other.
             if (cut) {
                 // Under the still, the page a hotspot left drawn (TASK-914) goes: the new picture
@@ -373,7 +373,7 @@ namespace BakAgain.World.Scenes {
                     return PresentAsync(scene, tags, sceneNumber, sub);
                 });
             } else {
-                // The scene loop's own fade, step 4 (TOWNSCN.C:377, :404), not the world's.
+                // The scene loop's own fade, step 4 (GDS_RunScene @0x4de9d), not the world's.
                 await Fade.FadeOutAsync(BakAgain.UI.Navigation.ScreenFade.LocationDurationSeconds);
                 dialogs?.ClearDialog(); // a page the way in left drawn (BuildingInteractionHandler) goes under the black
                 try {
@@ -434,7 +434,7 @@ namespace BakAgain.World.Scenes {
             // picture: every script clears the dialog panel as it ends. After the hotspots, so
             // their build (which clears the stage) cannot wipe the sign off it.
             // The SCENE, not the screen's binding: see LocationScreen.ShowSceneDescriptionAsync.
-            // Not when a hotspot runs on arrival (TOWNSCN.C:393): the scene opens on its dialog.
+            // Not when a hotspot runs on arrival (GDS_RunScene @0x4de9d): the scene opens on its dialog.
             UniTask described = _loader.ArrivalHotspot(scene) != null
                 ? held.Task
                 : held.Task.ContinueWith(() => _screen?.ShowSceneDescriptionAsync(scene) ?? UniTask.CompletedTask);
@@ -456,9 +456,9 @@ namespace BakAgain.World.Scenes {
         /// before its dialog, or the idle one, which puts the scene back afterwards.
         /// </summary>
         /// <remarks>
-        /// <b>The keeper leaves the counter while you talk to him.</b> TOWNSCN.C:462 plays the
+        /// <b>The keeper leaves the counter while you talk to him.</b> the original's GDS_RunScene @0x4de9d plays the
         /// hotspot's animation channel (<see cref="GdsHotspot.AnimationSceneId"/>) before its dialog,
-        /// and the loop tail replays the idle one (:630). TVRN2's "BW-SUMANI GONE" and "BW-DUBAL
+        /// and the loop tail replays the idle one. TVRN2's "BW-SUMANI GONE" and "BW-DUBAL
         /// GONE" are the Blue Wheel drawn without the man you are talking to, who is the speaker
         /// on the dialog instead (TASK-981). Like the first show, the picture needs the entry script
         /// that loads it before the one that draws it (see ResolveTagsAsync). A no-op when that

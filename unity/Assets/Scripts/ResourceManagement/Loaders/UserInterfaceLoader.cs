@@ -105,7 +105,7 @@ namespace BakAgain.ResourceManagement.Loaders {
         /// <b>For screens where an entry's CELL matters, not its id.</b> SHOOT.DAT ships eight
         /// quarrel buttons over four positions and the original repacks which id sits in which cell
         /// per actor, so the shoot menu has to know the authored cell order to move them —
-        /// <c>combat_arena_menu_find_item_page</c> reads the page straight off the entry's index.
+        /// <c>combat_arena_menu_find_item_page?</c> reads the page straight off the entry's index.
         /// Deriving that order from the ids instead (sorting them, or assuming a run) is exactly the
         /// mistake <see cref="GameData.Resources.Combat.CombatMenuSlots.PageOfSlot"/> documents.
         ///
@@ -279,7 +279,7 @@ namespace BakAgain.ResourceManagement.Loaders {
         /// <summary>
         /// A REQ entry's left click, with or without Shift. UI Toolkit's default filter wants the modifiers
         /// exactly, none, so a plain Clickable dropped Shift+click: a Swing on a foe (TASK-1022) and the
-        /// portrait's character sheet (WORLDLP.C:359-364) both read Shift on the click. The handlers read
+        /// portrait's character sheet (MainGameLoop @0x6c1da) both read Shift on the click. The handlers read
         /// Shift themselves; this only lets the click through (Linux dev build, 2026-11-05).
         /// </summary>
         internal static Clickable PrimaryClickable(System.Action clicked) {
@@ -324,8 +324,8 @@ namespace BakAgain.ResourceManagement.Loaders {
             entry.PressSound ?? entry.ReleaseSound;
 
         /// <summary>
-        /// Whether an entry takes part in keyboard/gamepad navigation. menupage_navigate (canassa
-        /// MENUPAGE.C:222-311) gates on <c>wEnable_gate</c> — which the extractor emits as
+        /// Whether an entry takes part in keyboard/gamepad navigation. menu_navigateFocus
+        /// (@0x2c50b) gates on <c>wEnable_gate</c> — which the extractor emits as
         /// <see cref="UiElement.Disabled"/> — and never on the draw flag.
         ///
         /// <para><see cref="UiElement.Visible"/> IS that draw flag ("0 = skipped by menu_drawEntry,
@@ -420,7 +420,7 @@ namespace BakAgain.ResourceManagement.Loaders {
 
         /// <summary>The offset from an entry's own face to its highlighted one.</summary>
         /// <remarks>
-        /// <c>widget_menu_draw</c> blits <c>sprite_base + hover</c>, so the second frame of the
+        /// <c>menu_type_3_4</c> blits <c>sprite_base + hover</c>, so the second frame of the
         /// pair is the highlight — <c>menu_type_3_4</c> @0x2b898's four states are +0 on, +1
         /// on-hovered, +2 off, +3 off-hovered. <see cref="AddImageButton"/>'s pointer handlers
         /// already use it for hover; <see cref="SetEntryHeld"/> uses it for the other thing that
@@ -492,7 +492,7 @@ namespace BakAgain.ResourceManagement.Loaders {
         /// Only the runtime override used to stop the mouse; an entry the DATA ships disabled still
         /// took clicks. The field cast screen's four combat school stones (REQ_CAST disables them) then
         /// switched the ring to a combat school outside a fight, which the original cannot do
-        /// (CSPELL.C:2236-2276 only sees actions the page hit-tests).
+        /// (UI_Cast_Spell @0x69a97 only sees actions the page hit-tests).
         /// </remarks>
         private bool TakesClicks(UiElement entry) =>
             TakesClicks(entry, _gated.Contains(entry.ActionId),
@@ -533,8 +533,8 @@ namespace BakAgain.ResourceManagement.Loaders {
         /// Switch an entry off, or back on — the runtime half of the enable gate.
         /// </summary>
         /// <remarks>
-        /// <b>A gated widget does not dim; it wears a different sprite.</b> <c>widget_menu_draw</c>
-        /// (canassa <c>UI/WIDGET.C:253</c>) is
+        /// <b>A gated widget does not dim; it wears a different sprite.</b> <c>menu_type_3_4</c>
+        /// (<c>menu_type_3_4</c> @0x2b898) is
         /// <c>if (wEnable_gate != 0) { blit(0x32); return; }</c> — the entry's own IconBase is never
         /// reached, and neither is the hover frame. <see cref="DisabledButtonIcon"/> is that sprite,
         /// BICONS1#25, the bare stone disc.
@@ -590,7 +590,7 @@ namespace BakAgain.ResourceManagement.Loaders {
         /// flag), and <b>-1 is the sentinel for "this entry has no icon"</b> — so -1 + 1 landed on
         /// icon 0, which is a real sprite. A screen that had deliberately cleared a button got a
         /// face back the moment the pointer crossed it: the picklock screen's Use stone, which
-        /// INVENTOR.C leaves bare because neither of its two meanings applies to a lock, grew a
+        /// the original game leaves bare because neither of its two meanings applies to a lock, grew a
         /// small arrow on hover (TASK-585).
         ///
         /// <para>The leave path never had this problem — <see cref="LiveFaceIcon"/> feeds
@@ -604,9 +604,9 @@ namespace BakAgain.ResourceManagement.Loaders {
         /// release or when the pointer leaves.
         /// </summary>
         /// <remarks>
-        /// menupage_draw_entries passes <c>(entry == g_pMenuPressAnchor) ? g_wMenuDragSubMode : 0</c>
-        /// (MENUPAGE.C:168-169), and the poll sets the anchor only while the button is down on the
-        /// entry (MENUPAGE.C:438-491). This used to light on hover; the original's combat shield
+        /// menu_drawElements passes <c>(entry == g_pMenuPressAnchor) ? g_wMenuDragSubMode : 0</c>
+        /// (menu_drawElements @0x2c3ee), and the poll sets the anchor only while the button is down on the
+        /// entry (menu_resolveHoverAndClick @0x2c97f). This used to light on hover; the original's combat shield
         /// stays on its plain face under the pointer. Trickle-down so a Clickable, which captures
         /// and stops the press, does not hide it.
         /// </remarks>
@@ -623,7 +623,7 @@ namespace BakAgain.ResourceManagement.Loaders {
         public const string TextButtonPressedClass = "text-button--pressed";
 
         /// <summary>
-        /// A TextButton's press look: <c>widget_draw_text_button</c> with <c>pressed</c> set (WIDGET.C:351-403),
+        /// A TextButton's press look: <c>menu_type_6_8</c> with <c>pressed</c> set (@0x2bb99),
         /// lit by the same press anchor as an image button's +1 face; never while gated.
         /// </summary>
         internal static void RegisterTextPressFace(VisualElement button, System.Func<bool> gated) =>
@@ -774,7 +774,7 @@ namespace BakAgain.ResourceManagement.Loaders {
 
         /// <summary>The blank stone face every disabled ImageButton wears.</summary>
         /// <remarks>
-        /// <c>widget_menu_draw</c> blits this sprite and returns as soon as the entry's enable gate
+        /// <c>menu_type_3_4</c> blits this sprite and returns as soon as the entry's enable gate
         /// is set, so it replaces the icon rather than overlaying it.
         /// </remarks>
         public const int DisabledButtonIcon = 0x32;
@@ -791,7 +791,7 @@ namespace BakAgain.ResourceManagement.Loaders {
         /// <param name="gated">
         /// Whether the SCREEN has switched this entry off since the panel was built — see
         /// <see cref="SetEntryGate"/>. The authored <c>Disabled</c> field and a runtime gate are the
-        /// same gate to <c>widget_menu_draw</c>; they differ only in who set it.
+        /// same gate to <c>menu_type_3_4</c>; they differ only in who set it.
         /// </param>
         public static int FaceIcon(UiElement entry, int baseIcon, bool gated) =>
             gated || (entry != null && entry.Disabled != 0) ? DisabledButtonIcon : baseIcon;
@@ -1173,7 +1173,7 @@ namespace BakAgain.ResourceManagement.Loaders {
             // the original's draw/hit split gives it.
             if (PaintsFace(menuEntry, hitTestOnly)) {
                 // *** A DISABLED IMAGEBUTTON WEARS THE BLANK STONE, NOT ITS OWN ICON. ***
-                // widget_menu_draw (canassa UI/WIDGET.C:253) is `if (enable_gate) { blit(0x32);
+                // menu_type_3_4 (@0x2b898) is `if (enable_gate) { blit(0x32);
                 // return; }` — the entry's IconBase is never reached, and there is no hover frame
                 // because the hit-test is skipped too.
                 //

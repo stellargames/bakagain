@@ -24,7 +24,7 @@ namespace BakAgain.World.Collision {
         /// which matters because saves interoperate.
         ///
         /// <para><b>The index is the WLD file order, and that is only the original's order at high
-        /// detail.</b> <c>czone_load_actors</c> reads the file in order but DROPS kind-5 shapes on a
+        /// detail.</b> <c>LoadTzzxxyy.WLD</c> reads the file in order but DROPS kind-5 shapes on a
         /// throttle sized by the detail preference (&gt;1 keeps 300, 1 keeps 5, 0 keeps 2 between
         /// drops), and every drop shifts the indices after it. At detail &gt; 1 the throttle is 300
         /// and the file is capped at 300 records, so nothing is ever dropped and index == file
@@ -58,8 +58,8 @@ namespace BakAgain.World.Collision {
     /// FILTER.DAT candidate gate. Answers "what is the ground at this point, and may the party
     /// stand on it".
     ///
-    /// <para>Faithful to <c>proxscan_run</c> + <c>proximity_scan_list</c> +
-    /// <c>worldmove_probe_walkable_at</c> (IDA <c>CheckMoveDestination</c> @0x72333). See
+    /// <para>Faithful to <c>cullTileItemsByDrawDistance</c> + <c>testCollisionInWorldItemList</c> +
+    /// <c>CheckMoveDestination</c> (<c>CheckMoveDestination</c> @0x72333). See
     /// docs/specs/collision-system.md §2. Deliberately free of UnityEngine so the whole gate is
     /// unit-testable.</para>
     ///
@@ -87,7 +87,7 @@ namespace BakAgain.World.Collision {
             Placements = records;
             _records = new List<ProximityRecord>(records.Count);
             foreach (ProximityRecord record in records) {
-                // proximity_check_index bails on `!zone->bVertex_count` before anything else, so a
+                // testCollisionForWorldItem bails on `!zone->bVertex_count` before anything else, so a
                 // record whose entity owns no GID regions can never be a hit. Dropping them here is
                 // what makes chests, trees, signposts and corpses non-obstacles (spec §2.6) and keeps
                 // the per-probe scan to the ~15% of entries that carry collision polygons.
@@ -198,7 +198,7 @@ namespace BakAgain.World.Collision {
 
         /// <summary>
         /// Rebuild the candidate list for a party standing at <paramref name="partyX"/>/<paramref
-        /// name="partyY"/> — the original does this once per frame in <c>proxscan_full</c>, so every
+        /// name="partyY"/> — the original does this once per frame in <c>proxScan_buildVisibleListFull</c>, so every
         /// probe of one move step sees the same list. FILTER.DAT thresholds are read for
         /// <paramref name="detailLevel"/>; <c>-1</c> excludes the type outright and <c>1</c> includes
         /// it at any distance (which is why terrain kinds 0-3 are always collidable and the graphics
@@ -245,7 +245,7 @@ namespace BakAgain.World.Collision {
         }
 
         /// <summary>
-        /// The entity a pit drops the party onto — <c>proxscan_paged_find_next_type0f</c>.
+        /// The entity a pit drops the party onto — <c>proxScan_visibleListReverseIter</c>.
         /// </summary>
         /// <remarks>
         /// <b>The LAST pit in range, not the nearest and not the first.</b> The original scans its
@@ -316,8 +316,8 @@ namespace BakAgain.World.Collision {
 
         /// <summary>
         /// Record every automap-worthy entity the party is currently close to, faithful to the
-        /// <c>worldframe_enc_rec_prox</c> call the original makes from inside its proximity scan
-        /// (canassa R3D/VIS/PROXSCAN.C, both sweeps).
+        /// <c>markDungeonTileSeen</c> call the original makes from inside its proximity scan
+        /// (the original, both sweeps).
         ///
         /// <para>Returns how many marks were <b>written</b>, not how many were NEW:
         /// <see cref="EncounterVisitTable.MarkSeen"/> ORs the bit in and returns true whether or not
@@ -370,7 +370,7 @@ namespace BakAgain.World.Collision {
         }
 
         /// <summary>
-        /// <c>vislist_sort</c> (canassa R3D/VIS/VISLIST.C). Every <c>proxscan_full</c> call site in
+        /// <c>depthSortVisibleItems</c>. Every <c>proxScan_buildVisibleListFull</c> call site in
         /// the original sorts the visible list immediately afterwards, and the collision scan reads
         /// that same sorted list — so this ordering is part of the collision behaviour, not just of
         /// rendering.
@@ -467,7 +467,7 @@ namespace BakAgain.World.Collision {
             return TryScan(x + dx, y + dy, out kind, out groundZ) && IsWalkableKind(kind);
         }
 
-        // proximity_point_test
+        // testGidPolygonHit
         private static bool TryHit(ProximityRecord record, long dx, long dy, out int kind, out int groundZ) {
             kind = 0;
             groundZ = 0;

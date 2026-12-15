@@ -25,7 +25,7 @@
     color: var(--ui-parchment); text-shadow: 0 2px 0 var(--ui-shadow); }
 .enhanced-plate:hover { background-color: var(--ui-surface-lit); }
 
-/* A held TextButton: widget_draw_text_button with `pressed` (WIDGET.C:351-403). Fill pen 0x0b, the
+/* A held TextButton: menu_type_6_8 with `pressed` (@0x2bb99). Fill pen 0x0b, the
    outline (top/right) pen 1 and the edge (left/bottom) pen 4 swapped, label pen 6 over shadow pen 1.
    Pens read from OPTIONS.PAL (TASK-1000, GitHub #3). */
 .text-button.text-button--pressed {
@@ -64,8 +64,8 @@
 }
 
 /* An already-asked keyword topic. NOT a dimmed button: the original builds it as widget type 8,
-   which shares widget_draw_text_button with type 6 and differs only in the UNPRESSED branch —
-   textColor 0x0a -> 1 and the drop shadow dropped (WIDGET.C:373-376). Same chrome, same fill, same
+   which shares menu_type_6_8 with type 6 and differs only in the UNPRESSED branch —
+   textColor 0x0a -> 1 and the drop shadow dropped (menu_type_6_8 @0x2bb99). Same chrome, same fill, same
    edges. Pressed ignores the type entirely, which is why an asked topic still presses normally and
    stays clickable. --ui-parchment is pen 0x0a and --ui-shadow pen 1, as .text-button's own pairing
    shows. */

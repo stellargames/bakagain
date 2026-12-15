@@ -82,7 +82,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>The container's items against its capacity (owner, TASK-944), on its picture: the
         /// loot's columns leave no free corner (TASK-1262). The capacity binds long before 28 slots do: a container whose
-        /// <c>itemCount == itemCapacity</c> refuses outright (CMBINV.C:633), and bodies hold 2-8.</summary>
+        /// <c>itemCount == itemCapacity</c> refuses outright (canItemFitInContainer @0x551ec), and bodies hold 2-8.</summary>
         private void ShowLootCount() {
             VisualElement window = _enhanced.ContainerWindow;
             if (window == null) {

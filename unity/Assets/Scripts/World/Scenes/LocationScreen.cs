@@ -132,20 +132,20 @@ namespace BakAgain.World.Scenes {
             RestockBardingFund();
         }
 
-        /// <summary>wFlags bit that says this scene records a visit — TOWNSCN.C:364.</summary>
+        /// <summary>wFlags bit that says this scene records a visit — the original's GDS_RunScene @0x4de9d.</summary>
         private const int SceneVisitedGateBit = 0x80;
 
-        /// <summary>The low bits of wFlags carrying the town index — TOWNSCN.C:366.</summary>
+        /// <summary>The low bits of wFlags carrying the town index — the original's GDS_RunScene @0x4de9d.</summary>
         private const int SceneVisitedIndexMask = 0x7f;
 
         /// <summary>
-        /// Record that the party has been here — <c>TOWNSCN.C</c>:364-367, the entry block that also
+        /// Record that the party has been here — the original's GDS_RunScene @0x4de9d, the entry block that also
         /// starts the scene's music:
         /// <code>
         /// if ((g_pCurrentTownScene->wFlags &amp; 0x80) != 0)
-        ///     gstate_event_write(TOWN_VISITED(g_pCurrentTownScene->wFlags &amp; 0x7f), 1);
+        ///     SetValue(TOWN_VISITED(g_pCurrentTownScene->wFlags &amp; 0x7f), 1);
         /// </code>
-        /// with <c>#define TOWN_VISITED(idx) ((idx) + 6480)</c> (GSTATE.H:79).
+        /// with <c>#define TOWN_VISITED(idx) ((idx) + 6480)</c>.
         /// </summary>
         /// <remarks>
         /// <b>*** THE 0x80 BIT IS A GATE, NOT PART OF THE INDEX. ***</b> The temples carry 129-138
@@ -161,7 +161,7 @@ namespace BakAgain.World.Scenes {
         /// teleport subsystem was unreachable. Measured inside GDS70B (temple 2) with 6481-6492 all
         /// clear after two temples had been walked into. TASK-561.</para>
         ///
-        /// <para>Towns and temples share the one flag table — <c>MODALSCR.C</c>:183/222 builds the
+        /// <para>Towns and temples share the one flag table — the original's UI_teleportation @0x4ee7e builds the
         /// rift map's pins from the same <c>TOWN_VISITED</c> reads — which is why this is written
         /// for every scene that carries the bit, not only for temples.</para>
         /// </remarks>
@@ -180,7 +180,7 @@ namespace BakAgain.World.Scenes {
         /// Refills the scene container's barding fund once per chapter, as the scene loads.
         /// </summary>
         /// <remarks>
-        /// TOWNSCN.C:146-161, <c>townscene_load</c>'s tail: without it a tavern played dry stayed dry
+        /// The original's gds_loadSceneFile @0x4d878, <c>gds_loadSceneFile</c>'s tail: without it a tavern played dry stayed dry
         /// for the rest of the game (TASK-527). Flushed through <c>Dirty</c>, the engine's
         /// <c>needsFlush</c>, so the refill and its chapter stamp reach the save.
         /// </remarks>
@@ -228,7 +228,7 @@ namespace BakAgain.World.Scenes {
             // raised after the bind now (TASK-904), but a location whose layout fails to load is
             // never bound at all.
             scene ??= _scene;
-            // The loop tail's idle replay (TOWNSCN.C:630): a hotspot may have drawn the scene
+            // The loop tail's idle replay (GDS_RunScene @0x4de9d): a hotspot may have drawn the scene
             // without its keeper. A no-op when the idle picture is already the one up.
             if (scene != null && ResolveOptional<LocationScenePlayer>() is { } player) {
                 await player.ShowAnimationAsync(scene, scene.IdleAnimationTag);
@@ -249,7 +249,7 @@ namespace BakAgain.World.Scenes {
             await _dialogs.DisplayEntry(sign == null
                 ? play
                 : new DialogPlay(entry.WithText(description), play.Slots, play.Context, play.Dialog, play.Pushed));
-            // The original paints the description into the scene (TOWNSCN.C:216): the hotspots under
+            // The original paints the description into the scene (gds_drawExamineTextInScene @0x4dbcb): the hotspots under
             // it stay live. GDS6A's exit covers the whole text strip, and a pickable panel left the
             // party unable to leave Romney at the start of chapter 3.
             _dialogs.LetClicksThroughPanel();
@@ -304,7 +304,7 @@ namespace BakAgain.World.Scenes {
             }
 
             await Examine(hotspot).AsTask();
-            // needRefresh (TOWNSCN.C:452, :624-631): the location says what it is again afterwards.
+            // needRefresh (GDS_RunScene @0x4de9d): the location says what it is again afterwards.
             // Not on a location torn down meanwhile: its description would outlive it.
             if (isActiveAndEnabled) {
                 await ShowSceneDescriptionAsync();
@@ -321,8 +321,8 @@ namespace BakAgain.World.Scenes {
         /// location blank with unboxed text on it.
         /// </remarks>
         private async UniTask Examine(GdsHotspot hotspot) {
-            // TOWNSCN.C:426-437: the right-click arm loads the scene's repair mask into Var 18 BEFORE
-            // the examine dialog, as the primary arm does at :475. Six menders' 1800039 branch on it.
+            // The original's GDS_RunScene @0x4de9d: the right-click arm loads the scene's repair mask into Var 18 BEFORE
+            // the examine dialog, as the primary arm does. Six menders' 1800039 branch on it.
             if (GdsSceneInteraction.ExaminePublishesRepairCategories) {
                 PublishRepairCategories();
             }
@@ -352,7 +352,7 @@ namespace BakAgain.World.Scenes {
 
         /// <summary>
         /// An in-scene description is up: the hotspots take no click. The original runs no menu while
-        /// it waits (TOWNSCN.C:449 blocks in <c>townscene_cursor_wait_for_drag</c>), so the click that
+        /// it waits (GDS_RunScene @0x4de9d blocks in <c>gds_waitToDismissExamineText</c>), so the click that
         /// ends a description never reaches the hotspot under it — the bottom strip's exit included
         /// (TASK-856).
         /// </summary>
@@ -376,7 +376,7 @@ namespace BakAgain.World.Scenes {
             if (stage == null) {
                 return;
             }
-            // dialog_draw_speech_bubble — the speaker's name pill (TOWNSCN.C:213).
+            // dialog_DrawNameBubble — the speaker's name pill (gds_drawExamineTextInScene @0x4dbcb).
             var holder = new VisualElement {
                 name = SignName,
                 pickingMode = PickingMode.Ignore,
@@ -449,8 +449,8 @@ namespace BakAgain.World.Scenes {
                 return;
             }
             Vector2 start = _pointer.ScreenPosition;
-            // Any key but the arrows ends it too: dialog_poll_arrow_or_button returns every
-            // scancode except the four arrows and NumLock/ScrollLock (DIALOG.C:161-171), which the
+            // Any key but the arrows ends it too: PollDialogInput returns every
+            // scancode except the four arrows and NumLock/ScrollLock (PollDialogInput @0x48298), which the
             // input adapter already drops (TASK-1113). Activate, Cancel and Skip are those keys.
             bool keyed = false;
             var keys = new UI.InputCore.ActionLayer("location-description",
@@ -478,7 +478,7 @@ namespace BakAgain.World.Scenes {
             } finally {
                 UI.InputCore.UiDriver.Stack?.Remove(keys);
             }
-            // dialog_input_wait_release (TOWNSCN.C:243): the ending click is swallowed. Hold until the
+            // WaitForAnyKeyOrButton (gds_waitToDismissExamineText @0x4dc6e): the ending click is swallowed. Hold until the
             // buttons are up, plus a frame so the hotspot's Clickable sees its release while the
             // description still owns the input.
             while (this != null && isActiveAndEnabled && (_pointer.Primary.IsDown || _pointer.Secondary.IsDown)) {
@@ -494,7 +494,7 @@ namespace BakAgain.World.Scenes {
             if (hotspot == null) {
                 // *** ACTION 1 IS "LEAVE SCENE", AND IT ARRIVES HERE ALREADY. *** MenuLayerHost
                 // maps cancel to PrimaryAction(CancelActionId = 1), which is the same 1 the
-                // original's menupage_run answers when a click lands on no hotspot. Dropping it
+                // original's menu_pollInput answers when a click lands on no hotspot. Dropping it
                 // silently is what trapped the party in the Oracle of Aal (GDS40L): its only
                 // hotspot is the consultation dialog, its way back is the SCENE's NextSceneLetter,
                 // and nothing invoked it. Four shipped scenes have no exit hotspot at all.
@@ -508,8 +508,8 @@ namespace BakAgain.World.Scenes {
             PublishVisitCount(GdsSceneInteraction.HotspotIndexFor(menuEntryActionId));
 
             int outcome = hotspot.ActionCode;
-            // *** A HOTSPOT DIALOG THAT QUEUES A TELEPORT ENDS THE LOCATION. *** TOWNSCN.C:460
-            // snapshots abTeleportRecord[0] before dialog_play_record and :510 compares it after:
+            // *** A HOTSPOT DIALOG THAT QUEUES A TELEPORT ENDS THE LOCATION. *** The original's GDS_RunScene @0x4de9d
+            // snapshots abTeleportRecord[0] before ExecuteDialog compares it after:
             // a changed id (and not the 0xff "none" marker) sets exitFlag, so the loop closes and
             // ProcessTeleportation moves the party. Without it Krondor's sewer door queued the
             // move and the town scene carried on drawing over a party already in zone 11.
@@ -517,23 +517,23 @@ namespace BakAgain.World.Scenes {
             bool dialogQueuedATeleport = false;
             if (GdsSceneInteraction.ShowsActionDialogFirst(hotspot)) {
                 // *** THE SHOPKEEPER'S LINE BRANCHES ON WHAT HIS MENDER CAN FIX. ***
-                // TOWNSCN.C:566 loads bInvreq_arg_x — the shop block's repair-category mask — into
-                // lEvtArgAuxValue before dialog_play_record, and dialog 1800038 dispatches on it as
+                // The original's GDS_RunScene @0x4de9d loads bInvreq_arg_x — the shop block's repair-category mask — into
+                // lEvtArgAuxValue before ExecuteDialog, and dialog 1800038 dispatches on it as
                 // Var 18: 1 "sharpens swords", 2 "fixes armor", 4 "repairs crossbows", and the sums.
                 // Its DEFAULT arm has no text and no branches, so leaving the global unwritten made
                 // the whole exchange silent and dropped the player straight into the screen.
                 PublishRepairCategories();
-                // *** THE HOUSE'S FUND IS LENT TO THE DIALOG AND TAKEN BACK. *** TOWNSCN.C:467-508
-                // loads it out of the speaking actor before dialog_play_record and writes it back
+                // *** THE HOUSE'S FUND IS LENT TO THE DIALOG AND TAKEN BACK. *** The original's GDS_RunScene @0x4de9d
+                // loads it out of the speaking actor before ExecuteDialog and writes it back
                 // clamped afterwards, which is how a sub-action moves money the establishment owes
                 // without having any handle on the container. Bracketing the one place a location
                 // plays a hotspot dialog is the same seam.
                 LoadEstablishmentFund();
-                // TOWNSCN.C:462: the actor's own animation first — the keeper leaves the picture,
+                // The original's GDS_RunScene @0x4de9d: the actor's own animation first — the keeper leaves the picture,
                 // he is the one talking now (TASK-981). ShowSceneDescriptionAsync puts him back.
                 await PlayHotspotAnimationAsync(hotspot);
-                // *** THE SIGN GOES WITH THE PICTURE THE HOTSPOT REPLAYS. *** TOWNSCN.C:462 plays the
-                // actor's animation channel before the dialog, and townscene_anim_channel_play_sync
+                // *** THE SIGN GOES WITH THE PICTURE THE HOTSPOT REPLAYS. *** The original's GDS_RunScene @0x4de9d plays the
+                // actor's animation channel before the dialog, and playAnimationScene
                 // opens with a full-screen copy of the clean picture — the sign bubble drawn over it
                 // is gone, so a speaker's name plate never sits on "The Black Sheep Tavern". The
                 // loop tail's description redraw below puts it back. TASK-504.
@@ -541,10 +541,10 @@ namespace BakAgain.World.Scenes {
                 int said;
                 try {
                     // *** THE LAST PAGE STAYS DRAWN (TASK-914). *** In a scene the dialog does not
-                    // clear the screen when it closes (DIALOG.C:1492-1500: screenDirty is only set
-                    // by a modal record, :874, or the out-of-scene speaker branch, :1005), so a page
+                    // clear the screen when it closes (ExecuteDialog @0x494bb: screenDirty is only set
+                    // by a modal record, or the out-of-scene speaker branch), so a page
                     // that leads to a sub-scene or out of the location stays up until the next
-                    // present: the new sub-scene's (TOWNSCN.C:409) or the world's fade-out. Taking
+                    // present: the new sub-scene's (GDS_RunScene @0x4de9d) or the world's fade-out. Taking
                     // it down here showed the bare old picture, and the cut held THAT as its still.
                     said = await _dialogs.ShowByIdLeavingLastPage(hotspot.ActionDialogId);
                 } finally {
@@ -566,7 +566,7 @@ namespace BakAgain.World.Scenes {
                     $"GDS hotspot dialog {hotspot.ActionDialogId} answered {said}; "
                     + $"action {before} -> {outcome}.");
 
-                // Scoped to the DIALOG branch, as :510 is: the code-11 teleport screen queues a
+                // Scoped to the DIALOG branch, as is: the code-11 teleport screen queues a
                 // destination too, and its whole point is that the loop stays open and switches to
                 // the destination's scene instead of closing.
                 dialogQueuedATeleport =
@@ -576,7 +576,7 @@ namespace BakAgain.World.Scenes {
                 // or opens a screen over it. Leaving, LocationScenePlayer takes it down under the
                 // cut or the fade.
                 // The inn, the shop and a container are the exceptions: their fade-out takes the page
-                // and the picture together (TOWNSCN.C:550-557 -> MODALSCR.C:724; CMBINV.C:231-233), and
+                // and the picture together (GDS_RunScene @0x4de9d -> the original's UI_RestUntilTime @0x4ff5c; the original's inventoryScreen_run @0x546f3), and
                 // Cover clears it under the black (TASK-1111 row 6, TASK-1152 row 1).
                 if (!dialogQueuedATeleport && ClearsThePageFirst(GdsActionDispatch.KindOf(outcome))) {
                     _dialogs.ClearDialog();
@@ -612,7 +612,7 @@ namespace BakAgain.World.Scenes {
             // the second show wiped the text in again over a bare picture.
             //
             // *** AND IN ONE CHANGE (TASK-923). *** The unfaded refresh paints the idle picture and the
-            // bubble and presents them once (TOWNSCN.C:624-650), so whatever page is up stays until
+            // bubble and presents them once (GDS_RunScene @0x4de9d), so whatever page is up stays until
             // both are drawn: the temple's farewell went, and the description wiped in over the bare
             // chapel. Built under a still, as a sub-scene is.
             if (!_redrawHandled && GdsActionDispatch.RedrawsTheLocationAfterwards(StaysInTheScene(kind))) {
@@ -621,7 +621,7 @@ namespace BakAgain.World.Scenes {
         }
 
         /// <summary>
-        /// Redraws the picture with the hotspot's own animation (TOWNSCN.C:462 and :534), under a
+        /// Redraws the picture with the hotspot's own animation (GDS_RunScene @0x4de9d), under a
         /// cut. A hotspot with none leaves the picture as it is: the original's fallback channel is
         /// the last one played, which is the idle one already up.
         /// </summary>
@@ -634,7 +634,7 @@ namespace BakAgain.World.Scenes {
         /// <summary>
         /// Whether a staying action takes the hotspot's last page down before it runs. Not the inn,
         /// and not the shop or a container: the inventory screen fades the town out with the page
-        /// still drawn (CMBINV.C:231-233; DIALOG.C:1492-1500 clears only a screenDirty record), and
+        /// still drawn (inventoryScreen_run @0x546f3; the original's ExecuteDialog @0x494bb clears only a screenDirty record), and
         /// <see cref="Cover"/> takes it down under the fade (TASK-1152 row 1).
         /// </summary>
         internal static bool ClearsThePageFirst(GdsActionDispatch.ActionKind kind) =>
@@ -682,7 +682,7 @@ namespace BakAgain.World.Scenes {
 
                 case GdsActionDispatch.ActionKind.EndChapter:
                     // *** IT RAISES THE WORLD-LOOP EXIT, AND THAT IS THE WHOLE ACTION. ***
-                    // TOWNSCN.C:569 is two lines — `nWorldLoopExitRequest = 1; exitFlag = 1;` — so
+                    // The original's GDS_RunScene @0x4de9d is two lines — `nWorldLoopExitRequest = 1; exitFlag = 1;` — so
                     // leaving the scene is only the second half. Without the first the click reads
                     // as an ordinary exit and the chapter never turns: GDS6A is the ONLY scene in
                     // the shipped data carrying code 15, and its ActionDialogId is 0, so there is
@@ -703,7 +703,7 @@ namespace BakAgain.World.Scenes {
                     return;
 
                 case GdsActionDispatch.ActionKind.Barding:
-                    // TOWNSCN.C:534: the lute's own channel ("BW-LUTE GONE") before the outcome.
+                    // The original's GDS_RunScene @0x4de9d: the lute's own channel ("BW-LUTE GONE") before the outcome.
                     await PlayHotspotAnimationAsync(hotspot);
                     await RunBardingAsync();
                     return;
@@ -751,8 +751,8 @@ namespace BakAgain.World.Scenes {
                 return;
             }
 
-            // *** THE PERFORMER IS REMEMBERED, NOT DISCARDED. *** stat_party_find_extreme's answer
-            // goes into nEvtArgActor0 (TOWNSCN.C:262), which is what a dialog sub-action means by
+            // *** THE PERFORMER IS REMEMBERED, NOT DISCARDED. *** getHighestValueInParty's answer
+            // goes into nEvtArgActor0 (container_PerformBarding @0x4dd1e), which is what a dialog sub-action means by
             // "the actor" — sub-action 15 boosts a skill on whoever this names. Reading it back out
             // was the missing half; the lookup itself was already right.
             int skill = _session.PartyExtreme(GameData.ActorAttribute.Barding, out int performer);
@@ -773,7 +773,7 @@ namespace BakAgain.World.Scenes {
             }
 
             // *** THE PERFORMANCE HAS ITS OWN SONG, FOR THE OUTCOME LINE ONLY. ***
-            // townscene_resolv_enc_outcome (TOWNSCN.C:298-300) switches to a track picked by the
+            // container_PerformBarding (@0x4dd1e) switches to a track picked by the
             // performer's Barding, plays the outcome dialog, and puts the previous track back. A
             // tapped-out tavern (fund 0) plays its line with no song change (TASK-509).
             BakAgain.Audio.MidiPlaybackManager midi = ResolveOptional<BakAgain.Audio.MidiPlaybackManager>();
@@ -786,9 +786,9 @@ namespace BakAgain.World.Scenes {
                     GameData.Resources.Audio.MusicSelection.ForTavernPerformance(skill), songs, owner: this);
             }
             // *** THROWN OUT, THE LINE STAYS UP UNTIL THE EXIT SCENE (TASK-916). *** The outcome is a
-            // dialog_play_record(.., 0) inside the scene (TOWNSCN.C:299), which does not clear the
-            // screen when it closes (DIALOG.C:1492-1500), and outcome 0 becomes code 3 (:533-538),
-            // whose arm skips the refresh (:608-609): the next present is the exit scene's (:409).
+            // ExecuteDialog(.., 0) inside the scene (container_PerformBarding @0x4dd1e), which does not clear the
+            // screen when it closes (ExecuteDialog @0x494bb), and outcome 0 becomes code 3 ,
+            // whose arm skips the refresh: the next present is the exit scene's.
             // Measured at Krondor's Rainbow Parrot: dialog 73 stays until GDS2A replaces it.
             bool thrownOut = Barding.ThrownOut(fund, difficulty, skill);
             int line = Barding.DialogFor(fund, difficulty, skill);
@@ -886,7 +886,7 @@ namespace BakAgain.World.Scenes {
                 return;
             }
 
-            // The bag image, not a chest: INVENTOR.C:286 switches on ts_get_shape(world_item_id)->kind,
+            // The bag image, not a chest: the original's invUi_actorInventoryKind @0x565ee switches on worldItemIndexToPtr(world_item_id)->kind,
             // and every scene container (zone 15, all 98 in STARTUP) carries world item 0, whose kind
             // is Ground (or MineCorridor underground) -> the default #0. Seen live at GDS2E's hole.
             _inventoryMenu.SetContainer(container, GameData.Resources.World.WorldEntityType.Ground);
@@ -920,7 +920,7 @@ namespace BakAgain.World.Scenes {
             _session?.SetGlobalValue(DialogSubjectGlobal, shop.ShopType);
             int result;
             do {
-                // In the scene, so the page stays drawn when it closes (DIALOG.C:1492-1500) until what
+                // In the scene, so the page stays drawn when it closes (ExecuteDialog @0x494bb) until what
                 // follows replaces it: the priest's reply, or the next service page (TASK-923).
                 result = await _dialogs.ShowChoiceIndexByIdLeavingLastPage(hotspot.ActionDialogId);
                 if (result == GdsActionDispatch.HealingService) {
@@ -930,7 +930,7 @@ namespace BakAgain.World.Scenes {
                     // parchment — the Chapel of Ishap's name ran straight through the middle of the
                     // quote. Measured 2026-09-13; the same shape TASK-407 fixed for the shop.
                     // No refresh on return: the loop goes straight back to the service page
-                    // (TOWNSCN.C:597-606).
+                    // (GDS_RunScene @0x4de9d).
                     await RaiseOverLocationAsync(
                         () => _healScreen.RunAsync(shop.ShopkeeperSkill, shop.ShopType), refresh: false);
                 } else if (result == GdsActionDispatch.BlessingService) {
@@ -989,15 +989,15 @@ namespace BakAgain.World.Scenes {
         /// the middle of the item grid, hiding one cell's name outright. A location is not on the
         /// navigator's stack, so nothing was taking it down (now <see cref="Cover"/>).
         ///
-        /// <para><b>And it comes back afterwards.</b> Every screen arm in <c>TOWNSCN.C</c> reloads
+        /// <para><b>And it comes back afterwards.</b> Every screen arm in the original game reloads
         /// the backdrop and sets <c>needRefresh = fadeFlag = 1</c> on return, so the location is
         /// redrawn — description included — rather than merely uncovered. That is also why the
         /// description survives an action at all.</para>
         /// </remarks>
         /// <summary>
-        /// The mender's screen, cut in and out: the code-16 arm calls modalscreen_inventory_request,
+        /// The mender's screen, cut in and out: the code-16 arm calls modalScreen_runRepairService,
         /// which has no fade, and sets needRefresh without fadeFlag, so the town comes back by the
-        /// unfaded refresh (TOWNSCN.C:562-567, :624-650; MODALSCR.C:503-535). A shop fades; the
+        /// unfaded refresh (GDS_RunScene @0x4de9d; the original's modalScreen_runRepairService @0x4f9c0). A shop fades; the
         /// mender, like the blessing, does not (TASK-1111). Enhanced fades it like a shop
         /// (deliberate difference, owner 2026-11-27).
         /// </summary>
@@ -1011,8 +1011,8 @@ namespace BakAgain.World.Scenes {
 
         /// <summary>
         /// The inventory screen's ramps over a location (TASK-1152 row 2): in, the town fades out and
-        /// the screen in at step 8 (CMBINV.C:232, :278); back, the screen fades out at step 8 and the
-        /// town in at step 4, 17 writes (TOWNSCN.C:625, :646). The world fade's 33 steps were several
+        /// the screen in at step 8 (inventoryScreen_run @0x546f3); back, the screen fades out at step 8 and the
+        /// town in at step 4, 17 writes (GDS_RunScene @0x4de9d). The world fade's 33 steps were several
         /// times slower both ways.
         /// </summary>
         internal sealed class InventoryScreenFade : UI.Navigation.IScreenFade {
@@ -1042,8 +1042,8 @@ namespace BakAgain.World.Scenes {
         /// </summary>
         /// <remarks>
         /// The navigator cuts (its fade was removed, RootLifetimeScope), but the original fades both
-        /// ways here: the inventory screen fades the town out before it draws (CMBINV.C:232, :278),
-        /// and the town's refresh fades the inventory out and the town back in (TOWNSCN.C:624-650).
+        /// ways here: the inventory screen fades the town out before it draws (inventoryScreen_run @0x546f3),
+        /// and the town's refresh fades the inventory out and the town back in (GDS_RunScene @0x4de9d).
         /// ponytail: the shared navigator's fade is swapped for the duration, so anything else it
         /// does meanwhile fades too; give the navigator a per-push fade if that ever shows.
         /// </remarks>
@@ -1074,13 +1074,13 @@ namespace BakAgain.World.Scenes {
         /// (<c>InGameScreen.ShowAsync</c>/<c>HideAsync</c>): the push takes the description and the
         /// sign down under its transition (<see cref="Cover"/>), and the pop puts them back under its
         /// own (<see cref="RevealAsync"/>). The original's arms for codes 5, 6 and 8 return with
-        /// <c>needRefresh = fadeFlag = 1</c> (TOWNSCN.C:519-548), and its refresh repaints the picture
-        /// and the description while the screen is black and fades them in together (:624-650).
+        /// <c>needRefresh = fadeFlag = 1</c> (GDS_RunScene @0x4de9d), and its refresh repaints the picture
+        /// and the description while the screen is black and fades them in together.
         /// Before TASK-923 the pop showed the HUD over the world for a frame, the description came
         /// back afterwards over the bare picture, and in Romney (TASK-407) the HUD stayed up.</para>
         /// </remarks>
         /// <param name="refresh">Whether the location is redrawn when the screen closes. Not inside
-        /// the temple's service loop, which goes straight back to its page (TOWNSCN.C:597-606).</param>
+        /// the temple's service loop, which goes straight back to its page (GDS_RunScene @0x4de9d).</param>
         private async UniTask RaiseOverLocationAsync(System.Func<UniTask> run, bool refresh) {
             _raised = true;
             _refreshOnReturn = refresh;
@@ -1128,10 +1128,10 @@ namespace BakAgain.World.Scenes {
         /// The inn: its panel replaces the location under a fade, and the location fades back in.
         /// </summary>
         /// <remarks>
-        /// <c>modalscreen_rest_until_time</c> fades the town out before drawing its panel and fades
-        /// the panel in (MODALSCR.C:724, :767), and fades the panel out when the stay ends (:816);
-        /// code 7 then sets <c>needRefresh = fadeFlag = 1</c> (TOWNSCN.C:550-558) and the refresh
-        /// fades the town in with its description (:624-650). The location's sign is not drawn on
+        /// <c>UI_RestUntilTime</c> fades the town out before drawing its panel and fades
+        /// the panel in (UI_RestUntilTime @0x4ff5c), and fades the panel out when the stay ends ;
+        /// code 7 then sets <c>needRefresh = fadeFlag = 1</c> (GDS_RunScene @0x4de9d) and the refresh
+        /// fades the town in with its description. The location's sign is not drawn on
         /// the panel: the black screen it is drawn on has none. Measured at the Rainbow Parrot
         /// (TASK-923): the port kept the sign over the panel and cut back to the tavern.
         /// The shop block is read as an inn ONLY because the action code says so — the same bytes
@@ -1201,7 +1201,7 @@ namespace BakAgain.World.Scenes {
             // (TASK-917): the destination was queued under the HUD, the pump moved the party and
             // rebuilt the zone while the destination temple loaded, and the HUD was left over the
             // temple's description. So the pop and the hide happen under a still of the page, and
-            // only then is anything queued. Declined, the original's refresh (TOWNSCN.C:584,
+            // only then is anything queued. Declined, the original's refresh (GDS_RunScene @0x4de9d,
             // needRefresh = 1, no fade) puts the location back in that same present.
             if (ReferenceEquals(_navigator?.Current, _teleportScreen)) {
                 await ScreenFade().CutAsync(async () => {
@@ -1250,7 +1250,7 @@ namespace BakAgain.World.Scenes {
         /// </remarks>
         /// <summary>
         /// Put the shop's repair-category mask where the hotspot's dialog can branch on it —
-        /// <c>g_gameState.lEvtArgAuxValue</c> (TOWNSCN.C:566), which the walker reads as
+        /// <c>g_gameState.lEvtArgAuxValue</c> (GDS_RunScene @0x4de9d), which the walker reads as
         /// <c>VarCondition</c> Var 18.
         /// </summary>
         /// <remarks>
@@ -1269,8 +1269,8 @@ namespace BakAgain.World.Scenes {
             // The scene's container, not the party's feet — see LocationContainer/ShopBlock. A
             // location's container is filed under (zone 15, scene number, scene letter), so a
             // lookup by world position finds nothing and the shop reads as having no stock.
-            // *** CODE 16 IS THE MENDER, NOT A COUNTER. *** TOWNSCN.C's `di == 0x10` arm calls
-            // modalscreen_inventory_request(bInvreq_arg_x, bInvreq_arg_y) — the inventory screen in
+            // *** CODE 16 IS THE MENDER, NOT A COUNTER. *** The original game's `di == 0x10` arm calls
+            // modalScreen_runRepairService(bInvreq_arg_x, bInvreq_arg_y) — the inventory screen in
             // mode 2, browsing the PARTY's items — while buying and selling is a container arm
             // (codes 5, 6 and 8). The port ran both through SetShop, so Romney's tinker offered a
             // price list.
@@ -1318,7 +1318,7 @@ namespace BakAgain.World.Scenes {
         /// The shop block the rest arm prices from, with the one scripted rate applied.
         /// </summary>
         /// <remarks>
-        /// <b>Written into the container, not just used.</b> TOWNSCN.C:553-555 stores
+        /// <b>Written into the container, not just used.</b> the original's GDS_RunScene @0x4de9d stores
         /// <c>bRest_gold_cost</c> in the scene container's own record before the stay, so the rate
         /// persists with the save. Only scene 62E (the Rapid Rooks Inn) does this
         /// (<see cref="GdsActionDispatch.ScriptedInnRate"/>): 10 once story flag 56092 is set, else 72.

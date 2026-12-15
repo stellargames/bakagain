@@ -87,7 +87,7 @@ The original game produces shimmer/sparkle effects (e.g. the glowing symbols in
 TEMPLE.TTM) by VGA palette colour-cycling: a window of consecutive palette
 entries is rotated one step per timer tick while the rendered image stays put.
 
-Resolved from IDA (KRONDOR.EXE) — the relevant routines were renamed in the IDB:
+Resolved from the original (KRONDOR.EXE) — the relevant routines were renamed in the IDB:
 - `paletteCycle_registerRange` (0x1909c) — stores a [start..end] window.
 - `paletteCycle_tick` (0x19117) — rotates the active window(s) by ±1 per tick.
 - `anim_registerPaletteCycle` (0x53a58) — the TTM-command handler for 0x2402.

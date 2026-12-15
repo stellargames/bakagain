@@ -46,7 +46,7 @@ namespace BakAgain.Audio {
 
         /// <summary>
         /// <see cref="Cue(int, int)"/>, finishing when the last repeat has stopped: the blocking
-        /// <c>audio_sfx_play_n_times(sfx, repeats, 1)</c>. Done at once with no <see cref="Instance"/>.
+        /// <c>audio_sound_play(sfx, repeats, 1)</c>. Done at once with no <see cref="Instance"/>.
         /// </summary>
         public static UniTask CueAndWaitAsync(int soundId, int extraRepeats) {
             CueRequested?.Invoke(soundId);
@@ -75,7 +75,7 @@ namespace BakAgain.Audio {
         /// </summary>
         /// <remarks>
         /// <b>The count is EXTRA repeats, matching the data</b>:
-        /// <c>audio_sfx_play_n_times(int sfx_id, int extra_repeats, int blocking)</c>, so 0 is the
+        /// <c>audio_sound_play(int sfx_id, int extra_repeats, int blocking)</c>, so 0 is the
         /// ordinary single play and the overload above is exactly that.
         ///
         /// <para><b>Sequenced, not stacked.</b> Each repeat waits for the previous one to stop —
@@ -143,7 +143,7 @@ namespace BakAgain.Audio {
         }
 
         /// <summary>Stop a cue that was started to be held — the original's
-        /// <c>audio_driver_stop(id)</c>.</summary>
+        /// <c>audio_stopSound(id)</c>.</summary>
         /// <remarks>
         /// <b>Only meaningful for a cue that is meant to be held.</b> Two spell effect arms start
         /// one and end it explicitly (<see cref="GameData.Resources.Spells.SpellEffectArmSound"/>),

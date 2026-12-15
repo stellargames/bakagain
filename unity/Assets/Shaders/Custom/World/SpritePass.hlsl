@@ -34,7 +34,7 @@ struct Varyings {
 
 CBUFFER_START(UnityPerMaterial)
     float _AlphaCutoff;
-    // One actor's tint (a spell hit's RED/WHITE/BLUE.RMP remap, WORLDRND.C:208; in Enhanced any
+    // One actor's tint (a spell hit's RED/WHITE/BLUE.RMP remap, the original's renderSprite2 @0x23031; in Enhanced any
     // hit's), set per renderer through a property block by SpellVfx. a = 0 leaves the sprite alone.
     float4 _FlashColor;
     // Enhanced combat's see-through (ArenaSeeThrough): 1 = opaque; less dithers the sprite away so the

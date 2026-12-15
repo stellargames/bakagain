@@ -38,7 +38,7 @@ namespace BakAgain.UI.InputCore {
                     return true;
                 // *** A LETTER IS A BUTTON PRESS HERE. *** REQ_MAIN's action ids are the DOS
                 // scancodes of the keys that press them, so M is the map, E is encamp and so on --
-                // the original dispatches the scancode straight into menupage_run and needs no
+                // the original dispatches the scancode straight into menu_pollInput and needs no
                 // table (TASK-584). Still consumed either way, so the travel surface owns the key
                 // whether or not the HUD has a button for it.
                 case UiIntentKind.Accelerator:

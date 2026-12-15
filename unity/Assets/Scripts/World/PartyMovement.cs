@@ -17,7 +17,7 @@ namespace BakAgain.World {
     /// from MOVEMENT.DAT keyed by the player's Preferences StepSize/TurnSize (the config — the
     /// original resolves them from pConfiguration, not the save).
     ///
-    /// <para>This is <c>worldmove_party_attempt_move</c> (IDA <c>MoveParty_impl</c> @0x71902): probe
+    /// <para>This is <c>MoveParty_impl</c> (<c>MoveParty_impl</c> @0x71902): probe
     /// the destination point for walkable ground, take the step, follow the terrain height, then run
     /// the hotspot pass — which may undo the step. A blocked <b>forward</b> step pivots the party
     /// toward the nearest opening instead of moving; a blocked backward step just bumps.
@@ -32,7 +32,7 @@ namespace BakAgain.World {
     /// party moves unconditionally, as it did before collision existed.</para>
     /// </summary>
     public sealed class PartyMovement {
-        /// <summary>The dull "you can't go that way" thud — <c>audio_play(0x31)</c>.</summary>
+        /// <summary>The dull "you can't go that way" thud — <c>audio_PlaySound(0x31)</c>.</summary>
         public const int BumpSoundId = 0x31;
 
         private readonly GameSession _session;
@@ -51,7 +51,7 @@ namespace BakAgain.World {
         private readonly Action<int> _showDialog;
 
         /// <summary>
-        /// Raised for every step the world counts — <c>worldmove_party_attempt_move</c> returning 1: a
+        /// Raised for every step the world counts — <c>MoveParty_impl</c> returning 1: a
         /// step that stands, one a hotspot rolled back, and a refused step that pivots. The argument is
         /// how many such events make one preference step (1 in Classic; an Enhanced glide step is a
         /// part of one).
@@ -222,9 +222,9 @@ namespace BakAgain.World {
             }
             // *** THE GATE IS THE SNAP, AND IT SAMPLES CELL CENTRES. ***
             // This used to scan the party's RAW position for a road kind, which is a test the
-            // original does not have. `worldmove_step_once_along_axis` (WORLDMOV.C:745-753) engages
-            // by *attempting the step* -- `if (worldmove_try_step_along_axis() == 0) return 0;` --
-            // and that goes straight to `worldmove_prox_find_near_pos` (:634), which writes the
+            // original does not have. `worldMove_stepOnceAlongAxis` (@0x72935) engages
+            // by *attempting the step* -- `if (worldMove_tryStepAlongAxis() == 0) return 0;` --
+            // and that goes straight to `worldMove_findFreePositionNear` , which writes the
             // party's own CELL CENTRE into the position and queries there before trying any
             // neighbour. It never asks about the raw position at all.
             //
@@ -244,11 +244,11 @@ namespace BakAgain.World {
         /// road or bridge.
         /// </summary>
         /// <remarks>
-        /// <c>worldloop_set_flag_8b_preds</c> (WORLDLP.C:460-473) gates the menu entry on
+        /// <c>updateMovementButtonGate</c> (@0x6c97b) gates the menu entry on
         /// <c>g_nWorldCrossingKind</c>, which every move, zone load and teleport landing writes for
-        /// the party's own position (WORLDMOV.C:104-115, 183, 349, 423). <see cref="CanEngageTravel"/>
+        /// the party's own position (MoveParty_impl @0x71902 and worldMove_applyCameraCrossing @0x71b0f and TryMoveStep @0x71f54 and TryAutoTravelStep @0x71fbc). <see cref="CanEngageTravel"/>
         /// is the ACTION's predicate — the snap — and is more lenient off-centre in a road cell,
-        /// where the original's button cannot be clicked at all (MENUPAGE.C:447).
+        /// where the original's button cannot be clicked at all (menu_resolveHoverAndClick @0x2c97f).
         /// </remarks>
         public bool StandsOnRoad() {
             _collision.BuildCandidates(_session.PositionX, _session.PositionY, DetailLevel);
@@ -280,7 +280,7 @@ namespace BakAgain.World {
 
         /// <summary>
         /// A larger step size while travelling re-snaps to a road cell, or ends travel when none is
-        /// near: worldmove_rgn_chap_trans_apply (WORLDMOV.C:65-72).
+        /// near: worldMove_applyRegionChapterTransition (@0x718a8).
         /// </summary>
         public void ResnapTravel() {
             if (!IsTravelling) {
@@ -299,12 +299,12 @@ namespace BakAgain.World {
 
         /// <summary>
         /// <c>g_nWorldStepSpeed</c>: the Preferences step as MOVEMENT.DAT resolves it, before any
-        /// underground quartering — what the town approach walk paces itself by (MAP.C:517).
+        /// underground quartering — what the town approach walk paces itself by (approachWalkToScenePosition @0x6dc6a).
         /// </summary>
         public int WorldStepSpeed => _movement.StepDistanceFor(_preferences.Current.StepSize);
 
         /// <summary><c>g_nWorldGridStride</c>: the Preferences turn angle, which the town approach
-        /// walk turns by one frame at a time (WORLDMOV.C:161-170).</summary>
+        /// walk turns by one frame at a time (HandleMoveEvent @0x71aae).</summary>
         public int WorldTurnStride => _movement.TurnAngleFor(_preferences.Current.TurnSize);
 
         /// <summary>Whether this zone is an underground one (<c>g_game_mode == 2</c>).</summary>
@@ -317,10 +317,10 @@ namespace BakAgain.World {
         /// A step a hotspot pass is turning back, held open for the pass to finish on its own time.
         /// </summary>
         /// <remarks>
-        /// The original turns a step back only after <c>hotspotevt_activate_at_player</c> has returned
-        /// (WORLDMOV.C:126-135), and a town gate asks its question inside that call — so the question
+        /// The original turns a step back only after <c>dispatchTriggers_phase1</c> has returned
+        /// (MoveParty_impl @0x71902), and a town gate asks its question inside that call — so the question
         /// is asked with the party on the gate. The step's time is charged by the world loop after the
-        /// dispatch pass, i.e. after the town (WORLDLP.C:190-198). Our pass cannot block, so the gate
+        /// dispatch pass, i.e. after the town (MainGameLoop @0x6c1da). Our pass cannot block, so the gate
         /// takes the step and finishes it: <see cref="RollBack"/> after the answer, <see cref="Charge"/>
         /// after the visit. Each runs once. A zone border does the same around its crossing (TASK-910).
         /// </remarks>
@@ -360,7 +360,7 @@ namespace BakAgain.World {
             /// <summary>Charges the step's time, rolling it back first if that has not happened.</summary>
             /// <param name="chargedIn">The movement of the zone the party is in now, when a zone crossing
             /// has replaced the one that took the step: the world loop charges at the rate of the zone
-            /// it is then in, quartered underground (WORLDLP.C:192-197, after the crossing).</param>
+            /// it is then in, quartered underground (MainGameLoop @0x6c1da, after the crossing).</param>
             public void Charge(PartyMovement chargedIn = null) {
                 RollBack();
                 PartyMovement owner = _owner;
@@ -389,7 +389,7 @@ namespace BakAgain.World {
         /// <summary>
         /// The step being passed has started a fight: its time is charged when the fight is over,
         /// not now. The world loop runs the pending pass, the fight included, and only then
-        /// advances the clock and its upkeep (WORLDLP.C:189-198; TASK-1112). Only meaningful
+        /// advances the clock and its upkeep (MainGameLoop @0x6c1da; TASK-1112). Only meaningful
         /// during a hotspot pass.
         /// </summary>
         public void DeferStepTime() {
@@ -469,7 +469,7 @@ namespace BakAgain.World {
             (int probeX, int probeY) = RoadTravel.ProbeOrigin(
                 _session.PositionX, _session.PositionY, probeHeading);
             // *** THE HEADING MUST BE AN EXACT COMPASS VALUE, NOT MERELY ON A LATTICE LINE. ***
-            // `worldmove_crossing_check_8dir` switches on the heading itself — `case R3D_DEG(0)`,
+            // `TryAutoTravelStep` switches on the heading itself — `case R3D_DEG(0)`,
             // `R3D_DEG(45)`, ... — and its `default:` is `return 0`, the same refusal a
             // wrong-lattice-line position gets. The original never needed the test to bite because
             // it could not hold any other heading; the remake's by-the-degree pivot can, and without
@@ -481,11 +481,11 @@ namespace BakAgain.World {
                 || !RoadTravel.IsOnLatticeLine(probeHeading, _session.PositionX, _session.PositionY)
                 || !RoadTravel.ProbeAdjacentCell(probeX, probeY, probeHeading, IsRoadAt)) {
                 // *** A REFUSED TRAVEL STEP TURNS THE PARTY; IT DOES NOT END TRAVEL. ***
-                // `worldmove_party_attempt_move`'s L_fail is shared by the walking and the
+                // `MoveParty_impl`'s L_fail is shared by the walking and the
                 // road-following branches, and the `mode == 1` sweep that follows is what puts the
                 // party back on the road. Nothing there touches `nWorldStepPending`: the only
-                // writers that clear it are `worldloop_party_move_done_clr` (the button, a fled fight and the end of a
-                // trap fight, HOTSPOT.C:560/:833; TASK-1219) and the step-speed change at WORLDMOV.C:72.
+                // writers that clear it are `finishPartyMovementAndUpdateGate` (the button, a fled fight and the end of a
+                // trap fight, the original's combTrigger_phase2 @0x7409d; TASK-1219) and the step-speed change at the original's worldMove_applyRegionChapterTransition @0x718a8.
                 //
                 // Measured 2026-09-12 at (671200, 823200), a save parked on a DIAGONAL road: the
                 // original refuses the press at heading 0, turns to the diagonal, and the next
@@ -497,7 +497,7 @@ namespace BakAgain.World {
                     _session.Rotation = unchecked((short)swept);
                     // The turn is still the step for the world, as the free-walk pivot is: the move
                     // returns 1 and the loop charges the clock and steps the roamers
-                    // (WORLDMOV.C:141-149, WORLDLP.C:189-198; TASK-1112). No cell tick.
+                    // (MoveParty_impl @0x71902, the original's MainGameLoop @0x6c1da; TASK-1112). No cell tick.
                     AdvanceClockForStep(stepStands: false, size);
                     SyncCamera();
 
@@ -522,9 +522,9 @@ namespace BakAgain.World {
             int savedEye = _eyeZ;
 
             // *** THE CELL IS THE PROBE DISTANCE, NOT THE STEP. ***
-            // `worldmove_crossing_check_8dir` probes a whole cell ahead
-            // (`worldmove_probe_adjacent_cell`, offset 0x640) and then moves by
-            // `worldmove_crossing_apply_offset(pos, heading, step)` — the ordinary world step
+            // `TryAutoTravelStep` probes a whole cell ahead
+            // (`checkOffsetMoveCollision`, offset 0x640) and then moves by
+            // `advancePositionByHeading(pos, heading, step)` — the ordinary world step
             // speed, quartered underground exactly as walking is. Stepping a whole cell made
             // travel four times too fast at the default step size: measured at (671200, 823200),
             // the original moves +400/+400 per press along that diagonal road and the port moved
@@ -549,7 +549,7 @@ namespace BakAgain.World {
 
             if (!RunHotspotPass(() => {
                     // Same rule as a walking step: whatever fired happens where the party stood, so the
-                    // step is rolled back. Travel is NOT ended — WORLDMOV.C:135 restores the position
+                    // step is rolled back. Travel is NOT ended — the original's MoveParty_impl @0x71902 restores the position
                     // and returns 1 without touching the flag.
                     _session.PositionX = savedX;
                     _session.PositionY = savedY;
@@ -583,7 +583,7 @@ namespace BakAgain.World {
         /// <summary>
         /// Push the current GameSession pose into the camera. Called once for
         /// initial framing (via the world build) and after every move/turn. With collision data
-        /// loaded it also samples the ground under the party first — <c>worldmove_camera_crossing_apply</c>.
+        /// loaded it also samples the ground under the party first — <c>worldMove_applyCameraCrossing</c>.
         /// </summary>
         public void SyncToCamera() {
             if (_collision != null) {
@@ -599,13 +599,13 @@ namespace BakAgain.World {
         /// The cell tick the step being taken sets if it stands, for the dispatch pass to read.
         /// </summary>
         /// <remarks>
-        /// The original advances the tick inside the move (WORLDMOV.C:126-137), before the world loop
-        /// runs the dispatch pass that reads it (WORLDLP.C:191, HOTSPOT.C:474). The port's pass runs
+        /// The original advances the tick inside the move (MoveParty_impl @0x71902), before the world loop
+        /// runs the dispatch pass that reads it (MainGameLoop @0x6c1da, the original's combTrigger_phase2 @0x7409d). The port's pass runs
         /// inside the step and the tick is stored after it (or after the fight), so the pass asks here
         /// rather than reading the previous step's stored value (TASK-1223 D2). A pass with no step in
         /// progress (one a dialog requested: the world loop's <c>moved == 0</c> arm) reads the stored value,
         /// since nothing advanced it. Nor does a step already turned back: the original advances the tick only on
-        /// a kept step (WORLDMOV.C:124-130) and restores the position without it (:133-137).
+        /// a kept step (MoveParty_impl @0x71902) and restores the position without it .
         /// </remarks>
         public int TickIfTheStepStands() =>
             _session == null ? WorldStepTick.OnBoundary
@@ -621,7 +621,7 @@ namespace BakAgain.World {
             if (part + 1 < parts) {
                 return (_session.SubTileStepCount, 0, part + 1);
             }
-            // The UNQUARTERED distance on purpose: g_nWorldStepSpeed is what worldmove_dat_load
+            // The UNQUARTERED distance on purpose: g_nWorldStepSpeed is what Load_movement.dat
             // resolved from the preference, and the underground quartering is applied at the
             // step site, never to it. So underground the boundary still falls every four presses
             // — 400 units rather than 1600. That looks like an oversight and is the original's.
@@ -632,8 +632,8 @@ namespace BakAgain.World {
 
         /// <summary>
         /// A completed step costs game time. The world loop advances the clock by
-        /// <c>g_lWorldTimePerStep</c> right after the hotspot pass runs (canassa
-        /// <c>SRC/GAME/WORLD/WORLDLP.C</c> line 193), and by a quarter of it underground
+        /// <c>g_lWorldTimePerStep</c> right after the hotspot pass runs,
+        /// and by a quarter of it underground
         /// (<c>g_game_mode == 2</c>) — the same quartering the step distance gets. The value is
         /// MOVEMENT.DAT's third array indexed by the <b>step-size</b> preference, exposed by the
         /// extractor as real seconds; the clock counts 2-second ticks, hence the halving.
@@ -641,7 +641,7 @@ namespace BakAgain.World {
         /// <para>Called only where the step actually happened — including the case a hotspot
         /// reverted, because the original advances after the pass and never rolls time back. A
         /// blocked step that only pivots (free walk or road) calls it too: the L_fail sweep returns 1
-        /// and the loop charges the step (WORLDMOV.C:141-149, WORLDLP.C:189-198; TASK-1018,
+        /// and the loop charges the step (MoveParty_impl @0x71902, the original's MainGameLoop @0x6c1da; TASK-1018,
         /// TASK-1112).</para>
         /// </summary>
         /// <param name="stepStands">
@@ -661,10 +661,10 @@ namespace BakAgain.World {
             // the game happens to have one is a bug waiting for the test that omits it.
 
             // *** THE MOVEMENT-CELL TICK ADVANCES ONLY ON A STEP THAT STANDS, AND THE CLOCK ALWAYS
-            // DOES. *** WORLDMOV.C:126-137 puts worldmove_step_tick_advance() inside the branch
-            // where hotspotevt_activate_at_player kept the move, and the revert branch below it
+            // DOES. *** The original's MoveParty_impl @0x71902 puts worldMove_advanceStepTick() inside the branch
+            // where dispatchTriggers_phase1 kept the move, and the revert branch below it
             // returns without touching the tick — while the clock is advanced by the world loop
-            // (WORLDLP.C:193) after the pass either way. A single "a step happened" signal driving
+            // (MainGameLoop @0x6c1da) after the pass either way. A single "a step happened" signal driving
             // both would hand the party a cell boundary for a step they did not take.
             // *** A GLIDE STEP IS A FRACTION OF A PREFERENCE STEP (TASK-966). *** Enhanced
             // continuous walking moves in Small steps whatever the preference, so `parts` of them
@@ -704,7 +704,7 @@ namespace BakAgain.World {
         /// Runs a hotspot pass a dialog asked for, if one is outstanding and nothing moved.
         /// </summary>
         /// <remarks>
-        /// <c>hotspotevt_activate_at_player</c> under the world loop's
+        /// <c>dispatchTriggers_phase1</c> under the world loop's
         /// <c>if (moved == 0 &amp;&amp; flag != 0)</c> guard — a dialog that has just set a flag or
         /// filled a container wants the tile under the party re-evaluated without waiting for a step.
         /// One-shot: the request is cleared before the pass runs, so a pass that raises another
@@ -720,7 +720,7 @@ namespace BakAgain.World {
             _session.HotspotPassRequested = false;
             _hotspotPass?.Invoke(_session.PositionX, _session.PositionY);
             // The pass counts as the loop's step: one world step of time, a quarter underground
-            // (WORLDLP.C:185-197, MAP.C:208-220).
+            // (MainGameLoop @0x6c1da, the original's map_runFullMapLoop @0x6d49f).
             if (_clock != null) {
                 long ticks = _movement.SecondsPerStepFor(_preferences.Current.StepSize) / 2;
                 _clock.Advance(_underground ? ticks / 4 : ticks);
@@ -806,7 +806,7 @@ namespace BakAgain.World {
                     // were pushed off.
                     _pendingCrossingKind = crossingKind;
                     // A step onto a pit costs no time: the descent sets bCombatExitRequest and the
-                    // world loop then skips gstate_advance_time for it (WORLDLP.C:181-201; TASK-1112).
+                    // world loop then skips AdvanceGameTimeAndHourlyUpkeep for it (MainGameLoop @0x6c1da; TASK-1112).
                     _uncharged = PitDescent.Triggers(crossingKind, ZoneKind);
                     AdvanceClockForStep(stepStands: true, size);
                     _uncharged = false;
@@ -828,7 +828,7 @@ namespace BakAgain.World {
                 BeginSwing();
                 _session.Rotation = unchecked((short)target);
                 // The pivot is still the step for the world: the original returns 1 here and the
-                // loop advances the clock and steps every roamer (WORLDLP.C:157, 181-197). No cell
+                // loop advances the clock and steps every roamer (MainGameLoop @0x6c1da). No cell
                 // tick — the party stands where it was (TASK-1018).
                 AdvanceClockForStep(stepStands: false, size);
                 SyncCamera();
@@ -916,7 +916,7 @@ namespace BakAgain.World {
         /// <summary>
         /// A step's hotspot pass dispatched something (a fight, a dialog, a sound): a long frame takes no
         /// further glide step after it, and its distance carries to the next frame. The original runs one
-        /// move per world-loop iteration and the dispatch inside it (WORLDLP.C:181-198); a slow PC's frame
+        /// move per world-loop iteration and the dispatch inside it (MainGameLoop @0x6c1da); a slow PC's frame
         /// paying for several Small steps re-ran an ambush that lets its step stand before the fight was up
         /// (TASK-1241: at 15 fps the ambush line twice and a second CombatRuntime.Enter).
         /// </summary>
@@ -1037,7 +1037,7 @@ namespace BakAgain.World {
 
         /// <summary>
         /// Walks the party to the rope's start point and swings them across —
-        /// <c>worldcross_hotspot_use_rope</c>'s two loops (WORLDCRS.C:190-252).
+        /// <c>handle_Pit</c>'s two loops (@0x79c63).
         /// </summary>
         /// <param name="crossingAxisIsY">True when the swing travels along Y.</param>
         /// <param name="pitX">The pit entity's position, which the party is snapped onto.</param>
@@ -1099,7 +1099,7 @@ namespace BakAgain.World {
                     return PitRopeCrossing.SagHeightAt(d);
                 });
 
-                // czone_resync_on_world_move: the party is somewhere new, so the candidate list and
+                // CheckAndLoadNewTile: the party is somewhere new, so the candidate list and
                 // the ground under them are both stale.
                 if (_collision != null) {
                     _collision.BuildCandidates(_session.PositionX, _session.PositionY, DetailLevel);
@@ -1163,7 +1163,7 @@ namespace BakAgain.World {
             : -1;
 
         /// <summary>
-        /// Falling in — <c>worldcross_dungeon_descent_anim</c>.
+        /// Falling in — <c>worldCross_pitDescent</c>.
         /// </summary>
         /// <remarks>
         /// The order is the original's, and it matters that the party effects come FIRST: they
@@ -1179,7 +1179,7 @@ namespace BakAgain.World {
         /// <para><b>The drop is animated over <see cref="PitDescent.DescentSteps"/> frames</b>, one
         /// per world-loop iteration, driven by <see cref="TickPendingDescent"/>. The camera moves to
         /// the target's x/y IMMEDIATELY and keeps the pit's eye height; only the height then falls.
-        /// That is the original's order — <c>WORLDCRS.C</c> writes the target x/y before the loop
+        /// That is the original's order — the original game writes the target x/y before the loop
         /// and varies nothing but z inside it.</para>
         ///
         /// <para><b>The landing dialog waits for the last frame</b>, because the original shows it
@@ -1292,7 +1292,7 @@ namespace BakAgain.World {
         /// </summary>
         /// <remarks>
         /// <b>This was 45° (0x2000) and it wedged the party.</b>
-        /// <c>worldmove_sweep_alt_headings</c> runs <c>max_iters = 0x4000 / g_nWorldGridStride</c>
+        /// <c>TryAlternativeMove</c> runs <c>max_iters = 0x4000 / g_nWorldGridStride</c>
         /// iterations widening by one turn-stride each time, so its widest probe is at exactly
         /// <c>0x4000</c> — ninety degrees, not forty-five. Halving that reach does not merely make
         /// the recovery gentler: it makes it <i>fail</i> wherever the only open heading is more than
@@ -1323,7 +1323,7 @@ namespace BakAgain.World {
         /// much. If both open at the same angle the obstruction is symmetric about the party's
         /// heading — there is no better side, so the party bumps instead (the original's rule, kept).
         ///
-        /// <para><b>Deviation from the original</b> (<c>worldmove_sweep_alt_headings</c> /
+        /// <para><b>Deviation from the original</b> (<c>TryAlternativeMove</c> /
         /// <c>TryAlternativeMove</c> @0x71c06, spec §2.7 — see §10.1 for the rationale). The DOS
         /// version widened by the player's <i>turn-stride</i> (5.625° / 11.25° / 22.5°) out to ±90°,
         /// so a graze could swing the party a full 22.5° and a near-head-on hit could spin it 90°.
@@ -1339,7 +1339,7 @@ namespace BakAgain.World {
         /// </summary>
         /// <summary>
         /// The blocked-forward recovery while TRAVELLING — the <c>nWorldStepPending != 0</c> arm of
-        /// <c>worldmove_sweep_alt_headings</c> (WORLDMOV.C:271).
+        /// <c>TryAlternativeMove</c> (@0x71c06).
         /// </summary>
         /// <remarks>
         /// <b>Two things make this a different sweep from <see cref="TrySweepAlternativeHeading"/>,
@@ -1352,15 +1352,15 @@ namespace BakAgain.World {
         /// satisfy it — the party would turn once and then be unable to travel at all.</para>
         ///
         /// <para>And it asks about ROAD, not about walkable ground. The original's travel arm calls
-        /// <c>worldmove_probe_adjacent_cell</c>, whose test admits only kinds 1 and 2; the walking
-        /// arm calls <c>worldmove_probe_walkable_at</c> with the full walkable set. Sweeping with
+        /// <c>checkOffsetMoveCollision</c>, whose test admits only kinds 1 and 2; the walking
+        /// arm calls <c>CheckMoveDestination</c> with the full walkable set. Sweeping with
         /// the wrong one turns the party off the road and leaves it stuck on the next press.</para>
         ///
         /// <para>The candidate list is the original's <c>blocked_angles</c> — the headings whose
         /// lattice line the party is standing on — which is exactly what
         /// <see cref="RoadTravel.IsOnLatticeLine"/> answers, so it is asked rather than rebuilt.
         /// <b>Not modelled:</b> the original re-centres the probe origin on the sub-cell
-        /// (<c>czone_world_pos_tile_sub_ctr</c>) when the party is off-centre. This probes from
+        /// (<c>ToCenteredGamePosition</c>) when the party is off-centre. This probes from
         /// where the party stands, which is what <see cref="TravelStep"/>'s own test does, so the
         /// two agree; a party off the cell centre is a case travel does not produce.</para>
         /// </remarks>
@@ -1427,7 +1427,7 @@ namespace BakAgain.World {
                 return false;
             }
             // The same cell-centre snap the step itself uses — the original's sweep does it too
-            // (WORLDMOV.C:286), and a sweep that probed from a different origin than the step would
+            // (TryAlternativeMove @0x71c06), and a sweep that probed from a different origin than the step would
             // turn the party onto a heading the very next press then refuses.
             (int px, int py) = RoadTravel.ProbeOrigin(
                 _session.PositionX, _session.PositionY, heading);
@@ -1525,7 +1525,7 @@ namespace BakAgain.World {
             }
 
             int angle = _movement.TurnAngleFor(_preferences.Current.TurnSize);
-            // A player's own turn snaps in the original too (worldmove_apply_turn_step, no render loop).
+            // A player's own turn snaps in the original too (TurnParty_impl, no render loop).
             _swingYaw = null;
             // BaK's angle space runs opposite to Unity yaw (BakAngleToDegrees negates via
             // 65536-a), so a visual LEFT turn = ADD in BaK angle space — MovementMath.Turn with
@@ -1600,17 +1600,17 @@ namespace BakAgain.World {
             }
             // *** THE EYE FOLLOWS THE GROUND, AND THAT IS THE ORIGINAL'S BEHAVIOUR. ***
             // Settled 2026-08-26 after being got wrong twice in the other direction.
-            // worldmove_party_attempt_move (WORLDMOV.C:87-123) lets the step routines write the
+            // MoveParty_impl (@0x71902) lets the step routines write the
             // scanned GROUND z into the camera position and then adds the zone default on top:
             //
-            //     result = worldmove_step_free_move(&camera.pos, ...);   // pos.z = ground
+            //     result = TryMoveStep(&camera.pos, ...);   // pos.z = ground
             //     camera.pos.nWorld_z += g_lZoneDefaultZ;                // + 230
             //
-            // which is exactly _cameraHeightZ + groundZ. worldmove_try_step_along_axis (:759) and
-            // worldmove_camera_crossing_apply (:177, run at zone load, after a fight, and on
+            // which is exactly _cameraHeightZ + groundZ. worldMove_tryStepAlongAxis and
+            // worldMove_applyCameraCrossing (run at zone load, after a fight, and on
             // leaving the map) do the same.
             //
-            // The ABSOLUTE z in WORLDHIT.C:517-521 is real but belongs to a DIFFERENT camera — the
+            // The ABSOLUTE z in the original's combat_captureArenaBackdrop @0x2210b is real but belongs to a DIFFERENT camera — the
             // combat arena's scratch camera, which only the arena renderer draws through. Two
             // cameras, two rules; see StartData's type doc.
             //
@@ -1639,7 +1639,7 @@ namespace BakAgain.World {
         /// party's heading.
         /// </summary>
         /// <remarks>
-        /// <c>worldmove_animate_hdg_tgt</c> (WORLDMOV.C:161) renders a frame per turn stride until the
+        /// <c>HandleMoveEvent</c> (@0x71aae) renders a frame per turn stride until the
         /// heading arrives, for exactly the two automatic turns: the road's bend after a step and the
         /// reorientation after a refused one. A player's own turn snaps (TASK-443).
         /// <para><b>Ceiling:</b> only the camera swings; the party's heading is written at once and
@@ -1664,7 +1664,7 @@ namespace BakAgain.World {
 
         /// <summary>
         /// The rate the original's swing loop renders at: one stride per drawn frame
-        /// (<c>worldmove_animate_hdg_tgt</c>, WORLDMOV.C:161). A stride per Unity frame finished a bend
+        /// (<c>HandleMoveEvent</c>, @0x71aae). A stride per Unity frame finished a bend
         /// eight times too fast and read as a snap (TASK-1077).
         /// </summary>
         // Measured 2026-11-12 in Spice86 at 3 MIPS (DOSBox's default 3000 cycles): ~2.7 frames a second,

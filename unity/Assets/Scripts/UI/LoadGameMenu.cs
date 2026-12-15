@@ -93,7 +93,7 @@ namespace BakAgain.UI {
 
         private async UniTask RestoreSelected() {
             if (_selectedSlot < 0 || _selectedSlot >= _slots.Count) {
-                // "no game selected" — MAINMENU.C:529-531 (TASK-804).
+                // "no game selected" — the original's dialog_LoadGame @0x6e29c (TASK-804).
                 await _dialogManager.ShowById(0x8b).AsTask();
                 return;
             }
@@ -105,7 +105,7 @@ namespace BakAgain.UI {
             // The flow hydrates, then (on success) leaves the current configuration — clearing this
             // screen off the stack — and presents the fullmap + chapter dialog before entering the
             // world (faithful to StartGameOrLoadSave @ 0x20835, mode 3). On failure we simply stay.
-            RememberSelection(); // the dialog's exit records the pair whatever the load does (MAINMENU.C:551)
+            RememberSelection(); // the dialog's exit records the pair whatever the load does (dialog_LoadGame @0x6e29c)
             // Mods the save was played with that are not active now (mod system spec 4.7): ask first.
             // Push returns once the prompt is up, so the answer is its Result; Cancel stays here.
             IReadOnlyList<SaveModIssue> issues =
@@ -120,7 +120,7 @@ namespace BakAgain.UI {
             bool ok = await _flow.LoadSave(slot.FullPath);
             if (!ok) {
                 _logger.LogError("Restore failed for '{Name}' ({Path}).", slot.DisplayName, slot.FullPath);
-                // The original tells it with 0x13b, "An important data file could not be created!" (GMAIN.C:189-190),
+                // The original tells it with 0x13b, "An important data file could not be created!" (StartGameOrLoadSave @0x20835),
                 // then drops to the title because its old game is already gone. Here a failed read leaves the old game
                 // and the player on Restore (TASK-1177 row 10); a failure after the old game was left has already
                 // returned to the main menu, and the message shows over it, as the original's does over the title.

@@ -10,7 +10,7 @@ namespace BakAgain.World.Hotspots {
     /// </summary>
     public static class HotspotRules {
         /// <summary>Save-state key of the "this encounter has been fought" flag.
-        /// <c>ENCOUNTER_FOUGHT(idx) = idx + 5220</c> (canassa <c>SRC/GAME/STATE/GSTATE.H</c>).</summary>
+        /// <c>ENCOUNTER_FOUGHT(idx) = idx + 5220</c>.</summary>
         public const int EncounterFoughtKeyBase = 5220;
 
         /// <summary>Encounter indices at or above this are treated as permanently fought.</summary>
@@ -21,7 +21,7 @@ namespace BakAgain.World.Hotspots {
             EncounterFoughtKeyBase + (int)encounterNumber;
 
         /// <summary>
-        /// Whether an encounter index is out of range, which <c>hotspotevt_enc_fought_read</c> reports
+        /// Whether an encounter index is out of range, which <c>GetGlobal5220_6220</c> reports
         /// as already-fought rather than as an error — so the encounter simply never fires.
         /// </summary>
         public static bool EncounterIndexOutOfRange(long encounterNumber) =>
@@ -46,7 +46,7 @@ namespace BakAgain.World.Hotspots {
         public static bool ChanceFires(int roll, int chance) => roll <= chance;
 
         /// <summary>
-        /// <c>hotspotevt_available</c>: whether a hotspot may act at all.
+        /// <c>isTriggerEnabled</c>: whether a hotspot may act at all.
         /// </summary>
         /// <remarks>
         /// The two record gates are <b>asymmetric and easy to swap</b>: <c>Requires</c> must be set

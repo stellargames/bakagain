@@ -172,7 +172,7 @@ namespace BakAgain.CutScenes {
         /// <remarks>
         /// <c>SetTargetBuffer</c> (0x1121) picks a slot, <c>CopyToTargetBuffer</c> (0x4214) saves
         /// a rect of the current page into it, <c>DrawAreaFromBuffer</c> (0xa601) pastes it back
-        /// at its own position, and <c>DisposeTargetBuffer</c> (0xc0) frees it (TTM.C:282-288,
+        /// at its own position, and <c>DisposeTargetBuffer</c> (0xc0) frees it (anim_handle_drawing @0x52955,
         /// 464-490). They are NOT the four screen pages: aliasing slot N to page N made C61's slot
         /// 1 the draw buffer, and every later Makala/Pug shot restored black.
         /// </remarks>
@@ -411,7 +411,7 @@ namespace BakAgain.CutScenes {
         /// </summary>
         /// <remarks>
         /// <b>The original cycles the live palette, not a copy of one.</b>
-        /// <c>palette_cycle_tick</c> (PALDRV.C:159) copies
+        /// <c>palette_cycleTick</c> (@0x19117) copies
         /// <c>g_graphics_context.pPaletteScratchBuf</c> aside, rotates the windows back into that
         /// same buffer and re-uploads it — and loading a palette writes that same buffer. So a cycle
         /// started before a palette load carries on over the NEW colours.
@@ -440,10 +440,10 @@ namespace BakAgain.CutScenes {
         // never mutates the (possibly cached) slot array.
         //
         // Replacing rather than appending is faithful: the original's 0x2402 calls
-        // palette_cycle_add(-1, 0, 0) first, which resets the whole cycle list, before
+        // palette_cycleAdd(-1, 0, 0) first, which resets the whole cycle list, before
         // adding the bands the range mask selects.
         //
-        // A window narrower than two entries is dropped, matching palette_cycle_add's
+        // A window narrower than two entries is dropped, matching palette_cycleAdd's
         // `count <= 1` rejection.
         public void SetPaletteCycles(IReadOnlyList<PaletteCycle> cycles) {
             _paletteCycles.Clear();
@@ -474,8 +474,8 @@ namespace BakAgain.CutScenes {
 
         /// <summary>
         /// Circularly rotates the inclusive <c>[start..end]</c> slice of a palette by
-        /// <paramref name="direction"/> entries — <c>palette_cycle_tick</c>
-        /// (<c>SRC/GFX/DRIVER/PALDRV.C</c>).
+        /// <paramref name="direction"/> entries — <c>palette_cycleTick</c>
+        ///.
         /// </summary>
         /// <remarks>
         /// <b>A positive offset moves colours toward LOWER indices</b>: the entry that was at
@@ -485,7 +485,7 @@ namespace BakAgain.CutScenes {
         /// animation — water, fire, torchlight — run backwards, which looks plausible enough to ship
         /// unnoticed.
         ///
-        /// <para>A negative offset is <b>normalised, not reversed</b>: <c>palette_cycle_add</c> does
+        /// <para>A negative offset is <b>normalised, not reversed</b>: <c>palette_cycleAdd</c> does
         /// <c>target = count + target</c>, so -1 means "rotate by count-1", which comes out as one
         /// step toward higher indices. Same arithmetic, and it is why this takes a signed offset
         /// rather than a direction plus a magnitude.</para>
@@ -563,7 +563,7 @@ namespace BakAgain.CutScenes {
         /// True when <paramref name="number"/> is past the end of the file in <paramref name="slot"/>.
         /// </summary>
         /// <remarks>
-        /// The original's image table ends in a null entry and its draw skips a null one (TTM.C, case
+        /// The original's image table ends in a null entry and its draw skips a null one (the original, case
         /// 0xa504), so such a draw shows nothing. C21, chapter 2's palace audience, draws images 4..7
         /// of the four-image C21B1.BMX; on Spice86 all twelve captured Gorath frames are identical
         /// (TASK-1063). Asking Addressables for the index instead logs a not-found exception.

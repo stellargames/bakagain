@@ -96,10 +96,10 @@ namespace BakAgain.World {
         /// </summary>
         /// <remarks>
         /// With <see cref="ZoneFlags.DrawEdgeObjects"/> set, <c>czone</c> records each of the eight
-        /// tiles around the party that <c>zone_grid_bit_get</c> says is absent (CZONE.C:177-205), and
-        /// <c>world_render_frame_full</c> draws shape 0xB5 centred on each before the visible list
-        /// (WORLDHIT.C:215-224). That frame is the overhead map's (<c>g_full_redraw_needed</c>,
-        /// MAP.C:117), so the travel view never shows it; on the map it fills what would otherwise
+        /// tiles around the party that <c>GetZoneMapBit</c> says is absent (UpdateWorldItemsForTile @0x72d3f), and
+        /// <c>worldRender_frameFull</c> draws shape 0xB5 centred on each before the visible list
+        /// (worldRender_frameFull @0x21941). That frame is the overhead map's (<c>g_full_redraw_needed</c>,
+        /// the original's map_runFullMapLoop @0x6d49f), so the travel view never shows it; on the map it fills what would otherwise
         /// be the flat map pen. Measured in the original at dir:1:1 (TASK-993): the four recorded
         /// tiles are (11,13), (9,12), (11,12), (9,11), and clearing the count blanks them on the map.
         /// </remarks>
@@ -109,7 +109,7 @@ namespace BakAgain.World {
             var open = new List<(int X, int Y)>();
             for (var i = 0; i < dx.Length; i++) {
                 int x = tileX + dx[i], y = tileY + dy[i];
-                // zone_grid_bit_get answers 0 past the 50x50 grid; a negative tile is not a place.
+                // GetZoneMapBit answers 0 past the 50x50 grid; a negative tile is not a place.
                 bool inZone = x >= 0 && y >= 0 && x < 50 && y < 50 && x < ZoneMap.Width
                     && y < ZoneMap.Height && map.IsTileInZone(x, y);
                 if (!inZone && x >= 0 && y >= 0) {
@@ -288,7 +288,7 @@ namespace BakAgain.World {
                         if (!entryByKey.TryGetValue(item.EntityKey, out var entry)) continue;
 
                         // A door is built in the shape its FLAG says, not the shape the WLD names.
-                        // worlddoor_load_door_records reads DOOR_OPEN(id) at zone load and swaps
+                        // worldDoor_loadDoorRecords reads DOOR_OPEN(id) at zone load and swaps
                         // the shape id (step 4), which is what makes a door left open render open
                         // when the party comes back. Shut and open are two different models
                         // (0x5c / 0x5d), not one animated one.
@@ -412,7 +412,7 @@ namespace BakAgain.World {
                     horizon.Initialize(horizonPanels);
                     env.Horizon = horizon;
                     // Bitmap-horizon mode (ZoneFlags.NoHorizon clear): the band above the horizon is
-                    // Z##.DAT's sky pen, not the DEF skyColor (SKYREND.C:165-171). Every shipped
+                    // Z##.DAT's sky pen, not the DEF skyColor (drawHorizonSkyAndGround @0x460c7). Every shipped
                     // panorama's top row is that same pen (215 in zones 1-7, measured TASK-806), so
                     // this reads the data instead of sampling the picture; the panel is the fallback.
                     env.SkyColor = appearance != null ? unityPalette[appearance.SkyPen] : horizon.PanelSkyColor;
@@ -519,7 +519,7 @@ namespace BakAgain.World {
                 return;
             }
 
-            // Underground the bag is 0x89; 0xA6 there is "null" or a corpse (ACTSPAWN.C:244-248).
+            // Underground the bag is 0x89; 0xA6 there is "null" or a corpse (actor_allocEncounterSlotEvictingLru @0x5aea4).
             int bagTypeId = GameData.Resources.Inventory.GroundContainerPool.BagWorldItemIdFor(Underground);
             ZoneTableEntry bagEntry = null;
             foreach (var e in tbl.Entries) {
@@ -542,7 +542,7 @@ namespace BakAgain.World {
                 }
             }
 
-            // RES_SELF_SPAWN loot (ACTSPAWN.C:83): no WLD placement, so the record itself is what
+            // RES_SELF_SPAWN loot (actor_spawnLocationActorsForChapter @0x5ab67): no WLD placement, so the record itself is what
             // puts the object in the world, drawn with the row its WorldItemId names (TASK-557).
             foreach (var loot in _gameSession.SelfSpawnedLootInZone(zoneNumber)) {
                 ZoneTableEntry lootEntry = null;
@@ -647,7 +647,7 @@ namespace BakAgain.World {
 
         private async UniTask<List<string>> GetWldFilesAsync(int zoneNumber, GameObject owner) {
             // Load the zone map bitmap — each set bit indicates a tile exists at (x,y)
-            // The original game uses ZxxMAP.DAT (a 50x8-byte bitmap for a 50x50 grid)
+            // the original game uses ZxxMAP.DAT (a 50x8-byte bitmap for a 50x50 grid)
             string mapAddress = $"Z{zoneNumber:D2}MAP.DAT";
             var zoneMap = await _resourceProvider.LoadAssetAsync<ZoneMap>(mapAddress, owner);
             _zoneMap = zoneMap;
@@ -673,8 +673,8 @@ namespace BakAgain.World {
 
         /// <summary>
         /// The colours a struck combatant flashes: combat loads RED, GREEN, WHITE and BLUE.RMP behind the
-        /// cursor table (COMBAT.C:174-187) and a hit draws through table <c>knockbackFrame % 5</c> of them
-        /// (WORLDRND.C:208-211, CACTOR.C:1368-1369), not through the zone's fog blocks (TASK-1136).
+        /// cursor table (LoadColorRMPs @0x5f4d7) and a hit draws through table <c>knockbackFrame % 5</c> of them
+        /// (renderSprite2 @0x23031, the original's renderCombatGridScene @0x5dea8), not through the zone's fog blocks (TASK-1136).
         /// </summary>
         private async UniTask<List<Dictionary<byte, byte>>> LoadHitRemapsAsync(GameObject owner) {
             var remaps = new List<Dictionary<byte, byte>> { null };

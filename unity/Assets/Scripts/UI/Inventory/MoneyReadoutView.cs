@@ -9,7 +9,7 @@ namespace BakAgain.UI.Inventory {
 
     /// <summary>
     /// The party-money readout in the inventory screen's lower right — "123s 4r"
-    /// (<c>UI_DrawInventory</c> @0x56dd0, INVENTOR.C:530-543). Spec:
+    /// (<c>UI_DrawInventory</c> @0x56dd0, @0x5674d). Spec:
     /// <c>docs/specs/party-money-display.md</c> §3.1.
     ///
     /// <para>Drawn on <b>every</b> mode of the screen — a member's own inventory, a loot container,
@@ -21,7 +21,7 @@ namespace BakAgain.UI.Inventory {
     /// <see cref="MoneyFormatter"/> with <see cref="CurrencyStyle.Abbreviated"/>; what colour it is
     /// comes from <see cref="InventoryTextStyle"/>. What stays here is the one fact that is neither
     /// geometry nor text: the anchor is the number's RIGHT edge (the original's
-    /// <c>alignment == 2</c>, which <c>invui_draw_text_aligned_shadow</c> implements as
+    /// <c>alignment == 2</c>, which <c>DisplayText</c> implements as
     /// <c>x -= textWidth</c>), so the number grows leftward as the party gets richer instead of
     /// sliding out from under its own button.</para>
     /// </summary>
@@ -36,7 +36,7 @@ namespace BakAgain.UI.Inventory {
         /// own teardown and by <see cref="Render"/> before it repaints.
         /// <para><b>Not by the item-inspect view.</b> The original's inspect state skips the grid
         /// render, but skipping a draw into a framebuffer leaves the old pixels standing — and the
-        /// number sits at VGA (0x103, 0xb7), outside the `13,11,294,121` rect INVINSP.C clears. So
+        /// number sits at VGA (0x103, 0xb7), outside the `13,11,294,121` rect the original game clears. So
         /// the purse is on screen behind an item description in the original, and clearing it here
         /// was a retained-mode mistranslation of "does not redraw".</para></summary>
         internal void Clear() {

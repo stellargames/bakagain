@@ -184,7 +184,7 @@ namespace BakAgain.World.Encounters {
             }
 
             // An attack run owns the picture while it plays and while it holds its last frame
-            // (CACTOR.C:1828-1898, 862-864); a facing change must not draw the standing column over it.
+            // (startCreatureBitmapAnimation @0x5ec23 and advanceCreatureAnimationFrame @0x5d37a); a facing change must not draw the standing column over it.
             if (GetComponent<AttackSwing>() is { Running: true } or { Holding: true }) {
                 return;
             }

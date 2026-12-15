@@ -202,8 +202,8 @@ namespace BakAgain.World {
         /// </summary>
         /// <remarks>
         /// The original draws a struck combatant through table <c>index % 5</c> behind the cursor table
-        /// (<c>CURSOR_REMAP_TAB_OFF</c>, WORLDRND.C:208-211), which combat fills from those four files
-        /// (COMBAT.C:174-187). The zone's fog blocks sit elsewhere (<c>FOG_REMAP_TAB_OFF</c>); using them
+        /// (<c>CURSOR_REMAP_TAB_OFF</c>, the original's renderSprite2 @0x23031), which combat fills from those four files
+        /// (LoadColorRMPs @0x5f4d7). The zone's fog blocks sit elsewhere (<c>FOG_REMAP_TAB_OFF</c>); using them
         /// made a melee hit a barely visible fade instead of the red flash (TASK-1136).
         /// </remarks>
         public IReadOnlyList<Dictionary<byte, byte>> HitRemaps;
@@ -301,7 +301,7 @@ namespace BakAgain.World {
         /// each pen becomes; everything it does not name keeps its own colour (RED.RMP names 138).
         /// </remarks>
         private Color[] Faded(Color[] palette, int rung) {
-            rung %= 5;   // WORLDRND.C:209
+            rung %= 5;   // The original's renderSprite2 @0x23031
             if (rung <= 0 || palette == null || HitRemaps == null || rung >= HitRemaps.Count) {
                 return palette;
             }

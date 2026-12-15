@@ -61,14 +61,14 @@ namespace BakAgain.Testing {
             new Rule("dialog counted but not shown", 10f, s =>
                 s.DialogsPlaying > 0 && !s.DialogLayerUp
                     ? $"GameSession.DialogsPlaying is {s.DialogsPlaying} with no dialog layer on the input stack" : null),
-            // DIALOG.C:836/1491 and every other overlay put back the track they found, so idle travel
-            // ends on the zone's own (ZONE.C zone_load_definition; TASK-1085).
+            // The original's ExecuteDialog @0x494bb and every other overlay put back the track they found, so idle travel
+            // ends on the zone's own (the original game zone_load_definition; TASK-1085).
             new Rule("travel music is not the zone's", 15f, s =>
                 s.TravelIdle && !s.MusicLingering && s.CurrentTrack != s.ZoneTrack
                     ? $"idle on the travel screen playing track {s.CurrentTrack}, the zone's is {s.ZoneTrack}" : null),
             new Rule("hotspot pass request not consumed", 3f, s =>
                 s.TravelIdle && s.HotspotPassRequested
-                    ? "GameSession.HotspotPassRequested stays set on the idle travel screen (WORLDLP.C:185-197)" : null),
+                    ? "GameSession.HotspotPassRequested stays set on the idle travel screen (MainGameLoop @0x6c1da)" : null),
         };
 
         /// <summary>The messages of the episodes that have just outlasted their grace.</summary>

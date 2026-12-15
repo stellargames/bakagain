@@ -12,7 +12,7 @@ namespace BakAgain.UI.InputCore {
         /// the mouse.</b>
         /// </summary>
         /// <remarks>
-        /// <c>screen_input_poll_confirm_cancel</c> (SCREEN.C:114) polls keypad 5 and keypad 0 in
+        /// <c>getMouseOrKeyBoardClick</c> (@0x2ac56) polls keypad 5 and keypad 0 in
         /// the same expression as the left mouse button, and keypad + as the right, rather than
         /// translating them somewhere earlier. So a keyboard-only player has BOTH buttons, and
         /// reading only real mouse buttons quietly removes that — see
@@ -304,7 +304,7 @@ namespace BakAgain.UI.InputCore {
             _dbgNextZone = new InputAction("DbgNextZone", InputActionType.Button);
             _dbgNextZone.AddBinding("<Keyboard>/equals");
             // numpadPlus was here and is now the SECONDARY pointer button, which is a real game
-            // binding (SCREEN.C:114) rather than a development convenience. Bound to both, one
+            // binding (getMouseOrKeyBoardClick @0x2ac56) rather than a development convenience. Bound to both, one
             // press would right-click the world and change zone at the same time; `equals` still
             // reaches this action.
 

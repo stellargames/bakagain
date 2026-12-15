@@ -22,7 +22,7 @@ namespace BakAgain.UI.InputCore {
         /// <param name="onAccelerator">Letter-key handler, returning whether it claimed the key.
         /// A full-frame surface can still have keyboard shortcuts even though it has no focusable
         /// widgets to first-letter-match against — the quantity picker's S (share) and G (give),
-        /// which the original reads as raw scancodes (INVINSP.C:158-166). Null (the default)
+        /// which the original reads as raw scancodes (quantityPickerDialog @0x59ea1). Null (the default)
         /// leaves Accelerator unhandled, exactly as before.</param>
         public ActionLayer(string id, Action onActivate, Action onCancel, Action<NavDirection> onMove = null,
             bool anyIntentActivates = false, bool skipActivates = true,

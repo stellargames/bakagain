@@ -322,7 +322,7 @@ namespace BakAgain.UI {
                 // the original's absolute placement at Row's insets.
                 // *** NO LEADER ON A CONTINUATION LINE. *** The original guards the whole dot loop
                 // on BOTH halves of the pair being non-empty
-                // (`strings[i][0] != 0 && strings[i+1][0] != 0`, CREDITS.C:131), so an entry's second
+                // (`strings[i][0] != 0 && strings[i+1][0] != 0`, the original's scrollCredits @0x405f1), so an entry's second
                 // and later names — which carry a name and no role — get no dots at all. Drawing on
                 // the name alone gave those lines a leader spanning almost the whole row, which a
                 // side-by-side against the running original showed immediately: the original's

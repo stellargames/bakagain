@@ -19,7 +19,7 @@ namespace BakAgain.UI {
         }
 
         /// <summary>Native-size background centered in the element — the original's item-icon
-        /// placement (<c>invui_grid_render</c>: <c>rect + (rect.size − sprite.size)/2</c>).</summary>
+        /// placement (<c>UI_DrawInventory</c>: <c>rect + (rect.size − sprite.size)/2</c>).</summary>
         public static void SetBackgroundSpriteNativeSizeCentered(this VisualElement element, Sprite sprite) {
             element.style.backgroundImage = Background.FromSprite(sprite);
             element.style.backgroundSize =

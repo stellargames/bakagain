@@ -75,8 +75,8 @@ namespace BakAgain.UI.InGame {
         /// </summary>
         /// <remarks>
         /// <b>A fight hides it.</b> The original draws the compass only on the travel frame
-        /// (<c>screen_render_main_frame</c> and the turn/move paths call <c>uiwidget_compass_draw</c>);
-        /// the arena loads its own <c>cframe.scx</c> (<c>COMBAT.C:879</c>) and never calls it.
+        /// (<c>screen_renderMainFrame</c> and the turn/move paths call <c>drawCompass</c>);
+        /// the arena loads its own <c>cframe.scx</c> (<c>combat_arena_round_trans_show</c> @0x605ec) and never calls it.
         /// Remembered, so a hide asked for before the async build lands still applies. Called every
         /// frame, so only a change does anything.
         /// </remarks>

@@ -142,7 +142,7 @@ namespace BakAgain.Core {
 
         /// <summary>
         /// Puts the marker where the party stands now, as the original does every time the player
-        /// opens the full map and at every save (FMAP.C:89-94, MAINMENU.C:963-970) — TASK-794.
+        /// opens the full map and at every save (UI_full_map @0x70f60, the original's dialog_SaveGame @0x6e7e8) — TASK-794.
         /// </summary>
         public async Cysharp.Threading.Tasks.UniTask PlaceMapMarkerAsync(
                 BakAgain.ResourceManagement.IResourceProviderService resources, object owner) {
@@ -164,7 +164,7 @@ namespace BakAgain.Core {
         public int PartyGold { get; set; }
 
         /// <summary>
-        /// <c>stat_party_heal_all(amount)</c>: each active member through <c>stat_combatant_heal</c>.
+        /// <c>healEntireParty(amount)</c>: each active member through <c>healActor</c>.
         /// A heal that changes a pool stamps <see cref="LastRestTicks"/>, as the chapter heal does.
         /// </summary>
         public void HealActiveParty(int amount) {
@@ -184,7 +184,7 @@ namespace BakAgain.Core {
         public long LastRestTicks { get; set; }
 
         /// <summary>
-        /// A dialog is skipping time — <c>DIALOG.C:1511</c> passes the hourly tick a zero "awake"
+        /// A dialog is skipping time — the original's <c>ExecuteDialog</c> @0x494bb passes the hourly tick a zero "awake"
         /// argument, so the skip neither drains the party nor tells it to rest.
         /// </summary>
         public bool DialogTimeSkipInProgress { get; set; }
@@ -194,14 +194,14 @@ namespace BakAgain.Core {
         /// party — this mirrors <c>g_dwDialogInputCooldown != 0</c>.
         /// </summary>
         /// <remarks>
-        /// <c>DIALOG.C:1506</c> computes <c>recomputeParty = (g_dwDialogInputCooldown == 0)</c> and
-        /// hands it to every <c>gstate_advance_time</c> pass of the skip; in <c>GSTATE.C</c> the day
-        /// block then runs <c>gstate_consume_rations_tick</c> <b>only</b> when it is set, while the
+        /// The original's <c>ExecuteDialog</c> @0x494bb computes <c>recomputeParty = (g_dwDialogInputCooldown == 0)</c> and
+        /// hands it to every <c>AdvanceGameTimeAndHourlyUpkeep</c> pass of the skip; in the original game the day
+        /// block then runs <c>party_consumeRationsForAll</c> <b>only</b> when it is set, while the
         /// near-death recovery immediately below runs unconditionally. So a skip can age the party
         /// without feeding it, and only the MEAL is gated.
         ///
         /// <para><b>The cooldown is set by auto-advance and nothing else.</b>
-        /// <c>dialog_wait_for_acknowledge</c> (DIALOG.C:203-221) clears it on entry, returns early
+        /// <c>WaitForDialogInput</c> (@0x483a8) clears it on entry, returns early
         /// leaving it clear for <c>SkipWait</c> (0x4000), and sets it to a reading-time deadline
         /// only under <c>flags &amp; 0x40</c> — <see cref="DialogEntryFlags.AutoAdvanceTimer"/> —
         /// the branch that dismisses the page itself instead of waiting for the player. A page the
@@ -220,7 +220,7 @@ namespace BakAgain.Core {
 
         /// <summary>
         /// Decides, as a container is opened, whether it was robbed while the party was away —
-        /// <c>actor_maybeEmptyStashByExposure</c>, run by every WCURSOR.C open handler right before
+        /// <c>actor_maybeEmptyStashByExposure</c>, run by every the original game open handler right before
         /// the inventory screen (TASK-506). Set by the world, which owns the scenery the score reads.
         /// </summary>
         public Action<GameData.Resources.Inventory.RuntimeContainer> ExposeStashOnOpen { get; set; }
@@ -271,7 +271,7 @@ namespace BakAgain.Core {
         /// 16 have bytes 19/20 equal to <c>PositionX/Y / 64000</c>. Of 36 saves this port wrote
         /// during the chapter-1 run, <b>29 did not</b> — SAVE39 sat at tile (19,10) by position and
         /// recorded (10,18), the tile it entered zone 2 on. The original keeps its own
-        /// <c>nPlayerTileX/Y</c> in step (CZONE.C:266), which is why its saves always agree.</para>
+        /// <c>nPlayerTileX/Y</c> in step (SyncWorldCoordsFromTile @0x72f25), which is why its saves always agree.</para>
         ///
         /// <para>Derived rather than kept in sync on move: it is a pure function of the position
         /// already in this object, and a second copy of a derived value is what went stale.</para>
@@ -350,7 +350,7 @@ namespace BakAgain.Core {
         /// fielded as an enemy.
         /// </remarks>
         /// <summary>A roster actor's three known-spell words, or null when the slot has no record —
-        /// what <c>cspell_check_castable</c> tests for a creature exactly as for the party.</summary>
+        /// what <c>CanSpellBeCast</c> tests for a creature exactly as for the party.</summary>
         public ushort[] RosterKnownSpellsOf(int actorSlot) {
             SaveGameActorData saved = actorSlot >= 0 && actorSlot < _rosterActors.Length
                 ? _rosterActors[actorSlot] : null;
@@ -380,10 +380,10 @@ namespace BakAgain.Core {
 
         /// <summary>
         /// Whether a roster actor carries the <c>CAF_DEAD</c> flag — the ONE test
-        /// <c>rgnenc_load_encounter_actors</c> makes before seeding a placement.
+        /// <c>placeEncounterActors</c> makes before seeding a placement.
         /// </summary>
         /// <remarks>
-        /// <b>The FLAG, not the health.</b> RGNENC.C:199-207 reads the actor's
+        /// <b>The FLAG, not the health.</b> the original's placeEncounterActors @0x75359 reads the actor's
         /// <c>CombatantState</c> out of TEMP.GAM and tests <c>inner.flags &amp; CAF_DEAD</c>; it never
         /// looks at a stat. Asking "is its stored health zero" instead calls every un-rolled monster
         /// dead — measured 2026-09-12, and it is why the port seeded nothing where the original
@@ -527,13 +527,13 @@ namespace BakAgain.Core {
         /// <summary>Live afflictions for a party member, or null when the id is outside the party.</summary>
         /// <summary>
         /// Re-derive the party-down byte from the active party's Near-death ranks —
-        /// <c>STAT.C:383</c>, the tail of <c>stat_combatant_apply_condition</c>.
+        /// The original's <c>UpdateActorCondition</c> @0x43600, the tail of <c>UpdateActorCondition</c>.
         /// </summary>
         /// <remarks>
         /// <b>Call this WHERE A NEAR-DEATH RANK CHANGES, never on a tick.</b> The original runs it
         /// only when condition 6 is written, and that timing is load-bearing: the pit applies its
         /// conditions, plays its own dialog, and writes 2 AFTERWARDS
-        /// (<c>WORLDCRS.C:82</c>) precisely to overwrite the 1 this leaves behind. Recomputing once
+        /// (<c>worldCross_pitDescent</c> @0x79ae0) precisely to overwrite the 1 this leaves behind. Recomputing once
         /// per frame would put the 1 straight back, and the world loop would play dialog 0x145 on
         /// top of the pit's landing dialog — the double message the 1/2 split exists to prevent.
         ///
@@ -575,7 +575,7 @@ namespace BakAgain.Core {
         /// missing modifier just means the stat reads its unmodified value, it never looked broken
         /// (TASK-251).
         ///
-        /// <para><b>Modifiers first, then conditions.</b> <c>stat_actor_get</c> (STAT.C:91) walks
+        /// <para><b>Modifiers first, then conditions.</b> <c>GetAttributeFromActor</c> (@0x42fca) walks
         /// the eight modifier slots and only then the seven condition ranks, and the condition step
         /// is multiplicative — so applying them the other way round scales a different number.</para>
         ///
@@ -587,7 +587,7 @@ namespace BakAgain.Core {
         /// </remarks>
         /// <summary>
         /// Empties every modifier slot of a character whose flags word shares a bit with
-        /// <paramref name="flagsMask"/> — <c>stat_actor_clear_mods_mask</c> (STAT.C:435).
+        /// <paramref name="flagsMask"/> — <c>stat_clearModifiersMatchingMask</c> (@0x43780).
         /// </summary>
         public void ClearStatModifiersWithFlags(int characterIndex, int flagsMask) {
             if (StatModifiers == null || characterIndex < 0
@@ -665,7 +665,7 @@ namespace BakAgain.Core {
 
         /// <summary>
         /// Put a spell's status effect into a party member's modifier table —
-        /// <c>cspell_try_add_status_effect</c> (CSPELL.C:1053).
+        /// <c>Character_AddTimedAttributeModifier</c> (@0x68016).
         /// </summary>
         /// <param name="characterIndex">
         /// The ROSTER index, which is <c>charSlot - 1</c>. <b>Not the active-party position.</b> The
@@ -929,7 +929,7 @@ namespace BakAgain.Core {
         /// <para>Measured across the shipped saves: the played ones carry slot 1 / school 4 —
         /// school 4 is SYMBOL5, which is why the original opens naming "Scent of Sarig" — and
         /// <c>ggg.G01/SAVE01</c> carries the -1/-1 sentinel that
-        /// <c>savegame_chapter_start_dispatch</c> writes at the start of every chapter.</para>
+        /// <c>go_to_chapter_impl</c> writes at the start of every chapter.</para>
         /// </remarks>
         public int CastMenuCasterSlot { get; set; } =
             GameData.Resources.Spells.CastMenuSelection.None;
@@ -954,8 +954,8 @@ namespace BakAgain.Core {
         // stamps, so it shadows the save's value for the rest of the session.
         private int? _dialogSecondaryActorOverride;
 
-        // nEvtArgStat, which slot kind 12 names (DIALOG.C:486-488). Its only writer is
-        // stat_party_find_extreme (STAT.C:325/335), so PartyExtreme stamps it: the scout who spotted
+        // nEvtArgStat, which slot kind 12 names (PopulateDialogSlotText @0x48b66). Its only writer is
+        // getHighestValueInParty (@0x43538), so PartyExtreme stamps it: the scout who spotted
         // an ambush, the best lockpick. Read from the save alone, the chapter-3 scouting warning
         // (dialog 41) named Locklear -- roster 0, a save's zero -- to a party he was not in.
         private int? _dialogTertiaryActorOverride;
@@ -984,7 +984,7 @@ namespace BakAgain.Core {
 
         /// <summary>Set the object a following dialog is "about" — <c>g_gameState.nEvtArgItemId</c>,
         /// which the object-name text variable resolves through. Discarding an item writes it first
-        /// thing (CMBINV.C:1051), the same way <c>UI_showItem</c> does for a description.</summary>
+        /// thing (dropItemToGround @0x55eb8), the same way <c>UI_showItem</c> does for a description.</summary>
         /// <summary>
         /// Whether follow-road ("travel") mode is engaged — REQ_MAIN's ActionId 19, body offset 50.
         /// </summary>
@@ -1013,7 +1013,7 @@ namespace BakAgain.Core {
         /// </summary>
         /// <remarks>
         /// <b>1 means "this step completed a movement cell"</b>, which at the Small step preset is
-        /// one press in four. <c>hotspotevt_activate_at_player</c> returns outright when it reads 0,
+        /// one press in four. <c>dispatchTriggers_phase1</c> returns outright when it reads 0,
         /// so a 0 is not "no roll" but "this encounter does not happen this step at all".
         ///
         /// <para>Starts at <see cref="GameData.Resources.World.WorldStepTick.OnBoundary"/> so a
@@ -1027,7 +1027,7 @@ namespace BakAgain.Core {
 
         /// <summary>Set the actor a following dialog names through slot kind 11 —
         /// <c>g_gameState.nEvtArgActor1</c>. Dragging an item over a portrait writes it
-        /// (INVENTOR.C:682), which is who "@0 waved off the @1" refuses on behalf of.</summary>
+        /// (invui_handleItemDrag @0x57063), which is who "@0 waved off the @1" refuses on behalf of.</summary>
         public void SetDialogSecondaryActorId(int characterIndex) =>
             _dialogSecondaryActorOverride = characterIndex;
 
@@ -1037,7 +1037,7 @@ namespace BakAgain.Core {
         /// <b>Written by whatever is about to play the line, exactly as the object id is.</b> The
         /// arena's Inspect sets it from the target's creature type before
         /// <see cref="GameData.Resources.Combat.CombatAssessment.OpeningDialog"/>
-        /// (<c>combatenc_anim_actor_stat_rolls</c> does the same). It shadows the save's value for
+        /// (<c>UI_assessOpponent</c> does the same). It shadows the save's value for
         /// the rest of the session, which is what a dseg global does.
         /// </remarks>
         public void SetDialogCreatureType(int creatureType) =>
@@ -1229,7 +1229,7 @@ namespace BakAgain.Core {
             //
             // Measured 2026-09-13 with the same save loaded twice: walking onto Northwarden's Town
             // trigger set ScoutTried(0) (global 5200), and every LATER load of a save carrying 5200
-            // clear still read it as 1 — so hotspotevt_available refused the town and the party
+            // clear still read it as 1 — so isTriggerEnabled refused the town and the party
             // walked past the gate. Nulling the overlay here made the very next step open it again.
             //
             // The two dialog overrides and EventActor go with it for the same reason: each is
@@ -1327,7 +1327,7 @@ namespace BakAgain.Core {
                         int owner = snap.OwnerCharacterIndex.Value;
                         _runtimeContainersByActor[owner] = rc;
                         // What a character carries decides six attributes' modifiers, so every change
-                        // to a pack rebuilds them — cmbinv_actor_pickup_item does it for each item that
+                        // to a pack rebuilds them — pickupItem does it for each item that
                         // lands in a party pack, and the inventory screen on each member redraw (TASK-510).
                         rc.ContentChanged = () => RecalculateItemModifiers(owner);
                     }
@@ -1371,7 +1371,7 @@ namespace BakAgain.Core {
                     (condition, caught) => RecordConditionEvent(character, condition, caught);
                 _actorConditions[i].NearDeathChanged = RecomputePartyDeathState;
             }
-            // SAVEGAME.C:244 clears the byte on load, so a flag saved mid-hour is never announced.
+            // The original's go_to_chapter_impl @0x41f0a clears the byte on load, so a flag saved mid-hour is never announced.
             PartyDirtyFlags = 0;
         }
 
@@ -1386,7 +1386,7 @@ namespace BakAgain.Core {
         /// </summary>
         /// <remarks>
         /// <b>The bookkeeping is the point; the arithmetic is <see cref="StatEngine.Modify"/>'s.</b>
-        /// <c>stat_combatant_modify</c> does the two writes at STAT.C:300-307 <i>inside itself</i>,
+        /// <c>ChangeAttributeValue</c> does the two writes at @0x431fc <i>inside itself</i>,
         /// so in the original no caller can forget them:
         /// <list type="bullet">
         /// <item>the attribute's "changed since you last looked" mark, on
@@ -1421,7 +1421,7 @@ namespace BakAgain.Core {
         }
 
         /// <summary>
-        /// The two writes <c>stat_combatant_modify</c> makes after a change (STAT.C:300-307), for a
+        /// The two writes <c>ChangeAttributeValue</c> makes after a change (@0x431fc), for a
         /// caller that already did the change itself.
         /// </summary>
         /// <remarks>
@@ -1440,7 +1440,7 @@ namespace BakAgain.Core {
             }
         }
 
-        // stat_combatant_apply_condition's write (STAT.C:374-380): the member's CONDITION global
+        // UpdateActorCondition's write (@0x43600): the member's CONDITION global
         // follows the catch both ways, and only a catch marks the party dirty.
         private void RecordConditionEvent(int character, ActorCondition condition, bool caught) {
             SetGlobalFlag(ConditionAnnouncements.FlagFor(character, condition), caught);
@@ -1466,7 +1466,7 @@ namespace BakAgain.Core {
         public IReadOnlyList<DirtyContainerEdit> CollectDirtyContainerEdits() {
             var edits = new List<DirtyContainerEdit>();
             // The original flushes the six party packs, the shared inventory and the ground pile on
-            // every save, changed or not (mainmenu_save_party_to_tmp, MAINMENU.C:1502-1516). A spent
+            // every save, changed or not (saveMenu_flushPartyToTemp, @0x6fcf1). A spent
             // charge that did not mark its pack (the Crystal Staff, the Wooden Chest) came back on a
             // reload otherwise (TASK-1224).
             var alwaysWritten = new HashSet<RuntimeContainer> { SharedKeysInventory, GroundPile };
@@ -1556,8 +1556,8 @@ namespace BakAgain.Core {
 
         /// <summary>
         /// The party's ONE shared keys inventory — <c>g_gameState.shared_inventory</c>, which
-        /// <c>boot_party_state_load_from_temp</c> (canassa BOOT.C:132) binds to
-        /// <c>actorspawn_objfixed(0, 7, 0)</c>: the zone-0 container at (x=7, y=0), typed
+        /// <c>LoadActorsFromTempGamStream</c> (@0x417e2) binds to
+        /// <c>GetContainerAtLocation(0, 7, 0)</c>: the zone-0 container at (x=7, y=0), typed
         /// <see cref="SaveGameContainerType.SharedKeys"/>. Keys never enter a member's own pack;
         /// they divert here (spec docs/specs/inventory-item-handling.md §4), and the inventory
         /// screen's container window switches the view to it. Null when the loaded save has no
@@ -1568,21 +1568,21 @@ namespace BakAgain.Core {
 
         /// <summary>
         /// Writes the world's live encounter-actor poses into <see cref="EncounterActorStates"/>;
-        /// the save calls it first (the original snapshots at save time, CZONE.C:266). Set by the
+        /// the save calls it first (the original snapshots at save time, the original's SyncWorldCoordsFromTile @0x72f25). Set by the
         /// hotspot service, which owns the placed actors (TASK-1126).
         /// </summary>
         public System.Action SnapshotEncounterActors { get; set; }
 
         /// <summary>
         /// The party's overflow pile — <c>g_gameState.ground_pile</c>, bound by
-        /// <c>boot_party_state_load_from_temp</c> (canassa BOOT.C:133) to
-        /// <c>actorspawn_objfixed(0, 8, 0)</c>: the zone-0 container one slot past the keys,
+        /// <c>LoadActorsFromTempGamStream</c> (@0x417e2) to
+        /// <c>GetContainerAtLocation(0, 8, 0)</c>: the zone-0 container one slot past the keys,
         /// shipped with capacity 18.
         ///
         /// <para>It is NOT a ground bag and has no world position — nothing claims it, it never
         /// moves, and the recycler never sees it. It is where an item nobody can carry goes
-        /// (<c>cmbinv_actor_acquire_item</c>, CMBINV.C:1037), and the world loop offers it back the
-        /// next time the party is on the map (WORLDLP.C:177). Null when the loaded save has no such
+        /// (<c>acquireItemIntoParty</c>, @0x55d15), and the world loop offers it back the
+        /// next time the party is on the map (MainGameLoop @0x6c1da). Null when the loaded save has no such
         /// container.</para>
         /// </summary>
         public RuntimeContainer GroundPile => GetRuntimeContainerAt(
@@ -1590,7 +1590,7 @@ namespace BakAgain.Core {
 
         private const int GroundPileActor = 8;
 
-        // The fixed spawn coordinates BOOT.C:132 uses. Not a general "actor 7" lookup: the
+        // The fixed spawn coordinates the original's LoadActorsFromTempGamStream @0x417e2 uses. Not a general "actor 7" lookup: the
         // container is keyed by LOCATION because its type is SharedKeys, not Inventory, so it is
         // deliberately absent from the by-actor index (which only holds member packs).
         private const int SharedInventoryZone = 0;
@@ -1626,7 +1626,7 @@ namespace BakAgain.Core {
         /// </remarks>
         /// <summary>
         /// Rebuild a character's carried-item attribute modifiers from their pack —
-        /// <c>stat_actor_recalc_equip_bonuses</c>, see <see cref="StatEngine.RecalculateItemModifiers"/>.
+        /// <c>ApplyAllModifiersFromItemsInInventory</c>, see <see cref="StatEngine.RecalculateItemModifiers"/>.
         /// </summary>
         public void RecalculateItemModifiers(int characterIndex) {
             ActorStat[] stats = StatsOf(characterIndex);
@@ -1668,7 +1668,7 @@ namespace BakAgain.Core {
         /// <summary>The mutable runtime container at an exact world location, or null if none.</summary>
         /// <remarks>
         /// <b>The first record in file order whose chapter band holds the current chapter</b>, as
-        /// <c>actorspawn_objfixed</c> takes it (ACTSPAWN.C:130-132). With none in band, the last
+        /// <c>GetContainerAtLocation</c> takes it (@0x5ac4a). With none in band, the last
         /// record — what this answered before, so a caller that filters by chapter itself still does.
         /// </remarks>
         public RuntimeContainer GetRuntimeContainerAt(int zone, int x, int y) {
@@ -1729,7 +1729,7 @@ namespace BakAgain.Core {
 
         /// <summary>
         /// Hand-placed loot the engine spawns into the world itself — the RES_SELF_SPAWN arm of
-        /// <c>actorspawn_for_location_by_time</c> (ACTSPAWN.C:83), which appends a record to the
+        /// <c>actor_spawnLocationActorsForChapter</c> (@0x5ab67), which appends a record to the
         /// visible pool when its residence is 9 and the chapter is inside its band. No WLD placement
         /// stands there: the DIE chest south of Yabon (zone 1 container 40) is one of these, and
         /// without this pass it was never in the world (TASK-557).
@@ -1748,12 +1748,12 @@ namespace BakAgain.Core {
 
         /// <summary>
         /// Resolve the container a discarded item should go into at (<paramref name="x"/>,
-        /// <paramref name="y"/>) — the two-step in <c>cmbinv_actor_drop_item_at_pos</c>
-        /// (CMBINV.C:1047).
+        /// <paramref name="y"/>) — the two-step in <c>dropItemToGround</c>
+        /// (dropItemToGround @0x55eb8).
         ///
-        /// <para>First <c>actorspawn_objfixed</c>: a container already sitting on that exact spot
+        /// <para>First <c>GetContainerAtLocation</c>: a container already sitting on that exact spot
         /// in this chapter simply receives the item. Only when there is none does the fallback
-        /// <c>actorspawn_enc_location</c> claim a bag out of the zone's pool — which is the case
+        /// <c>actor_allocEncounterSlotEvictingLru</c> claim a bag out of the zone's pool — which is the case
         /// that produces a new pile and the "shoved it into a spare bag" line.</para>
         ///
         /// <para>Returns null only when the zone has neither a free slot nor a recyclable bag, so
@@ -1800,7 +1800,7 @@ namespace BakAgain.Core {
         /// container to give (the pile is left as it was).
         /// </summary>
         /// <remarks>
-        /// <c>itemuse_ground_pile_open_inv</c> (ITEMUSE.C:570-590) copies the whole pile into ONE
+        /// <c>itemUse_openGroundPile</c> (@0x59a7f) copies the whole pile into ONE
         /// container with no capacity check, and the save keeps only what fits, so the overflow was
         /// lost. The port fills a second bag instead (owner, 2026-11-30; TASK-1155 #1). A bag
         /// already filled here is never claimed again (a claim empties it, GroundContainerPool.Claim);
@@ -1861,7 +1861,7 @@ namespace BakAgain.Core {
         private const int ExtraBagSpacing = 400;
 
         /// <summary>
-        /// Return an emptied ground bag to its zone's pool (<c>actorspawn_destroy_and_persist</c>)
+        /// Return an emptied ground bag to its zone's pool (<c>disposeContainer</c>)
         /// and drop it out of the location index. True when the bag was freed, which is the signal
         /// to despawn its world entity.
         /// </summary>
@@ -1943,8 +1943,8 @@ namespace BakAgain.Core {
             PartyGold = ChapterTransition.GoldAfter(PartyGold, chapter.Gold);
 
             // *** THE CAST SCREEN'S STICKY PAIR IS CLEARED AT EVERY CHAPTER START. ***
-            // savegame_chapter_start_dispatch writes wPalEventMask = 0 and both of these to -1
-            // together (SAVEGAME.C:175-177), so a new chapter opens the cast screen on the first
+            // go_to_chapter_impl writes wPalEventMask = 0 and both of these to -1
+            // together (go_to_chapter_impl @0x41f0a), so a new chapter opens the cast screen on the first
             // caster and the default school rather than wherever the last one left it.
             //
             // Not merely tidy: STARTUP.GAM ships 0/0 in those two words, not the sentinel, so
@@ -1953,9 +1953,9 @@ namespace BakAgain.Core {
             CastMenuCasterSlot = GameData.Resources.Spells.CastMenuSelection.None;
             CastMenuSchool = GameData.Resources.Spells.CastMenuSelection.None;
 
-            // *** A CHAPTER START IS A ZONE CHANGE, EVEN INTO THE SAME ZONE. *** SAVEGAME.C:172
-            // zeroes nPrevZoneId, so the zone load reseeds the overhead-map height (ZONE.C:106-108)
-            // and re-arms the transient hotspot flags and the encounter table (CZONE.C:52-55).
+            // *** A CHAPTER START IS A ZONE CHANGE, EVEN INTO THE SAME ZONE. *** The original's go_to_chapter_impl @0x41f0a
+            // zeroes nPrevZoneId, so the zone load reseeds the overhead-map height (resource_loadZoneDataFiles @0x7313b)
+            // and re-arms the transient hotspot flags and the encounter table (InitWorldTileSystem @0x72a00).
             // Chapter 3 ends at zone 12's riddle chest and chapter 4 starts in zone 12; without
             // this the map kept its zoom and the scout flags carried over (TASK-1175 row 9).
             PreviousZone = 0;
@@ -1989,7 +1989,7 @@ namespace BakAgain.Core {
             PartyCompositionChanged?.Invoke();
         }
 
-        /// <summary><c>g_chapterDefaultSpeaker</c> (GSTATE.C:20), by chapter: Locklear, James,
+        /// <summary><c>g_chapterDefaultSpeaker</c>, by chapter: Locklear, James,
         /// James, Gorath, James, Owyn, James, Owyn, Pug.</summary>
         private static readonly byte[] ChapterDefaultSpeaker = { 0, 4, 4, 1, 4, 2, 4, 2, 3 };
 
@@ -1997,7 +1997,7 @@ namespace BakAgain.Core {
         private const byte GorathCharacter = 1;
         private const byte OwynCharacter = 2;
 
-        /// <summary><c>cmbinv_find_equipped_in_category</c> on a fixed character's pack.</summary>
+        /// <summary><c>findEquippedItemOfCategory</c> on a fixed character's pack.</summary>
         private bool EquippedOfType(byte character, GameData.ObjectType type) {
             RuntimeContainer pack = GetActorInventory(character);
             return pack != null
@@ -2008,14 +2008,14 @@ namespace BakAgain.Core {
         private const int StealthSeed = 30000;
 
         /// <summary>
-        /// One member's attribute as every rule in the game reads it — <c>stat_actor_get(actor, stat,
+        /// One member's attribute as every rule in the game reads it — <c>GetAttributeFromActor(actor, stat,
         /// 0)</c>, the EFFECTIVE value.
         /// </summary>
         /// <remarks>
         /// <b>Not <c>ActorStat.Base</c>.</b> Mode 0 runs the whole chain — permanent modifier, the
         /// eight timed modifiers, the affliction penalties and the health scaling — and the original
-        /// passes it to every skill check there is: haggling (SHOP.C:73), picking a lock
-        /// (PICKLOCK.C:107), and the party searches. Reading the stored byte instead means a wounded
+        /// passes it to every skill check there is: haggling (HaggleOverItemPrice @0x5b4f1), picking a lock
+        /// (picklock_tryItemOnLock @0x5beb0), and the party searches. Reading the stored byte instead means a wounded
         /// or debuffed character performs as if healthy.
         ///
         /// <para><b>Measured in the running original on 2026-09-13</b>: Locklear's Haggling reads 37
@@ -2040,7 +2040,7 @@ namespace BakAgain.Core {
         /// </summary>
         /// <remarks>
         /// For port-only readers the original has no counterpart for — the Enhanced HUD's portrait
-        /// rings. <see cref="EffectiveStat"/> is <c>stat_actor_get</c>, which writes the slot's
+        /// rings. <see cref="EffectiveStat"/> is <c>GetAttributeFromActor</c>, which writes the slot's
         /// cached value as it reads; a read the faithful game never makes would otherwise change
         /// the save (found by statediff: Stamina's cached byte 41 vs 40).
         /// </remarks>
@@ -2056,27 +2056,27 @@ namespace BakAgain.Core {
         }
 
         /// <summary>
-        /// <c>stat_actor_get(char, 0x10, 0)</c> — the pool of health and stamina, EFFECTIVE.
+        /// <c>GetAttributeFromActor(char, 0x10, 0)</c> — the pool of health and stamina, EFFECTIVE.
         /// </summary>
         /// <remarks>
-        /// <b>Stat 0x10 has no slot of its own.</b> STAT.C:109 answers it as
+        /// <b>Stat 0x10 has no slot of its own.</b> the original's GetAttributeFromActor @0x42fca answers it as
         /// <c>get(0, mode) + get(1, mode)</c>, so at mode 0 each half runs the whole chain —
         /// permanent modifier, the eight timed modifiers, affliction penalties — and the sum is what
         /// every "how is this member doing" question in the original asks:
         ///
         /// <list type="bullet">
-        /// <item>the camp and inn party table, ENCAMP.C:495 — and its colouring at :527, which
+        /// <item>the camp and inn party table, the original's UI_show_actor_healthStatus @0x70d2d — and its colouring, which
         /// greys a member's figure below 80%. <b>That pair is the TABLE, not the rest rule.</b>
-        /// This list said ":527, the camp screen's 'rested enough' test" until 2026-09-21 and was
-        /// wrong: the camp screen's two behavioural 80% tests — the Camp button's gate at :82 and
-        /// the rest loop's stop at :140 — both call <c>stat_party_all_above_pct(0x50)</c>, which
+        /// This list once named "the camp screen's 'rested enough' test" until 2026-09-21 and was
+        /// wrong: the camp screen's two behavioural 80% tests — the Camp button's gate and
+        /// the rest loop's stop — both call <c>party_allMembersAboveStatPercent(0x50)</c>, which
         /// reads mode <b>3</b> (<c>st->base</c>, i.e. <see cref="StatEngine.HealthPool"/>), not
         /// mode 0. The mislabel had been copied into CampMenu and made it test the wrong
         /// quantity (TASK-605, TASK-606);</item>
-        /// <item>the inn's rest loop deciding whether to charge another night, MODALSCR.C:803;</item>
-        /// <item>the temple's "is anyone still hurt", CHARSCRN.C:444;</item>
-        /// <item>the <c>PartyCondition</c> Check 10 branch, EVTCOND.C:141;</item>
-        /// <item>a spell's cost pool, CSPELL.C:266.</item>
+        /// <item>the inn's rest loop deciding whether to charge another night, the original's UI_RestUntilTime @0x4ff5c;</item>
+        /// <item>the temple's "is anyone still hurt", the original's charScreen_runTempleHealMenu @0x5877e;</item>
+        /// <item>the <c>PartyCondition</c> Check 10 branch, the original's dialog_evaluatePartyCondition @0x40b39;</item>
+        /// <item>a spell's cost pool, the original's monster_spellPowerToInvest @0x66bd4.</item>
         /// </list>
         ///
         /// <para><b>Not <see cref="StatEngine.HealthPool"/></b>, which is deliberately the STORED
@@ -2088,7 +2088,7 @@ namespace BakAgain.Core {
             EffectiveStat(characterIndex, ActorAttribute.Health)
             + EffectiveStat(characterIndex, ActorAttribute.Stamina);
 
-        /// <summary>The pool's ceiling — <c>stat_actor_get(char, 0x10, 1)</c>, the stored maxima.</summary>
+        /// <summary>The pool's ceiling — <c>GetAttributeFromActor(char, 0x10, 1)</c>, the stored maxima.</summary>
         public int EffectivePoolMax(int characterIndex) {
             ActorStat[] stats = StatsOf(characterIndex);
             return stats == null
@@ -2099,14 +2099,14 @@ namespace BakAgain.Core {
 
         /// <summary>
         /// Award a skill use to <b>every</b> active party member —
-        /// <c>stat_party_broadcast_status_op(stat, delta, 3)</c> (canassa <c>SRC/CHAR/STAT.C</c>).
+        /// <c>ChangeAttributeValueForWholeParty(stat, delta, 3)</c>.
         /// </summary>
         /// <remarks>
         /// <b>The original's skill awards for party ACTIONS are party-wide, not personal.</b> Mode 3
         /// is the skill-use scaling (<see cref="StatChangeMode.SkillUse"/>), and the broadcast walks
         /// <c>activeParty</c> applying it to each member in turn — the whole party learns from
         /// spotting the ambush or slipping past it, not just whoever rolled. Eleven call sites use
-        /// it: scouting and stealth in HOTSPOT.C, Barding in TOWNSCN.C, Haggling in SHOP.C, and a
+        /// it: scouting and stealth in the original game, Barding in the original game, Haggling in the original game, and a
         /// dialog sub-action.
         ///
         /// <para>The haggling and barding paths already did this by hand; the three hotspot rolls
@@ -2130,7 +2130,7 @@ namespace BakAgain.Core {
         /// <param name="memberIndex">Character id of the member holding it, or -1 when the party is empty.</param>
         /// <remarks>
         /// *** STEALTH IS THE PARTY'S WORST, NOT ITS BEST. *** <c>getHighestValueInParty</c>
-        /// (@0x43538, canassa <c>stat_party_find_extreme</c>) opens with
+        /// (@0x43538) opens with
         /// <c>cmp [bp+attributeNumber], Stealth / jnz</c> and seeds that arm with <b>30000</b>,
         /// keeping the smallest — the party is only as quiet as its clumsiest member. Every other
         /// attribute keeps the largest from a seed of 0.
@@ -2186,7 +2186,7 @@ namespace BakAgain.Core {
         /// The placement at a world location — <b>the save first, then the shipped file</b>.
         /// </summary>
         /// <remarks>
-        /// <c>actorspawn_objfixed</c> does a TWO-PASS lookup and the save merely SHADOWS
+        /// <c>GetContainerAtLocation</c> does a TWO-PASS lookup and the save merely SHADOWS
         /// OBJFIXED.DAT; consulting only the save finds almost nothing, because most fixed objects
         /// are never written back. Doors are the clearest case: not one door placement exists in a
         /// save, so a save-only lookup answers null for every door in the game and anything built
@@ -2204,7 +2204,7 @@ namespace BakAgain.Core {
 
         /// <summary>
         /// Sets the chapter outright, for the one caller that borrows another: CHEAT CENTRAL's chest
-        /// runs as chapter 9 and puts the real one back (TOWNSCN.C:715-720).
+        /// runs as chapter 9 and puts the real one back (cheatMenu_run @0x4e7d5).
         /// </summary>
         public void SetChapter(int chapter) => Chapter = chapter;
 
@@ -2227,7 +2227,7 @@ namespace BakAgain.Core {
         /// </summary>
         /// <remarks>
         /// <b>Transient, and deliberately not saved.</b> The original holds this in a plain global
-        /// that both world loops CLEAR ON ENTRY (WORLDLP.C:86, MAP.C:115), so a request never
+        /// that both world loops CLEAR ON ENTRY (MainGameLoop @0x6c1da, the original's map_runFullMapLoop @0x6d49f), so a request never
         /// survives into a new loop — it is a message to the current iteration, not game state.
         ///
         /// <para>Raised by dialog sub-action 12 and consumed by the movement driver on a tick where
@@ -2239,7 +2239,7 @@ namespace BakAgain.Core {
 
         /// <summary>
         /// The Wooden Chest's result 0x66: raise the camera once the inventory is closed
-        /// (CMBINV.C:463-466). The travel screen takes it and clears it.
+        /// (inventoryScreen_run @0x546f3). The travel screen takes it and clears it.
         /// </summary>
         public bool CameraLiftRequested { get; set; }
 
@@ -2252,16 +2252,16 @@ namespace BakAgain.Core {
         /// </summary>
         /// <remarks>
         /// <b>This is the original's <c>dwPopup_retry_state</c>, and it is deliberately a
-        /// conversation-scoped global rather than a field on the container.</b> TOWNSCN.C:467-508
+        /// conversation-scoped global rather than a field on the container.</b> the original's GDS_RunScene @0x4de9d
         /// loads it out of the speaking actor's <c>SUBREC_EVENT_STATE</c> before
-        /// <c>dialog_play_record</c>, lets the dialog's sub-actions move it, writes it back clamped
+        /// <c>ExecuteDialog</c>, lets the dialog's sub-actions move it, writes it back clamped
         /// to <see cref="EstablishmentFundMax"/>, and zeroes it again. So a sub-action can change
         /// the fund without knowing which establishment it is talking to — which is what makes
         /// subtypes 8 and 11 expressible at all, since a dialog has no handle on the container.
         ///
         /// <para><b>The byte it comes from is the BARDING FUND</b> — the money the house owes for a
         /// performance (<c>SaveGameContainerShopData.BardingReward</c>, offset 7 of the block).
-        /// canassa calls it <c>bPopup_retry_counter</c>, which is wrong: TOWNSCN.C:260-293 pays out
+        /// it was once called <c>bPopup_retry_counter</c>, which is wrong: the original's container_PerformBarding @0x4dd1e pays out
         /// <c>counter * 10</c> gold gated on the party's best Barding against offset 6, halving and
         /// quartering it by how well they played. Our own <c>Barding</c> port already names and
         /// spends it correctly.</para>
@@ -2280,7 +2280,7 @@ namespace BakAgain.Core {
         /// <remarks>
         /// <b>Not "the speaker", and that distinction is the whole of it.</b> It is a global the
         /// engine writes whenever something picks an actor out of the party, and the clearest case
-        /// is barding: <c>stat_party_find_extreme</c> finds the best performer and TOWNSCN.C:262
+        /// is barding: <c>getHighestValueInParty</c> finds the best performer and the original's container_PerformBarding @0x4dd1e
         /// copies its answer into this. A dialog sub-action that then names "the actor" means
         /// whoever that lookup chose, not whoever is talking.
         ///
@@ -2311,8 +2311,8 @@ namespace BakAgain.Core {
                 return overridden;
             }
 
-            // *** 50000+id IS "HOW MANY OF THAT OBJECT DOES THE PARTY HOLD". *** GSTATE.C:45 —
-            // `if (id >= 0xc350 && id < 0xc3da) return itemtbl_partySize_by_kind(id - 50000)`.
+            // *** 50000+id IS "HOW MANY OF THAT OBJECT DOES THE PARTY HOLD". *** The original's GetGlobalValue @0x42250 —
+            // `if (id >= 0xc350 && id < 0xc3da) return CountItemInWholeParty(id - 50000)`.
             // Answered here rather than in the parsed save state because it needs the LIVE runtime
             // containers, which is also why it was missing: `TryGetGlobalValue` had no way to see
             // them and returned null, so every "do you have X" branch in the game read as false.
@@ -2320,7 +2320,7 @@ namespace BakAgain.Core {
                 return EventActor;
             }
 
-            // *** THE GOLD GLOBALS READ THE LIVE PURSE, NOT THE LOADED SAVE. *** GSTATE.C computes
+            // *** THE GOLD GLOBALS READ THE LIVE PURSE, NOT THE LOADED SAVE. *** The original game computes
             // 30001/30002/30003 from g_gameState.nParty_gold and lEvtArgGoldCost at the moment the
             // branch is taken. Falling through to the parsed save answers with the purse as it stood
             // at the LOAD and with the save's own copy of the quote — so every priced offer's own
@@ -2343,14 +2343,14 @@ namespace BakAgain.Core {
                     return GameData.Resources.GameState.GameTime.IsNight(GameTimeIn2Seconds) ? 0 : 1;
                 case 30012:
                     return GameData.Resources.GameState.GameTime.HourOfDay(GameTimeIn2Seconds);
-                // *** VAR 29 IS THE HOUSE'S FUND, LIVE. *** GSTATE.C:109-110 answers it from
-                // dwPopup_retry_state, which TOWNSCN.C:466-473 loads from the scene container before
+                // *** VAR 29 IS THE HOUSE'S FUND, LIVE. *** The original's GetGlobalValue @0x42250 answers it from
+                // dwPopup_retry_state, which the original's GDS_RunScene @0x4de9d loads from the scene container before
                 // the hotspot's dialog. The save holds the same dword (RewardMoneyCounter), but it is
                 // zeroed after every conversation, so reading it made every gambler and paying
                 // tavern "out of funds" (Romney's Black Sheep, 2026-10-03).
                 case 30029:
                     return EstablishmentFund > 0 ? 1 : 0;
-                // *** VAR 5, THE CHAPTER'S SPEAKER, IS COMPUTED, NOT STORED. *** GSTATE.C:80:
+                // *** VAR 5, THE CHAPTER'S SPEAKER, IS COMPUTED, NOT STORED. *** The original's GetGlobalValue @0x42250:
                 // Pug when he is in the party, else g_chapterDefaultSpeaker[chapter - 1]. Falling
                 // through read whatever the save carried, so in chapter 4 -- Gorath and Owyn alone --
                 // every dialog's slot 4 still named James ("James gritted his teeth" at their own
@@ -2360,8 +2360,8 @@ namespace BakAgain.Core {
                         ? PugCharacter
                         : ChapterDefaultSpeaker[Math.Max(1, Math.Min(ChapterDefaultSpeaker.Length, Chapter)) - 1];
                 // *** THE CHAPTER READS THE LIVE SESSION, NOT THE LOADED SAVE. *** Var 7 is this
-                // key. GSTATE.C:73 answers it from `g_gameState.nChapter` — ONE storage the engine
-                // reads both ways, kept current because savegame_chapter_start_dispatch freads
+                // key. The original's GetGlobalValue @0x42250 answers it from `g_gameState.nChapter` — ONE storage the engine
+                // reads both ways, kept current because go_to_chapter_impl freads
                 // CHAPx.DAT straight over the state head (which is why, as ChapterTransition says,
                 // no shipped dialog ever writes 30007). The port splits that into the Chapter
                 // property (live) and the parsed save's ChapterNumber (frozen at load), so falling
@@ -2395,7 +2395,7 @@ namespace BakAgain.Core {
                 return CountCarriedAcrossParty(key - DialogBranchWalker.ItemCountGlobalBase);
             }
 
-            // *** 51000+n IS "IS THE PARTY CARRYING NOTE n". *** EVTCOND.C:61-78 scans every ACTIVE
+            // *** 51000+n IS "IS THE PARTY CARRYING NOTE n". *** The original's dialog_evaluatePartyCondition @0x40b39 scans every ACTIVE
             // member's slots for item id 120 ('x') whose CONDITION equals n — the note number lives
             // in the slot's variable byte, not in the object id, so all notes share one object.
             if (key >= DialogBranchWalker.NoteGlobalBase
@@ -2403,8 +2403,8 @@ namespace BakAgain.Core {
                 return PartyCarriesNote(key - DialogBranchWalker.NoteGlobalBase) ? 1 : 0;
             }
 
-            // *** 52000+t IS A PALETTE-EVENT BIT, AND IT IS OFF BY ONE. *** GSTATE.C:50 passes
-            // `id + 0x34df` to spellfx_event_mask_test_bit, which on 16 bits makes 52001 -> bit 0,
+            // *** 52000+t IS A PALETTE-EVENT BIT, AND IT IS OFF BY ONE. *** The original's GetGlobalValue @0x42250 passes
+            // `id + 0x34df` to IsSpellTimerActive, which on 16 bits makes 52001 -> bit 0,
             // 52002 -> bit 1 and so on: the bit is t - 1, not t. (52000 itself computes 0xFFFF and
             // would index a 9-entry table wildly out of bounds; no shipped dialog asks it, and this
             // answers 0 rather than reproducing the read.) The mask itself is
@@ -2417,7 +2417,7 @@ namespace BakAgain.Core {
                     : 0;
             }
 
-            // *** 53000+n ROLLS. *** RND(n) is `(rand() & 0xfff) % n` (RAND.H:19), so 0..n-1, and it
+            // *** 53000+n ROLLS. *** RND(n) is `(rand() & 0xfff) % n`, so 0..n-1, and it
             // is a read WITH A SIDE EFFECT: asking twice gives two rolls. That is why the walker has
             // no `roll` parameter — the die belongs to whoever answers the key.
             if (key >= DialogBranchWalker.RandomGlobalBase
@@ -2440,22 +2440,22 @@ namespace BakAgain.Core {
             return _state?.TryGetGlobalValue(key);
         }
 
-        /// <summary>The 0xc350..0xc3da window GSTATE.C tests — 138 object ids.</summary>
+        /// <summary>The 0xc350..0xc3da window the original game tests — 138 object ids.</summary>
         private const int ItemCountGlobalSpan = 138;
 
-        /// <summary>The 0xc738..0xc79c window EVTCOND.C scans — 100 note numbers.</summary>
+        /// <summary>The 0xc738..0xc79c window the original game scans — 100 note numbers.</summary>
         private const int NoteGlobalSpan = 100;
 
         /// <summary>Party checks run 40001..40013.</summary>
         private const int PartyCheckCount = 13;
 
-        /// <summary>The 0xcb20..0xcb27 window GSTATE.C tests — seven spell timers.</summary>
+        /// <summary>The 0xcb20..0xcb27 window the original game tests — seven spell timers.</summary>
         private const int SpellTimerGlobalSpan = 7;
 
-        /// <summary>The 0xcf08..0xcf6c window GSTATE.C tests — 101 bounds.</summary>
+        /// <summary>The 0xcf08..0xcf6c window the original game tests — 101 bounds.</summary>
         private const int RandomGlobalSpan = 101;
 
-        /// <summary><c>g_aPalEventBitMask</c> has nine entries (SPELLFX.C:24).</summary>
+        /// <summary><c>g_aPalEventBitMask</c> has nine entries.</summary>
         private const int PaletteEventBitCount = 9;
 
         /// <summary>The object id every note shares; its condition byte is the note number.</summary>
@@ -2479,8 +2479,8 @@ namespace BakAgain.Core {
         private const int SpoiledRationsObjectId = 0x4a;
 
         /// <summary>
-        /// The three containers Check 5 reads, as <c>actorspawn_objfixed</c> coordinates
-        /// (EVTCOND.C:102-112). Fine world coords in zone 5, hard-coded in the original.
+        /// The three containers Check 5 reads, as <c>GetContainerAtLocation</c> coordinates
+        /// (dialog_evaluatePartyCondition @0x40b39). Fine world coords in zone 5, hard-coded in the original.
         /// </summary>
         private static readonly (int Zone, int X, int Y)[] PoisonedRationStashes = {
             (5, 0x16b2fb, 0x111547),
@@ -2488,7 +2488,7 @@ namespace BakAgain.Core {
             (5, 0x16b33a, 0x11083c),
         };
 
-        /// <summary>The one container checks 12 and 13 both read (EVTCOND.C:155, :163).</summary>
+        /// <summary>The one container checks 12 and 13 both read (dialog_evaluatePartyCondition @0x40b39).</summary>
         private const int RationStashZone = 3;
         private const int RationStashX = 0x13f560;
         private const int RationStashY = 0xf4ba0;
@@ -2497,7 +2497,7 @@ namespace BakAgain.Core {
         /// Whether any ACTIVE member carries note <paramref name="note"/>.
         /// </summary>
         /// <remarks>
-        /// <c>evtcond_range_d_read_handler</c>, EVTCOND.C:61-78. The active party only — a note in a
+        /// <c>dialog_evaluatePartyCondition</c>, @0x40b39. The active party only — a note in a
         /// benched member's pack does not answer, which is the same rule
         /// <see cref="CountCarriedAcrossParty"/> follows.
         /// </remarks>
@@ -2521,8 +2521,8 @@ namespace BakAgain.Core {
         /// One party check, or null when this one is not answered here.
         /// </summary>
         /// <remarks>
-        /// <b>Thirteen separate queries, not a range</b> — <c>evtcond_range_d_read_handler</c>
-        /// (EVTCOND.C:80-170). <b>Every check any shipped dialog asks is answered here</b>: 1, 2,
+        /// <b>Thirteen separate queries, not a range</b> — <c>dialog_evaluatePartyCondition</c>
+        /// (dialog_evaluatePartyCondition @0x40b39). <b>Every check any shipped dialog asks is answered here</b>: 1, 2,
         /// 3, 4, 5, 9, 10, 11, 12 and 13, which between them are all twelve shipped
         /// <c>PartyCondition</c> branches. The rest return null and fall through to the saved
         /// globals:
@@ -2534,7 +2534,7 @@ namespace BakAgain.Core {
         /// </list>
         ///
         /// <para><b>Recorded, not modelled: checks 3 and 4 are reads WITH A SIDE EFFECT in the
-        /// original.</b> <c>evtcond_pty_inv_repair_cnt</c> ends by writing the damaged count into
+        /// original.</b> <c>party_surveyArmourAndOptionallyRepair</c> ends by writing the damaged count into
         /// <c>lEvtArgValue</c> and MULTIPLYING <c>lEvtArgGoldCost</c> by it, so asking the
         /// condition is also what prices the job. The port does that multiply in the repair
         /// sub-action instead (<c>DialogExecutor.RepairPartyArmour</c>), which is where the player
@@ -2564,7 +2564,7 @@ namespace BakAgain.Core {
                     }
                     return 0;
                 case 6:
-                    // EVTCOND.C:120 (0x9c46): Owyn has a STAFF equipped and Gorath a SWORD. It is
+                    // The original's dialog_evaluatePartyCondition @0x40b39 (0x9c46): Owyn has a STAFF equipped and Gorath a SWORD. It is
                     // what the chapter-4 Sar-Sargoth dungeon's doors (Bloc 33/34/37/42/50) forbid on:
                     // until both have their weapons back from the chests, every doorway answers
                     // "let's have open those chests". With no case here it read the save's 0 and the
@@ -2584,7 +2584,7 @@ namespace BakAgain.Core {
                         if (stats == null) {
                             continue;
                         }
-                        // EVTCOND.C:141 compares mode 0 against mode 1, so a member held below full
+                        // The original's dialog_evaluatePartyCondition @0x40b39 compares mode 0 against mode 1, so a member held below full
                         // by a modifier counts as needing attention even when the stored pair is at
                         // its maximum. See EffectivePool.
                         if (EffectivePool(member) != EffectivePoolMax(member)) {
@@ -2660,13 +2660,13 @@ namespace BakAgain.Core {
 
         /// <summary>
         /// How many of an object sit in the container at an exact world location —
-        /// <c>itemtbl_inv_count_by_kind(actorspawn_objfixed(zone, x, y), id)</c>.
+        /// <c>countItems(GetContainerAtLocation(zone, x, y), id)</c>.
         /// </summary>
         /// <remarks>
         /// <b>The live copy first, then the placement.</b> The runtime layer is built from the
         /// save's own containers; anything the save does not carry resolves from OBJFIXED.DAT
         /// through <see cref="GetContainerAt"/> — the same two-pass order
-        /// <c>actorspawn_objfixed</c> uses, for the same reason.
+        /// <c>GetContainerAtLocation</c> uses, for the same reason.
         ///
         /// <para><b>All four stashes the party checks name are in the SAVE, not in the shipped
         /// file.</b> Measured in STARTUP.GAM: none of the four coordinates appears among
@@ -2712,7 +2712,7 @@ namespace BakAgain.Core {
         }
 
         /// <summary>
-        /// <c>itemtbl_partySize_by_kind</c>: the party's total of an object, and who has it.
+        /// <c>CountItemInWholeParty</c>: the party's total of an object, and who has it.
         /// </summary>
         /// <remarks>
         /// The original writes <c>nEvtArgActor0</c> as it goes, so a dialog that asks whether the
@@ -2797,7 +2797,7 @@ namespace BakAgain.Core {
         public void SetGlobalValue(int key, int value) {
             // *** SOME "FLAGS" ARE GAME-STATE FIELDS. *** The event space has three regions and only
             // two are bitmaps: between them sits a switch onto named GameState fields
-            // (gstate_event_write, GSTATE.C:118). Dropping those into the overlay stores them where
+            // (SetValue, @0x424c2). Dropping those into the overlay stores them where
             // nothing reads, so the effect simply does not happen — and the shipped dialogs write
             // these ids 38 times, including the world-loop exit that ends a chapter.
             GameStateEventFields.Field field = GameStateEventFields.FieldFor(key);
@@ -3022,7 +3022,7 @@ namespace BakAgain.Core {
 
             // *** THE COMBAT RECORD TOO, because that is where "is it dead" lives. ***
             // RosterActorIsFlaggedDead reads CombatStatus (the CombatantState flags byte), which is
-            // what rgnenc_load_encounter_actors tests — so a fixture that sets only the STATS can
+            // what placeEncounterActors tests — so a fixture that sets only the STATS can
             // not express a dead actor at all, and one that expresses it by zeroing health is
             // asserting a rule the game does not have.
             if (actorSlot >= _combatActors.Length) {
@@ -3109,7 +3109,7 @@ namespace BakAgain.Core {
         public readonly bool IsNewBag;
 
         /// <summary>The claim recycled a live bag because the zone's pool was exhausted, so an
-        /// older pile's contents were destroyed (faithful to <c>actorspawn_enc_location</c>).</summary>
+        /// older pile's contents were destroyed (faithful to <c>actor_allocEncounterSlotEvictingLru</c>).</summary>
         public readonly bool Recycled;
 
         public GroundDropTarget(RuntimeContainer container, bool isNewBag, bool recycled) {

@@ -63,9 +63,9 @@ namespace BakAgain.UI {
         /// </summary>
         /// <remarks>
         /// <b>Opt-in, because the caller has to drive it.</b>
-        /// <c>dialog_render_text_with_tokens</c> takes a <c>scroll_start</c> and leaves
+        /// <c>RenderDialogText</c> takes a <c>scroll_start</c> and leaves
         /// <c>g_wTextWrapLinesDrawn</c> / <c>g_wTextWrapLinesRemaining</c> behind for the play loop
-        /// to page on (DIALOG.C:1361-1384) — a renderer that clipped on its own, with nobody
+        /// to page on (ExecuteDialog @0x494bb) — a renderer that clipped on its own, with nobody
         /// advancing <see cref="FirstLine"/>, would silently LOSE the tail rather than merely hide
         /// it. So a block pages only where something calls <see cref="AdvancePage"/>.
         /// </remarks>
@@ -114,7 +114,7 @@ namespace BakAgain.UI {
         /// <b>Reserved on EVERY page, not only the one that shows the buttons.</b>
         /// <c>RenderDialogText</c>'s choice arm is
         /// <c>if (record-&gt;wFlags &amp; 0x200) { ...; applied[3] -= 0x14; ... }</c>
-        /// (DIALOG.C:645-652) — 0x14 VGA rows, so 20 * 6 = 120 canonical — and it runs before a
+        /// (RenderDialogText @0x48d7b) — 0x14 VGA rows, so 20 * 6 = 120 canonical — and it runs before a
         /// single line is laid out. Measured 2026-09-13 on `DIAL_Z19` 1900104 (1022 characters,
         /// the Dimwood guards): the original fits 11 lines on page one and the port fitted 13,
         /// which is this reserve plus the nudge below. TASK-471.
@@ -130,7 +130,7 @@ namespace BakAgain.UI {
         /// still holds the same number of lines and simply sits lower; applying it as padding
         /// rather than as a smaller box is what keeps that true here.
         ///
-        /// <para>The test is against the lines still REMAINING (<c>textwrap_compute_lines(...) -
+        /// <para>The test is against the lines still REMAINING (<c>font_WrapTextIntoLines(...) -
         /// scroll_start</c>), not against the page — so a record nudges while it has more to show
         /// and stops once the last page fits.</para>
         /// </remarks>
@@ -157,7 +157,7 @@ namespace BakAgain.UI {
 
         /// <summary>
         /// Turn to the next page: <c>i += g_wTextWrapLinesDrawn</c>, then re-render from line
-        /// <c>i</c> (DIALOG.C:1371-1374).
+        /// <c>i</c> (ExecuteDialog @0x494bb).
         /// </summary>
         /// <returns>True if lines still remain after this page.</returns>
         internal bool AdvancePage() {
@@ -242,7 +242,7 @@ namespace BakAgain.UI {
                 if (float.IsNaN(room) || room <= 0f) {
                     return; // no box to fit to yet; the next geometry pass has one
                 }
-                // *** THE LAST LINE NEEDS NO TRAILING GAP. *** TEXTWRAP.C:115-120 grows
+                // *** THE LAST LINE NEEDS NO TRAILING GAP. *** The original's font_DrawWrappedTextBlock @0x4b93f grows
                 // `remaining` while `max_height < (lh + ls) * n - ls`, so n lines fit whenever
                 // `pitch * n - ls <= room` — one more line than `room / pitch` allows whenever the
                 // remainder is at least a line minus the gap.
@@ -291,7 +291,7 @@ namespace BakAgain.UI {
                 style.paddingTop = nudge;
             }
             int end = fit == int.MaxValue ? lines.Count : Mathf.Min(lines.Count, start + fit);
-            // *** NO SINGLE-LINE ORPHAN. *** `if (remaining == 1) remaining++` (TEXTWRAP.C:121) —
+            // *** NO SINGLE-LINE ORPHAN. *** `if (remaining == 1) remaining++` (font_DrawWrappedTextBlock @0x4b93f) —
             // a page that would leave exactly one line behind gives that page's last line up
             // instead, so the next page is never a lone line.
             if (lines.Count - end == 1 && end - start > 1) {
@@ -330,7 +330,7 @@ namespace BakAgain.UI {
         }
 
         // Where the last page of `lines` begins, paged `fit` lines at a time with the no-orphan rule
-        // (TEXTWRAP.C:121), as Reflow and AdvancePage page them.
+        // (font_DrawWrappedTextBlock @0x4b93f), as Reflow and AdvancePage page them.
         private static int LastPageStart(List<GameTextWrapper.Line> lines, int fit) {
             int start = 0;
             while (true) {
@@ -378,7 +378,7 @@ namespace BakAgain.UI {
             var label = new Label(markup) {
                 name = LineName,
                 // Text never takes the pointer: a location's description lies over its Exit hotspot
-                // (TOWNSCN.C:216), and a re-flow (a window resize) rebuilt pickable lines over it
+                // (gds_drawExamineTextInScene @0x4dbcb), and a re-flow (a window resize) rebuilt pickable lines over it
                 // after the panel had been made click-through (TASK-1078).
                 pickingMode = PickingMode.Ignore,
                 style = {

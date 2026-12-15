@@ -128,7 +128,7 @@ namespace BakAgain.World.Encounters {
 
         /// <summary>
         /// The pictures a run shows, in order: the four death frames, ending on the last, which stays
-        /// (sprite1 is four frames, CACTOR.C:1957-1960; a non-0 slot holds end_frame, :862-864).
+        /// (sprite1 is four frames, the original's combat_actor_play_anim_sprite1 @0x5ef0c; a non-0 slot holds end_frame).
         /// </summary>
         public static int[] FramesFor(int lastFrame) {
             int count = Frames;
@@ -140,19 +140,19 @@ namespace BakAgain.World.Encounters {
         }
 
         /// <summary>Falls still playing; the arena counts them as busy (the original waits for
-        /// <c>combat_actor_play_anim_sprite1</c>, COMBAT.C:226 / CACTOR.C:1895).</summary>
+        /// <c>combat_actor_play_anim_sprite1</c>, the original's handleActorDeath @0x5f5f6 / the original's startCreatureBitmapAnimation @0x5ec23).</summary>
         public static int Playing { get; private set; }
 
-        // *** ONE FALL AT A TIME. *** Each death blocks until its run has played (COMBAT.C:226,
-        // CACTOR.C:1896-1897), so one spell that kills several plays them in the order they died;
+        // *** ONE FALL AT A TIME. *** Each death blocks until its run has played (handleActorDeath @0x5f5f6,
+        // the original's startCreatureBitmapAnimation @0x5ec23), so one spell that kills several plays them in the order they died;
         // the arena starts them on one redraw, so they queue here (TASK-1125 #2).
         private static readonly System.Collections.Generic.List<DeathCollapse> Line = new();
 
         internal static void EnterLine(DeathCollapse fall) => Line.Add(fall);
 
         /// <summary>The living sprites still standing in for a body whose blow has not landed. They go on
-        /// breathing: the original redraws, and so steps, every actor through the flight (WORLDHIT.C:696,
-        /// CACTOR.C:1324 -> WORLDHIT.C:450), and the victim dies only in apply_damage after it (TASK-1227).</summary>
+        /// breathing: the original redraws, and so steps, every actor through the flight (Combat_AnimateProjectileToTarget @0x2236d,
+        /// The original's renderCombatGridScene @0x5dea8 -> the original's worldRender_actorAtTile @0x21f05), and the victim dies only in apply_damage after it (TASK-1227).</summary>
         internal static System.Collections.Generic.IEnumerable<ArenaCombatant> StandIns() {
             foreach (DeathCollapse fall in Line) {
                 if (fall != null && fall._standIn != null && fall._standIn.GetComponent<ArenaCombatant>() is { } marker) {
@@ -171,7 +171,7 @@ namespace BakAgain.World.Encounters {
         internal static System.Action LineMoved;
 
         /// <summary>Whether this body still waits for another to fall. Its apply_damage has not run yet in the
-        /// original, which kills one at a time (COMBAT.C:226), so its number is not up either (TASK-1232).</summary>
+        /// original, which kills one at a time (handleActorDeath @0x5f5f6), so its number is not up either (TASK-1232).</summary>
         internal static bool WaitsBehindAnother(DeathCollapse fall) =>
             fall != null && Line.Contains(fall) && !IsFirstInLine(fall);
 
@@ -188,7 +188,7 @@ namespace BakAgain.World.Encounters {
             } finally {
                 LeaveLine(this);
                 Playing--;
-                // A creature that vanishes leaves the field once its run has played (COMBAT.C:238-258).
+                // A creature that vanishes leaves the field once its run has played (handleActorDeath @0x5f5f6).
                 if (_vanish && this != null) {
                     Destroy(gameObject);
                 }
@@ -215,7 +215,7 @@ namespace BakAgain.World.Encounters {
             }
 
             // *** THE BODY FALLS AFTER THE BLOW. *** The original's swing blocks, then apply_damage plays this
-            // run (COMBAT.C:487 then 226). Until the swing has ended the victim is drawn alive, by its own sprite
+            // run (resolveSwingAttack @0x5fc69 then 226). Until the swing has ended the victim is drawn alive, by its own sprite
             // from the last redraw; the body stays hidden (TASK-1073, forum p=54). The swing starts on this same
             // redraw, so give it a frame to register before asking.
             renderer.enabled = false;
@@ -229,7 +229,7 @@ namespace BakAgain.World.Encounters {
             // the corpse the rebuild left is not on screen to finish it (TASK-1100).
             // *** THE KILLING BLOW FLASHES TOO. *** The recoil lasts two render steps from the hit
             // (HitReaction.Ticks) and the victim is drawn through it while it is still the tile's
-            // occupant (CACTOR.C:1367-1369), so the run's first picture carries it (TASK-1100 D5).
+            // occupant (renderCombatGridScene @0x5dea8), so the run's first picture carries it (TASK-1100 D5).
             bool first = true;
             // Enhanced tints in the shader (TASK-1167); read once, so switching mid-fall leaves no tint behind.
             bool inShader = BakAgain.Core.GameOptions.Enhanced;

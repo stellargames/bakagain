@@ -112,7 +112,7 @@ namespace BakAgain.UI.Navigation {
             // and Replace take it away. A second Escape that lands while the menu above it is still
             // fading out used to pop the HUD as well and leave nothing shown (TASK-1191, the shape
             // TASK-569 recorded twice). The original cannot do it: its menus are modal loops and its
-            // world loop has no Escape case (WORLDLP.C). A screen PUSHED onto an empty stack is not
+            // world loop has no Escape case. A screen PUSHED onto an empty stack is not
             // a base, so popping it back to empty stays legitimate (TASK-635).
             int pops = 0;
             while (pops < count && _stack.Count - pops > 0 && !_stack[_stack.Count - 1 - pops].IsBase) {

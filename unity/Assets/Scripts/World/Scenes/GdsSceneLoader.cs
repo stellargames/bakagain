@@ -26,7 +26,7 @@ namespace BakAgain.World.Scenes {
 
     /// <summary>
     /// Loads an interactive location and works out what is actually clickable in it — the Unity half
-    /// of <c>townscene_load</c>, with the rules themselves in
+    /// of <c>gds_loadSceneFile</c>, with the rules themselves in
     /// <see cref="GdsSceneRules"/> so they stay testable without an Editor.
     ///
     /// <para>Rendering is not here. A scene's picture comes from its <b>ADS animation</b>
@@ -85,7 +85,7 @@ namespace BakAgain.World.Scenes {
             return live;
         }
 
-        // An unset global reads as 0, which is what the original's gstate_event_read returns.
+        // An unset global reads as 0, which is what the original's GetGlobalValue returns.
         private int ReadFlag(int key) => _session.GetGlobalValue(key) ?? 0;
 
         /// <summary>

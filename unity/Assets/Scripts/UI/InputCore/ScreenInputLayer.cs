@@ -38,8 +38,8 @@ namespace BakAgain.UI.InputCore {
                     // still do no first-letter MATCHING against widget labels, which is what the
                     // note here used to say and is still true. But a screen with WantsText false has
                     // no text channel at all, and in the original a letter on such a page is simply
-                    // its scancode arriving at menupage_run -- which is how M closes the map it
-                    // opened (MAP.C:398, and see GameData TravelHotkeys). A screen that IS typing
+                    // its scancode arriving at menu_pollInput -- which is how M closes the map it
+                    // opened (map_runFullMapLoop @0x6d49f, and see GameData TravelHotkeys). A screen that IS typing
                     // keeps every letter as text, so SAVE and LOAD are untouched.
                     if (!_screen.WantsText) {
                         _screen.OnText(intent.Character);

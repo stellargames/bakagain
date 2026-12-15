@@ -4,8 +4,8 @@ namespace BakAgain.World {
     using UnityEngine;
 
     /// <summary>
-    /// Drops the entities that are never drawn at all — the identity half of <c>proxscan_run</c>
-    /// (canassa <c>SRC/R3D/VIS/PROXSCAN.C:72-115</c>).
+    /// Drops the entities that are never drawn at all — the identity half of <c>cullTileItemsByDrawDistance</c>
+    /// (<c>cullTileItemsByDrawDistance</c> @0x4402b).
     /// </summary>
     /// <remarks>
     /// <b>THE DISTANCE HALF IS DELIBERATELY NOT HERE — see
@@ -88,7 +88,7 @@ namespace BakAgain.World {
         /// <summary>
         /// Hides <paramref name="root"/> on the road and draws it on the overhead map with the kind-7
         /// records: the open-edge filler (<see cref="ZoneSceneBuilder.OpenNeighbours"/>), which only
-        /// <c>world_render_frame_full</c> draws (WORLDHIT.C:215-224).
+        /// <c>worldRender_frameFull</c> draws (@0x21941).
         /// </summary>
         public void AddMapOnly(GameObject root) {
             if (root == null) return;
@@ -103,9 +103,9 @@ namespace BakAgain.World {
 
         /// <summary>
         /// Draws the kind-7 records while the overhead map is up, and hides them again after: the
-        /// travel scan skips kind 7 (<c>proxscan_run</c>, PROXSCAN.C:90), the map's full frame
-        /// (<c>world_render_frame_full</c>, WORLDHIT.C:192) draws from
-        /// <c>proxscan_encounter_records</c>, which admits it (PROXSCAN.C:220). LaMut's buildings on
+        /// travel scan skips kind 7 (<c>cullTileItemsByDrawDistance</c>, @0x4402b), the map's full frame
+        /// (<c>worldRender_frameFull</c>, @0x21941) draws from
+        /// <c>scanNearbyDynamicItems?</c>, which admits it (@0x4438b). LaMut's buildings on
         /// the map are these. Their colliders stay off: the map is not clicked through.
         /// </summary>
         public void ShowMapOnly(bool on) {

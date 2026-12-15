@@ -18,9 +18,9 @@
 float4 _BakLightDragonsBreath;   // rgb = target colour, a = movement 0..1
 float4 _BakLightTint;            // rgb = target colour, a = movement 0..1
 float4 _BakLightDarken;          // rgb = black, a = movement 0..1
-// A combat spell's palette flash (cspell_play_palette_flash, CSPELL.C:336): the original tints DAC
+// A combat spell's palette flash (Spell_PlayHitPaletteFlash, @0x66d33): the original tints DAC
 // range 0x70..0xFE -- every world colour, none of the UI's -- toward one palette entry. Applied last,
-// on top of the lighting, because palette_set_scaled re-derives the whole range from the lit palette.
+// on top of the lighting, because color_blend re-derives the whole range from the lit palette.
 float4 _BakFlash;                // rgb = target colour, a = movement 0..1
 #ifdef BAK_ENHANCED
 // Enhanced Lighting's grade (spec 2026-10-15-enhanced-sky-design, EnhancedSky.cs): white balance, the

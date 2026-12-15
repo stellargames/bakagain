@@ -17,7 +17,7 @@ namespace BakAgain.UI.Spells {
     using ILogger = Microsoft.Extensions.Logging.ILogger;
 
     /// <summary>
-    /// The locator spells' map inset — <c>CastLocatorSpell</c> (IDA 0x6d062), shared by Eyes of
+    /// The locator spells' map inset — <c>CastLocatorSpell</c> (@0x6d062), shared by Eyes of
     /// Ishap, The Unseen and Nacre Cicatrix.
     /// </summary>
     /// <remarks>
@@ -73,7 +73,7 @@ namespace BakAgain.UI.Spells {
         /// <summary>Showing the Brass Spyglass's view rather than a locator spell's inset.</summary>
         private bool _spyglass;
 
-        /// <summary>The Spyglass's sound as its view opens (ITEMUSE.C:71, audio_sfx_play_n_times(0x3b)).</summary>
+        /// <summary>The Spyglass's sound as its view opens (itemUse_showWideMapFacingSouth @0x58b90, audio_sound_play(0x3b)).</summary>
         private const int SpyglassCue = 0x3b;
         private readonly List<VisualElement> _markers = new List<VisualElement>();
 
@@ -93,16 +93,16 @@ namespace BakAgain.UI.Spells {
         }
 
         /// <summary>
-        /// The Brass Spyglass's look-down view — <c>itemuse_view_look_south_modal</c> (ITEMUSE.C:33-78):
+        /// The Brass Spyglass's look-down view — <c>itemUse_showWideMapFacingSouth</c> (@0x58b90):
         /// the valuables' markers over the world seen from above, in the main viewport, until a key
         /// or button. Returns when it closes.
         /// </summary>
         /// <remarks>
-        /// The same machinery as a locator spell, with the differences ITEMUSE.C:33-78 makes: the
+        /// The same machinery as a locator spell, with the differences the original's itemUse_showWideMapFacingSouth @0x58b90 makes: the
         /// whole world viewport (20 rows taller) instead of the inset, the camera at 98% of the
         /// zone's maximum height, no REQ_CMAP over it, and any arrow key or button closes it
-        /// (<c>dialog_poll_arrow_or_button</c>). Its markers are the valuables search's own scan,
-        /// <c>proxscan_paged_dispatch_all</c>, with no contents check.
+        /// (<c>PollDialogInput</c>). Its markers are the valuables search's own scan,
+        /// <c>cmap_markValuablesNearby</c>, with no contents check.
         /// </remarks>
         public async UniTask RunSpyglassAsync() {
             _spyglass = true;
@@ -496,7 +496,7 @@ namespace BakAgain.UI.Spells {
 
         public bool OnTab(bool shift) => false;
 
-        /// <summary>E (0x12) closes the map like its Exit button (SPELLFX.C:345) — TASK-809.</summary>
+        /// <summary>E (0x12) closes the map like its Exit button (CastLocatorSpell @0x6d062) — TASK-809.</summary>
         public void OnText(char c) {
             if (GameData.Resources.World.KeyScancode.Of(c) == CloseActionId) {
                 PrimaryAction(CloseActionId);

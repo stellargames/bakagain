@@ -79,8 +79,8 @@ namespace BakAgain.UI.Inventory {
         private const int SpareBagDialogId = 1800009;          // 0x1B7749 "shoved the @1 into a spare bag"
         private const int PartyMoneyDialogId = 1800034;        // 0x1B7762 "@4 checked their funds", Var 0 = the purse
 
-        // The use-gate chain every "use" runs before any dispatch — itemuse_dispatch_on_target
-        // (ITEMUSE.C:104-131, Use_Item @0x58cbd). Each gate plays its record and refuses.
+        // The use-gate chain every "use" runs before any dispatch — Use_Item
+        // (Use_Item @0x58cbd, Use_Item @0x58cbd). Each gate plays its record and refuses.
         private const int NeedsCasterDialogId = 1800005;        // 0x1B7745 flag 0x80, member can't cast
         private const int RefusesCasterDialogId = 1800049;      // 0x1B7771 flag 0x200, member CAN cast
         private const int CombatOnlyDialogId = 1800006;         // 0x1B7746 flag 0x40, not in combat
@@ -111,7 +111,7 @@ namespace BakAgain.UI.Inventory {
         private const int ActiveCircleFrame = 7;
         private static readonly int[] HoverCirclePulse = { 8, 9, 10, 11, 10, 9 };
         // One pulse step per 9 timer ticks (~38 ms): the ring draw busy-waits g_nFrameTickCountdown
-        // and re-arms it to 9 (INVENTOR.C:152-154) — the same wait as a drop-flight step (TASK-1129 row 6).
+        // and re-arms it to 9 (UI_DrawPartyHeadHighlightCircles @0x562a5) — the same wait as a drop-flight step (TASK-1129 row 6).
         private static readonly long PulseStepMs =
             (long)System.Math.Round(GameData.Resources.Inventory.ItemDropFlight.StepSeconds * 1000);
         private Sprite[] _circleSprites;                               // [i] = HEADS.BMX #(7+i)
@@ -127,7 +127,7 @@ namespace BakAgain.UI.Inventory {
         private int _pulsePhase;
 
         // The action-32 container window doubles as a drop target while an item is being dragged
-        // (`invui_portrait_panel_draw` / `sub_ovr158_3D0` @0x56420 draws its 1px border, pen chosen
+        // (`invUi_drawPortraitPanel` / `sub_ovr158_3D0` @0x56420 draws its 1px border, pen chosen
         // by the caller at 0x57250/0x57279). What the pen says:
         //   * viewing a MEMBER's inventory  — pulsing 0x6B→0x6E→0x6C while the drag hovers the
         //     window, pen 0 (black, i.e. invisible) otherwise. This is the live drop target.
@@ -135,16 +135,16 @@ namespace BakAgain.UI.Inventory {
         //     drop branch requires `bResidence == 1`, so here the border is decoration only.
         private const int DiscardBorderSteadyPen = 0x69;
         // The 6-step triangular pulse, shared by both drag-time borders: the container window's
-        // (`invui_portrait_panel_draw`) and the paperdoll box's (`invui_portr_panel_fill_pulsing`
+        // (`invUi_drawPortraitPanel`) and the paperdoll box's (`invui_pulseEquipPanelBorder`
         // @0x563D6). Both compute the same pen from the same phase counter — `phase > 3 ? 0x71 -
         // phase : 0x6B + phase` — so they are one table, not two coincidentally equal ones.
         private static readonly int[] BorderPulsePens = GameData.Resources.Inventory.InventoryDragGesture.PortraitPulsePens;
         private VisualElement _discardBorder;
-        // The paperdoll box's own drag-time border (`invui_portr_panel_fill_pulsing` @0x563D6,
-        // INVENTOR.C:181 — it STROKES the box, `bGfx_fill_enabled = 0`). The original draws it on
+        // The paperdoll box's own drag-time border (`invui_pulseEquipPanelBorder` @0x563D6,
+        // The original's invui_pulseEquipPanelBorder @0x563d6 — it STROKES the box, `bGfx_fill_enabled = 0`). The original draws it on
         // every drag frame while a member's inventory is displayed, but with pen 0 — black on a
         // black fill, i.e. nothing — unless the cursor is inside the box AND the item is one this
-        // member could equip (INVENTOR.C:696-703 passes the item's category, which is nonzero
+        // member could equip (invui_handleItemDrag @0x57063 passes the item's category, which is nonzero
         // exactly then). So the element only exists while it would actually be visible.
         private VisualElement _paperdollBorder;
         private GameData.Resources.Palette.PaletteResource _inventoryPalette;
@@ -199,7 +199,7 @@ namespace BakAgain.UI.Inventory {
         private RuntimeContainer _displayed;
         // The ground bag a discard claimed during this screen session (the original's
         // g_pDroppedItemActor), kept so leaving settles it alongside the looted container —
-        // CMBINV.C:454 destroys exactly these two.
+        // The original's inventoryScreen_run @0x546f3 destroys exactly these two.
         private RuntimeContainer _droppedBag;
         private BakAgain.UI.Navigation.IScreenNavigator _navigator;
 
@@ -321,13 +321,13 @@ namespace BakAgain.UI.Inventory {
             _blessing = null;    // ...nor a previous temple's offer
             // *** SHOP-NESS IS THE CONTAINER'S, NOT THE SCREEN'S. *** The original has no "shop
             // screen" mode to be in: cmbinv_transfer branches on the CONTAINER carrying a shop
-            // subrecord (`actorrec_get_subrecord(.., SUBREC_EVENT_STATE)`, CMBINV.C:787-792) and
-            // hands off to shop_npc_transaction there. Its one screen-wide flag,
-            // `g_bInventoryShopMode`, is the PICKLOCK screen's — set only by PICKLOCK.C, whatever
+            // subrecord (`container_GetOffsetToData(.., SUBREC_EVENT_STATE)`, the original's transferItem @0x5555e) and
+            // hands off to BuyItem there. Its one screen-wide flag,
+            // `g_bInventoryShopMode`, is the PICKLOCK screen's — set only by the original game, whatever
             // its name suggests.
             //
             // So this cannot clear the shop the way it clears a lock: location action codes 5/6/8
-            // open a shopkeeper's shelf through exactly this call (TOWNSCN.C:519/527/544 — three
+            // open a shopkeeper's shelf through exactly this call (GDS_RunScene @0x4de9d — three
             // identical arms), and a shelf opened with no shop attached hands its stock over free.
             _shop = container is { IsShop: true } ? container : null;
             _shopData = _shop?.Shop;
@@ -338,7 +338,7 @@ namespace BakAgain.UI.Inventory {
             _container = container;
             _displayed = container;
             // Opening is a touch: the entry merge sets needsFlush whether or not anything moved
-            // (CMBINV.C:245 -> :581), and the flush stamps the last-touch time (ACTSPAWN.C:151-158).
+            // (inventoryScreen_run @0x546f3), and the flush stamps the last-touch time (actor_flushToTempIfAllowed @0x5ade1).
             // A chest only looked at kept stamp 0 and could never be robbed (TASK-1220).
             if (container != null) {
                 container.Dirty = true;
@@ -352,7 +352,7 @@ namespace BakAgain.UI.Inventory {
         }
 
         /// <summary>Open directly on a party member's own inventory (no loot container) — the travel
-        /// HUD's plain portrait click, WORLDLP.C:367 <c>cmbinv_inventory_screen_run(NULL, slot+1, 0)</c>.
+        /// HUD's plain portrait click, the original's MainGameLoop @0x6c1da <c>inventoryScreen_run(NULL, slot+1, 0)</c>.
         /// The detail window shows the default member-inventory image (INVMISC#11). Call before pushing;
         /// returns false when the portrait has no active member behind it (party_count gate @0x359).</summary>
         public bool SetMember(int portraitSlot) {
@@ -443,7 +443,7 @@ namespace BakAgain.UI.Inventory {
         /// <c>g_inventory_screen_mode = 2</c>.
         /// </summary>
         /// <remarks>
-        /// <b>It is not a screen of its own.</b> <c>modalscreen_req_inv_run</c> sets a mode and runs
+        /// <b>It is not a screen of its own.</b> <c>modalScreen_runShopBuySell</c> sets a mode and runs
         /// the ORDINARY inventory screen; what changes is that using an item offers to bless it
         /// instead. Building a separate blessing screen would duplicate the whole inventory for one
         /// changed verb.
@@ -470,7 +470,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// Open on a member's own pack with a shop's mender attached —
-        /// <c>modalscreen_inventory_request</c> (MODALSCR.C:503), which a location hotspot reaches
+        /// <c>modalScreen_runRepairService</c> (@0x4f9c0), which a location hotspot reaches
         /// on action code 16.
         /// </summary>
         /// <remarks>
@@ -527,7 +527,7 @@ namespace BakAgain.UI.Inventory {
         internal RuntimeContainer DisplayedContainer => _displayed;
 
         /// <summary>
-        /// Open on a shop's stock — <c>SHOP.C</c>'s buy/sell screen.
+        /// Open on a shop's stock — the original game's buy/sell screen.
         /// </summary>
         /// <remarks>
         /// <b>A shop is not a new screen.</b> The original runs this very inventory screen with the
@@ -566,7 +566,7 @@ namespace BakAgain.UI.Inventory {
         /// that sells beds, "shopkeeper" otherwise.
         /// </summary>
         /// <remarks>
-        /// <b>THE PAGE THAT IS UP DECIDES, so this hangs off the `_displayed` setter.</b> CMBINV.C:63-67
+        /// <b>THE PAGE THAT IS UP DECIDES, so this hangs off the `_displayed` setter.</b> the original's inventoryScreen_buildPage @0x54210
         /// zeroes <c>g_bIsRestEncounter</c> as the first act of building an inventory page and
         /// re-raises it only from the DISPLAYED actor's <c>SUBREC_EVENT_STATE</c> — which a party
         /// member does not have. It used to be written at the five places that OPEN something, which
@@ -597,12 +597,12 @@ namespace BakAgain.UI.Inventory {
         /// What one cell of a shop's shelf says.
         /// </summary>
         /// <remarks>
-        /// Price is <c>itemtbl_compute_value</c>: the catalogue price marked up by this shop and
+        /// Price is <c>computeItemValue</c>: the catalogue price marked up by this shop and
         /// scaled by the zone's exchange rate, then by the item's own condition or charges. The
         /// wording is GOLD AND SILVER, not the sovereigns-and-royals prose the dialogs use.
         ///
         /// <para>A negative value prints "Unavailable" — the shopkeeper-refuses case
-        /// (SHOP.C:96-97), which is a real answer rather than a missing price.</para>
+        /// (HaggleOverItemPrice @0x5b4f1), which is a real answer rather than a missing price.</para>
         ///
         /// <para><b>A Magical Scroll gets NO price line, and that is a gap rather than a rule.</b>
         /// Its value is the price of the spell it carries, and no spell-price table has been
@@ -642,7 +642,7 @@ namespace BakAgain.UI.Inventory {
         }
 
         /// <summary>
-        /// What this shop asks for one item — <c>itemtbl_compute_value</c>.
+        /// What this shop asks for one item — <c>computeItemValue</c>.
         /// </summary>
         /// <remarks>
         /// One computation for both the cell and the offer, so a player can never be quoted one
@@ -746,7 +746,7 @@ namespace BakAgain.UI.Inventory {
         /// <summary>
         /// The screen fades in only once the REQ has built and the page is drawn — or after a second
         /// at most. The original builds the page and draws the inventory, then fades in
-        /// (CMBINV.C:273-279); shown earlier, the chrome faded in ~110 ms before the grid and icons
+        /// (inventoryScreen_run @0x546f3); shown earlier, the chrome faded in ~110 ms before the grid and icons
         /// (TASK-1129 row 11), and the Enhanced layout would also jump.
         /// </summary>
         protected override async UniTask BuildWhileHiddenAsync() {
@@ -822,7 +822,7 @@ namespace BakAgain.UI.Inventory {
             _statsBox?.RemoveFromHierarchy();
             _statsBox = null;
             _inspect?.Clear();
-            // Session end (invui_inspect_image_cleanup): drop the icon/chrome sprite caches and
+            // Session end (invUi_freeInspectImages): drop the icon/chrome sprite caches and
             // release their owners — the only place these handles are released.
             _renderer.ReleaseAll();
             RemoveHalves();
@@ -905,12 +905,12 @@ namespace BakAgain.UI.Inventory {
                     ? InventoryPanelMode.ShopMode.On
                     : InventoryPanelMode.ShopMode.Off);
             // Sort + merge stacks first, every (re)render — the original runs
-            // cmbinv_consolidate_stacks on entry and after every item op, and the resulting order
+            // inventory_CombineStackables on entry and after every item op, and the resulting order
             // is save-visible (the DOS engine mutates the actor's item array the same way).
             // A shelf sorts by the shop's keys, not the pack's — see InventoryOrder.ShouldSwap.
             // DELIBERATE DIFFERENCE (TASK-1152 row 7, owner 2026-11-27): a shelf merges a sold stack
-            // at once. The original merges only when the screen opens (CMBINV.C:245) and its redraw
-            // just sorts (:61), so a stackable sold twice in one visit shows as two cells.
+            // at once. The original merges only when the screen opens (inventoryScreen_run @0x546f3) and its redraw
+            // just sorts, so a stackable sold twice in one visit shows as two cells.
             if (InventoryOrder.Consolidate(_displayed, _gameSession.ObjectInfo,
                     equippedOrder: !lootMode,
                     shopChapter: ShowingShopShelf ? _gameSession.Chapter : (int?)null)) {
@@ -972,7 +972,7 @@ namespace BakAgain.UI.Inventory {
             UpdateContainerImage();
             RefreshNavWidgets();
             // The container window's frame is part of the REDRAW in a non-member view — a shop, chest
-            // or corpse always shows it (INVENTOR.C:399-400) — so place it here, not only on a drag.
+            // or corpse always shows it (UI_DrawInventory @0x5674d) — so place it here, not only on a drag.
             UpdateDiscardBorder(dragging: false, overWindow: false);
             _enhanced?.ShowGetAll(SideBySide);
             SyncEnhancedChrome();
@@ -986,11 +986,11 @@ namespace BakAgain.UI.Inventory {
         //
         // This is FAITHFUL, not a workaround — an earlier note here claimed the opposite. The
         // original trims the page's live entry list to the seven chrome hotspots plus one per item
-        // (CMBINV.C:60, `wEntry_count = 7` then one append per item), so REQ entry 36 — the
+        // (inventoryScreen_buildPage @0x54210, `wEntry_count = 7` then one append per item), so REQ entry 36 — the
         // action-128 catch-all — is not live in the grid view at all. Its absence is precisely what
         // makes `focused == 0` fire for a press on dead space, which is the deselect rule. The
         // original does make it live in the INSPECT view (`pEntries + 0x23, wEntry_count = 2` —
-        // More Info plus the catch-all, INVINSP.C:407-417), which is that view's
+        // More Info plus the catch-all, the original's UI_showItem @0x5a778), which is that view's
         // click-anywhere-to-close target; here the stage recogniser provides that, so the effect is
         // the same.
         private void NeutralizeCatchAllHotspot() {
@@ -1002,7 +1002,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// The screen's keyboard/gamepad entry list: chrome first, then one entry per item — the
-        /// order cmbinv_combat_encounter_begin builds page->pEntries in (canassa CMBINV.C:60,
+        /// order inventoryScreen_buildPage builds page->pEntries in (@0x54210,
         /// wEntry_count = 7 then one append per item).
         ///
         /// <para>The action-128 catch-all is dropped. It is a full-screen 1600x1200 ClickArea, and
@@ -1042,7 +1042,7 @@ namespace BakAgain.UI.Inventory {
         // Keyboard/gamepad activation of an item cell. The count comes from the drag recogniser so
         // Enter-twice reaches the same Use branch a mouse double-click does — in the original Enter
         // is a confirm-click: key_is_down(0x1c) feeds the same deadline the left mouse button does
-        // (canassa MENUPAGE.C:444-445; line 348 is a comment over an empty stub, not the support).
+        // (menu_resolveHoverAndClick @0x2c97f; line 348 is a comment over an empty stub, not the support).
         // The mouse path does NOT come through here; it goes through the recogniser's
         // press/threshold/release.
         //
@@ -1103,8 +1103,8 @@ namespace BakAgain.UI.Inventory {
                 AddPanelBox(layout.PaperdollBox);
                 AddPanelBox(layout.GeneralItemsBox);
             } else {
-                // The paperdoll fill IS the equip drop target (invui_handle_item_drag
-                // INVENTOR.C:609). Not "both read the one hint" — the ELEMENT is kept, and the drop
+                // The paperdoll fill IS the equip drop target (invui_handleItemDrag
+                // @0x57063). Not "both read the one hint" — the ELEMENT is kept, and the drop
                 // test reads its resolved geometry, so the target is the visible box in whatever
                 // unit it was authored in. See MemberEquip.PaperdollDropZone.
                 _paperdollFill = AddPanelBox(layout.PaperdollBox);
@@ -1118,7 +1118,7 @@ namespace BakAgain.UI.Inventory {
         // is exactly when a drop there must not equip anyway.
         private VisualElement _paperdollFill;
 
-        // Empty paperdoll-slot placeholder sprites (invui_grid_render INVENTOR.C:402-406 /
+        // Empty paperdoll-slot placeholder sprites (UI_DrawInventory @0x5674d /
         // UI_DrawInventory @0x56990): member mode blits INVSHP2.BMX#10 (crossbow silhouette) over
         // the crossbow paperdoll cell — skipped for casters, who can't carry a crossbow — and
         // INVSHP2.BMX#11 (armor silhouette) over the armor cell, always. Both positions are derived
@@ -1137,7 +1137,7 @@ namespace BakAgain.UI.Inventory {
         }
 
         // Session cache for the menu's own chrome sprites (INVSHP2 placeholders, INVMISC window
-        // images) — the same invui_inspect_images_load_once pattern as ItemGridRenderer's icon
+        // images) — the same invUi_loadInspectImagesOnce pattern as ItemGridRenderer's icon
         // cache: first use loads and keeps the handle under the given owner, every later render
         // resolves synchronously; OnDisable releases the owners and clears the cache.
         private readonly Dictionary<string, Sprite> _chromeSprites = new Dictionary<string, Sprite>();
@@ -1216,7 +1216,7 @@ namespace BakAgain.UI.Inventory {
             target.SetBackgroundSpriteNativeSizeTopLeft(sprite);
         }
 
-        // gstate_actor_is_caster (GSTATE.C:416): a caster is an actor with a nonzero Casting skill
+        // actorIsSpellCaster (gstate_advance_hours @0x42ccb): a caster is an actor with a nonzero Casting skill
         // maximum. Resolved from a member container's owner; non-member containers are never asked.
         private bool IsDisplayedMemberCaster() => IsMemberCaster(_displayed);
 
@@ -1244,8 +1244,8 @@ namespace BakAgain.UI.Inventory {
         /// Publish whose pack is on screen as the dialog's <c>@</c> actor.
         /// </summary>
         /// <remarks>
-        /// <b>The inventory screen writes <c>nEvtArgActor0</c> on every redraw</b> — CMBINV.C:264,
-        /// and both of MODALSCR's modes do the same (:408 for the priest, :540 for the mender). So
+        /// <b>The inventory screen writes <c>nEvtArgActor0</c> on every redraw</b> — the original's inventoryScreen_run @0x546f3,
+        /// and both modes of the modal service screen do the same, for the priest and for the mender. So
         /// any dialog these screens raise says the displayed member's name where its text carries a
         /// bare <c>@</c>, and a page turn to another member changes who is named.
         ///
@@ -1449,8 +1449,8 @@ namespace BakAgain.UI.Inventory {
         // there is no loot container and the window shows the default member-inventory image
         // (INVMISC#11 — the containerType special case before the world-item switch).
         /// <summary>
-        /// Whether the detail window has an image at all. <c>invui_grid_render</c> (INVENTOR.C:386)
-        /// blits one whenever <c>invui_actor_inventory_kind</c> answered <c>&gt;= 0</c>, which it
+        /// Whether the detail window has an image at all. <c>UI_DrawInventory</c> (@0x5674d)
+        /// blits one whenever <c>invUi_actorInventoryKind</c> answered <c>&gt;= 0</c>, which it
         /// does for every case this port has: a loot container (its world-item image), a member's
         /// own pack (keys/bag), and the party's shared keys inventory (always the keyring). The
         /// -1 case is a screen mode the remake doesn't have yet.
@@ -1483,21 +1483,21 @@ namespace BakAgain.UI.Inventory {
         /// Which INVMISC image the detail window shows. The shared keys inventory always shows the
         /// keyring; a loot container keeps the image its world
         /// item chose; a party member's own inventory swaps on the original's <c>highlight_slot</c>,
-        /// which has THREE states — <c>invui_grid_render</c> (INVENTOR.C:339) computes the icon flag
-        /// as <c>highlight_slot != -1</c> and <c>invui_actor_inventory_kind</c> (@0x565EE) returns the
+        /// which has THREE states — <c>UI_DrawInventory</c> (@0x5674d) computes the icon flag
+        /// as <c>highlight_slot != -1</c> and <c>invUi_actorInventoryKind</c> (@0x565EE) returns the
         /// keys (0xB) only for <c>flag == 0</c>:
         /// <list type="bullet">
         /// <item><c>-1</c> — nothing highlighted → keys;</item>
         /// <item><c>&gt;= 0</c> — a selected slot → bag;</item>
         /// <item><c>-2</c> — a drag in progress → bag. The original passes -2 explicitly when the
-        /// drag starts (INVENTOR.C:668) and at both drop re-renders (753, 780).</item>
+        /// drag starts (invui_handleItemDrag @0x57063) and at both drop re-renders (753, 780).</item>
         /// </list>
         /// Inspecting an item also counts, which is why the bag shows in the original's inspect
         /// screens.
         /// </summary>
         private int EffectiveContainerImageIndex {
             get {
-                // invui_actor_inventory_kind's FIRST branch (INVENTOR.C:269): the shared keys
+                // invUi_actorInventoryKind's FIRST branch (@0x565ee): the shared keys
                 // inventory shows the keyring whatever is selected — the three-state rule below
                 // is only about a member's own pack.
                 if (_displayed?.ContainerType == SaveGameContainerType.SharedKeys) {
@@ -1513,7 +1513,7 @@ namespace BakAgain.UI.Inventory {
         }
 
         /// <summary>
-        /// The original's icon flag, <c>highlight_slot != -1</c> (INVENTOR.C:339): true — the bag —
+        /// The original's icon flag, <c>highlight_slot != -1</c> (UI_DrawInventory @0x5674d): true — the bag —
         /// for a selected slot, for a drag in progress (the engine's <c>-2</c>), or while inspecting;
         /// false — the keys — only when nothing at all is highlighted.
         /// </summary>
@@ -1591,7 +1591,7 @@ namespace BakAgain.UI.Inventory {
             }
             _gesture = new DragGestureManipulator(_stage, threshold) {
                 // *** THE ORIGINAL'S RULE IS A DIAMOND, NOT A CIRCLE. ***
-                // invui_handle_item_drag promotes on abs(dx) + abs(dy) > 4 in VGA pixels, and the
+                // invui_handleItemDrag promotes on abs(dx) + abs(dy) > 4 in VGA pixels, and the
                 // two canonical axes scale differently (x5 across, x6 down) — so 4 VGA px is 20
                 // canonical across and 24 down, and no single radius is right on both. The scalar
                 // above stays for the double-click position tolerance, which is a different
@@ -1667,12 +1667,12 @@ namespace BakAgain.UI.Inventory {
         /// </summary>
         /// <summary>
         /// An item is flying to a portrait or a window. The original flies it in a blocking loop
-        /// (INVENTOR.C:565-604), so no click is read until it lands (TASK-1097 row 18).
+        /// (invUi_animateItemFlight @0x56e7f), so no click is read until it lands (TASK-1097 row 18).
         /// </summary>
         internal bool InputHeldByAFlight => _stage?.Q("drop_flight") != null
             // ...and while the inspect view resolves and its icon flies in: the original flies it in a
-            // blocking loop and reads nothing until the description is up (INVINSP.C:347-348, input
-            // from :402). Exit there closed the screen and the description showed over travel
+            // blocking loop and reads nothing until the description is up (UI_showItem @0x5a778).
+            // Exit there closed the screen and the description showed over travel
             // (TASK-1129 row 9).
             || (_descriptionOpen && !_inspectOpen);
 
@@ -1682,7 +1682,7 @@ namespace BakAgain.UI.Inventory {
                 return;
             }
             if (_inspectOpen) {
-                _pressSlot = -1; // this press only ends the view (INVINSP.C:424-426); it carries no item
+                _pressSlot = -1; // this press only ends the view (UI_showItem @0x5a778); it carries no item
                 if (_inspectStatSlot >= 0 && IsOverMoreInfo(stageLocal)) {
                     ShowItemStats(); // description gives way to the stat block
                 } else {
@@ -1701,7 +1701,7 @@ namespace BakAgain.UI.Inventory {
             // Pressing dead space clears the selection. The original's drag handler opens with
             // `if (focused == 0 && click) { selSlot = -1; return 1; }` (0x570B1..0x570CD) —
             // "focused" being any LIVE menu entry, and the inventory page trims its entry list to the
-            // seven chrome hotspots plus one per item (CMBINV.C:60, wEntry_count = 7 + itemCount). So
+            // seven chrome hotspots plus one per item (inventoryScreen_buildPage @0x54210, wEntry_count = 7 + itemCount). So
             // anything that is neither an item nor a hotspot — the black panel, the empty paperdoll,
             // the frame — deselects. The hotspots that deselect do it themselves in PrimaryAction,
             // because two of them (gold, More Info) don't.
@@ -1721,7 +1721,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// Right-click, faithful to <c>sub_ovr157_4E3</c> @0x549A2: <c>menu_getButtonClicked() ==
-        /// button_Secondary</c> on an item slot (action >= 128, canassa CMBINV.C:305) opens the
+        /// button_Secondary</c> on an item slot (action >= 128, the original's inventoryScreen_run @0x546f3) opens the
         /// item-inspect view via <c>UI_showItem</c> @0x5A778.
         /// </summary>
         internal void OnSecondaryPressed(Vector2 stageLocal) {
@@ -1733,13 +1733,13 @@ namespace BakAgain.UI.Inventory {
             // closes the examine view -- dragged this item out of it (TASK-971).
             _pressSlot = -1;
             if (_inspectOpen && !_pickerOpen) {
-                CloseInspect();   // any button ends an examine (DIALOG.C:155-175; TASK-1129 row 10)
+                CloseInspect();   // any button ends an examine (PollDialogInput @0x48298; TASK-1129 row 10)
                 return;
             }
             if (_descriptionOpen || _stage == null || _pickerOpen) {
                 return;
             }
-            // Never interrupt an in-flight drag (the right-drag gate, canassa CMBINV.C:303) — the
+            // Never interrupt an in-flight drag (the right-drag gate, the original's inventoryScreen_run @0x546f3) — the
             // original polls the two buttons independently, but a right-click mid-drag would strand
             // the ghost and the dimmed origin cell.
             if (_gesture != null && _gesture.IsPressed) {
@@ -1782,7 +1782,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// Whether a drop keeps the dragged sprite and the target's ring up while it resolves: a shop
-        /// buy does, through the price quote (INVENTOR.C:741-743). <see cref="BuyForAsync"/> clears
+        /// buy does, through the price quote (invui_handleItemDrag @0x57063). <see cref="BuyForAsync"/> clears
         /// them when the transaction ends.
         /// </summary>
         // ponytail: the ring keeps pulsing while held; the original freezes it at phase 0.
@@ -1833,14 +1833,14 @@ namespace BakAgain.UI.Inventory {
             UpdatePaperdollBorder(dragging: false, dragged, stageLocal);
             // A sale onto the shop's window holds it through the price, as a buy does (TASK-1099).
             // A portrait drop keeps the sprite and ring up until it resolves, so a refusal is read
-            // with the item still lifted (INVENTOR.C:741-751; TASK-1129 row 4).
+            // with the item still lifted (invui_handleItemDrag @0x57063; TASK-1129 row 4).
             bool holdThroughGive = portrait >= 0 && !IsLockMode && !ShowingShopShelf;
             if (!holdThroughGive && !HoldsDropArt(portrait, IsLockMode, ShowingShopShelf,
                     saleOnShopWindow: portrait < 0 && overWindow && IsShopMode && !ShowingShopShelf)) {
                 ClearDropArt();
             }
             // Drop resolution order is the original's chain of `if (dragging && …)` blocks: party
-            // portrait (INVENTOR.C:729), then the container window, then the paperdoll. Each returns,
+            // portrait (invui_handleItemDrag @0x57063), then the container window, then the paperdoll. Each returns,
             // so the first match wins.
             if (DropOnLock(dragged, stageLocal)) {
                 // handled: tried the tool on the lock. FIRST in the chain because in lock mode the
@@ -1915,7 +1915,7 @@ namespace BakAgain.UI.Inventory {
                 _renderer.Clear();
                 ClearPaperdollPlaceholders();
                 // The purse READOUT stays. The original never erases it here: the inspect view
-                // clears only `draw_rect_filled(0xd, 0xb, 0x126, 0x79)` (INVINSP.C:27/187/209) —
+                // clears only `draw_rect_filled(0xd, 0xb, 0x126, 0x79)` (drawQuantityPickerPanel @0x59d60 and invInspect_animateItemMove @0x5a0cb) —
                 // VGA y 11..132 — while the number is drawn at (0x103, 0xb7), y 183, in the bottom
                 // panel. An immediate-mode framebuffer keeps what it does not redraw; a retained UI
                 // keeps what it does not REMOVE, so "the grid render is what draws it" is not a
@@ -1934,9 +1934,9 @@ namespace BakAgain.UI.Inventory {
                     return;   // the screen went while the icon flew: nothing to describe it over
                 }
 
-                // DisplayEntry, not ShowEntry: the original's dialog_play_record DRAWS the
+                // DisplayEntry, not ShowEntry: the original's ExecuteDialog DRAWS the
                 // description and returns — it does not wait for dismissal. What follows it is
-                // dialog_input_wait_release, a debounce for the right-click that opened the view,
+                // WaitForAnyKeyOrButton, a debounce for the right-click that opened the view,
                 // after which the More Info sub-menu is drawn with the description still on screen.
                 // (An earlier reading took that wait for "user dismisses the description", which
                 // delayed the button by a click and is contradicted by the original's own UI.)
@@ -1958,8 +1958,8 @@ namespace BakAgain.UI.Inventory {
 
                 // A shop suppresses the More Info menu outright: sub_ovr157_4E3 @0x549BA tests the
                 // DISPLAYED container for a shop sub-record and, when it has one, passes page = NULL
-                // to UI_showItem — and invinspect_item_flow only runs the More Info sub-menu under
-                // `if (page != NULL)` (INVENTOR.C / INVINSP.C:407-417). So the item's own eligibility
+                // to UI_showItem — and UI_showItem only runs the More Info sub-menu under
+                // `if (page != NULL)` (the original game / the original's UI_showItem @0x5a778). So the item's own eligibility
                 // never even gets asked.
                 if (_displayed?.IsShop != true && ItemInspectText.HasMoreInfo(item, obj)) {
                     _inspectStatSlot = slot;
@@ -2049,7 +2049,7 @@ namespace BakAgain.UI.Inventory {
                 HideInspectOnlyChrome();          // and take the More Info button with it
                 // Then the icon flies home. The original erases the whole content area on every
                 // frame of that animation (draw_rect_filled 13,11,294,121 in
-                // invinspect_animate_item_move), so by the time the icon starts moving the
+                // invInspect_animateItemMove), so by the time the icon starts moving the
                 // description text is already gone — which is why the clears above come first.
                 _inspect.HideText();              // name, type and status too (TASK-1129 row 8)
                 if (_inspectSlot >= 0) {
@@ -2062,7 +2062,7 @@ namespace BakAgain.UI.Inventory {
                 RenderCurrent();      // rebuilds the grid, which re-hides the More Info button
                 RefreshContainerImage(); // bag -> keys once nothing is selected again
                 // *** THE EXAMINED ITEM STAYS SELECTED. *** The right-click made it the menu's focused
-                // entry and invinspect_item_flow never moves the focus, so the original outlines it red
+                // entry and UI_showItem never moves the focus, so the original outlines it red
                 // afterwards however the examine ended (TASK-1070). Not in the mender's or priest's
                 // screens, where a click on an item acts rather than selects.
                 if (examined >= 0 && !IsRepairMode && !IsBlessingMode
@@ -2078,7 +2078,7 @@ namespace BakAgain.UI.Inventory {
         // A portrait clicked during an examine ends it and then opens that member's sheet, with
         // either button: measured in the original 2026-11-25 (t1008:1:3, Locklear's rations examined,
         // a left click on Owyn and on Gorath, a right click on Owyn). The right button is
-        // CMBINV.C:331-336 handling the click once the examine returns; why a left click takes the
+        // The original's inventoryScreen_run @0x546f3 handling the click once the examine returns; why a left click takes the
         // same arm is not tied to a line (TASK-1129 row 10).
         private void CloseInspectThenOpenSheet(int portraitSlot) =>
             CloseInspect(() => OpenCharacterSheet(portraitSlot));
@@ -2133,7 +2133,7 @@ namespace BakAgain.UI.Inventory {
             // The left panel (name, icon, status) deliberately survives: the original clears only
             // the More Info button's own rect before drawing.
             _inspect.RenderStats(_stage, lines);
-            // invinspect_render_details' first act is to clear the button's own rect (VGA 22,114
+            // UI_showItemStats' first act is to clear the button's own rect (VGA 22,114
             // 74x13) before drawing, so it can't be pressed twice.
             _stage.Q($"button_{ButtonMoreInfo}")?.AddToClassList("req-hidden");
             _inspectStatSlot = -1; // button consumed; a further press now closes the view
@@ -2163,12 +2163,12 @@ namespace BakAgain.UI.Inventory {
 
         private void StartDrag(int slot) {
             _dragSlot = slot;
-            RefreshContainerImage(); // keys -> bag: the original's highlight_slot = -2 (INVENTOR.C:668)
+            RefreshContainerImage(); // keys -> bag: the original's highlight_slot = -2 (invui_handleItemDrag @0x57063)
             CreateGhost(slot);
             VisualElement cell = _stage.Q($"item_slot_{slot}");
             if (cell != null) {
                 // *** THE ORIGINAL EMPTIES THE CELL; IT DOES NOT DIM IT. ***
-                // invui_handle_item_drag sets focused->wSprite_base = 0 and re-renders, so the slot
+                // invui_handleItemDrag sets focused->wSprite_base = 0 and re-renders, so the slot
                 // reads as empty with the item on the cursor — at no point are there two of it. A
                 // dimmed cell leaves a ghost behind instead. The shop exception is the original's
                 // own: unbought STOCK keeps its sprite while you drag a copy of it — which is the
@@ -2263,15 +2263,15 @@ namespace BakAgain.UI.Inventory {
         /// already-selected item leaves it selected, as in the original outside its window.</para>
         ///
         /// <para>Member view only: in a container view the original's action 0x16 falls through
-        /// both residence branches (CMBINV.C:358/399) and does nothing — the selection stays.</para>
+        /// both residence branches (inventoryScreen_run @0x546f3) and does nothing — the selection stays.</para>
         /// </summary>
         private void SelectItem(int slot, int clickCount) {
             if ((IsRepairMode || IsBlessingMode)
                 && _displayed?.ContainerType == SaveGameContainerType.Inventory
                 && slot >= 0 && slot < _displayed.Items.Count) {
                 // *** THE MENDER AND THE PRIEST BOTH ANSWER A SINGLE CLICK. *** Their loops act on
-                // the item's action id the moment menupage_run returns it — MODALSCR.C:464 for the
-                // blessing and :579 for the repair are the same shape — and neither has a
+                // the item's action id the moment menu_pollInput returns it — the original's modalScreen_runShopBuySell @0x4f589 for the
+                // blessing for the repair are the same shape — and neither has a
                 // select-then-use step. Waiting for a double click leaves the first one looking
                 // ignored: measured at the Chapel of Ishap on 2026-09-13, where one click on a sword
                 // opens the priest's offer in the original and did nothing here.
@@ -2283,7 +2283,7 @@ namespace BakAgain.UI.Inventory {
 
                 return;
             }
-            // Every click on an item names it for the next line (INVENTOR.C:720, nEvtArgItemId):
+            // Every click on an item names it for the next line (invui_handleItemDrag @0x57063, nEvtArgItemId):
             // "This @1 doesn't work as it once did" otherwise names the last item stamped.
             if (_displayed != null && slot >= 0 && slot < _displayed.Items.Count) {
                 _gameSession.SetDialogKeyObjectId(_displayed.Items[slot].ObjectId);
@@ -2321,15 +2321,15 @@ namespace BakAgain.UI.Inventory {
         /// goes to the item-use dispatch. <b>The selection is cleared either way</b> (0x54BAD).</para>
         ///
         /// <para>The equippable categories (Sword/Crossbow/Staff/Armor) are the first dispatch
-        /// branch of <c>Use_Item</c> @0x58cbd (ITEMUSE.C:136-167) and are implemented: "use" a
+        /// branch of <c>Use_Item</c> @0x58cbd (@0x58cbd) and are implemented: "use" a
         /// weapon or armor = equip it, silently (outcome -2). A category the member can't wear
         /// falls through to the no-effect exit, DDX 1800003 with Var 0 = object id. Everything else
         /// goes to <see cref="InventoryUse.Use"/> in its no-target form; the categories that still
         /// have no ported branch there log rather than claim nothing happened (spec §17.2).</para>
         /// </summary>
         /// <summary>
-        /// The use-gate chain, run before any dispatch — <c>itemuse_dispatch_on_target</c>
-        /// (ITEMUSE.C:104-131, <c>Use_Item</c> @0x58cbd). Returns <c>true</c> when the item is refused,
+        /// The use-gate chain, run before any dispatch — <c>Use_Item</c>
+        /// (Use_Item @0x58cbd, <c>Use_Item</c> @0x58cbd). Returns <c>true</c> when the item is refused,
         /// having played the record the original plays; the caller then does nothing else.
         ///
         /// <para>Order matters and is the original's: caster gates first, then the combat-mode gates,
@@ -2340,7 +2340,7 @@ namespace BakAgain.UI.Inventory {
         /// <see cref="ObjectFlags.OnlyUsableInCombat"/> always refuses (right — those items genuinely
         /// cannot be used here) and <see cref="ObjectFlags.NotUsableInCombat"/> never fires. Both stay
         /// written against a flag so wiring combat later is a one-line change, not a re-read of
-        /// ITEMUSE.C.</para>
+        /// the original game.</para>
         /// </summary>
         internal static bool RefuseUse(ObjectInfo obj, RuntimeItem item, bool isCaster, bool inCombat,
             out int dialogId, out int var0) {
@@ -2365,7 +2365,7 @@ namespace BakAgain.UI.Inventory {
             }
             // Exhaustion. Var 0 picks the wording: 1 for an item the player is wearing or one that
             // matters to the plot, else 0 — and object 1 specifically takes leaf 2.
-            // ITEMUSE.C:119: (item->flags & 0x40) || (flags & 2).
+            // The original's Use_Item @0x58cbd: (item->flags & 0x40) || (flags & 2).
             if ((flags & ObjectFlags.LimitedUses) != 0 && item.Variable == 0) {
                 bool equippedOrProtected = (item.ItemFlags & EquippedItemFlag) != 0
                     || (flags & ObjectFlags.Protected) != 0;
@@ -2378,7 +2378,7 @@ namespace BakAgain.UI.Inventory {
                 var0 = 2;
                 return true;
             }
-            // Armour is not changed in a fight, whatever its flags (ITEMUSE.C:136-139; TASK-1098).
+            // Armour is not changed in a fight, whatever its flags (Use_Item @0x58cbd; TASK-1098).
             if (obj.ObjectType == GameData.ObjectType.Armor && inCombat) {
                 dialogId = NotInCombatDialogId;
                 return true;
@@ -2413,7 +2413,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// Set with <see cref="InCombat"/> by the fight that opens this pack: clears the acting
-        /// combatant's poison flag when anti-venom is used (ITEMUSE.C:195-197). Cleared on hide.
+        /// combatant's poison flag when anti-venom is used (Use_Item @0x58cbd). Cleared on hide.
         /// </summary>
         public System.Action ClearActingCombatantPoison { get; set; }
 
@@ -2430,7 +2430,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>"@0 didn't look up..." -- a give to a member out of reach mid-fight.</summary>
         private const int TooFarInCombatDialogId = 1800012; // 0x1B774C
-        /// <summary>"@ was unable to steal the @1" — a held item in a Nightfingers pack (INVENTOR.C:760).</summary>
+        /// <summary>"@ was unable to steal the @1" — a held item in a Nightfingers pack (invui_handleItemDrag @0x57063).</summary>
         private const int CannotStealHeldItemDialogId = 1800041; // 0x1B7769
 
         private async Cysharp.Threading.Tasks.UniTaskVoid RefuseStaffAsync(int line, int objectId) {
@@ -2455,7 +2455,7 @@ namespace BakAgain.UI.Inventory {
         /// </summary>
         /// <remarks>
         /// <b>This is the original's return value, not a side channel.</b>
-        /// <c>cmbinv_inventory_screen_run</c> returns <c>combat_result</c> in a fight and the arena
+        /// <c>inventoryScreen_run</c> returns <c>combat_result</c> in a fight and the arena
         /// passes it straight to <c>combat_arena_resume_dispatch</c>. A screen cannot return a value
         /// through the navigator, so it is left here for the opener to read.
         ///
@@ -2475,7 +2475,7 @@ namespace BakAgain.UI.Inventory {
         ///
         /// <para><b>*** EVERY USE ASSIGNS THE PENDING ID, INCLUDING THE ONES THAT ARE NOT COMBAT
         /// ITEMS. ***</b> The original's loop overwrites its single <c>result</c> on every use and
-        /// ends as soon as it is not negative (CMBINV.C:445), so a claim closes the screen
+        /// ends as soon as it is not negative (inventoryScreen_run @0x546f3), so a claim closes the screen
         /// (<see cref="HandToTheArenaAsync"/>) and any other use puts -1 back. Assigning only on a
         /// claim would let a stale item fire when the player left the pack.</para>
         /// </remarks>
@@ -2494,7 +2494,7 @@ namespace BakAgain.UI.Inventory {
                 equipped: (item.ItemFlags & EquippedItemFlag) != 0,
                 intact: item.Variable != 0);
 
-            // The assignment is unconditional, mirroring `result = itemuse_dispatch_on_target(...)`.
+            // The assignment is unconditional, mirroring `result = Use_Item(...)`.
             PendingCombatCommandId =
                 command ?? GameData.Resources.Combat.CombatItemUse.NoItemUsed;
             return command != null;
@@ -2502,7 +2502,7 @@ namespace BakAgain.UI.Inventory {
 
         private void UseSelectedItem() {
             // *** THE SELECTION GOES WHEN THE USE IS OVER, NOT AT THE CLICK. *** The original clears
-            // it after Use_Item returns (CMBINV.C:357-373), so the detail window keeps the item's bag
+            // it after Use_Item returns (inventoryScreen_run @0x546f3), so the detail window keeps the item's bag
             // under the 'used' text and its sound (TASK-1097 row 16). A use that shows that message
             // hands the deselect to the message (ShowVar0MessageThenCueAsync).
             // Use_Item blocks in the original until its text and sound are over; here the text loads
@@ -2594,10 +2594,10 @@ namespace BakAgain.UI.Inventory {
         /// A combat item claimed for the arena: its "used" text and cue, then the pack closes by itself.
         /// </summary>
         /// <remarks>
-        /// <c>itemuse_dispatch_on_target</c> sets outcome 1 and <c>combat_result</c> to the item
-        /// (ITEMUSE.C:142-157, 382-385), so its tail plays 0x1b7742 and the item's use sound and returns
-        /// the id (ITEMUSE.C:486-508); <c>cmbinv_inventory_screen_run</c> loops only while its result is
-        /// negative (CMBINV.C:445), so the screen ends there. Live with the Idol of Lassur and Eliaem's
+        /// <c>Use_Item</c> sets outcome 1 and <c>combat_result</c> to the item
+        /// (Use_Item @0x58cbd), so its tail plays 0x1b7742 and the item's use sound and returns
+        /// the id (Use_Item @0x58cbd); <c>inventoryScreen_run</c> loops only while its result is
+        /// negative (inventoryScreen_run @0x546f3), so the screen ends there. Live with the Idol of Lassur and Eliaem's
         /// Heart: the text, then the arena with no pack (TASK-947).
         /// </remarks>
         private async UniTaskVoid HandToTheArenaAsync(int slot, int objectId) {
@@ -2610,13 +2610,13 @@ namespace BakAgain.UI.Inventory {
         private const int DoseAgainDialogId = 1800004; // 0x1B7744
 
         /// <summary>
-        /// A restorative keeps dosing while the player says so (ITEMUSE.C:331-354): "used", then after
+        /// A restorative keeps dosing while the player says so (Use_Item @0x58cbd): "used", then after
         /// each dose, while any is left, the member's pool against its maximum and a choice -- the
         /// first answer doses again.
         /// </summary>
         /// <remarks>
         /// The prompt's two numbers are <c>lEvtArgGoldCost</c> and <c>lEvtArgValue</c> (globals 30014
-        /// and 30015), set to <c>stat_actor_get(member, 0x10, 0/1)</c> before it is asked.
+        /// and 30015), set to <c>GetAttributeFromActor(member, 0x10, 0/1)</c> before it is asked.
         /// </remarks>
         private async UniTaskVoid DoseAgainAsync(int slot, int objectId, ItemUseResult first) {
             int member = DisplayedMemberIndex();
@@ -2659,7 +2659,7 @@ namespace BakAgain.UI.Inventory {
         /// </remarks>
         /// <summary>
         /// One item offered to the mender — the <c>action &gt;= 0x80</c> arm of
-        /// <c>modalscreen_inventory_request</c> (MODALSCR.C:600-660).
+        /// <c>modalScreen_runRepairService</c> (@0x4f9c0).
         /// </summary>
         /// <remarks>
         /// <b>The clock is charged before the quote, not after the sale.</b> The original's
@@ -2673,7 +2673,7 @@ namespace BakAgain.UI.Inventory {
 
         private async UniTaskVoid RepairAsync(int slot) {
             // One service at a time: the original's loop is blocking, so a second click while the
-            // first's dialog is coming up is never read (MODALSCR.C:464, :579; TASK-1111).
+            // first's dialog is coming up is never read (modalScreen_runShopBuySell @0x4f589; TASK-1111).
             if (_serviceBusy) {
                 return;
             }
@@ -2720,7 +2720,7 @@ namespace BakAgain.UI.Inventory {
                 objects == null ? (System.Func<int, ObjectInfo>)null : objects.GetById);
             _gameSession.SetGlobalValue(DialogSlotPopulator.QuotedAmountGlobalKey, price);
             // *** THE QUOTE OWNS THE AFFORDABILITY RULE, SO RUN THE WHOLE DIALOG. ***
-            // MODALSCR.C is `dialog_play_record(0x1b7763, 0); if (gstate_event_read(0x104) != 0)
+            // the original game is `ExecuteDialog(0x1b7763, 0); if (GetGlobalValue(0x104) != 0)
             // { gold -= cost; condition = 100; }` — there is no gold test in C at all. 1800035's
             // accept branch (flag 260 = 0x104) leads to an entry gated on Var 3, whose default arm
             // is the mender's "I seem to be short" — and that arm CLEARS flag 260 on its way past,
@@ -2741,19 +2741,19 @@ namespace BakAgain.UI.Inventory {
             ShopRepair.Apply(item);
             _displayed.Dirty = true;
             RenderCurrent();
-            // The mender's hammering, by what was mended (MODALSCR.C:655; TASK-1111).
+            // The mender's hammering, by what was mended (modalScreen_runRepairService @0x4f9c0; TASK-1111).
             (int repairCue, int repairRepeats) = ShopRepair.SoundFor(obj.ObjectType);
             if (repairCue != 0) {
                 Audio.MenuSoundService.Cue(repairCue, repairRepeats);
             }
         }
 
-        /// <summary>62_BLESS, once the blessing is paid for (MODALSCR.C:478).</summary>
+        /// <summary>62_BLESS, once the blessing is paid for (modalScreen_runShopBuySell @0x4f589).</summary>
         private const int BlessCue = 62;
 
         private async UniTaskVoid BlessAsync(int slot, ObjectInfo obj) {
             // One service at a time: the original's loop is blocking, so a second click while the
-            // first's dialog is coming up is never read (MODALSCR.C:464, :579; TASK-1111).
+            // first's dialog is coming up is never read (modalScreen_runShopBuySell @0x4f589; TASK-1111).
             if (_serviceBusy) {
                 return;
             }
@@ -2769,7 +2769,7 @@ namespace BakAgain.UI.Inventory {
             RuntimeItem item = _displayed.Items[slot];
             long price = TempleBlessing.Price(obj.Price, _blessing.MaxHagglingDiscount,
                 _blessing.MarkupPercentage);
-            // Item and cost are published BEFORE any branch (MODALSCR.C:465-466): the refusal's @0
+            // Item and cost are published BEFORE any branch (modalScreen_runShopBuySell @0x4f589): the refusal's @0
             // and the already-blessed page's "@ presented the @1 to a priest" both name the item
             // (TASK-990, TASK-1111).
             _gameSession.SetDialogKeyObjectId(item.ObjectId);
@@ -2788,8 +2788,8 @@ namespace BakAgain.UI.Inventory {
             // global the rest of this screen publishes its subject through.
             _gameSession.SetGlobalValue(DialogArgCountGlobal,
                 TempleBlessing.OfferWordingFor(obj.ObjectType));
-            // *** THE OFFER OWNS THE RULE, SO RUN THE WHOLE DIALOG. *** MODALSCR.C:471 is
-            // `dialog_play_record(0x13d670, 0); if (gstate_event_read(0x104) != 0) { gold -= cost;
+            // *** THE OFFER OWNS THE RULE, SO RUN THE WHOLE DIALOG. *** The original's modalScreen_runShopBuySell @0x4f589 is
+            // `ExecuteDialog(0x13d670, 0); if (GetGlobalValue(0x104) != 0) { gold -= cost;
             // ... }` — the same shape as the mender's quote, and with no gold test in C either.
             // 1300080's accept branch (flag 260 = 0x104) leads to an entry gated on Var 3, whose
             // arms are the priest's two outcomes: "your weapon has been enchanted" if the purse
@@ -2827,8 +2827,8 @@ namespace BakAgain.UI.Inventory {
         /// containers (2) do it too; only <c>Person</c> (0) was harmless, which is why it survived.
         /// TASK-397.</para>
         ///
-        /// <para>Both users want this key and both say so. <c>picklock_screen_run</c>
-        /// (PICKLOCK.C:68) is literally <c>g_gameState.nEvtArgCount = mode;</c>, and the shipped
+        /// <para>Both users want this key and both say so. <c>picklock_openScreenWithBestPicker</c>
+        /// (picklock_openScreenWithBestPicker @0x5bd7f) is literally <c>g_gameState.nEvtArgCount = mode;</c>, and the shipped
         /// prompt confirms it: dialog 79's four branches are <c>VarCondition Var 0</c> with
         /// Min=Max=0, 1, 2 and 3 — exactly the four <c>LockContext</c> values. Writing 30016 never
         /// selected any of them, so a tunnel got a chest's wording as well as ending the session.
@@ -2867,7 +2867,7 @@ namespace BakAgain.UI.Inventory {
         /// The first look at a map note: the note's own line, and only then the picture.
         /// </summary>
         /// <remarks>
-        /// <b>The order is the original's, and so is where each line is seen.</b> ITEMUSE.C plays
+        /// <b>The order is the original's, and so is where each line is seen.</b> the original game plays
         /// the preface while the INVENTORY is still on screen and only then blits RIFTMAP, so this
         /// awaits the message before pushing the map rather than showing both over the art.
         /// <see cref="InventoryUse"/> decides whether there is one — it plays once ever, gated on
@@ -2893,8 +2893,8 @@ namespace BakAgain.UI.Inventory {
             try {
                 shown = await ShowVar0MessageAsync(dialogId, var0, leaveThePageDrawn: true);
             } finally {
-                // The text stays up while the sound plays to its end, then goes (ITEMUSE.C:485-492:
-                // the blocking sound, then Use_Item returns and the screen is redrawn, CMBINV.C:272-274).
+                // The text stays up while the sound plays to its end, then goes (Use_Item @0x58cbd:
+                // the blocking sound, then Use_Item returns and the screen is redrawn, the original's inventoryScreen_run @0x546f3).
                 if (ItemUseSound.Sounds(outcome) && used != null && used.SoundId != 0) {
                     await Audio.MenuSoundService.CueAndWaitAsync(used.SoundId, used.SoundRepeat);
                 }
@@ -2902,7 +2902,7 @@ namespace BakAgain.UI.Inventory {
                     _dialogs.ClearDialog();
                 }
                 // Conditions caught in the read's time skip are told here, after the text, as the
-                // original's hourly tick does with the pack still up (GSTATE.C:351-356; TASK-1228 D2).
+                // original's hourly tick does with the pack still up (gstate_hourly_tick @0x4291e; TASK-1228 D2).
                 try {
                     if (_upkeep != null) {
                         await _upkeep.PlayAnnouncementsAsync(_dialogs);
@@ -2961,7 +2961,7 @@ namespace BakAgain.UI.Inventory {
             qty.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
-        // The REQ hotspots that are live alongside the item cells (CMBINV.C:60 keeps entries 0..6).
+        // The REQ hotspots that are live alongside the item cells (inventoryScreen_buildPage @0x54210 keeps entries 0..6).
         // Order is the REQ's own: three portraits, container window, Use, Exit, gold.
         private static readonly int[] ChromeHotspotActions = {
             PortraitSlot1, PortraitSlot2, PortraitSlot3, WindowContainerImage,
@@ -3149,11 +3149,11 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// Show or hide the container window's drag-time border. Faithful to the two call sites of
-        /// <c>invui_portrait_panel_draw</c>: while dragging a MEMBER's item the window pulses when
+        /// <c>invUi_drawPortraitPanel</c>: while dragging a MEMBER's item the window pulses when
         /// hovered (0x57250 passes 1 only for <c>pEntries[3]</c> + member mode); while dragging in
         /// the CONTAINER view it takes a steady pen instead (0x57279 passes -1 when the displayed
         /// container isn't a member inventory) — and the redraw draws the latter on every frame
-        /// whatever the cursor does (INVENTOR.C:399-400), so a shop, chest or corpse always has it.
+        /// whatever the cursor does (UI_DrawInventory @0x5674d), so a shop, chest or corpse always has it.
         /// </summary>
         /// <para>Enhanced draws it only as a drop cue (dragging over the window): a steady hairline round the
         /// sign or chest on the marble read as a frame from another game (TASK-1262).</para>
@@ -3217,14 +3217,14 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// Resolve a drop onto the container window. The original runs
-        /// <c>cmbinv_actor_transfer_item(g_other_inventory_actor, actor, item)</c> (INVENTOR.C:773),
+        /// <c>transferItem(g_other_inventory_actor, actor, item)</c> (invui_handleItemDrag @0x57063),
         /// gated on the displayed actor being a party member — dropping while the loot container
         /// itself is displayed does nothing.
         ///
         /// <para><c>g_other_inventory_actor</c> is the container the screen was opened on, or NULL
-        /// when it was opened on a member from travel (CMBINV.C:248). With a container it's a plain
+        /// when it was opened on a member from travel (inventoryScreen_run @0x546f3). With a container it's a plain
         /// transfer — "put this back". With NULL the transfer falls through to
-        /// <c>cmbinv_actor_drop_item_at_pos</c>, which puts the item on the ground at the party's
+        /// <c>dropItemToGround</c>, which puts the item on the ground at the party's
         /// position: this is the discard, and <see cref="DiscardToGround"/> carries it out.</para>
         ///
         /// <para>Returns true when the drop was consumed.</para>
@@ -3236,7 +3236,7 @@ namespace BakAgain.UI.Inventory {
             // What flies where, read before the transfer mutates the pack (TASK-1099).
             // DELIBERATE DIFFERENCE (TASK-1152 rows 3-4, owner 2026-11-27): a click flies the item
             // from its cell with the drop's sound, like a drag. The original's click arm
-            // (CMBINV.C:375-383) moves it silently.
+            // (inventoryScreen_run @0x546f3) moves it silently.
             if (slot >= 0 && slot < _displayed.Items.Count) {
                 _dropOnContainerWindow = true;
                 _dropObject = ObjectAt(slot);
@@ -3254,7 +3254,7 @@ namespace BakAgain.UI.Inventory {
         }
 
         /// <summary>
-        /// Discard an item onto the ground — <c>cmbinv_actor_drop_item_at_pos</c> (CMBINV.C:1047),
+        /// Discard an item onto the ground — <c>dropItemToGround</c> (@0x55eb8),
         /// reached when the screen was opened on a party member so there is no other container to
         /// transfer into.
         ///
@@ -3287,7 +3287,7 @@ namespace BakAgain.UI.Inventory {
 
             // *** REFUSED BEFORE ANY BAG IS TOUCHED. *** dropItemToGround refuses a worn sword or
             // staff, a lit torch and an active Ring of Prandur before it looks for a bag
-            // (CMBINV.C:1052-1063). Claiming first could recycle and empty another pile for a drop
+            // (dropItemToGround @0x55eb8). Claiming first could recycle and empty another pile for a drop
             // that is then refused (TASK-1129 row 1).
             InventoryTransfer.Result? refusal = InventoryTransfer.GroundRefusal(
                 item, rec?.ObjectType ?? GameData.ObjectType.Misc, _displayed.ContainerType);
@@ -3326,22 +3326,22 @@ namespace BakAgain.UI.Inventory {
             if (target.IsNewBag && _dialogs != null) {
                 // "@ shoved the @1 into a spare bag." Played at spawn time, before the move — so it
                 // narrates the bag appearing, not the transfer succeeding. *** READ BEFORE THE MOVE. ***
-                // dialog_play_record blocks; the pickup (and a stack's picker) runs after it
-                // (CMBINV.C:1064-1072; TASK-1129 row 3).
+                // ExecuteDialog blocks; the pickup (and a stack's picker) runs after it
+                // (dropItemToGround @0x55eb8; TASK-1129 row 3).
                 await _dialogs.ShowById(SpareBagDialogId);
             }
 
             // *** SETTLE AFTER THE PICKER, NOT AFTER STARTING IT. *** A stack's transfer waits on
             // the quantity picker; settling straight away saw the bag still empty, freed it, and the
             // stack then moved into a Free record nothing indexes (TASK-507). The original runs the
-            // picker inside cmbinv_actor_pickup_item and recomputes only after it returns.
+            // picker inside pickupItem and recomputes only after it returns.
             await RunTransfer(slot, target.Container, allowShare: false);
             FinishGroundDrop(target.Container);
         }
 
         /// <summary>
         /// Settle a ground bag after a discard: recompute the protected-item flag the recycler
-        /// orders by (<c>cmbinv_recompute_has_weapon_flag</c>, CMBINV.C:1078 — the only place the
+        /// orders by (<c>cmbInv_recomputeHasWeaponFlag</c>, the original's dropItemToGround @0x55eb8 — the only place the
         /// original recomputes it, which is why looting a container does not), then either free a
         /// bag nothing landed in (the refused-transfer case) or show it in the world.
         /// </summary>
@@ -3353,9 +3353,9 @@ namespace BakAgain.UI.Inventory {
             }
             _groundBags?.SpawnAsync(bag).Forget();
             // *** THE BAG IS NOW THE SCREEN'S OTHER INVENTORY. *** dropItemToGround stores it in
-            // g_other_inventory_actor (CMBINV.C:1064-1072): the window shows the bag and opens it,
+            // g_other_inventory_actor (dropItemToGround @0x55eb8): the window shows the bag and opens it,
             // and the next drop on the window is a plain transfer into it (385-392), until the
-            // screen closes (:457). The port kept the keyring (TASK-1129 row 2).
+            // screen closes. The port kept the keyring (TASK-1129 row 2).
             if (_container == null) {
                 _container = bag;
                 _containerImageIndex = ContainerImage.IndexForWorldEntityType(WorldEntityType.Bag);
@@ -3374,9 +3374,9 @@ namespace BakAgain.UI.Inventory {
         }
 
         /// <summary>
-        /// Screen-exit settlement, the counterpart of <c>actorspawn_destroy_and_persist</c>: every
-        /// world-container handler calls it the moment <c>cmbinv_inventory_screen_run</c> returns
-        /// (WCURSOR.C:213/252/1054) for the container the screen was opened on, and CMBINV.C:454
+        /// Screen-exit settlement, the counterpart of <c>disposeContainer</c>: every
+        /// world-container handler calls it the moment <c>inventoryScreen_run</c> returns
+        /// (handle_Bag @0x76905 and handle_Corpse @0x76a0a and handle_Dirt @0x7805e) for the container the screen was opened on, and the original's inventoryScreen_run @0x546f3
         /// does the same for the bag a discard claimed while it was up. Both settle here.
         ///
         /// <para>Without this a bag whose contents the player picked up stayed on the ground for
@@ -3386,8 +3386,8 @@ namespace BakAgain.UI.Inventory {
         /// </summary>
         /// <remarks>
         /// <b>Leaving, not being covered.</b> A character sheet (or a map an item shows) pushed over
-        /// the pack hides it; the original runs the sheet INSIDE the inventory loop (CMBINV.C:338, and
-        /// the shop/picklock arm :409-419), so the visit — shop, lock, temple, mender, fight — goes on
+        /// the pack hides it; the original runs the sheet INSIDE the inventory loop (inventoryScreen_run @0x546f3, and
+        /// the shop/picklock arm), so the visit — shop, lock, temple, mender, fight — goes on
         /// underneath it. Run on the hide, this dropped the shop and the shelf gave its stock away
         /// (TASK-925).
         /// </remarks>
@@ -3451,7 +3451,7 @@ namespace BakAgain.UI.Inventory {
             if (IsShopMode) {
                 // *** A WORN SWORD IS NOT FOR SALE. *** Selling short-circuits here, ahead of the
                 // shared transfer, so it has to ask the equipped guard itself — the original
-                // refuses at cmbinv_actor_transfer_item's first branch, because a shop's container
+                // refuses at transferItem's first branch, because a shop's container
                 // is not a member's Inventory and so cannot take the swap arm. Without this the
                 // port sold the sword off Locklear's back; the original answers "it would be utter
                 // madness to strip himself of his defenses".
@@ -3518,8 +3518,8 @@ namespace BakAgain.UI.Inventory {
                 return;
             }
             // While an item is examined any button only ends the examine: the original waits in
-            // dialog_poll_arrow_or_button (DIALOG.C:155-175, INVINSP.C:424-426). More Info keeps
-            // its own arm (INVINSP.C:403-417), and Exit ends the examine below (TASK-1129 row 10).
+            // PollDialogInput (@0x48298, the original's UI_showItem @0x5a778). More Info keeps
+            // its own arm (UI_showItem @0x5a778), and Exit ends the examine below (TASK-1129 row 10).
             if (_inspectOpen && actionId != ButtonMoreInfo && actionId != ButtonExit) {
                 if (actionId is >= PortraitSlot1 and <= PortraitSlot1 + 2) {
                     CloseInspectThenOpenSheet(actionId - PortraitSlot1);
@@ -3531,8 +3531,8 @@ namespace BakAgain.UI.Inventory {
             switch (actionId) {
                 case ButtonExit:
                     // Esc while an item is examined ends the examine only: the original waits in
-                    // dialog_poll_arrow_or_button, which takes any key but the arrows (DIALOG.C:155,
-                    // INVINSP.C:424). Closing the screen left the description up (forum, 2026-11-11).
+                    // PollDialogInput, which takes any key but the arrows (@0x48298,
+                    // the original's UI_showItem @0x5a778). Closing the screen left the description up (forum, 2026-11-11).
                     if (_inspectOpen) {
                         CloseInspect();
                     } else {
@@ -3582,7 +3582,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// The money readout's own button, action 34 (<c>0x22</c>) — <c>sub_ovr157_4E3</c> @0x54b18,
-        /// CMBINV.C:352-355. Two statements in the original, and the order of them is the point: it
+        /// The original's inventoryScreen_run @0x546f3. Two statements in the original, and the order of them is the point: it
         /// copies the purse into the <b>quoted-amount</b> global first, then plays DDX 1800034,
         /// whose <c>@0</c> is text-variable source 19 (the quoted amount) — <i>not</i> source 20
         /// (the purse). Wiring the dialog straight to the purse would read identically today and
@@ -3632,7 +3632,7 @@ namespace BakAgain.UI.Inventory {
         /// Give button 22 the face that matches what it currently does — or no face at all.
         /// </summary>
         /// <remarks>
-        /// <b>Three states, not two.</b> INVENTOR.C:356-376 activates this element for a member's
+        /// <b>Three states, not two.</b> the original's UI_DrawInventory @0x5674d activates this element for a member's
         /// OWN pack (action 22, sprite 34 — the hand) or for a shop holding more than one page
         /// (action 50, sprite 103 — the arrow), and in every other case clears
         /// <c>bActive_flag</c> and draws nothing. A loot container, a lock, and a shop with six or
@@ -3676,7 +3676,7 @@ namespace BakAgain.UI.Inventory {
         private const int NoIcon = -1;
 
         /// <summary>
-        /// A right-click on one of the screen's buttons says what it does -- CMBINV.C:312-325.
+        /// A right-click on one of the screen's buttons says what it does -- the original's inventoryScreen_run @0x546f3.
         /// </summary>
         /// <remarks>
         /// The container slot (0x20) asks record 0x1b7751 with Var 0 = the kind the slot's image is
@@ -3696,9 +3696,9 @@ namespace BakAgain.UI.Inventory {
                 }
                 return default;
             }
-            // A right-click keeps the portraits and the purse (CMBINV.C:313-326 zeroes every other
+            // A right-click keeps the portraits and the purse (inventoryScreen_run @0x546f3 zeroes every other
             // action on it), so they reach the same arms a left click does: the sheet for a portrait
-            // (:336-341) and the purse line for the gold (:352-355) — TASK-799.
+            // and the purse line for the gold — TASK-799.
             if (actionId is >= 2 and <= 4) {
                 OpenCharacterSheet(actionId - 2);
                 return default;
@@ -3730,7 +3730,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// A member's character sheet from the inventory — right-click or Shift on a portrait. The
-        /// picklock arm plays no cue (CMBINV.C:414-419); the party arm does (:338).
+        /// picklock arm plays no cue (inventoryScreen_run @0x546f3); the party arm does .
         /// </summary>
         internal event System.Action<int> CharacterSheetOpening;
 
@@ -3751,30 +3751,30 @@ namespace BakAgain.UI.Inventory {
         /// plain portrait click (no drag) does this; a drag-drop onto a portrait transfers instead.</summary>
         /// <remarks>
         /// <b>In lock mode a portrait picks WHO IS PICKING, and changes nothing on screen but the
-        /// ring.</b> CMBINV.C has two portrait arms and they are not the same: the party-inventory
-        /// one (:331-345) reassigns <c>actor</c> to that member's record, so the grid becomes their
-        /// pack; the shop/picklock one (:409-423, guarded by <c>g_bInventoryShopMode</c>) does
+        /// ring.</b> the original game has two portrait arms and they are not the same: the party-inventory
+        /// one reassigns <c>actor</c> to that member's record, so the grid becomes their
+        /// pack; the shop/picklock one (guarded by <c>g_bInventoryShopMode</c>) does
         /// <c>memberIdx = target;</c> and nothing else. The displayed actor stays the picklock
         /// working set — swapping it out would take the party's tools off the screen the player is
         /// dragging them from.
         ///
         /// <para>The choice is not cosmetic: <c>memberIdx</c> is the <c>slot</c> that reaches
-        /// <c>picklock_screen_handle_drop</c>, which reads that member's LockPicking and trains
+        /// <c>picklock_tryItemOnLock</c>, which reads that member's LockPicking and trains
         /// that member. See <see cref="PickerLockPicking"/>.</para>
         /// </remarks>
         private void SelectMember(int portraitSlot) {
-            // Shift: the character sheet, in either arm and in a fight too (CMBINV.C:336-341, :414-419).
+            // Shift: the character sheet, in either arm and in a fight too (inventoryScreen_run @0x546f3).
             if (BakAgain.UI.InputCore.InputDriver.ShiftHeld) {
                 OpenCharacterSheet(portraitSlot);
                 return;
             }
-            // *** IN A FIGHT THE PACK STAYS ON WHOEVER IS ACTING. *** CMBINV.C:344 gates the
+            // *** IN A FIGHT THE PACK STAYS ON WHOEVER IS ACTING. *** The original's inventoryScreen_run @0x546f3 gates the
             // switch arm on `(target != memberIdx) && (g_wInCombatMode == 0)`, so the original
             // refuses it outright mid-combat -- the member whose turn it is is the member whose
             // belongings you may rummage in. Ours had no combat gate at all (TASK-592).
             //
-            // The Shift arm is NOT gated this way in the original (CMBINV.C:336-341 runs
-            // charscreen_info_loop for that member either way), so if a secondary portrait action
+            // The Shift arm is NOT gated this way in the original (inventoryScreen_run @0x546f3 runs
+            // charScreen_runInfoLoop for that member either way), so if a secondary portrait action
             // is ever added here it must sit ABOVE this return rather than behind it.
             if (InCombat) {
                 return;
@@ -3791,12 +3791,12 @@ namespace BakAgain.UI.Inventory {
             RuntimeContainer inventory = ResolveMemberContainer(portraitSlot);
             if (inventory != null) {
                 if (inventory != _displayed) {
-                    // audio_play(0x53) on a switch to another member (CMBINV.C:346).
+                    // audio_PlaySound(0x53) on a switch to another member (inventoryScreen_run @0x546f3).
                     Audio.MenuSoundService.Instance?.Play(MemberSwitchSoundId);
                 }
                 _displayed = inventory;
                 NoteKeeperKind();
-                // *** A MEMBER'S PACK CLEARS THE KEEPER KIND. *** CMBINV.C:63-67 zeroes
+                // *** A MEMBER'S PACK CLEARS THE KEEPER KIND. *** The original's inventoryScreen_buildPage @0x54210 zeroes
                 // g_bIsRestEncounter as the first act of building a page and only re-raises it from
                 // the displayed actor's SUBREC_EVENT_STATE — which a party member does not have — so
                 // whatever page is up decides the word, not which shop is open. Measured at Joftaz's
@@ -3830,7 +3830,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>The container window's switch (0x54C08), also a press on the side-by-side loot.</summary>
         private void ShowOtherInventory() {
-            // CMBINV.C:385-392 / 0x54C08: with a loot container it shows that; opened from travel
+            // The original's inventoryScreen_run @0x546f3x54C08: with a loot container it shows that; opened from travel
             // (no container) it shows the party's SHARED keys inventory instead. Either way the
             // switch is one-way — a portrait click is how you get back to a member.
             RuntimeContainer other = _container ?? _gameSession.SharedKeysInventory;
@@ -3867,14 +3867,14 @@ namespace BakAgain.UI.Inventory {
             if (!IsEquipDropTarget(slot, stageLocal)) {
                 return false; // pulse gate never armed in the original — silent snap-back
             }
-            // The drop goes through Use_Item (INVENTOR.C:796), so its gates refuse here too —
+            // The drop goes through Use_Item (invui_handleItemDrag @0x57063), so its gates refuse here too —
             // armour in a fight among them (TASK-1098).
             ObjectInfo dropped = _gameSession.ObjectInfo?.GetById(_displayed.Items[slot].ObjectId);
             if (dropped != null && RefuseUse(dropped, _displayed.Items[slot])) {
                 return true;
             }
             InventoryEquip.Equip(_displayed, slot, _gameSession.ObjectInfo); // idempotent re-equip
-            // Use_Item's equip arm falls through to the use sound (ITEMUSE.C:158-165 -> 490-492);
+            // Use_Item's equip arm falls through to the use sound (@0x58cbd -> 490-492);
             // no shipped weapon or armour has one, so only modded data hears it (TASK-1129 row 15).
             PlayItemUseCue(ItemUseOutcome.Silent, dropped);
             RenderCurrent();
@@ -3883,7 +3883,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// Use-by-drop: the target-selection gesture, and the last of the drag handler's four drop
-        /// branches (INVENTOR.C:793-806, the <c>else</c> after the portrait, container-window and
+        /// branches (invui_handleItemDrag @0x57063, the <c>else</c> after the portrait, container-window and
         /// paperdoll blocks). Dropping an item onto <b>another item in the same grid</b> uses the
         /// first on the second — poison a blade, fit a bowstring, pour manna into the staff. Returns
         /// true when the drop was consumed.
@@ -3895,7 +3895,7 @@ namespace BakAgain.UI.Inventory {
         /// silently; in particular a sword dragged onto a potion is neither a move nor a use.</para>
         ///
         /// <para>The use-gate chain runs first, exactly as it does for the Use button — the
-        /// original reaches both through the same <c>itemuse_dispatch_on_target</c>, which opens
+        /// original reaches both through the same <c>Use_Item</c>, which opens
         /// with it. So a combat-only coating still refuses here rather than silently applying.</para>
         /// </summary>
         /// <summary>
@@ -3917,7 +3917,7 @@ namespace BakAgain.UI.Inventory {
                 return false;
             }
             if (_lockAttemptInFlight) {
-                return true; // consumed: the tool snaps back, nothing is tried (PICKLOCK.C:116-118)
+                return true; // consumed: the tool snaps back, nothing is tried (picklock_tryItemOnLock @0x5beb0)
             }
             if (!IsOverLock(stageLocal)) {
                 return false;
@@ -3978,7 +3978,7 @@ namespace BakAgain.UI.Inventory {
         /// </remarks>
         private async UniTaskVoid ApplyLockOutcome(bool usedPicklocks,
             PicklockAttempt.AttemptResult result, int droppedObjectId, int skillAwarded) {
-            // *** THE PAUSE AND THE VERDICT ARE MODAL. *** PICKLOCK.C:116-118 busy-waits 0xaf ticks
+            // *** THE PAUSE AND THE VERDICT ARE MODAL. *** The original's picklock_tryItemOnLock @0x5beb0 busy-waits 0xaf ticks
             // and shows the verdict before any input is read again: no second drop, no Exit
             // (TASK-1104).
             _lockAttemptInFlight = true;
@@ -4026,7 +4026,7 @@ namespace BakAgain.UI.Inventory {
         private Func<bool> _openInPlace;
 
         /// <summary>
-        /// The lock's owner takes this screen over, with no close and no fade — CMBINV.C:289-295,
+        /// The lock's owner takes this screen over, with no close and no fade — the original's inventoryScreen_run @0x546f3,
         /// where a successful drop with <c>g_pPicklockOwnerActor</c> set swaps the screen's actor for
         /// the owner and redraws inside the same loop (TASK-969).
         /// </summary>
@@ -4147,7 +4147,7 @@ namespace BakAgain.UI.Inventory {
         /// </summary>
         /// <remarks>
         /// Lives here rather than in the three world handlers because the original asks it from
-        /// inside <c>picklock_screen_run</c>, so chest, door, ladder and locked NPC all get the
+        /// inside <c>picklock_openScreenWithBestPicker</c>, so chest, door, ladder and locked NPC all get the
         /// same prompt from one place — and because the picker lookup it names is already here.
         ///
         /// <para>Call it BEFORE <see cref="SetLock"/>: the original asks first and assembles the
@@ -4160,13 +4160,13 @@ namespace BakAgain.UI.Inventory {
                 return true;   // a bare harness has no dialog layer to answer with
             }
 
-            // Which wording the prompt uses. `nEvtArgCount = mode` in picklock_screen_run.
+            // Which wording the prompt uses. `nEvtArgCount = mode` in picklock_openScreenWithBestPicker.
             _gameSession.SetGlobalValue(DialogArgCountGlobal, (int)context);
 
             // *** THE PROMPT DOES NOT NAME THE PICKER, THOUGH IT LOOKS AS IF IT DOES. *** Its "@0"
             // is text SLOT 0, and the record carries no SetTextVariable op, so the slot keeps the
             // standing default the engine seeds every play with — a random party member who is not
-            // the chapter speaker (DIALOG.C:789-792, DialogSlotPopulator.CreateForPlay). The name is
+            // the chapter speaker (InitDialogActorSlots @0x49430, DialogSlotPopulator.CreateForPlay). The name is
             // meant to vary. It read "Owyn" in both games on 2026-09-07 and that was chance; I filed
             // it as a defect before tracing the slot.
             //
@@ -4219,12 +4219,12 @@ namespace BakAgain.UI.Inventory {
         /// <summary>Awards LockPicking to the member who actually did the picking.</summary>
         /// <remarks>
         /// <see cref="PickerCharacterIndex"/> — the ringed member, the same one whose skill the
-        /// attempt was judged against. Not the party's best: PICKLOCK.C:150/162 trains
-        /// <c>characters[nEvtArgActor0]</c>, and :110 set that from the <c>slot</c> the screen
+        /// attempt was judged against. Not the party's best: the original's picklock_tryItemOnLock @0x5beb0 trains
+        /// <c>characters[nEvtArgActor0]</c>, set that from the <c>slot</c> the screen
         /// handed down, i.e. the selected portrait.
         ///
-        /// <para><b>The amount is a number of USES, not points.</b> PICKLOCK.C:150/162 passes it to
-        /// <c>stat_combatant_modify</c> with mode <b>3</b> — skill-use advancement, where the delta
+        /// <para><b>The amount is a number of USES, not points.</b> the original's picklock_tryItemOnLock @0x5beb0 passes it to
+        /// <c>ChangeAttributeValue</c> with mode <b>3</b> — skill-use advancement, where the delta
         /// is scaled by a per-skill rate that slides as the value climbs, so a skill near 100 barely
         /// moves. Adding it to the stored value instead handed out two whole points for opening one
         /// chest. The amounts themselves (2 on success, 1 on a 40% roll after failure) were already
@@ -4253,7 +4253,7 @@ namespace BakAgain.UI.Inventory {
         /// The LOCKPICKING OF THE MEMBER ON THE RING, which is what an attempt is judged against.
         /// </summary>
         /// <remarks>
-        /// <c>stat_actor_get(gstate_party_member_record(slot - 1), 0xd, 0)</c>, PICKLOCK.C:107 —
+        /// <c>GetAttributeFromActor(gstate_party_member_record(slot - 1), 0xd, 0)</c>, the original's picklock_tryItemOnLock @0x5beb0 —
         /// mode 0, so a wounded picker is a worse picker. <b>Not the party's best</b>: the screen
         /// only <i>starts</i> on the best (<see cref="BestLockPicker"/> seeds
         /// <see cref="_lockPicker"/> in <see cref="SetLock"/>) and the player may hand the job to
@@ -4261,7 +4261,7 @@ namespace BakAgain.UI.Inventory {
         /// nothing, and every lock was picked by whoever was already good at it.
         ///
         /// <para><see cref="BestPartyLockPicking"/> is still right for <see cref="ExamineLockAsync"/>
-        /// — <c>picklock_inv_info_query_disp</c> sizes the lock up against the party, not the
+        /// — <c>picklock_describeLockOrRevealKnownTool</c> sizes the lock up against the party, not the
         /// picker. Two questions, two readings.</para>
         /// </remarks>
         private int PickerLockPicking() {
@@ -4279,8 +4279,8 @@ namespace BakAgain.UI.Inventory {
         /// The party's best lock-picker: which portrait, and how good.
         /// </summary>
         /// <remarks>
-        /// <b>The screen shows WHO is picking.</b> <c>picklock_screen_run</c> opens with
-        /// <c>stat_party_find_extreme(0x0d, 0, &amp;memberIdx)</c> and hands that member's party
+        /// <b>The screen shows WHO is picking.</b> <c>picklock_openScreenWithBestPicker</c> opens with
+        /// <c>getHighestValueInParty(0x0d, 0, &amp;memberIdx)</c> and hands that member's party
         /// slot to the inventory screen as its <c>idx</c>, which is what puts the steady ring on
         /// their portrait. Our screen showed no ring at all, because a lock displays the scratch
         /// container and the ring is derived from the displayed container's owner.
@@ -4289,10 +4289,10 @@ namespace BakAgain.UI.Inventory {
         /// </remarks>
         private (int Slot, int Skill) BestLockPicker() {
             // *** ONE SEARCH, AND IT IS THE EFFECTIVE VALUE. *** This used to walk the roster itself
-            // comparing `ActorStat.Base`, while PICKLOCK.C:107 reads
-            // `stat_actor_get(member, 0xd, 0)` — mode 0, so a wounded picker is a worse picker.
+            // comparing `ActorStat.Base`, while the original's picklock_tryItemOnLock @0x5beb0 reads
+            // `GetAttributeFromActor(member, 0xd, 0)` — mode 0, so a wounded picker is a worse picker.
             // GameSession.PartyExtreme is the original's own primitive
-            // (`stat_party_find_extreme(0x0d, 0, &memberIdx)`), so asking it keeps the tie-break and
+            // (`getHighestValueInParty(0x0d, 0, &memberIdx)`), so asking it keeps the tie-break and
             // the reading in one place (TASK-477).
             int skill = _gameSession.PartyExtreme(GameData.ActorAttribute.LockPicking,
                 out int member);
@@ -4336,7 +4336,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// Say what the dispatch's outcome says and redraw what it changed — the common tail of
-        /// <c>Use_Item</c> (ITEMUSE.C:485-489), whose records are all Var-0 branching roots.
+        /// <c>Use_Item</c> (@0x58cbd), whose records are all Var-0 branching roots.
         ///
         /// <para>A category the remake has no branch for stays <b>silent</b>: the original would
         /// have healed, lit or buffed something, so "nothing happens" would be a visible lie. The
@@ -4344,7 +4344,7 @@ namespace BakAgain.UI.Inventory {
         /// category).</para>
         /// </summary>
         /// <summary>
-        /// The item's OWN use cue, off its record — <c>itemuse_dispatch_on_target</c>'s tail.
+        /// The item's OWN use cue, off its record — <c>Use_Item</c>'s tail.
         /// </summary>
         /// <remarks>
         /// <b>Data, not a per-item rule.</b> 30 of the 138 shipped items carry a sound, and until
@@ -4360,7 +4360,7 @@ namespace BakAgain.UI.Inventory {
         ///
         /// <para><b>The item is the one the use started with</b>, never read back from its slot: a use
         /// that spends the item has removed it by now and the next item has moved up (forum p=50).
-        /// The original plays the sound from the record it holds, then removes (ITEMUSE.C:491-494).</para>
+        /// The original plays the sound from the record it holds, then removes (Use_Item @0x58cbd).</para>
         /// </remarks>
         private void PlayItemUseCue(ItemUseOutcome outcome, ObjectInfo info) {
             if (!ItemUseSound.Sounds(outcome)) {
@@ -4384,7 +4384,7 @@ namespace BakAgain.UI.Inventory {
             }
 
             // *** THE SOUND COMES AFTER THE TEXT. *** Use_Item's tail shows the result modally and
-            // then plays the item's sound, blocking (ITEMUSE.C:485-492); played at the click it ran
+            // then plays the item's sound, blocking (Use_Item @0x58cbd); played at the click it ran
             // under the text box (TASK-1097). A use with a plain message plays it once that closes.
             bool soundAfterText = result.Outcome != ItemUseOutcome.NotPorted && result.DialogId != 0
                 && result.DialogId != GameData.Resources.Inventory.NoteMapView.MapShownDialogId
@@ -4410,7 +4410,7 @@ namespace BakAgain.UI.Inventory {
                 // navigable screen for this).
                 ShowMapAsync(result.PrefaceDialogId, result.DialogVar0).Forget();
             } else if (result.OpensSpyglassView && LocatorMap != null) {
-                // The text first, then the view, as ITEMUSE.C:400-401 plays them.
+                // The text first, then the view, as the original's Use_Item @0x58cbd plays them.
                 LookThroughSpyglassAsync(result.DialogId, result.DialogVar0).Forget();
             } else if (result.DialogId != 0) {
                 if (result.MusicTrack != GameData.Resources.Audio.MusicPlayback.QueryOnly
@@ -4419,7 +4419,7 @@ namespace BakAgain.UI.Inventory {
                         result.MusicTrack).Forget();
                 } else {
                     // The message redraws once it and the sound are done (Use_Item returns, then
-                    // the redraw, CMBINV.C:272-274), so it takes the redraw below with it.
+                    // the redraw, the original's inventoryScreen_run @0x546f3), so it takes the redraw below with it.
                     bool redraw = redrawAnyway || (result.Outcome != ItemUseOutcome.NoEffect
                         && result.Outcome != ItemUseOutcome.NotPorted);
                     ShowVar0MessageThenCueAsync(result.DialogId, result.DialogVar0, result.Outcome, used, redraw).Forget();
@@ -4434,8 +4434,8 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// The original's <b>one</b> equip gate: cursor inside the paperdoll box AND
-        /// <c>cmbinv_member_can_equip_cat</c> says this member may wear that category, on a
-        /// displayed member inventory (INVENTOR.C:696-700). It answers two questions with the same
+        /// <c>CanEquip</c> says this member may wear that category, on a
+        /// displayed member inventory (invui_handleItemDrag @0x57063). It answers two questions with the same
         /// code, exactly as the original does — whether the box pulses under a live drag, and
         /// whether the release equips — so the highlight can never promise a drop that then
         /// refuses.
@@ -4452,7 +4452,7 @@ namespace BakAgain.UI.Inventory {
         }
 
         /// <summary>
-        /// Show or hide the paperdoll box's drag-time pulse (<c>invui_portr_panel_fill_pulsing</c>
+        /// Show or hide the paperdoll box's drag-time pulse (<c>invui_pulseEquipPanelBorder</c>
         /// @0x563D6). The original strokes the box every drag frame and picks pen 0 — invisible —
         /// unless <see cref="IsEquipDropTarget"/> holds, so "wanted" here is that same gate.
         /// </summary>
@@ -4502,9 +4502,9 @@ namespace BakAgain.UI.Inventory {
             }
             // *** THE REFUSALS NAME BOTH THE ITEM AND THE MEMBER, SO STAMP THEM ON THE DROP. ***
             // The original does it while the item is still being dragged: nEvtArgItemId is the
-            // dragged item (INVENTOR.C:653) and nEvtArgActor1 the member under the cursor (:682),
+            // dragged item (invui_handleItemDrag @0x57063) and nEvtArgActor1 the member under the cursor ,
             // and a source that is not a party member's own pack makes that member the primary
-            // actor as well (:684). Without them "@0 waved off the @1" printed as "Locklear waved
+            // actor as well. Without them "@0 waved off the @1" printed as "Locklear waved
             // off the ." — the save's stale actor and a hole where the item should be.
             _gameSession.SetDialogKeyObjectId(_displayed.Items[slot].ObjectId);
             // Remember what is flying where, for the drop animation that plays if this succeeds.
@@ -4536,11 +4536,11 @@ namespace BakAgain.UI.Inventory {
                 return UniTask.CompletedTask;
             }
 
-            // *** MID-FIGHT, ONLY A NEIGHBOUR CAN TAKE IT. *** INVENTOR.C:735-738 refuses a give to
+            // *** MID-FIGHT, ONLY A NEIGHBOUR CAN TAKE IT. *** The original's invui_handleItemDrag @0x57063 refuses a give to
             // a member more than one cell from the giver (from a pack that is not a member's, only
             // the acting member counts as near).
             // From the Nightfingers pack (bResidence 7) a far member is not a drop target at all
-            // (INVENTOR.C:676-679 zero target_slot mid-drag), so it drops silently, no line.
+            // (invui_handleItemDrag @0x57063 zero target_slot mid-drag), so it drops silently, no line.
             if (InCombat && CombatDistance != null && receiver >= 0
                 && CombatDistance(DisplayedMemberIndex(), receiver) > 1) {
                 if (DisplayedMemberIndex() >= 0) {
@@ -4549,7 +4549,7 @@ namespace BakAgain.UI.Inventory {
                 RenderCurrent();
                 return UniTask.CompletedTask;
             }
-            // *** A HELD ITEM CANNOT BE STOLEN. *** INVENTOR.C:739-740: mid-fight, from a pack that is
+            // *** A HELD ITEM CANNOT BE STOLEN. *** The original's invui_handleItemDrag @0x57063: mid-fight, from a pack that is
             // not a member's, an equipped item is refused. The only such pack in a fight is the one
             // Nightfingers opened (bResidence 7), whose line is 0x1b7769; 0x1b774d, the other arm,
             // needs a non-member, non-combatant pack open mid-fight, which nothing raises.
@@ -4604,7 +4604,7 @@ namespace BakAgain.UI.Inventory {
             }
 
             // Not for sale at all (a haggle gone wrong wrote -1 into the list): refused before the
-            // room check, and silently. SHOP.C:117-119 returns 0 ahead of :128 (TASK-1152 row 6).
+            // room check, and silently. The original's BuyItem @0x5b6d2 returns 0 ahead of the no-room line (TASK-1152 row 6).
             if (ListPriceFor(item.ObjectId, info) < 0) {
                 DeselectItem();
                 RenderCurrent();
@@ -4613,7 +4613,7 @@ namespace BakAgain.UI.Inventory {
             }
 
             // *** NO ROOM, NO PRICE. *** The original asks the buyer's room before it names a price
-            // (SHOP.C:128-131): everything but a counter drink, Days Rations as the Rations they
+            // (BuyItem @0x5b6d2): everything but a counter drink, Days Rations as the Rations they
             // become, refused with 0x1b7748 at Var 0 = 0. HasRoomFor is the question every transfer
             // asks (TASK-625); asking it after the offer quoted a price to a buyer who could not
             // take the goods, and then showed a party member "waving off" the item (TASK-1093).
@@ -4711,7 +4711,7 @@ namespace BakAgain.UI.Inventory {
             // item rather than a count; reading 0 as "picked none" cancelled every bowstring sale
             // after "It's yours" (forum p85, TASK-1138). The count is the picker's answer only.
             int chosen = int.MaxValue;
-            // *** THE PICKER IS GATED ON THE RECORD'S 0x8000, NOT ON THE COUNT. *** CMBINV.C:911
+            // *** THE PICKER IS GATED ON THE RECORD'S 0x8000, NOT ON THE COUNT. *** The original's pickupItem @0x558c2
             // raises it for `rec->wFlags & 0x8000`, or for 0x800 when BOTH ends are party slots —
             // which a shop is not. `InventoryTransfer.Plan` already applies exactly that test on
             // every other path; this site tested the quantity alone and so asked about anything
@@ -4723,7 +4723,7 @@ namespace BakAgain.UI.Inventory {
             // prompt was seen at Romney and taken for the general rule.
             if ((info.Flags & GameData.Resources.Object.ObjectFlags.B8000) != 0
                 && delivered.Variable >= 2) {
-                // A shop's count is locked: all, Share or nothing (INVINSP.C:73-78, TASK-1093).
+                // A shop's count is locked: all, Share or nothing (quantityPickerDialog @0x59ea1, TASK-1093).
                 chosen = await ShowQuantityPickerAsync(delivered.Variable, allowShare: true, lockCount: true);
             }
 
@@ -4741,7 +4741,7 @@ namespace BakAgain.UI.Inventory {
                 // *** NO RECIPIENT, NO CHARGE (TASK-1193, a deliberate fix). *** The room check above
                 // passes on a merge into the buyer's own stack, but Share gives only to members
                 // with free slots; with none, the original takes the gold and delivers nothing
-                // (SHOP.C:139, CMBINV.C:836-842). Refused here before anything is charged.
+                // (BuyItem @0x5b6d2, the original's distributeStackToParty @0x5579e). Refused here before anything is charged.
                 if (!InventoryTransfer.CanDistribute(delivered, ActiveMemberContainers(),
                         _gameSession.ObjectInfo)) {
                     ShowVar0Message(NoRoomDialogId, 0);
@@ -4784,13 +4784,13 @@ namespace BakAgain.UI.Inventory {
         /// <summary>
         /// A buy or a sale sounds BUY (forum p=50, "no coin noises"). In the original both are the
         /// ordinary drop, and its item flight plays 0x3c when the other side is a shop
-        /// (INVENTOR.C:565, :754, :781); ours settles them in dialogs and never reached the flight.
+        /// (invUi_animateItemFlight @0x56e7f); ours settles them in dialogs and never reached the flight.
         /// </summary>
         private static void PlayShopTransferSound() => Audio.MenuSoundService.Cue(DropFlightShopSoundId);
 
         /// <summary>
         /// A buy or a sale went through: the item flies into the buyer's portrait or the shop's
-        /// window with the shop cue, the ordinary drop's flight (INVENTOR.C:752-755, 779-786;
+        /// window with the shop cue, the ordinary drop's flight (invui_handleItemDrag @0x57063;
         /// TASK-1099). With no drop to fly from, the cue alone.
         /// </summary>
         private void FinishShopTransfer(bool sale) {
@@ -4830,13 +4830,13 @@ namespace BakAgain.UI.Inventory {
             }
 
             // The record's sound with its repeats — Ale and the brandy: 64, two more, three gulps
-            // (SHOP.C:147-149, audio_sfx_play_n_times(sfx & 0xff, sfx >> 8, 1); TASK-1097).
-            // Played to the end before the transfer: audio_sfx_play_n_times(..., 1) blocks.
+            // (BuyItem @0x5b6d2, audio_sound_play(sfx & 0xff, sfx >> 8, 1); TASK-1097).
+            // Played to the end before the transfer: audio_sound_play(..., 1) blocks.
             if (info.SoundId != 0) {
                 await Audio.MenuSoundService.CueAndWaitAsync(info.SoundId, info.SoundRepeat);
             }
             // Then purchased = 1 takes it through the transfer like any buy: BUY 0x3c with the
-            // flight into the drinker's portrait (SHOP.C:153 -> INVENTOR.C:752-755, :565).
+            // flight into the drinker's portrait (BuyItem @0x5b6d2 -> the original's invui_handleItemDrag @0x57063).
             FinishShopTransfer(sale: false);
         }
 
@@ -4857,7 +4857,7 @@ namespace BakAgain.UI.Inventory {
         /// </remarks>
         private async Cysharp.Threading.Tasks.UniTask<bool> HaggleForAsync(RuntimeItem item,
             GameData.Resources.Object.ObjectInfo info, long price, int portraitSlot) {
-            // Scrolls are the one thing no shopkeeper will discuss — SHOP.C's haggle arm answers
+            // Scrolls are the one thing no shopkeeper will discuss — the original game's haggle arm answers
             // item_id 0x85 with ddx 1800031 and re-offers at the same price.
             if (item.ObjectId == GameData.Resources.Shop.ShopPricing.MagicalScrollObjectId) {
                 await _dialogs.ShowById(HaggleRefusedForScrollDialog);
@@ -4865,8 +4865,8 @@ namespace BakAgain.UI.Inventory {
                 return true;   // the price stands, and the shopkeeper asks again
             }
 
-            // *** THE EFFECTIVE HAGGLING, NOT THE STORED BYTE. *** SHOP.C:73 is
-            // `stat_actor_get(combatant, 0xc, 0)` — mode 0, so modifiers, afflictions and the health
+            // *** THE EFFECTIVE HAGGLING, NOT THE STORED BYTE. *** The original's HaggleOverItemPrice @0x5b4f1 is
+            // `GetAttributeFromActor(combatant, 0xc, 0)` — mode 0, so modifiers, afflictions and the health
             // scaling all count. Measured in the running original: Locklear haggles at 37 healthy
             // and at 22 with his health at 10, while Base stays 37 (TASK-477).
             GameData.Resources.Shop.HaggleOutcome outcome = GameData.Resources.Shop.ShopPricing.Haggle(
@@ -4904,15 +4904,15 @@ namespace BakAgain.UI.Inventory {
         /// twice. That is not a double-count to tidy away; it is how the skill is meant to favour
         /// whoever is doing the work.
         ///
-        /// <para><b>One USE, not one point.</b> SHOP.C:88-94 passes 1 with mode <b>3</b> —
+        /// <para><b>One USE, not one point.</b> the original's HaggleOverItemPrice @0x5b4f1 passes 1 with mode <b>3</b> —
         /// skill-use advancement through the per-skill rate — to both
-        /// <c>stat_party_broadcast_status_op</c> and <c>stat_combatant_modify</c>. This added 1 to
+        /// <c>ChangeAttributeValueForWholeParty</c> and <c>ChangeAttributeValue</c>. This added 1 to
         /// the stored value until 2026-09-03, which is far more than the original grants and does
         /// not slow down as the skill climbs.</para>
         ///
         /// <para><b>The consolation award is ALREADY MODELLED — I claimed otherwise here on
         /// 2026-09-03 and was wrong.</b> A failed haggle rolls
-        /// <c>RND(100) &lt; (100 - partyRoll) / 5</c> for a party-wide use (SHOP.C:93), and
+        /// <c>RND(100) &lt; (100 - partyRoll) / 5</c> for a party-wide use (HaggleOverItemPrice @0x5b4f1), and
         /// <see cref="GameData.Resources.Shop.ShopPricing.Haggle"/> has carried exactly that
         /// formula all along — <c>HaggleOutcome.PartyHagglingXp</c> is what
         /// <see cref="HaggleForAsync"/> already checks before calling this. The claim came from
@@ -4989,7 +4989,7 @@ namespace BakAgain.UI.Inventory {
         /// the item says so (ddx 1800025), a shop with no slot it is willing to displace says so
         /// (ddx 1800008), and only then does the shopkeeper name an offer the player may turn down
         /// (ddx 1800022, answered through global 260 like every other confirm). Declining simply
-        /// ends the offer: the original's sell path (canassa SHOP.C:238, global 0x104) has no haggle;
+        /// ends the offer: the original's sell path (SellItem @0x5b991, global 0x104) has no haggle;
         /// haggling is buy-only (<see cref="HaggleForAsync"/>).</para>
         ///
         /// <para>The move itself is <see cref="ShopStock.Sell"/>'s, including the rule that a full
@@ -5013,7 +5013,7 @@ namespace BakAgain.UI.Inventory {
 
             RuntimeItem item = seller.Items[slot];
             ObjectInfo info = _gameSession.ObjectInfo?.GetById(item.ObjectId);
-            // A Magical Scroll goes through the same gate as anything else (shop_sell_item, SHOP.C:192):
+            // A Magical Scroll goes through the same gate as anything else (SellItem, @0x5b991):
             // its base price is 0, so only a shop that already stocks scrolls buys one, and any other
             // says it has no use for it (TASK-1135; the port refused it silently everywhere).
             if (info == null) {
@@ -5090,8 +5090,8 @@ namespace BakAgain.UI.Inventory {
             }
 
             // Var 0 of the "no room" record: a refusal on a PORTRAIT says whether the source is a
-            // member's pack (INVENTOR.C:749, `actor->bResidence == 1`), one on the container window
-            // names the destination's kind (INVENTOR.C:775). So loot dropped on a full member reads
+            // member's pack (invui_handleItemDrag @0x57063, `actor->bResidence == 1`), one on the container window
+            // names the destination's kind (invui_handleItemDrag @0x57063). So loot dropped on a full member reads
             // "Owyn scowled. 'There isn't enough room...'", and only a pack-to-pack hand-over reads
             // "Owyn waved off the ...".
             int noRoomVar0 = portraitDrop
@@ -5180,8 +5180,8 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// Food that reaches a starving member is eaten on the spot — the transfer's own tail
-        /// (CMBINV.C:799-805), which checks the RECEIVER: canassa calls it <c>src</c>, but
-        /// INVENTOR.C:748 passes the portrait's member first.
+        /// (transferItem @0x5555e), which checks the RECEIVER: it was once called <c>src</c>, but
+        /// The original's invui_handleItemDrag @0x57063 passes the portrait's member first.
         /// </summary>
         private void FeedIfStarving(RuntimeContainer receiver, RuntimeItem arrived) {
             if (receiver != null && arrived != null) {
@@ -5273,7 +5273,7 @@ namespace BakAgain.UI.Inventory {
         /// </summary>
         /// <remarks>
         /// <b>The original's loop is <c>for (i = 14; i >= 0; i--)</c>, and each step waits 9 timer
-        /// ticks</b> inside the ring draw it calls (INVENTOR.C:152-154), so the flight is about
+        /// ticks</b> inside the ring draw it calls (UI_DrawPartyHeadHighlightCircles @0x562a5), so the flight is about
         /// 0.57 s (<see cref="GameData.Resources.Inventory.ItemDropFlight.StepSeconds"/>).
         ///
         /// <para>Kept as a named constant precisely because it is the one free parameter here: JvE
@@ -5286,7 +5286,7 @@ namespace BakAgain.UI.Inventory {
             (long)System.Math.Round(GameData.Resources.Inventory.ItemDropFlight.StepSeconds * 1000);
 
         /// <summary>Cue for an item flying into a portrait; the shop has its own.</summary>
-        /// <remarks><c>audio_sfx_play_n_times(is_shop != 0 ? 0x3c : 0x3d, 0, 0)</c>.</remarks>
+        /// <remarks><c>audio_sound_play(is_shop != 0 ? 0x3c : 0x3d, 0, 0)</c>.</remarks>
         private const int DropFlightSoundId = GameData.Resources.Inventory.ItemDropFlight.SoundId;
 
         /// <summary>The same cue when the item was bought rather than handed over.</summary>
@@ -5318,7 +5318,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// Fly the dropped icon to a chrome element (a portrait, or the container's window) with the
-        /// drop's sound — invui_animate_item_fly on every transfer that moved (INVENTOR.C:779-786).
+        /// drop's sound — invUi_animateItemFlight on every transfer that moved (invui_handleItemDrag @0x57063).
         /// </summary>
         private void FlyDroppedItemTo(int chromeAction, int? soundId = null) {
             ObjectInfo obj = _dropObject;
@@ -5341,7 +5341,7 @@ namespace BakAgain.UI.Inventory {
             _stage.Add(flyer);
             flyer.RegisterCallback<DetachFromPanelEvent>(_ => _layerHost?.ReleaseHeldKeys());
             // The target head carries the red ring (HEADS frame 8) for the whole flight
-            // (INVENTOR.C:144-151, from the loop at :573). The window's "head" is off-screen.
+            // (UI_DrawPartyHeadHighlightCircles @0x562a5, from the loop). The window's "head" is off-screen.
             VisualElement ring = null;
             VisualElement head = chromeAction == WindowContainerImage ? null : Root?.Q($"hotspot_{chromeAction}");
             if (head != null && EnhancedApplied) {
@@ -5462,7 +5462,7 @@ namespace BakAgain.UI.Inventory {
 
         private async UniTaskVoid CloseAsync() {
             // The mender's hours, and any event dialog they raise, come before the screen goes
-            // (MODALSCR.C:668-672 before the :674-680 teardown): a yawn lands over the mender
+            // (modalScreen_runRepairService @0x4f9c0 before the teardown): a yawn lands over the mender
             // (TASK-1111 row 3). OnClosing still charges them for any other way out.
             await ChargeMenderHoursAsync();
             await _navigator.Pop();
@@ -5479,7 +5479,7 @@ namespace BakAgain.UI.Inventory {
         }
 
         /// <summary>Advances the clock by the visit's mask, once; one event dialog for the batch
-        /// (MODALSCR.C:669).</summary>
+        /// (modalScreen_runRepairService @0x4f9c0).</summary>
         private void ChargeMenderHours() {
             if (_menderTimeMask == 0) {
                 return;

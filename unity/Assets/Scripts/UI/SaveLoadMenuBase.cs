@@ -9,8 +9,8 @@ namespace BakAgain.UI {
     /// <summary>
     /// The two file pickers the Save and Restore screens share — left pane = save directories,
     /// right pane = saves within the selected directory. The original's two dialogs drive the
-    /// same list widget (canassa LISTWDG.C, used by both mainmenu_save_load_game_dialog and
-    /// mainmenu_save_save_game_dialog in MAINMENU.C); they differ only in what a selection
+    /// same list widget (the original, used by both dialog_LoadGame and
+    /// dialog_SaveGame in the original game); they differ only in what a selection
     /// fills in (Save's text boxes) and what activating a game does (restore vs save).
     /// </summary>
     [RequireComponent(typeof(UserInterfaceLoader))]
@@ -21,7 +21,7 @@ namespace BakAgain.UI {
 
         // Picker geometry decoded from filePicker_create (sub_ovr142_0) args at
         // the two call sites in dialog_LoadGame @ 0x6e2fb / 0x6e318 — dialog_SaveGame
-        // shares the same layout (MAINMENU.C:358-359 and 631-632 pass the same args):
+        // shares the same layout (dialog_LoadGame @0x6e29c and 631-632 pass the same args):
         //   arg_0 = xOffset, arg_2 = yOffset (VGA px), arg_4 = total_width
         //   (list + a 16px scrollbar the engine reserves on the right),
         //   arg_6 = visible rows. Raw VGA args are Directories (33,49,85) and
@@ -68,12 +68,12 @@ namespace BakAgain.UI {
         protected abstract void Activate();
 
         // *** THE LAST-USED DIRECTORY AND GAME ARE ONE PAIR SHARED BY BOTH DIALOGS. *** The original's
-        // g_szSaveSlotDirName + g_abSaveFileHeader (MAINMENU.C:49-59), each with a valid flag: memory
+        // g_szSaveSlotDirName + g_abSaveFileHeader, each with a valid flag: memory
         // only, never written to a file. Every exit of either dialog records the current pair
-        // (load: :551-561; save cancel: :1015-1033), a save records the directory and name it wrote
-        // (:959, :998-1007), and a bookmark forgets the game (:1480-1492). On open each dialog looks
-        // the pair up by its labels — directory case-insensitively (stricmp, :376), game exactly
-        // (strcmp, :390) — and a name no longer listed leaves row 0 (TASK-849).
+        // (load and save cancel), a save records the directory and name it wrote,
+        // and a bookmark forgets the game. On open each dialog looks
+        // the pair up by its labels — directory case-insensitively (stricmp), game exactly
+        // (strcmp) — and a name no longer listed leaves row 0 (TASK-849).
         private static string s_lastDirectory;
         private static string s_lastGame;
 
@@ -82,7 +82,7 @@ namespace BakAgain.UI {
             s_lastGame = game;
         }
 
-        /// <summary>A bookmark overwrote the header the save dialogs would look for (MAINMENU.C:1492).</summary>
+        /// <summary>A bookmark overwrote the header the save dialogs would look for (saveMenu_writeBookmark @0x6fbad).</summary>
         internal static void ForgetLastGame() => s_lastGame = null;
 
         protected void RememberSelection() => RememberLast(
@@ -186,7 +186,7 @@ namespace BakAgain.UI {
 
         public void OnItemActivated(int actionId, int index) {
             // Double-click: select the row, then (for a game) activate it — the engine
-            // synthesises Restore/Save on a double-click of a Games row (MAINMENU.C:485
+            // synthesises Restore/Save on a double-click of a Games row (dialog_LoadGame @0x6e29c
             // and 805). Double-clicking a directory just selects it.
             OnItemSelected(actionId, index);
             if (actionId == FilePickerAction) {
@@ -196,10 +196,10 @@ namespace BakAgain.UI {
 
         // Up/Down (Ctrl: the Directories picker) move the selection by delta (∓1) through the
         // same OnItemSelected path a click takes, then redraw the picker (nothing else does after
-        // a key). Clamps at the ends rather than wrapping — the original's widget_list_scroll
-        // (canassa UI/WIDGET.C:195) stops at row 0 and at count-1, for both dialogs alike. The
+        // a key). Clamps at the ends rather than wrapping — the original's widget_scrollList
+        // (widget_scrollList @0x2b7cc) stops at row 0 and at count-1, for both dialogs alike. The
         // original has no "nothing selected" row: a non-empty list always has its wSub_state row
-        // current (LISTWDG.C:174), starting at 0 and reset to 0 by every remove (LISTWDG.C:163). The
+        // current (listWidget_getCurrentEntry @0x47c98), starting at 0 and reset to 0 by every remove (listWidget_removeItem @0x47c19). The
         // port reaches -1 only for an empty list, which returns early; a -1 would land on row 0.
         protected bool MoveGamesSelection(int delta) => MoveSelection(FilePickerAction, _slots.Count, _selectedSlot, delta);
 

@@ -107,7 +107,7 @@ namespace BakAgain.CutScenes {
         ///
         /// <para><b>Two ticks, both modes (TASK-1023):</b> the owner asked for the flames at half
         /// the old one-tick rate. <b>The original never steps a cycle at all</b> (measured
-        /// 2026-12-08 in the Romney shop, SHOP3): <c>palette_cycle_tick</c> (IDA 0x19117) has no
+        /// 2026-12-08 in the Romney shop, SHOP3): <c>palette_cycleTick</c> (@0x19117) has no
         /// caller and fired zero times in 28 s while the TTM registered six cycles, so its flames
         /// are static. Animating them is a port addition the owner chose to keep at this rate.
         /// Every palette-cycle hold steps off this one constant.</para>

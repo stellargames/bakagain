@@ -37,7 +37,7 @@ namespace BakAgain.UI.Rest {
             _button = new VisualElement { name = ButtonName, pickingMode = PickingMode.Position };
             _button.AddToClassList("enhanced-camp-info-button");
             _button.style.position = Position.Absolute;
-            // The party table's own origin (ENCAMP.C's name column and heading row): its empty corner.
+            // The party table's own origin (the original game's name column and heading row): its empty corner.
             _button.style.left = CampPartyStats.NameX;
             _button.style.top = CampPartyStats.HeadingY;
             // The button is the touch target; the stone inside it is smaller than a finger needs.

@@ -16,7 +16,7 @@ namespace BakAgain.UI {
 
     /// <summary>
     /// The encampment screen (<c>REQ_CAMP.DAT</c> over <c>ENCAMP.SCX</c>) — ported from
-    /// <c>ENCAMP.C</c>'s <c>encamp_screen_run</c>.
+    /// the original game's <c>encamp_screen_run</c>.
     ///
     /// <para>Resting is the only way the party recovers, so this screen is what makes
     /// <see cref="PartyUpkeepService.ExhaustionEnabled"/> safe to switch on: until it existed a
@@ -39,7 +39,7 @@ namespace BakAgain.UI {
     /// navigator screen; it simply stops pretending to be one.</para></para>
     /// </summary>
     public class CampMenu : MonoBehaviour, IActionHandler {
-        // REQ_CAMP action ids (ENCAMP.C cases 0xc0..0xc2).
+        // REQ_CAMP action ids (the original game cases 0xc0..0xc2).
         private const int ButtonCamp = 193;   // 0xc1 — rest until healed
         private const int ButtonStop = 194;   // 0xc2 — abandon the rest; hidden while idle
         private const int ButtonExit = 192;   // 0xc0 — leave the screen
@@ -70,10 +70,10 @@ namespace BakAgain.UI {
         /// </summary>
         /// <remarks>
         /// <b>The original's heal rest has TWO endings, and this used to stand in for the second.</b>
-        /// ENCAMP.C:140-167 keeps stepping hours while
-        /// <c>stat_party_all_above_pct(0x50) == 0</c>, and the loop leaves on either the 80% test
-        /// passing or <c>g_gameState.bCombatExitRequest != 0</c> (:159). That flag is set by
-        /// STAT.C:383-388, which raises it when <b>every</b> active member's Near-death rank is
+        /// The original's UI_Encamp @0x703d0 keeps stepping hours while
+        /// <c>party_allMembersAboveStatPercent(0x50) == 0</c>, and the loop leaves on either the 80% test
+        /// passing or <c>g_gameState.bCombatExitRequest != 0</c>. That flag is set by
+        /// The original's UpdateActorCondition @0x43600, which raises it when <b>every</b> active member's Near-death rank is
         /// non-zero and clears it the moment one of them reads 0 — the same rule
         /// <see cref="GameData.Resources.GameState.PartyDownState.Recompute"/> already implements
         /// here. So the port had the real ending all along, behind a ceiling that fired first.
@@ -85,7 +85,7 @@ namespace BakAgain.UI {
         /// rather than a warning.</para>
         ///
         /// <para>At <b>720</b> (30 days) it was reachable too (TASK-1222): Near-death drops once a day by
-        /// <c>(rank - 100) / 10 - 1</c> (GSTATE.C:390-400), so a member at 100 needs 30 days to clear it
+        /// <c>(rank - 100) / 10 - 1</c> (AdvanceGameTimeAndHourlyUpkeep @0x42b37), so a member at 100 needs 30 days to clear it
         /// without Healing, and the rest then still has to reach 80%. A year is past any rest upkeep can
         /// produce.</para>
         /// </remarks>
@@ -149,8 +149,8 @@ namespace BakAgain.UI {
         }
 
         /// <summary>
-        /// Classic opens and closes the panel with the original's stripe wipe (ENCAMP.C:97, :254 ->
-        /// screen_wipe_horizontal over the viewport); Enhanced shows it at once (owner 2026-11-27).
+        /// Classic opens and closes the panel with the original's stripe wipe (UI_Encamp @0x703d0 ->
+        /// gfx_WipeStripesFromCenter over the viewport); Enhanced shows it at once (owner 2026-11-27).
         /// </summary>
         private bool WipeApplies => _fade != null && !GameOptions.Enhanced;
 
@@ -185,7 +185,7 @@ namespace BakAgain.UI {
 
         // The REQ builds asynchronously, so set the idle button state once it has — and again on
         // every show, since the panel is rebuilt each time the panel is enabled.
-        // ENCAMP.C:73-77: the cure is armed and its clock started once per visit to the screen.
+        // The original's UI_Encamp @0x703d0: the cure is armed and its clock started once per visit to the screen.
         private bool _sickCurePending;
         private long _visitStartTicks;
 
@@ -229,7 +229,7 @@ namespace BakAgain.UI {
 
         /// <summary>
         /// While camp is up, nothing outside it answers a click: the original runs the camp loop on
-        /// its own menu page alone (ENCAMP.C, <c>encamp_run</c>), so the HUD or map strip beneath
+        /// its own menu page alone (the original, <c>UI_Encamp</c>), so the HUD or map strip beneath
         /// stays drawn but dead.
         /// </summary>
         /// <remarks>
@@ -417,8 +417,8 @@ namespace BakAgain.UI {
         /// <remarks>
         /// The original does two things when the whole party is already above
         /// <see cref="RestedPercent"/>: it clears entry 0's active flag AND writes
-        /// <c>pEntries[2].rect</c> to (0xbe, 0x4d) — ENCAMP.C, just after the
-        /// <c>stat_party_all_above_pct(0x50)</c> test. Only the first half was ported, so a rested
+        /// <c>pEntries[2].rect</c> to (0xbe, 0x4d) — the original game, just after the
+        /// <c>party_allMembersAboveStatPercent(0x50)</c> test. Only the first half was ported, so a rested
         /// party saw Exit still sitting out at the right-hand end with a gap where Camp had been.
         ///
         /// <para><b>Taken from the data, not written down as a constant.</b> Scaled to canonical
@@ -444,7 +444,7 @@ namespace BakAgain.UI {
 
         // ---- NO PARTY PURSE HERE ----------------------------------------------------------------
         // UI_DisplayPartyGold @0x4ff0a is called ONLY from UI_RestUntilTime @0x4ff5c (twice), which
-        // is the INN's rest screen — never from encamp_run. The readout was built here because
+        // is the INN's rest screen — never from UI_Encamp. The readout was built here because
         // TASK-68 was blocked on "the rest screen existing" and the camp screen landed first; with
         // the party table drawn it visibly collided with the third member's row, and a capture of
         // the original shows no gold on this screen at all. It belongs to the inn (TASK-165).
@@ -491,8 +491,8 @@ namespace BakAgain.UI {
             Texture2D shadedArt = await ShadedArtAsync();
             int now = _clock.HourOfDay;
             int spanStart = IsResting ? _restStartHour : -1;
-            // The stone under the cursor is gold while idle (ENCAMP.C:173-174, :346-347), and a dial
-            // rest keeps its wake hour red (:348-349; TASK-1109 rows 6-7).
+            // The stone under the cursor is gold while idle (UI_Encamp @0x703d0), and a dial
+            // rest keeps its wake hour red (TASK-1109 rows 6-7).
             await Rest.RestDialView.BuildAsync(stage, _resources, _encamp, now,
                 highlightedStone: IsResting ? -1 : _hoveredStone,
                 spanStartHour: spanStart, spanEndHour: IsResting ? now : -1,
@@ -527,15 +527,15 @@ namespace BakAgain.UI {
         /// How long the finished dial stays up before the camp screen leaves by itself.
         /// </summary>
         /// <remarks>
-        /// <b>Measured, not chosen.</b> ENCAMP.C:131 sets <c>g_nFrameTickCountdown = 0x6e</c> (110)
+        /// <b>Measured, not chosen.</b> the original's UI_Encamp @0x703d0 sets <c>g_nFrameTickCountdown = 0x6e</c> (110)
         /// and spins presenting frames until it drains, then <c>running = 0</c>. The counter is
-        /// decremented once per IRQ0 (TIMER.ASM:294), and <c>timer_install(0xd)</c> (BOOT.C:205)
+        /// decremented once per IRQ0 (int8timerInterrupt @0x198e2), and <c>timer_install(0xd)</c> (InitializeGameHardware @0x419ed)
         /// programs the PIT with <c>0xffff / 13 = 5041</c>, so IRQ0 runs at
         /// <c>1193182 / 5041 = 236.7 Hz</c> and 110 ticks is <b>0.465 s</b>.
         /// </remarks>
         private const float DialRestCloseDelaySeconds = 0.465f;
 
-        /// <summary>Which stone a held press has latched (ENCAMP.C:173-195).</summary>
+        /// <summary>Which stone a held press has latched (UI_Encamp @0x703d0).</summary>
         private readonly GameData.Resources.Config.EncampStoneLatch _stoneLatch = new();
 
         /// <summary>
@@ -563,7 +563,7 @@ namespace BakAgain.UI {
             // *** THE STAGE IS NOT PICKABLE, SO THE DIAL NEEDS ITS OWN HIT AREA. *** CanonicalStage has
             // made every stage PickingMode.Ignore since TASK-267, and the dial's layers are Ignore
             // too, so a press over a stone had no target and these callbacks never ran from a real
-            // click. A pickable element over exactly the stones' hit boxes brings back ENCAMP.C's
+            // click. A pickable element over exactly the stones' hit boxes brings back the original game's
             // press/release without letting anything swallow clicks elsewhere. Its events carry
             // positions relative to itself, so they are taken back to stage space for StoneAt.
             (int x, int y, int width, int height) = _encamp.ClockHitBounds();
@@ -576,7 +576,7 @@ namespace BakAgain.UI {
             stage.Add(hit);
             hit.SendToBack();
 
-            // *** THE LATCH FOLLOWS THE HELD BUTTON. *** ENCAMP.C:173-195 re-latches whatever stone
+            // *** THE LATCH FOLLOWS THE HELD BUTTON. *** The original's UI_Encamp @0x703d0 re-latches whatever stone
             // the held cursor is over, every frame, and commits the first frame it is let go over
             // the latched one; off the dial clears it. So press on 6, drag to 8, let go: 8 (TASK-1108).
             hit.RegisterCallback<PointerDownEvent>(evt => {
@@ -726,7 +726,7 @@ namespace BakAgain.UI {
                     break;
                 case ButtonStop:
                     // Stop leaves the whole camp screen, as Exit does: 0xc2 sets running = 0
-                    // (ENCAMP.C:198-200), not just the rest (TASK-1108).
+                    // (UI_Encamp @0x703d0), not just the rest (TASK-1108).
                     StopResting();
                     Close();
                     break;
@@ -759,7 +759,7 @@ namespace BakAgain.UI {
         ///
         /// <para>A rest started from an hour stone then <b>closes the screen</b> after
         /// <see cref="DialRestCloseDelaySeconds"/>; a "Camp until Healed" rest that finishes leaves
-        /// it open. Both are ENCAMP.C:128-167 — see the close at the end of this method.</para>
+        /// it open. Both are the original's UI_Encamp @0x703d0 — see the close at the end of this method.</para>
         ///
         /// <para><see cref="PartyUpkeepService.RestQuality"/> is raised for the duration and lowered
         /// again in every exit path — leaving it raised would make walking heal the party.</para>
@@ -781,7 +781,7 @@ namespace BakAgain.UI {
             long startTicks = _clock.Ticks;
 
             // *** A DIAL REST THAT REACHED ITS HOUR CLOSES THE SCREEN. *** So do Stop (its button
-            // closes it, ENCAMP.C:198-200) and a party going down (below); the ceiling does not.
+            // closes it, the original's UI_Encamp @0x703d0) and a party going down (below); the ceiling does not.
             var reachedDialTarget = false;
 
             try {
@@ -795,12 +795,12 @@ namespace BakAgain.UI {
                     // A catch this hour is told before the next one, as gstate_hourly_tick does.
                     await _upkeep.PlayAnnouncementsAsync(_dialogManager, token);
                     // Once per visit, 13 clock hours after the screen opened, however many rests that
-                    // took, and before the party-down stop (ENCAMP.C:150-159; TASK-1108).
+                    // took, and before the party-down stop (UI_Encamp @0x703d0; TASK-1108).
                     if (GameData.Resources.Config.CampSickCure.Due(_sickCurePending, _visitStartTicks, _clock.Ticks)) {
                         CureSickness();
                         _sickCurePending = false;
                     }
-                    // ENCAMP.C:159: a party that went down this hour stops the rest, and the travel
+                    // The original's UI_Encamp @0x703d0: a party that went down this hour stops the rest, and the travel
                     // screen then plays 0x145 and leaves (TASK-505).
                     if (GameData.Resources.GameState.PartyDownState.EndsTheLoop(_session.PartyDeathState)) {
                         break;
@@ -822,7 +822,7 @@ namespace BakAgain.UI {
                         reachedDialTarget = targetHour != NoTargetHour;
                         if (reachedDialTarget) {
                             // The finished dial holds with Stop still shown and the arc lit, and
-                            // takes no input, before the screen closes (ENCAMP.C:128-136; TASK-1109
+                            // takes no input, before the screen closes (UI_Encamp @0x703d0; TASK-1109
                             // row 4). The buttons used to revert first, so a click in the hold
                             // started a rest the close then cut short.
                             await UniTask.Delay(TimeSpan.FromSeconds(DialRestCloseDelaySeconds),
@@ -866,7 +866,7 @@ namespace BakAgain.UI {
                 return;
             }
 
-            // *** A DIAL REST LEAVES; "CAMP UNTIL HEALED" STAYS. *** ENCAMP.C:128-167 brackets the
+            // *** A DIAL REST LEAVES; "CAMP UNTIL HEALED" STAYS. *** The original's UI_Encamp @0x703d0 brackets the
             // two endings and they are NOT the same. With `restUntilHealed == 0` the target hour
             // holds the finished dial for 110 frame ticks and then sets `running = 0` — the screen
             // closes on its own. With `restUntilHealed != 0` the 80%-rested test instead resets
@@ -890,7 +890,7 @@ namespace BakAgain.UI {
             _restCancel?.Cancel();
         }
 
-        /// <summary>Every active member above the rested threshold — <c>stat_party_all_above_pct</c>.</summary>
+        /// <summary>Every active member above the rested threshold — <c>party_allMembersAboveStatPercent</c>.</summary>
         /// <remarks>
         /// <b>internal for the test that pins WHICH POOL it reads.</b> The rule is one line and the
         /// bug was never in the line — it was in the quantity fed to it (TASK-606), which nothing
@@ -913,13 +913,13 @@ namespace BakAgain.UI {
                 // truncates the THRESHOLD (`percent * max / 100`), not the ratio, and the two forms
                 // differ by up to two points — measured against the running original on 2026-09-13.
                 //
-                // *** ENCAMP.C HAS TWO 80% COMPARISONS AND THIS CITED THE WRONG ONE. ***
-                // :495-527 is the party TABLE's colouring — `stat_actor_get(char, 0x10, 0)`, the
+                // *** The original game HAS TWO 80% COMPARISONS AND THIS CITED THE WRONG ONE. ***
+                // is the party TABLE's colouring — `GetAttributeFromActor(char, 0x10, 0)`, the
                 // EFFECTIVE pool, against `maxHealthStamina * 0x50 / 100`, deciding whether a
                 // member's figure is drawn in pen 'k'. Cosmetic.
                 //
-                // The rest loop's stop test at :140 is `stat_party_all_above_pct(0x50)`, and that
-                // routine (STAT.C:451-470) reads **mode 3** — `st->base`, the stored pair — against
+                // The rest loop's stop test is `party_allMembersAboveStatPercent(0x50)`, and that
+                // routine (party_allMembersAboveStatPercent @0x437c6) reads **mode 3** — `st->base`, the stored pair — against
                 // mode 1's `st->max`. So the behavioural test is on the BASE pool, not the
                 // effective one, and an afflicted member IS counted as rested by it.
                 //
@@ -930,8 +930,8 @@ namespace BakAgain.UI {
                 // rested 108 hours where we rested 90). TASK-605 settled that — the gap was
                 // Near-death's heal ceiling, not this — so the faithful reading is safe to take.
                 //
-                // The same test gates the Camp BUTTON, not only the loop: ENCAMP.C:82-87 greys
-                // entry 0 and slides entry 2 into its place `if (stat_party_all_above_pct(0x50))`,
+                // The same test gates the Camp BUTTON, not only the loop: the original's UI_Encamp @0x703d0 greys
+                // entry 0 and slides entry 2 into its place `if (party_allMembersAboveStatPercent(0x50))`,
                 // which is what ApplyButtonState + PlaceExitButton do here. One predicate, two
                 // users, and the original uses one too.
                 //

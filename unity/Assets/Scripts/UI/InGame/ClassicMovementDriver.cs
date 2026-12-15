@@ -27,13 +27,13 @@ namespace BakAgain.UI.InGame {
         /// too long, and different again on a 144 Hz monitor.
         ///
         /// <para><b>Once it expires, the original moves on every LOOP ITERATION.</b>
-        /// <c>world3d_main_loop</c> (WORLDLP.C:224-242) arms the countdown when the focused REQ
+        /// <c>MainGameLoop</c> (@0x6c1da) arms the countdown when the focused REQ
         /// entry is a compass arrow and no input arrived that frame, sets it ONCE, and afterwards
         /// only tests it against zero. A fresh direction press cancels a pending repeat rather than
         /// restarting it.</para>
         ///
         /// <para><b>The RATE past the dead time is not the original's to match.</b> An iteration
-        /// pays for a full <c>world_render_scene_dispatch</c> and a present, so the repeat runs as
+        /// pays for a full <c>drawMap</c> and a present, so the repeat runs as
         /// fast as the machine renders: measured at <b>8.84 steps a second</b> (22 steps in 2.489 s,
         /// from one patched save, follow-road off) and <b>~9.4 turns a second</b> on an emulator
         /// clocked at 20.4M cycles/s — the same number, because both are one action per iteration.
@@ -69,7 +69,7 @@ namespace BakAgain.UI.InGame {
         private readonly IPointer _pointer;
         private readonly System.Func<float> _deltaSeconds;
         private readonly System.Func<bool> _continuous;
-        // The overhead map's zoom entries repeat when held too (MAP.C:252-273, the same 0x5a arm).
+        // The overhead map's zoom entries repeat when held too (map_runFullMapLoop @0x6d49f, the same 0x5a arm).
         private readonly System.Action<int> _zoom;
         internal const int ZoomUp = 0x49;
         internal const int ZoomDown = 0x51;

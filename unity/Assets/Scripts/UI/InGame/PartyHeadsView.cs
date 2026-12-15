@@ -37,7 +37,7 @@ namespace BakAgain.UI.InGame {
         private int _generation;
 
         /// <summary>HEADS.BMX's empty bowl: the original draws it in every slot past the party size
-        /// (RESBLIT.C:226-229, index CHARACTER_POOL_SIZE), on the travel frame and the inventory.</summary>
+        /// (addHeads @0x166a7, index CHARACTER_POOL_SIZE), on the travel frame and the inventory.</summary>
         public const int EmptySlotHeadId = 6;
 
         public PartyHeadsView(GameSession session, IResourceProviderService resources,

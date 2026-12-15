@@ -24,7 +24,7 @@ namespace BakAgain.UI {
             _bannerResources = resources;
         }
 
-        /// <summary>V shows the version banner (MAINMENU.C:289-291) — TASK-804.</summary>
+        /// <summary>V shows the version banner (UI_showMainMenu @0x6de78) — TASK-804.</summary>
         public bool OnUnmatchedScancode(int scancode) {
             if (scancode != GameData.Resources.Menu.VersionBanner.Key) {
                 return false;
@@ -66,8 +66,8 @@ namespace BakAgain.UI {
 
         /// <summary>
         /// Preferences confirmed from this menu goes straight back to the world, like a save:
-        /// <c>mainmenu_save_prefs_menu_run</c> returning 1 (OK) ends the in-game menu with result 0
-        /// (MAINMENU.C:240-243). Its Cancel returns 0 and the menu is shown again.
+        /// <c>dialog_Preferences</c> returning 1 (OK) ends the in-game menu with result 0
+        /// (UI_showMainMenu @0x6de78). Its Cancel returns 0 and the menu is shown again.
         /// </summary>
         private bool ResumeAfterPreferences() {
             if (!_openedPreferences) {
@@ -82,8 +82,8 @@ namespace BakAgain.UI {
         private IScreenNavigator _navigator;
 
         /// <summary>
-        /// A save from this menu goes straight back to the world: <c>mainmenu_save_save_game_dialog</c>
-        /// returning non-zero ends the menu with result 0 (MAINMENU.C:227-230), the same exit as Cancel,
+        /// A save from this menu goes straight back to the world: <c>dialog_SaveGame</c>
+        /// returning non-zero ends the menu with result 0 (UI_showMainMenu @0x6de78), the same exit as Cancel,
         /// so the world's track comes back too. Both screens go in one pop, so this menu is not shown again.
         /// </summary>
         private void ResumeAfterSave() {
@@ -95,8 +95,8 @@ namespace BakAgain.UI {
         /// Starts the menu's theme and remembers what the world was playing.
         /// </summary>
         /// <remarks>
-        /// The saved value is <c>audio_music_play</c>'s return — the reason that function returns
-        /// anything at all. <c>UI_showMainMenu</c> @0x6de78 opens with <c>audio_music_play(1015)</c>
+        /// The saved value is <c>audio_song_sub_1505A</c>'s return — the reason that function returns
+        /// anything at all. <c>UI_showMainMenu</c> @0x6de78 opens with <c>audio_song_sub_1505A(1015)</c>
         /// and keeps the result to hand back on the way out. The track is the same 1015 the title
         /// screen uses: <c>openedFromGame</c> chooses REQ_OPT1 over REQ_OPT0, not the music.
         /// </remarks>
@@ -113,7 +113,7 @@ namespace BakAgain.UI {
             int previous = await _midi.PlayTrackAsync(
                 GameData.Resources.Audio.MusicPlayback.QueryOnly, _resources, owner: this);
             // Re-shown after a sub-screen (a cancelled Save, Restore, Preferences) the menu's own track
-            // is already playing; the original asks once, on entry (MAINMENU.C:108), so keep that answer.
+            // is already playing; the original asks once, on entry (UI_showMainMenu @0x6de78), so keep that answer.
             if (previous != GameData.Resources.Audio.MusicSelection.MainMenuTrack) {
                 _trackBeforeMenu = previous;
             }

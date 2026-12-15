@@ -19,7 +19,7 @@ namespace BakAgain.UI.InGame {
         /// <summary>The REQ elements one screen's HUD moves: travel's REQ_MAIN or the map's REQ_MAP.</summary>
         public sealed class Elements {
             public string[] Portraits, Buttons, Arrows;
-            /// <summary>The active-spell plaque and its runes: both screens draw it (MAP.C:154 -> SPELLFX.C:379).</summary>
+            /// <summary>The active-spell plaque and its runes: both screens draw it (map_runFullMapLoop @0x6d49f -> the original's UI_DrawActiveSpellSymbols @0x6d238).</summary>
             public bool SpellBar;
         }
 

@@ -60,7 +60,7 @@ namespace BakAgain.UI {
             }
 
             // *** ACTOR 0 IS "NOBODY SPEAKS", NOT ACTOR ZERO. *** The portraits start at ACT001 and
-            // there is no ACT000 in the archive, and DIALOG.C renders a record on
+            // there is no ACT000 in the archive, and the original game renders a record on
             // `speaker != 0 || text != empty` — so a zero here is the absence of a speaker. The
             // faceless rule alone would let it through, since 0 is below the cutoff.
             if (actorNumber <= 0 || !ActorFaceCache.HasFace(actorNumber)) {
@@ -73,7 +73,7 @@ namespace BakAgain.UI {
                 ActorFaceCache.BitmapNameFor(actorNumber, alternate) + SubImageSuffix, hostPalette);
             // A face file the archive lacks is no face, not an error: James (30) ships only
             // ACT030A.BMX, and the original asks for ACT030.BMP all the same and draws nothing when
-            // the load returns no table (ASKABOUT.C, askabout_actor_spr_cache_get).
+            // the load returns no table (the original, LoadActorFace).
             if (!resources.Contains(key)) {
                 host.style.backgroundImage = StyleKeyword.Null;
 

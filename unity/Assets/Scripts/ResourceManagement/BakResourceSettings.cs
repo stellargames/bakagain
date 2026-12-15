@@ -81,7 +81,7 @@ namespace BakAgain.ResourceManagement {
 
         /// <summary>
         /// The game folder's RESOURCE.CFG, read once — the original parses it at startup
-        /// (CFGPARSE.C). A missing file reads as the defaults.
+        ///. A missing file reads as the defaults.
         /// </summary>
         public static GameData.Resources.Config.ResourceConfig ResourceConfig =>
             _resourceConfig ??= GameData.Resources.Config.ResourceConfig.Parse(ReadResourceConfig());

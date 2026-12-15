@@ -66,7 +66,7 @@ namespace BakAgain.UI.InGame {
         // one, and the world click path is unchanged for everything else.
         private readonly System.Action<BakAgain.World.Encounters.ArenaCorpse, bool> _lootCorpse;
 
-        // A live encounter group in the world: the click asks about it (wcursor_encounter_hint).
+        // A live encounter group in the world: the click asks about it (handle_Enemy).
         private readonly System.Action<BakAgain.World.Encounters.EncounterGroupMember, bool> _hintEncounter;
 
         // What to do with a LIVE combatant the pointer found, by roster identity. Optional for the
@@ -74,7 +74,7 @@ namespace BakAgain.UI.InGame {
         private readonly System.Action<int, bool, bool> _pickCombatant;
 
         // Who stands on the cell under a world point. *** THIS IS THE COMBAT PICK. *** The original
-        // reads the grid's occupant at the cursor's cell (combat_actor_terr_under_cur, CACTOR.C:741)
+        // reads the grid's occupant at the cursor's cell (combat_actor_terr_under_cur, @0x5d155)
         // and never hit-tests a figure, so neither do we -- see HotspotService.CombatantAtPoint.
         private readonly System.Func<UnityEngine.Vector3, (int RosterSlot, bool PartyMember)?>
             _combatantAtPoint;
@@ -192,7 +192,7 @@ namespace BakAgain.UI.InGame {
                     WorldPicker.PickEncounterGroupMember(_camera, _viewport, pointer, stageScreenRect);
                 if (member != null) {
                     // Out of DETECT range the original never entered it in the click table, so the
-                    // click finds nothing (WORLDHIT.C:306).
+                    // click finds nothing (renderAndDetectVisibleItems @0x21a9d).
                     Vector3 a = _camera.transform.position, b = member.transform.position;
                     float fine = Mathf.Sqrt((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z))
                         * BakCoordinateConverter.WorldScale;
@@ -235,8 +235,8 @@ namespace BakAgain.UI.InGame {
             if (!InProximity(entity)) {
                 return; // profile-driven GlobalKey depth gate
             }
-            // The message the handler raises opens on the object (WCURSOR.C:196 and siblings:
-            // dialog_viewport_clip_point(hotspot rect centre), clamped into the world view;
+            // The message the handler raises opens on the object (handle_Bag @0x76905 and siblings:
+            // dialog_SetOriginPoint(hotspot rect centre), clamped into the world view;
             // TASK-1113 row 2). The object's screen-rect centre is its bounds' centre, projected.
             _anchorDialog?.Invoke(ScreenCentreOf(entity, stageScreenRect));
             await DispatchAsync(entity, isPrimary);
@@ -302,7 +302,7 @@ namespace BakAgain.UI.InGame {
 
         /// <summary>
         /// A click's handler is still running: the chest's explosion, a door's swing. The original
-        /// runs those inside the click (WCURSOR.C:630-680, 784-855), so the travel screen holds the
+        /// runs those inside the click (handle_Container @0x77284 and handle_Door @0x778df), so the travel screen holds the
         /// party's movement on this (TASK-1104).
         /// </summary>
         public bool Busy => _busy > 0;
@@ -392,7 +392,7 @@ namespace BakAgain.UI.InGame {
             return Mathf.Sqrt(dx * dx + dz * dz) <= threshold;
         }
 
-        // The original's game mode 2 (WCURSOR.C:225-229), asked of the live zone on every click.
+        // The original's game mode 2 (handle_Corpse @0x76a0a), asked of the live zone on every click.
         private readonly System.Func<bool> _underground;
         private bool IsUnderground() => _underground?.Invoke() ?? false;
 

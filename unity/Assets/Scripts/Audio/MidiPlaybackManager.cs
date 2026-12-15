@@ -231,7 +231,7 @@ namespace BakAgain.Audio {
             // so every one of the game's 54 digitised samples was dropped at the last step even
             // though the extractor had already produced it (TASK-601).
             //
-            // It belongs HERE and not in PlaySong: audio_play (AUDIO.C:383) splits at 0x3e9, and
+            // It belongs HERE and not in PlaySong: audio_PlaySound (@0x15789) splits at 0x3e9, and
             // every sample id is below it. The arm spent one session in PlaySong, where nothing it
             // tests can ever be true -- and the warning below kept firing, which read as "the fix
             // does not work" rather than "the fix is in the other method".
@@ -386,8 +386,8 @@ namespace BakAgain.Audio {
         }
 
         /// <summary>
-        /// Change the background music by track id — <c>audio_music_play</c>
-        /// (<c>SRC/AUDIO/ENGINE/AUDIO.C</c>), the form every context in the original calls.
+        /// Change the background music by track id — <c>audio_song_sub_1505A</c>
+        ///, the form every context in the original calls.
         /// </summary>
         /// <param name="trackId">
         /// The track wanted, <see cref="MusicPlayback.NoTrack"/> for silence, or
@@ -418,7 +418,7 @@ namespace BakAgain.Audio {
             }
 
             // *** THE NEW TRACK COUNTS AS CURRENT FROM HERE, BEFORE THE FADE. *** The original's fade
-            // blocks the game (AUDIO.C:111-113), so nothing can ask for the track halfway. Ours
+            // blocks the game (audio_song_sub_1505A @0x1505a), so nothing can ask for the track halfway. Ours
             // runs over frames: a dialog opened in it (a fight's outcome line) read the outgoing
             // song as "what was playing" and played it again when it closed (forum p=51).
             int outgoing = _currentTrack;
@@ -508,7 +508,7 @@ namespace BakAgain.Audio {
         }
 
         /// <summary>Stop the currently-playing background song (SFX are left alone). Mirrors the
-        /// original's <c>audio_music_play(-1)</c>, which the zone load issues for every zone that
+        /// original's <c>audio_song_sub_1505A(-1)</c>, which the zone load issues for every zone that
         /// has no music of its own — which is most of them; see
         /// <see cref="MusicSelection.ForZone"/>.</summary>
         public void StopMusic() {

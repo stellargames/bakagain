@@ -112,8 +112,8 @@ namespace BakAgain.UI.Combat {
         /// While true the buttons stay drawn and answer nothing; only Escape gets through.
         /// </summary>
         /// <remarks>
-        /// An item's target pick runs the menu each pass and keeps only Escape (COMBAT.C:1736,
-        /// 1752-1756), and the decoy's tile pick drops the result entirely (CSPELL.C:680-708). Set by
+        /// An item's target pick runs the menu each pass and keeps only Escape (combatTargetingLoop @0x61a67,
+        /// 1752-1756), and the decoy's tile pick drops the result entirely (combat_pick_summon_tile @0x6758f). Set by
         /// the fight's owner, which knows what is armed.
         /// </remarks>
         public Func<bool> IgnoresButtons { get; set; }
@@ -132,8 +132,8 @@ namespace BakAgain.UI.Combat {
         /// </summary>
         /// <remarks>
         /// After the pack the arena puts up <c>cframe.scx</c>, whose stones are bare, and nothing draws
-        /// the buttons until case 22 redraws the HUD after the item's dispatch (COMBAT.C:1696-1702,
-        /// 2114); the tile pick runs the menu and ignores what it returns (CSPELL.C:680-708). The gate's
+        /// the buttons until case 22 redraws the HUD after the item's dispatch (combat_arena_view_rstr_disp? @0x619e5,
+        /// 2114); the tile pick runs the menu and ignores what it returns (combat_pick_summon_tile @0x6758f). The gate's
         /// sprite is that bare stone, and a gated entry takes no click. Closing the menu instead showed
         /// the travel buttons beneath it (TASK-947).
         /// </remarks>
@@ -190,7 +190,7 @@ namespace BakAgain.UI.Combat {
         }
 
         /// <inheritdoc />
-        /// <summary>The party's menu loop takes keys with no button too — Ctrl+Q (COMBAT.C:2128).</summary>
+        /// <summary>The party's menu loop takes keys with no button too — Ctrl+Q (combat_arena_show_message_by_id @0x61f79).</summary>
         public bool OnUnmatchedScancode(int scancode) {
             if (KeyIntercept?.Invoke(scancode) == true) {
                 return true;
@@ -214,7 +214,7 @@ namespace BakAgain.UI.Combat {
                 return;
             }
             if (IsBlank) {
-                return;   // the tile pick ignores the menu's result (CSPELL.C:680-708)
+                return;   // the tile pick ignores the menu's result (combat_pick_summon_tile @0x6758f)
             }
             if (actionId != CombatCommands.EscapeId && IgnoresButtons?.Invoke() == true) {
                 return;
@@ -235,7 +235,7 @@ namespace BakAgain.UI.Combat {
         /// <inheritdoc />
         public Awaitable SecondaryAction(int actionId) {
             // Right-click DESCRIBES; it never acts. Each case of the original's command switch opens
-            // with `if (is_preview) { dialog_play_record(id, 1); return; }`, so no fight state is
+            // with `if (is_preview) { ExecuteDialog(id, 1); return; }`, so no fight state is
             // touched on this path — see CombatHelp. A pick loop never reaches that switch.
             if (IsBlank || IgnoresButtons?.Invoke() == true) {
                 return default;

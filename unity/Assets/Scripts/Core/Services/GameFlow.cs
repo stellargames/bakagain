@@ -151,7 +151,7 @@ namespace BakAgain.Core.Services {
             // key / clicks — which exits to the main menu. The attract-pass counter is 1-based so
             // the credits' cycle-gated easter eggs (cycle % 30 == 8) line up with word_dseg_5E6.
             // Skippable: the original gates the whole intro on a preference bit —
-            // `if (g_engine_prefs->flags & 8) gmain_play_intro_animation()` (GMAIN.C:725), checked
+            // `if (g_engine_prefs->flags & 8) PlayIntro()` (@0x21645), checked
             // once at startup before the menu loop. Turning it off lands straight on the menu.
             bool playIntro = _preferences?.Current?.Introduction ?? true;
             if (!playIntro) {
@@ -272,7 +272,7 @@ namespace BakAgain.Core.Services {
             // go_to_chapter's tail runs the chapter-setup dialog (DIAL_Z20 #2000023) right after
             // applying CHAPx.DAT — it sets the runtime party/head ORDER via its ChangeParty action
             // (chapter 1 = Locklear, Owyn, Gorath), which STARTUP.GAM's [0,1,2] template does not.
-            // GMAIN.C:203 runs the same savegame_chapter_start_dispatch for a new game.
+            // The original's StartGameOrLoadSave @0x20835 runs the same go_to_chapter_impl for a new game.
             BeginChapterStart(_session.Chapter);
             ApplyChapterSetupArm(_session, _resolver.Resolve<GameClock>(), _session.Chapter);
             await _dialogExecutor.RunChapterSetupAsync(_session.Chapter);
@@ -303,11 +303,11 @@ namespace BakAgain.Core.Services {
         public UniTask GoToChapter(int chapter) => RunExclusive(nameof(GoToChapter), () => GoToChapterCore(chapter));
 
         /// <summary>
-        /// A chapter is finished — the original's mode 5 (GMAIN.C:743-752): the finished chapter's
+        /// A chapter is finished — the original's mode 5 (_main @0x21645): the finished chapter's
         /// closing scenes, then either the next chapter or, after chapter 9, the main menu.
         /// </summary>
         /// <remarks>
-        /// <b>The close plays FIRST, for every chapter.</b> <c>gmain_play_chapter_cutscene(n, 2, 1)</c>
+        /// <b>The close plays FIRST, for every chapter.</b> <c>playChapterAnimationsAndBook(n, 2, 1)</c>
         /// runs before the chapter-9 test, so the game's ending is C92.BOK and C92.ADS. This went
         /// straight to the next chapter's opening (and, after chapter 9, straight to the menu), so no
         /// chapter's second part — C12, C32, C52, the ending — was ever shown on a playthrough.
@@ -328,7 +328,7 @@ namespace BakAgain.Core.Services {
             await GoToChapterCore(ChapterTransition.NextChapter(finished));
         });
 
-        // The original's empty SAVE21.GAM after the ending (GMAIN.C:749, MAINMENU.C:1589): Contents then
+        // The original's empty SAVE21.GAM after the ending (_main @0x21645, the original's saveMenu_slotFileExists @0x6ff2c): Contents then
         // unlocks every chapter for this save directory (ContentsProgress).
         private async UniTask MarkTheGameFinishedAsync() {
             if (!_session.HasSaveLocation) {
@@ -366,7 +366,7 @@ namespace BakAgain.Core.Services {
 
 
         /// <summary>
-        /// The head of <c>savegame_chapter_start_dispatch</c> (canassa SAVEGAME.C:135-157): record the
+        /// The head of <c>go_to_chapter_impl</c> (@0x41f0a): record the
         /// purse for this chapter and run the timer pool down, before the CHAP file is applied.
         /// </summary>
         /// <remarks>
@@ -382,19 +382,19 @@ namespace BakAgain.Core.Services {
             }
         }
 
-        /// <summary><c>for (i = 0; i &lt; 0x50; i++) timerpool_tick(30000);</c></summary>
+        /// <summary><c>for (i = 0; i &lt; 0x50; i++) TickExpiryTimers(30000);</c></summary>
         private const int ChapterStartTimerTicks = 0x50;
 
         private const long ChapterStartTimerTickSize = 30000;
 
         /// <summary>
-        /// The switch and the tail of <c>savegame_chapter_start_dispatch</c> (SAVEGAME.C:180-244), after
+        /// The switch and the tail of <c>go_to_chapter_impl</c> (@0x41f0a), after
         /// the CHAP file is applied: the per-chapter arm, the chapter 3 and 7 event writes, and the
         /// party heal every chapter gets.
         /// </summary>
         /// <remarks>
-        /// Chapter 4's <c>palette_fade_run_scheduled(palette_fade_schedule(0, 0x2a30))</c>
-        /// (SAVEGAME.C:200) is the lit torch's light timer, not a fade (TASK-995). The setup dialog
+        /// Chapter 4's <c>updateLightSources(SetLightTimer(0, 0x2a30))</c>
+        /// (go_to_chapter_impl @0x41f0a) is the lit torch's light timer, not a fade (TASK-995). The setup dialog
         /// (0x1e8497) is RunChapterSetupAsync, already called after this.
         /// </remarks>
         internal static void ApplyChapterSetupArm(GameSession session, GameClock clock, int chapter) {
@@ -411,7 +411,7 @@ namespace BakAgain.Core.Services {
                     // for (i = 1; i <= 2; i++): characters[1] is Gorath and gets the lit one.
                     GiveOnlyATorch(session.GetActorInventory(CharacterGorath), lit: true);
                     GiveOnlyATorch(session.GetActorInventory(CharacterOwyn), lit: false);
-                    // palette_fade_run_scheduled(palette_fade_schedule(0, 0x2a30)): not a fade, the
+                    // updateLightSources(SetLightTimer(0, 0x2a30)): not a fade, the
                     // carried-light timer (kind 1, key 0, mode 0x80 = add) that the lit torch burns on.
                     clock?.ScheduleTimer(GameData.Resources.Dialog.Actions.TimerType.Light,
                         GameData.Resources.Inventory.ItemLight.TimerKey, ChapterFourTorchTicks, accumulate: true);
@@ -449,12 +449,12 @@ namespace BakAgain.Core.Services {
                 session.SetGlobalFlag(0x1ab1, true);
             }
 
-            // stat_party_heal_all(100): the active party, each through stat_combatant_heal.
+            // healEntireParty(100): the active party, each through healActor.
             session.HealActiveParty(GameData.Resources.Character.CharacterHeal.FullHealAmount);
         }
 
         /// <summary>
-        /// <c>itemuse_actor_spawn_clone_inv</c> (ITEMUSE.C:555): the target container's items become a
+        /// <c>itemUse_spawnClonedInventory</c> (@0x59a08): the target container's items become a
         /// copy of the source's, each with <see cref="GameData.ItemFlags.Equipped"/> cleared. The source
         /// keeps its own items.
         /// </summary>
@@ -484,12 +484,12 @@ namespace BakAgain.Core.Services {
 
         private const byte ChapterFourTorch = 0x54;
 
-        /// <summary>0x2a30 ticks, six game hours, of light for the lit torch (SAVEGAME.C:200).</summary>
+        /// <summary>0x2a30 ticks, six game hours, of light for the lit torch (go_to_chapter_impl @0x41f0a).</summary>
         internal const long ChapterFourTorchTicks = 0x2a30;
 
         private const byte ChapterFourTorchCondition = 6;
 
-        /// <summary>canassa GMAIN.H: CHR_LOCKLEAR 0, CHR_GORATH 1, CHR_OWYN 2 — the character index, not the roster slot.</summary>
+        /// <summary>The original game: CHR_LOCKLEAR 0, CHR_GORATH 1, CHR_OWYN 2 — the character index, not the roster slot.</summary>
         private const int CharacterLocklear = 0;
 
         private const int CharacterGorath = 1;
@@ -586,7 +586,7 @@ namespace BakAgain.Core.Services {
                     // party is a state write plus a camera resync, and rebuilding the world for it
                     // would throw away everything that is still valid.
                     _session.PlaceAt(destination);
-                    // Every relocation ends follow-road: zone_combat_camera_set_world_pos (ZONE.C:236).
+                    // Every relocation ends follow-road: TeleportToLocation (@0x735bf).
                     _session.IsAutoTravelling = false;
                     _world.Movement?.SyncToCamera();
 
@@ -599,7 +599,7 @@ namespace BakAgain.Core.Services {
                 // the old world still up, and placing it after would build the old one again.
                 await LeaveCurrentAsync();
                 _session.PlaceAt(destination);
-                // A zone change ends follow-road: zone_load (ZONE.C:170-178).
+                // A zone change ends follow-road: resource_loadZoneDataFiles (@0x7313b).
                 _session.IsAutoTravelling = false;
                 await EnterWorldCoreAsync();
 
@@ -666,8 +666,8 @@ namespace BakAgain.Core.Services {
             // takes it down once the world is ready. Set explicitly rather than left over from a
             // previous show, which is why the setter is called on both paths.
             _fullMap.SetExitAffordance(null);
-            // The goal text goes up BEFORE the map fades in, so the two appear together (GMAIN.C:178
-            // dialog_play_record, then :186 palette_fade_in). It used to wait for the fade AND the
+            // The goal text goes up BEFORE the map fades in, so the two appear together (StartGameOrLoadSave @0x20835
+            // ExecuteDialog, fadeIn). It used to wait for the fade AND the
             // map's hold, two seconds of bare map (TASK-1175). Still awaited here, so a page that
             // waits for the player holds the world build as before.
             int chapterDialogId = _session.Chapter + 293;
@@ -711,7 +711,7 @@ namespace BakAgain.Core.Services {
         /// false.</b> Across all 32 shipped DDX files the dialogs write Vars 0, 4, 14, 15, 16 and
         /// 17 — never Var 7, the chapter field. The original does not expect one either: it stores
         /// the CURRENT chapter at the exit (<c>g_nChapterAtLoopExit = g_gameState.nChapter</c>,
-        /// WORLDLP.C:403) and every consumer adds one itself (GMAIN.C:112, 205, 753). Passing the
+        /// the original's MainGameLoop @0x6c1da) and every consumer adds one itself (StartGameOrLoadSave @0x20835 and _main @0x21645). Passing the
         /// session's own chapter here re-applied the chapter the party was already in, so a
         /// transition restarted it — measured live on 2026-09-07: raising the flag in chapter 1
         /// landed back at chapter 1, zone 1, tile (10,16) instead of chapter 2, zone 11,
@@ -723,11 +723,11 @@ namespace BakAgain.Core.Services {
         /// </remarks>
         private bool _openingGroundPile;
 
-        /// <summary>"We can barely manage with what we have" -- ITEMUSE.C:587.</summary>
+        /// <summary>"We can barely manage with what we have" -- the original's itemUse_openGroundPile @0x59a7f.</summary>
         private const int GroundPileDialogId = 0x1b775b;
 
         /// <summary>
-        /// <c>itemuse_ground_pile_open_inv</c> (ITEMUSE.C:570-590): move the pile into a container on
+        /// <c>itemUse_openGroundPile</c> (@0x59a7f): move the pile into a container on
         /// the party's spot, say so, and open the loot screen on it.
         /// </summary>
         /// <remarks>
@@ -770,7 +770,7 @@ namespace BakAgain.Core.Services {
 
         private void PumpWorldLoop() {
             // *** NOT WHILE A CONVERSATION IS OPEN. *** The original reads the exit request at the
-            // bottom of a loop pass (WORLDLP.C:402) and the dialog that wrote it runs INSIDE that
+            // bottom of a loop pass (MainGameLoop @0x6c1da) and the dialog that wrote it runs INSIDE that
             // pass, so the whole conversation plays first. The travel screen stays visible under a
             // dialog and ticks this every frame, so Finn's first page (which writes Var 17) tore the
             // world down and started chapter 5's scenes under the rest of his conversation.
@@ -779,8 +779,8 @@ namespace BakAgain.Core.Services {
             }
 
             // *** NOR UNDER AN OPEN LOCATION. *** The original's world loop does not run while
-            // townscene_main_loop does; a move a temple teleport queues is made by the next pass
-            // after the scene returns (WORLDLP.C:94-95). This seam ticks whenever the travel HUD is
+            // GDS_RunScene does; a move a temple teleport queues is made by the next pass
+            // after the scene returns (MainGameLoop @0x6c1da). This seam ticks whenever the travel HUD is
             // visible, and a screen raised over a location brings the HUD back when it pops: measured
             // in the Temple of Ishap after a teleport, declining a second one took the first one's
             // still-queued move and rebuilt the zone under the temple (TASK-917).
@@ -791,7 +791,7 @@ namespace BakAgain.Core.Services {
             // *** WHAT NO PACK COULD TAKE WAS DROPPED AT THE PARTY'S FEET -- AND NEVER SHOWN. ***
             // A dialog that hands out more than the packs hold cascades the rest onto the ground
             // pile (DialogExecutor.CascadeAround); the original's world loop empties it on its next
-            // pass (WORLDLP.C:177, itemuse_ground_pile_open_inv). Nothing here did, so those items
+            // pass (MainGameLoop @0x6c1da, itemUse_openGroundPile). Nothing here did, so those items
             // were simply gone.
             if (!_openingGroundPile && _session.GroundPile is { Items: { Count: > 0 } }) {
                 OpenGroundPileAsync().Forget();
@@ -800,9 +800,9 @@ namespace BakAgain.Core.Services {
             }
 
             // *** EXIT VALUE 2 PLAYS ITS SCENE BEFORE THE QUEUED MOVE. *** Any value but 1 is mode 7
-            // (WORLDLP.C:402-408): gmain_play_chapter_cutscene(chapter, 3, 1) (GMAIN.C:756-758), then
+            // (MainGameLoop @0x6c1da): playChapterAnimationsAndBook(chapter, 3, 1) (@0x21645), then
             // the world reloads and the new loop's first pass makes the move the same dialog queued
-            // (WORLDLP.C:94-95). DIAL_Z30 @109569 is the one writer: C93, then Teleport 38. The move
+            // (MainGameLoop @0x6c1da). DIAL_Z30 @109569 is the one writer: C93, then Teleport 38. The move
             // below rebuilds the world itself, so it stands in for the reload (TASK-1175).
             if (_session.ChapterTransitionPending != 0
                 && !ChapterTransition.Advances(_session.ChapterTransitionPending)) {
@@ -812,14 +812,14 @@ namespace BakAgain.Core.Services {
                 return;
             }
 
-            // `modalscreen_pending_scene_trans` (MODALSCR.C:51), which the original's world loop
+            // `ProcessTeleportation` (@0x4ebe7), which the original's world loop
             // calls at the top of every pass while the record is set. A dialog that queued a move
             // with no location screen open — the sewer ladder, a tunnel — is drained here; one
             // queued from INSIDE a location is already gone by now, taken by LocationScenePlayer as
             // its loop unwound.
             //
-            // *** THE SCENE HALF RUNS FIRST, AND THE MOVE WAITS FOR IT. *** MODALSCR.C:71-75 is
-            // `while (record[7] != 0) townscene_main_loop(...)`, and only line 80 onward moves the
+            // *** THE SCENE HALF RUNS FIRST, AND THE MOVE WAITS FOR IT. *** The original's ProcessTeleportation @0x4ebe7 is
+            // `while (record[7] != 0) GDS_RunScene(...)`, and only line 80 onward moves the
             // party. Krondor's sewer exit (destination 18) names GDS2E, so the original comes up
             // INSIDE the northern-gate scene; draining the world half alone put the party outside
             // it. The scene half is taken HERE rather than inside the loop because this runs every
@@ -859,7 +859,7 @@ namespace BakAgain.Core.Services {
             if (ChapterTransition.EndsTheGame(_session.Chapter)) {
                 // Chapter 9 finishing is the END OF THE GAME, not chapter 10 — there is no
                 // CHAP10.DAT. The original plays the ending and then goes to the main menu
-                // (GMAIN.C:745-751); FinishChapter does both.
+                // (_main @0x21645); FinishChapter does both.
                 _logger.LogInformation("Chapter {Chapter} finished: that is the end of the game.",
                     _session.Chapter);
             }
@@ -903,7 +903,7 @@ namespace BakAgain.Core.Services {
             TravelScreen.SetWorldCamera(_world.WorldCamera);
             TravelScreen.SetMovement(_world.Movement);
             TravelScreen.SetWorldLoopSeam(PumpWorldLoop);
-            // The chapter goal is drawn over the loading map with SkipWait (GMAIN.C:178), so nothing
+            // The chapter goal is drawn over the loading map with SkipWait (StartGameOrLoadSave @0x20835), so nothing
             // dismissed it: the world taking the screen is what ends it (TASK-496). Cleared BEFORE
             // the swap, not after: ResetTo hides the map first and then awaits the travel screen's
             // show, and in that gap the caption sat over the bare world -- on a chapter-end load for
@@ -911,7 +911,7 @@ namespace BakAgain.Core.Services {
             // (TASK-725).
             _dialogManager.ClearDialog();
             // *** A QUEUED SCENE IS DRAWN BEFORE THE WORLD IS. *** The world loop's first pass runs
-            // modalscreen_pending_scene_trans (WORLDLP.C:94-95) before its first draw (:102-143), so a
+            // ProcessTeleportation (MainGameLoop @0x6c1da) before its first draw , so a
             // chapter that opens inside a location (chapter 2's GDS2B) goes from the map, faded out, straight
             // to it. The travel screen still goes up -- its update pumps the loop that runs the scene --
             // but under the dark; the scene's own arrival fade lifts it (TASK-1178 row 7).

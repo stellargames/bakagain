@@ -15,11 +15,11 @@ namespace BakAgain.UI.Inventory {
     /// <see cref="DescriptionDialogId"/>).</para>
     /// </summary>
     internal static class ItemInspectText {
-        // objectFlags bits. IDA's objectFlags enum names Stackable=0x800, Degradable=0x1000,
+        // objectFlags bits. the original's object flags are Stackable=0x800, Degradable=0x1000,
         // LimitedUses=0x2000 and leaves 0x8000 unnamed. Our GameData ObjectFlags names 0x800 and
         // 0x2000 but leaves 0x1000/0x8000 as B1000/B8000, so those two are spelled out here.
-        private const int FlagDegradable = 0x1000;  // IDA objectFlags.Degradable
-        private const int FlagAmount = 0x8000;      // IDA objectFlags_8000h — the "Amount:" gate.
+        private const int FlagDegradable = 0x1000;  // objectFlags Degradable
+        private const int FlagAmount = 0x8000;      // objectFlags 8000h — the "Amount:" gate.
                                                     // NOT Stackable (0x800); that trap is easy to hit.
         private const int ShopCategoryJewelry = 0x4; // itemShopCategories.Jewelry
 
@@ -83,7 +83,7 @@ namespace BakAgain.UI.Inventory {
             if (item == null) {
                 return string.Empty;
             }
-            // The separator belongs to "Using": INVINSP.C:377-383 strcat's ", " only inside the
+            // The separator belongs to "Using": the original's UI_showItem @0x5a778 strcat's ", " only inside the
             // branch that wrote "Using", so a carried broken item reads "Broken", not ", Broken".
             // (Measured on James's 74% Lamprey: the original shows "Repairable".) The joined form is
             // a template, so a language can join them its own way (TASK-775).

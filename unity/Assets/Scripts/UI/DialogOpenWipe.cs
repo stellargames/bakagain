@@ -14,7 +14,7 @@ namespace BakAgain.UI {
     // reparented into the mask and pinned at its screen rect while the mask grows from the centre.
     public static class DialogOpenWipe {
         // The original wipes a SPEAKERLESS line open unless it opts out via SkipOpenWipe (0x2000); a
-        // line with a speaker is drawn straight (DIALOG.C:1060-1083; TASK-1113).
+        // line with a speaker is drawn straight (ExecuteDialog @0x494bb; TASK-1113).
         public static bool ShouldPlay(DialogEntryFlags flags, int speaker = 0) =>
             speaker == 0 && !flags.HasFlag(DialogEntryFlags.SkipOpenWipe);
 
@@ -40,7 +40,7 @@ namespace BakAgain.UI {
         // Centre-out step: the clip-mask rect at progress t (a centred sub-rect of `canonicalRect`),
         // plus the panel's offset INSIDE that mask so it stays pinned at `canonicalRect` on screen.
         // With an origin the mask grows from that point instead of the centre: a world-click
-        // message grows out of the clicked object (dialog_animate_open, DIALOG.C:762-767: the corner
+        // message grows out of the clicked object (dialog_AnimateGrowFromOrigin, @0x492f4: the corner
         // lerps from the anchor, the size from 0; TASK-1113 row 2). The centre is the same formula.
         public static (Rect mask, Vector2 panelOffset) StepGeometry(Rect canonicalRect, float t,
             Vector2? origin = null) {
@@ -209,7 +209,7 @@ namespace BakAgain.UI {
                 mask.style.height = m.height;
                 if (origin != null) {
                     // A grow from a world click draws the empty frame at the step's own size
-                    // (dialog_animate_open -> dialog_frame_draw(lerped rect), DIALOG.C:761-767).
+                    // (dialog_AnimateGrowFromOrigin -> dialog_DrawChrome(lerped rect), @0x492f4).
                     panel.style.left = 0;
                     panel.style.top = 0;
                     panel.style.width = m.width;

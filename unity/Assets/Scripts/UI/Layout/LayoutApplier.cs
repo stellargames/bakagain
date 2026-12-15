@@ -71,7 +71,7 @@ namespace BakAgain.UI.Layout {
         /// <summary>
         /// An inset displaced by a design-frame px offset — the shape every drop shadow needs, since
         /// the original draws shadowed text as the SAME string twice, the second copy one original
-        /// pixel down-right (<c>invui_draw_text_aligned_shadow</c>, INVENTOR.C:161). How far "one
+        /// pixel down-right (<c>DisplayText</c>, @0x5634d). How far "one
         /// pixel" is, is data (<c>InventoryLayout.TextShadowOffsetX</c>/<c>Y</c>).
         ///
         /// <para>The sum only has a value when the inset is design-frame px: a percentage is a

@@ -4,9 +4,9 @@ namespace BakAgain.World.Collision {
 
     /// <summary>
     /// The arithmetic primitives of the original proximity ("collision") system, ported 1:1 from
-    /// <c>WORLD/ZONE/PROXIM.C</c> (<c>proximity_polygon_contains</c>, <c>proximity_interp_height</c>,
-    /// <c>proximity_vec2_long_rotate_q14</c>) and <c>R3D/CORE/DISTDIR.ASM</c>
-    /// (<c>distdir_octagonal_distance</c>). IDA: <c>testCollisionInWorldItemList</c> @0x29b52.
+    /// the original game (<c>pointInGidRegionPolygon</c>, <c>computeSlopedRegionElevation</c>,
+    /// <c>rotatePoint2d</c>) and the original game
+    /// (<c>distdir_octagonal_distance</c>). the original's <c>testCollisionInWorldItemList</c> @0x29b52.
     /// See docs/specs/collision-system.md §2.3 / §2.4 / §1.
     ///
     /// <para>All of it is integer maths on the values the extractor already surfaces
@@ -105,7 +105,7 @@ namespace BakAgain.World.Collision {
 
         /// <summary>
         /// Rotate a model-space vector by <paramref name="angle"/> (BaK angle space, 65536 = 360°)
-        /// in Q14 fixed point, matching <c>proximity_vec2_long_rotate_q14</c>. Angle 0 is a no-op,
+        /// in Q14 fixed point, matching <c>rotatePoint2d</c>. Angle 0 is a no-op,
         /// exactly as in the original — which is why unrotated records cost nothing.
         /// </summary>
         public static (int x, int y) Rotate(int x, int y, int angle) {

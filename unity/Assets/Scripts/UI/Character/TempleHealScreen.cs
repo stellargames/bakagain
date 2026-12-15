@@ -15,7 +15,7 @@ namespace BakAgain.UI.Character {
     using ILogger = Microsoft.Extensions.Logging.ILogger;
 
     /// <summary>
-    /// The temple's healing service — <c>charscreen_temple_heal_menu</c> @0x5877e. Cure player,
+    /// The temple's healing service — <c>charScreen_runTempleHealMenu</c> @0x5877e. Cure player,
     /// Next player, Done, over the afflicted member's character sheet.
     /// </summary>
     /// <remarks>
@@ -92,7 +92,7 @@ namespace BakAgain.UI.Character {
             TempleHealOpening opening = TempleHealEntry.Decide(AnyoneAfflicted(), AnyoneWounded(), mode);
             if (opening != TempleHealOpening.Screen) {
                 // In the temple, so the reply stays drawn until the service page replaces it
-                // (CHARSCRN.C:448-454 plays it with dialog_play_record(.., 0); TASK-923).
+                // (charScreen_runTempleHealMenu @0x5877e plays it with ExecuteDialog(.., 0); TASK-923).
                 await _dialogs.ShowByIdLeavingLastPage(TempleHealEntry.DialogFor(opening));
 
                 return;
@@ -244,7 +244,7 @@ namespace BakAgain.UI.Character {
             if (_dialogs == null) {
                 return;
             }
-            // *** AND THE SHOWN MEMBER IS THE DIALOG'S ACTOR. *** CHARSCRN.C:471 sets
+            // *** AND THE SHOWN MEMBER IS THE DIALOG'S ACTOR. *** The original's charScreen_runTempleHealMenu @0x5877e sets
             // `nEvtArgActor0 = activeParty[slot]` immediately before drawing the quote, so the
             // sentence's bare `@` names whoever the sheet is showing — and Next changes it.
             // Measured at the Chapel of Ishap 2026-09-13: the original opened on Locklear and said
@@ -274,14 +274,14 @@ namespace BakAgain.UI.Character {
             DialogSlotPopulator.Assign(play.Slots, QuoteAmountSlot,
                 DialogSlotPopulator.SourceQuotedMoney, aux: 0, play.Context);
 
-            // *** NO BOX OF ITS OWN. *** CHARSCRN.C:484-485 renders the record twice, and both are
+            // *** NO BOX OF ITS OWN. *** The original's charScreen_runTempleHealMenu @0x5877e renders the record twice, and both are
             // text: the pen-1 shadow one pixel down-left, then the pen-10 face. The parchment behind
             // the screen is the sheet's own full-frame blit (CharacterSheetLayout.Parchment).
 
             // *** THE CHARACTER SCREEN'S STYLE, CENTRED IN THE RECT. *** The loop sets
-            // g_dialog_in_char_screen (CHARSCRN.C:463), so dialog_resolve_style gives this record style 6,
-            // and dialog_render_text_with_tokens insets the resize rect by that row's pads and draws
-            // with its 0x10 vertical-centre bit (TEXTWRAP.C:127-131). Laid top-left on the bare rect, the
+            // g_dialog_in_char_screen (charScreen_runTempleHealMenu @0x5877e), so GetDialogTypeData gives this record style 6,
+            // and RenderDialogText insets the resize rect by that row's pads and draws
+            // with its 0x10 vertical-centre bit (font_DrawWrappedTextBlock @0x4b93f). Laid top-left on the bare rect, the
             // sentence sat on the ratings box's bottom edge, 81 canonical px above the original's first
             // line (TASK-544). The same arrangement as DialogPanelBuilder.AddDialogBody, in a box of its own.
             DialogStyleTable styles = await _resources.GetOrLoadAsync<DialogStyleTable>(DialogStyleTable.ResourceId);
@@ -381,7 +381,7 @@ namespace BakAgain.UI.Character {
         /// </remarks>
         /// <summary>
         /// One cure at a time: the original's cure arm is a single blocking pass, so no click is read
-        /// until it is over (CHARSCRN.C:513-531). A second click while the first one's dialog was
+        /// until it is over (charScreen_runTempleHealMenu @0x5877e). A second click while the first one's dialog was
         /// coming up took the bill again (TASK-1111).
         /// </summary>
         private async UniTask CureAsync() {
@@ -410,9 +410,9 @@ namespace BakAgain.UI.Character {
             _session.PartyGold -= (int)bill;
             await _dialogs.ShowById(TempleHealMenu.CuredDialog);
             Audio.MenuSoundService.Cue(CureCue);
-            // The awake clock restarts NOW (CHARSCRN.C:519, dwLastActionTimeSnapshot = game_time), as
+            // The awake clock restarts NOW (charScreen_runTempleHealMenu @0x5877e, dwLastActionTimeSnapshot = game_time), as
             // the inn's does. Not through event key 30006: that key CLEARS the snapshot to zero
-            // (GSTATE.C:159-160), which made the whole game's age read as time awake.
+            // (SetValue @0x424c2), which made the whole game's age read as time awake.
             _session.LastRestTicks = _session.GameTimeIn2Seconds;
 
             int character = CharacterIndex(_slot);
@@ -479,8 +479,8 @@ namespace BakAgain.UI.Character {
         /// would be a second opinion on what the combo is.
         /// </remarks>
         private int HealthDeficitOf(int character) {
-            // *** THE EFFECTIVE POOL, NOT THE STORED PAIR. *** CHARSCRN.C:476-479 adds
-            // `stat_actor_get(actor, 0x10, 1) - stat_actor_get(actor, 0x10, 0)` to the price --
+            // *** THE EFFECTIVE POOL, NOT THE STORED PAIR. *** The original's charScreen_runTempleHealMenu @0x5877e adds
+            // `GetAttributeFromActor(actor, 0x10, 1) - GetAttributeFromActor(actor, 0x10, 0)` to the price --
             // mode 1 against mode ZERO -- so a member held below full by a modifier owes for that
             // too. Reading the stored pair under-billed them. (Who is "afflicted" is the condition
             // price alone, NeedsHealing; this deficit is billed, and opens the screen only through
@@ -496,9 +496,9 @@ namespace BakAgain.UI.Character {
         /// <b>The price IS the test.</b> A zero condition price means nothing to cure, which is
         /// what Next skips on — so this must ask with the temple's own multiplier.
         ///
-        /// The CONDITION price alone, never the wounds: charscreen_temple_heal_price is what opening,
-        /// Next and "anyone afflicted" test (CHARSCRN.C:437-441, 549-555); the pool deficit is added
-        /// only to the price shown and charged (:475-478). So in mode 4 a merely wounded member is
+        /// The CONDITION price alone, never the wounds: charScreen_templeHealPrice is what opening,
+        /// Next and "anyone afflicted" test (charScreen_runTempleHealMenu @0x5877e); the pool deficit is added
+        /// only to the price shown and charged. So in mode 4 a merely wounded member is
         /// skipped, as in the original (TASK-1111).
         /// </remarks>
         private bool NeedsHealing(int slot) =>
@@ -552,11 +552,11 @@ namespace BakAgain.UI.Character {
         /// <summary>Where the described member goes for the right-click description dialog.</summary>
         private const int DescribedCharacterKey = 30000;
 
-        /// <summary>12_SPELL2, after the "cured" dialog (CHARSCRN.C:518).</summary>
+        /// <summary>12_SPELL2, after the "cured" dialog (charScreen_runTempleHealMenu @0x5877e).</summary>
         private const int CureCue = 12;
 
         /// <summary>
-        /// The dialog state the heal loop runs under — <c>g_dialog_in_char_screen</c> set (CHARSCRN.C:463).
+        /// The dialog state the heal loop runs under — <c>g_dialog_in_char_screen</c> set (charScreen_runTempleHealMenu @0x5877e).
         /// </summary>
         /// <remarks>Either full-screen flag makes the resolver answer 6; this one mirrors the byte flag.</remarks>
         private static readonly DialogContext CharacterScreen = new(false, false, true);

@@ -90,8 +90,8 @@ namespace BakAgain.World.Encounters {
         /// The recoil a waiting fight still shows runs out after two arena frames (TASK-1173).
         /// </summary>
         /// <remarks>
-        /// The original redraws on every pass of the player's input loop (COMBAT.C:2504-2534, :2533), and each redraw
-        /// ticks the recoil (combat_arena_tick_status_timers via world_render_with_overlay, WORLDHIT.C:492), so a tint
+        /// The original redraws on every pass of the player's input loop (runCombatEncounter @0x62aaa), and each redraw
+        /// ticks the recoil (tickHitReactionTimers via RenderWorldView, @0x22069), so a tint
         /// shows for the two redraws after its blow and never stays while the game waits. The port redraws only on
         /// arena events; while nothing plays, the arena frame stands in for that redraw. It is counted from when the
         /// tint was PUT ON the sprite, not from the combatant's timer: a tint held back until the blow lands
@@ -128,7 +128,7 @@ namespace BakAgain.World.Encounters {
             bool package = sprite.Package != null;
             if (c.AnimDelay == 0) {
                 // The fight's first step starts at a random phase, so the creatures do not idle in lockstep:
-                // frame + RND(3) and a random tick counter (combat_actor_anim_rand_phase, CACTOR.C:1921-1940; TASK-1168).
+                // frame + RND(3) and a random tick counter (combat_actor_anim_rand_phase, @0x5ee32; TASK-1168).
                 sprite.SeedGait(System.Math.Max(0, System.Math.Min(_rnd(3), sprite.IdleLoopLength - 1)), advancing: true);
                 c.GaitFrame = sprite.GaitFrame;
                 c.GaitAdvancing = true;
@@ -145,7 +145,7 @@ namespace BakAgain.World.Encounters {
                 c.GaitAdvancing = sprite.GaitAdvancing;
                 c.AnimTick = CreatureAnimationStep.TickCounterAfterAdvance;
                 // Back at the bottom the original restarts the idle, which puts the first delay on that frame
-                // again (CACTOR.C:868-871 -> combat_actor_anim0_if_not_dead, loop_count 7; TASK-1168).
+                // again (advanceCreatureAnimationFrame @0x5d37a -> combat_actor_anim0_if_not_dead, loop_count 7; TASK-1168).
                 c.AnimDelay = sprite.GaitFrame == 0 ? FirstDelay(sprite, package, rules)
                     : package ? sprite.PackageIdleTicks(_rnd(int.MaxValue), first: false)
                     : CreatureAnimationStep.NextGaitDelay(rules, _rnd(int.MaxValue));

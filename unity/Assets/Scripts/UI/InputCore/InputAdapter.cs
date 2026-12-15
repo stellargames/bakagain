@@ -286,7 +286,7 @@ namespace BakAgain.UI.InputCore {
                 return;
             }
             // PgUp/PgDn are the coarse step (menu_pollInput scancodes 0x49/0x51 — the quantity
-            // picker's ±5, INVINSP.C:138-162). Not in the UI action map, so polled here like Tab.
+            // picker's ±5, the original's quantityPickerDialog @0x59ea1). Not in the UI action map, so polled here like Tab.
             // Only a layer that has a coarse step acts on them; the rest ignore the direction (see
             // NavDirection), so this is purely additive. Gated out of a text-wanting type-2 screen
             // for the same reason Backspace is: there the key belongs to the field, not to nav.
@@ -346,7 +346,7 @@ namespace BakAgain.UI.InputCore {
                     }
                 }
             }
-            // *** EVERY OTHER KEY IS A SKIP. *** dialog_poll_arrow_or_button (DIALOG.C:161-171) hands
+            // *** EVERY OTHER KEY IS A SKIP. *** PollDialogInput (@0x48298) hands
             // its caller EVERY scancode it reads and discards only the four arrows and
             // NumLock/ScrollLock, so in the original a space, a digit, F1 or keypad 5 all page a
             // dialog on. Nothing above claimed this key, so it arrives as Skip — the one intent
@@ -414,7 +414,7 @@ namespace BakAgain.UI.InputCore {
 
         // Keys the catch-all above must NOT re-send: the ones the event-driven actions already turned into
         // another intent (Activate, Cancel and the direction keys, wherever the player put them), and the
-        // ones the original never sees — DIALOG.C:168 drops NumLock/ScrollLock by name, and a bare
+        // ones the original never sees — the original's PollDialogInput @0x48298 drops NumLock/ScrollLock by name, and a bare
         // modifier leaves no scancode in the BIOS buffer at all.
         private bool ClaimedBeforeSkip(UnityEngine.InputSystem.Controls.KeyControl control) {
             if (SystemInputSource.Binds(_keys.Activate, control) || SystemInputSource.Binds(_keys.CancelKey, control)

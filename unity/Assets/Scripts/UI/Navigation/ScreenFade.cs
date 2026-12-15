@@ -9,7 +9,7 @@ namespace BakAgain.UI.Navigation {
     /// </summary>
     /// <remarks>
     /// <b>Alpha, not a palette ramp, and that is forced by the port's own architecture.</b> The
-    /// original fades by rewriting the VGA DAC (<c>palette_fade_out</c>, PALETTE.C:83); we resolve
+    /// original fades by rewriting the VGA DAC (<c>fadeOut</c>, @0x2cd3c); we resolve
     /// indexed colour to RGBA at load time, so there is no live palette to scale. A black overlay is
     /// the equivalent that reaches every pixel — faithful-LOOKING, which is the standing decision for
     /// this port.
@@ -51,18 +51,18 @@ namespace BakAgain.UI.Navigation {
         private readonly System.Threading.CancellationToken _session = Application.exitCancellationToken;
 
         /// <summary>
-        /// The cipher's solved path to black, <c>palette_fade_out(0, 0x100, 4, 0)</c> (CIPHER.C:207):
+        /// The cipher's solved path to black, <c>fadeOut(0, 0x100, 4, 0)</c> (UI_RunCipherPuzzle @0x78c60):
         /// 17 DAC writes, each waiting for a vertical retrace and no frame presented between them.
         /// </summary>
         /// <remarks>Measured in Spice86 on t802 (the SPIDER wordlock chest), breakpoints on
-        /// <c>palette_fade_out</c> and <c>palette_screen_clear_black</c> reading the timer ISR's
+        /// <c>fadeOut</c> and <c>clear_screen</c> reading the timer ISR's
         /// counter (<c>g_timer_ticks</c>, 305 a second against the wall clock in that session):
         /// 15 ticks, about 0.05 s.</remarks>
         public const float CipherFadeOutSeconds = 0.05f;
 
         /// <summary>
-        /// The inventory screen's fade up from black, <c>palette_fade_in(0, 0x100, 8, 1)</c>
-        /// (CMBINV.C:269-271): 8 steps, a frame presented after each. Same measurement: 14 ticks.
+        /// The inventory screen's fade up from black, <c>fadeIn(0, 0x100, 8, 1)</c>
+        /// (inventoryScreen_run @0x546f3): 8 steps, a frame presented after each. Same measurement: 14 ticks.
         /// </summary>
         public const float InventoryFadeInSeconds = 0.05f;
 
@@ -152,8 +152,8 @@ namespace BakAgain.UI.Navigation {
         }
 
         /// <summary>
-        /// <c>screen_wipe_horizontal</c>'s length: 49 strips of w/76 px from the centre of a 294 px
-        /// rect, one timer tick each (SCREEN.C:464-472), at the ~305 Hz tick measured on t802.
+        /// <c>gfx_WipeStripesFromCenter</c>'s length: 49 strips of w/76 px from the centre of a 294 px
+        /// rect, one timer tick each (gfx_WipeStripesFromCenter @0x2b330), at the ~305 Hz tick measured on t802.
         /// </summary>
         public const float StripeWipeSeconds = 49f / 305f;
 

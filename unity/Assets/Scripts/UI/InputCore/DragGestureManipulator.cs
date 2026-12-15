@@ -107,7 +107,7 @@ namespace BakAgain.UI.InputCore {
         /// Optional replacement for the drag-promotion test, given the movement since the press.
         /// </summary>
         /// <remarks>
-        /// <b>Because the inventory's rule is not a radius.</b> <c>invui_handle_item_drag</c>
+        /// <b>Because the inventory's rule is not a radius.</b> <c>invui_handleItemDrag</c>
         /// promotes on <c>abs(dx) + abs(dy) &gt; 4</c> in the original's own pixels — a diamond, and
         /// an anisotropic one once converted, since canonical x is x5 and y is x6. No value of
         /// <see cref="DragThreshold"/> reproduces that, so a host with a real rule supplies it here.
@@ -273,11 +273,11 @@ namespace BakAgain.UI.InputCore {
         /// Count a non-pointer activation — a keyboard/gamepad Enter on a focused widget — into the
         /// SAME double-click run the pointer path uses, and return the resulting count.
         ///
-        /// <para>Faithful because in the original Enter IS a click (canassa MENUPAGE.C:444-445 —
+        /// <para>Faithful because in the original Enter IS a click (menu_resolveHoverAndClick @0x2c97f —
         /// key_is_down(0x1c) feeds the same value the left mouse button does; line 348 is a comment
         /// over an empty stub, not the support): two quick Enters on one item reach the same
-        /// deadline that makes two mouse clicks a double-click (invui_handle_item_drag,
-        /// INVENTOR.C:719-725, with <c>old_sel</c> captured at L634). Sharing this counter is also
+        /// deadline that makes two mouse clicks a double-click (invui_handleItemDrag,
+        /// The original's invui_handleItemDrag @0x57063, with <c>old_sel</c> captured at the press. Sharing this counter is also
         /// what keeps a second reclick timer out of the codebase — the one this task deleted.</para>
         ///
         /// <param name="at">Where the activation "happened" (the focused widget's centre, in the

@@ -557,8 +557,8 @@ namespace BakAgain.UI {
             _speakerFace = face;
 
             // *** THE SURROUND IS THE SCREEN'S PALETTE, NOT THE ACTOR'S. *** An ACT###.PAL defines
-            // nothing outside ActorFaceCache.FaceRangeFirst..End, and DIALOG.C:1043 passes a null
-            // pal_buf, which makes askabout_actor_spr_blit_pal_swap read the LIVE screen palette
+            // nothing outside ActorFaceCache.FaceRangeFirst..End, and the original's ExecuteDialog @0x494bb passes a null
+            // pal_buf, which makes ShowDialogWithFace read the LIVE screen palette
             // for the rest — so without a host the face sits on a black rectangle (TASK-363).
             //
             // Null when a cutscene installed its own via SetActivePalette: that path hands over a
@@ -582,7 +582,7 @@ namespace BakAgain.UI {
         private VisualElement _speakerBackdrop;
 
         /// <summary>
-        /// DIALOG.C:980-987: in a location a party speaker's face goes on the scene script's slot-5
+        /// The original's ExecuteDialog @0x494bb: in a location a party speaker's face goes on the scene script's slot-5
         /// image, blitted over the viewport, with that slot's palette as the face's surround.
         /// </summary>
         /// <returns>The host palette for the face, or null when no backdrop applies.</returns>
@@ -641,7 +641,7 @@ namespace BakAgain.UI {
         }
 
         /// <summary>
-        /// The rounded name plate under the portrait — <c>dialog_draw_speech_bubble</c>.
+        /// The rounded name plate under the portrait — <c>dialog_DrawNameBubble</c>.
         /// </summary>
         /// <remarks>
         /// <b>Drawn AFTER the panel, and on the stage.</b> Its coordinates are screen positions and
@@ -671,14 +671,14 @@ namespace BakAgain.UI {
 
             // *** THE ASK-ABOUT PROMPT IS THIS PLATE, NOT A SEPARATE HEADING. *** ShowKeywordDialog
             // builds "<name> asked about:" by concatenation and hands it to
-            // dialog_draw_speech_bubble — the same routine that draws the ordinary name. So the
+            // dialog_DrawNameBubble — the same routine that draws the ordinary name. So the
             // prompt is the plate with a longer string, and looking for a heading element above the
             // grid finds nothing to write to.
             //
             // NINETEEN OF THE TWENTY-ONE SHIPPED GRIDS CARRY ActorNumber 255, and this used to
             // read that as "no plate, faithfully". *** It is a sentinel, not an id. ***
             // ExecuteDialog substitutes the running party speaker for it before the name is looked
-            // up (DIALOG.C:885), so the original always has a name to concatenate and every one of
+            // up (ExecuteDialog @0x494bb), so the original always has a name to concatenate and every one of
             // the nineteen gets its "<name> asked about:" heading. Resolving happens once, in
             // ShowEntryCore; by here _speakerActor is already concrete.
             if (keywordGrid) {
@@ -751,7 +751,7 @@ namespace BakAgain.UI {
         }
 
         /// <summary>
-        /// The speaker's caption — <c>askabout_name_or_keyword_lookup</c>.
+        /// The speaker's caption — <c>askabout_partyNameOrKeywordString</c>.
         /// </summary>
         /// <remarks>
         /// <b>Two sources, split at id 7.</b> The low ids name characters and are read out of the
@@ -1019,7 +1019,7 @@ namespace BakAgain.UI {
         /// <remarks>
         /// The original's box-out (<c>anim_screenTransitionEffect</c>) copies the new page onto the
         /// screen from the centre out, over whatever the screen holds, and inside a scene that is the
-        /// last page (DIALOG.C:1492-1500 does not clear it). Removing the old page first opened the
+        /// last page (ExecuteDialog @0x494bb does not clear it). Removing the old page first opened the
         /// new one over the location's bare picture: the temple's service page after the priest's
         /// reply at Malac's Cross (TASK-923).
         /// </remarks>
@@ -1090,9 +1090,9 @@ namespace BakAgain.UI {
         /// can tell a conversation between pages from a conversation that is over.
         /// </summary>
         /// <remarks>
-        /// <b>The original's dialog is modal; ours is a series of panels.</b> dialog_play_record
+        /// <b>The original's dialog is modal; ours is a series of panels.</b> ExecuteDialog
         /// returns only when the conversation ends, so the world loop never runs inside one and a
-        /// sub-action-12 hotspot request is consumed after it (WORLDLP.C:185). Here the overlay is
+        /// sub-action-12 hotspot request is consumed after it (MainGameLoop @0x6c1da). Here the overlay is
         /// torn down after every page, and for that one frame the travel screen owned input: the
         /// request fired mid-conversation. Navon's Sword record sets 7415 and asks for a pass on its
         /// FIRST page, so his trap fight opened there and the rest of the confrontation ("Now it's
@@ -1115,7 +1115,7 @@ namespace BakAgain.UI {
             } finally {
                 _openPlays.Remove(token);
                 _executor?.RestoreMusic(music);
-                _worldAnchorScreen = null;   // DIALOG.C:1482
+                _worldAnchorScreen = null;   // The original's ExecuteDialog @0x494bb
                 // Clamped: a load resets the count (GameSession), and a play that ends after it
                 // must not take it below 0 -- a negative count reads as "nothing playing" to the
                 // world loop's `> 0` test for the rest of the session.
@@ -1136,7 +1136,7 @@ namespace BakAgain.UI {
             } finally {
                 _openPlays.Remove(token);
                 _executor?.RestoreMusic(music);
-                _worldAnchorScreen = null;   // DIALOG.C:1482
+                _worldAnchorScreen = null;   // The original's ExecuteDialog @0x494bb
                 // Clamped: a load resets the count (GameSession), and a play that ends after it
                 // must not take it below 0 -- a negative count reads as "nothing playing" to the
                 // world loop's `> 0` test for the rest of the session.
@@ -1182,13 +1182,13 @@ namespace BakAgain.UI {
             onResolved?.Invoke(play);
             // A walk that ends with nothing to show displays nothing — skip rather than render an
             // empty panel. The original's guard is `speaker_id != 0 || body_len != 0`
-            // (DIALOG.C:965), so a record with neither draws nothing there either. Of 8203 entries
+            // (ExecuteDialog @0x494bb), so a record with neither draws nothing there either. Of 8203 entries
             // across the 32 DDX files, 2271 are text-less and 2250 of those have no speaker.
             //
             // *** The other two clauses are not padding. *** A record with a SPEAKER and no body is
             // one the original draws (the plate and the portrait are the whole content), and a
             // record carrying ChoiceMenu runs its topic menu from OUTSIDE that guard entirely —
-            // `if ((record->wFlags & 0x400) != 0) askabout_dialog_run(...)` sits after the drawing
+            // `if ((record->wFlags & 0x400) != 0) ShowKeywordDialog(...)` sits after the drawing
             // block, so a menu page opens whether or not there is anything to print above it.
             //
             // An earlier audit here concluded the text-only test was safe because the 21
@@ -1202,8 +1202,8 @@ namespace BakAgain.UI {
             bool opensMenu = (entry.Flags & DialogEntryFlags.ChoiceMenu) != 0;
             if (string.IsNullOrEmpty(entry.Text) && !hasSpeaker && !opensMenu) {
                 // *** A DIALOG THAT ONLY SETS A RETURN VALUE STILL ANSWERS IT. ***
-                // Drawing nothing and saying nothing are different things. `dialog_play_record`
-                // returns `nResult` whatever the record drew — the drawing guard is DIALOG.C:965
+                // Drawing nothing and saying nothing are different things. `ExecuteDialog`
+                // returns `nResult` whatever the record drew — the drawing guard is the original's ExecuteDialog @0x494bb
                 // and the return is the function's, not that block's — so a text-less router whose
                 // whole job is `SetReturnValue` has an answer even though there is no panel.
                 //
@@ -1237,28 +1237,28 @@ namespace BakAgain.UI {
         /// BEHAVIOUR to reproduce is "a line at a time, advanced by the player", and awaiting the
         /// existing dismissal is how that is spelled here.</para>
         ///
-        /// <para><paramref name="answerWithFirstPick"/> is <c>dialog_play_record</c>'s own contract:
-        /// <c>nResult</c> STARTS as the index of the branch the player picked (DIALOG.C:1357) and a
+        /// <para><paramref name="answerWithFirstPick"/> is <c>ExecuteDialog</c>'s own contract:
+        /// <c>nResult</c> STARTS as the index of the branch the player picked (ExecuteDialog @0x494bb) and a
         /// later <c>SetReturnValue</c> only overrides it. <see cref="ShowChoiceIndexById"/> is the
         /// caller that speaks in positions, so it asks for that. <see cref="ShowById"/> answers the
         /// LAST pick, or <see cref="NoDialogResult"/> when there was none — the inn reads 0 as a Yes the
-        /// party could pay for (MODALSCR.C:772, TASK-496).</para>
+        /// party could pay for (UI_RestUntilTime @0x4ff5c, TASK-496).</para>
         /// </remarks>
         private async UniTask<int> RunChainAsync(DialogPlay play, DialogEntry entry,
             bool answerWithFirstPick, CancellationToken cancellationToken) {
             int firstPick = NoDialogResult;
             var pickCaptured = false;
             int lastPick = NoDialogResult;
-            // bAllowFallback (DIALOG.C:839): cleared by the first topic menu that opens (:1334).
+            // bAllowFallback (ExecuteDialog @0x494bb): cleared by the first topic menu that opens .
             bool allowFallback = true;
             while (entry != null) {
                 bool isMenu = (entry.Flags & DialogEntryFlags.ChoiceMenu) != 0;
 
-                // *** A TOPIC MENU WITH NOTHING TO ASK IS BLANKED, NOT SHOWN. *** DIALOG.C:900-946:
-                // when no topic passes askabout_dispatch_topic the record is zeroed (nothing drawn,
+                // *** A TOPIC MENU WITH NOTHING TO ASK IS BLANKED, NOT SHOWN. *** The original's ExecuteDialog @0x494bb:
+                // when no topic passes EvaluateDialogCondition the record is zeroed (nothing drawn,
                 // no menu) and bTopicEmpty is raised; at the stack pop, if no menu has opened yet in
                 // this conversation, the pushed farewell is replaced by 2000027 — "whatever it was
-                // has utterly slipped my mind" (:1472-1474). TASK-800.
+                // has utterly slipped my mind". TASK-800.
                 if (isMenu && !AnyTopicAvailable(entry)) {
                     play = await _executor.ResumePushedAsync(play,
                         allowFallback ? EmptyTopicFallbackId : (int?)null);
@@ -1268,11 +1268,11 @@ namespace BakAgain.UI {
                 if (isMenu) {
                     allowFallback = false;
                 }
-                // *** 0x200 IS A CHOICE TOO, AND IT IS NOT THE ASK-ABOUT GRID. *** DIALOG.C:1342
+                // *** 0x200 IS A CHOICE TOO, AND IT IS NOT THE ASK-ABOUT GRID. *** The original's ExecuteDialog @0x494bb
                 // gives `wFlags & 0x200` its own arm — print the body, then
-                // `askabout_menu_page_run_selection(record)` and take THAT branch's target. 0x400
+                // `ShowDialogChoiceMenu(record)` and take THAT branch's target. 0x400
                 // (ChoiceMenu) is the keyword grid, whose branches are topics filtered by
-                // askabout_dispatch_topic; 0x200 offers the branches themselves, which is how every
+                // EvaluateDialogCondition; 0x200 offers the branches themselves, which is how every
                 // Yes/No in the game is authored (flag 256 = Yes, 257 = No).
                 //
                 // The flag was modelled and never read, so these entries rendered as narrative and
@@ -1284,8 +1284,8 @@ namespace BakAgain.UI {
                 bool isConfirm = (entry.Flags & DialogEntryFlags.TextWithChoice) != 0;
 
                 // *** THE SAME GUARD AS ABOVE, PER LINE. *** A record with neither speaker nor body
-                // draws nothing in the original AND does not wait: `dialog_wait_for_acknowledge`
-                // sits INSIDE the `speaker_id != 0 || body_len != 0` block (DIALOG.C:965), so such
+                // draws nothing in the original AND does not wait: `WaitForDialogInput`
+                // sits INSIDE the `speaker_id != 0 || body_len != 0` block (ExecuteDialog @0x494bb), so such
                 // a record just follows its branch. Applying it only to the first entry was enough
                 // for a one-line dialog and wrong for a chain — the ask-about answers end on two of
                 // these, and the first painted an empty parchment over the whole viewport that a
@@ -1303,7 +1303,7 @@ namespace BakAgain.UI {
                         firstPick = picked;
                         pickCaptured = true;
                     }
-                    // nResult is overwritten by EVERY pick (DIALOG.C:1357), so ShowById answers the
+                    // nResult is overwritten by EVERY pick (ExecuteDialog @0x494bb), so ShowById answers the
                     // last one. Our own Esc (-1) is not a pick the original can make, and is left out
                     // so it cannot reach GdsSceneRules as its -1 override.
                     if ((isMenu || isConfirm) && picked >= 0) {
@@ -1312,7 +1312,7 @@ namespace BakAgain.UI {
                 }
 
                 // *** SetReturnValue ENDS THE DIALOG, it does not just report on the way out. ***
-                // DIALOG.C's third pass sets `done = 1` alongside `nResult`, so an entry carrying
+                // the original game's third pass sets `done = 1` alongside `nResult`, so an entry carrying
                 // one is the last thing said whatever branch would have followed it. Checked here
                 // rather than inside the walk because this loop is what "done" means for us.
                 if (_executor.EntryReturnValue is int answered) {
@@ -1333,7 +1333,7 @@ namespace BakAgain.UI {
                     // affordance, and ending the conversation is the honest reading of it.
                     DialogPlay chosen = picked < 0 ? null : await _executor.FollowChoiceAsync(play, picked);
                     // No next record ends this tree, and the original then plays what an earlier
-                    // entry pushed (DIALOG.C:1466): the farewell after GoodBye (TASK-543).
+                    // entry pushed (ExecuteDialog @0x494bb): the farewell after GoodBye (TASK-543).
                     play = chosen ?? await _executor.ResumePushedAsync(play);
                     entry = play?.Entry;
                     continue;
@@ -1382,8 +1382,8 @@ namespace BakAgain.UI {
             // *** A LINE THAT LEADS TO ITS QUESTION IS PLAYED AS A CHAIN. *** The walk stops at the
             // first record with text, and some confirms open with one: a grave's epitaph (100035
             // "Baby Irisa…") carries no choice of its own and continues by a default branch to 196,
-            // "Shall we dig up this grave?". The original plays the record with dialog_play_record and
-            // digs on 0 (WCURSOR.C:952), so the epitaph is read, then asked. Rendering the epitaph's
+            // "Shall we dig up this grave?". The original plays the record with ExecuteDialog and
+            // digs on 0 (handle_Grave @0x77ca9), so the epitaph is read, then asked. Rendering the epitaph's
             // branches instead gave one button labelled "1" and no way to say No. TASK-535.
             if ((entry.Flags & (DialogEntryFlags.TextWithChoice | DialogEntryFlags.ChoiceMenu)) == 0) {
                 int answer = await RunChainAsync(play, entry, answerWithFirstPick: false, cancellationToken);
@@ -1405,15 +1405,15 @@ namespace BakAgain.UI {
             // def_zone:10 (four days), so it was the method and not one record (TASK-564).
             //
             // The ORIGINAL walks it because there is no other kind of play: every confirm in the
-            // game is `dialog_play_record(key, 0) == 0` — HOTSPOT.C's
-            // hotspotevt_action_try_enter_zone does exactly that — and dialog_play_record is the
+            // game is `ExecuteDialog(key, 0) == 0` — the original game's
+            // zoneTrigger_phase1 does exactly that — and ExecuteDialog is the
             // full player, branches and actions included. There is no show-choice-and-return-index
             // primitive to be faithful to.
             //
             // `answerWithFirstPick: true` is what KEEPS the answer while walking: nResult starts as
-            // the picked index (DIALOG.C:1357), so the confirm still answers the player's own pick
+            // the picked index (ExecuteDialog @0x494bb), so the confirm still answers the player's own pick
             // rather than whatever a later line happens to leave behind. A SetReturnValue further
-            // down still overrides it, and that too is dialog_play_record's contract — the caller
+            // down still overrides it, and that too is ExecuteDialog's contract — the caller
             // reads `== 0` off the whole play, exactly as the original's `*pOut_accepted` does.
             //
             // This is TASK-497's fix reaching its third entry point. That task moved ShowById and
@@ -1449,8 +1449,8 @@ namespace BakAgain.UI {
                 return GameData.Resources.Scene.GdsActionDispatch.NothingResolved;
             }
 
-            // *** AN ENTRY WITH NO BRANCHES ANSWERS 0, NOT -1. *** `dialog_play_record` opens with
-            // `nResult = 0` (DIALOG.C:837) and only a chosen branch or a SetReturnValue changes it,
+            // *** AN ENTRY WITH NO BRANCHES ANSWERS 0, NOT -1. *** `ExecuteDialog` opens with
+            // `nResult = 0` (ExecuteDialog @0x494bb) and only a chosen branch or a SetReturnValue changes it,
             // so a plain narration played through this path answers 0 — which callers that gate on
             // `== 0` read as a yes, and the original does too. Rendering it as a menu instead would
             // draw a button row with no buttons in it and then wait for a pick that can never come.
@@ -1462,7 +1462,7 @@ namespace BakAgain.UI {
             }
 
             // *** AND THE PICKED BRANCH IS STILL FOLLOWED. *** The index is only where
-            // `dialog_play_record` STARTS (DIALOG.C:1357 seeds nResult with it and then walks to
+            // `ExecuteDialog` STARTS (@0x494bb seeds nResult with it and then walks to
             // `choices[nResult].dwTarget_key`) — answering the index and stopping threw the whole
             // conversation behind the option away.
             //
@@ -1497,7 +1497,7 @@ namespace BakAgain.UI {
             if (!TryEnsureReady()) {
                 return null;
             }
-            // A conversation starts here, and its speaker latches start with it (DIALOG.C:834).
+            // A conversation starts here, and its speaker latches start with it (ExecuteDialog @0x494bb).
             _speakers.Begin(ChapterSpeakerId);
             return await _executor.ResolvePlayAsync(id);
         }
@@ -1588,7 +1588,7 @@ namespace BakAgain.UI {
                 }
             }
 
-            // ASKABOUT.C:514-531, one resolver for click, keyboard and Escape: an ordinary choice latches its
+            // The original's ShowDialogChoiceMenu @0x4b54c, one resolver for click, keyboard and Escape: an ordinary choice latches its
             // branch key and answers its index; the party picker's last entry (Cancel) answers 1, and a member
             // answers 0 after putting activeParty[selected] + 1 into text-variable slot 0 so '@0' names them.
             void ResolveChoice(int index) {
@@ -1673,7 +1673,7 @@ namespace BakAgain.UI {
             }
             var layer = new BakAgain.UI.InputCore.NavigableLayer(
                 "dialog-choice", BakAgain.UI.InputCore.CaptureMode.Exclusive, widgets,
-                // ASKABOUT.C:494-496: Escape presses the LAST entry (a Yes/No confirm reads it as No).
+                // The original's ShowDialogChoiceMenu @0x4b54c: Escape presses the LAST entry (a Yes/No confirm reads it as No).
                 () => ResolveChoice(_choiceButtons.Count - 1), _cursorManager,
                 ambiguousLetterSelectsNothing: true);
             _stack?.Push(layer);
@@ -1883,8 +1883,8 @@ namespace BakAgain.UI {
                 if (asked) {
                     // *** An asked-about topic STAYS on the menu, still presses, and only its TEXT
                     // changes. *** The original builds it as widget type 8, which shares
-                    // widget_draw_text_button with type 6 and differs only in the unpressed branch:
-                    // text pen 0x0a -> 1, drop shadow dropped (WIDGET.C:373-376). Same chrome, same
+                    // menu_type_6_8 with type 6 and differs only in the unpressed branch:
+                    // text pen 0x0a -> 1, drop shadow dropped (menu_type_6_8 @0x2bb99). Same chrome, same
                     // fill. The pressed branch does not read the type at all, which is what keeps it
                     // clickable — dropping the entry, or disabling it, would rewrite the
                     // conversation.
@@ -1917,8 +1917,8 @@ namespace BakAgain.UI {
                 b.RegisterCallback<FocusInEvent>(_ => SetChoiceFocus(idx));
                 System.Action pick = _topicActions[i];
                 // *** NO LABEL, SO NO FIRST-LETTER KEY — ON PURPOSE. *** The topic grid is
-                // askabout_dialog_run -> menupage_run (ASKABOUT.C, flag 0x400), not the choice row's
-                // askabout_menu_page_run_selection: it has no letter scan, and a key only matches an
+                // ShowKeywordDialog -> menu_pollInput (the original, flag 0x400), not the choice row's
+                // ShowDialogChoiceMenu: it has no letter scan, and a key only matches an
                 // entry's action id. Topics are 0x80+, which no key produces. Compared live at LaMut's
                 // Blue Wheel Inn (TASK-538): S does nothing in either game.
                 widgets.Add(new BakAgain.UI.InputCore.NavWidget(
@@ -2003,7 +2003,7 @@ namespace BakAgain.UI {
         /// </summary>
         /// <remarks>
         /// <b>Through the global, not through the packs.</b> The original asks these gates with
-        /// <c>itemtbl_partySize_by_kind</c> (ASKABOUT.C:196, 199, 231, 235), which WRITES
+        /// <c>CountItemInWholeParty</c> (EvaluateDialogCondition @0x4acc1), which WRITES
         /// <c>nEvtArgActor0</c> on its way past — so merely opening a topic menu re-points the
         /// actor global at somebody holding the thing. <see cref="InventoryQuery.AnyHolds"/> could
         /// not do that and said so in its own remarks; asking global 50000+id does, because
@@ -2322,7 +2322,7 @@ namespace BakAgain.UI {
             _speakerActor = _speakers.Resolve(entry?.ActorNumber ?? 0, ChapterSpeakerId,
                 play?.Slots?.Kinds);
             // The one write the ladder makes: a 0xf0..0xfc speaker becomes the primary actor
-            // (nEvtArgActor0, DIALOG.C:888), which is who a later bare '@' or kind-10 slot names.
+            // (nEvtArgActor0, the original's ExecuteDialog @0x494bb), which is who a later bare '@' or kind-10 slot names.
             // Mirrored onto the play's context rather than global 30004, which this port exposes
             // read-only.
             if (_speakers.NewPrimaryActor is int primaryActor) {
@@ -2330,7 +2330,7 @@ namespace BakAgain.UI {
                     play.Context.PrimaryActorId = primaryActor;
                 }
                 // The original writes the GLOBAL, not a per-play copy:
-                // `g_gameState.nEvtArgActor0 = g_speaker_kinds[idx]` (DIALOG.C:889). Mirroring it
+                // `g_gameState.nEvtArgActor0 = g_speaker_kinds[idx]` (ExecuteDialog @0x494bb). Mirroring it
                 // onto the session is what lets a LATER dialog's slot 0 see who this one was about.
                 if (_gameSession != null) {
                     _gameSession.EventActor = primaryActor;
@@ -2420,15 +2420,15 @@ namespace BakAgain.UI {
                 VisualElement stage = CanonicalStage.GetOrCreate(root, styleTable.Frame);
                 EnsureOverlayIsClickThrough(root, stage);
                 // *** A WORLD CLICK'S MESSAGE OPENS ON THE THING CLICKED. *** The first record of
-                // the play takes the anchor (DIALOG.C:1068-1069, bFirstOpen); a speakerless one is
-                // centred on it inside the original's margins and grows out of it (DIALOG.C:731-775;
+                // the play takes the anchor (ExecuteDialog @0x494bb, bFirstOpen); a speakerless one is
+                // centred on it inside the original's margins and grows out of it (dialog_AnimateGrowFromOrigin @0x492f4;
                 // TASK-1113 row 2). Converted through THIS stage, so an Enhanced full-screen world
                 // view still lands the box on the object.
                 Vector2? wipeOrigin = null;
                 if (_worldAnchorScreen is Vector2 anchor) {
                     _worldAnchorScreen = null;
                     // A full-screen page loads the parchment, and that clears the anchor
-                    // (DIALOG.C:1048-1054, style 6): the page keeps its own place (TASK-1153).
+                    // (ExecuteDialog @0x494bb, style 6): the page keeps its own place (TASK-1153).
                     if (entry.ActorNumber == 0 && entry.DialogType != DialogType.PlainFullScreen) {
                         _logger.LogDebug("Dialog world anchor: canonical {Anchor}, area {L},{T} {W}x{H}",
                             anchor, area.Left, area.Top, area.Width, area.Height);
@@ -2524,7 +2524,7 @@ namespace BakAgain.UI {
                 if (pendingKeywords != null) {
                     AddKeywordGrid(stage, entry.Branches, pendingKeywords);
                 }
-                // *** AFTER the panel, like the original. *** dialog_draw_speech_bubble is the last
+                // *** AFTER the panel, like the original. *** dialog_DrawNameBubble is the last
                 // thing ExecuteDialog draws, and the plate straddles the seam between the world
                 // viewport and the panel — drawn any earlier the panel paints over its lower half.
                 await ShowSpeakerNamePillAsync(stage, entry, palette, keywordGrid: pendingKeywords != null);
@@ -2686,7 +2686,7 @@ namespace BakAgain.UI {
                 bool keepPanel = false;
                 try {
                     if (choiceMode) {
-                        // *** THE TEXT IS PAGED BEFORE THE MENU APPEARS. *** DIALOG.C:1343-1356 is
+                        // *** THE TEXT IS PAGED BEFORE THE MENU APPEARS. *** The original's ExecuteDialog @0x494bb is
                         // the narrative paging loop with the choice menu after it, so a long
                         // ask-about or Yes/No record is read a page at a time and only the last one
                         // offers the branches.
@@ -2717,7 +2717,7 @@ namespace BakAgain.UI {
                     VisualElement scrim = EnsureModalScrim(root, onTop: true);
                     bool dismissed = false;
                     // *** ANY KEY ADVANCES A DIALOG, EXCEPT THE FOUR ARROWS. ***
-                    // `dialog_poll_arrow_or_button` (DIALOG.C:161-171) returns the scancode for
+                    // `PollDialogInput` (@0x48298) returns the scancode for
                     // every key it reads and only DISCARDS 0x48/0x50/0x4b/0x4d — so Y, A and the
                     // space bar all turn the page in the original, and the arrows do not. Measured
                     // 2026-09-13: Enter advanced here and every other key did nothing (TASK-390).
@@ -2729,7 +2729,7 @@ namespace BakAgain.UI {
                     _dialogLayer = narrativeLayer;
                     mine = narrativeLayer;
 
-                    // *** A LONG RECORD IS PAGED, NOT CLIPPED. *** DIALOG.C:1361-1384: the wait
+                    // *** A LONG RECORD IS PAGED, NOT CLIPPED. *** The original's ExecuteDialog @0x494bb: the wait
                     // returns, `i += g_wTextWrapLinesDrawn`, the frame is redrawn and the body
                     // re-rendered from line `i`, and only the page with nothing remaining closes
                     // the panel. Same input either way — a page turn IS a dismiss that did not
@@ -2763,7 +2763,7 @@ namespace BakAgain.UI {
                                 $"record {entry.Id} pages, and SkipWait does not wait for its last page");
                         }
                         // *** SkipWait (0x4000) SKIPS ONLY THE LAST PAGE'S WAIT. *** The record's flags
-                        // reach dialog_wait_for_acknowledge only once no wrapped lines remain, and
+                        // reach WaitForDialogInput only once no wrapped lines remain, and
                         // there `if (flags & 0x4000) return 1;` moves on with the page still drawn.
                         // Measured at LaMut's Blue Wheel Inn: "The room was cramped…" waited for a key,
                         // and its last page, "In moments, they were all fast asleep…", went straight
@@ -2779,7 +2779,7 @@ namespace BakAgain.UI {
                         // pushed before the first page re-flows (above), and clearing it here ate a
                         // press made in that frame — the page then sat waiting for a second one.
                         // *** EVERY PAGE HAS A DEADLINE, FROM ITS OWN CHARACTERS. *** A page before the
-                        // last is waited with flags 0 (DIALOG.C:1366-1369), which drops 0x40 but not the
+                        // last is waited with flags 0 (ExecuteDialog @0x494bb), which drops 0x40 but not the
                         // text-speed deadline: at Medium/Fast it turns by itself; only Slow waits. The
                         // last page is timed by what is on it, not the record's total (TASK-1113).
                         await WaitForDismiss(scrim, () => dismissed, cancellationToken,
@@ -2795,13 +2795,13 @@ namespace BakAgain.UI {
                         body.AdvancePage();
                         dismissed = false;
                     }
-                    // Pass 3's sounds come after the page (DIALOG.C:1445; TASK-1113).
+                    // Pass 3's sounds come after the page (ExecuteDialog @0x494bb; TASK-1113).
                     _executor?.PlayAfterPageAudio(entry);
                     return -1;
                 } finally {
                     // A page whose play queued a location scene stays up until that scene's fade covers it:
-                    // the original's world loop runs the queued scene (WORLDLP.C:94-95) before it next draws
-                    // (:102-143), so the page is not repainted away. LocationScenePlayer clears it (TASK-1110 row 4).
+                    // the original's world loop runs the queued scene (MainGameLoop @0x6c1da) before it next draws,
+                    // so the page is not repainted away. LocationScenePlayer clears it (TASK-1110 row 4).
                     if (keepPanel || _leavePagesDrawn > 0 || (_executor?.SceneQueued ?? false)) {
                         ReleaseInputKeepingPanel(mine);
                     } else {
@@ -2958,7 +2958,7 @@ namespace BakAgain.UI {
         // ActionLayer, flipping <paramref name="dismissed"/> — no device poll here. The
         // pagination half of WaitForDialogInput @0x483a8 is ported: the narrative branch above
         // loops on GameTextBlock.LinesRemaining and suppresses the deadline while any remain
-        // (DIALOG.C:1361-1384). The CHOICE branch does not page yet — see TASK-389.
+        // (ExecuteDialog @0x494bb). The CHOICE branch does not page yet — see TASK-389.
         /// <summary>
         /// How long this entry's panel should hold before dismissing itself, from the player's
         /// text-speed preference and the amount of text — null at Slow, which waits for input,
@@ -2989,7 +2989,7 @@ namespace BakAgain.UI {
             }
             DialogEntryFlags flags = entry?.Flags ?? 0;
             if (paged) {
-                // `if (g_wTextWrapLinesRemaining != 0) record->wFlags &= ~0x40;` (DIALOG.C:1363-1365):
+                // `if (g_wTextWrapLinesRemaining != 0) record->wFlags &= ~0x40;` (ExecuteDialog @0x494bb):
                 // a record that pages loses its auto-advance, and its last page waits like any other.
                 flags &= ~DialogEntryFlags.AutoAdvanceTimer;
             }
@@ -3002,9 +3002,9 @@ namespace BakAgain.UI {
         /// Reads a long choice record out page by page, and only then lets its menu be answered.
         /// </summary>
         /// <remarks>
-        /// <b>The original pages first and offers the branches last.</b> DIALOG.C:1343-1356 is the
+        /// <b>The original pages first and offers the branches last.</b> the original's ExecuteDialog @0x494bb is the
         /// same loop the narrative branch runs, with
-        /// <c>askabout_menu_page_run_selection(record)</c> after it — so every page but the last is
+        /// <c>ShowDialogChoiceMenu(record)</c> after it — so every page but the last is
         /// an ordinary page turn, and the choice is presented once there is nothing left to read.
         ///
         /// <para><b>Why the menu is HIDDEN rather than merely ignored.</b> The choice layer is a
@@ -3118,7 +3118,7 @@ namespace BakAgain.UI {
             // narrative twice, as the adapter's Skip and as this release, and the release can be
             // dispatched after the Skip has already turned the page: it closed the next page with
             // no click of its own. The original waits for every button to be up before it reads a
-            // press (DIALOG.C:223, dialog_input_wait_release), so one click turns one page.
+            // press (WaitForDialogInput @0x483a8, WaitForAnyKeyOrButton), so one click turns one page.
             void OnPointerUp(PointerUpEvent evt) {
                 if (scrim.HasPointerCapture(evt.pointerId)) {
                     scrim.ReleasePointer(evt.pointerId);
@@ -3134,7 +3134,7 @@ namespace BakAgain.UI {
                 await UniTask.Yield(PlayerLoopTiming.Update); // skip the frame the call was issued on
                 // Text speed: past Slow the panel dismisses itself once the reading time is up,
                 // and input still cuts it short — the engine's `while (deadline > ticks)` loop
-                // with its input poll (DIALOG.C:239-248). At Slow there is no deadline at all.
+                // with its input poll (WaitForDialogInput @0x483a8). At Slow there is no deadline at all.
                 double deadline = autoDismissAfterSeconds.HasValue
                     ? Time.unscaledTimeAsDouble + autoDismissAfterSeconds.Value
                     : double.PositiveInfinity;

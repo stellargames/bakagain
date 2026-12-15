@@ -98,13 +98,13 @@ namespace BakAgain.World {
         }
 
         /// <summary>The top centre of the drawn picture, in world space — where the original floats a
-        /// damage number from (CACTOR.C combat_actor_draw_float_damage: x = the billboard's left +
+        /// damage number from (the original game drawFloatingCombatNumber: x = the billboard's left +
         /// width / 2, y = its top - 5).</summary>
         /// <remarks>Not the renderer's bounds: those are a column round the pivot that covers every
         /// turn (TblSpriteConverter.CoverTurns), so their centre is the anchor, not the picture.</remarks>
         /// <summary>
         /// <see cref="DrawnTopCentre"/>, read again at every call: a damage number follows the body it
-        /// floats over, as the original re-reads the sprite's top every frame (CACTOR.C:1000-1001;
+        /// floats over, as the original re-reads the sprite's top every frame (drawFloatingCombatNumber @0x5d6dd;
         /// TASK-1100). Once the sprite is gone it answers its last place.
         /// </summary>
         public static System.Func<Vector3> LiveTopCentre(Transform sprite) {

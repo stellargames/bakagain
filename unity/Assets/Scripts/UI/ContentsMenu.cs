@@ -62,9 +62,9 @@ namespace BakAgain.UI {
             _overlay.Configure(_highestChapter);
         }
 
-        // The saves of the current directory decide it, as in the original (MAINMENU.C:1542): the one this
+        // The saves of the current directory decide it, as in the original (saveMenu_scanHighestSlot @0x6fe2e): the one this
         // game was loaded from or saved to, else the first listed, which is the one the original picks at
-        // boot (MAINMENU.C:1603).
+        // boot (loadSaveMenu @0x6ff72).
         private async UniTask<int> HighestChapterAsync() {
             int playing = _session.IsActive ? _session.Chapter : 0;
             string directory = _session.HasSaveLocation ? _session.CurrentSaveDirectory : null;
@@ -80,7 +80,7 @@ namespace BakAgain.UI {
                 _saves.SlotFullPath(directory, GameData.Resources.GameState.ContentsProgress.FinishedGameSlot));
             return GameData.Resources.GameState.ContentsProgress.HighestChapter(
                 System.Linq.Enumerable.Select(System.Linq.Enumerable.Where(slots, s => s.SlotIndex <= 20), s => s.ChapterNumber),
-                finished, playing); // SAVE00..20 only (MAINMENU.C:1699)
+                finished, playing); // SAVE00..20 only (saveMenu_readSaveTitle @0x7015e)
         }
 
         private void Close() => _navigator.Pop().Forget();

@@ -13,7 +13,7 @@ namespace BakAgain.UI.Character {
     using PaletteResource = GameData.Resources.Palette.PaletteResource;
 
     /// <summary>
-    /// The character screen — <c>charscreen_info_loop</c> @0x58378. A member's full sheet, the
+    /// The character screen — <c>charScreen_runInfoLoop</c> @0x58378. A member's full sheet, the
     /// party walked with the portrait, and a rating marked for study with a click.
     /// </summary>
     /// <remarks>
@@ -28,12 +28,12 @@ namespace BakAgain.UI.Character {
     public class CharacterSheetScreen : BakAgain.UI.Navigation.ScreenBase, IActionHandler,
         BakAgain.UI.InputCore.IUnmatchedScancodeHandler {
         /// <summary>
-        /// 1-3 (scancodes 2-4) show that member (CHARSCRN.C:338-343) — TASK-809. Space and N reach
+        /// 1-3 (scancodes 2-4) show that member (charScreen_runInfoLoop @0x58378) — TASK-809. Space and N reach
         /// the portrait entries by scancode already.
         /// </summary>
         public bool OnUnmatchedScancode(int scancode) {
             if (scancode == 0x39) {
-                // Space is N's twin (CHARSCRN.C:326-334): the next member, or with Shift the help.
+                // Space is N's twin (charScreen_runInfoLoop @0x58378): the next member, or with Shift the help.
                 if (BakAgain.UI.InputCore.InputDriver.ShiftHeld) {
                     _ = SecondaryAction(PortraitActionId);
                 } else {
@@ -97,11 +97,11 @@ namespace BakAgain.UI.Character {
             _closed = new UniTaskCompletionSource();
             // *** ONE FADE-IN: THE PUSH'S. *** ScreenBase.ShowAsync already brings the sheet up from
             // transparent; a second fade here snapped it back to 1/8 and faded it again (TASK-963).
-            // The original fades up once, on the first draw (CHARSCRN.C:303-306).
+            // The original fades up once, on the first draw (charScreen_runInfoLoop @0x58378).
             await _navigator.Push(this);
             ShowMember();
             await _closed.Task;
-            // *** NO FADE HERE. *** charscreen_info_loop fades on the way IN only — the loop ends,
+            // *** NO FADE HERE. *** charScreen_runInfoLoop fades on the way IN only — the loop ends,
             // the saved palette goes back and the caller redraws. See
             // CharacterSheetLayout.FadesInOnEntryOnly.
             await _navigator.Pop();
@@ -231,8 +231,8 @@ namespace BakAgain.UI.Character {
 
         /// <inheritdoc/>
         public void PrimaryAction(int menuEntryActionId) {
-            // *** ANY INPUT CLOSES THE BOOK. *** charscreen_draw_spell_book_actor waits on
-            // dialog_poll_arrow_or_button (CHARSCRN.C:93-95): any key but an arrow, or any button.
+            // *** ANY INPUT CLOSES THE BOOK. *** charScreen_drawSpellBookForActor waits on
+            // PollDialogInput (charScreen_drawSpellBookForActor @0x57bf0): any key but an arrow, or any button.
             // The sheet's entries are hidden under it and must not act (TASK-754).
             if (_bookOpen) {
                 CloseSpellBook();

@@ -9,7 +9,7 @@ namespace BakAgain.World {
 
     /// <summary>
     /// Re-shapes a door when it opens or shuts — the runtime half of
-    /// <c>worlddoor_load_door_records</c>'s shape swap.
+    /// <c>worldDoor_loadDoorRecords</c>'s shape swap.
     /// </summary>
     /// <remarks>
     /// <b>Shut and open are two different MODELS</b> (0x5c / 0x5d), not one model animated, so
@@ -104,7 +104,7 @@ namespace BakAgain.World {
 
         /// <summary>Puts a door just built at zone load on the frame its shape stands for.</summary>
         /// <remarks>
-        /// <c>worlddoor_load_door_records</c> gives an open door stateWord 7 (WORLDDOR.C:49-52) and the
+        /// <c>worldDoor_loadDoorRecords</c> gives an open door stateWord 7 (@0x79830) and the
         /// renderer draws face <c>stateWord % 8</c>, so a door left open is drawn open. Without this it
         /// was built passable on frame 0, drawn shut, and the first click "closed" it unseen (TASK-1156).
         /// </remarks>

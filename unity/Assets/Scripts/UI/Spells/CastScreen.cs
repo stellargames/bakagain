@@ -24,13 +24,13 @@ namespace BakAgain.UI.Spells {
     /// </summary>
     public partial class CastScreen : BakAgain.UI.Navigation.ScreenBase, IActionHandler,
         BakAgain.UI.InputCore.IUnmatchedScancodeHandler, BakAgain.UI.InputCore.IWantsPadCursor {
-        /// <summary>M (0x32) ends the cast screen outright (CSPELL.C:2285) — TASK-809.</summary>
+        /// <summary>M (0x32) ends the cast screen outright (UI_Cast_Spell @0x69a97) — TASK-809.</summary>
         public bool OnUnmatchedScancode(int scancode) {
             if (scancode != 0x32) {
                 return false;
             }
             if (_sliderSpell >= 0 && !EnhancedApplied) {
-                return true;   // the power loop reads only the ring and Escape (CSPELL.C:2010-2079)
+                return true;   // the power loop reads only the ring and Escape (UI_SelectSpellCost @0x69718)
             }
             if (_sliderSpell >= 0) {
                 CancelPowerSelection();
@@ -111,8 +111,8 @@ namespace BakAgain.UI.Spells {
         /// </summary>
         /// <remarks>
         /// <b>This is the whole discriminator, and it picks the REQ.</b>
-        /// <c>cspell_cast_menu_loop</c> branches on the caster carrying combat data and loads
-        /// <c>spell.dat</c> if it does, <c>req_cast.dat</c> if it does not (CSPELL.C:2173-2178) —
+        /// <c>UI_Cast_Spell</c> branches on the caster carrying combat data and loads
+        /// <c>spell.dat</c> if it does, <c>req_cast.dat</c> if it does not (UI_Cast_Spell @0x69a97) —
         /// one screen in its two call contexts, chosen by what is casting rather than by where.
         ///
         /// <para><b>The two layouts are not cosmetic variants: they enable different school
@@ -169,7 +169,7 @@ namespace BakAgain.UI.Spells {
         /// <remarks>
         /// <b>The original writes both back whether or not a spell was cast</b> —
         /// <c>*preferred_caster_slot = casterSlot; *preselect_spell = school;</c> after the loop
-        /// ends (CSPELL.C:2416-2420), on every exit including the Exit button. So browsing the
+        /// ends (UI_Cast_Spell @0x69a97), on every exit including the Exit button. So browsing the
         /// schools and backing out still changes what you see next time, which is the behaviour
         /// this reproduces.
         ///
@@ -273,9 +273,9 @@ namespace BakAgain.UI.Spells {
         /// The running-spell runes on the top rod, as the travel HUD draws them (TASK-928).
         /// </summary>
         /// <remarks>
-        /// The original presents only cast.scx's world-view rect (CSPELL.C:2115-2121), so the
+        /// The original presents only cast.scx's world-view rect (Spell_ShowWindowWithWipe @0x699c4), so the
         /// travel frame around it stays up with the plaque and runes
-        /// <c>spellfx_draw_events_caption</c> drew there (SPELLFX.C:379, WORLDLP.C:126). Field only:
+        /// <c>UI_DrawActiveSpellSymbols</c> drew there (@0x6d238, the original's MainGameLoop @0x6c1da). Field only:
         /// a fight never draws the caption. The Enhanced screen builds its own in
         /// <see cref="ApplyEnhancedAsync"/>.
         /// </remarks>
@@ -381,7 +381,7 @@ namespace BakAgain.UI.Spells {
 
         /// <summary>
         /// The opening wipe and a school switch are blocking in the original
-        /// (Spell_ShowWindowWithWipe, CSPELL.C:2081-2132; the hold, load, cue and morph at
+        /// (Spell_ShowWindowWithWipe, the original's gfx_WipeStripesFromCenter_ovr173 @0x69925 and UI_Cast_Spell @0x69a97; the hold, load, cue and morph at
         /// 2332-2348), so no click is read while either runs (TASK-1128 rows 7 and 9). Classic only.
         /// </summary>
         private int _settling;
@@ -403,7 +403,7 @@ namespace BakAgain.UI.Spells {
         /// <b>The copy has to be taken before the push.</b> Pushing deactivates the travel HUD,
         /// whose RenderTexture is the world view, so afterwards there is nothing left to reveal the
         /// panel over. The original does the same thing in its own terms: it copies the front page
-        /// into the back page before the cast panel is drawn (CSPELL.C:2114).
+        /// into the back page before the cast panel is drawn (Spell_ShowWindowWithWipe @0x699c4).
         /// </remarks>
         public async UniTask PushAsync(BakAgain.UI.Navigation.IScreenNavigator navigator) {
             await Awaitable.EndOfFrameAsync();
@@ -550,8 +550,8 @@ namespace BakAgain.UI.Spells {
         /// <remarks>
         /// <b>These have drifted apart twice.</b> The panel's resting state is the caster's
         /// castable spells IN THE CURRENT SCHOOL, so it is exactly as stale as the ring is:
-        /// CSPELL.C:2322 draws the info panel only while a castable symbol is hovered and calls
-        /// <c>cspell_list_draw_castable</c> otherwise, so the original's panel is never blank.
+        /// The original's UI_Cast_Spell @0x69a97 draws the info panel only while a castable symbol is hovered and calls
+        /// <c>UI_drawSpellNames</c> otherwise, so the original's panel is never blank.
         /// First the open path drew neither and came up empty; then the open path was fixed and the
         /// SCHOOL SWITCH was left drawing only the ring, so choosing a school showed its symbol on
         /// the ring with no name under it. Measured against the original with Owyn on SYMBOL5,
@@ -569,8 +569,8 @@ namespace BakAgain.UI.Spells {
         /// Open the screen on a caster and a school, as the original does with no further input.
         /// </summary>
         /// <remarks>
-        /// <b>The original remembers, it does not compute.</b> WORLDLP.C's cast case reaches
-        /// <c>cspell_cast_menu_loop</c> with <c>&amp;g_gameState.nSpellMenuCasterSlot</c> and
+        /// <b>The original remembers, it does not compute.</b> the original game's cast case reaches
+        /// <c>UI_Cast_Spell</c> with <c>&amp;g_gameState.nSpellMenuCasterSlot</c> and
         /// <c>&amp;nSpellMenuPreselect</c>, so the caster and spell are persisted state — which is
         /// why the shipped probe save opens on Owyn with "Scent of Sarig" rather than on whoever
         /// happens to be first.
@@ -578,7 +578,7 @@ namespace BakAgain.UI.Spells {
         /// <para>Both come from the save, through
         /// <see cref="GameSession.CastMenuCasterSlot"/> and <see cref="GameSession.CastMenuSchool"/>
         /// — body offsets 1622/1624, which the parser has always read but nothing consumed. The
-        /// -1/-1 sentinel <c>savegame_chapter_start_dispatch</c> writes at every chapter start falls
+        /// -1/-1 sentinel <c>go_to_chapter_impl</c> writes at every chapter start falls
         /// back to the first caster and the default school, which is what a fresh chapter should
         /// open on.</para>
         ///
@@ -945,8 +945,8 @@ namespace BakAgain.UI.Spells {
             stage.Add(trail);
             // *** THE SYMBOLS ARE GONE WHILE THE FIGURE MOVES. *** The original holds the old
             // school's glyphs for one symbol pass (LoadSchoolAsync), morphs with none on the ring,
-            // then runs a pass over the new ones (cspell_menu_animate_hilite either side of
-            // hexanim_move_tiles, CSPELL.C:2341-2348) — seen live on 2026-09-26. Hidden here each frame because the
+            // then runs a pass over the new ones (UI_drawSpellSymbols either side of
+            // animateSpellHexMorph, the original's UI_Cast_Spell @0x69a97) — seen live on 2026-09-26. Hidden here each frame because the
             // ring may redraw them.
             void SymbolOpacity(float o) =>
                 stage.Query(className: SymbolClass).ForEach(e => e.style.opacity = o);
@@ -970,7 +970,7 @@ namespace BakAgain.UI.Spells {
             }
             trail.RemoveFromHierarchy();
             resting.visible = true;
-            // The fade in: one symbol pass over the new school (CSPELL.C:1833-1851).
+            // The fade in: one symbol pass over the new school (UI_drawSpellSymbols @0x69252).
             const int passes = GameData.Resources.Spells.SpellSymbolDisplay.FadePasses;
             for (var i = 1; i <= passes; i++) {
                 SymbolOpacity(i / (float)passes);
@@ -1048,7 +1048,7 @@ namespace BakAgain.UI.Spells {
             }
             Clear(stage, ChromeClass);
             // In a fight what lies under the cast panel is the arena's frame, cframe.scx
-            // (COMBAT.C:879), which has no compass diamond; FRAME.SCR there brought it back.
+            // (combat_arena_round_trans_show @0x605ec), which has no compass diamond; FRAME.SCR there brought it back.
             string key = CombatCaster != null ? BakAgain.UI.InGame.InGameScreen.CombatFrameAddress : ChromeKey;
             Sprite chrome = await _resources.GetOrLoadAsync<Sprite>(key);
             if (chrome == null) {
@@ -1166,7 +1166,7 @@ namespace BakAgain.UI.Spells {
                 }
                 // *** THE TWO AXES ARE CENTRED DIFFERENTLY, AND THAT IS THE ORIGINAL. *** This was
                 // a -50%/-50% translate, which centres each glyph on its own box. Only the
-                // HORIZONTAL half is the glyph's: cspell_menu_animate_hilite subtracts half the
+                // HORIZONTAL half is the glyph's: UI_drawSpellSymbols subtracts half the
                 // MEASURED width but a hard-coded `iHeight = 10` >> 1 from Y, so every symbol is
                 // lifted the same five original pixels whatever its height. SPELL.FNT's header
                 // gives it a height of 9, so centring on the glyph lifted each symbol by 27
@@ -1245,9 +1245,9 @@ namespace BakAgain.UI.Spells {
         /// </summary>
         /// <remarks>
         /// <b>This is the summon cap, reached through castability rather than through the summon.</b>
-        /// <c>cspell_check_castable</c> ends with
+        /// <c>CanSpellBeCast</c> ends with
         /// <c>if ((kind == 6 || spellId == 1) &amp;&amp; g_combat_count_A == 7) castable = 0;</c>
-        /// (CSPELL.C:1624) — so with a full field a summon does not fail, it never appears on the
+        /// (CanSpellBeCast @0x68c46) — so with a full field a summon does not fail, it never appears on the
         /// ring at all. <see cref="SpellCasting.IsCastable"/> has carried that rule the whole time
         /// and this screen passed a literal 0 for the count, which made it unreachable.
         ///
@@ -1256,7 +1256,7 @@ namespace BakAgain.UI.Spells {
         /// zero, so every summon is offered. The supplier is set by the combat caller only.</para>
         ///
         /// <para>The other guard is a different one and is already wired:
-        /// <c>combat_actor_party_add</c> refuses past <see cref="MonsterSummon.FightActorCapacity"/>
+        /// <c>combat_actor_slot_append</c> refuses past <see cref="MonsterSummon.FightActorCapacity"/>
         /// and the caller shows <see cref="MonsterSummon.NoRoomDialog"/>. That one catches a summon
         /// cast from somewhere this check did not cover; this one stops it being offered.</para>
         /// </remarks>
@@ -1267,8 +1267,8 @@ namespace BakAgain.UI.Spells {
 
         /// <summary>The pool a spell's cost comes out of — health and stamina together.</summary>
         /// <remarks>
-        /// <b>The EFFECTIVE sum, not the stored pair.</b> <c>CSPELL.C:266</c> reads
-        /// <c>stat_actor_get(actor, 0x10, 0)</c>, and <c>STAT.C:109</c> makes stat <c>0x10</c>
+        /// <b>The EFFECTIVE sum, not the stored pair.</b> the original's <c>monster_spellPowerToInvest</c> @0x66bd4 reads
+        /// <c>GetAttributeFromActor(actor, 0x10, 0)</c>, and @0x42fca makes stat <c>0x10</c>
         /// <c>get(0, mode) + get(1, mode)</c> — so each half goes through the modifier and
         /// affliction pipeline. An afflicted caster has less to spend, and reading
         /// <c>StatEngine.HealthPool</c> (which is deliberately the STORED pair) gave them the
@@ -1411,7 +1411,7 @@ namespace BakAgain.UI.Spells {
         /// is the preview and lifting is the pick (owner, 2026-10-05, TASK-816): sliding over the
         /// ring shows each power's cost before anything is cast.
         /// </summary>
-        // Either button picks: getMouseClick passes both (COMBAT.C:191-202; CSPELL.C:2063, 2311).
+        // Either button picks: getMouseClick passes both (@0x5f59a; the original's UI_SelectSpellCost @0x69718 and UI_Cast_Spell @0x69a97).
         // Keypad + arrives as the secondary button (TASK-1128 row 6).
         public static bool Picks(UI.InputCore.IPointer pointer) =>
             pointer.IsPresent
@@ -1481,7 +1481,7 @@ namespace BakAgain.UI.Spells {
             _hoveredSpell = -1;
             BeginPowerSelection(spellNumber, band.Minimum, band.Maximum);
 
-            // *** A BAND WITH NOTHING TO CHOOSE CASTS ON THIS CLICK. *** cspell_select_power skips
+            // *** A BAND WITH NOTHING TO CHOOSE CASTS ON THIS CLICK. *** UI_SelectSpellCost skips
             // the slider entirely when the range has collapsed onto the spell's minimum, casting at
             // the base cost — SpellCasting.GetPowerRange documents it as PowerRange.IsFixed, which
             // until now had no caller outside its own tests. Verified against the original: clicking
@@ -1522,10 +1522,10 @@ namespace BakAgain.UI.Spells {
         /// spell has no symbol either.
         ///
         /// <para><b>These names come from SPELLS.DAT, and the hovered title's come from SPELLDOC —
-        /// the two tables disagree.</b> <c>cspell_list_draw_castable</c> prints
-        /// <c>g_pSpellDefs[id].pName</c> (CSPELL.C:1902) while
+        /// the two tables disagree.</b> <c>UI_drawSpellNames</c> prints
+        /// <c>g_pSpellDefs[id].pName</c> (UI_drawSpellNames @0x69448) while
         /// <c>cspell_menu_draw_spell_info</c> prints row 0 of the spell's SPELLDOC block
-        /// (CSPELL.C:1938), so one screen legitimately uses both. Four of the six combat spells are
+        /// (UI_show_spell_info @0x6950f), so one screen legitimately uses both. Four of the six combat spells are
         /// spelled identically in the two tables, which is why drawing this list from SPELLDOC
         /// looked right until a caster who knew all of them was put in front of both games: the
         /// original lists "The Fetters of Rime" and "Bane of Black Slayers", SPELLDOC calls them
@@ -1636,7 +1636,7 @@ namespace BakAgain.UI.Spells {
         /// takes input — <see cref="CastRingLayout.FillIconAt"/>.
         /// </summary>
         /// <remarks>
-        /// One frame per <c>screen_frame_present</c> in the original. ponytail: paced at the VGA
+        /// One frame per <c>MouseUpdateCursorImage</c> in the original. ponytail: paced at the VGA
         /// refresh (70 Hz) on the assumption that the present waits for the retrace the open
         /// transition hooked; not yet measured against the running original.
         /// </remarks>
@@ -1704,7 +1704,7 @@ namespace BakAgain.UI.Spells {
         /// </summary>
         /// <remarks>
         /// <b>A completed cast closes the screen, exactly as a cancel does.</b>
-        /// <c>cspell_cast_menu_loop</c> RETURNS once a power is picked: the menu is torn down and
+        /// <c>UI_Cast_Spell</c> RETURNS once a power is picked: the menu is torn down and
         /// only THEN does the caller dispatch the spell. That ordering is visible — it is why the
         /// original shows a spell's narrative over the travel HUD, and why its ring sits empty
         /// behind the locator map. The port left the screen up through both, with Exit the only
@@ -1732,8 +1732,8 @@ namespace BakAgain.UI.Spells {
         /// <summary>
         /// Called from a <see cref="Committed"/> handler with the spell's own run: the screen stays up,
         /// taking no input, until it completes, then pops. A field spell's text is drawn over the empty
-        /// cast panel and the world comes back only after the handler returns (CSPELL.C:2394-2414,
-        /// WORLDLP.C:312-314; TASK-1128 row 1). With no hold it pops at once, as a combat cast does.
+        /// cast panel and the world comes back only after the handler returns (UI_Cast_Spell @0x69a97,
+        /// The original's MainGameLoop @0x6c1da; TASK-1128 row 1). With no hold it pops at once, as a combat cast does.
         /// </summary>
         public void HoldUntil(UniTask spell) => _hold = spell;
 
@@ -1744,7 +1744,7 @@ namespace BakAgain.UI.Spells {
             if (spell is { } work) {
                 _holding = true;
                 // Closing, the original pastes back the portrait strip saved before the caster's
-                // ring was drawn, then runs the spell (CSPELL.C:2396-2406): no ring under the text.
+                // ring was drawn, then runs the spell (UI_Cast_Spell @0x69a97): no ring under the text.
                 VisualElement docRoot = GetComponent<UIDocument>()?.rootVisualElement;
                 if (docRoot != null) {
                     foreach (VisualElement ring in
@@ -1842,7 +1842,7 @@ namespace BakAgain.UI.Spells {
                 drawn++;
             }
 
-            // Nine spells carry a footer with the caster's pool — the jump table at CSPELL.C:1964,
+            // Nine spells carry a footer with the caster's pool — the jump table at the original's UI_show_spell_info @0x6950f,
             // drawn AFTER the description at its own fixed y, so a short panel leaves a gap above it
             // rather than pulling it up. SpellInfoPanel has carried the id list and the position the
             // whole time with nothing calling either; the line is what the player weighs the power
@@ -1855,7 +1855,7 @@ namespace BakAgain.UI.Spells {
                         pool[(int)GameData.ActorAttribute.Health];
                     GameData.Resources.Character.ActorStat stamina =
                         pool[(int)GameData.ActorAttribute.Stamina];
-                    // CSPELL.C:1976-1977 prints mode 0 over mode 1, so the current figure carries
+                    // The original's UI_show_spell_info @0x6950f prints mode 0 over mode 1, so the current figure carries
                     // the caster's afflictions and the maximum is the plain stored pair — the same
                     // split the camp and inn table has. See PoolOf.
                     stage.Add(BodyElement(
@@ -1977,7 +1977,7 @@ namespace BakAgain.UI.Spells {
         /// </summary>
         /// <remarks>
         /// Three roles in priority order: the hovered position wins, then the affordable band, then
-        /// the untouched ring — CSPELL.C:2051-2060, redrawn every pass. Both the ring and the band
+        /// the untouched ring — the original's UI_SelectSpellCost @0x69718, redrawn every pass. Both the ring and the band
         /// mark their fifths (TASK-755).
         /// </remarks>
         private int IconAt(int position) {
@@ -2057,7 +2057,7 @@ namespace BakAgain.UI.Spells {
 
             // *** WHILE A POWER IS BEING CHOSEN, A CLICK ON EXIT DOES NOTHING. *** The original's
             // power loop reads only the ring, the click and Escape (UI_SelectSpellCost,
-            // CSPELL.C:2010-2079, no menupage_run), so only Escape closes there. Escape and the Exit
+            // The original's UI_SelectSpellCost @0x69718, no menu_pollInput), so only Escape closes there. Escape and the Exit
             // widget arrive here as the same action; the button edge tells the click apart
             // (TASK-1128 row 5).
             if (_sliderSpell >= 0 && !EnhancedApplied && _pointer != null
@@ -2177,7 +2177,7 @@ namespace BakAgain.UI.Spells {
         /// </remarks>
         public void SelectSchool(int school) {
             // *** WHILE A POWER IS BEING CHOSEN. *** The original's power loop reads only the ring and
-            // Escape (cspell_select_power, CSPELL.C:2056-2083), so a school button does nothing there.
+            // Escape (UI_SelectSpellCost, @0x69718 and gfx_WipeStripesFromCenter_ovr173 @0x69925), so a school button does nothing there.
             // The Enhanced screen lets the click cancel the cast and switch school (owner, 2026-10-18).
             if (_sliderSpell >= 0) {
                 if (!EnhancedApplied) {
@@ -2193,7 +2193,7 @@ namespace BakAgain.UI.Spells {
                 return;
             }
 
-            bool isASwitch = _school >= 0;   // the first school chosen is not (CSPELL.C:2332-2345)
+            bool isASwitch = _school >= 0;   // the first school chosen is not (UI_Cast_Spell @0x69a97)
             _morphFrom = _school;
             _school = school;
             LoadSchoolAsync(school, isASwitch).Forget();
@@ -2202,7 +2202,7 @@ namespace BakAgain.UI.Spells {
         /// <summary>
         /// One symbol pass: <see cref="GameData.Resources.Spells.SpellSymbolDisplay.FadePasses"/> waits of
         /// <see cref="GameData.Resources.Spells.SpellSymbolDisplay.FadePassTicks"/> IRQ0 interrupts each
-        /// (the countdown the routine sets is decremented per interrupt, TIMER.ASM).
+        /// (the countdown the routine sets is decremented per interrupt).
         /// </summary>
         private static double SymbolPassSeconds =>
             GameData.Resources.Spells.SpellSymbolDisplay.FadePasses *
@@ -2215,7 +2215,7 @@ namespace BakAgain.UI.Spells {
         /// <summary>The symbol set currently resident - one at a time, as the original keeps it.</summary>
         public SpellSymbolLayout Symbols { get; private set; }
 
-        /// <summary>27_MORPH, between the new symbols' load and the morph (CSPELL.C:2344-2346).</summary>
+        /// <summary>27_MORPH, between the new symbols' load and the morph (UI_Cast_Spell @0x69a97).</summary>
         private const int MorphCue = 27;
 
         private async UniTask LoadSchoolAsync(int school, bool isASwitch) {
@@ -2229,8 +2229,8 @@ namespace BakAgain.UI.Spells {
 
         private async UniTask LoadSchoolCoreAsync(int school, bool isASwitch) {
             // The old school's symbols stay on the ring for one symbol pass before anything changes:
-            // cspell_menu_animate_hilite(0x85, 1) runs over them BEFORE the free/load and the morph
-            // (CSPELL.C:2341-2348). Its pen never reaches SPELL.FNT's glyphs, so it reads as a hold.
+            // UI_drawSpellSymbols(0x85, 1) runs over them BEFORE the free/load and the morph
+            // (UI_Cast_Spell @0x69a97). Its pen never reaches SPELL.FNT's glyphs, so it reads as a hold.
             await UniTask.Delay(System.TimeSpan.FromSeconds(SymbolPassSeconds));
             if (this == null || !isActiveAndEnabled || _school != school) {
                 return;

@@ -91,7 +91,7 @@ namespace BakAgain.UI.InputCore {
             for (int i = 0; i < 10; i++) {
                 Digits[i] = Key("Hotkey " + DigitChar(i), "<Keyboard>/" + DigitChar(i));
             }
-            // SCREEN.C:114 polls keypad 5 and 0 with the left button and keypad + with the right.
+            // The original's getMouseOrKeyBoardClick @0x2ac56 polls keypad 5 and 0 with the left button and keypad + with the right.
             _selectKeys = Key("SelectKeys", "<Keyboard>/numpad5", "<Keyboard>/numpad0");
             _inspectKeys = Key("InspectKeys", "<Keyboard>/numpadPlus");
             _northUp = Key("MapNorthUp", "<Keyboard>/n");

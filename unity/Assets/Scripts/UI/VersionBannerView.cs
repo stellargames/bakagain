@@ -60,7 +60,7 @@ namespace BakAgain.UI {
             blocker.Add(strip);
 
             // Only a mouse button (or keypad 5/0/+, the same buttons) ends it — the wait is
-            // screen_input_poll_confirm_cancel (COMBAT.C:191); every other key is read and dropped.
+            // getMouseOrKeyBoardClick (getMouseClick @0x5f59a); every other key is read and dropped.
             var layer = new ActionLayer("version-banner", onActivate: null, onCancel: null,
                 skipActivates: false, onAccelerator: _ => true);
             stage.Add(blocker);

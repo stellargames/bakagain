@@ -5,7 +5,7 @@ namespace BakAgain.Audio {
 
     /// <summary>
     /// Plays the world's ambient sound effects — the Unity end of
-    /// <see cref="AmbientSound"/> (<c>audio_ambient_tick</c>).
+    /// <see cref="AmbientSound"/> (<c>audio_play_ambientSound</c>).
     /// </summary>
     /// <remarks>
     /// <b>The roll happens on the GAME clock, not per rendered frame.</b> The original rolls once per
@@ -42,7 +42,7 @@ namespace BakAgain.Audio {
 
         /// <summary>
         /// Stop every voice this driver started: the original's world-sound unload, which the cast
-        /// screen runs on opening (CSPELL.C:80-82 -> AUDIO.C:295-320, 403), stops a voice still
+        /// screen runs on opening (Load_spells @0x66700 -> the original's audio_unload_world_sounds @0x15603 and audio_unload_soundEffect @0x157e0), stops a voice still
         /// sounding (TASK-1128 row 4). A finished one is a no-op to stop.
         /// </summary>
         public void StopPlaying() {

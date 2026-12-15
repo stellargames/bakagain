@@ -67,7 +67,7 @@ namespace BakAgain.World.Encounters {
         /// <summary>
         /// Whether a queued visual has to finish before the arena slides anyone: Winds of Eortis
         /// flies its whirlwind to the victim's OLD cell and only then walks it back
-        /// (<c>world_rndr_ranged_attack_anim</c> before <c>cspell_actor_walk_steps</c>, CSPELL.C:653-668),
+        /// (<c>Combat_AnimateProjectileToTarget</c> before <c>Spell_KnockbackAlongDirection</c>, the original's Cast_Winds_of_Eortis @0x67526),
         /// while the rules have already moved it.
         /// </summary>
         public bool HoldsMovers => _holding > 0;
@@ -76,7 +76,7 @@ namespace BakAgain.World.Encounters {
 
         /// <summary>
         /// Whether a visual is queued or on screen. The original plays every effect inside the cast
-        /// (<c>cspell_invoke_effect</c>, CSPELL.C:786-870), so the fight hands the turn on only once
+        /// (<c>Spell_RunAnimationEffect</c>, @0x6782f and Cast_Black_Nimbus @0x67a82), so the fight hands the turn on only once
         /// this is false (TASK-1011).
         /// </summary>
         public bool Playing => _draining;
@@ -156,7 +156,7 @@ namespace BakAgain.World.Encounters {
             SpellVisualKind.WhirlwindFlight => FlyAsync(4, from, to, 100, grow: true),
             SpellVisualKind.HopBurst => HopBurstAsync(from, to),
             SpellVisualKind.Rebound => ReboundAsync(from, to),
-            // Nightfingers' stolen item: shape 5, target to caster, speed 0x78 (CSPELL.C:1104).
+            // Nightfingers' stolen item: shape 5, target to caster, speed 0x78 (Cast_Nightfingers @0x680ac).
             SpellVisualKind.StolenItemFlight => FlyAsync(5, from, to, 0x78),
             // A walker's zap names the walker; a fired diamond's names its cells and the shover.
             // A shot swallowed by crystal ground names its run; the walker's own zap does not.
@@ -170,7 +170,7 @@ namespace BakAgain.World.Encounters {
 
         // ------------------------------------------------------------------ palette flash
 
-        /// <summary><c>cspell_play_palette_flash</c> (CSPELL.C:336): red target, the world jumps 52 %
+        /// <summary><c>Spell_PlayHitPaletteFlash</c> (@0x66d33): red target, the world jumps 52 %
         /// toward the colour, holds 40 IRQ ticks, and fades back in 17 frames.</summary>
         private async UniTask PaletteFlashAsync(Combatant target, int colour) {
             Color c = PaletteColour(colour);
@@ -192,7 +192,7 @@ namespace BakAgain.World.Encounters {
 
         // ------------------------------------------------------------------ storm
 
-        /// <summary><c>cspell_storm_flash_sequence</c> (CSPELL.C:609): white target, static held,
+        /// <summary><c>Spell_PlayStormSequence</c> (@0x6741b): white target, static held,
         /// four frames of bolts each with a thunder and an RND(40)-tick gap, then a flash toward
         /// colour 3. The storm's cues play here so they land on their bolts.</summary>
         private async UniTask StormAsync(Combatant target) {
@@ -207,7 +207,7 @@ namespace BakAgain.World.Encounters {
             }
             sfx?.Stop(SpellEffectArmSound.StaticCue);
             // The Skyfire status stays on the target until the flash has faded (the arm removes it
-            // after cspell_storm_flash_sequence returns), so the bolts keep striking through the
+            // after Spell_PlayStormSequence returns), so the bolts keep striking through the
             // flash — seen in the original, where they outlast the four thunder frames.
             await PaletteFlashAsync(target, SpellVisuals.StormFlashColour);
             if (bolts != null) {
@@ -218,8 +218,8 @@ namespace BakAgain.World.Encounters {
         // ------------------------------------------------------------------ particles
 
         /// <summary>
-        /// A diamond shoved onto crystal ground (CMBTGRID.C:878-885): the short cine over the run it
-        /// lit, then <c>combatgrid_apply_tile_status_fx</c> (CMBTGRID.C:795) — cue 0x1d and a spark
+        /// A diamond shoved onto crystal ground (PushTrapElement @0x2ebd5): the short cine over the run it
+        /// lit, then <c>combatGrid_playTileFx</c> (@0x2e9e3) — cue 0x1d and a spark
         /// burst on its cell. The rules have already taken the diamond off, but the original draws it
         /// until the burst ends (seen in the original, 2026-10-26), so a stand-in holds its cell.
         /// </summary>
@@ -306,7 +306,7 @@ namespace BakAgain.World.Encounters {
             } while (burst.Step());
         }
 
-        /// <summary>The Rusalka's shove (CBTAIACT.C:160-166): once the shot lands, the victim is drawn
+        /// <summary>The Rusalka's shove (monster_rangedKnockbackElseCloseIn @0x6aa74): once the shot lands, the victim is drawn
         /// through knockbackFrame 1..<paramref name="ramps"/>, one redraw each.</summary>
         private async UniTask KnockbackSweepAsync(Combatant target, int ramps) {
             await UniTask.Delay(TimeSpan.FromSeconds(ProjectileFlight.Seconds));
@@ -329,7 +329,7 @@ namespace BakAgain.World.Encounters {
                     return;
                 }
                 if (orbit.RollZap()) {
-                    // A zap: the target flashes red and cue 4 plays (WORLDFX.C:196-205).
+                    // A zap: the target flashes red and cue 4 plays (vfx_drawRingPulseHalf_prePass @0x30384).
                     TintFor(target, TintRed, 2);
                     MenuSoundService.Instance?.Play(4);
                 }
@@ -338,9 +338,9 @@ namespace BakAgain.World.Encounters {
             } while (orbit.Step());
         }
 
-        /// <summary>Mind Melt (CSPELL.C:828): logostar; the target shakes 10..24 frames (the blast
+        /// <summary>Mind Melt (Spell_RunAnimationEffect @0x6782f): logostar; the target shakes 10..24 frames (the blast
         /// swaps its status list to spell 0x13, Wrath of Killian, whose arm is the shake —
-        /// WORLDFX.C:97); a ring; thunder and a flash; a cut-short second thunder; a second blast.</summary>
+        /// the original's vfx_playActorPoseThenExpandingSparkSweep @0x3015a); a ring; thunder and a flash; a cut-short second thunder; a second blast.</summary>
         private async UniTask ParticleBlastAsync(Combatant target, int colour) {
             MenuSoundService sfx = MenuSoundService.Instance;
             sfx?.Play(SpellEffectArmSound.LogostarCue);
@@ -357,7 +357,7 @@ namespace BakAgain.World.Encounters {
             await OrbitAsync(target, SpellParticles.Orbit.Blast(Rnd), colour);
         }
 
-        /// <summary>The held-tile shake (CACTOR.C:964-970) for a number of frames, re-finding the
+        /// <summary>The held-tile shake (combat_actor_rndr_stat_vfx_pre? @0x5d5ad) for a number of frames, re-finding the
         /// sprite each frame so a redraw mid-shake does not strand it off its cell.</summary>
         private async UniTask ShakeAsync(Combatant target, int frames) {
             Transform last = null;
@@ -383,7 +383,7 @@ namespace BakAgain.World.Encounters {
 
         // ------------------------------------------------------------------ sprite effects
 
-        /// <summary>Final Rest (CSPELL.C:628): the sprite slides down through the floor. The floor
+        /// <summary>Final Rest (Spell_RunVfxUntilDone @0x67489): the sprite slides down through the floor. The floor
         /// writes depth, so the part below ground is hidden without the original's clip.</summary>
         private async UniTask SinkAsync(Combatant target) {
             // The kill has already happened in the rules; wait for the redraw to put up the body.
@@ -402,7 +402,7 @@ namespace BakAgain.World.Encounters {
             }
         }
 
-        /// <summary>Winds of Eortis on an immune target (CSPELL.C:824, WORLDFX.C:256): the whirlwind
+        /// <summary>Winds of Eortis on an immune target (Spell_RunAnimationEffect @0x6782f, the original's vfx_drawActorGroundSpriteRandomlyFlipped @0x306bd): the whirlwind
         /// (COMBAT.TBL 4) spins on it for 100 frames, flipping at random.</summary>
         private async UniTask WhirlwindAsync(Combatant target) {
             GameObject wind = await _buildEffect(4, _root());
@@ -424,7 +424,7 @@ namespace BakAgain.World.Encounters {
             }
         }
 
-        /// <summary>Evil Seek, one hop (CSPELL.C:456): shapes 5, 3, 3 fly at random speeds, then two
+        /// <summary>Evil Seek, one hop (Spell_PlayProjectileBurst @0x66ffa): shapes 5, 3, 3 fly at random speeds, then two
         /// white/red flickers.</summary>
         private async UniTask HopBurstAsync(Combatant from, Combatant to) {
             await FlyAsync(5, from, to, 200 + Rnd(200));
@@ -438,7 +438,7 @@ namespace BakAgain.World.Encounters {
             }
         }
 
-        /// <summary>Strength Drain (CSPELL.C:441): shape 0x26 rolls out, the target turns white, and
+        /// <summary>Strength Drain (Spell_AnimateDrainRoundTrip @0x66f98): shape 0x26 rolls out, the target turns white, and
         /// it rolls back.</summary>
         private async UniTask ReboundAsync(Combatant caster, Combatant target) {
             await FlyAsync(0x26, caster, target, 100);
@@ -449,12 +449,12 @@ namespace BakAgain.World.Encounters {
         }
 
         /// <summary>
-        /// Crystal ground discharging (CACTOR.C:1078, WORLDFX.C:539): ten frames of the walker in
+        /// Crystal ground discharging (combat_actor_play_short_cine @0x5d8f6, the original's grid_drawTileFeatureEdge @0x30f4e): ten frames of the walker in
         /// white with the run crackling at z=235 in pen 0xAF, and a zap per frame. The rules sounded
         /// the first zap. Each tile draws its half-segments through its centre, the end tiles only
         /// their inner half, and only a MIDDLE tile's centre is jittered, ±200 across the run, anew
-        /// every frame (<c>worldfx_draw_path_segment</c>'s shapes 1/2/0) — so the ends stay level.
-        /// A fired diamond's cine (CMBTGRID.C:880) is the same with no walker to flash.
+        /// every frame (<c>grid_drawTileFeatureEdge</c>'s shapes 1/2/0) — so the ends stay level.
+        /// A fired diamond's cine (PushTrapElement @0x2ebd5) is the same with no walker to flash.
         /// </summary>
         /// <param name="run">The run's cell centres, in order.</param>
         private async UniTask CrystalZapAsync(Combatant walker, IReadOnlyList<Vector3> run) {
@@ -495,7 +495,7 @@ namespace BakAgain.World.Encounters {
         }
 
         /// <summary>A COMBAT.TBL shape flying between two combatants at the original's speed, in
-        /// world units per combat frame (<c>world_rndr_ranged_attack_anim</c>, WORLDHIT.C:585).</summary>
+        /// world units per combat frame (<c>Combat_AnimateProjectileToTarget</c>, @0x2236d).</summary>
         /// <param name="grow">Shape 4's rule: a quarter size for the first quarter of the flight,
         /// then growing to full, rising out of the ground as it does.</param>
         private async UniTask FlyAsync(int shape, Combatant from, Combatant to, int speed, bool grow = false) {
@@ -537,7 +537,7 @@ namespace BakAgain.World.Encounters {
             return vfx;
         }
 
-        /// <summary><c>cspell_flash_actor_status_effect</c> (CSPELL.C:1039): the look for a few frames, then gone.</summary>
+        /// <summary><c>ApplyOneShotSpellEffect</c> (@0x67fce): the look for a few frames, then gone.</summary>
         private async UniTask StatusFlashAsync(Combatant target, LingeringVisual look, int frames) {
             LingeringSpellVfx flash = Follow(target, look);
             try {
@@ -564,7 +564,7 @@ namespace BakAgain.World.Encounters {
         internal static readonly Color TintGreen = new(0.25f, 1f, 0.3f, 0.55f);
 
         /// <summary>
-        /// Enhanced's hit flash by recoil index: <c>index % 5</c> (WORLDRND.C:209) is red, green, white, blue, 0 none.
+        /// Enhanced's hit flash by recoil index: <c>index % 5</c> (renderSprite2 @0x23031) is red, green, white, blue, 0 none.
         /// Fixed colours of its own, matched by eye and fit to Classic's flashes (TASK-1167).
         /// </summary>
         internal static Color HitFlash(int rung) => (rung % 5) switch {
@@ -576,7 +576,7 @@ namespace BakAgain.World.Encounters {
         };
 
         /// <summary>The four remap tables a pose or halo picks — RED/GREEN/WHITE/BLUE.RMP
-        /// (COMBAT.C:174-189): 1 red, 2 green, 3 white, 4 blue.</summary>
+        /// (LoadColorRMPs @0x5f4d7): 1 red, 2 green, 3 white, 4 blue.</summary>
         internal static Color RemapTint(int remap) => remap switch {
             1 => TintRed, 2 => TintGreen, 4 => TintBlue, _ => TintWhite,
         };
@@ -673,7 +673,7 @@ namespace BakAgain.World.Encounters {
                     PendingTints.Remove(r);
                 }
             }
-            // One tint per combatant, the newest showing, ended with the sequence (CSPELL.C:470-483):
+            // One tint per combatant, the newest showing, ended with the sequence (Spell_PlayProjectileBurst @0x66ffa):
             // an earlier timer must not take a later tint off.
             if (last) {
                 EndSpellTint(r);
@@ -704,7 +704,7 @@ namespace BakAgain.World.Encounters {
     }
 
     /// <summary>
-    /// A lingering spell's per-frame look on one sprite — the <c>CACTOR.C:903-1076</c> arms: bolts,
+    /// A lingering spell's per-frame look on one sprite — the original's <c>combat_actor_rndr_stat_vfx_pre?</c> @0x5d5ad and <c>combat_actor_render_status_vfx?</c> @0x5d7cc arms: bolts,
     /// the wire box, twinkles, a halo, and the held-tile shake. Rebuilt with the arena.
     /// </summary>
     public sealed class LingeringSpellVfx : MonoBehaviour {
@@ -742,7 +742,7 @@ namespace BakAgain.World.Encounters {
             }
             if (look.Kind == LingeringVisualKind.Halo) {
                 // The original blits the sprite enlarged through a remap table and then the sprite
-                // over it (WORLDFX.C:519), so the colour shows only round the edges. A soft glow
+                // over it (vfx_drawSpriteWithHaloAndHitTint @0x30ebc), so the colour shows only round the edges. A soft glow
                 // placed just behind the sprite does the same: the sprite's depth hides its middle.
                 _halo = new GlowCloud(transform.parent, "Halo");
                 Color tint = SpellVfx.RemapTint(_look.Colour, _palette);
@@ -792,7 +792,7 @@ namespace BakAgain.World.Encounters {
             }
         }
 
-        /// <summary>CACTOR.C:964-970: X += RND(3), Y -= RND2(2) screen px — about 12 world units a px.</summary>
+        /// <summary>The original's combat_actor_rndr_stat_vfx_pre? @0x5d5ad: X += RND(3), Y -= RND2(2) screen px — about 12 world units a px.</summary>
         public static Vector3 ShakeOffset() => new(Rnd(3) * 0.12f, -Rnd(2) * 0.12f, 0f);
 
         private Color Pen(int index) =>
@@ -823,7 +823,7 @@ namespace BakAgain.World.Encounters {
             EnsureLines(3);
             Camera cam = _camera?.Invoke();
             Vector3 right = cam != null ? cam.transform.right : Vector3.right;
-            // The original draws bolts both behind and in FRONT of the sprite (CACTOR.C:939, 1063);
+            // The original draws bolts both behind and in FRONT of the sprite (combat_actor_rndr_stat_vfx_pre? @0x5d5ad and combat_actor_render_status_vfx? @0x5d7cc);
             // at the sprite's own depth the sprite hides the bolt's root, so pull it toward the eye.
             Vector3 front = cam != null ? -cam.transform.forward * 0.3f : Vector3.zero;
             // The original's bolt climbs from its chest base to the top of the screen in 10 px rises,

@@ -86,14 +86,14 @@ namespace BakAgain.Combat {
         private void MarkHit(Combatant struck, bool landed, int dealt,
             int remapIndex = HitReaction.BlowRemap) {
             if (struck == null || !landed) {
-                return;   // apply_damage returned before the float (COMBAT.C:330-350)
+                return;   // apply_damage returned before the float (applyDamageToActor @0x5f852)
             }
             if (dealt <= 0) {
-                struck.DamageFloat = 0;   // "miss", and no CAF_KNOCKBACK (COMBAT.C:386-389)
+                struck.DamageFloat = 0;   // "miss", and no CAF_KNOCKBACK (applyDamageToActor @0x5f852)
                 StampFloat(struck);
                 return;
             }
-            // The floating number (COMBAT.C:382-385): the damage when it is under 1000, else nothing.
+            // The floating number (applyDamageToActor @0x5f852): the damage when it is under 1000, else nothing.
             struck.DamageFloat = dealt < 1000 ? dealt : (int?)null;
             StampFloat(struck);
             (CombatantFlags flags, int timer, int remap) =
@@ -284,7 +284,7 @@ namespace BakAgain.Combat {
 
         private bool _partyHasTheDrop;
 
-        /// <summary>The event a trap fight sets on entry (<c>gstate_event_write(0x27, 1)</c>).</summary>
+        /// <summary>The event a trap fight sets on entry (<c>SetValue(0x27, 1)</c>).</summary>
         public const int TrapFightEventId = 0x27;
 
         public CombatEncounter Enter(IReadOnlyList<Combatant> enemies, TrapPuzzle puzzle = null) {
@@ -306,7 +306,7 @@ namespace BakAgain.Combat {
                     : (int?)null,
                 EscapeAllowed = puzzle?.AllowsRetreat ?? true,
             };
-            // COMBAT.C:1404-1406: a grid with an exit writes event 0x27 on entry. No shipped dialog
+            // The original's enterCombatGrid @0x61315: a grid with an exit writes event 0x27 on entry. No shipped dialog
             // or routine reads it; it is kept so a save made after a trap fight matches (trap audit S1).
             if (encounter.HasObjective) {
                 _session?.SetGlobalFlag(TrapFightEventId, true);
@@ -328,7 +328,7 @@ namespace BakAgain.Combat {
             }
 
             PlaceCombatants(encounter, puzzle);
-            // The party with its back to the camera, the enemies facing it (COMBAT.C:131-150).
+            // The party with its back to the camera, the enemies facing it (combat_arena_mode_enter @0x5f2c0).
             encounter.DeployFacings();
             encounter.BeginRound();
             Log.Round = 1;
@@ -386,7 +386,7 @@ namespace BakAgain.Combat {
                         Stamina = StatValue(stats, ActorAttribute.Stamina),
                         Speed = StatValue(stats, ActorAttribute.Speed),
                         // *** A SAVED CORPSE IS FIELDED DEAD (TASK-1061). *** The original copies the
-                        // whole saved CombatantState into the arena (CBENC.C:78-79), so an enemy killed
+                        // whole saved CombatantState into the arena (combatenc_load_encounter_actors @0x6306d), so an enemy killed
                         // in an earlier attempt keeps CAF_DEAD: inert, and not needed for the win.
                         // The rest of the saved flags come with it: an enemy that was running or
                         // poisoned when the party fled still is (TASK-1221).
@@ -394,9 +394,9 @@ namespace BakAgain.Combat {
                             | (savedDead ? CombatantFlags.Dead : CombatantFlags.None),
                         // *** ITS FALL WAS SHOWN IN THE EARLIER ATTEMPT (TASK-1181). *** The original never
                         // replays it: entry sets a dead enemy's anim to the death run's LAST frame
-                        // (COMBAT.C:143-144, CACTOR.C:1962-1963, 1883-1885), and outside a trap grid it is
-                        // neither placed nor registered as a body (CACTOR.C:145-156), so nothing draws it
-                        // (CACTOR.C:1305-1320, 1346-1372). Shown + no death outcome = not drawn here either.
+                        // (combat_arena_mode_enter @0x5f2c0, the original's combat_actor_anim_spr1_alt @0x5ef2d and startCreatureBitmapAnimation @0x5ec23), and outside a trap grid it is
+                        // neither placed nor registered as a body (combat_actor_place_on_free_tile @0x5c3f4), so nothing draws it
+                        // (combat_actor_redraw_at_tile @0x5ddea and renderCombatGridScene @0x5dea8). Shown + no death outcome = not drawn here either.
                         DeathShown = savedDead,
                         // The rows this actor walks, as rolled for it (TASK-528).
                         AiPatterns = _session.AiPatternsOf(actorSlot),
@@ -427,13 +427,13 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// A summoning SPELL — <c>cspell_resolve_cast</c>'s kind-6 arm: the creature, then the bill.
+        /// A summoning SPELL — <c>Cast_Spell</c>'s kind-6 arm: the creature, then the bill.
         /// </summary>
         /// <remarks>
-        /// <b>A summon spell is still a cast.</b> The original reaches <c>cspell_summon_monster</c>
-        /// from inside <c>cspell_resolve_cast</c> (CSPELL.C:1329), whose kind-5/6/8 tail then bills the
-        /// caster through <c>cspell_apply_damage_armor_wear</c> (CSPELL.C:1536), and the arena clears
-        /// <c>CAF_READY</c> straight after (COMBAT.C:2426). Placing the creature through
+        /// <b>A summon spell is still a cast.</b> The original reaches <c>combat_summon_creature</c>
+        /// from inside <c>Cast_Spell</c> (@0x6850c), whose kind-5/6/8 tail then bills the
+        /// caster through <c>Spell_ChargeCasterForCast</c> (Cast_Spell @0x6850c), and the arena clears
+        /// <c>CAF_READY</c> straight after (combat_arena_resolve_menu_action @0x626ca). Placing the creature through
         /// <see cref="Summon"/> alone — which the ITEM path rightly does, the item having been spent —
         /// made the spell free. The caster is billed even if the field is full, because the original's
         /// tail runs whether or not the append succeeded.
@@ -450,7 +450,7 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// Put a conjured creature on the grid — <c>cspell_summon_monster</c>'s spawn half.
+        /// Put a conjured creature on the grid — <c>combat_summon_creature</c>'s spawn half.
         /// </summary>
         /// <param name="creatureType">The creature class to conjure.</param>
         /// <param name="x">Grid cell.</param>
@@ -543,7 +543,7 @@ namespace BakAgain.Combat {
                 Stamina = StatValue(stats, ActorAttribute.Stamina),
                 Speed = StatValue(stats, ActorAttribute.Speed),
                 Flags = MonsterSummon.InitialFlags,
-                // MONSTAT.C:72-80 rolls the three rows right after the stats, overwriting the summon's 1s.
+                // The original's resource_load_monstXX_dat @0x6a3b2 rolls the three rows right after the stats, overwriting the summon's 1s.
                 AiPatterns = (
                     GameData.Resources.Monster.MonsterStatRoll.RollOne(template.SpellcastPattern.Min, template.SpellcastPattern.Max, roll),
                     GameData.Resources.Monster.MonsterStatRoll.RollOne(template.CrossbowPattern.Min, template.CrossbowPattern.Max, roll),
@@ -552,10 +552,10 @@ namespace BakAgain.Combat {
 
             _enemyStats[summon] = stats;
 
-            // *** A SUMMON FIGHTS FOR THE PARTY. *** cspell_summon_monster builds its actor with
-            // combat_actor_party_add, which appends to g_combat_actors_A — and A is the party's
-            // side: combat_arena_enter assigns Active = A and Other = B (COMBAT.C:125-130),
-            // combatenc_is_encounter_actor scans OTHER, and the sprite index splits A from B at
+            // *** A SUMMON FIGHTS FOR THE PARTY. *** combat_summon_creature builds its actor with
+            // combat_actor_slot_append, which appends to g_combat_actors_A — and A is the party's
+            // side: combat_arena_enter assigns Active = A and Other = B (combat_arena_mode_enter @0x5f2c0),
+            // IsActorInActorTable scans OTHER, and the sprite index splits A from B at
             // 100, the enemy-roster base. It joined the enemies here, so every conjured creature
             // fought the party that called it. See TASK-268.
             //
@@ -565,7 +565,7 @@ namespace BakAgain.Combat {
             Encounter.Party.Add(summon);
 
             // *** THE TILE MUST BE MARKED, OR THE NEXT SUMMON STANDS ON THIS ONE. ***
-            // cspell_summon_monster ends with combatgrid_tile_set_word(gridX, gridY, actor), which
+            // combat_summon_creature ends with place_on_combat_grid(gridX, gridY, actor), which
             // is what makes the cell occupied. Without it SummonPlacement.Accepts keeps answering
             // yes for a cell that already has a creature on it — found by driving the Horn of Algon
             // Kokoon, whose ONE use is two placements: both conjured creatures landed on the same
@@ -581,7 +581,7 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// Dannon's Delusions' decoy — <c>cspell_summon_actor</c> (CSPELL.C:752): a helpless copy of
+        /// Dannon's Delusions' decoy — <c>combat_summon_decoy</c> (@0x676f7): a helpless copy of
         /// <paramref name="copyOf"/> that stands on the field until its spell runs out.
         /// </summary>
         /// <remarks>
@@ -619,7 +619,7 @@ namespace BakAgain.Combat {
         /// <remarks>
         /// <b>On the party's SIDE without being one of the party's CHARACTERS</b> — which is what
         /// <see cref="Summon"/> builds and nothing else does. The original has the same
-        /// discriminator by construction: <c>combat_actor_party_add</c> appends to
+        /// discriminator by construction: <c>combat_actor_slot_append</c> appends to
         /// <c>g_combat_actors_A</c> with no roster slot, and every other occupant of that array is a
         /// real party member.
         ///
@@ -679,7 +679,7 @@ namespace BakAgain.Combat {
         /// </summary>
         /// <param name="peek">True for the Enhanced HUD's and forecast's reads: the stats are read without
         /// writing the cached byte or freeing lapsed modifiers. False for the Classic turn-start refresh,
-        /// which is the original's own <c>stat_actor_get</c>.</param>
+        /// which is the original's own <c>GetAttributeFromActor</c>.</param>
         private (CombatCapability.ShootRefusal Shoot, CombatCapability.CastRefusal Cast) RefusalsFor(
             Combatant actor, bool peek = false) {
             if (actor == null || Encounter == null) {
@@ -828,7 +828,7 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// What the SHOOT menu's parchment says for one cursor position —
-        /// <c>combat_arena_draw_tgt_info_panel</c> (COMBAT.C:1152).
+        /// <c>combat_arena_draw_tgt_info_panel</c> (@0x60c23).
         /// </summary>
         /// <param name="acting">Whoever is taking the shot.</param>
         /// <param name="target">What the cursor is over, or null.</param>
@@ -838,12 +838,12 @@ namespace BakAgain.Combat {
         /// <param name="selectedKind">The kind actually chosen, which is what the numbers describe.</param>
         /// <remarks>
         /// <b>The accuracy is the shot's own, computed the same way <see cref="ResolveShot"/> does</b>
-        /// — the original calls one <c>combatenc_compute_hit_chance</c> for both, so a panel with a
+        /// — the original calls one <c>calculateRangedHitChance</c> for both, so a panel with a
         /// formula of its own would drift from the roll it is advertising. Only the 2%% floor is the
         /// panel's, and it is applied to the printed number rather than to the chance.
         ///
         /// <para><b>The terrain gate is not modelled.</b> The original also clears the target unless
-        /// its tile passes <c>combatgrid_tile_has_terr_bit2</c>; nothing on our side carries that
+        /// its tile passes <c>combatGrid_hasLineOfFireToActor</c>; nothing on our side carries that
         /// bit, so the panel here reports on a target the original might have refused. Stated rather
         /// than quietly dropped — <see cref="ShootTargetPanel.ShowsTargetStats"/> takes it as a
         /// parameter so the gate reappears the day the terrain flags land.</para>
@@ -854,8 +854,8 @@ namespace BakAgain.Combat {
         /// </remarks>
         /// <summary>
         /// The accuracy and damage the spell panel rates a target at — the cast's own two
-        /// calculations (<c>combatenc_compute_hit_chance</c> with the casting skill and
-        /// <c>cspell_compute_effect_magnitude</c>), so the panel cannot advertise a different roll.
+        /// calculations (<c>calculateRangedHitChance</c> with the casting skill and
+        /// <c>Spell_CalcEffectMagnitude</c>), so the panel cannot advertise a different roll.
         /// </summary>
         public (int Accuracy, int Damage) SpellTargetStats(
             Combatant acting, Combatant target, Spell spell, int spellId, int power) {
@@ -934,7 +934,7 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// The acting character's name and four stats — <c>combat_actor_draw_stats_panel</c>.
+        /// The acting character's name and four stats — <c>UI_show_healthStaminaSpeedStrength</c>.
         /// </summary>
         /// <returns>Null for anyone the original would not draw: a monster, or a combatant with no
         /// stat block.</returns>
@@ -965,7 +965,7 @@ namespace BakAgain.Combat {
 
             var values = new System.Collections.Generic.List<int>();
             foreach ((ActorAttribute attribute, string _) in ActorStatsPanel.Rows) {
-                // Every read in the original goes through stat_actor_get, the panel's included, so
+                // Every read in the original goes through GetAttributeFromActor, the panel's included, so
                 // the HUD shows what the rolls use: a hurt member reads low here too.
                 values.Add(CombatStat(actor, attribute));
             }
@@ -997,8 +997,8 @@ namespace BakAgain.Combat {
             foreach ((CombatAssessment.Row row, int value, int x, int y) in CombatAssessment.Reveal(
                          rows,
                          CombatStat(inspector, CombatAssessment.RollAttribute),
-                         // The pools are the combatant's own, which damage lowers (stat_actor_get on the
-                         // combatant, CBENC.C:320-325); an enemy's stat table is its roster template.
+                         // The pools are the combatant's own, which damage lowers (GetAttributeFromActor on the
+                         // combatant, the original's UI_assessOpponent @0x63721); an enemy's stat table is its roster template.
                          attribute => attribute switch {
                              ActorAttribute.Health => target.Health,
                              ActorAttribute.Stamina => target.Stamina,
@@ -1174,7 +1174,7 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// The player's melee — <c>combat_arena_resolve_menu_action</c> case 0 (COMBAT.C:2344).
+        /// The player's melee — <c>combat_arena_resolve_menu_action</c> case 0 (@0x626ca).
         /// </summary>
         /// <param name="attack">
         /// <see cref="CombatActionDispatch.MeleeAttack.Thrust"/> for a left click,
@@ -1221,7 +1221,7 @@ namespace BakAgain.Combat {
             }
 
             if (!adjacent) {
-                // CACTOR.C:1742: the approach records its defender before it paths, and a failed step
+                // The original's combat_actor_melee_approach @0x5ea16: the approach records its defender before it paths, and a failed step
                 // leaves it recorded (TASK-540).
                 acting.Target = target;
                 if (!StepIntoContact(acting, target)) {
@@ -1332,14 +1332,14 @@ namespace BakAgain.Combat {
             MoveTo(acting, endX, endY);
 
             // *** A REFUSED MOVE COSTS NOTHING. *** The original gates the whole arm on
-            // `combatgrid_cursor_tile_movable()` (COMBAT.C:2324) and only clears CAF_READY — and
+            // `CombatGrid_IsCellFlagged()` (combat_arena_resolve_menu_action @0x626ca) and only clears CAF_READY — and
             // the target — INSIDE it; the else branch just drops back to the idle state. Clearing
             // Ready unconditionally spends the turn on a click that moved nobody, which from the
             // player's side is indistinguishable from a broken control: measured in a live fight,
             // a speed-4 actor at (2,2) clicking (2,6), exactly four cells, reported success,
             // consumed the turn and stood still. Four such clicks deadlocked the whole encounter.
             // A refused SHOVE is not that: the cell was movable, so the arm ran and spent the turn
-            // (COMBAT.C:2324-2333 around CMBTAI.C:134-137; seen in the original, TASK-1244).
+            // (combat_arena_resolve_menu_action @0x626ca around the original's moveCombatActorTowardTarget @0x64bc1; seen in the original, TASK-1244).
             if (endX == startX && endY == startY && !refusedShove) {
                 return false;
             }
@@ -1374,7 +1374,7 @@ namespace BakAgain.Combat {
         private List<(int X, int Y)> ShortestMove(Combatant actor, int x, int y) =>
             CombatWalk.ShortestPath(Grid, actor.X, actor.Y, x, y, actor.Speed);
 
-        // The approach gets the original's one extra step (g_acting_actor_speed++, CACTOR.C:1744).
+        // The approach gets the original's one extra step (g_acting_actor_speed++, the original's combat_actor_melee_approach @0x5ea16).
         private List<(int X, int Y)> ShortestThrust(Combatant actor, Combatant target) =>
             CombatWalk.ShortestApproach(Grid, actor.X, actor.Y, target.X, target.Y, actor.Speed + 1);
 
@@ -1644,7 +1644,7 @@ namespace BakAgain.Combat {
         /// <see cref="CombatWalk.MeleeApproach"/>: the walk aims at one of the target's orthogonal
         /// neighbours, not at the target's cell (TASK-970). <b>Arriving is not re-checked.</b>
         /// <c>combat_actor_melee_approach</c> answers 1 once a neighbour had a route, and the thrust
-        /// follows (COMBAT.C:2354-2360) — <c>combat_arena_resolve_melee_swing</c> tests no adjacency.
+        /// follows (combat_arena_resolve_menu_action @0x626ca) — <c>resolveThrustAttack</c> tests no adjacency.
         /// </remarks>
         private bool StepIntoContact(Combatant mover, Combatant target) {
             int startX = mover.X;
@@ -1675,7 +1675,7 @@ namespace BakAgain.Combat {
             MoveTo(mover, endX, endY);
 
             // The original's arm after the approach: a combatant the walk killed does not strike
-            // (COMBAT.C:2355); ThrustSurvivesTheApproach is that test.
+            // (combat_arena_resolve_menu_action @0x626ca); ThrustSurvivesTheApproach is that test.
             return true;
         }
 
@@ -1684,14 +1684,14 @@ namespace BakAgain.Combat {
         /// </summary>
         /// <remarks>
         /// <b>A monster has a pack, and it is the container its corpse is looted from.</b> The original
-        /// binds every enemy's <c>actor_record</c> to <c>actorspawn_objfixed(100, slot, encounter)</c>
-        /// (CBENC.C:102), and every gear lookup — quarrels, the crossbow, armour, wear — reads that
+        /// binds every enemy's <c>actor_record</c> to <c>GetContainerAtLocation(100, slot, encounter)</c>
+        /// (combatenc_load_encounter_actors @0x6306d), and every gear lookup — quarrels, the crossbow, armour, wear — reads that
         /// record whoever the actor is. This used to answer only for the party, so no monster ever
         /// had a quarrel to fire (TASK-502). A summon or decoy has no roster slot, and no pack.
         /// </remarks>
         /// <summary>
         /// Whether this combatant knows the spell — the <c>spellsKnown</c> bit that closes
-        /// <c>cspell_check_castable</c> (CSPELL.C) for every actor, creature or party member.
+        /// <c>CanSpellBeCast</c> for every actor, creature or party member.
         /// </summary>
         /// <remarks>
         /// A creature's words come from its roster record, the same 95 bytes its stats do: entry 306's
@@ -1710,12 +1710,12 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// What this combatant can put behind a spell, or -1 when it can cast nothing at all — the
-        /// power arm of <c>cspell_check_castable</c> (CSPELL.C:1579-1597).
+        /// power arm of <c>CanSpellBeCast</c> (@0x68c46).
         /// </summary>
         /// <remarks>
         /// <b>In chapter 8 nobody casts without an equipped Crystal Staff, creature or party
         /// member</b>, and the staff's charge caps the pool. The AI's spell picker reaches the same
-        /// check (<c>cspell_ai_pick_castable_spell</c>, CSPELL.C:289), which is why Timirianya's
+        /// check (<c>monster_selectSpellToCast</c>, @0x66c20), which is why Timirianya's
         /// Pantathians, who carry nothing, never cast there.
         /// </remarks>
         public int CastingBudget(Combatant c) {
@@ -1801,7 +1801,7 @@ namespace BakAgain.Combat {
         /// resolved is the runtime's business, not the menu's.
         ///
         /// <para>The recovery is applied through <see cref="StatEngine.ModifyHealthPool"/>, the same
-        /// path <c>stat_combatant_modify</c>'s combo attribute takes elsewhere, and is capped at
+        /// path <c>ChangeAttributeValue</c>'s combo attribute takes elsewhere, and is capped at
         /// <see cref="RestAction.HealCapPercent"/> — resting never heals to full.</para>
         ///
         /// <para><b>A monster rests AND recovers.</b> It used to get the flag and the spent turn with
@@ -1831,7 +1831,7 @@ namespace BakAgain.Combat {
 
             // *** THE GATE IS THE CHARACTER'S CONDITIONS, AND RestAction ALREADY COMPUTES IT. ***
             // My earlier comment here called it "six skill-train bytes on its aSkillTrainRate row",
-            // which is what canassa's expression LOOKS like and is not what it reads: the base+
+            // which is what the expression LOOKS like and is not what it reads: the base+
             // displacement runs past that 12-byte array into abActorStatusRanks, the per-character
             // row of seven condition ranks. RestAction.RecoveryAllowed had established that on
             // 2026-08-22 and had no caller — so resting healed a poisoned, plagued or starving
@@ -1921,8 +1921,8 @@ namespace BakAgain.Combat {
             if (result.Ticked) {
                 CommitAbsorb(actor, result.AbsorbPool);
             }
-            // apply_damage with knockback 2 (COMBAT.C:209): the tick floats and flinches like a blow,
-            // through remap 2, and an emptied health bar dies there (COMBAT.C:377-409). A shield that
+            // apply_damage with knockback 2 (combat_arena_actor_poison_tick @0x5f5be): the tick floats and flinches like a blow,
+            // through remap 2, and an emptied health bar dies there (applyDamageToActor @0x5f852). A shield that
             // soaked it all, or an immune class, returned before the float.
             MarkHit(actor,
                 result.Ticked && !result.AbsorbPool.HasValue && actor.ClassId != CombatEncounter.AlwaysActsClassId,
@@ -1971,11 +1971,11 @@ namespace BakAgain.Combat {
         /// </summary>
         /// <remarks>
         /// <b>Only some deaths persist, and the three gates are all in the original.</b>
-        /// <c>combat_arena_actor_die</c> ends with
+        /// <c>handleActorDeath</c> ends with
         /// <code>
         /// if (removed)
         ///     for (i = 0; i &lt; g_combat_count_B; i++)
-        ///         if (&amp;g_combat_actors_B[i] == actor) { rgnenc_persist_actor_removed(g_encounter_id, i); return; }
+        ///         if (&amp;g_combat_actors_B[i] == actor) { rgnEnc_clearSlotObject(g_encounter_id, i); return; }
         /// </code>
         /// so:
         /// <list type="number">
@@ -1986,7 +1986,7 @@ namespace BakAgain.Combat {
         ///     one and never reaches the call, which is why a fallen companion is not stamped
         ///     "removed" into an encounter's roster.</item>
         ///   <item><b>The encounter must have a record slot.</b>
-        ///     <c>rgnenc_persist_actor_removed</c> scans the chunk's record-id list and returns
+        ///     <c>rgnEnc_clearSlotObject</c> scans the chunk's record-id list and returns
         ///     without writing when the id is absent — the sixth encounter in a chunk has no
         ///     entry.</item>
         /// </list>
@@ -2022,7 +2022,7 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// Writes every surviving enemy back onto the world at the tile it finished the fight on —
-        /// <c>combat_actor_deploy_encounter</c> (CACTOR.C:343).
+        /// <c>combat_actor_deploy_encounter</c> (@0x5c845).
         /// </summary>
         /// <param name="cellSize">The arena's grid cell size (<c>START.DAT</c>).</param>
         /// <param name="underground">
@@ -2032,12 +2032,12 @@ namespace BakAgain.Combat {
         /// </param>
         /// <remarks>
         /// <b>The original's name says "deploy" and it deploys nothing.</b> It runs at fight END,
-        /// from <c>combat_arena_finalize_round</c>, and is the counterpart to
+        /// from <c>combat_arena_finalize_round?</c>, and is the counterpart to
         /// <see cref="PersistRemoval"/>: that one records the dead that vanish, this one records where each BODY
         /// lies (TASK-534: 'visible' is the body list, not the living, which TASK-239 had inverted).
         ///
         /// <para><b>THE POSE IS AN OFFSET FROM THE PARTY'S TILE, NOT A WORLD POSITION.</b>
-        /// <c>combatgrid_tile_to_world_rotated</c> (CMBTGRID.C:486) ends by subtracting
+        /// <c>arena_cellToWorldOffset</c> (@0x2e138) ends by subtracting
         /// <c>(camera / 64000) * 64000</c> — the camera's tile origin — and that is the frame
         /// <see cref="GameData.Resources.World.EncounterActorPlacement"/> reads it back in. Storing
         /// an absolute position would put every survivor a whole tile out, and only in zones whose
@@ -2059,8 +2059,8 @@ namespace BakAgain.Combat {
         /// fighting the party and wrong only by however far it had itself turned.</para>
         /// </remarks>
         /// <summary>
-        /// A survivor's recovery since its encounter was last fought — <c>combatenc_pty_load_chap_state</c>
-        /// (CBENC.C:79-84): the hours since, in 8.8, onto the combined pool, capped at full.
+        /// A survivor's recovery since its encounter was last fought — <c>combatenc_load_encounter_actors</c>
+        /// (combatenc_load_encounter_actors @0x6306d): the hours since, in 8.8, onto the combined pool, capped at full.
         /// </summary>
         /// <remarks>
         /// Applied to the roster actor's own stats, as the original applies it to the loaded combatant
@@ -2102,7 +2102,7 @@ namespace BakAgain.Combat {
             for (var slot = 0; slot < slots; slot++) {
                 // *** BODIES, NOT SURVIVORS (TASK-534). *** g_active_combatants holds only the dead:
                 // combat_actor_place_on_free_tile registers an actor there only when CAF_DEAD is set
-                // (CACTOR.C:152-156) and a death registers it (COMBAT.C:227), so the original writes
+                // (combat_actor_place_on_free_tile @0x5c3f4) and a death registers it (handleActorDeath @0x5f5f6), so the original writes
                 // each BODY as placed and leaves a survivor's state word alone.
                 Combatant survivor = Encounter.Enemies[slot];
                 if (!LeavesCorpse(survivor)) {
@@ -2202,7 +2202,7 @@ namespace BakAgain.Combat {
         /// did without this method having to know what that was.</para>
         ///
         /// <para>The original writes the whole record back for each surviving enemy
-        /// (<c>SaveEncounterNpcsToTempGam</c>, IDA <c>0x63265</c>) — including the dead, which is how
+        /// (<c>SaveEncounterNpcsToTempGam</c>, @0x63265) — including the dead, which is how
         /// a corpse stays a corpse. Slotless combatants (summons, decoys) are skipped: the roster
         /// never named them, so there is no record of theirs to write.</para>
         /// </remarks>
@@ -2317,14 +2317,14 @@ namespace BakAgain.Combat {
         /// The study bonus a combatant's own emphasis marks earn for one attribute.
         /// </summary>
         /// <remarks>
-        /// Null for anyone who is not a party member — <c>STAT.C:271</c> gates the whole bonus on
+        /// Null for anyone who is not a party member — the original's <c>ChangeAttributeValue</c> @0x431fc gates the whole bonus on
         /// <c>charSlot != 0</c>, so a monster gets none whatever the flags say. The character index
         /// is <c>ClassId</c>, which is what <see cref="StatsFor"/> already uses to reach the same
         /// actor's stats.
         /// </remarks>
         /// <summary>
         /// Records a combatant's advanced rating on their sheet — the sink half of
-        /// <c>stat_combatant_modify</c>'s STAT.C:300-307 writes.
+        /// <c>ChangeAttributeValue</c>'s @0x431fc writes.
         /// </summary>
         /// <remarks>
         /// <b>Null for anything that is not a party member</b>, which is the original's
@@ -2405,7 +2405,7 @@ namespace BakAgain.Combat {
             // *** WHICH PAIR OF WEAPON FIELDS IS READ IS THE WHOLE DIFFERENCE BETWEEN THE TWO
             // ATTACKS. *** They pair exactly as their names say -- swing accuracy with swing damage,
             // thrust with thrust -- and the reason that was got wrong here for months is that
-            // canassa's two function names are swapped. See CombatActionDispatch.AccuracyOf.
+            // the old two function names are swapped. See CombatActionDispatch.AccuracyOf.
             var swing = new MeleeExchange.Attacker(
                 CombatStat(attacker, ActorAttribute.AccuracyMelee, peek),
                 CombatStat(attacker, ActorAttribute.Strength, peek),
@@ -2438,12 +2438,12 @@ namespace BakAgain.Combat {
                     // whose rating it is computing.
                     classGroupModifier: AffinityFor(defender, armour.Info)),
                 absorbPool: AbsorbPoolOf(defender), negated: DamageNegatedFor(defender),
-                // *** A PLAIN SWING HAS A DAMAGE TYPE. *** cbstat_armor_coverage_mask starts at
+                // *** A PLAIN SWING HAS A DAMAGE TYPE. *** getEquippedSwordAttributeMask starts at
                 // 0x580 before any coating is read, and the first equipped SWORD is the only item
                 // that colours it — not the weapon being swung, which may be a staff or a bow.
                 weakToDamageType: swingWeak, resistsDamageType: swingResists,
                 // The worn armour's own flags: armour enchanted against an element cancels that
-                // element's bonus outright (TASK-479, cbstat_damage_apply_protection).
+                // element's bonus outright (TASK-479, SubtractOpponentItemEffect).
                 armorFlags: armour.Info != null ? armour.Flags : default);
             return (swing, guard, weapon, swingMask);
         }
@@ -2454,7 +2454,7 @@ namespace BakAgain.Combat {
                 return MeleeExchange.Result.Miss;
             }
 
-            // COMBAT.C:471/606: a swing at a living defender records it as the attacker's target, on
+            // The original's resolveSwingAttack @0x5fc69 and resolveThrustAttack @0x5ff37: a swing at a living defender records it as the attacker's target, on
             // both sides — which is what the AI's Engaged and TargetingTheLeader roles read (TASK-528).
             if (!defender.IsDead) {
                 attacker.Target = defender;
@@ -2474,14 +2474,14 @@ namespace BakAgain.Combat {
                 MarkOf(attacker), MarkOf(defender));
 
             // *** THE SWING BILLS THE ATTACKER BEFORE IT ROLLS — AND ONLY THE SWING. *** The
-            // charge is COMBAT.C:473, inside the swing; the thrust never touches the attacker.
+            // charge is the original's resolveSwingAttack @0x5fc69, inside the swing; the thrust never touches the attacker.
             // Billing both is what a single melee path does, and it makes every thrust cost a
             // point it should not — see CombatActionDispatch.BillsTheAttacker.
             if (CombatActionDispatch.BillsTheAttacker(attack)) {
                 BillForSwing(attacker, rnd);
             }
 
-            // *** THE TWO TURN TO EACH OTHER. *** COMBAT.C:480-490 (swing) and 610-617 (thrust), as
+            // *** THE TWO TURN TO EACH OTHER. *** The original's resolveSwingAttack @0x5fc69 (swing) and 610-617 (thrust), as
             // the blow is struck: the defender faces the attacker -- squared to an even octant when it
             // parries, because the parry pose is played in direction mode 3 -- and the attacker faces
             // the defender in its attack pose, also mode 3. The defender keeps this until its own turn.
@@ -2513,7 +2513,7 @@ namespace BakAgain.Combat {
                 MarkHit(defender, result.Landed, result.Dealt);
                 PoisonOnHitFrom(defender, swingMask, result.Damage, rnd);
                 if (result.Landed) {
-                    // A coated blade's burst and flashes, after the blow's damage (COMBAT.C:392-406; TASK-1245).
+                    // A coated blade's burst and flashes, after the blow's damage (applyDamageToActor @0x5f852; TASK-1245).
                     foreach (SpellVisual v in SpellVisuals.OnLandedBlow(swingMask, SpellRecord)) {
                         if (HoldSwingCues) {
                             defender.BlowVisuals.Add(v);
@@ -2523,7 +2523,7 @@ namespace BakAgain.Combat {
                     }
                 }
             } else if (defender != null) {
-                // A missed blow floats "miss" over the defender (COMBAT.C:543, :664 — value 1 with
+                // A missed blow floats "miss" over the defender (resolveSwingAttack @0x5fc69 — value 1 with
                 // a negative countdown); DamageFloat 0 is how the port says "miss".
                 defender.DamageFloat = 0;
                 StampFloat(defender);
@@ -2547,7 +2547,7 @@ namespace BakAgain.Combat {
                 }
             } else if (weapon.Info != null && defender != null
                        && !((defender.Flags & CombatantFlags.Parry) != 0 && defender.CanAct(false))) {
-                // A miss nobody parried still works the weapon (COMBAT.C:551-552, :670-671), at the
+                // A miss nobody parried still works the weapon (resolveSwingAttack @0x5fc69), at the
                 // same severity as a hit. Measured in the original: 0x4 stamped, 73 -> 71 once.
                 WearEquipped(attacker, MeleeWeaponCategory,
                     CombatActionDispatch.WearSeverityOf(attack), rnd ?? (n => UnityEngine.Random.Range(0, n)));
@@ -2573,7 +2573,7 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// Resolve one ranged shot — <c>combataiturn_ranged_attack</c> (CBTAITRN.C:102).
+        /// Resolve one ranged shot — <c>resolveRangedAttack</c> (@0x66114).
         /// </summary>
         /// <param name="quarrelKind">
         /// The kind chosen on the SHOOT menu. <b>Not consumed here</b> — see the remarks.
@@ -2588,7 +2588,7 @@ namespace BakAgain.Combat {
         /// never looks at the defender — so armour does not help against a bolt, and the defender is
         /// paid no advancement for being shot at (<see cref="CombatAdvancement.OnShotDeclared"/>).</item>
         /// <item><b>The shooter's weapon wears on a MISS too.</b> The original's
-        /// <c>cbstat_damage_equipped_items(attacker, 2, 0x100)</c> is the routine's last statement,
+        /// <c>ApplyItemDegradation(attacker, 2, 0x100)</c> is the routine's last statement,
         /// outside the hit branch, while the target's armour wear is inside it —
         /// <see cref="RangedExchange.WeaponWearsEvenOnAMiss"/>.</item>
         /// <item><b>Damage has no Strength term.</b> It is the crossbow's swing base plus the
@@ -2596,14 +2596,14 @@ namespace BakAgain.Combat {
         /// </list>
         ///
         /// <para><b>The shooter's weapon term is the third difference, and it is a BONUS.</b>
-        /// <c>combataiturn_armor_eff_stat</c> reads no armour — see
+        /// <c>getCrossbowAccuracyBonus</c> reads no armour — see
         /// <see cref="RangedExchange.WeaponTerm"/> — so a character holding an intact crossbow shoots
         /// more accurately, not less. It used to be passed as zero here; the body below now supplies
         /// it, and the shoot menu's panel quotes the same number
         /// (<see cref="ShootPanel"/>).</para>
         ///
         /// <para><b>The quarrel is not spent here.</b> The original consumes it through
-        /// <c>combataiturn_sel_consum_qrl(actor, kind, 1)</c> on the arena side, and the pack write is
+        /// <c>combat_actor_pickQuarrelKind(actor, kind, 1)</c> on the arena side, and the pack write is
         /// the caller's business — <see cref="ResolveMelee"/> draws the same line with wear.</para>
         /// </remarks>
         public bool ResolveShot(Combatant attacker, Combatant defender, int quarrelKind,
@@ -2623,13 +2623,13 @@ namespace BakAgain.Combat {
             }
 
             // *** THE QUARREL IS SPENT BEFORE THE SHOT, AND ITS ABSENCE CANCELS IT. ***
-            // combataiturn_sel_consum_qrl runs first and the caller fires only when it answers a
+            // combat_actor_pickQuarrelKind runs first and the caller fires only when it answers a
             // kind: `quarrel_slot = ...(actor, quarrel_slot, 1); if (quarrel_slot != -1) attack`.
             // Firing and then deducting would let the last quarrel be shot twice; not deducting at
             // all — which is what this did — gives a character unlimited ammunition.
             //
             // *** EXCEPT A THROWN ROCK, WHICH NEVER ASKS. *** The routines that throw one call
-            // combataiturn_ranged_attack(actor, target, 8) directly (CBTAIACT.C:34, :188) with no
+            // resolveRangedAttack(actor, target, 8) directly (monster_meleeAdjacentElseCastOrShoot @0x6a700) with no
             // selection in front — kind 8 is not a quarrel, and the selector would refuse it.
             if (quarrelKind != RangedShotSound.ThrownRockKind) {
                 int firedKind = QuarrelInventory.SelectKind(
@@ -2678,7 +2678,7 @@ namespace BakAgain.Combat {
             // plays an IMPACT after its flight; a crossbow plays a DISCHARGE before one; a thrown
             // weapon with no crossbow equipped is silent. See RangedShotSound.
             // *** THE SHOOTER POSES FIRST. *** Every shooter plays anim slot 7 toward the target,
-            // blocking, before the cue and the flight (CBTAITRN.C:121; CACTOR.C:1903-1910); the
+            // blocking, before the cue and the flight (resolveRangedAttack @0x66114; the original's combat_actor_anim7_field2_var @0x5edbd); the
             // arena draws it on the next redraw and flies the bolt once it ends. The cue waits for
             // the pose with it, as a swing's does (TASK-1124 #1, #2).
             CombatEncounter.FaceToward(attacker, defender, evenOnly: false);
@@ -2687,7 +2687,7 @@ namespace BakAgain.Combat {
                 CreatureClassOf(attacker) == CombatCapability.InnatelyMissileCreature ? 2 : 1;
             attacker.SwingPending = true;
             int? shotCue = RangedShotSound.Cue(quarrelKind, weapon.Info != null);
-            // A rock's cue is its IMPACT, after the flight (CBTAITRN.C:130-132): held below.
+            // A rock's cue is its IMPACT, after the flight (resolveRangedAttack @0x66114): held below.
             int? rockImpact = quarrelKind == RangedShotSound.ThrownRockKind ? shotCue : null;
             if (rockImpact.HasValue) {
                 shotCue = null;
@@ -2701,13 +2701,13 @@ namespace BakAgain.Combat {
             }
 
             // The flight crosses the same ground a spell's does (trap audit #4): a rock flies at
-            // 0x5a with shape 0x14, any other shot at 300 with shape 1 (CBTAITRN.C:128-139), and
+            // 0x5a with shape 0x14, any other shot at 300 with shape 1 (resolveRangedAttack @0x66114), and
             // neither collapses a pole. A stopped hit is a miss.
             //
             // *** A MISS FLIES ON, AND CAN STRIKE SOMEBODY ELSE. *** The same deflected flight as a
-            // spell's (WORLDHIT.C:614-731): the first living combatant it crosses, past the shooter
+            // spell's (Combat_AnimateProjectileToTarget @0x2236d): the first living combatant it crosses, past the shooter
             // and the one aimed at, takes the whole shot -- damage, knockback, armour wear
-            // (CBTAITRN.C:140-180). The shooter's skill only follows the roll, which came first.
+            // (resolveRangedAttack @0x66114 and combat_actor_pickQuarrelKind @0x66309). The shooter's skill only follows the roll, which came first.
             attacker.FlightMissEnd = null;
             attacker.FlightInterceptedBy = null;
             bool rolledHit = hit;
@@ -2741,14 +2741,14 @@ namespace BakAgain.Combat {
                 }
             }
 
-            // The shooter's weapon wears LAST, hit or miss (CBTAITRN.C:177; TASK-1124 #6).
+            // The shooter's weapon wears LAST, hit or miss (resolveRangedAttack @0x66114; TASK-1124 #6).
             void WearTheCrossbow(Combatant landedOn) {
                 if (weapon.Info != null) {
                     WearEquipped(attacker, RangedExchange.ShooterWearCategory,
                         RangedExchange.ShooterWearSeverity, roll, landedOn);
                 }
             }
-            // The skill follows the roll, before the flight (CBTAITRN.C:112-114).
+            // The skill follows the roll, before the flight (resolveRangedAttack @0x66114).
             if (rolledHit) {
                 CombatAdvancement.OnShotHit(
                     attacker.IsPartyMember ? StatOrNull(attackerStats, ActorAttribute.AccuracyCrossbow) : null,
@@ -2775,7 +2775,7 @@ namespace BakAgain.Combat {
             // the shot leaving and plays on a miss too; these are the shot landing and play only
             // here. A magic bolt makes both of them. See RangedShotSound.HitCues.
             // *** A FLAMING QUARREL BURSTS INTO FIRE ON ITS TARGET. *** Colour 200, spread 10, after the
-            // flight and with the hit (CBTAITRN.C:163-172; TASK-1124 #8).
+            // flight and with the hit (resolveRangedAttack @0x66114; TASK-1124 #8).
             if (quarrelKind == RangedShotSound.MagicBoltKind) {
                 var fire = new SpellVisual(SpellVisualKind.SparkBurst, FlamingQuarrelBurstColour,
                     FlamingQuarrelBurstSpread, Tint: 1, TintFrames: SpellVisuals.TintThroughBurst);
@@ -2786,7 +2786,7 @@ namespace BakAgain.Combat {
                 }
             }
             // Held for the landing while an arena draws the bolt: 0x42 follows the blocking
-            // flight (CBTAITRN.C:139 then :162; TASK-1124 #3).
+            // flight (resolveRangedAttack @0x66114; TASK-1124 #3).
             foreach (int cue in RangedShotSound.HitCues(quarrelKind)) {
                 if (HoldSwingCues) {
                     defender.LandingCues.Add(cue);
@@ -2804,7 +2804,7 @@ namespace BakAgain.Combat {
             Equipped armour = EquippedOfCategory(defender, RangedExchange.TargetWearCategory);
             int defense = CombatStat(defender, ActorAttribute.Defense);
             // *** A SHOT HAS A DAMAGE TYPE TOO. *** 0x540, plus poison for a poisoned quarrel
-            // (CBTAITRN.C:143-167). Passing none meant no class affinity ever touched a shot and a
+            // (resolveRangedAttack @0x66114). Passing none meant no class affinity ever touched a shot and a
             // poisoned quarrel never poisoned anybody (TASK-1180).
             int shotMask = GameData.Resources.Combat.CombatDamageMask.ForShot(quarrelKind);
             (bool shotWeak, bool shotResists) = DamageAffinityOf(defender, shotMask);
@@ -2820,7 +2820,7 @@ namespace BakAgain.Combat {
             defender.Health = outcome.Health;
             CommitAbsorb(defender, outcome.AbsorbPool);
             // fromDirectAttack, the same as a swing: a landed shot flinches its target -- knockback 2
-            // for a poisoned quarrel, 1 for the rest (CBTAITRN.C:149-160).
+            // for a poisoned quarrel, 1 for the rest (resolveRangedAttack @0x66114).
             MarkHit(defender, outcome.Landed, outcome.DamageDealt,
                 (shotMask & GameData.Resources.Combat.PoisonOnHit.PoisonBit) != 0 ? 2 : HitReaction.BlowRemap);
             if (outcome.Landed) {
@@ -2829,7 +2829,7 @@ namespace BakAgain.Combat {
 
             // Same three obligations the melee path has once someone goes down, for the same reason:
             // nothing else clears the flag, frees the tile or writes a party member back.
-            // The death runs inside apply_damage, before the target's armour wears (CBTAITRN.C:174-176).
+            // The death runs inside apply_damage, before the target's armour wears (resolveRangedAttack @0x66114).
             if (defender.Health <= 0) {
                 KillAndSettle(defender);
             }
@@ -2843,7 +2843,7 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// Resolve one spell cast in combat — <c>cspell_resolve_cast</c> / <c>Cast_Spell</c>.
+        /// Resolve one spell cast in combat — <c>Cast_Spell</c> / <c>Cast_Spell</c>.
         /// </summary>
         /// <param name="spell">
         /// The catalogue record, <b>passed in rather than looked up</b>. The original disposes the
@@ -2878,7 +2878,7 @@ namespace BakAgain.Combat {
         /// amplified cast that is never resolved does not amplify a later one.
         ///
         /// <para><b>The original clears it at the END of the resolution, not at the read, and that
-        /// is not the same rule.</b> <c>cspell_aoe_storm_damage_all</c> — reached from inside the
+        /// is not the same rule.</b> <c>Cast_Mad_Gods_Rage</c> — reached from inside the
         /// resolver — reads the flag a second time and adds 50% to its own flat base damage, so an
         /// amplified AoE storm is boosted TWICE: once on the cost here, once on that flat number.
         /// That storm arm is RunMadGodsRage, which reads and clears the flag itself, so the second
@@ -2887,9 +2887,9 @@ namespace BakAgain.Combat {
         public bool SurchargeNextCast { get; set; }
 
         /// <summary>
-        /// A cast's to-hit roll — <c>combatenc_skill_check_random(caster, target, casting, -1)</c>
-        /// (CBENC.C:495). Rolled inside the cast for kind 0 (CSPELL.C:1297) and BEFORE it by the AI's
-        /// retry pass (<c>combat_ai_resolve_attack_attempt</c>, CBTAI.C:36).
+        /// A cast's to-hit roll — <c>rollRangedToHit(caster, target, casting, -1)</c>
+        /// (rollRangedToHit @0x63b8d). Rolled inside the cast for kind 0 (Cast_Spell @0x6850c) and BEFORE it by the AI's
+        /// retry pass (<c>monster_castSpellAtTargetWithToHitRoll</c>, @0x65737).
         /// </summary>
         public bool CastHits(Combatant caster, Combatant target, System.Func<int, int> roll) =>
             CombatFormulas.RangedHits(roll(100), CombatFormulas.RangedHitChance(
@@ -2905,9 +2905,9 @@ namespace BakAgain.Combat {
         /// </param>
         /// <param name="billOnPlacement">
         /// The cast still owes a tile (Dannon's Delusions): hold the caster's bill until
-        /// <see cref="PayOwedCastBill"/>. The original bills at the resolve's tail (CSPELL.C:1518-1538),
-        /// after cspell_invoke_effect (:1459) has run the decoy's tile pick (:752, 848-851), and that pick
-        /// has no way out (:680-708) — so the bill always comes, after the placement.
+        /// <see cref="PayOwedCastBill"/>. The original bills at the resolve's tail (Cast_Spell @0x6850c),
+        /// after Spell_RunAnimationEffect has run the decoy's tile pick, and that pick
+        /// has no way out — so the bill always comes, after the placement.
         /// </param>
         public bool ResolveCast(Combatant caster, Combatant target,
             GameData.Resources.Spells.Spell spell, int spellId, int power,
@@ -2947,7 +2947,7 @@ namespace BakAgain.Combat {
 
             // *** THOUGHTS LIKE CLOUDS BLOCKS THE TYPE-2 DELIVERY, AND IT BLOCKS IT FOR FREE. ***
             // The routine's FIRST act is to look for the effect in the caster's own slots and
-            // return — ahead of the sound and ahead of the charge (CSPELL.C:1202, the V102CD copy).
+            // return — ahead of the sound and ahead of the charge (Spell_HealTarget @0x682f3, the V102CD copy).
             // So this has to sit above ChargeCasterForCast rather than beside the delivery itself:
             // put it there and a silenced caster would pay for a heal that never lands.
             if (SpellCastTail.DeliveryFor(spell.TargetingType) == SpellCastTail.Delivery.Type2Routine
@@ -2956,9 +2956,9 @@ namespace BakAgain.Combat {
             }
 
             // *** TOUCH OF LIMS-KRAGMA IS A CHARGE, NOT A TOUCH. *** Its handler
-            // (CSPELL.C:1417-1423) sets `pSpell = 0` when the caster is already within one cell, and
+            // (Cast_Spell @0x6850c) sets `pSpell = 0` when the caster is already within one cell, and
             // the delivery switch below it is wrapped in `if (pSpell != 0)` — the same switch that
-            // bills the caster at :1520/:1536. So an adjacent cast delivers nothing AND costs
+            // bills the caster. So an adjacent cast delivers nothing AND costs
             // nothing, which is why this sits ABOVE ChargeCasterForCast rather than beside the
             // per-spell arms. At two cells or more the original walks the caster into contact first
             // and the cast proceeds normally.
@@ -2975,8 +2975,8 @@ namespace BakAgain.Combat {
             ActorStat[] casterStats = caster != null ? StatsFor(caster) : null;
 
             // *** TWO SPELLS ARE NOT BILLED HERE, BECAUSE THEIR OWN ROUTINE PAYS. ***
-            // cspell_resolve_cast's cases 21 and 27 run a dedicated routine and zero pSpell, which
-            // skips the tail that bills the cast (CSPELL.C:1425, 1442, 1520-1535). Mad God's Rage
+            // Cast_Spell's cases 21 and 27 run a dedicated routine and zero pSpell, which
+            // skips the tail that bills the cast (Cast_Spell @0x6850c). Mad God's Rage
             // charges 3 per strike from inside its storm; Winds of Eortis charges its running cost
             // once. Charging here as well would bill them twice. Only when the aimed target does not
             // resist: a resisted cast takes the ordinary path.
@@ -3005,8 +3005,8 @@ namespace BakAgain.Combat {
                     ChargeCasterForCast(caster, casterStats, billed, roll);
                 }
                 // *** ONLY THE WIND-UP KINDS TEACH, AND NEVER A NEGATED CAST. *** The award pair sits
-                // inside cspell_resolve_cast's `if (isNeg == 0)` kind switch, in the 0/2/3/7/8 arm
-                // (CSPELL.C:1305); the swing arm (1, 4 and default) and the grid kinds pay nothing.
+                // inside Cast_Spell's `if (isNeg == 0)` kind switch, in the 0/2/3/7/8 arm
+                // (Cast_Spell @0x6850c); the swing arm (1, 4 and default) and the grid kinds pay nothing.
                 if (!costWasNegated && SpellEffectApplication.AwardsCastingSkill(spell.TargetingType)) {
                     CombatAdvancement.OnSpellCast(
                         caster.IsPartyMember ? StatOrNull(casterStats, ActorAttribute.AccuracyCasting) : null,
@@ -3024,10 +3024,10 @@ namespace BakAgain.Combat {
                 caster.FlightInterceptedBy = null;
             }
             // *** THE GROUND A PROJECTILE IS DRAWN OVER CAN END IT. *** Every flight runs each cell's
-            // effect as it enters it (CACTOR.C:1352-1357): the current swallows the shot, an opaque
+            // effect as it enters it (renderCombatGridScene @0x5dea8): the current swallows the shot, an opaque
             // diamond, a wreck or out-of-bounds ground stops it, and Flamecast collapses a pole it
-            // reaches. A stopped hit is a miss with no bystander (WORLDHIT.C:714-721), and its
-            // damage is gated off (CSPELL.C:1520-1527). Trap audit #4.
+            // reaches. A stopped hit is a miss with no bystander (Combat_AnimateProjectileToTarget @0x2236d), and its
+            // damage is gated off (Cast_Spell @0x6850c). Trap audit #4.
             ProjectileInterception.Outcome? grounded = null;
             int castShape = spellId == 4 ? ProjectileInterception.CollapsingShape : spellId == 9 ? 3 : 0x32;
             bool flies = caster != null && target != null
@@ -3043,10 +3043,10 @@ namespace BakAgain.Combat {
                 }
             }
             // *** A MISSED PROJECTILE FLIES ON, AND CAN STRIKE SOMEBODY ELSE. *** The original's miss
-            // is a deflected flight, not a no-op: world_rndr_ranged_attack_anim turns the heading by
+            // is a deflected flight, not a no-op: Combat_AnimateProjectileToTarget turns the heading by
             // ±[0x400,0x6FF] and flies until the shot leaves the view, and the first living bystander
-            // it crosses is struck — cspell_apply_hit_at writes it back as the target with the hit
-            // flag set (WORLDHIT.C:614-729, CSPELL.C:430). So everything below runs as a hit on THAT
+            // it crosses is struck — Spell_ApplyHitWithProjectile writes it back as the target with the hit
+            // flag set (Combat_AnimateProjectileToTarget @0x2236d, the original's Spell_ApplyHitWithProjectile @0x66ec9). So everything below runs as a hit on THAT
             // combatant: its resistance, its damage, Flamecast's splash around it.
             if (!hit && grounded == null && flies) {
                 Combatant aimed = target;
@@ -3069,14 +3069,14 @@ namespace BakAgain.Combat {
             // miss as well — the same division RangedShotSound draws for a bolt. Placed above the
             // miss return for that reason and not by accident.
             // The kind switch's cue comes FIRST, ahead of the flight, on a miss as well: it runs
-            // on `isNeg == 0` alone (CSPELL.C:1303-1317), above the delivery and the handlers
+            // on `isNeg == 0` alone (Cast_Spell @0x6850c), above the delivery and the handlers
             // (TASK-1107).
             if (SpellCastSound.ForCombatCast(spell.TargetingType, costWasNegated)
                 is { } castCue) {
                 _playSfx?.Invoke(castCue);
                 // *** AND THE CASTER POSES. *** The same arm plays the wind-up (ranged kinds, anim
                 // slot 8, any octant) or the swing (slot 9, even octants) toward the target
-                // (CSPELL.C:1303-1322); the arena draws it on the next redraw, before the bolt flies.
+                // (Cast_Spell @0x6850c); the arena draws it on the next redraw, before the bolt flies.
                 if (caster != null && !caster.IsDead) {
                     bool windup = castCue == SpellCastSound.RangedWindupCue;
                     CombatEncounter.FaceToward(caster, target, evenOnly: !windup);
@@ -3105,7 +3105,7 @@ namespace BakAgain.Combat {
 
             if (!hit) {
                 // *** THE PER-SPELL SWITCH DOES NOT ASK THE HIT. *** It runs behind the resistance
-                // test alone (CSPELL.C:1370-1437); the hit gates only the delivered damage (:1520).
+                // test alone (Cast_Spell @0x6850c); the hit gates only the delivered damage .
                 // Of its arms, Strength Drain and Evil Seek are the kind-0 spells that roll and do
                 // their own damage, so a miss still drains and still chains (TASK-1105).
                 ApplyHitIndependentArms(caster, target, spell, spellId,
@@ -3135,7 +3135,7 @@ namespace BakAgain.Combat {
                     StudyOf(caster), MarkOf(caster));
             }
 
-            // *** THE CAST'S OWN CUE, AND A HEAL MAKES NONE. *** cspell_resolve_cast wraps its
+            // *** THE CAST'S OWN CUE, AND A HEAL MAKES NONE. *** Cast_Spell wraps its
             // whole kind switch in `if (isNeg == 0)`, so a negated cost skips the cue and the
             // wind-up or swing together. Kind decides which: ranged for 0/2/3/7/8, melee for 1, 4
             // and ANYTHING UNRECOGNISED, and silence only for the two kinds with cases of their own
@@ -3146,8 +3146,8 @@ namespace BakAgain.Combat {
             // (The cue itself plays above the launch: TASK-1107.)
 
             // *** THE SAME SWITCH HAS AN ARM THAT PLACES A TILE, and it is why kind 5 is silent
-            // above rather than merely undecided. *** cspell_resolve_cast's kind-5 case is
-            // combatgrid_place_tile_fx_at_cur, inside the very `if (isNeg == 0)` gate the cue and
+            // above rather than merely undecided. *** Cast_Spell's kind-5 case is
+            // ApplyElementToGridOnMouseClick, inside the very `if (isNeg == 0)` gate the cue and
             // the swing share — so a negated cast places nothing, exactly as it makes no noise.
             if (!costWasNegated && spell.TileEffectId is { } tileKind
                 && groundCell is { } tileCell) {
@@ -3174,11 +3174,11 @@ namespace BakAgain.Combat {
             // magnitude to be applied to, and the lingering effect is TASK-110's.
             if (target == null) {
                 // *** ONE CELL-AIMED SPELL HAS A BODY, AND IT IS BLACK NIMBUS. *** SPELLDOC calls
-                // it "Deactivates trap crystals" and cspell_resolve_cast's arm 37 is
-                // cspell_chance_pushback_actor(intensity) — a roll, and on success the crystal-chain
+                // it "Deactivates trap crystals" and Cast_Spell's arm 37 is
+                // Cast_Black_Nimbus(intensity) — a roll, and on success the crystal-chain
                 // push at the CURSOR tile. The cue is already out: it is the per-spell cue played a
                 // few lines above (SpellCastSound maps 37 to 1, sound_arrow), which is the same
-                // audio_play(1) that routine opens with.
+                // audio_PlaySound(1) that routine opens with.
                 //
                 // The roll's input is the cost AFTER the amplifier and the weakness doubling, not
                 // the raw power — see SpellPerSpellHandlers.BlackNimbusChancePercent. Computed here
@@ -3210,9 +3210,9 @@ namespace BakAgain.Combat {
             }
 
             // *** THE MODIFIERS SCALE THE COST; THE MAGNITUDE IS COMPUTED FROM THE RESULT. ***
-            // cspell_resolve_cast amplifies and doubles its `intensity` argument — which is the cost
+            // Cast_Spell amplifies and doubles its `intensity` argument — which is the cost
             // the caller invested, not a damage number — and only then calls
-            // cspell_compute_effect_magnitude on it. Applying them to the magnitude afterwards is a
+            // Spell_CalcEffectMagnitude on it. Applying them to the magnitude afterwards is a
             // DIFFERENT RULE, not a reordering: that function has flat arms (a fixed damage word,
             // the ward's zero, spell 0x15's 1000) which ignore the cost entirely, so doubling the
             // result doubles numbers the original leaves untouched — and its divide arm truncates,
@@ -3228,12 +3228,12 @@ namespace BakAgain.Combat {
                 targetIsWeak: TargetIsVulnerableTo(target, spellId));
 
             // *** A COST-TIMES-DURATION SPELL REGISTERS A LINGERING EFFECT, IT DOES NOT DEAL
-            // DAMAGE. *** cspell_resolve_cast switches on nEffect_subkind — which is what our
+            // DAMAGE. *** Cast_Spell switches on nEffect_subkind — which is what our
             // SpellCalculation enum IS, offset by one — and its case for this kind adds a status
             // effect rather than falling through to the magnitude. SpellEffectMagnitude answers 0
             // for it deliberately (see DurationMagnitude's remarks): treating that zero as "no
             // effect" gives every buff and debuff in the game nothing at all.
-            // *** STEELFIRE MARKS THE TARGET'S SWORD, AND THE CAST GOES ON. *** Case 25 (CSPELL.C:1433
+            // *** STEELFIRE MARKS THE TARGET'S SWORD, AND THE CAST GOES ON. *** Case 25 (Cast_Spell @0x6850c
             // -> 1112) ORs 0x200 onto the first equipped sword in the TARGET's pack. No sword, no
             // flag, and the bill stands.
             if (spellId == SpellIds.Steelfire && !TargetResists(target, spellId)) {
@@ -3241,7 +3241,7 @@ namespace BakAgain.Combat {
             }
 
             if (spell.Calculation == SpellCalculation.CostTimesDuration) {
-                // CSPELL.C:1344 adds the status effect only when the resistance bitmap is clear; a
+                // The original's Cast_Spell @0x6850c adds the status effect only when the resistance bitmap is clear; a
                 // resisting creature is billed and takes nothing.
                 if (!SpellEffectApplication.ResistanceSkipsEffect(TargetResists(target, spellId))) {
                     RegisterLingeringEffect(target, spell, spellId, effectiveCost);
@@ -3255,12 +3255,12 @@ namespace BakAgain.Combat {
                 PaintTileEffect(target, spell, effectiveCost);
             }
 
-            // *** BOTH ARMS ABOVE BREAK; NEITHER RETURNS. *** cspell_resolve_cast's calculation switch
-            // (CSPELL.C:1336-1368) registers the effect or paints the tile and then falls through to
-            // the per-spell switch (:1370), the arm (:1457) and the delivery, like every other kind.
+            // *** BOTH ARMS ABOVE BREAK; NEITHER RETURNS. *** Cast_Spell's calculation switch
+            // (Cast_Spell @0x6850c) registers the effect or paints the tile and then falls through to
+            // the per-spell switch, the arm and the delivery, like every other kind.
             // Returning here made Despair Thy Eyes' -20 accuracy unreachable (TASK-658) — measured in
             // the original: a Shade's melee accuracy 51 -> 31. The delivery is not idle for them
-            // either: a Cost x Duration magnitude is 0 (case 2 of cspell_compute_effect_magnitude), so
+            // either: a Cost x Duration magnitude is 0 (case 2 of Spell_CalcEffectMagnitude), so
             // it deals nothing, but a grid-element magnitude is cost x damage word (case 3), so
             // Wrath of Killian also hits the aimed target for its cost.
 
@@ -3299,7 +3299,7 @@ namespace BakAgain.Combat {
 
             // *** UNFORTUNATE FLUX'S DAMAGE IS ITS VORTEX'S ZAPS. *** Its record computes nothing
             // (NonCostRelated), and the post-animation case 20 replaces the magnitude with the global
-            // the vortex's overlay passes add a 2-5 strike to (CSPELL.C:1492-1494; IDA fluxZapDamage
+            // the vortex's overlay passes add a 2-5 strike to (Cast_Spell @0x6850c; fluxZapDamage
             // @0x3efbc). Measured in the original: 66 on SAVE91's first Shade cast, delivered whole to
             // its pool (TASK-659). Same assumption as the two hooks above: the animation reported.
             if (SpellCastTail.HookFor(spellId) == SpellCastTail.PostAnimationHook.MagnitudeFromGlobal) {
@@ -3318,7 +3318,7 @@ namespace BakAgain.Combat {
             // different machinery, which TryAddStatusEffect owns — timed slots for one, a
             // permanent 8.8 attribute change for the other.
             if (spellId == SpellIds.DespairThyEyes && !TargetResists(target, spellId)) {
-                // Its creation cue (case 3's audio_play(0x3a)) is played above, from
+                // Its creation cue (case 3's audio_PlaySound(0x3a)) is played above, from
                 // SpellCastSound.ForCombatSpell, with the other per-spell cues.
                 foreach (ActorAttribute accuracy in SpellPerSpellHandlers.DespairAttributes) {
                     TryAddStatusEffect(target, accuracy,
@@ -3326,14 +3326,14 @@ namespace BakAgain.Combat {
                 }
             }
 
-            // *** INVITATION DRAGS THE TARGET TOWARD THE CASTER. *** Case 30 (CSPELL.C:1436 -> 637)
+            // *** INVITATION DRAGS THE TARGET TOWARD THE CASTER. *** Case 30 (Cast_Spell @0x6850c -> 637)
             // walks it min(distance, intensity) cells at the caster's cell, and a fleeing target then
             // re-picks where it is running to. The cast carries on into the ordinary tail.
             if (spellId == SpellIds.Invitation && caster != null && !TargetResists(target, spellId)) {
                 Invite(caster, target, effectiveCost, roll);
             }
 
-            // *** NIGHTFINGERS BURNS A GLORY HAND AND OPENS THE TARGET'S PACK. *** Case 12 (CSPELL.C:1084)
+            // *** NIGHTFINGERS BURNS A GLORY HAND AND OPENS THE TARGET'S PACK. *** Case 12 (Cast_Nightfingers @0x680ac)
             // removes the caster's first Glory Hand and puts the target's pack up for the player to
             // take from. The hand is gone either way; the spell never chooses what is stolen.
             if (spellId == SpellIds.Nightfingers && caster != null && !TargetResists(target, spellId)) {
@@ -3342,9 +3342,9 @@ namespace BakAgain.Combat {
 
             // *** THE HEAL IS ITS OWN DELIVERY, NOT NEGATIVE DAMAGE. *** An earlier version of
             // this method said the restoring spells all lived in the per-spell handlers. That was
-            // half right: combat_arena_apply_damage does gate on `damage >= 1` and so cannot
+            // half right: applyDamageToActor does gate on `damage >= 1` and so cannot
             // restore anything, but the DELIVERY SWITCH routes targeting type 2 somewhere else
-            // entirely — combat_ai_resolve_hit (CSPELL.C:1197, the V102CD copy), which moves the
+            // entirely — Spell_HealTarget (@0x682f3, the V102CD copy), which moves the
             // target's combined pool by the magnitude with an 80% ceiling. That is the game's
             // ordinary heal and it is now delivered here.
             if (SpellCastTail.DeliveryFor(spell.TargetingType)
@@ -3354,8 +3354,8 @@ namespace BakAgain.Combat {
                 return true;
             }
 
-            // *** THE ARM RUNS ON A CAST THAT LANDED. *** cspell_resolve_cast's tail is
-            // `if (pSpell != 0) cspell_invoke_effect(...)`, so an arm belongs to a cast that was not
+            // *** THE ARM RUNS ON A CAST THAT LANDED. *** Cast_Spell's tail is
+            // `if (pSpell != 0) Spell_RunAnimationEffect(...)`, so an arm belongs to a cast that was not
             // cancelled by one of the per-spell cases above. Only its AUDIO is modelled; the drawing
             // is TASK-117's.
             _playSpellArm?.Invoke(spell.AnimationEffectType);
@@ -3364,7 +3364,7 @@ namespace BakAgain.Combat {
                 ApplyThyMastersWill(caster, target, spell, roll);
             }
 
-            // *** THE POST-ANIMATION SWITCH, ON A HIT (CSPELL.C:1460-1486). *** Two spells have their
+            // *** THE POST-ANIMATION SWITCH, ON A HIT (Cast_Spell @0x6850c). *** Two spells have their
             // whole effect here. Final Rest (0x20) takes the target off the field and kills it with
             // no death animation; its record deals nothing. The Fetters of Rime (0x24) plays 0x4d and
             // hangs a Grief of 1000 Nights slot of cost x Duration on the target — Grief is what
@@ -3387,20 +3387,20 @@ namespace BakAgain.Combat {
             }
 
             // *** FLAMECAST SPLASHES, AND THE CASTER CAN BURN. *** The post-effect switch's case 4
-            // (CSPELL.C:1487) runs before the delivery and before a mirrorwall is consulted, and is
+            // (Cast_Spell @0x6850c) runs before the delivery and before a mirrorwall is consulted, and is
             // skipped only for a cast from a tile step — a cannon, which here has no caster.
             if (caster != null && spellId == SpellIds.Flamecast) {
                 ApplyFlamecastSplash(target, intensity, roll);
             }
 
             // *** THE MAGNITUDE IS SIGNED AND STAYS SIGNED. *** The original hands
-            // cspell_compute_effect_magnitude's result straight to combat_arena_apply_damage, whose
+            // Spell_CalcEffectMagnitude's result straight to applyDamageToActor, whose
             // `damage >= 1` guard is what makes a negative one a no-op. Taking the absolute value
             // and putting the sign back afterwards was a round trip that existed only to carry the
             // doubling, and the doubling does not belong here.
             //
             // The zero check sits BELOW the pool-heal branch on purpose: the original guards only
-            // the apply-damage arm with `magnitude != 0`, and reaches combat_ai_resolve_hit
+            // the apply-damage arm with `magnitude != 0`, and reaches Spell_HealTarget
             // regardless.
             // *** A MIRRORWALL ON THE FLIGHT PATH TAKES THE CAST INSTEAD OF THE TARGET. *** The
             // original's delivery arm is `if (pending) tile_spell(caster, ...) else damage(target)`
@@ -3421,11 +3421,11 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// Thy Master's Will's arm (CSPELL.C:852): a wyvern turns and runs, and the caster spends
+        /// Thy Master's Will's arm (Spell_RunAnimationEffect @0x6782f): a wyvern turns and runs, and the caster spends
         /// one of the spell's component. See <see cref="ThyMastersWill"/>.
         /// </summary>
         /// <remarks>
-        /// The route is <c>combatenc_actor_flee_tile_east</c>: flag the creature as fleeing, drop its
+        /// The route is <c>combatenc_pick_flee_destination</c>: flag the creature as fleeing, drop its
         /// target and pick the exit cell now. <see cref="RunFleeStep"/> keeps a destination that is
         /// already set, and the resolver sends a fleeing monster there every turn after.
         /// </remarks>
@@ -3475,7 +3475,7 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// Re-resolves an intercepted cast from the wall against its own caster —
-        /// <c>cspell_apply_step_tile_spell(caster, spell_id, intensity, -1)</c>.
+        /// <c>castCombatSpell(caster, spell_id, intensity, -1)</c>.
         /// </summary>
         /// <remarks>
         /// <b>It is the same routine a cannon fires through, and the shape is the same: a caster
@@ -3524,7 +3524,7 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// Strength Drain's transfer — <c>cspell_apply_damage_with_recoil</c> (CSPELL.C:1132).
+        /// Strength Drain's transfer — <c>Cast_Drain_Strength</c> (castCombatSpell @0x681e2).
         /// </summary>
         /// <remarks>
         /// <b>The spell is a TRANSFER, and the second half is invisible from the spell record.</b>
@@ -3556,7 +3556,7 @@ namespace BakAgain.Combat {
             if (SpellCastRoutines.DrainKillsOutright(target.ClassId, current, requestedDrain)) {
                 // A Wind Elemental IS the attribute this spell steals — a hard-coded creature check
                 // inside the routine, and the caster gains nothing from the kill because the routine
-                // returns there. The full death, as CSPELL.C:1235-1236's combat_arena_actor_die(target, 1):
+                // returns there. The full death, as the original's Cast_Drain_Strength @0x6841d's handleActorDeath(target, 1):
                 // the Dead flag alone left the cell blocked and no death recorded (TASK-1196).
                 KillAndSettle(target);
 
@@ -3581,8 +3581,8 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// Apply a timed stat change to a combatant — <c>cspell_try_add_status_effect</c>
-        /// (CSPELL.C:1053) for a party member, <c>stat_combatant_modify</c> for anything else.
+        /// Apply a timed stat change to a combatant — <c>Character_AddTimedAttributeModifier</c>
+        /// (Character_AddTimedAttributeModifier @0x68016) for a party member, <c>ChangeAttributeValue</c> for anything else.
         /// </summary>
         /// <remarks>
         /// <b>The two arms are not an implementation detail; the original branches on
@@ -3628,7 +3628,7 @@ namespace BakAgain.Combat {
         /// is the one that can occur for a party member: an incapacitated caster casts free.</para>
         /// </remarks>
         /// <summary>
-        /// The point a swing costs its attacker — <c>resolveSwingAttack</c> (COMBAT.C:466).
+        /// The point a swing costs its attacker — <c>resolveSwingAttack</c> (@0x5fc69).
         /// </summary>
         /// <remarks>
         /// Through the damage pipeline with <b>no armour and a null absorb pool</b>, because the
@@ -3676,10 +3676,10 @@ namespace BakAgain.Combat {
             }
 
             // *** absorbPool IS DELIBERATELY NULL: A SHIELD DOES NOT PAY FOR YOUR OWN CAST. ***
-            // combat_arena_apply_damage takes a sixth argument that skips the Hocho's Haven absorb
+            // applyDamageToActor takes a sixth argument that skips the Hocho's Haven absorb
             // entirely, and it is 1 at exactly three call sites in the original — the cost of
-            // swinging (COMBAT.C:473), the attacker's share of a resolved hit (CBTAI.C:54), and
-            // this, the cast's own bill (CSPELL.C:248). Every other call passes 0. So the flag
+            // swinging (resolveSwingAttack @0x5fc69), the attacker's share of a resolved hit, and
+            // this, the cast's own bill (Spell_ChargeCasterForCast @0x66b1c). Every other call passes 0. So the flag
             // means "damage the actor inflicts on itself", and a shield never absorbs it. Passing
             // AbsorbPoolOf(caster) here would let a shielded caster cast for free.
             PayFromCaster(caster, cost, rnd);
@@ -3687,7 +3687,7 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// Takes a caster's own bill out of its pool: no shield, and the chapter-8 Crystal Staff wears
-        /// by the same amount — <c>cspell_apply_damage_armor_wear</c>.
+        /// by the same amount — <c>Spell_ChargeCasterForCast</c>.
         /// </summary>
         private void PayFromCaster(Combatant caster, int cost, System.Func<int, int> rnd) {
             DamageOutcome paid = CombatFormulas.ApplyDamage(
@@ -3720,8 +3720,7 @@ namespace BakAgain.Combat {
         /// </remarks>
         /// <summary>
         /// Mad God's Rage: a storm over the target's whole side that goes round until nobody is left
-        /// or the caster is spent — <c>cspell_aoe_storm_damage_all</c> (CSPELL.C:879, IDA
-        /// Cast_Mad_Gods_Rage @0x67acc).
+        /// or the caster is spent — <c>Cast_Mad_Gods_Rage</c> (@0x67acc).
         /// </summary>
         /// <remarks>
         /// Each round, every living opponent that does not resist draws <c>RND(count) &lt;
@@ -3765,7 +3764,7 @@ namespace BakAgain.Combat {
                     int rollUnder5 = roll(5);
                     bool exploded = roll(SpellCastRoutines.MadGodsRageExplosionOneIn) == 0;
                     if (exploded) {
-                        // The extra hit's white flash and sparks, colour 0xAF spread 25 (CSPELL.C:961).
+                        // The extra hit's white flash and sparks, colour 0xAF spread 25 (Cast_Mad_Gods_Rage @0x67acc).
                         PlaySpellVisual?.Invoke(new SpellVisual(SpellVisualKind.SparkBurst, 0xaf, 25, Tint: 3),
                             caster, struck);
                     }
@@ -3781,8 +3780,8 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// Winds of Eortis: the caster pays, the wind blows, and a victim that does not resist is
-        /// pushed one cell per point of cost directly away — <c>cspell_perform_ranged_hit</c>
-        /// (CSPELL.C:653, IDA Cast_Winds_of_Eortis @0x67526) and <c>cspell_actor_walk_steps</c> (:357).
+        /// pushed one cell per point of cost directly away — <c>Cast_Winds_of_Eortis</c>
+        /// (Cast_Winds_of_Eortis @0x67526) and <c>Spell_KnockbackAlongDirection</c> .
         /// </summary>
         /// <remarks>
         /// The bill is the RUNNING cost, surcharge and weakness included: the routine is handed the
@@ -3791,10 +3790,10 @@ namespace BakAgain.Combat {
         /// <see cref="SpellCastRoutines.KnockbackDy"/>) spends the allowance and moves nobody.
         ///
         /// <para><b>The victim is always the aimed target, as in the original.</b>
-        /// <c>cspell_perform_ranged_hit</c> flies its whirlwind with <c>hit = 1</c> already set, and
-        /// a flight that already hit never intercepts (WORLDHIT.C, <c>*p_hit_out != 0</c> clears the
+        /// <c>Cast_Winds_of_Eortis</c> flies its whirlwind with <c>hit = 1</c> already set, and
+        /// a flight that already hit never intercepts (the original, <c>*p_hit_out != 0</c> clears the
         /// bystander); case 27 then clears <c>pSpell</c>, so the generic miss/interception after the
-        /// switch never runs for it (CSPELL.C:653-668, 1425-1427). The to-hit roll only decides the
+        /// switch never runs for it (Cast_Winds_of_Eortis @0x67526 and Cast_Spell @0x6850c). The to-hit roll only decides the
         /// caster's second skill award. Checked 2026-10-02. River Song's transient slot and the walk
         /// animation are presentation.</para>
         /// </remarks>
@@ -3807,7 +3806,7 @@ namespace BakAgain.Combat {
             }
             if (TargetResists(victim, SpellIds.WindsOfEortis)) {
                 // The immune path is the only one that reaches kind 12's 100-frame whirlwind
-                // (CSPELL.C:824); the ordinary one flies the growing whirlwind instead (CSPELL.C:653).
+                // (Spell_RunAnimationEffect @0x6782f); the ordinary one flies the growing whirlwind instead (Cast_Winds_of_Eortis @0x67526).
                 PlaySpellVisual?.Invoke(new SpellVisual(SpellVisualKind.Whirlwind), caster, victim);
                 return;
             }
@@ -3829,7 +3828,7 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// Steelfire's mark: the first equipped sword in the target's pack gets
-        /// <see cref="ItemFlags.SteelFired"/> — <c>Cast_Steelfire</c> (IDA @0x68166).
+        /// <see cref="ItemFlags.SteelFired"/> — <c>Cast_Steelfire</c> (@0x68166).
         /// </summary>
         private void ApplySteelfire(Combatant target) {
             RuntimeContainer pack = PackOf(target);
@@ -3843,7 +3842,7 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// Invitation's pull — <c>Cast_Invitiation</c> (IDA @0x674af): the target walks at the
+        /// Invitation's pull — <c>Cast_Invitiation</c> (@0x674af): the target walks at the
         /// caster's cell for <see cref="SpellCastRoutines.InvitationPull"/> steps, through the same
         /// <see cref="CombatWalk"/> a monster turn uses, and a fleeing target re-picks its exit.
         /// </summary>
@@ -3868,12 +3867,12 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// Nightfingers' theft — <c>Cast_Nightfingers</c> (IDA @0x680ac): the caster's Glory Hand is
+        /// Nightfingers' theft — <c>Cast_Nightfingers</c> (@0x680ac): the caster's Glory Hand is
         /// consumed and the target's pack is handed to <see cref="OpenStolenPack"/>.
         /// </summary>
         /// <remarks>
         /// When the screen closes, a target whose item count changed flies the item (shape 5) back
-        /// to the caster (CSPELL.C:1102-1105). Counting slots, like the original's <c>itemCount</c>:
+        /// to the caster (Cast_Nightfingers @0x680ac). Counting slots, like the original's <c>itemCount</c>:
         /// part of a stack taken changes nothing, so it flies nothing.
         /// </remarks>
         private void Steal(Combatant caster, Combatant target) {
@@ -3926,7 +3925,7 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// Paints a spell field on the cell under the target — the grid arm of
-        /// <c>cspell_resolve_cast</c>.
+        /// <c>Cast_Spell</c>.
         /// </summary>
         /// <remarks>
         /// <b>The record supplies both halves and neither is named for what it does here.</b> The
@@ -3955,7 +3954,7 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// Paints the spell's own tile effect on the cell the player clicked — the kind-5 arm of
-        /// <c>cspell_resolve_cast</c>'s wind-up switch, <c>combatgrid_place_tile_fx_at_cur</c>.
+        /// <c>Cast_Spell</c>'s wind-up switch, <c>ApplyElementToGridOnMouseClick</c>.
         /// </summary>
         /// <remarks>
         /// <b>A different field from <see cref="PaintTileEffect"/>, read from a different word, put
@@ -3997,7 +3996,7 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// Ages the arena's spell fields and burns whoever is standing in one —
-        /// <c>cspell_tick_damage_terrain</c>.
+        /// <c>tickTerrainEffectsAndDamageOccupants</c>.
         /// </summary>
         /// <returns>How many combatants the floor hurt.</returns>
         /// <remarks>
@@ -4061,7 +4060,7 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// Counts the fallen Black Slayers down and gets them back up —
-        /// <c>monster_tickBlackSlayerRevival</c> (0x6B01C) and the rise at CBTAIACT.C:278.
+        /// <c>monster_tickBlackSlayerRevival</c> (0x6B01C) and the rise at the original's monster_riseAsBlackSlayer @0x6ae5b.
         /// </summary>
         /// <returns>How many rose.</returns>
         /// <remarks>
@@ -4147,7 +4146,7 @@ namespace BakAgain.Combat {
             }
             fallen.Flags = SlayerRevival.FlagsAfterRising(fallen.Flags);
             fallen.RevivalCountdown = SlayerRevival.NoCountdown;
-            // It occupies its tile again (CACTOR.C:282-289 writes it back; CBTAIACT.C:284). MoveTo
+            // It occupies its tile again (combat_actor_grid_remove @0x5c6f5 writes it back; the original's monster_riseAsBlackSlayer @0x6ae5b). MoveTo
             // would return early: the tile has not changed (TASK-1195).
             Grid?.SetOccupied(fallen.X, fallen.Y, true);
 
@@ -4162,8 +4161,8 @@ namespace BakAgain.Combat {
         /// </summary>
         /// <remarks>
         /// <b>This is how a target is picked, and it is the whole rule.</b>
-        /// <c>combat_actor_terr_under_cur</c> (CACTOR.C:741) is nothing but
-        /// <c>combatgrid_tile_terrain(g_cursor_tile_x, g_cursor_tile_y)</c> — the grid's
+        /// <c>combat_actor_terr_under_cur</c> (@0x5d155) is nothing but
+        /// <c>GetActorFromCombatGridCell(g_cursor_tile_x, g_cursor_tile_y)</c> — the grid's
         /// tile-to-occupant map at the cursor's cell. There is no sprite test anywhere in the
         /// original's pick, which is why a tall creature cannot be grabbed from a cell it does not
         /// stand on (TASK-589).
@@ -4172,14 +4171,14 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// Whether <paramref name="actor"/> could walk to a cell this turn — the original's move-map
-        /// bit 1, which <c>combatgrid_build_move_attack_map</c> sets from
-        /// <c>combatgrid_actor_try_step_tile</c>, a dry run of the walker bounded by the actor's own
-        /// movement (CMBTGRID.C:1419-1431), and which picks the cursor's move marker
-        /// (<c>combatgrid_cursor_tile_movable</c>, CMBTGRID.C:1445; COMBAT.C:2324-2326).
+        /// bit 1, which <c>combatGrid_buildReachAndFireMap</c> sets from
+        /// <c>combatGrid_actorCanReachCell</c>, a dry run of the walker bounded by the actor's own
+        /// movement (combatGrid_buildReachAndFireMap @0x2fa9a), and which picks the cursor's move marker
+        /// (<c>CombatGrid_IsCellFlagged</c>, @0x2fb24; the original's combat_arena_resolve_menu_action @0x626ca).
         /// </summary>
         /// <remarks>
         /// <b>An adjacent diamond is a move.</b> The dry run takes its success exit on a pushable
-        /// (terrain 5) when the target is adjacent (CMBTAI.C:130-133), before it tries the push, so
+        /// (terrain 5) when the target is adjacent (moveCombatActorTowardTarget @0x64bc1), before it tries the push, so
         /// the click goes through and the real walk shoves it. Our dry walk stops at a pushable
         /// without arriving, which refused every push by mouse (TASK-1003).
         /// </remarks>
@@ -4193,7 +4192,7 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// The body lying on a tile, or null — <c>g_active_combatants</c>, which a death with its
-        /// animation fills (COMBAT.C:227 -> combat_actor_register, CACTOR.C:267-279) and Final Rest
+        /// animation fills (handleActorDeath @0x5f5f6 -> combat_actor_register, @0x5c6b1) and Final Rest
         /// or a vanishing class empties (combat_actor_grid_remove).
         /// </summary>
         public Combatant BodyAt(int x, int y) {
@@ -4216,8 +4215,8 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// Hangs a timed effect on the target — <c>cspell_status_effect_add</c>, reached from
-        /// <c>cspell_resolve_cast</c>'s subkind switch.
+        /// Hangs a timed effect on the target — <c>ApplySpellToActor</c>, reached from
+        /// <c>Cast_Spell</c>'s subkind switch.
         /// </summary>
         /// <remarks>
         /// <b>The duration is not the record's duration.</b> It is
@@ -4267,11 +4266,11 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// The targeting-type-2 delivery: move the target's combined pool, capped at four fifths —
-        /// <c>combat_ai_resolve_hit</c> (CSPELL.C:1197, the <c>#ifdef V102CD</c> copy).
+        /// <c>Spell_HealTarget</c> (@0x682f3, the <c>#ifdef V102CD</c> copy).
         /// </summary>
         /// <param name="magnitude">
         /// SIGNED, and deliberately so. The original passes the magnitude straight through to
-        /// <c>stat_combatant_modify(target, 0x10, magnitude &lt;&lt; 8, 0x50)</c>, so a negative one
+        /// <c>ChangeAttributeValue(target, 0x10, magnitude &lt;&lt; 8, 0x50)</c>, so a negative one
         /// takes the pool down rather than healing.
         /// </param>
         /// <remarks>
@@ -4315,8 +4314,8 @@ namespace BakAgain.Combat {
 
             target.Health = health.Base;
             target.Stamina = stamina.Base;
-            // The gain floats negated for 8 frames (CSPELL.C:1217-1219); a zero gain draws nothing
-            // (CACTOR.C:982), so it sets no float — 0 is the port's "miss".
+            // The gain floats negated for 8 frames (Spell_HealTarget @0x682f3); a zero gain draws nothing
+            // (drawFloatingCombatNumber @0x5d6dd), so it sets no float — 0 is the port's "miss".
             int gainFloat = SpellCastRoutines.HealFloatingNumber(healthBefore, target.Health,
                 staminaBefore, target.Stamina);
             target.DamageFloat = gainFloat != 0 ? gainFloat : (int?)null;
@@ -4345,7 +4344,7 @@ namespace BakAgain.Combat {
         ///
         /// <para><b>A tile trap's damage is the cell's own countdown, and it is now supplied.</b>
         /// This note used to say the number was per-tile and nothing extracted it, so every trap
-        /// dealt 0. It is <c>combatgrid_tile_field4</c> — the timer that
+        /// dealt 0. It is <c>GetGridCellValue</c> — the timer that
         /// <see cref="GameData.Resources.Combat.CombatGrid.SetTileEffect"/> already stores — which
         /// makes Gambit of the Eight's "Damage: Variable" the power it was cast at times its
         /// duration word. All three hazards now land: the trap here, crystal ground through the
@@ -4375,7 +4374,7 @@ namespace BakAgain.Combat {
                 PlaySpellVisual?.Invoke(new SpellVisual(SpellVisualKind.CrystalZap), null, actor);
             }
 
-            // The trap's own cue is cspell_tile_trap_trigger's FIRST line, before it has even read
+            // The trap's own cue is triggerTileHazardOnActor's FIRST line, before it has even read
             // the charge — so a trap that turns out to hold nothing is still heard.
             if (hazard.Kind == CombatWalk.HazardKind.TileTrap) {
                 _playSfx?.Invoke(CombatWalk.TileTrapSoundId);
@@ -4408,10 +4407,10 @@ namespace BakAgain.Combat {
             }
         }
 
-        /// <summary>Until when (unscaled time) the HUD says "Path is blocked!": a refused shove, CMBTAI.C:136.</summary>
+        /// <summary>Until when (unscaled time) the HUD says "Path is blocked!": a refused shove, the original's moveCombatActorTowardTarget @0x64bc1.</summary>
         public float PathBlockedUntil { get; private set; } = float.NegativeInfinity;
 
-        /// <summary>A click ends the message early, as the original's wait does (CACTOR.C:1599).</summary>
+        /// <summary>A click ends the message early, as the original's wait does (UI_ShowPathIsBlocked @0x5e609).</summary>
         public void DismissPathBlocked() => PathBlockedUntil = float.NegativeInfinity;
 
         /// <summary>
@@ -4424,13 +4423,13 @@ namespace BakAgain.Combat {
         /// burst on a phantom actor. Then it takes the diamond off the grid: each shove SPENDS a
         /// diamond to clear a run, which is the puzzle.
         ///
-        /// <para>In the original's order (CMBTGRID.C:878-883): the run lights for the short cine,
+        /// <para>In the original's order (PushTrapElement @0x2ebd5): the run lights for the short cine,
         /// the first of whose ten zaps sounds here, as a walker's does; the visual plays the other
         /// nine, then the tile burst's cue and sparks on the cell the diamond landed on, and keeps
         /// the diamond drawn there until the burst ends.</para>
         ///
         /// <para>It runs inside the walk, as the push happens: the diamond's run flash and its
-        /// blaster scan come before the scan on the pusher's new cell (CMBTAI.C:133-143, 217-233).</para>
+        /// blaster scan come before the scan on the pusher's new cell (moveCombatActorTowardTarget @0x64bc1 and combat_actor_walkToTargetCell @0x64e9f).</para>
         /// </remarks>
         private void AnnounceShove(Combatant shover, CombatWalk.Shove shove) {
             if (shove.Result == PushResult.Blocked) {
@@ -4448,7 +4447,7 @@ namespace BakAgain.Combat {
             }
 
             // *** A BLASTER FIRES AT THE STUB ON THE LANDED DIAMOND. *** Each shot is the whole tile
-            // cast: muzzle (1), tile cast (10), launch (1) (CMBTGRID.C:1457-1461, CSPELL.C:1135, 426).
+            // cast: muzzle (1), tile cast (10), launch (1) (Cast_Flamecast @0x2fb80, the original's castCombatSpell @0x681e2 and Spell_ApplyHitWithProjectile @0x66ec9).
             // At an opaque diamond it hits the stub, which takes nothing. At the see-through one it
             // is a miss that flies straight on and strikes the first combatant beyond, unless the
             // ground stops it (trap audit #8, ProjectileInterception.FlyOnPast).
@@ -4513,23 +4512,23 @@ namespace BakAgain.Combat {
             }
 
             // *** BOTH CUES COME BEFORE THE CAST, in this order. *** The muzzle is
-            // combatgrid_actor_step_to_tile's own audio_play(1); the fire cue is the first thing
-            // cspell_apply_step_tile_spell does once it has cleared the spell-42 guard. ResolveCast
+            // Cast_Flamecast's own audio_PlaySound(1); the fire cue is the first thing
+            // castCombatSpell does once it has cleared the spell-42 guard. ResolveCast
             // then plays a THIRD cue, the projectile's launch, which is id 1 again — see
             // CannonLine.MuzzleCue, that doubling is the original's and not a bug here.
             _playSfx?.Invoke(CannonLine.MuzzleCue);
             _playSfx?.Invoke(CannonLine.FireCue);
 
             // *** CRYSTAL GROUND ON THE WAY SWALLOWS THE SHOT (forum p=60, TASK-1115). *** The flight
-            // runs each cell's entry effect as it is drawn there (CACTOR.C:1354-1357); on crystal
-            // ground that ends the projectile (CACTOR.C:1114-1130) and the flight returns a miss
-            // (WORLDHIT.C:714-718), so the walker behind it takes nothing. The launch has been heard
+            // runs each cell's entry effect as it is drawn there (renderCombatGridScene @0x5dea8); on crystal
+            // ground that ends the projectile (combat_actor_tile_entry_effect @0x5d933) and the flight returns a miss
+            // (Combat_AnimateProjectileToTarget @0x2236d), so the walker behind it takes nothing. The launch has been heard
             // by then; the cast's own landing never comes.
             if (Puzzle != null) {
                 ProjectileInterception.Outcome flight = ProjectileInterception.Fly(Puzzle,
                     ProjectileInterception.StraightPath((hazard.SourceX, hazard.SourceY), (hazard.X, hazard.Y)),
                     ProjectileInterception.CollapsingShape);
-                // The shot is a real flight from the blaster's cell (CSPELL.C:1137-1145, WORLDHIT.C:585ff).
+                // The shot is a real flight from the blaster's cell (castCombatSpell @0x681e2, the original's Combat_AnimateProjectileToTarget @0x2236dff).
                 bool reaches = flight.Fate == ProjectileInterception.Fate.Reaches;
                 QueueBlasterFlight(hazard.SourceX, hazard.SourceY,
                     (reaches ? hazard.X : flight.X) + 0.5f, (reaches ? hazard.Y : flight.Y) + 0.5f,
@@ -4582,7 +4581,7 @@ namespace BakAgain.Combat {
                         null, floor);
                     break;
                 case ProjectileInterception.Fate.Collapsed:
-                    // combatgrid_shove_until_unblocked opens with apply_tile_status_fx: cue and burst.
+                    // crystalChain_collapseUntilIsolated opens with apply_tile_status_fx: cue and burst.
                     PlaySpellVisual?.Invoke(
                         new SpellVisual(SpellVisualKind.DiamondFired, TrapPuzzle.FiredBurstColour,
                             TrapPuzzle.FiredBurstSpread, Cells: new[] { (flight.X, flight.Y) }),
@@ -4605,15 +4604,15 @@ namespace BakAgain.Combat {
 
         /// <summary>The defender's remaining absorb shield, or null when none is up.</summary>
         /// <remarks>
-        /// <b>Hocho's Haven IS the shield.</b> <c>combat_arena_apply_damage</c> looks the pool up by
-        /// type 6 (COMBAT.C:339), and the persistent register writes the SPELL ID into that field
-        /// (CSPELL.C:1358) — so type 6 is spell 6. Its slot's duration doubles as the shield's
+        /// <b>Hocho's Haven IS the shield.</b> <c>applyDamageToActor</c> looks the pool up by
+        /// type 6 (applyDamageToActor @0x5f852), and the persistent register writes the SPELL ID into that field
+        /// (Cast_Spell @0x6850c) — so type 6 is spell 6. Its slot's duration doubles as the shield's
         /// points, which is why the original names the field <c>nDuration_or_hp</c>: the record's
         /// Duration word is 4, so a power-10 cast is a 40-point shield.
         ///
         /// <para>The neighbouring type-1 test in that guard is NOT spell 1. Dannon's Delusions is
         /// CostTimesDamage and never reaches the persistent register; the literal kind 1 comes from
-        /// <c>cspell_summon_actor</c>. The pool's type field carries two overlapping namespaces and
+        /// <c>combat_summon_decoy</c>. The pool's type field carries two overlapping namespaces and
         /// this is one of the places they collide.</para>
         /// </remarks>
         private int? AbsorbPoolOf(Combatant target) {
@@ -4658,12 +4657,12 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// The damage-type mask a SPELL's damage carries — <c>combat_arena_apply_damage(target,
-        /// magnitude, 0, 1, <b>0x200</b>, 0)</c> on <c>cspell_resolve_cast</c>'s kind-0 arm.
+        /// The damage-type mask a SPELL's damage carries — <c>applyDamageToActor(target,
+        /// magnitude, 0, 1, <b>0x200</b>, 0)</c> on <c>Cast_Spell</c>'s kind-0 arm.
         /// </summary>
         /// <remarks>
         /// The caster's own bill goes through the same routine with a mask of <b>0</b>
-        /// (<c>cspell_apply_damage_armor_wear</c>, CSPELL.C:248), so neither scaler touches it —
+        /// (<c>Spell_ChargeCasterForCast</c>, @0x66b1c), so neither scaler touches it —
         /// which is why the two cost call sites below still pass false.
         /// </remarks>
         private const int SpellDamageMask = 0x200;
@@ -4686,8 +4685,8 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// Whether this actor takes half again as much, or half, from a damage type —
-        /// <c>cbstat_apply_proficiency_bonus</c> and <c>cbstat_apply_weakness_penalty</c>
-        /// (CBSTAT.C:145-161), which <c>combat_arena_apply_damage</c> applies to every blow.
+        /// <c>applyCreatureWeaknessMultiplier</c> and <c>applyCreatureResistanceReduction</c>
+        /// (applyCreatureWeaknessMultiplier @0x6b637 and applyCreatureResistanceReduction @0x6b666), which <c>applyDamageToActor</c> applies to every blow.
         /// </summary>
         private (bool Weak, bool Resists) DamageAffinityOf(Combatant target, int effectMask) {
             GameData.Resources.Combat.CreatureAffinity row =
@@ -4699,7 +4698,7 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// Flamecast's splash — <c>combat_arena_splash_dmg_near</c> (COMBAT.C:417): everyone but the
+        /// Flamecast's splash — <c>Flamecast_DamageActorsInRange</c> (@0x5faf6): everyone but the
         /// target within <see cref="SpellCastRoutines.FlamecastSplashRadius"/>, party first, then the
         /// encounter, each unless it resists spell 4.
         /// </summary>
@@ -4722,14 +4721,14 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// Evil Seek's chain — <c>cspell_chain_damage</c> (CSPELL.C:565).
+        /// Evil Seek's chain — <c>Cast_Evil_Seek</c> (@0x6734d).
         /// </summary>
         /// <remarks>
         /// <list type="bullet">
         /// <item>The power starts at twice the investment and keeps 80% per hop after the first,
         /// integer-truncated. A hop that truncates to 0 ends the chain.</item>
         /// <item>The next victim is the <b>first living actor, in roster order, not yet hit</b> —
-        /// <c>cspell_find_alive_actor_not_list</c> (:486). No distance is involved.</item>
+        /// <c>Combat_FirstActiveActorNotInList</c> . No distance is involved.</item>
         /// <item>A victim the spell's resistance list names takes nothing, but is still marked hit and
         /// still passes the chain on.</item>
         /// <item>The chain runs through the side opposite the caster (the original swaps its actor
@@ -4741,9 +4740,9 @@ namespace BakAgain.Combat {
         /// The per-spell arms that deal their own damage whether or not the cast hit.
         /// </summary>
         /// <remarks>
-        /// <b>Evil Seek deals all its damage here, as a chain.</b> Case 44 (CSPELL.C:1438) calls
-        /// cspell_chain_damage with the investment and zeroes the magnitude, so the delivery has
-        /// nothing left (TASK-529). The switch sits inside CSPELL.C:1370's "the aimed target does
+        /// <b>Evil Seek deals all its damage here, as a chain.</b> Case 44 (Cast_Spell @0x6850c) calls
+        /// Cast_Evil_Seek with the investment and zeroes the magnitude, so the delivery has
+        /// nothing left (TASK-529). The switch sits inside the original's Cast_Spell @0x6850c's "the aimed target does
         /// not resist", so a resisted first victim starts no chain (TASK-541); later resisters take
         /// nothing and pass it on.
         ///
@@ -4757,15 +4756,15 @@ namespace BakAgain.Combat {
             if (spellId == SpellIds.EvilSeek && !TargetResists(target, spellId)) {
                 ApplyEvilSeekChain(caster, target, effectiveCost, roll);
             }
-            // The drain always flies its own rebound sprite (0x26, CSPELL.C:443), so a Mirrorwall on
-            // that flight stops it whatever the spell's animation type says (CSPELL.C:1380).
+            // The drain always flies its own rebound sprite (0x26, the original's Spell_AnimateDrainRoundTrip @0x66f98), so a Mirrorwall on
+            // that flight stops it whatever the spell's animation type says (Cast_Spell @0x6850c).
             if (spellId == SpellIds.StrengthDrain && caster != null
                 && (target == null || Grid == null || FirstReflectorBetween(caster.X, caster.Y, target.X, target.Y) == null)) {
                 ApplyDrainWithRecoil(caster, target, spellId,
                     SpellPerSpellHandlers.StrengthDrained(effectiveCost, spell.Damage));
             }
-            // Firestorm's effect (19) is the chain, run by cspell_invoke_effect whether or not the
-            // cast's own roll hit (CSPELL.C:1458); its hook then zeroes the ordinary delivery.
+            // Firestorm's effect (19) is the chain, run by Spell_RunAnimationEffect whether or not the
+            // cast's own roll hit (Cast_Spell @0x6850c); its hook then zeroes the ordinary delivery.
             if (spellId == SpellIds.Firestorm && caster != null && target != null) {
                 ApplyFirestormChain(caster, target, SpellEffectMagnitude.Calculate(spell, spellId,
                     effectiveCost, targetHasMetalGear: HasMetalGear(target)), roll);
@@ -4774,12 +4773,12 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// Firestorm: the target, then every other living foe the caster has a clear line to, each
-        /// with its own wind-up, cue and roll, for the whole magnitude (cspell_chain_damage_targets,
-        /// CSPELL.C:509-562; IDA Spell_ChainDamageToNearby@67143). TASK-1106.
+        /// with its own wind-up, cue and roll, for the whole magnitude (Spell_ChainDamageToNearby,
+        /// @0x67143). TASK-1106.
         /// </summary>
         /// <remarks>
         /// Every roll in the original is taken against the AIMED target (its distance), the chained
-        /// ones included — CSPELL.C:545 passes <c>target</c>, not the actor being struck.
+        /// ones included — the original's Spell_ChainDamageToNearby @0x67143 passes <c>target</c>, not the actor being struck.
         /// </remarks>
         private void ApplyFirestormChain(Combatant caster, Combatant target, int magnitude,
             System.Func<int, int> roll) {
@@ -4829,7 +4828,7 @@ namespace BakAgain.Combat {
                 if (SpellCastRoutines.EvilSeekEndsAtZeroPower(power)) {
                     break;
                 }
-                // Each hop flies from the last victim (the caster, first) — CSPELL.C:565-607.
+                // Each hop flies from the last victim (the caster, first) — the original's Cast_Evil_Seek @0x6734d.
                 PlaySpellVisual?.Invoke(new SpellVisual(SpellVisualKind.HopBurst),
                     hit.Count > 0 ? hit[hit.Count - 1] : caster, target);
                 if (!TargetResists(target, SpellIds.EvilSeek)) {
@@ -4849,24 +4848,24 @@ namespace BakAgain.Combat {
         /// <summary>Damage from a spell, which bypasses armour but NOT the defensive spells.</summary>
         /// <remarks>
         /// <b>Only the armour is bypassed. The shield and the negation are not.</b>
-        /// <c>combat_arena_apply_damage</c>'s last argument gates three separate things, and a spell
+        /// <c>applyDamageToActor</c>'s last argument gates three separate things, and a spell
         /// aimed at a target wants a different answer for the first than for the other two:
         /// <list type="bullet">
         /// <item><c>apply_magic_defense = 0</c> — no armour, which is what "bypasses armour the way
         /// the cost does" refers to, and it is right.</item>
-        /// <item><c>source_type = 0</c> — so the type-6 absorb pool (Hocho's Haven, COMBAT.C:339)
-        /// and the type-0x17 negation (Skin of the Dragon, COMBAT.C:355) <b>both apply</b>.</item>
+        /// <item><c>source_type = 0</c> — so the type-6 absorb pool (Hocho's Haven, the original's applyDamageToActor @0x5f852)
+        /// and the type-0x17 negation (Skin of the Dragon, the original's applyDamageToActor @0x5f852) <b>both apply</b>.</item>
         /// </list>
         ///
         /// <para><b>This read <c>fromDirectAttack: false</c> until 2026-09-21</b>, copied from the
         /// self-cost calls a few hundred lines up, which really are <c>source_type = 1</c>. The
         /// armour reason is sound and the other two came along with it — so Hocho's Haven and Skin
         /// of the Dragon stopped a swing and a shot but let every spell through. Every one of the
-        /// original's spell-at-target sites passes 0 (CSPELL.C:529, :550, :592, :1035, :1528,
-        /// :2444); the only sites passing 1 are self-damage and recoil.</para>
+        /// original's spell-at-target sites passes 0 (Spell_ChainDamageToNearby @0x67143);
+        /// the only sites passing 1 are self-damage and recoil.</para>
         /// </remarks>
         private void ApplySpellDamage(Combatant target, int magnitude, System.Func<int, int> rnd) {
-            // combat_arena_apply_damage skips a CAF_DEAD actor (COMBAT.C:329-331); a downed party
+            // applyDamageToActor skips a CAF_DEAD actor (@0x5f852); a downed party
             // member keeps 1 health, so its health cannot stand in for the flag.
             if (target == null || target.IsDead) {
                 return;
@@ -4929,7 +4928,7 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// Wears every equipped item of a category — <c>cbstat_damage_equipped_items</c>.
+        /// Wears every equipped item of a category — <c>ApplyItemDegradation</c>.
         /// </summary>
         /// <remarks>
         /// <b>EVERY matching item, not the first one.</b> The original walks the whole pack, and
@@ -5016,7 +5015,7 @@ namespace BakAgain.Combat {
         /// </summary>
         public bool HoldSwingCues { get; set; }
 
-        /// <summary>A flaming quarrel's fire burst: <c>g_nVfxParticleColor = 200</c>, spread 10 (CBTAITRN.C:166, 171).</summary>
+        /// <summary>A flaming quarrel's fire burst: <c>g_nVfxParticleColor = 200</c>, spread 10 (resolveRangedAttack @0x66114).</summary>
         public const int FlamingQuarrelBurstColour = 200, FlamingQuarrelBurstSpread = 10;
 
         /// <summary>Plays and clears every held landing cue; the arena calls it when a bolt lands.</summary>
@@ -5056,7 +5055,7 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// What <c>combat_actor_pool_teardown</c> takes off each party member as a fight ends
-        /// (CACTOR.C:128-138): the combat-only spell statuses (flags 0x100 — Despair Thy Eyes, the
+        /// (combat_actor_pool_teardown @0x5c2e4): the combat-only spell statuses (flags 0x100 — Despair Thy Eyes, the
         /// strength drain) and, on every item marked as used in the fight, the mark and its coatings
         /// (<c>flags &amp;= 0xe07b</c>). Left on, a debuff from one fight weakened every later one (TASK-1068).
         /// </summary>
@@ -5075,7 +5074,7 @@ namespace BakAgain.Combat {
             }
         }
 
-        /// <summary>The item flags a used item keeps when the fight ends (CACTOR.C:136).</summary>
+        /// <summary>The item flags a used item keeps when the fight ends (combat_actor_pool_teardown @0x5c2e4).</summary>
         public const ushort FlagsKeptAfterAFight = 0xe07b;
 
         /// <summary>Equipment category 3 — a staff, which is what the swing cues read for material.</summary>
@@ -5083,7 +5082,7 @@ namespace BakAgain.Combat {
 
         /// <summary>Equipment category 1 — the melee weapon.</summary>
         /// <remarks>
-        /// <c>combat_arena_resolve_melee_swing</c> asks for category 1 and nothing else, so a
+        /// <c>resolveThrustAttack</c> asks for category 1 and nothing else, so a
         /// crossbow in hand does not swing.
         /// </remarks>
         public const int MeleeWeaponCategory = 1;
@@ -5188,7 +5187,7 @@ namespace BakAgain.Combat {
             combatant.X = x;
             combatant.Y = y;
             // A walk re-applies its end through here after a hazard on the way may have killed the
-            // walker, and a dead occupant never blocks (CMBTGRID.C:114-119; TASK-1189).
+            // walker, and a dead occupant never blocks (combatGrid_cellHasLivingActor @0x2d78b; TASK-1189).
             if (!combatant.IsDead) {
                 Grid.SetOccupied(x, y, true);
             }
@@ -5240,9 +5239,9 @@ namespace BakAgain.Combat {
             }
 
             // *** THE WANDERING ROUTINE WALKS FIRST, AND DECIDES FROM WHERE IT LANDED. ***
-            // combataiact_random_move_attack (CBTAIACT.C:39-84) is class 0x31's whole turn, and it
+            // monster_walkRandomTileThenAttackOrBrace (@0x6a76b) is class 0x31's whole turn, and it
             // relocates BEFORE it looks at anything: random tile, reroll until reachable, walk, and
-            // only then combatenc_find_nearest_actor. Deciding first and walking after — which is
+            // only then combatenc_find_nearest_living_enemy. Deciding first and walking after — which is
             // what every other routine here does — measured the distance from the cell the creature
             // was about to leave, so MonsterTurnRoutines.AfterWandering got the one number its own
             // parameter doc says it must not be given (TASK-615).
@@ -5276,11 +5275,11 @@ namespace BakAgain.Combat {
         /// The wandering routine's opening move: relocate to a RANDOM reachable tile.
         /// </summary>
         /// <remarks>
-        /// <b>Not toward anything.</b> <c>combataiact_random_move_attack</c> (CBTAIACT.C:43-49)
+        /// <b>Not toward anything.</b> <c>monster_walkRandomTileThenAttackOrBrace</c> (@0x6a76b)
         /// rolls <c>RND2(8)</c> and <c>RND(0xd)</c> — the grid's own 8x13 — builds the move/attack
         /// map once, and rerolls until the rolled tile carries its bit 1, which
-        /// <c>combatgrid_actor_try_step_tile</c> sets from a DRY RUN of the walker bounded by the
-        /// actor's own movement (CMBTGRID.C:1401,1419). <see cref="CombatWalk.Walk"/>'s
+        /// <c>combatGrid_actorCanReachCell</c> sets from a DRY RUN of the walker bounded by the
+        /// actor's own movement (combatGrid_actorCanReachCell @0x2fa36 and combatGrid_buildReachAndFireMap @0x2fa9a). <see cref="CombatWalk.Walk"/>'s
         /// <c>probe</c> is that dry run, so the reroll asks the same question the original does.
         ///
         /// <para><b>The creature's own tile is a legal roll and is not skipped</b> — it probes as
@@ -5358,7 +5357,7 @@ namespace BakAgain.Combat {
             }
 
             // *** CREATURE 0x36 PUTS ITS STRENGTH BACK EVERY TURN, attack or not. *** It is the first
-            // line of combataiact_ranged_attack — see MonsterHeavyRangedTurn.RestoresStrengthEachTurn.
+            // line of monster_rangedPoisonAttack — see MonsterHeavyRangedTurn.RestoresStrengthEachTurn.
             if (CombatAi.SpeciesRoutineOf(monster.ClassId) == CombatAi.SpeciesRoutine.RangedPoisonAttack) {
                 ActorStat[] restored = StatsFor(monster);
                 if (restored != null) {
@@ -5375,8 +5374,8 @@ namespace BakAgain.Combat {
                 return decision;
             }
 
-            // *** THE ROW WALKS REST AND RAISE A GUARD. *** combatenc_actor_enter_defense and
-            // combatenc_set_flag8_clear_flag1 are the party's REST and Defend commands, taken by the
+            // *** THE ROW WALKS REST AND RAISE A GUARD. *** combatenc_enter_defend_stance and
+            // combat_defend are the party's REST and Defend commands, taken by the
             // monster turns as outcomes of their own (TASK-528).
             if (decision.Action == AiAction.Rest) {
                 ResolveRest(monster);
@@ -5399,7 +5398,7 @@ namespace BakAgain.Combat {
 
             Combatant target = decision.Target;
 
-            // *** THE 0x13 ROUTINE NEVER WALKS. *** combataiact_pick_melee_or_missl (CBTAIACT.C:22-37) swings when
+            // *** THE 0x13 ROUTINE NEVER WALKS. *** monster_meleeAdjacentElseCastOrShoot (@0x6a700) swings when
             // the nearest actor is within Chebyshev 1, diagonals included, and otherwise casts or shoots. The
             // approach walk below sent a speed-0 Brak Nurr at an unreachable cell and ended its turn without the
             // blow (TASK-525, measured on SAVE71 with Gorath beside it: the original swung, the port never did).
@@ -5416,7 +5415,7 @@ namespace BakAgain.Combat {
             int startY = monster.Y;
             System.Func<int, int> hazardRoll = rnd ?? (n => UnityEngine.Random.Range(0, n));
             // *** BESIDE the target, not ON it. *** The original stores an approach cell in
-            // inner->dest (CMBTAI.C:330-366) and walks to that; passing target.X/target.Y walked at
+            // inner->dest (combat_selectTargetByCriterion @0x64ff6) and walks to that; passing target.X/target.Y walked at
             // a cell that is always occupied and, as often as not, on the wrong side. Measured
             // 2026-09-12 in the same fight on both sides: the original's monster went (6,7) ->
             // (5,4) with dest (5,1), ours went (6,7) -> (4,4). See CombatAi.ApproachCell.
@@ -5446,15 +5445,15 @@ namespace BakAgain.Combat {
             }
 
             // *** A REFUSED LAST STEP DROPS THE TARGET; A SHORT WALK KEEPS IT. ***
-            // combataipath_select_target ends
+            // combat_selectTargetByCriterion ends
             //     if (target && (gridX != destX || gridY != destY)
-            //         && combataipath_actor_walk_path(actor, 0) == 0) target = 0;
-            // (CMBTAI.C:373-377), and walk_path returns its LAST step's result (CMBTAI.C:211):
+            //         && combat_actor_walkToTargetCell(actor, 0) == 0) target = 0;
+            // (combat_selectTargetByCriterion @0x64ff6), and walk_path returns its LAST step's result (combat_actor_walkToTargetCell @0x64e9f):
             // 0 only when that step was refused outright, 1 for one that moved and for a shove
-            // (CMBTAI.C:131-183). WalkResult.PathClear is that value, the shove aside. So a monster boxed in stops
+            // (moveCombatActorTowardTarget @0x64bc1). WalkResult.PathClear is that value, the shove aside. So a monster boxed in stops
             // aiming and picks again next turn, and one that ran out of movement keeps its target:
-            // it faces it at the turn's end (CBENC.C:984) and counts against it in the next
-            // monster's attacker cap (CMBTAI.C:351). This used to drop the target on any short walk;
+            // it faces it at the turn's end (combatenc_ai_run_turn @0x645ed) and counts against it in the next
+            // monster's attacker cap (combat_selectTargetByCriterion @0x64ff6). This used to drop the target on any short walk;
             // measured in both games (TASK-962), the original's E#1 stopped short at (5,4) still
             // aiming at Gorath.
             //
@@ -5465,9 +5464,9 @@ namespace BakAgain.Combat {
                 return decision;
             }
 
-            // *** A CAPPED ADVANCE IS A CASTER'S FALLBACK, AND IT ONLY WALKS. *** combat_ai_take_turn's
-            // tail (CBTAI.C:373-381) caps the speed and calls combataipath_select_target(actor, 100, 0),
-            // which ends in combataipath_actor_walk_path and nothing else (CMBTAI.C). Swinging here
+            // *** A CAPPED ADVANCE IS A CASTER'S FALLBACK, AND IT ONLY WALKS. *** monster_chooseSpellcastAction's
+            // tail (monster_chooseSpellcastAction @0x65e3e) caps the speed and calls combat_selectTargetByCriterion(actor, 100, 0),
+            // which ends in combat_actor_walkToTargetCell and nothing else. Swinging here
             // had Timirianya's Pantathians -- casters with nothing castable -- punch Pug and Owyn to
             // death in the Riftworld Mine, where the original's close in and stand.
             if (decision.MaxSteps == null) {
@@ -5486,15 +5485,15 @@ namespace BakAgain.Combat {
         /// <remarks>
         /// <b>Three families, and only the shot through <see cref="ResolveShot"/> rolls to hit.</b>
         /// <list type="bullet">
-        /// <item>No species routine — <c>combataiturn_action_disp_base</c> (CBTAITRN.C:233): the best
+        /// <item>No species routine — <c>monster_crossbowShotByTargetMode</c> (combat_actor_pickQuarrelKind @0x66309): the best
         /// kind carried. With none, the original's pattern attempts all decline.</item>
         /// <item>0x13's far branch and the charging classes throw a rock: the same shot, kind 8, no
-        /// pack (CBTAIACT.C:34, :188).</item>
+        /// pack (monster_meleeAdjacentElseCastOrShoot @0x6a700).</item>
         /// <item>The other four routines strike without a to-hit roll or armour, each with its own band
-        /// and cues (CBTAIACT.C:85-257) — see <see cref="StrikeFromRange"/>.</item>
+        /// and cues (monster_heavyOrLightRangedShot @0x6a899 and monster_rangedPoisonAttack @0x6ad76) — see <see cref="StrikeFromRange"/>.</item>
         /// </list>
         ///
-        /// <para><b>Every one of them flies something first</b> (<c>world_rndr_ranged_attack_anim</c>): the
+        /// <para><b>Every one of them flies something first</b> (<c>Combat_AnimateProjectileToTarget</c>): the
         /// shape is left on the monster's <c>FlightEffectId</c> for the redraw to fly, and the damage
         /// call's fourth argument is the hit tint's ramp. The heavy shot and the spit burst sparks on the
         /// target, and 0x38's shot sweeps its victim's tint through four ramps (TASK-1008).</para>
@@ -5535,7 +5534,7 @@ namespace BakAgain.Combat {
                     monster.FlightEffectId = shot.ActionId;
                     // *** THE SHOOTER POSES FIRST. *** 0x39 winds up (slot 8), the other heavy shooters
                     // take the crossbow pose (slot 7), a light shot thrusts (slot 4), each toward the
-                    // target, before the flight (CBTAIACT.C:115-119, 133; TASK-1124 #1).
+                    // target, before the flight (monster_heavyOrLightRangedShot @0x6a899; TASK-1124 #1).
                     int pose = shot.Choice == MonsterTurnRoutines.RangedChoice.LightShot ? CombatAnimSlot.Thrust
                         : monster.ClassId == MonsterTurnRoutines.AlwaysHeavyCreature ? CombatAnimSlot.Windup
                         : CombatAnimSlot.Crossbow;
@@ -5544,7 +5543,7 @@ namespace BakAgain.Combat {
                     monster.SwingPending = true;
                     if (shot.Choice == MonsterTurnRoutines.RangedChoice.HeavyShot) {
                         _playSfx?.Invoke(MonsterTurnRoutines.HeavyShotLaunchCue);
-                        // The impact and the sparks follow the flight (CBTAIACT.C:115-131; TASK-1124 #5).
+                        // The impact and the sparks follow the flight (monster_heavyOrLightRangedShot @0x6a899; TASK-1124 #5).
                         var sparks = new SpellVisual(SpellVisualKind.SparkBurst,
                             MonsterTurnRoutines.HeavyShotBurstColour, MonsterTurnRoutines.HeavyShotBurstSpread,
                             Tint: shot.KnockbackFrames, TintFrames: SpellVisuals.TintThroughBurst);
@@ -5600,8 +5599,8 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// A monster's shot leaves its shape for the redraw to fly — <c>world_rndr_ranged_attack_anim</c>
-        /// in <c>combataiturn_ranged_attack</c> (CBTAITRN.C:121-139) — and a thrown rock its arc, which
+        /// A monster's shot leaves its shape for the redraw to fly — <c>Combat_AnimateProjectileToTarget</c>
+        /// in <c>resolveRangedAttack</c> (@0x66114) — and a thrown rock its arc, which
         /// a miss rolls for, as the party's does (HotspotService.ArmRockArc).
         /// </summary>
         private void FlyShot(Combatant monster, Combatant target, int quarrelKind, bool hit,
@@ -5617,7 +5616,7 @@ namespace BakAgain.Combat {
         private static int Between(int lo, int hi, System.Func<int, int> roll) => lo + roll(hi - lo + 1);
 
         /// <summary>
-        /// A species attack's blow — <c>combat_arena_apply_damage(target, n, 0, knock, 0x200, 0)</c>.
+        /// A species attack's blow — <c>applyDamageToActor(target, n, 0, knock, 0x200, 0)</c>.
         /// </summary>
         /// <remarks>
         /// <b>No to-hit roll and no armour, but a shield and negation still count.</b> The third
@@ -5665,14 +5664,14 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// The 0x13/0x31 blow: <c>combat_arena_melee_attack(actor, target, RNDR(0x19, 0x31))</c>, straight from the
-        /// species routine (CBTAIACT.C:29, :62). The weapon still decides the hit and wears; a hit deals 25..49;
-        /// the generic contact-parry roll (CMBTAI.C:381-388) is never taken (TASK-525).
+        /// The 0x13/0x31 blow: <c>resolveSwingAttack(actor, target, RNDR(0x19, 0x31))</c>, straight from the
+        /// species routine (monster_meleeAdjacentElseCastOrShoot @0x6a700). The weapon still decides the hit and wears; a hit deals 25..49;
+        /// the generic contact-parry roll (monster_meleeStrikeOrDefend @0x653ea) is never taken (TASK-525).
         /// </summary>
         /// <remarks>
         /// <b>Always the swing, and so always billed.</b> The species routine calls the charged routine itself
-        /// (COMBAT.C:463, which takes its point at :473 before rolling) and never reaches the generic AI's
-        /// swing-or-thrust choice (<see cref="MonsterMeleeChoice"/>, CBENC.C:829). Picking there sent a speed-0
+        /// (resolveSwingAttack @0x5fc69, which takes its point before rolling) and never reaches the generic AI's
+        /// swing-or-thrust choice (<see cref="MonsterMeleeChoice"/>, the original's combatenc_ai_attempt_melee @0x64324). Picking there sent a speed-0
         /// Brak Nurr to the thrust, which bills nothing: on SAVE71 its stamina held at 88 while the original's
         /// fell a point per swing, 88 to 83 (TASK-537).
         /// </remarks>
@@ -5686,20 +5685,20 @@ namespace BakAgain.Combat {
 
         private void SwingIfAdjacent(Combatant monster, Combatant target, System.Func<int, int> rnd) {
             // *** ORTHOGONALLY ADJACENT, NOT MERELY ONE CELL AWAY. ***
-            // combataipath_follow_tgt_check reaches its follow-up only when
-            // combatgrid_actors_ortho_adj holds — Chebyshev 1 AND not a pure diagonal
-            // (CMBTGRID.C:1368) — and combat_actor_step_to_tgt_adj only ever approaches through the
+            // monster_meleeEngageOrApproachTarget reaches its follow-up only when
+            // combatGrid_orthogonallyAdjacent holds — Chebyshev 1 AND not a pure diagonal
+            // (combatGrid_orthogonallyAdjacent @0x2f988) — and combat_actor_step_to_tgt_adj only ever approaches through the
             // four orthogonal neighbours. The predicate was already here and already used for the
             // PLAYER's aim; only the monster path asked the looser question.
             //
             // *** THE DIAGONAL ARM IS PORTED UPSTREAM, not here. *** The original does not merely
-            // decline on a diagonal: it clears the target, runs combataipath_select_target again, and
-            // attacks only if the NEW target is ortho-adjacent (CMBTAI.C:408-426). That happens in
+            // decline on a diagonal: it clears the target, runs combat_selectTargetByCriterion again, and
+            // attacks only if the NEW target is ortho-adjacent (monster_meleeEngageOrApproachTarget @0x6541e). That happens in
             // MonsterTurnResolver.WalkMeleeMoveRow -> Follow, in the same turn, before this runs;
             // compared live in both games on dir.G01/SAVE05 (TASK-461).
             //
             // *** LOAD-BEARING FOR A SHORT WALK. *** A monster that ran out of movement keeps its
-            // target (CMBTAI.C:373-377, TASK-962) and reaches this without standing at `dest`, so
+            // target (combat_selectTargetByCriterion @0x64ff6, TASK-962) and reaches this without standing at `dest`, so
             // this test is what stops it swinging from a cell that is not beside the target.
             if (target == null
                 || !CombatGrid.OrthogonallyAdjacent(monster.X, monster.Y, target.X, target.Y)) {
@@ -5714,8 +5713,8 @@ namespace BakAgain.Combat {
             }
 
             // *** A QUARTER OF CONTACT TURNS ARE A GUARD, NOT A BLOW. ***
-            // combataipath_followup_action rolls RND(100) and parries on 25 or less, attacking only
-            // above it (CMBTAI.C:381-388). Swinging on every adjacent turn makes each melee enemy a
+            // monster_meleeStrikeOrDefend rolls RND(100) and parries on 25 or less, attacking only
+            // above it (monster_meleeStrikeOrDefend @0x653ea). Swinging on every adjacent turn makes each melee enemy a
             // third again as dangerous as the game intends.
             if (GameData.Resources.Combat.CombatAi.ContactParries(pickRoll(100))) {
                 monster.Flags |= CombatantFlags.Parry;
@@ -5810,15 +5809,15 @@ namespace BakAgain.Combat {
             }
 
             KillAndSettle(monster, playAnimation: false);
-            // The original flies it out of view first (CBENC.C:778-784); the arena plays that.
+            // The original flies it out of view first (combatenc_flee_walk_and_exit_field @0x64175); the arena plays that.
             monster.RunOffPending = true;
             _logger?.LogDebug(
                 $"Routed monster reached ({destination.X},{destination.Y}) and left the field.");
         }
 
         /// <summary>
-        /// One turn of a caster's disengage — <c>combataiturn_pick_tile_or_attack</c>
-        /// (CBTAITRN.C:32), the routine every cascade turn function opens with.
+        /// One turn of a caster's disengage — <c>monster_disengageBeforeCasting</c>
+        /// (monster_disengageBeforeCasting @0x65f70), the routine every cascade turn function opens with.
         /// </summary>
         /// <remarks>
         /// <b>It evaluates every cell on the board by standing in it</b> and walks its speed toward
@@ -5826,7 +5825,7 @@ namespace BakAgain.Combat {
         ///
         /// <para><b>Giving up on the retreat is not standing still.</b> With nowhere better, or on a
         /// 15% roll that throws away a cell it did find, the original hands the turn to
-        /// <c>combataipath_select_action</c> — an ACTION table that mostly ends in an attack, not a
+        /// <c>monster_chooseMeleeMoveAction</c> — an ACTION table that mostly ends in an attack, not a
         /// movement AI despite what <see cref="MonsterSpellcasting.DefersToMovementAi"/> is called.
         /// The caster is already in contact by definition, so the faithful outcome here is the swing
         /// it would have made.</para>
@@ -5920,7 +5919,7 @@ namespace BakAgain.Combat {
         /// ordinary battle tiles can start them the wrong side of a crystal run and make a solvable
         /// room unsolvable. Slots the file does not place keep their P1.DAT tile.</para>
         ///
-        /// <para><b>Underground the arena is 8x7, not 8x13.</b> <c>combatgrid_load_and_init</c> walls
+        /// <para><b>Underground the arena is 8x7, not 8x13.</b> <c>Load_grid</c> walls
         /// off rows 7..12 whenever <c>g_game_mode == 2</c> — and does it BEFORE loading TRAPS.DAT, so
         /// it applies to a trap puzzle too and the puzzle's own cells then overwrite it. This asks
         /// <see cref="Underground"/> for the ordinary path; the puzzle path gets the same flag from
@@ -5933,8 +5932,8 @@ namespace BakAgain.Combat {
             Puzzle = puzzle;
 
             // *** THE GROUND IS LAID OUT BEFORE ANYBODY STANDS ON IT. *** The original measures and
-            // builds the arena and only then runs combat_arena_actor_turn_loop, which is where the
-            // actors arrive (HOTSPOT.C:509 and :757 gate on combatgrid_tiles_over_thresh first).
+            // builds the arena and only then runs runCombatEncounter, which is where the
+            // actors arrive (combTrigger_phase2 @0x7409d gate on grid_countAtLeast24? first).
             // Laying it out afterwards let the world-openness pass and the reachability prune wall
             // off cells that already had a combatant on them: measured above ground at zone 1
             // (684011, 822324), row 6 came out solid OutOfBounds wall to wall with both monsters
@@ -6006,7 +6005,7 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// Whether a combatant is equipped to shoot — the equipment half of
-        /// <c>combatenc_show_missile_stat_row</c> (CBENC.C:507): an intact crossbow and a quarrel it can fire.
+        /// <c>combat_canShootCrossbow</c> (@0x63bc9): an intact crossbow and a quarrel it can fire.
         /// </summary>
         /// <remarks>The position half (not standing on terrain 1, nobody adjacent) is the resolver's.</remarks>
         public bool CanShoot(Combatant combatant) {
@@ -6031,13 +6030,13 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// A combat stat as the original reads it — <c>stat_actor_get(actor, stat, 0)</c>, scaled by
+        /// A combat stat as the original reads it — <c>GetAttributeFromActor(actor, stat, 0)</c>, scaled by
         /// the fight's CURRENT health.
         /// </summary>
         /// <remarks>
         /// *** A WOUNDED FIGHTER IS A WORSE FIGHTER, AND THAT WAS MISSING ENTIRELY. ***
         /// <c>g_abStatRatio</c> is <b>1 — fully weighted</b> for Speed, Strength, Defense and all
-        /// three accuracies, and STAT.C applies it OUTSIDE the <c>charSlot != 0</c> guard, so it
+        /// three accuracies, and the original game applies it OUTSIDE the <c>charSlot != 0</c> guard, so it
         /// reaches monsters as well as party members. Measured in the running original with
         /// Locklear's health written from 55 down to 10 of 100: melee accuracy <b>58 -> 11</b>,
         /// crossbow 47 -> 9, strength 17 -> 4. <see cref="StatValue"/> returns the stored byte, so
@@ -6070,7 +6069,7 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// A landed blow that carries poison leaves the condition behind —
-        /// <c>cbstat_apply_drain_tick</c>, which <c>combat_arena_apply_damage</c> calls whenever the
+        /// <c>applyWeaponPoisonOnHit</c>, which <c>applyDamageToActor</c> calls whenever the
         /// damage mask has bit 1 and the blow did something.
         /// </summary>
         /// <remarks>
@@ -6079,7 +6078,7 @@ namespace BakAgain.Combat {
         /// had nothing to act on, and a poisoned weapon was just a slightly harder one (TASK-480).
         ///
         /// <para>The rank goes to the party member's condition table as well as to the flag, and to
-        /// a MONSTER only as the flag: <c>stat_combatant_apply_condition</c> writes
+        /// a MONSTER only as the flag: <c>UpdateActorCondition</c> writes
         /// <c>abActorStatusRanks</c> under <c>charSlot != 0</c>, so a creature carries the poison
         /// without carrying a rank.</para>
         /// </remarks>
@@ -6204,15 +6203,15 @@ namespace BakAgain.Combat {
                 return null;
             }
 
-            // *** THE PARTY MEMBER WHO JUST ACTED TURNS TO THEIR TARGET. *** combat_arena_advance_turn
-            // (COMBAT.C:1434) runs combatenc_actor_face_target on the outgoing actor before it picks
+            // *** THE PARTY MEMBER WHO JUST ACTED TURNS TO THEIR TARGET. *** combat_arena_advance_turn?
+            // (combat_arena_advance_turn? @0x6141c) runs combatenc_face_target_or_nearest on the outgoing actor before it picks
             // again. A member still Ready has not finished (a refused click), so is left alone.
             Combatant outgoing = Encounter.Current;
             if (outgoing != null && outgoing.IsPartyMember
                 && (outgoing.Flags & CombatantFlags.Ready) == 0) {
                 Encounter.FaceTarget(outgoing);
-                // ...and the arena is drawn before anyone else goes (combat_arena_redraw_hud_bufs,
-                // :1438), so the turn is its own beat rather than part of the next actor's move.
+                // ...and the arena is drawn before anyone else goes (combat_arena_redraw_hud_bufs?),
+                // so the turn is its own beat rather than part of the next actor's move.
                 drawOutgoingTurn?.Invoke();
             }
 
@@ -6227,7 +6226,7 @@ namespace BakAgain.Combat {
                 // actor instead poisons whoever is about to act rather than whoever just did, which
                 // shifts the damage by a turn and hides it from anyone who dies before acting again.
                 // *** AND BEFORE A ROUND BOUNDARY AGES THE EFFECTS. *** pick_next ticks first and
-                // only finding nobody leads to refresh_all_stats (CACTOR.C:1451-1453, COMBAT.C:
+                // only finding nobody leads to refresh_all_stats (combat_actor_pick_next @0x5e209, the original game:
                 // 1449-1452), so a shield in its last round still covers the tick (TASK-1125 #5).
                 TickPoison(Encounter.Current);
                 if (Encounter.IsOver()) {
@@ -6235,9 +6234,9 @@ namespace BakAgain.Combat {
                 }
 
                 if (Encounter.RoundComplete()) {
-                    // *** ONE ROUND BOUNDARY PER ADVANCE. *** combat_arena_advance_turn runs the
+                    // *** ONE ROUND BOUNDARY PER ADVANCE. *** combat_arena_advance_turn? runs the
                     // monsters, refreshes once and runs them again; with no party member picked it
-                    // returns, and the defeat test counts a held member as down (COMBAT.C:1434-1460,
+                    // returns, and the defeat test counts a held member as down (combat_arena_advance_turn? @0x6141c,
                     // 2576-2587). A party held whole has lost (TASK-1125 #3).
                     if (++boundaries > 1 && !Encounter.PartyCanAct()) {
                         Encounter.PartyOutOfAction = true;
@@ -6252,7 +6251,7 @@ namespace BakAgain.Combat {
                 }
 
                 // *** SPEED IS RE-READ AT PICK TIME, NOT SNAPSHOTTED AT ENTRY. ***
-                // combatenc_pick_next (CBENC.C:726-738) compares `stat_actor_get(cand, 2, 0)` for
+                // combatenc_pick_next (SelectFastestCombatReadyActor @0x63fff) compares `GetAttributeFromActor(cand, 2, 0)` for
                 // every candidate and then takes the winner's as the acting budget — the live,
                 // health-scaled value, so a fighter wounded this round is slower the next. Ours kept
                 // the speed they walked in with, because `Combatant.Speed` is a field the picker
@@ -6263,7 +6262,7 @@ namespace BakAgain.Combat {
                 Combatant next = Encounter.PickNext();
                 if (next == null) {
                     // Nobody at all could be picked, the last enemy held too: the advance returns
-                    // with no actor and the defeat test counts a held member as down (COMBAT.C:
+                    // with no actor and the defeat test counts a held member as down (the original game:
                     // 1449-1456, 2576-2587). Returning with the fight on left the arena up with no
                     // menu (TASK-1199).
                     if (!Encounter.IsOver() && !Encounter.PartyCanAct()) {
@@ -6292,7 +6291,7 @@ namespace BakAgain.Combat {
                 if (resolveEnemyTurn != null) {
                     await resolveEnemyTurn(next);
                 }
-                // combatenc_ai_run_turn (CBENC.C:984): after acting, a monster faces its target or
+                // combatenc_ai_run_turn (@0x645ed): after acting, a monster faces its target or
                 // nearest opponent -- unless it is fleeing. Not on the forfeit above, which the
                 // original's pre-round loop never gives an AI turn at all.
                 if ((next.Flags & CombatantFlags.Fleeing) == 0) {
@@ -6403,8 +6402,8 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// A party member who dies in the arena goes to full Near-death, and the party-down byte is
-        /// re-derived — <c>combat_arena_actor_die</c> (<c>COMBAT.C:278</c>), whose last act is
-        /// <c>stat_combatant_apply_condition(actor, 6, 100)</c>.
+        /// re-derived — <c>handleActorDeath</c> (@0x5f5f6), whose last act is
+        /// <c>UpdateActorCondition(actor, 6, 100)</c>.
         /// </summary>
         /// <remarks>
         /// <b>This is the bridge that lets a LOST FIGHT end the game.</b> Combat models a downed
@@ -6432,8 +6431,8 @@ namespace BakAgain.Combat {
             }
             ConditionEngine.Apply(conditions, ActorCondition.NearDeath, ActorConditions.MaxRank,
                 inCombat: true);
-            // The write ends in stat_combatant_modify(actor, 0x10, 0x7fff, 100) (STAT.C:395-397),
-            // capped at (100 - rank) * 30 / 100 + 1 = 1 (STAT.C:210): the member lies at 1 health,
+            // The write ends in ChangeAttributeValue(actor, 0x10, 0x7fff, 100) (UpdateActorCondition @0x43600),
+            // capped at (100 - rank) * 30 / 100 + 1 = 1 (ChangeAttributeValue @0x431fc): the member lies at 1 health,
             // 0 stamina, still flagged dead, for the rest of the fight (TASK-1096 row 9).
             victim.Health = CombatModeEntry.DownedPartyMemberHealth;
             victim.Stamina = CombatModeEntry.DownedPartyMemberStamina;

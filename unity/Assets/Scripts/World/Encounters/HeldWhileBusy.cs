@@ -1,7 +1,7 @@
 namespace BakAgain.World.Encounters {
     /// <summary>
     /// A press that waits while the arena is busy: the original reads no input during a blocking
-    /// attack (COMBAT.C:2361-2362), so a key pressed then is read once it ends (TASK-1100).
+    /// attack (combat_arena_resolve_menu_action @0x626ca), so a key pressed then is read once it ends (TASK-1100).
     /// </summary>
     public sealed class HeldWhileBusy {
         private bool _pending;

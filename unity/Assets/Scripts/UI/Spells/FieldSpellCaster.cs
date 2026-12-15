@@ -65,7 +65,7 @@ namespace BakAgain.UI.Spells {
                 return;
             }
 
-            // A locator's cue is its SUCCESS sound and plays only on a won roll (SPELLFX.C:164-191).
+            // A locator's cue is its SUCCESS sound and plays only on a won roll (Cast_Eyes_of_Ishap @0x6cdbf and Cast_Nacre_Cicatrix @0x6ce5f).
             if (FieldSpells.IsLocatorRoll(spellNumber)) {
                 await CastLocatorAsync(casterId, spellNumber, power);
 
@@ -114,7 +114,7 @@ namespace BakAgain.UI.Spells {
         private async UniTask CastLocatorAsync(int casterId, int spellNumber, int power) {
             ApplyCost(casterId, power);
 
-            // RND(100) is 0-99 (SPELLFX.C:165-191), so power p succeeds on 10p+1 rolls of 100.
+            // RND(100) is 0-99 (Cast_Eyes_of_Ishap @0x6cdbf and Cast_Nacre_Cicatrix @0x6ce5f), so power p succeeds on 10p+1 rolls of 100.
             int roll = UnityEngine.Random.Range(0, 100);
             if (!FieldSpells.LocatorSucceeds(spellNumber, roll, power)) {
                 await ShowDialogAsync(FieldSpells.LocatorFailureDialogFor(spellNumber));

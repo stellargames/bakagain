@@ -45,7 +45,7 @@ namespace BakAgain.CutScenes {
         /// Whether Activate (a click, Enter, Space) between dialogs ends the scene.
         /// </summary>
         /// <remarks>
-        /// <b>Only in the intro.</b> The original's chapter and scene loops (GMAIN.C:331-366) read no
+        /// <b>Only in the intro.</b> The original's chapter and scene loops (playChapterAnimationsAndBook @0x20dd4) read no
         /// input while a scene plays; a click reaches only a dialog that is waiting for one. Ending the
         /// scene on Activate here dropped every line still to come — an impatient click in C31's
         /// scene 2 lost "They are here." and James's two closing lines. Cancel (Esc) still ends the
@@ -73,7 +73,7 @@ namespace BakAgain.CutScenes {
                 for (int index = startFrame; index < frames.Count; index++) {
                     Frame frame = frames[index];
                     // A dialog is shown where it sits in the frame, and a sound queued before it
-                    // starts before the wait (TTMDLG.C:84-99).
+                    // starts before the wait (anim_show_dialog @0x53df0).
                     await _frameProcessor.ProcessFrameRuntimeAsync(frame.Commands, _cutsceneState, _cancellation.Token,
                         () => {
                             StartRequestedAudio();
@@ -175,7 +175,7 @@ namespace BakAgain.CutScenes {
             while (_cutsceneState.RequestedDialogs.Count > 0) {
                 CutsceneDialogRequest request = _cutsceneState.RequestedDialogs.Dequeue();
                 if (request.Book != null) {
-                    // The scene waits for the book, as the original's gmain_play_chapter_intro does.
+                    // The scene waits for the book, as the original's playChapterBook does.
                     if (_showBook != null) {
                         await _showBook(request.Book);
                     }

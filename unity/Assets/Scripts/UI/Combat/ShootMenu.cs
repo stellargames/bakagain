@@ -68,7 +68,7 @@ namespace BakAgain.UI.Combat {
         /// </summary>
         /// <remarks>
         /// <b>Read by the target panel, which names the quarrel you are POINTING at rather than the
-        /// one you picked</b> — <c>combat_arena_shootmenu_qrl_cur</c> rect-tests the cursor against
+        /// one you picked</b> — <c>combat_arena_shootmenu_qrl_cur?</c> rect-tests the cursor against
         /// the live entry list on every redraw. Tracked with the buttons' own pointer events instead
         /// of a rect sweep because the entries already raise them for the hover highlight, and a
         /// sweep would need the canonical-to-screen transform this component does not hold.
@@ -113,7 +113,7 @@ namespace BakAgain.UI.Combat {
 
         /// <summary>
         /// Raise it as auto-resolve's HUD: no quarrels, every entry gated except Exit (0x21) —
-        /// combat_arena_menu_entry_flags (COMBAT.C), TASK-757. MORE is a blank stone too.
+        /// combat_arena_menu_entry_flags?, TASK-757. MORE is a blank stone too.
         /// </summary>
         public void OpenForAutoResolve() {
             Open(Array.Empty<int>());
@@ -258,7 +258,7 @@ namespace BakAgain.UI.Combat {
         /// <see cref="CombatMenu.SetCapabilities"/> and <see cref="BakAgain.UI.CampMenu"/> hit.</para>
         ///
         /// <para><b>The hidden character-screen zone (id 22) is deliberately untouched.</b>
-        /// <c>combat_arena_menu_entry_flags</c> activates every entry EXCEPT that one, so it keeps
+        /// <c>combat_arena_menu_entry_flags?</c> activates every entry EXCEPT that one, so it keeps
         /// whatever the file gave it — and SHOOT.DAT ships it invisible. Setting it here, either
         /// way, would be inventing a write the original does not make.</para>
         /// </remarks>

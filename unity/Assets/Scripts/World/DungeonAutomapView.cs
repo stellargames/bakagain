@@ -7,7 +7,7 @@ namespace BakAgain.World {
     /// The dungeon automap's entity set: the same placements the world has, built from the zone's
     /// <b>map</b> model table, of which only the ones the party has walked past are shown.
     ///
-    /// <para>Faithful to <c>renderDungeonAutomap</c> (canassa <c>worldframe_render_chapter_full</c>).
+    /// <para>Faithful to <c>renderDungeonAutomap</c>.
     /// The original is not a 2D map — it runs the ordinary 3D renderer with the record table swapped
     /// to slot 2 and draws only entities whose bit is set in <see cref="EncounterVisitTable"/>. We
     /// cannot swap a table under a live scene graph, so the map models are built alongside the world

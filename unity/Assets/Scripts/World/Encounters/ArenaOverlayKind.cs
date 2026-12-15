@@ -32,7 +32,7 @@ namespace BakAgain.World.Encounters {
 
         /// <summary>
         /// The cursor on a cell the acting combatant can walk to — the original's COMBAT.TBL marker
-        /// kind 1 (pen 226), chosen by <c>combatgrid_cursor_tile_movable</c> (COMBAT.C:2324-2326).
+        /// kind 1 (pen 226), chosen by <c>CombatGrid_IsCellFlagged</c> (combat_arena_resolve_menu_action @0x626ca).
         /// </summary>
         MoveCell = 4,
 
@@ -46,16 +46,16 @@ namespace BakAgain.World.Encounters {
         /// <summary>
         /// The cursor on a target an armed spell or shot would take — the original's COMBAT.TBL marker
         /// kind 4 (pen 208, cyan). It is the turn loop's <c>stateA</c> 4 (cast, shoot and item use,
-        /// COMBAT.C:2026, 2046, 2119), kept only while <c>combat_arena_disp_spell_action</c> accepts the cell
-        /// and turned to the empty marker (-1) when it does not (COMBAT.C:2246-2256) — TASK-929.
+        /// the original's combat_arena_show_message_by_id @0x61f79), kept only while <c>combat_arena_disp_spell_action</c> accepts the cell
+        /// and turned to the empty marker (-1) when it does not (combat_arena_disp_spell_action @0x62360) — TASK-929.
         /// </summary>
         AimCell = 6,
 
         /// <summary>
         /// The cursor while a cell is being picked rather than aimed at -- the original's COMBAT.TBL
         /// marker kind 3 (pen 175, near-white): Inspect armed, on every cell of the grid (stateA 3,
-        /// COMBAT.C:2062-2067, never refused by combat_arena_disp_spell_action), and the summon /
-        /// decoy tile pick on an in-range unblocked cell (cspell_select_target_tile, CSPELL.C:680-688).
+        /// The original's combat_arena_show_message_by_id @0x61f79, never refused by combat_arena_disp_spell_action), and the summon /
+        /// decoy tile pick on an in-range unblocked cell (combat_pick_summon_tile, @0x6758f).
         /// TASK-931.
         /// </summary>
         PickCell = 7,

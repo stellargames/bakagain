@@ -110,9 +110,9 @@ namespace BakAgain.UI.Teleport {
             }
 
             // *** THE OUTCOME IS SAID OVER THE MAP'S END, AND ITS PAGE STAYS (TASK-917). ***
-            // MODALSCR.C:346-367 ends the menu page, clears the screen and plays the outcome with
-            // dialog_play_record(.., 0) inside the scene, which does not clear it on close
-            // (DIALOG.C:1492-1500): the page stays until the next present, the destination temple's
+            // The original's UI_teleportation @0x4ee7e ends the menu page, clears the screen and plays the outcome with
+            // ExecuteDialog(.., 0) inside the scene, which does not clear it on close
+            // (ExecuteDialog @0x494bb): the page stays until the next present, the destination temple's
             // or the location's refresh. So the screen is NOT popped here — the caller takes it down
             // under a cut, because a location must get the HUD the pop reveals down before it
             // queues anything (LocationScreen.RunTeleportAsync).
@@ -281,7 +281,7 @@ namespace BakAgain.UI.Teleport {
         /// </summary>
         /// <remarks>
         /// The original pastes only a window of C42.SCX, shifted, over the intro's parchment
-        /// (MODALSCR.C:193-207), and REQ_TELE's pins are placed against that window. Shown whole at
+        /// (UI_teleportation @0x4ee7e), and REQ_TELE's pins are placed against that window. Shown whole at
         /// 0,0 the map sat 26 VGA px west of every pin.
         /// </remarks>
         private async UniTask DrawMapWindowAsync(VisualElement stage) {
@@ -465,7 +465,7 @@ namespace BakAgain.UI.Teleport {
         /// </remarks>
         private async UniTask FlyAsync(int from, int to) {
             // 12_SPELL2 for the whole flight: started as the spark leaves, stopped when it lands
-            // (MODALSCR.C:294, :341-342).
+            // (UI_teleportation @0x4ee7e).
             Audio.MenuSoundService.Cue(FlightCue);
             try {
                 await FlySparkAsync(from, to);
@@ -511,7 +511,7 @@ namespace BakAgain.UI.Teleport {
             }
 
             // The landed spark holds for 0x78 presents before the flight sound stops and the map ends
-            // (MODALSCR.C:337-342). A present waits for the 70 Hz retrace.
+            // (UI_teleportation @0x4ee7e). A present waits for the 70 Hz retrace.
             await UniTask.Delay(System.TimeSpan.FromSeconds(LandingHoldPresents / RetraceHz));
             Clear(stage, SparkClass);
         }

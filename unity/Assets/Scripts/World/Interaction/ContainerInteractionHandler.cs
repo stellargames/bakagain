@@ -102,7 +102,7 @@ namespace BakAgain.World.Interaction {
                 // path rather than a confirm — so this decision carries no dialog.
                 //
                 // *** BUT THERE IS SOMETHING TO ASK, AND THIS COMMENT USED TO DENY IT. ***
-                // picklock_screen_run opens with dialog_play_record(0x4f, 1) — "It appears to be
+                // picklock_openScreenWithBestPicker opens with ExecuteDialog(0x4f, 1) — "It appears to be
                 // locked. Shall we try to open it?" — so the prompt exists, it just belongs to the
                 // lock screen rather than to the handler. TryOpenLockAsync asks it. Observed in the
                 // original at a zone-1 chest on 2026-09-07, where the port went straight in.
@@ -178,14 +178,14 @@ namespace BakAgain.World.Interaction {
 
             if (profile.HasLock) {
                 // DELIBERATE DIFFERENCE (owner 2026-11-27): a lock the party picked or solved this
-                // session stays open. The original remembers neither (PICKLOCK.C, CIPHER.C), so every
+                // session stays open. The original remembers neither, so every
                 // click takes the lock arm again: the riddle with its tumblers reset, or another pick
-                // roll (WCURSOR.C:603-608; TASK-1103 row 4). Not saved: a reload locks it again.
+                // roll (handle_Container @0x77284; TASK-1103 row 4). Not saved: a reload locks it again.
                 SaveGameContainerData snapshot = _session.GetContainerAt(zone, bakX, bakY);
                 if (container?.Unlocked == true) {
                     await _dialog.ShowById(isPrimary ? DdxOpenPrimary : DdxExamineOpen);
                     if (isPrimary && _inventoryMenu != null) {
-                        // Still the lock arm, which never asks "robbed while away?" (IDA handle_Container
+                        // Still the lock arm, which never asks "robbed while away?" (handle_Container
                         // case 2 @0x77469 skips the only call @0x774ab; TASK-1216).
                         TryOpenLoot(zone, bakX, bakY, entity.EntityType, chestMessage: true, robberyRoll: false);
                     }
@@ -217,8 +217,8 @@ namespace BakAgain.World.Interaction {
             // what made a way marker say "this must not be very important" instead of naming the
             // town: all five signs in zone 1 resolve in the snapshot and none in the live layer.
             //
-            // The original searches both, in this order — actorspawn_objfixed reads TEMP.GAM first
-            // and OBJFIXED.DAT second (ACTSPAWN.C:110-124), which is the same two passes.
+            // The original searches both, in this order — GetContainerAtLocation reads TEMP.GAM first
+            // and OBJFIXED.DAT second (GetContainerAtLocation @0x5ac4a), which is the same two passes.
             SaveGameContainerData authored = container == null
                 ? _session.GetContainerAt(zone, bakX, bakY)
                 : null;
@@ -243,7 +243,7 @@ namespace BakAgain.World.Interaction {
         internal async UniTask TryTrappedAsync(SaveGameContainerData snapshot,
             RuntimeContainer container, int zone, int bakX, int bakY,
             GameData.Resources.World.WorldEntityType entityType) {
-            // *** Var 0 = 0 FIRST. *** WCURSOR.C:574 sets nEvtArgCount = 0 before either prompt:
+            // *** Var 0 = 0 FIRST. *** The original's handle_Container @0x77284 sets nEvtArgCount = 0 before either prompt:
             // dialog 79 picks its wording by Var 0 = 0..3 (chest/door/building/ladder). Left stale
             // (78 on a shipped-path save) no branch matched, nothing showed, and the empty walk
             // answered 0 = Yes — the chest went off without asking. TASK-117.
@@ -274,7 +274,7 @@ namespace BakAgain.World.Interaction {
                 }
                 // *** A FAILED DISARM SPRINGS THE TRAP. *** handle_Container @0x773d1 jumps on
                 // difficulty >= best to 0x77437, the denied flag the explosion arm runs on
-                // (WCURSOR.C:592-596, :633-676). An earlier reading had it fall through to the open
+                // (handle_Container @0x77284). An earlier reading had it fall through to the open
                 // prompt, which let the party walk away (TASK-1101).
                 await SpringTrapAsync(container, snapshot?.LockData?.TrapDamage ?? 0, bakX, bakY);
                 return;
@@ -289,7 +289,7 @@ namespace BakAgain.World.Interaction {
             // untrapped one with an extra question (TASK-265).
             //
             // *** AND THE BOOM ENDS THE CLICK — the chest stays shut. *** Yes on 0x4f sets bDenied,
-            // not bHandled, so cmbinv_inventory_screen_run (WCURSOR.C:624) never runs; the next
+            // not bHandled, so inventoryScreen_run (handle_Container @0x77284) never runs; the next
             // click asks 317 and that Yes opens it. Measured in the original (t117/SAVE03).
             if (trapDamage > 0) {
                 await SpringTrapAsync(container, trapDamage, bakX, bakY);
@@ -323,7 +323,7 @@ namespace BakAgain.World.Interaction {
                 await _explode(bakX, bakY);
             }
             // The boom is cut before its line: audio_unload_soundEffect(trapexpl) at 0x775ff, then ddx
-            // 192 at 0x77609 (WCURSOR.C:666-668; TASK-1104).
+            // 192 at 0x77609 (handle_Container @0x77284; TASK-1104).
             Audio.MenuSoundService.StopCue(ChestTrap.ExplosionCue);
             await _dialog.ShowById(ChestTrap.DetonationDialog);
 
@@ -390,8 +390,8 @@ namespace BakAgain.World.Interaction {
             RuntimeContainer container, int zone, int bakX, int bakY,
             GameData.Resources.World.WorldEntityType entityType) {
             int difficulty = snapshot?.LockData?.Difficulty ?? 0;
-            // *** THE ORIGINAL ASKS FIRST. *** picklock_screen_run opens with
-            // dialog_play_record(0x4f, 1) and only proceeds on yes, so the prompt belongs to every
+            // *** THE ORIGINAL ASKS FIRST. *** picklock_openScreenWithBestPicker opens with
+            // ExecuteDialog(0x4f, 1) and only proceeds on yes, so the prompt belongs to every
             // lock, not to handle_Container. Before SetLock, because the original asks before it
             // assembles the working set.
             if (!await _inventoryMenu.AskToOpenLockAsync(
@@ -400,9 +400,9 @@ namespace BakAgain.World.Interaction {
             }
 
             // *** A PICKED CHEST BECOMES ITS LOOT IN PLACE (TASK-969). *** The original hands the
-            // chest to picklock_screen_run as its owner (WCURSOR.C:607), and on a successful drop the
+            // chest to picklock_openScreenWithBestPicker as its owner (handle_Container @0x77284), and on a successful drop the
             // inventory loop swaps its actor for the chest and redraws, still inside the same screen
-            // (CMBINV.C:289-295). Popping the lock and pushing the loot showed the world for half a
+            // (inventoryScreen_run @0x546f3). Popping the lock and pushing the loot showed the world for half a
             // second between them.
             System.Func<bool> openInPlace = container == null ? null : () => {
                 container.Unlocked = true;
@@ -417,9 +417,9 @@ namespace BakAgain.World.Interaction {
             // The lock, then the chest in its place, until the player leaves. A lock the party gave
             // up on leaves the chest as it was.
             //
-            // *** AND THEN NOTHING (TASK-974). *** The lock arm never sets bHandled (WCURSOR.C:606-607),
-            // so the original skips both the second inventory run (:624) and the chest's deferred
-            // message (:626-629, :706-707). No shipped locked chest carries a message anyway.
+            // *** AND THEN NOTHING (TASK-974). *** The lock arm never sets bHandled (handle_Container @0x77284),
+            // so the original skips both the second inventory run and the chest's deferred
+            // message. No shipped locked chest carries a message anyway.
             await _navigator.PushAndWaitAsync(_inventoryMenu);
         }
 
@@ -443,7 +443,7 @@ namespace BakAgain.World.Interaction {
                 return;
             }
 
-            // The cipher screen's own opening line (ddx 11, CIPHER.C:62) is PuzzleScreen.RunAsync's
+            // The cipher screen's own opening line (ddx 11, the original's UI_RunCipherPuzzle @0x78c60) is PuzzleScreen.RunAsync's
             // to play. This handler played it as well, so the player dismissed it twice.
             // PuzzleService says which file or entry failed, so there is nothing to add here.
             CipherPuzzle puzzle = await _puzzles.LoadAsync(puzzleId);
@@ -452,8 +452,8 @@ namespace BakAgain.World.Interaction {
             }
 
             // *** RIDDLE, BLACK, LOOT (TASK-973). *** The cipher screen's solved path fades to black
-            // before it returns (CIPHER.C:205-209) and the inventory screen fades the loot in from
-            // black (CMBINV.C:232-240, :269-271); the world is not drawn between them. Closing the
+            // before it returns (UI_RunCipherPuzzle @0x78c60) and the inventory screen fades the loot in from
+            // black (inventoryScreen_run @0x546f3); the world is not drawn between them. Closing the
             // riddle onto the world and pushing the loot showed the world for a moment.
             BakAgain.UI.Navigation.IScreenFade fade = _fade?.Invoke();
             bool solved = await _puzzles.RunAsync(puzzle,
@@ -469,7 +469,7 @@ namespace BakAgain.World.Interaction {
                     container.Unlocked = true;
                     // *** THE CHAPTER-END CHEST OPENS NO LOOT. *** Its open event is 30017, the
                     // world-loop exit: handle_Container 0x774d1 sets it and 0x774e5 then skips the
-                    // inventory, so the message plays and the chapter ends (WCURSOR.C:618-625).
+                    // inventory, so the message plays and the chapter ends (handle_Container @0x77284).
                     // Zone 12's puzzle-118 chest is the one; the port showed its loot, and its items
                     // went into the next chapter (TASK-1103).
                     if (EndsTheChapter(_session.GetContainerAt(zone, bakX, bakY))) {
@@ -496,10 +496,10 @@ namespace BakAgain.World.Interaction {
 
         /// <summary>
         /// Open the loot screen on whatever is here, <b>including an empty container</b>. The
-        /// original never consults the item count: every world-container handler in WCURSOR.C
-        /// (<c>wcursor_zone_loot_body</c>, <c>wcursor_zone_open_container</c>,
-        /// <c>wcursor_open_container_at_cursor</c>, <c>wcursor_interact_fixedobj_container</c>)
-        /// calls <c>cmbinv_inventory_screen_run</c> unconditionally once the actor record resolves.
+        /// original never consults the item count: every world-container handler in the original game
+        /// (<c>handle_Bag</c>, <c>handle_Corpse</c>,
+        /// <c>handle_Dirt</c>, <c>handle_SiegeEngine</c>)
+        /// calls <c>inventoryScreen_run</c> unconditionally once the actor record resolves.
         /// Seeing an empty chest open and be empty is the answer the player asked for; refusing to
         /// open it reads as a broken click.
         /// </summary>
@@ -513,8 +513,8 @@ namespace BakAgain.World.Interaction {
 
         /// <summary>Points the inventory screen at the container here; false when there is none.</summary>
         /// <param name="robberyRoll">Whether to ask "robbed while away?". The trap arms clear it
-        /// (bRunProx = 0, WCURSOR.C:587-588) and the in-place picklock swap never asks
-        /// (CMBINV.C:285-295); only a plain or riddle chest does (:616-618; TASK-1104).</param>
+        /// (bRunProx = 0, the original's handle_Container @0x77284) and the in-place picklock swap never asks
+        /// (inventoryScreen_run @0x546f3); only a plain or riddle chest does (; TASK-1104).</param>
         private bool PrepareLoot(int zone, int bakX, int bakY,
             GameData.Resources.World.WorldEntityType entityType, bool robberyRoll = true) {
             RuntimeContainer runtime = _session.GetLiveContainerAt(zone, bakX, bakY);
@@ -537,9 +537,9 @@ namespace BakAgain.World.Interaction {
         /// </summary>
         /// <remarks>
         /// <b>A chest speaks AFTER it is looted, not before.</b> The chest click
-        /// (canassa <c>INPUT/WCURSOR.C</c>, the <c>bHandled</c> arm) runs
-        /// <c>cmbinv_inventory_screen_run</c> and only then keeps SUBREC_INTERACT_MSG as
-        /// <c>deferred_msg</c>, which the cleanup plays (:702-706). Nothing here did, so every
+        /// (the original, the <c>bHandled</c> arm) runs
+        /// <c>inventoryScreen_run</c> and only then keeps SUBREC_INTERACT_MSG as
+        /// <c>deferred_msg</c>, which the cleanup plays. Nothing here did, so every
         /// chest's message went unsaid -- and Moraeulf's VICTORY chest's ("This is the chest Moreaulf
         /// told us about, but the Waani isn't here!") is the one that sets 8110 and opens Squire
         /// Phillip's Waani topic, without which chapter 7 cannot be finished.
@@ -566,13 +566,13 @@ namespace BakAgain.World.Interaction {
         }
 
         /// <summary>
-        /// The story flag a container sets by being OPENED — <c>cmbinv_inventory_screen_run</c>
-        /// (canassa <c>SRC/SCREENS/CMBINV.C</c>), which writes it as the screen comes up, before
+        /// The story flag a container sets by being OPENED — <c>inventoryScreen_run</c>
+        ///, which writes it as the screen comes up, before
         /// its loop begins:
         /// <code>
-        /// pSub08 = actorrec_get_subrecord(actor, SUBREC_HOTSPOT);
+        /// pSub08 = container_GetOffsetToData(actor, SUBREC_HOTSPOT);
         /// if (pSub08 != 0 &amp;&amp; pSub08->wGame_state_event_id != 0)
-        ///     gstate_event_write(pSub08->wGame_state_event_id, 1);
+        ///     SetValue(pSub08->wGame_state_event_id, 1);
         /// </code>
         /// </summary>
         /// <remarks>
@@ -607,7 +607,7 @@ namespace BakAgain.World.Interaction {
         /// <remarks>
         /// <b>The SECOND word of the encounter subrecord, not the first.</b> Key1's name in the
         /// original is <c>wPad_0</c> and it is read as a gate (the rift machine and the catapult
-        /// do so); <c>wGame_state_event_id</c> — our Key2 — is the one <c>gstate_event_write</c>
+        /// do so); <c>wGame_state_event_id</c> — our Key2 — is the one <c>SetValue</c>
         /// takes on open. Static so the mapping is pinned by a test; whether it actually fires on
         /// open is proven by opening a chest, not by a mock.
         /// </remarks>

@@ -117,7 +117,7 @@ namespace BakAgain.ResourceManagement.Loaders {
         private int _generation;
 
         // menu_type_3_4 (0x2b898): a Toggle draws IconBase when on, IconBase+2 when off, and the
-        // highlight (`di` flag) adds +1 while PRESSED (MENUPAGE.C:168-169) — IconBase+1 (on) /
+        // highlight (`di` flag) adds +1 while PRESSED (menu_drawElements @0x2c3ee) — IconBase+1 (on) /
         // IconBase+3 (off), exactly as an ImageButton swaps to IconBase+1 while pressed.
         private void ApplyToggleIcon(int actionId, UiElement entry, bool on, bool hovered) {
             if (!_toggleElements.TryGetValue(actionId, out VisualElement icon)) {
@@ -125,7 +125,7 @@ namespace BakAgain.ResourceManagement.Loaders {
             }
 
             // *** A GATED TOGGLE WEARS THE BLANK STONE AND NEITHER STATE NOR HOVER IS READ. ***
-            // widget_menu_draw returns on the gate before it reaches the type test, so there is no
+            // menu_type_3_4 returns on the gate before it reaches the type test, so there is no
             // "disabled ON" frame — the sprite is the same one every gated widget wears.
             // Checked HERE and not only in the loader: a Toggle's face is repainted from
             // entry.IconBase by RefreshToggles, which does not consult the loader's icon overrides,

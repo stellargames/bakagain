@@ -86,7 +86,7 @@ namespace BakAgain.Core.Services {
         /// whole of a conversation's sound.
         /// </remarks>
         /// <summary>
-        /// A shown line's pass-3 sounds, played once its page is dismissed (DIALOG.C:1445 runs pass 3
+        /// A shown line's pass-3 sounds, played once its page is dismissed (ExecuteDialog @0x494bb runs pass 3
         /// after the wait; TASK-1113). The dialog screen calls this; a text-less line has no page and
         /// plays them while it resolves.
         /// </summary>
@@ -104,7 +104,7 @@ namespace BakAgain.Core.Services {
             }
         }
 
-        /// <summary>The track playing as a conversation opens (DIALOG.C:836, <c>audio_music_play(-999)</c>).</summary>
+        /// <summary>The track playing as a conversation opens (ExecuteDialog @0x494bb, <c>audio_song_sub_1505A(-999)</c>).</summary>
         /// <remarks>While an earlier dialog's song lingers (Enhanced), the track it will hand back
         /// to is the one this conversation found, not the song.</remarks>
         public int MusicAtOpen() =>
@@ -118,7 +118,7 @@ namespace BakAgain.Core.Services {
         private System.Threading.CancellationTokenSource _linger;
 
         /// <summary>
-        /// Back to <paramref name="track"/> as the conversation closes (DIALOG.C:1491): a song the
+        /// Back to <paramref name="track"/> as the conversation closes (ExecuteDialog @0x494bb): a song the
         /// dialog started fades out, and the track it found, if any, plays again.
         /// </summary>
         /// <remarks>
@@ -212,7 +212,7 @@ namespace BakAgain.Core.Services {
         /// <para>That last part is not a detail. 57 shipped entries are text-less routers whose only
         /// job is to fill a text variable and branch to the leaf that reads it — resolving to the
         /// leaf alone leaves those tokens showing the seeded default instead of what the dialog
-        /// meant (<c>dialog_play_record</c>'s op loop, DIALOG.C:855-870).</para>
+        /// meant (<c>ExecuteDialog</c>'s op loop, @0x494bb).</para>
         ///
         /// <para>The slots come back with the entry because they are the state of THIS play; a
         /// second play of the same dialog re-seeds and may name different companions.</para>
@@ -262,7 +262,7 @@ namespace BakAgain.Core.Services {
         ///  addressing mode. *** The walker resolves branch targets as offsets within one DDX, so
         ///  a branch that names its target by dialog id lands nowhere and reads as the end of the
         ///  conversation. The original picks between the two modes on bit 31 of the key and, for
-        ///  an id, re-derives the file from it before loading (dialog_load_record_by_key). That is
+        ///  an id, re-derives the file from it before loading (resourceLoadDialog). That is
         ///  how every NPC reaches the shared ask-about pages in DIAL_Z20 — Squire Phillip's
         ///  conversation ended exactly where his topic list belongs because of this.
         /// </remarks>
@@ -278,7 +278,7 @@ namespace BakAgain.Core.Services {
                 if (target == null) {
                     break;
                 }
-                // This record has a next one, so what it pushes is stacked (DIALOG.C:1441).
+                // This record has a next one, so what it pushes is stacked (ExecuteDialog @0x494bb).
                 DialogBranchWalker.PushTargets(leaf, pushed);
                 Dialog crossed = await LoadDialogAsync(target.Value);
                 DialogEntry crossedEntry =
@@ -340,15 +340,15 @@ namespace BakAgain.Core.Services {
         }
 
         /// <summary>
-        /// The record an earlier entry pushed, played when a tree ends — <c>dialog_play_record</c>'s
-        /// pop when <c>record_key == 0 &amp;&amp; stackDepth != 0</c> (DIALOG.C:1466). Null when nothing waits.
+        /// The record an earlier entry pushed, played when a tree ends — <c>ExecuteDialog</c>'s
+        /// pop when <c>record_key == 0 &amp;&amp; stackDepth != 0</c> (ExecuteDialog @0x494bb). Null when nothing waits.
         /// </summary>
         /// <remarks>
         /// 113 NPC routers push a farewell line before handing off to a topic menu, and every topic menu
         /// pushes itself when a topic is picked — so GoodBye (or Escape) plays the farewell and a
         /// finished answer brings the menu back (TASK-543).
         /// <para><paramref name="fallbackId"/> is the empty-topic fallback: the popped record is
-        /// thrown away and that one plays instead (DIALOG.C:1472-1474) — see
+        /// thrown away and that one plays instead (ExecuteDialog @0x494bb) — see
         /// <c>DialogManager.RunChainAsync</c> for when it applies (TASK-800).</para>
         /// </remarks>
         public async UniTask<DialogPlay> ResumePushedAsync(DialogPlay play, int? fallbackId = null) {
@@ -471,7 +471,7 @@ namespace BakAgain.Core.Services {
                         play.Entry.Key, target.Value);
                     return (play, null);
                 }
-                // This record has a next one, so what it pushes is stacked (DIALOG.C:1441).
+                // This record has a next one, so what it pushes is stacked (ExecuteDialog @0x494bb).
                 DialogBranchWalker.PushTargets(play.Entry, play.Pushed);
                 DialogPlay crossed = await WalkFromAsync(play, crossedDialog, crossedEntry, target.Value);
                 return (crossed, crossed.Entry);
@@ -536,7 +536,7 @@ namespace BakAgain.Core.Services {
             ApplyEntryTimers(next);
             ApplyEntryGameplayActions(next, play.Slots);
             // A follow-on line's time skip is spent like the opening's: the original accumulates
-            // op 13 over every page and spends it at the close (DIALOG.C:1505-1516). It was
+            // op 13 over every page and spends it at the close (ExecuteDialog @0x494bb). It was
             // dropped, so "Time passed..." and the spell lessons moved no clock (TASK-1113).
             SpendDialogTime(AccumulatedTicks(next), SkipsTimeUnacknowledged(next));
 
@@ -571,7 +571,7 @@ namespace BakAgain.Core.Services {
                 case SetFlagBitsEffect bits:
                     // *** NEVER OCCURS: zero instances across the whole generated tree. *** It is
                     // the decoder's fallback for a group write whose mask semantics are unconfirmed,
-                    // and the spec blocks the decode on an IDA pass of the setter. Guessing how its
+                    // and the spec blocks the decode on a pass over the setter. Guessing how its
                     // bits map to keys would write to the wrong globals, so this reports instead.
                     _logger?.LogWarning(
                         "Dialog effect SetFlagBits(group {Group}, {Count} bits) is not applied — the "
@@ -583,7 +583,7 @@ namespace BakAgain.Core.Services {
 
         /// <summary>
         /// A temporary flag (dialog op 14, <c>SetTemporaryFlag</c>) is set now and cleared when its
-        /// timer runs out: DIALOG.C:1306 does <c>gstate_event_write(key, 1)</c> immediately, then
+        /// timer runs out: the original's ExecuteDialog @0x494bb does <c>SetValue(key, 1)</c> immediately, then
         /// <c>timerpool_upsert(4, key, 0x40, duration)</c> — kind 4 = clear-flag, mode 0x40 =
         /// overwrite the existing entry for this key. So re-triggering restarts the countdown
         /// rather than stacking a second one. The clear is scheduled unconditionally in the
@@ -598,7 +598,7 @@ namespace BakAgain.Core.Services {
 
         /// <summary>
         /// Dialog op 22 (<c>SetTimer</c>): <c>timerpool_upsert(kind, key, mode, ticks)</c> straight
-        /// through (DIALOG.C:1310). The extractor splits the entry's key into
+        /// through (ExecuteDialog @0x494bb). The extractor splits the entry's key into
         /// <see cref="SetTimerAction.OnExpiry"/> for the flag kinds and
         /// <see cref="SetTimerAction.TimerTarget"/> for the rest, so it is rebuilt here.
         ///
@@ -629,7 +629,7 @@ namespace BakAgain.Core.Services {
         /// </summary>
         /// <summary>
         /// True when this entry both skips time and dismisses ITSELF — the original's
-        /// <c>flags &amp; 0x40</c> branch in <c>dialog_wait_for_acknowledge</c>, which is the only
+        /// <c>flags &amp; 0x40</c> branch in <c>WaitForDialogInput</c>, which is the only
         /// thing that sets <c>g_dwDialogInputCooldown</c> and so the only thing that makes
         /// <c>recomputeParty</c> false. A page the player acknowledges does not.
         /// </summary>
@@ -648,7 +648,7 @@ namespace BakAgain.Core.Services {
         }
 
         /// <summary>
-        /// Spend the time a dialog took, once its ops have all run (DIALOG.C:1505-1516).
+        /// Spend the time a dialog took, once its ops have all run (ExecuteDialog @0x494bb).
         ///
         /// <para><b>In hour-sized steps, not one lump.</b> The engine loops
         /// <c>for (; 0 &lt; accum; accum -= 0x708)</c>, advancing at most an hour each pass, so
@@ -730,8 +730,8 @@ namespace BakAgain.Core.Services {
             // STARTUP.GAM template value; every other global falls through to the live session.
             int? GetGlobal(int key) => key == 30007 ? chapter : _session.GetGlobalValue(key);
 
-            // dialog_play_record seeds the speaker-slot table for this play too (DIALOG.C:789) and
-            // each op list's SetTextVariable writes into it (:861), so a per-speaker operand in the
+            // ExecuteDialog seeds the speaker-slot table for this play too (InitDialogActorSlots @0x49430) and
+            // each op list's SetTextVariable writes into it, so a per-speaker operand in the
             // setup tree names a real character — chapter 5's ChangeAttribute raises Locklear, then
             // James, through slot 0 (TASK-533).
             DialogSlotContext slotContext = DialogSlotContextFactory.FromSession(_session);
@@ -750,7 +750,7 @@ namespace BakAgain.Core.Services {
         /// <remarks>
         /// <para>These fire on <b>every entry the walk touches</b>, not just the leaf, for the same
         /// reason the text-variable actions do: the original runs each visited entry's op list as it
-        /// passes (<c>dialog_play_record</c>'s loop), and several shipped entries are text-less
+        /// passes (<c>ExecuteDialog</c>'s loop), and several shipped entries are text-less
         /// routers whose whole purpose is a side effect.</para>
         /// <para>The per-speaker operand form needs the slot table; chapter setup builds its own the
         /// same way (<see cref="RunChapterSetupAsync"/>).</para>
@@ -808,7 +808,7 @@ namespace BakAgain.Core.Services {
                         ApplySubAction(sub);
                         break;
                     case ChangePartyAction party:
-                        // *** IT IS AN ORDINARY ACTION, NOT A CHAPTER-SETUP ONE. *** DIALOG.C's
+                        // *** IT IS AN ORDINARY ACTION, NOT A CHAPTER-SETUP ONE. *** The original game's
                         // case 17 sits in the SAME op switch as GiveItem (case 2) and every other
                         // arm here, so a conversation that changes the party changes it. Handling
                         // it only in ApplyChapterSetupAction dropped dialog 2300011's
@@ -974,8 +974,8 @@ namespace BakAgain.Core.Services {
                     break;
                 case SubActionType.SetTutorialFlag:
                     // Not a tutorial flag — it asks the world loop to re-run the hotspot pass where
-                    // the party stands. Settled from the global's READERS (WORLDLP.C:185,
-                    // MAP.C:208); see SubActionType. DEFERRED on purpose: a pass can raise a dialog,
+                    // the party stands. Settled from the global's READERS (MainGameLoop @0x6c1da,
+                    // the original's map_runFullMapLoop @0x6d49f); see SubActionType. DEFERRED on purpose: a pass can raise a dialog,
                     // and running one from inside a resolving dialog re-enters it.
                     _session.HotspotPassRequested = true;
                     break;
@@ -987,10 +987,10 @@ namespace BakAgain.Core.Services {
             }
         }
 
-        // *** THE FIRST ARGUMENT IS THE ZONE, THOUGH canassa CALLS IT `kind`. ***
-        // actorspawn_objfixed(kind, x, y) matches it against the OBJFIXED record's `kind` header
+        // *** THE FIRST ARGUMENT IS THE ZONE, THOUGH IT WAS ONCE CALLED `kind`. ***
+        // GetContainerAtLocation(kind, x, y) matches it against the OBJFIXED record's `kind` header
         // field, which reads as an object category — but every caller passes a zone id, plainly so
-        // in itemuse_ground_pile_open_inv, which passes g_gameState.nZoneId for it. So these are
+        // in itemUse_openGroundPile, which passes g_gameState.nZoneId for it. So these are
         // (zone, x, y) triples and GetLiveContainerAt takes them directly.
         private const int StockroomZone = 0;
         private const int StockroomX = 20;
@@ -1010,9 +1010,9 @@ namespace BakAgain.Core.Services {
         /// Copies one fixed container's contents over another's, leaving the source untouched.
         /// </summary>
         /// <remarks>
-        /// <b>It is a COPY, and the source keeps everything</b> — <c>itemuse_actor_spawn_clone_inv</c>
-        /// (ITEMUSE.C:555) writes the destination's item list from the source's and then calls
-        /// <c>actorspawn_destroy_and_persist</c>, which flushes the record and frees the in-memory
+        /// <b>It is a COPY, and the source keeps everything</b> — <c>itemUse_spawnClonedInventory</c>
+        /// (itemUse_spawnClonedInventory @0x59a08) writes the destination's item list from the source's and then calls
+        /// <c>disposeContainer</c>, which flushes the record and frees the in-memory
         /// actor. Nothing is emptied and nothing is deleted; "dispose source" in the enum's old
         /// wording described a destruction that is only the allocation going away.
         ///
@@ -1024,7 +1024,7 @@ namespace BakAgain.Core.Services {
         /// them would otherwise be an exception in the middle of a conversation.</para>
         ///
         /// <para><b>THE LOOKUP HERE IS THE SAVE ONLY, WHICH IS HALF OF WHAT THE ORIGINAL DOES.</b>
-        /// <c>actorspawn_objfixed</c> reads TEMP.GAM and then falls back to OBJFIXED.DAT;
+        /// <c>GetContainerAtLocation</c> reads TEMP.GAM and then falls back to OBJFIXED.DAT;
         /// <see cref="GameSession.GetLiveContainerAt"/> is the first pass alone, because only a
         /// save-backed container has a mutable runtime object to write into. A placement that
         /// exists only in the shipped file cannot be a destination until container
@@ -1063,7 +1063,7 @@ namespace BakAgain.Core.Services {
         /// Empties one fixed container.
         /// </summary>
         /// <remarks>
-        /// <c>itemCount = 0</c> then <c>actorspawn_destroy_and_persist</c> (EVTCOND.C case 14): the
+        /// <c>itemCount = 0</c> then <c>disposeContainer</c> (the original game case 14): the
         /// items are dropped, the record is written back and the actor freed. The container itself
         /// stays where it is.
         /// </remarks>
@@ -1103,7 +1103,7 @@ namespace BakAgain.Core.Services {
 
         /// <summary>The delta sub-action 15 applies, in 256ths — two whole points.</summary>
         /// <remarks>
-        /// <b>512 is 2.0, not 512.</b> <c>stat_combatant_modify</c> takes its delta in 256ths and
+        /// <b>512 is 2.0, not 512.</b> <c>ChangeAttributeValue</c> takes its delta in 256ths and
         /// carries only the whole part into the stored value, banking the remainder in the stat's
         /// own fraction. Passing 512 as points would hand out a skill gain two hundred times too
         /// large — and the clamp would hide it by pinning the skill at its ceiling.
@@ -1116,12 +1116,12 @@ namespace BakAgain.Core.Services {
         /// <remarks>
         /// <b>Which skill comes from global 30015 and which actor from <c>nEvtArgActor0</c></b> —
         /// neither is in the sub-action's own fields. The original is
-        /// <c>stat_combatant_modify(&amp;characters[nEvtArgActor0], lEvtArgValue, 0x200, 0)</c>
+        /// <c>ChangeAttributeValue(&amp;characters[nEvtArgActor0], lEvtArgValue, 0x200, 0)</c>
         /// (0x41270), so a dialog sets the attribute number in a global first and this reads it back.
         ///
         /// <para><b>It is NOT the speaker, despite the member's name.</b>
         /// <see cref="GameSession.EventActor"/> is written by whatever last picked an actor out of
-        /// the party — for the barding path, the performer <c>stat_party_find_extreme</c> chose.
+        /// the party — for the barding path, the performer <c>getHighestValueInParty</c> chose.
         /// Resolving "the primary speaker" from the slot table instead would boost whoever happens
         /// to be talking, which is a different character whenever the two differ.</para>
         ///
@@ -1185,7 +1185,7 @@ namespace BakAgain.Core.Services {
         /// <remarks>
         /// <b>The subtype REPAIRS; it does not count, whatever its frozen enum name says.</b> The
         /// routine behind it takes a <c>do_repair</c> flag — the dialog CONDITION side passes 0 and
-        /// only counts, this sub-action passes 1 (EVTCOND.C:21, case 2 at :193). Implementing it
+        /// only counts, this sub-action passes 1 (party_surveyArmourAndOptionallyRepair @0x40a60, case 2). Implementing it
         /// from the name gives a counter and leaves the armour the player just paid to have mended
         /// still broken. See <see cref="SubActionType" />.
         ///
@@ -1265,7 +1265,7 @@ namespace BakAgain.Core.Services {
         ///
         /// <para><b>*** RESOLVING IS THREE OPERATIONS AND THE FLAG IS ONLY THE FIRST. ***</b> This
         /// wrote the flag and nothing else until 2026-09-03, which is one third of
-        /// <c>rgnenc_mark_defended</c>: the original also stops every roaming actor in the record
+        /// <c>rgnEnc_roamingSlotsToPlaced</c>: the original also stops every roaming actor in the record
         /// and kills every still-living actor on its roster. A flag-only version leaves the monsters
         /// standing on the map for the party to walk into after the conversation that was supposed
         /// to have settled them. It now runs <c>HotspotService.ResolveEncounters</c> — the same code
@@ -1344,7 +1344,7 @@ namespace BakAgain.Core.Services {
         }
 
         /// <summary>
-        /// The roster a dialog names — <c>ExecuteDialog</c>'s action type 17 (DIALOG.C case 17,
+        /// The roster a dialog names — <c>ExecuteDialog</c>'s action type 17 (the original game case 17,
         /// KRONDOR.EXE 0x4a005), the sole writer of <c>partySize</c> / <c>activeParty</c>.
         /// </summary>
         /// <remarks>
@@ -1353,7 +1353,7 @@ namespace BakAgain.Core.Services {
         /// count — the original reads only the first <c>partySize</c> slots and leaves the rest
         /// holding whatever was there.
         ///
-        /// <para>The original follows the write with <c>worldloop_pty_stat7_flag_cd</c>, which only
+        /// <para>The original follows the write with <c>UI_UpdateCastingIcon</c>, which only
         /// re-gates REQ_MAIN's cast button on whether anyone in the NEW roster has attribute 7. Not
         /// ported here: this layer holds no menu page, and the port decides that button elsewhere.
         /// The composition change itself is announced by <c>PartyCompositionChanged</c>.</para>
@@ -1397,7 +1397,7 @@ namespace BakAgain.Core.Services {
         /// <summary>
         /// Where a gift goes when the member it was addressed to cannot carry it: the rest of the
         /// active party in roster order, then the ground pile — the tail of
-        /// <c>cmbinv_actor_acquire_item</c> (CMBINV.C:1022).
+        /// <c>acquireItemIntoParty</c> (@0x55d15).
         /// </summary>
         /// <remarks>
         /// Each member is paired with their OWN conditions because the original re-reads the
@@ -1532,14 +1532,14 @@ namespace BakAgain.Core.Services {
         }
 
         /// <summary>
-        /// A dialog changing someone's stat — DIALOG.C's <c>case 9</c>.
+        /// A dialog changing someone's stat — the original game's <c>case 9</c>.
         /// </summary>
         /// <remarks>
         /// <b>Three things about this are not visible from the model's field names.</b>
         ///
         /// <list type="number">
         ///   <item><b><c>Type</c> is the change MODE</b>, not a kind of attribute. It is the high
-        ///   byte of the op's first word and goes straight to <c>stat_combatant_modify</c>'s mode
+        ///   byte of the op's first word and goes straight to <c>ChangeAttributeValue</c>'s mode
         ///   argument. All 80 shipped instances carry 0
         ///   (<see cref="StatChangeMode.Absolute"/>), so a port that hardcoded absolute would look
         ///   right — until a mod authored anything else.</item>
@@ -1590,7 +1590,7 @@ namespace BakAgain.Core.Services {
         /// </summary>
         /// <remarks>
         /// <b>The original's <c>nResult</c>, and it ENDS the dialog as well as answering it.</b>
-        /// DIALOG.C's third pass is <c>else if (op-&gt;wOp == 0x15) { done = 1; nResult = op-&gt;nA1; }</c>
+        /// The original game's third pass is <c>else if (op-&gt;wOp == 0x15) { done = 1; nResult = op-&gt;nA1; }</c>
         /// — so a dialog does not merely report a value on its way out, the value IS the way out.
         ///
         /// <para>Scoped to one entry: cleared at the top of every action walk and read by the caller
@@ -1602,7 +1602,7 @@ namespace BakAgain.Core.Services {
 
         /// <summary>Where a queried attribute lands for a later condition to read — global 30013.</summary>
         /// <remarks>
-        /// <c>nEvtArgDlgResult</c>, returned by <c>gstate</c>'s case 13 (GSTATE.C:79). Our save model
+        /// <c>nEvtArgDlgResult</c>, returned by <c>gstate</c>'s case 13 (GetGlobalValue @0x42250). Our save model
         /// already named the field <c>Global30013AttributeValue</c> — it knew what the slot was for
         /// before anything wrote it.
         /// </remarks>
@@ -1624,11 +1624,11 @@ namespace BakAgain.Core.Services {
         }
 
         /// <summary>
-        /// A dialog inflicting or relieving an affliction — DIALOG.C's <c>case 8</c>.
+        /// A dialog inflicting or relieving an affliction — the original game's <c>case 8</c>.
         /// </summary>
         /// <remarks>
         /// <b>It ADDS to the rank; it does not set it.</b>
-        /// <c>stat_combatant_apply_condition</c> (STAT.C:355) reads the current rank, adds the
+        /// <c>UpdateActorCondition</c> (@0x43600) reads the current rank, adds the
         /// amount and clamps to 0..100 — so a dialog can deepen a poison the party already has, or
         /// take some off with a negative amount. Setting the rank would erase whatever the world had
         /// already done to them.
@@ -1674,11 +1674,11 @@ namespace BakAgain.Core.Services {
         }
 
         /// <summary>
-        /// A dialog asking what someone's attribute is — DIALOG.C's <c>case 10</c>.
+        /// A dialog asking what someone's attribute is — the original game's <c>case 10</c>.
         /// </summary>
         /// <remarks>
         /// <b>The party form asks for the BEST, not a sum or an average</b>
-        /// (<c>stat_party_find_extreme</c>), which is the same reading every skill check in the game
+        /// (<c>getHighestValueInParty</c>), which is the same reading every skill check in the game
         /// uses. The answer goes into <see cref="AttributeResultKey"/> for a later condition to
         /// branch on — this action never changes anything by itself, which is why it reads as a
         /// no-op until you notice what consumes it.
@@ -1722,7 +1722,7 @@ namespace BakAgain.Core.Services {
         private const int ConditionMatchedObjectId = 'x';
 
         /// <summary>
-        /// A dialog taking something back — DIALOG.C's <c>case 3</c>.
+        /// A dialog taking something back — the original game's <c>case 3</c>.
         /// </summary>
         /// <remarks>
         /// <b>Four rules here are not guessable from the two field names.</b>
@@ -1777,7 +1777,7 @@ namespace BakAgain.Core.Services {
         }
 
         /// <summary>
-        /// A dialog spending the party's supplies — DIALOG.C's <c>case 23</c>.
+        /// A dialog spending the party's supplies — the original game's <c>case 23</c>.
         /// </summary>
         /// <remarks>
         /// <b>*** IT TAKES `Amount` OF THEM, WHICH IS THE OPPOSITE OF
@@ -1788,7 +1788,7 @@ namespace BakAgain.Core.Services {
         /// to stop it.
         ///
         /// <para><b>The party only — no shared inventory</b>, which is again the opposite of
-        /// <see cref="ApplyRemoveItem"/>. <c>itemtbl_pty_consum_one_kind</c> loops
+        /// <see cref="ApplyRemoveItem"/>. <c>party_consumeOneOfKindFromAnyMember</c> loops
         /// <c>slot &lt; partySize</c> and stops there.</para>
         ///
         /// <para><b>It names the supplier as the event actor.</b> The routine sets

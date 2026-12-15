@@ -16,7 +16,7 @@ namespace BakAgain.CutScenes.AnimationCommands {
     ///   <item><c>0x4214</c> (CopyToTargetBuffer) allocates a buffer, saves the rect into it, AND
     ///     stores the rect's coordinates in <c>pRectSrcX/Y</c> and <c>pRectDstX/Y</c> under the
     ///     slot — geometry kept alongside the pixels, which is what <c>CutsceneState.SaveRect</c> models.</item>
-    ///   <item><c>0x4204</c> (this) is <c>adscript_rndr_blit_other_page</c>: a straight page-to-page
+    ///   <item><c>0x4204</c> (this) is <c>gfx_draw_from_bufB_to_bufC</c>: a straight page-to-page
     ///     blit (VGA page 2 -&gt; page 1) that keeps nothing.</item>
     /// </list>
     /// So a reader who "fixes" this to record an area is un-porting it. Established 2026-08-25 by

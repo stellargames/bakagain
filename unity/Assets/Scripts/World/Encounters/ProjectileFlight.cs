@@ -67,7 +67,7 @@ namespace BakAgain.World.Encounters {
             IReadOnlyList<ThrownRockFlight.Step> arc = null, System.Action onSkip = null,
             float seconds = Seconds, Transform shadow = null, float groundY = 0f) {
             transform.localPosition = from;
-            // Yawed toward the target, as world_rndr_ranged_attack_anim sets orientation.yaw (WORLDHIT.C:654);
+            // Yawed toward the target, as Combat_AnimateProjectileToTarget sets orientation.yaw (@0x2236d);
             // a billboard turns back to the camera on its own.
             Vector3 heading = new(to.x - from.x, 0f, to.z - from.z);
             if (heading.sqrMagnitude > 0f) {
@@ -87,7 +87,7 @@ namespace BakAgain.World.Encounters {
         /// flies on past its target at the original's speed.</summary>
         private float _seconds = Seconds;
 
-        /// <summary>The ground shadow that runs under the flight (WORLDHIT.C:743-760), or null.</summary>
+        /// <summary>The ground shadow that runs under the flight (worldRender_combatGridSprite @0x2271e), or null.</summary>
         private Transform _shadow;
         private float _groundY;
 

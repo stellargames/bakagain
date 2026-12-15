@@ -78,7 +78,7 @@ namespace BakAgain.Combat {
             public readonly int MeleeMovePattern;
 
             /// <summary>Health+stamina pool as a percentage of its maximum —
-            /// <c>combat_actor_stat_percent(actor, 1)</c> (CACTOR.C:721). What the row walks' fatigue
+            /// <c>combat_actor_stat_percent(actor, 1)</c> (@0x5d0fc). What the row walks' fatigue
             /// tests and the Wounded role read; unset, it takes <see cref="StaminaPercent"/>.</summary>
             public readonly int PoolPercent;
 
@@ -108,7 +108,7 @@ namespace BakAgain.Combat {
 
             /// <summary>
             /// The spell this turn casts — opportunistic, heal or the ordinary pick
-            /// (<c>cspell_ai_pick_castable_spell</c>, TASK-379) — or
+            /// (<c>monster_selectSpellToCast</c>, TASK-379) — or
             /// <see cref="OpportunisticCasts.NoSpell"/> when the caster's slots cast nothing.
             /// </summary>
             public readonly int SpellId;
@@ -125,15 +125,15 @@ namespace BakAgain.Combat {
 
             /// <summary>
             /// The power a species-routine cast is made at, or null for the AI's usual full-strength
-            /// cast (<c>cspell_actor_stat_get_comb_dflt</c>). Only the wandering routine sets it: it
-            /// calls <c>cspell_resolve_cast</c> directly with half its health stat (CBTAIACT.C:71).
+            /// cast (<c>monster_spellPowerToInvest</c>). Only the wandering routine sets it: it
+            /// calls <c>Cast_Spell</c> directly with half its health stat (monster_walkRandomTileThenAttackOrBrace @0x6a76b).
             /// </summary>
             public readonly int? CastPower;
 
             /// <summary>
-            /// The turn ends with the actor's target cleared — <c>combataiturn_take_actor_turn</c>'s
-            /// last line (CBTAITRN.C:369) — which has to happen AFTER the turn is carried out: a
-            /// follow slot's swing records the target again (COMBAT.C:471), and clearing it first
+            /// The turn ends with the actor's target cleared — <c>monster_chooseCrossbowAction</c>'s
+            /// last line (monster_chooseCrossbowAction @0x6660c) — which has to happen AFTER the turn is carried out: a
+            /// follow slot's swing records the target again (resolveSwingAttack @0x5fc69), and clearing it first
             /// left a shooter locked on the member beside it for the rest of the fight (TASK-528).
             /// </summary>
             public readonly bool ClearsTargetAfterTurn;
@@ -150,13 +150,13 @@ namespace BakAgain.Combat {
 
             /// <summary>
             /// The retry pass's cast: roll to hit first, and on a miss only turn to face the target —
-            /// <c>combat_ai_resolve_attack_attempt</c> (CBTAI.C:33-42). The turn is spent either way.
+            /// <c>monster_castSpellAtTargetWithToHitRoll</c> (@0x65737). The turn is spent either way.
             /// </summary>
             public readonly bool RollsToHit;
 
             /// <summary>
             /// A <see cref="AiAction.Rest"/> that also raises a guard — the wandering routine's give-up
-            /// on a roll over 0x32 (<c>combatenc_set_flag8_clear_flag1</c>, CBTAIACT.C:66-68).
+            /// on a roll over 0x32 (<c>combat_defend</c>, the original's monster_walkRandomTileThenAttackOrBrace @0x6a76b).
             /// </summary>
             public readonly bool Braces;
 
@@ -191,7 +191,7 @@ namespace BakAgain.Combat {
         /// 2, so a dungeon fight is always to the finish.
         /// </param>
         /// <param name="canCast">
-        /// <c>cspell_check_castable</c> — whether this actor can cast a given spell id right now.
+        /// <c>CanSpellBeCast</c> — whether this actor can cast a given spell id right now.
         /// Supplied by whoever holds the spell catalogue; left null, the opportunistic passes
         /// simply never fire, which is the same behaviour as a creature that knows none of them.
         /// </param>
@@ -234,7 +234,7 @@ namespace BakAgain.Combat {
         private readonly Func<int, int, bool> _sightBlocked;
 
         /// <summary>What ends <c>combat_actor_trace_proj_path</c> from <paramref name="from"/>: a living
-        /// actor in the way, or the ground (CACTOR.C:1186-1196).</summary>
+        /// actor in the way, or the ground (combat_actor_trace_proj_path @0x5da59).</summary>
         private Func<int, int, bool> LineBlockers(CombatEncounter encounter, Combatant from) {
             Func<int, int, bool> actors = CombatLineOfFire.BlockedByLivingActor((x, y) => ActorAt(encounter, x, y), from);
             return _sightBlocked == null ? actors : (x, y) => _sightBlocked(x, y) || actors(x, y);
@@ -269,22 +269,22 @@ namespace BakAgain.Combat {
                 Decision species = ResolveSpecies(encounter, monster);
                 CombatAi.SpeciesRoutine? routine = CombatAi.SpeciesRoutineOf(monster.ClassId);
                 if (species.Action == AiAction.MeleeOrMove && routine is { } r && CombatAi.HandsOffToMeleeRow(r)) {
-                    // 0x38 first tries pick_tile_or_attack(actor, 1, 1) (CBTAIACT.C:171-173): engaged,
+                    // 0x38 first tries pick_tile_or_attack(actor, 1, 1) (monster_rangedKnockbackElseCloseIn @0x6aa74): engaged,
                     // it backs off or swings, as the caster head does (TASK-1149).
                     if (r == CombatAi.SpeciesRoutine.RangedKnockbackElseCloseIn
                         && MonsterSpellcasting.MustDisengageBeforeCasting(NearestOpponentDistance(encounter, monster))) {
                         return new Decision(AiAction.Retreat, monster.Target);
                     }
-                    // A routine that closes in does it through combataipath_select_action, which walks
+                    // A routine that closes in does it through monster_chooseMeleeMoveAction, which walks
                     // the creature's own melee row (TASK-1137); only 0x13 and 0x31 swing at the nearest.
                     species = WalkMeleeMoveRow(encounter, monster, profile);
                 }
-                // Only a melee writes inner->target (COMBAT.C:471, CMBTAI.C:358); the species shots
-                // and casts leave it as it was (CBTAIACT.C:85-140, :235-258; TASK-1148).
+                // Only a melee writes inner->target (resolveSwingAttack @0x5fc69, the original's combat_selectTargetByCriterion @0x64ff6); the species shots
+                // and casts leave it as it was (monster_heavyOrLightRangedShot @0x6a899; TASK-1148).
                 if (species.Action == AiAction.MeleeOrMove) {
                     monster.Target = species.Target;
                 }
-                // 0x1d/1f/20/21's action_charge_near clears it after either branch (CBTAIACT.C:190).
+                // 0x1d/1f/20/21's action_charge_near clears it after either branch (monster_shootAtRangeElseSelectAction @0x6ab78).
                 if (routine == CombatAi.SpeciesRoutine.ShootAtRangeElseDelegate) {
                     species = new Decision(species.Action, species.Target, species.SpellId, species.Ranged,
                         species.CastPower, clearsTargetAfterTurn: true, species.Fallback, species.MaxSteps,
@@ -298,7 +298,7 @@ namespace BakAgain.Combat {
             // branch yields an action is the pattern's call, and monster_chooseCrossbowAction tests
             // it at the head of the attempt loop — before the first attempt, not merely between
             // them. With no attempt committing, the turn falls through to the fatigue/morale
-            // fallback (CBTAITRN.C:361-367) — advance or rest on the roll; see CrossbowFallback.
+            // fallback (monster_chooseCrossbowAction @0x6660c) — advance or rest on the roll; see CrossbowFallback.
             //
             // *** NO SHIPPED MONSTER REACHES THIS, AND THAT IS NOT AN ACCIDENT. *** Measured over
             // all 35 MONST files: of the 16 with AccuracyCrossbow > 0, the 8 carrying
@@ -315,7 +315,7 @@ namespace BakAgain.Combat {
             }
 
             // *** AN ENGAGED SHOOTER DOES NOT SHOOT, AND THAT TEST WAS MISSING ENTIRELY. ***
-            // combatenc_show_missile_stat_row (CBENC.C:507) is the door to the crossbow cascade and
+            // combat_canShootCrossbow (@0x63bc9) is the door to the crossbow cascade and
             // it demands `1 < nearestDist` unconditionally — no flag, no way to skip it — so a
             // pattern-driven shooter with someone in contact never enters that branch and falls
             // through to ordinary melee. Profile.CanShoot is built from AccuracyCrossbow alone
@@ -331,9 +331,9 @@ namespace BakAgain.Combat {
 
             if (action == AiAction.Cast) {
                 // *** THE HEAD OF THE CASCADE TURN, NOT A SPELL PRE-CHECK. ***
-                // combat_ai_take_turn (CBTAI.C:346) opens with pick_tile_or_attack(actor, 1, 1) and
+                // monster_chooseSpellcastAction (@0x65e3e) opens with pick_tile_or_attack(actor, 1, 1) and
                 // treats a non-zero return as "acted", skipping the whole pattern loop below it. The
-                // caster reached this branch through combatenc_actor_can_cast_spells(actor, 0) —
+                // caster reached this branch through canCastSpells(actor, 0) —
                 // that zero deliberately withholds the adjacency test from the branch choice — so
                 // this is where adjacency is finally read, and the answer is to back away rather
                 // than to pick a different action. Substituting MeleeOrMove or Defend here would be
@@ -353,7 +353,7 @@ namespace BakAgain.Combat {
                 if (recordAsTarget) {
                     monster.Target = castTarget;
                 }
-                // combat_ai_take_turn ends `actor->inner->target = 0` whatever happened (CBTAI.C:383).
+                // monster_chooseSpellcastAction ends `actor->inner->target = 0` whatever happened (@0x65e3e).
                 return spellId != OpportunisticCasts.NoSpell
                     ? new Decision(action, castTarget, spellId, clearsTargetAfterTurn: true,
                         rollsToHit: rollsToHit)
@@ -368,7 +368,7 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// The melee/move turn — <c>combataipath_select_action</c> (CMBTAI.C:496).
+        /// The melee/move turn — <c>monster_chooseMeleeMoveAction</c> (@0x65652).
         /// </summary>
         /// <remarks>
         /// The MeleeMovePattern row from slot 0, no commit roll; the first slot that acts is the turn.
@@ -412,7 +412,7 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// <c>combataipath_follow_tgt_check(actor, maxDist, mode)</c> (CMBTAI.C:391).
+        /// <c>monster_meleeEngageOrApproachTarget(actor, maxDist, mode)</c> (@0x6541e).
         /// </summary>
         /// <remarks>
         /// A target already orthogonally beside the creature is kept whatever the slot asks for; otherwise
@@ -425,7 +425,7 @@ namespace BakAgain.Combat {
                 && CombatGrid.OrthogonallyAdjacent(monster.X, monster.Y, current.X, current.Y)) {
                 return new Decision(AiAction.MeleeOrMove, current);
             }
-            // Dropped BEFORE the pick (CMBTAI.C:412): the attacker count (CMBTAI.C:351) must not see
+            // Dropped BEFORE the pick (monster_meleeEngageOrApproachTarget @0x6541e): the attacker count (combat_selectTargetByCriterion @0x64ff6) must not see
             // this monster still aiming at the target it kept from a short walk (TASK-962).
             monster.Target = null;
             monster.Target = PickTarget(encounter, monster, role, AiAction.MeleeOrMove, radiusOverride: radius);
@@ -435,11 +435,11 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// The crossbow turn — <c>combataiturn_take_actor_turn</c> (CBTAITRN.C:331).
+        /// The crossbow turn — <c>monster_chooseCrossbowAction</c> (@0x6660c).
         /// </summary>
         /// <remarks>
         /// <para>Its opening <c>pick_tile_or_attack(actor, 1, 1)</c> cannot act here: the door into this
-        /// branch (<c>combatenc_show_missile_stat_row</c>) already demanded the nearest opponent be further
+        /// branch (<c>combat_canShootCrossbow</c>) already demanded the nearest opponent be further
         /// than one, which is exactly where that routine declines.</para>
         /// <para>The row from slot 1, each attempt on a 91% roll, none at all under 5 health. Nothing
         /// taken: advance three turns in four (always at full stamina), else rest. The target is cleared
@@ -481,7 +481,7 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// <c>combataiturn_action_disp_base(actor, radius, mode)</c> (CBTAITRN.C:235): choose by role
+        /// <c>monster_crossbowShotByTargetMode(actor, radius, mode)</c> (@0x663d9): choose by role
         /// within the radius, and shoot only down a clear line of fire.
         /// </summary>
         private Decision? Shot(CombatEncounter encounter, Combatant monster, int radius, TargetRole role) {
@@ -492,7 +492,7 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// <c>combataiturn_select_and_engage</c> (CBTAITRN.C:290): raise a guard against someone within
+        /// <c>monster_parryAgainstReachOrCaster</c> (@0x6650b): raise a guard against someone within
         /// reach, or against a spellcaster in the line of fire. The caller falls back to the slot's shot.
         /// </summary>
         private Decision? Engage(CombatEncounter encounter, Combatant monster) {
@@ -519,7 +519,7 @@ namespace BakAgain.Combat {
 
         /// <summary>The crossbow turn's fallback — see <see cref="WalkCrossbowRow"/>.</summary>
         /// <summary>
-        /// A caster turn that cast nothing — <c>combat_ai_take_turn</c>'s tail (CBTAI.C:373-381).
+        /// A caster turn that cast nothing — <c>monster_chooseSpellcastAction</c>'s tail (@0x65e3e).
         /// </summary>
         /// <remarks>
         /// Above 40% of its pool a creature advances on a roll over 10, capped at its nearest opponent's
@@ -546,7 +546,7 @@ namespace BakAgain.Combat {
         private Decision CrossbowFallback(CombatEncounter encounter, Combatant monster, Profile profile) {
             if (MonsterActionPatterns.CrossbowFallbackAdvances(_rnd(100), profile.PoolPercent)) {
                 // select_target(actor, 100, 0) keeps a target an attempt left behind and searches only
-                // without one (CMBTAI.C:288).
+                // without one (combat_selectTargetByCriterion @0x64ff6).
                 Combatant target = monster.Target ?? PickTarget(encounter, monster, TargetRole.Anyone,
                     AiAction.MeleeOrMove, radiusOverride: CombatAi.MeleeSearchRadius);
                 return new Decision(AiAction.MeleeOrMove, target);
@@ -570,7 +570,7 @@ namespace BakAgain.Combat {
 
         /// <summary>
         /// The turn a species-specific class takes — the seven branches of
-        /// <c>combatenc_ai_sel_execute_action</c>'s switch (CBENC.C:925), reduced to the action kind
+        /// <c>monster_combatTurn</c>'s switch (@0x64501), reduced to the action kind
         /// this resolver can express.
         /// </summary>
         /// <remarks>
@@ -582,13 +582,13 @@ namespace BakAgain.Combat {
         ///
         /// <para><b>Which branch a class takes is transcribed, not guessed</b> — see
         /// <see cref="CombatAi.SpeciesRoutineOf"/>. The routines' own detail came later: the ranged
-        /// kinds of <c>combataiact_melee_random_attack</c> (CBTAIACT.C:194, which targets the NEAREST
+        /// kinds of <c>monster_randomRangedVariantBeyondTwoTiles</c> (@0x6abdc, which targets the NEAREST
         /// actor despite its name; the random part is which of three attacks, TASK-1008) and the
         /// Dread's wander (TASK-615). The radius-6 species sweeps still use the default radius; see
         /// <see cref="CombatAi.SearchRadiusFor"/>.</para>
         ///
         /// <para><b>Only class 0x13 depends on distance</b>, and its far branch may CAST rather than
-        /// shoot — the original rolls <c>RND(10) &gt;= distance</c> for it (CBTAIACT.C:31). Both
+        /// shoot — the original rolls <c>RND(10) &gt;= distance</c> for it (monster_meleeAdjacentElseCastOrShoot @0x6a700). Both
         /// branches keep the nearest actor as the target, because the original finds it once, before
         /// it decides. That is why this does not route through
         /// <see cref="PickCastTarget"/>: the spell-pattern machinery is a different path the original
@@ -597,7 +597,7 @@ namespace BakAgain.Combat {
         private Decision ResolveSpecies(CombatEncounter encounter, Combatant monster) {
             CombatAi.SpeciesRoutine? routine = CombatAi.SpeciesRoutineOf(monster.ClassId);
             // *** THE NEAREST OPPONENT, NOT THE MELEE SELECTOR'S CHOICE. *** Every species routine
-            // opens with combatenc_find_nearest_actor (CBENC.C:415): the first living opponent at a
+            // opens with combatenc_find_nearest_living_enemy (@0x63a0c): the first living opponent at a
             // strictly smaller distance, and nothing else. PickTarget's melee mode caps attackers per
             // target, so a pack of shooters spread its fire across the party where the original
             // concentrates it — measured 2026-09-14 in entry 93, five 0x39s against one party: all of
@@ -620,7 +620,7 @@ namespace BakAgain.Combat {
         }
 
         /// <summary>
-        /// The first living opponent at the smallest Chebyshev distance — <c>combatenc_find_nearest_actor</c>.
+        /// The first living opponent at the smallest Chebyshev distance — <c>combatenc_find_nearest_living_enemy</c>.
         /// </summary>
         /// <remarks>Strictly smaller, so a tie goes to the opponent listed first.</remarks>
         private static Combatant NearestOpponent(CombatEncounter encounter, Combatant monster) {
@@ -676,7 +676,7 @@ namespace BakAgain.Combat {
                     // *** A CAST NAMES ITS SPELL, OR NOTHING CASTS IT. *** RunEnemyTurn only resolves a
                     // decision that carries a spell id; dropping SpellKind here left every 0x13 cast
                     // "decided but not carried out" (TASK-508). The original casts spell 4 at the AI's
-                    // usual power (combat_ai_actor_cast_spell).
+                    // usual power (monster_castSpellAtTarget).
                     MonsterTurn turn = MonsterTurnRoutines.CloseOrRanged(
                         distance, _rnd(MonsterTurnRoutines.CloseRangeCastRollBound));
                     if (turn.Move == MonsterMove.Cast) {
@@ -691,14 +691,14 @@ namespace BakAgain.Combat {
                     MonsterTurn wander = MonsterTurnRoutines.AfterWandering(
                         distance, _rnd(100), monster.Health / 2, lineOfFire);
                     if (wander.Move == MonsterMove.Cast) {
-                        // cspell_resolve_cast(actor, target, 5 or 4, halfStat): the power is the
+                        // Cast_Spell(actor, target, 5 or 4, halfStat): the power is the
                         // half-stat itself, not the AI's full-strength cost.
                         spellId = wander.SpellKind;
                         castPower = monster.Health / 2;
                     }
-                    // *** GIVING UP IS A REST, NOT THE PARTY'S DEFEND. *** combatenc_actor_enter_defense
+                    // *** GIVING UP IS A REST, NOT THE PARTY'S DEFEND. *** combatenc_enter_defend_stance
                     // heals and sets DEFEND_CMD; the parry flag follows only on a roll over 0x32
-                    // (CBTAIACT.C:65-68). Translate's Defend parried every time and never healed.
+                    // (monster_walkRandomTileThenAttackOrBrace @0x6a76b). Translate's Defend parried every time and never healed.
                     if (wander.Move == MonsterMove.Defend) {
                         braces = wander.Braces;
                         return AiAction.Rest;
@@ -768,14 +768,14 @@ namespace BakAgain.Combat {
         /// <see cref="MonsterSpellcasting.TargetModeOf"/>'s business; what matters here is that the
         /// role comes from the ROW, not from the action.
         ///
-        /// <para>Slot 1 is the heal routine (<c>combat_ai_try_cast_heal</c>, see TryHeal); slot 8
-        /// (<c>combat_ai_try_aoe_cast_spell_7</c>) is spent doing nothing, its body unreachable in the
+        /// <para>Slot 1 is the heal routine (<c>monster_healAnAlly</c>, see TryHeal); slot 8
+        /// (<c>monster_healTargetedAlly_DEAD</c>) is spent doing nothing, its body unreachable in the
         /// shipped binary (SlotAction.SpecialLast). When no attempt commits, CasterFallback is the
-        /// tail of <c>combat_ai_take_turn</c> (CBTAI.C:373-381).</para>
+        /// tail of <c>monster_chooseSpellcastAction</c> (@0x65e3e).</para>
         /// </remarks>
 
         /// <summary>
-        /// Which spell this caster reaches for — <c>cspell_ai_pick_castable_spell</c> (CSPELL.C:276).
+        /// Which spell this caster reaches for — <c>monster_selectSpellToCast</c> (@0x66c20).
         /// </summary>
         /// <remarks>
         /// <b>Every rule here was already modelled and had no caller.</b> The routine itself was
@@ -793,8 +793,8 @@ namespace BakAgain.Combat {
         /// effect on the same victim every turn.</para>
         ///
         /// <para><b>One whole-book scan PER KIND, in the order given</b> (TASK-844). The first pass
-        /// calls the selector for kind 0 and only on -1 again for kind 1 (CBTAI.C:160-163), the retry
-        /// for kind 1 alone (:174) — see <see cref="MonsterSpellcasting.FirstPassTargetingTypes"/>.
+        /// calls the selector for kind 0 and only on -1 again for kind 1 (monster_castSpellAtSelectedTarget @0x65a0f), the retry
+        /// for kind 1 alone — see <see cref="MonsterSpellcasting.FirstPassTargetingTypes"/>.
         /// One scan accepting either kind had a caster holding Mind Melt (kind 1) and Flamecast
         /// (kind 0) reach for Mind Melt, which the original only does once every kind-0 candidate
         /// lost its coin flip.</para>
@@ -871,9 +871,9 @@ namespace BakAgain.Combat {
                 }
 
                 // *** THE OPPORTUNISTIC PASSES RUN HERE, INSIDE THE ATTEMPT, AND NOWHERE ELSE. ***
-                // combat_ai_execute_turn opens with combat_ai_pick_action and returns straight away
-                // when it fires (CBTAI.C:150), and combat_ai_execute_turn is the BODY of every
-                // targeted-cast slot — combat_ai_turn_kind6 and its five packet siblings are one
+                // monster_castSpellAtSelectedTarget opens with caster_castKindredSupportSpell and returns straight away
+                // when it fires (monster_castSpellAtSelectedTarget @0x65a0f), and monster_castSpellAtSelectedTarget is the BODY of every
+                // targeted-cast slot — monster_castSpell_targetMode0 and its five packet siblings are one
                 // line each. So this is per attempt, not once per turn: a caster that rolls three
                 // targeted-cast attempts gets three chances at a Black Slayer, each with its own
                 // skip roll. Hoisting it above the loop would silently make it a tenth as likely
@@ -897,16 +897,16 @@ namespace BakAgain.Combat {
                     AiTurnPackets.RoleFor(mode));
 
                 // *** EVERY ATTEMPT OVERWRITES THE TARGET, INCLUDING WITH NOTHING. ***
-                // combatenc_ai_pick_target_by_role opens with `actor->inner->target = 0` and then
-                // fills it only if a candidate is accepted (CBENC.C:551), so what the actor is left
+                // combat_selectTargetByMode opens with `actor->inner->target = 0` and then
+                // fills it only if a candidate is accepted (combat_selectTargetByMode @0x63ce6), so what the actor is left
                 // aiming at is the LAST attempt's answer — null included. The gates that follow
                 // decide only whether the cast happens; they never un-choose. Keeping the last
                 // NON-NULL instead would have a caster remembering a target the final slot's role
                 // filter rejected.
                 lastFound = found;
-                // *** NO SPELL IS A FAILED ATTEMPT, NOT A SPENT TURN. *** combat_ai_execute_turn
-                // returns 0 unless it cast, and combat_ai_take_turn walks on to the next slot
-                // (CBTAI.C:363-370) — the heal slot included (TASK-844).
+                // *** NO SPELL IS A FAILED ATTEMPT, NOT A SPENT TURN. *** monster_castSpellAtSelectedTarget
+                // returns 0 unless it cast, and monster_chooseSpellcastAction walks on to the next slot
+                // (monster_chooseSpellcastAction @0x65e3e) — the heal slot included (TASK-844).
                 if (found != null && commits) {
                     int spellId = PickCastSpell(encounter, monster, found, retry
                         ? MonsterSpellcasting.SecondPassTargetingTypes
@@ -925,7 +925,7 @@ namespace BakAgain.Combat {
         /// <see cref="MonsterCasterTurn"/>.
         /// </summary>
         /// <remarks>
-        /// <c>combat_ai_execute_turn</c> selects with a clearance derived from the caster's own
+        /// <c>monster_castSpellAtSelectedTarget</c> selects with a clearance derived from the caster's own
         /// skill, and only if that finds NOBODY does it retry with clearance 0 and act on whatever
         /// the wider net catches. Three things differ between the passes and all three were missing:
         ///
@@ -1089,7 +1089,7 @@ namespace BakAgain.Combat {
             // its own: clearance is a ranged idea, the saturation cap a melee one.
             //
             // *** THE CAST PATH HAS A CLEARANCE OF ITS OWN AND USED TO GET ZERO. ***
-            // combat_ai_execute_turn opens with `4 - stat(actor, 7) / 25` and hands that to target
+            // monster_castSpellAtSelectedTarget opens with `4 - stat(actor, 7) / 25` and hands that to target
             // selection, so a poor caster refuses a target standing among its allies and an expert
             // accepts one. This branch only knew about the crossbow, so every monster caster
             // targeted as though it were an expert — the same shape as the shooter bug this
@@ -1120,7 +1120,7 @@ namespace BakAgain.Combat {
                     TargetIsDead = member.Target != null && member.Target.IsDead,
                     TargetsTheLeader = member.Target != null && member.Target == LeadEnemy(encounter),
                     // *** The monsters' OWN side is what disqualifies a target, not the party's. ***
-                    // combatenc_party_within_cheby scans the encounter roster despite its name, so
+                    // combatenc_count_bside_within_range scans the encounter roster despite its name, so
                     // the pack spreads out instead of converging. Filling this from the party would
                     // invert the behaviour.
                     AlliesNearby = AlliesWithin(encounter, member, clearance, allies),
@@ -1147,7 +1147,7 @@ namespace BakAgain.Combat {
         /// The side an actor is fighting, and the side it belongs to.
         /// </summary>
         /// <remarks>
-        /// <b>THIS IS THE ORIGINAL'S SIDE SWAP, MADE STRUCTURAL.</b> <c>combat_arena_swap_tgt_state</c>
+        /// <b>THIS IS THE ORIGINAL'S SIDE SWAP, MADE STRUCTURAL.</b> <c>switchActorTablesAandB</c>
         /// re-aims one global pair of actor lists so the SAME AI routine can play either side —
         /// which is how auto-resolve plays the party (<see cref="AutoResolveLoop"/>), and why an
         /// auto-resolved party fights exactly like a monster would. Deriving the two lists from the

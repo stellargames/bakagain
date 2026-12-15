@@ -14,7 +14,7 @@ namespace BakAgain.UI.Inventory {
     using UnityEngine.UIElements;
 
     /// <summary>Which of the original's two grid layouts to build (<c>sub_ovr157_0</c> @0x54210,
-    /// source <c>cmbinv_combat_encounter_begin</c> CMBINV.C:44).</summary>
+    /// source <c>inventoryScreen_buildPage</c> @0x54210).</summary>
     public enum InventoryLayoutMode {
         /// <summary>Looting a container: pack the whole grid from column 0, then centre the packed
         /// cluster (the @0x54663 centering pass). The two axes read different data:
@@ -71,9 +71,9 @@ namespace BakAgain.UI.Inventory {
     /// <c>resources.LoadAssetAsync&lt;Sprite&gt;(key, this)</c> (key from
     /// <see cref="ItemIconResolver.ResolveBmxSubResource"/>); every later render resolves from the
     /// cache synchronously — no re-extraction from KRONDOR.001 and no one-frame pop-in on
-    /// re-renders. This is the original's own pattern: <c>invui_inspect_images_load_once</c> loads
-    /// the INVSHP asset tables once per inventory session and <c>invui_inspect_image_cleanup</c>
-    /// frees them at exit (INVENTOR.C:53-98) — the Unity counterparts are the cache-miss load and
+    /// re-renders. This is the original's own pattern: <c>invUi_loadInspectImagesOnce</c> loads
+    /// the INVSHP asset tables once per inventory session and <c>invUi_freeInspectImages</c>
+    /// frees them at exit (invUi_freeInspectImages @0x56050 and invUi_loadInspectImagesOnce @0x56099) — the Unity counterparts are the cache-miss load and
     /// <see cref="ReleaseAll"/>, which the screen calls on teardown. <see cref="Clear"/> (every
     /// re-render) removes the built elements only. Cell creation + click wiring is synchronous so
     /// callers/tests can rely on the structure immediately after <see cref="Render"/> returns; only
@@ -211,7 +211,7 @@ namespace BakAgain.UI.Inventory {
             /// Draw a black copy behind every line — the original's outline for a BULKY item.
             /// </summary>
             /// <remarks>
-            /// <b>It is how the text stays readable over a tall icon.</b> invui_grid_render guards
+            /// <b>It is how the text stays readable over a tall icon.</b> UI_DrawInventory guards
             /// each of the three draws with <c>if (wDefault_qty_or_1 == 4)</c> and, when it holds,
             /// draws the same string first at (x-1, y-1) in colour 0. The eleven items that carry
             /// a 4 are exactly the bulky ones — the staves, the six armours and the bag of grain —
@@ -227,7 +227,7 @@ namespace BakAgain.UI.Inventory {
         /// Stacks a shop cell's two lines upward from its bottom edge.
         /// </summary>
         /// <remarks>
-        /// Price on the bottom line, name one font-height above it (INVENTOR.C:472-492). Both are
+        /// Price on the bottom line, name one font-height above it (UI_DrawInventory @0x5674d). Both are
         /// centred rather than right-aligned — the ordinary quantity number hugs the lower-right
         /// corner, but a shop cell's text spans the cell.
         /// </remarks>
@@ -373,7 +373,7 @@ namespace BakAgain.UI.Inventory {
             // overflow is packed into further bands of the authored grid below it, each band packed
             // exactly as the grid itself, so whatever fits stays where the authored grid puts it and
             // only the rest moves onto the strip the shop shelf already scrolls (TASK-890). On the
-            // faithful grids shipped data never gets here: the room rule (CMBINV.C:624-659) keeps a pack within 20 slots
+            // faithful grids shipped data never gets here: the room rule (canItemFitInContainer @0x551ec) keeps a pack within 20 slots
             // and anything else within 28, the 5x4 and 7x4 the faithful grid has.
             bool overflowScrolls = false;
             if (mode != InventoryLayoutMode.Shop && hidden > 0) {
@@ -469,9 +469,9 @@ namespace BakAgain.UI.Inventory {
                 host.Add(cell);
                 _built.Add(cell);
                 // The cell as a menu entry. In the original an item cell is not a special kind of
-                // thing: cmbinv_combat_encounter_begin appends one MenuEntry per item to the same
-                // page->pEntries list the chrome hotspots live in (canassa CMBINV.C:108, 142), and
-                // menupage_navigate walks that whole list. So the screen's keyboard/gamepad model
+                // thing: inventoryScreen_buildPage appends one MenuEntry per item to the same
+                // page->pEntries list the chrome hotspots live in (inventoryScreen_buildPage @0x54210), and
+                // menu_navigateFocus walks that whole list. So the screen's keyboard/gamepad model
                 // gets the cells the same way it gets its buttons.
                 //   * live rect: ApplyGridPlacement may place the cell in grid or percentage units,
                 //     and cell.layout is relative to the grid host, so the rect is read back from
@@ -495,18 +495,18 @@ namespace BakAgain.UI.Inventory {
 
                 RuntimeItem item = container.Items[slot];
                 ObjectInfo obj = objects?.GetById(item.ObjectId);
-                // Item-count / condition text, per invui_grid_render's non-shop branch
-                // (INVENTOR.C:495-520, UI_DrawInventory @0x56caf-0x56d45). Four outcomes:
+                // Item-count / condition text, per UI_DrawInventory's non-shop branch
+                // (UI_DrawInventory @0x5674d, UI_DrawInventory @0x56caf-0x56d45). Four outcomes:
                 //   0x1000+0x8            → condition as "N%", always
                 //   0x8000                → the stack count, always (rations, quarrels)
-                //   SharedKeys container  → the count, always (DOS RES_PICKLOCK_BUFFER; IDA reads
+                //   SharedKeys container  → the count, always (DOS RES_PICKLOCK_BUFFER; the original reads
                 //                           it as container.metaData.containerType == 8)
                 //   0x1000 or 0x2000      → the bare number, but ONLY while this slot is the
                 //                           highlighted one — that is how a charged item shows its
                 //                           uses left when you select it
                 // Anything else shows nothing at all.
                 // A SHOP CELL IS A DIFFERENT BRANCH, not the ordinary one with a price added.
-                // invui_grid_render stacks upward from the cell's bottom edge: the price on the
+                // UI_DrawInventory stacks upward from the cell's bottom edge: the price on the
                 // bottom line and the item's NAME one font-height above it, with the condition or
                 // charge count appended to that name rather than drawn on its own. So the
                 // quantity label below is not merely joined by a price — it is replaced.
@@ -1219,7 +1219,7 @@ namespace BakAgain.UI.Inventory {
         }
 
         /// <summary>
-        /// Native size, centred in the cell on both axes (<c>invui_grid_render</c> @0x568e4:
+        /// Native size, centred in the cell on both axes (<c>UI_DrawInventory</c> @0x568e4:
         /// <c>icon_x/y = rect + (rect − sprite)/2</c>) — small icons like vials sit mid-slot.
         /// </summary>
         /// <param name="raiseInCellHeight">The cell's height when the icon should ride high instead
@@ -1253,7 +1253,7 @@ namespace BakAgain.UI.Inventory {
         }
 
         /// <summary>End the screen session: clear cells, drop the sprite cache and release every
-        /// icon handle — the <c>invui_inspect_image_cleanup</c> moment, called from the screen's
+        /// icon handle — the <c>invUi_freeInspectImages</c> moment, called from the screen's
         /// teardown.</summary>
         public void ReleaseAll() {
             Clear();
@@ -1264,7 +1264,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// Action id of the item at slot 0. The original numbers item entries
-        /// <c>wEntry_count + 0x79</c> (canassa CMBINV.C:108, 142) — with seven chrome entries that
+        /// <c>wEntry_count + 0x79</c> (inventoryScreen_buildPage @0x54210) — with seven chrome entries that
         /// makes the first item 0x80, and the drag handler recovers the item index as
         /// <c>wAction_id - 0x80</c>.
         ///

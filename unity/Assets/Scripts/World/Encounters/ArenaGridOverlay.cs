@@ -57,7 +57,7 @@ namespace BakAgain.World.Encounters {
         /// width was already correct.
         ///
         /// <para>A lift rather than a disabled depth test, because the original's grid is drawn
-        /// BEFORE the actors (CACTOR.C walks the rows and draws combatants after the grid call), so
+        /// BEFORE the actors (the original game walks the rows and draws combatants after the grid call), so
         /// it belongs under the sprites and over the ground — which is what a small offset gives and
         /// <c>ZTest Always</c> would not.</para>
         /// </remarks>

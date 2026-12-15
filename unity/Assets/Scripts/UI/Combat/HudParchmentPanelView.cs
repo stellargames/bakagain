@@ -12,7 +12,7 @@ namespace BakAgain.UI.Combat {
     /// <summary>
     /// The combat HUD's parchment readout — the surface all three arena panels are drawn on
     /// (<c>combat_arena_draw_tgt_info_panel</c>, <c>combat_arena_hud_melee_panel</c>,
-    /// <c>combat_actor_draw_stats_panel</c>), each of which blits <c>parch.bmx</c> at the same
+    /// <c>UI_show_healthStaminaSpeedStrength</c>), each of which blits <c>parch.bmx</c> at the same
     /// 0x49,0x81 and then writes text into it.
     /// </summary>
     /// <remarks>
@@ -254,7 +254,7 @@ namespace BakAgain.UI.Combat {
         }
 
         /// <summary>One parchment line as a label at the given canonical position — shared with the
-        /// combat assessment, whose rows are drawn the same way (CBENC.C:307-349).</summary>
+        /// combat assessment, whose rows are drawn the same way (UI_assessOpponent @0x63721).</summary>
         public static Label LineLabel(HudPanelLine line, float left, float top) {
             var label = new Label(line.Text) {
                 pickingMode = PickingMode.Ignore,
@@ -263,7 +263,7 @@ namespace BakAgain.UI.Combat {
                     left = left,
                     top = top,
                     color = InkColor,
-                    // font_draw_text_ds's alignment: 1 is x -= width/2, 2 is x -= width, 0 draws
+                    // displayText's alignment: 1 is x -= width/2, 2 is x -= width, 0 draws
                     // from x. Expressed as a translate so the label keeps its intrinsic width.
                     translate = new StyleTranslate(new Translate(
                         line.Align switch {

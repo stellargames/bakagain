@@ -143,7 +143,7 @@ namespace BakAgain.World {
         /// so since it was written; nothing acted on it, because the actors had no root to act on.
         ///
         /// <para>The original does not have this problem to solve: entering a fight calls
-        /// <c>UnloadZone(1)</c> (IDA <c>combat_arena_mode_enter</c> @0x5f2c0), which frees the world
+        /// <c>UnloadZone(1)</c> (<c>combat_arena_mode_enter</c> @0x5f2c0), which frees the world
         /// tiles AND the zone shape table outright — the map's actors cannot be drawn because
         /// nothing of the map is left. We keep the zone loaded and hide them instead, which is the
         /// same picture without adopting a teardown we would only have to undo.</para>
@@ -165,17 +165,17 @@ namespace BakAgain.World {
 
         /// <summary>
         /// The underground room check: how many arena cells the view shows FLOOR at —
-        /// <c>combatgrid_tiles_match_ctr_px</c> (CMBTGRID.C:343), which a fight needs 24 of.
+        /// <c>count_something_on_underground_combat_grid?</c> (@0x2dd52), which a fight needs 24 of.
         /// </summary>
         /// <remarks>
         /// <b>The original asks its framebuffer, so this asks the geometry the same question.</b> It
         /// renders the world from the arena's capture pose (height 800), then projects each cell's
-        /// centre at ground level from the pose raised by 510 (WORLDHIT.C:556-559 leaves that view
+        /// centre at ground level from the pose raised by 510 (combat_captureArenaBackdrop @0x2210b leaves that view
         /// set up) and counts the cells whose pixel is floor colour. Here: project the same point
         /// from the raised pose, cast a ray through that pixel from the capture pose, and count it if
         /// the first surface hit faces up. The 30-row strip the original paints first
-        /// (CMBTGRID.C:358) does not matter inside the view: world_render_view clears and redraws
-        /// the viewport over it (WORLDHIT.C:512), and the measured counts agree.
+        /// (count_something_on_underground_combat_grid? @0x2dd52) does not matter inside the view: combat_captureArenaBackdrop clears and redraws
+        /// the viewport over it (combat_captureArenaBackdrop @0x2210b), and the measured counts agree.
         ///
         /// <para>Colliders are added to the meshes near the party only for the probe; the world has
         /// none of its own (only picking boxes, which are skipped).</para>
@@ -295,7 +295,7 @@ namespace BakAgain.World {
         /// </summary>
         /// <remarks>
         /// <b>Nothing may come between the camera and a combatant.</b> The original gets that for
-        /// free: <c>combat_arena_mode_enter</c> opens with <c>zone_teardown(1)</c> and the fight is
+        /// free: <c>combat_arena_mode_enter</c> opens with <c>UnloadZone(1)</c> and the fight is
         /// drawn over a still capture (<c>combat_captureArenaBackdrop</c> @0x2210b), so the zone's
         /// scenery survives as pixels with no depth. We keep the world in 3D, so the near objects
         /// have to go.
@@ -541,7 +541,7 @@ namespace BakAgain.World {
         public bool Underground => _zoneSceneBuilder?.Underground ?? false;
 
         /// <summary>
-        /// A trapped chest going off in the party's face — <c>WCURSOR.C:630-680</c>: BOOM.BMX frames
+        /// A trapped chest going off in the party's face — the original's <c>handle_Container</c> @0x77284: BOOM.BMX frames
         /// 0, 1, 2, 1, 0 over the container, the world flashing toward pen 0x2C (w 48, 32, 48, 63),
         /// then two plain frames. Awaitable: the original holds the detonation line until it ends.
         /// </summary>
@@ -555,8 +555,8 @@ namespace BakAgain.World {
             if (ctx == null || _zoneRoot == null) {
                 return;
             }
-            // *** THE BOOM IS A MODEL, AND ITS FACES SIZE IT. *** actoroverlay_render_actor
-            // (ACTOROVL.C) draws shape 0xb6 (0x8e underground) over the chest with the sprite table
+            // *** THE BOOM IS A MODEL, AND ITS FACES SIZE IT. *** actorOverlay_renderActor
+            // draws shape 0xb6 (0x8e underground) over the chest with the sprite table
             // swapped to BOOM, frame = state - 1; each of its three sprite faces carries its own
             // SizeScale and anchor, so the spark (frame 0) is little more than half the burst. A
             // fixed width drew all three three-to-four times the original's size.
@@ -635,7 +635,7 @@ namespace BakAgain.World {
         /// <summary>
         /// The caster turns toward <paramref name="foe"/> and plays its wind-up, holding the last
         /// picture: one step of Firestorm's chain (combat_actor_play_ranged_windup toward each foe,
-        /// CSPELL.C:536-541; TASK-1118).
+        /// The original's Spell_ChainDamageToNearby @0x67143; TASK-1118).
         /// </summary>
         private async UniTask PoseTowardAsync(GameData.Resources.Combat.Combatant caster,
             GameData.Resources.Combat.Combatant foe) {
@@ -645,7 +645,7 @@ namespace BakAgain.World {
             if (marker == null || sprite == null || _hotspots == null || _encounterSprites == null) {
                 return;
             }
-            // The cast's own pose plays first (CSPELL.C:1316 before the delivery); then the previous
+            // The cast's own pose plays first (Cast_Spell @0x6850c before the delivery); then the previous
             // pose's hold gives way, the sprite turns, and the wind-up plays from the new facing.
             float busyUntil = Time.realtimeSinceStartup + 3f;
             while (marker != null && System.Array.Exists(marker.GetComponents<Encounters.AttackSwing>(), a => a.Running)
@@ -709,7 +709,7 @@ namespace BakAgain.World {
 
         /// <summary>
         /// A lingering spell's look on each combatant carrying one, and the shake of anyone standing
-        /// in a held tile — the per-frame arms of <c>CACTOR.C:903-1076</c>.
+        /// in a held tile — the per-frame arms of the original's <c>combat_actor_rndr_stat_vfx_pre?</c> @0x5d5ad and <c>combat_actor_render_status_vfx?</c> @0x5d7cc.
         /// </summary>
         /// <remarks>
         /// <b>Keyed by the STATUS's spell</b>, as the original's renderer is: Hocho's Haven draws
@@ -727,7 +727,7 @@ namespace BakAgain.World {
                 if (c == null) {
                     continue;
                 }
-                // Wrath of Killian's held tile: kind 1 in the terrain word (CSPELL.C:1362, CACTOR.C:964).
+                // Wrath of Killian's held tile: kind 1 in the terrain word (Cast_Spell @0x6850c, the original's combat_actor_rndr_stat_vfx_pre? @0x5d5ad).
                 if (combat.Grid != null
                     && (int)combat.Grid.TerrainAt(c.X, c.Y) == 1
                     && combat.Grid.EffectTimerAt(c.X, c.Y) != GameData.Resources.Combat.CombatGrid.NoEffect) {
@@ -747,11 +747,11 @@ namespace BakAgain.World {
 
         /// <summary>
         /// The numbers struck combatants float — the damage, "miss" for a blow that did nothing, or a
-        /// heal's gain (COMBAT.C:382-390, CSPELL.C:1217, CACTOR.C:973). Played once, on the redraw after the blow, like the swing.
+        /// heal's gain (applyDamageToActor @0x5f852, the original's Spell_HealTarget @0x682f3, the original's drawFloatingCombatNumber @0x5d6dd). Played once, on the redraw after the blow, like the swing.
         /// </summary>
         /// <summary>
         /// The struck numbers float once the swings this redraw started have played: the original applies the
-        /// damage (and so floats its number) after the attacker's swing animation (COMBAT.C:487-488, then
+        /// damage (and so floats its number) after the attacker's swing animation (resolveSwingAttack @0x5fc69, then
         /// 375-390); floated as the swing began, the "miss" was read before the blow was seen (owner,
         /// 2026-11-01). The log line follows the float. Counted as arena work, so the turn waits for it.
         /// </summary>
@@ -760,11 +760,11 @@ namespace BakAgain.World {
             try {
                 GameObject root = _arenaRoot;
                 // And after a spell's own visual: the delivery applies the damage after the effect
-                // (CSPELL.C:1459, then 1530), so Skyfire's number follows its flash (TASK-1107). A
+                // (Cast_Spell @0x6850c, then 1530), so Skyfire's number follows its flash (TASK-1107). A
                 // frame first, so a visual this redraw started is seen.
                 await UniTask.Yield();
                 await UniTask.WaitWhile(() => Encounters.AttackSwing.Playing > 0 || Encounters.SpellVfx.Draining > 0);
-                // The cue, then the damage: COMBAT.C:525 sounds it just before apply_damage (TASK-1073).
+                // The cue, then the damage: the original's resolveSwingAttack @0x5fc69 sounds it just before apply_damage (TASK-1073).
                 _hotspots?.Combat?.PlayHeldSwingCues();
                 // A bolt that was never drawn (no flight in the air) still lands now (TASK-1107).
                 if (_landing.Count == 0) {
@@ -781,8 +781,8 @@ namespace BakAgain.World {
         private readonly List<(Encounters.DirectionalSprite Sprite, int Rung, (int Slot, bool Party) Who)> _deferredTints = new();
 
         /// <summary>A shot lands: its cues and burst, and only then the hit, recoil and number. The original
-        /// applies the hit after the particle burst (CBTAITRN.C:163-174, CSPELL.C:429-436), and the recoil
-        /// is set by that call (COMBAT.C:375-381), so a flaming quarrel's 25 floats once its sparks are down
+        /// applies the hit after the particle burst (resolveRangedAttack @0x66114, the original's Spell_ApplyHitWithProjectile @0x66ec9), and the recoil
+        /// is set by that call (applyDamageToActor @0x5f852), so a flaming quarrel's 25 floats once its sparks are down
         /// and a splash victim does not glow through them (TASK-1232).</summary>
         private async UniTask LandAsync(GameObject root) {
             _hotspots?.Combat?.PlayHeldLandingCues();
@@ -793,7 +793,7 @@ namespace BakAgain.World {
         }
 
         /// <summary>A target whose bolt is still in the air keeps its tint until the landing, like its number:
-        /// the original applies the hit after world_rndr_ranged_attack_anim (CBTAITRN.C:139-168; TASK-1227).</summary>
+        /// the original applies the hit after Combat_AnimateProjectileToTarget (resolveRangedAttack @0x66114; TASK-1227).</summary>
         private void ApplyLandedTints() {
             _deferredTints.RemoveAll(t => {
                 if (_landing.Contains(t.Who)) {
@@ -815,7 +815,7 @@ namespace BakAgain.World {
                 return;
             }
             // A killing blow floats over the body: the original draws every actor in the cell, dead or not
-            // (CACTOR.C:1305-1317, 1022-1074), and the log line comes with the float.
+            // (combat_actor_redraw_at_tile @0x5ddea and combat_actor_render_status_vfx? @0x5d7cc), and the log line comes with the float.
             var struck = new List<(Transform At, int Slot, bool Party)>();
             foreach (Encounters.ArenaCombatant m in _arenaRoot.GetComponentsInChildren<Encounters.ArenaCombatant>()) {
                 struck.Add((m.transform, m.RosterSlot, m.PartyMember));
@@ -833,10 +833,10 @@ namespace BakAgain.World {
                 }
                 c.DamageFloat = null;
                 _hotspots.Combat.NoteFloatedDamage(c, dealt);
-                // Pens: the countdown steps BEFORE the pen is read (CACTOR.C:986-995), so a number
+                // Pens: the countdown steps BEFORE the pen is read (drawFloatingCombatNumber @0x5d6dd), so a number
                 // walks 0x81..0x88; "miss" carries value 1 and a NEGATIVE countdown, so the same
                 // `0x88 - frames` walks it 0x8F..0x88. A heal's gain is negative and drawn as its
-                // magnitude in `0xEF - frames` (CACTOR.C:992-995), walking 0xE8..0xEF.
+                // magnitude in `0xEF - frames` (drawFloatingCombatNumber @0x5d6dd), walking 0xE8..0xEF.
                 var pens = new List<Color>();
                 for (int left = GameData.Resources.Combat.Combatant.DamageFloatFrames - 1; left >= 0; left--) {
                     int pen = dealt > 0 ? 0x88 - left : dealt < 0 ? 0xEF - left : 0x88 + left;
@@ -853,7 +853,7 @@ namespace BakAgain.World {
         /// <summary>
         /// The spell tiles a cell-aimed spell leaves — Mirrorwall's wall (COMBAT.TBL 12, <c>mrwall</c>)
         /// and Gambit of the Eight's trap (13, <c>blob</c>), drawn on their cell every frame
-        /// (CACTOR.C:1265-1272).
+        /// (combat_actor_grid_rndr_tile_feat? @0x5dc7a).
         /// </summary>
         private async UniTask DrawSpellTilesAsync() {
             foreach ((int shape, long worldX, long worldY) in _hotspots.PlaceSpellTiles()) {
@@ -955,7 +955,7 @@ namespace BakAgain.World {
             if (sprite == null) {
                 return;
             }
-            // The ground shadow under it (world_render_combat_grid_sprite, WORLDHIT.C:743-760).
+            // The ground shadow under it (worldRender_combatGridSprite, @0x2271e).
             int shadowShape = GameData.Resources.Combat.CombatEffectSprite.ShadowFor(effectId);
             GameObject shadow = shadowShape == GameData.Resources.Combat.CombatEffectSprite.NoShadow
                 ? null
@@ -968,9 +968,9 @@ namespace BakAgain.World {
                 return;
             }
             float groundY = from.y;
-            // *** A SPELL FLIES AT CHEST HEIGHT, NOT ALONG THE GROUND. *** world_rndr_ranged_attack_anim
+            // *** A SPELL FLIES AT CHEST HEIGHT, NOT ALONG THE GROUND. *** Combat_AnimateProjectileToTarget
             // starts every shape at z=200 except the growing whirlwind (4) and a flying creature
-            // (WORLDHIT.C:641-645); the thrown rock keeps its own arc (ThrownRockFlight).
+            // (Combat_AnimateProjectileToTarget @0x2236d); the thrown rock keeps its own arc (ThrownRockFlight).
             if (effectId != GameData.Resources.Combat.CombatEffectSprite.Rock && effectId != 4) {
                 Vector3 lift = Vector3.up * (GameData.Resources.Combat.SpellHeights.Flight / BakCoordinateConverter.WorldScale);
                 from += lift;
@@ -1160,7 +1160,7 @@ namespace BakAgain.World {
 
         /// <summary>
         /// Makala's Dreads rise out of the ground as his fight opens (<see cref="GameData.Resources.Combat.OpeningRise"/>,
-        /// COMBAT.C:887-888, 816-867; TASK-1243). Once per fight; each redraw while it runs re-buries the new sprites
+        /// The original's combat_arena_round_trans_show @0x605ec and combat_arena_burn_type31_cutsc? @0x6048a; TASK-1243). Once per fight; each redraw while it runs re-buries the new sprites
         /// at the current depth.
         /// </summary>
         private void RaiseOpeningCombatants() {
@@ -1212,7 +1212,7 @@ namespace BakAgain.World {
         private object _openingRiseFor;
 
         /// <summary>
-        /// Draw the arena's tactical grid — <c>combatgrid_draw_terrain_walls</c>.
+        /// Draw the arena's tactical grid — <c>drawCombatGridOutline</c>.
         /// </summary>
         /// <remarks>
         /// <b>The colour is per-zone DATA, not a constant.</b> GRID.DAT holds one palette pen for
@@ -1234,8 +1234,8 @@ namespace BakAgain.World {
             }
 
             // *** THE GRID IS BEHIND THE SAME FLAG THE OVERLAY IS, AND THIS DREW IT ALWAYS. ***
-            // CACTOR.C:1334 is `if (g_bCombatGridLinesEnabled) { combatgrid_rndr_engagement_lines();
-            // combatgrid_draw_terrain_walls(); }` — BOTH calls, one flag, the one G toggles. This
+            // The original's renderCombatGridScene @0x5dea8 is `if (g_bCombatGridLinesEnabled) { crystalChain_drawLinks();
+            // drawCombatGridOutline(); }` — BOTH calls, one flag, the one G toggles. This
             // ports the second of them and ran unconditionally, so every fight showed a faint
             // permanent lattice the original only shows on demand. Confirmed by driving: with the
             // flag off the original's arena has no lattice at all, and `g` brings the whole grid up.
@@ -1300,7 +1300,7 @@ namespace BakAgain.World {
 
         /// <summary>
         /// The points a moved sprite passes and the seconds each leg takes: every cell its walk
-        /// stepped through, at the original's frames per step (CMBTAI.C:36-60, WORLDHIT.C:660-665),
+        /// stepped through, at the original's frames per step (animateCombatActorMove @0x64a90, the original's Combat_AnimateProjectileToTarget @0x2236d),
         /// or one straight leg for a move that was not a walk.
         /// </summary>
         private (List<Vector3> Points, List<float> Seconds) RouteOf(
@@ -1365,7 +1365,7 @@ namespace BakAgain.World {
         /// <remarks>
         /// The swing and the fall count themselves (<see cref="Encounters.AttackSwing.Playing"/>,
         /// <see cref="Encounters.DeathCollapse.Playing"/>): the original waits for both
-        /// (<c>combat_actor_anim_play</c> wait 1, CACTOR.C:1895; COMBAT.C:489 swing, :226 fall). Fired and
+        /// (<c>startCreatureBitmapAnimation</c> wait 1, @0x5ec23; the original's resolveSwingAttack @0x5fc69 swing fall). Fired and
         /// forgotten, the next turn's rebuild destroyed the sprite mid-swing (owner's phone round 4).
         /// </remarks>
         private readonly Encounters.HeldWhileBusy _gridToggle = new();
@@ -1373,7 +1373,7 @@ namespace BakAgain.World {
         private bool ArenaBusy() => RecoilHeld() || Encounters.DeathCollapse.Playing > 0;
 
         /// <summary>Whether a recoil must wait for the action's own redraws. Not during a fall: the death run
-        /// renders every frame (CACTOR.C:1821-1826) and that render ticks the recoil (WORLDHIT.C:492), so a
+        /// renders every frame (playCreatureAnimationToCompletion @0x5ebfe) and that render ticks the recoil (RenderWorldView @0x22069), so a
         /// splash victim's two frames run out while the body falls, not after (TASK-1232).</summary>
         private bool RecoilHeld() => _sliding || _arenaWork > 0 || (_spellVfx?.Playing ?? false)
             || Encounters.AttackSwing.Playing > 0 || Encounters.ArenaRunOff.Playing > 0;
@@ -1398,7 +1398,7 @@ namespace BakAgain.World {
                 return;
             }
             // A whirlwind reaches the victim where it stood before the rules pushed it; the walk
-            // back comes after (CSPELL.C:653-668). The flight anchors on these very sprites.
+            // back comes after (Cast_Winds_of_Eortis @0x67526). The flight anchors on these very sprites.
             // The hold is part of the slide: the arena stays busy, so the fight cannot move on and a
             // second redraw cannot start its own slide from the same markers.
             _sliding = true;
@@ -1667,7 +1667,7 @@ namespace BakAgain.World {
         private async UniTask DrawCombatantsAsync() {
             // *** THE VICTIM STANDS UNTIL THE BLOW LANDS. *** The redraw that starts the killing swing is the one
             // that turns the victim into a corpse; the original draws it alive until its swing has ended and
-            // apply_damage plays the death run (COMBAT.C:487, 226). So the living sprite is kept out of the
+            // apply_damage plays the death run (resolveSwingAttack @0x5fc69 and handleActorDeath @0x5f5f6). So the living sprite is kept out of the
             // clear and stands in for the body until then (forum p=54: "already kneeling during the swing").
             var standIns = new System.Collections.Generic.Dictionary<(int, bool), GameObject>();
             if (_arenaRoot != null && _hotspots != null) {
@@ -1679,7 +1679,7 @@ namespace BakAgain.World {
                         standIns[(live.RosterSlot, live.PartyMember)] = live.gameObject;
                     } else if (c != null && c.RunOffPending) {
                         // A routed monster on its edge cell runs out of view before it is gone
-                        // (CBENC.C:768-786; TASK-1159). Out of the clear, and no longer a marker.
+                        // (combatenc_flee_walk_and_exit_field @0x64175; TASK-1159). Out of the clear, and no longer a marker.
                         c.RunOffPending = false;
                         c.FacingOctant = 4;   // +row, the way it runs
                         live.transform.SetParent(null, worldPositionStays: true);
@@ -1908,7 +1908,7 @@ namespace BakAgain.World {
                 var landingOn = (shooter.FlightToSlot, shooter.FlightToParty);
                 _landing.Add(landingOn);
                 // The shot leaves once the caster's pose has played: the original's wind-up blocks
-                // before world_rndr_ranged_attack_anim (CSPELL.C:1316, CBTAIACT.C:117; TASK-1107 D3).
+                // before Combat_AnimateProjectileToTarget (Cast_Spell @0x6850c, the original's monster_heavyOrLightRangedShot @0x6a899; TASK-1107 D3).
                 FlyAfterPoseAsync(marker, effect, marker.transform.localPosition, to.localPosition,
                     arcSteps, arcDelta, landingOn).Forget();
             }
@@ -2009,7 +2009,7 @@ namespace BakAgain.World {
             }
             // No body is drawn for it (a creature that vanishes, classes 49/56/57, or a stand-in
             // nobody claimed). It still stands until the blow has landed, as the original draws it
-            // alive through the swing (COMBAT.C:226); it vanished as the swing began (TASK-1100 D2).
+            // alive through the swing (handleActorDeath @0x5f5f6); it vanished as the swing began (TASK-1100 D2).
             foreach (GameObject unused in standIns.Values) {
                 DropAfterTheBlowAsync(unused).Forget();
             }
@@ -2557,14 +2557,14 @@ namespace BakAgain.World {
         /// A preferences apply: hand the resolved step distance to the encounter sweep.
         /// </summary>
         /// <remarks>
-        /// <b>The RESOLVED distance, not the preference index.</b> <c>worldmove_dat_load</c> seeks
+        /// <b>The RESOLVED distance, not the preference index.</b> <c>Load_movement.dat</c> seeks
         /// <c>movement.dat</c> by the preference and the change detector compares what it finds, so
         /// the enum would make every change look like a step of one.
         ///
         /// <para><b>ALSO CALLED ON ZONE ENTRY, and that is not belt-and-braces.</b> The original runs
-        /// the detector at the end of every zone setup — <c>worldmove_rgn_chap_trans_apply()</c> is
-        /// the last statement of ZONE.C's world scene setup (:180) — and only additionally on a
-        /// preferences apply (MAINMENU.C:1275). Hanging it on the preferences event alone leaves the
+        /// the detector at the end of every zone setup — <c>worldMove_applyRegionChapterTransition()</c> is
+        /// the last statement of the original game's world scene setup  — and only additionally on a
+        /// preferences apply (dialog_Preferences @0x6f33f). Hanging it on the preferences event alone leaves the
         /// baseline at whatever the SAVE was written with, because <c>Changed</c> fires while
         /// preferences load at boot, before any save has been read, and the hydration that follows
         /// overwrites the result.
@@ -2592,7 +2592,7 @@ namespace BakAgain.World {
             bool reset = _hotspots.OnStepSizeChanged(
                 stepDistance,
                 // The stride is resolved from the TURN preference, not the step one:
-                // worldmove_dat_load seeks (combat_step_speed + 3) * 2 into movement.dat, which is
+                // Load_movement.dat seeks (combat_step_speed + 3) * 2 into movement.dat, which is
                 // the TurnAngles third of the file.
                 _movementTable.TurnAngleFor(_preferences.Current.TurnSize));
             if (stepGrew) {
@@ -2600,7 +2600,7 @@ namespace BakAgain.World {
             }
             // A grown turn angle may have snapped the heading; show it.
             _partyMovement?.SyncToCamera();
-            // rgnenc_reset_and_save re-places the reset roamers at once (RGNENC.C:476). Not over a
+            // rgnEnc_roamingSlotsToUnplaced re-places the reset roamers at once (@0x75b89). Not over a
             // fight: its actors are hidden, and leaving it redraws the chunk anyway.
             if (reset && _hotspots.Combat?.Encounter == null) {
                 RedrawEncounterActorsAsync().Forget();
@@ -2660,10 +2660,10 @@ namespace BakAgain.World {
         /// </summary>
         /// <remarks>
         /// <b>One roaming tick per party step, at any step size.</b> The world loop passes the result
-        /// of <c>worldmove_party_attempt_move</c> as <c>animate</c> (WORLDLP.C:264, 157), and
-        /// <c>world_render_scene_dispatch(animate)</c> steps every roamer once when it is set
-        /// (WORLDHIT.C:64-66; IDA: MainGameLoop pushes DI before drawMap at 0x6c3b1). A step is <c>g_nWorldStepSpeed</c> from MOVEMENT.DAT
-        /// (WORLDMOV.C:36-40, 96), the player's step size: 400, 800 or 1,600. A roamer always moves
+        /// of <c>MoveParty_impl</c> as <c>animate</c> (MainGameLoop @0x6c1da), and
+        /// <c>drawMap(animate)</c> steps every roamer once when it is set
+        /// (drawMap @0x21711; MainGameLoop pushes DI before drawMap at 0x6c3b1). A step is <c>g_nWorldStepSpeed</c> from MOVEMENT.DAT
+        /// (Load_movement.dat @0x71790 and MoveParty_impl @0x71902), the player's step size: 400, 800 or 1,600. A roamer always moves
         /// 400 (<see cref="RoamingStepDistance"/>), so at Large it walks a quarter of the party's pace.
         /// (An older note here said the main loop passed 0 and metered roaming by distance, which ran
         /// monsters at the party's own pace: four times the original's at the default Large.)
@@ -2698,10 +2698,10 @@ namespace BakAgain.World {
         }
 
         // *** EVERY MOVE ONTO ANOTHER CHUNK GETS ITS ACTORS, NOT ONLY A STEP. *** The original runs
-        // czone_resync_on_world_move after a step, a step's rollback, a nudge and a pit crossing
-        // (WORLDMOV.C:125, :138, :769; WORLDCRS.C:260), and a same-zone teleport or zone entry
-        // reloads the chunk's encounters at once (ZONE.C:216-236 via MODALSCR.C:90 and
-        // HOTSPOT.C:877). Here every one of those ends in the camera sync that raises Relocated;
+        // CheckAndLoadNewTile after a step, a step's rollback, a nudge and a pit crossing
+        // (MoveParty_impl @0x71902; the original's handle_Pit @0x79c63), and a same-zone teleport or zone entry
+        // reloads the chunk's encounters at once (TeleportToLocation @0x735bf via the original's ProcessTeleportation @0x4ebe7 and
+        // The original's zoneTrigger_phase2 @0x74af2). Here every one of those ends in the camera sync that raises Relocated;
         // hanging this off Stepped alone left the old chunk's monsters up after a teleport until
         // the first step (TASK-1171). Not before the zone's first draw (the build draws itself),
         // and not over a fight, whose end redraws.
@@ -2724,8 +2724,8 @@ namespace BakAgain.World {
 
         private void AdvanceRoamingActors(int parts) {
             // *** A NEW CHUNK GETS ITS OWN ACTORS. *** The original loads the next chunk's encounter
-            // actors on every crossing (czone_resync_on_world_move -> czone_region_encounters_load,
-            // CZONE.C:79-99). Nothing here did, so the monsters on screen stayed those of the chunk
+            // actors on every crossing (CheckAndLoadNewTile -> LoadCurrentTileData,
+            // @0x72b02). Nothing here did, so the monsters on screen stayed those of the chunk
             // the zone was loaded in (or the last fight's), and a new tile's roamers never appeared.
             if (RedrawIfChunkChanged()) {
                 return;
@@ -2759,7 +2759,7 @@ namespace BakAgain.World {
         /// </summary>
         /// <remarks>
         /// <b>It scans the PARTY'S candidate list, and that is faithful rather than a compromise.</b>
-        /// <c>worldmove_probe_adjacent_cell</c> calls <c>proximity_scan_list</c> over
+        /// <c>checkOffsetMoveCollision</c> calls <c>testCollisionInWorldItemList</c> over
         /// <c>g_pwVisibleEntryOffsets</c> / <c>g_nVisibleEntryCount</c> — the visible set built once
         /// per frame around the party — so in the original a road-follower far from the party finds
         /// no road either and about-faces. Rebuilding the candidate list per actor would be a
@@ -2857,10 +2857,10 @@ namespace BakAgain.World {
         /// </summary>
         /// <remarks>
         /// <b>Decided at OPEN, once, not on a day tick.</b> Its only callers in the original are the
-        /// five WCURSOR.C open handlers (body, container, lock, fixed object, corpse), each right before
-        /// <c>cmbinv_inventory_screen_run</c>. So a stash left N days gets one roll at N times its
+        /// five the original game open handlers (body, container, lock, fixed object, corpse), each right before
+        /// <c>inventoryScreen_run</c>. So a stash left N days gets one roll at N times its
         /// score when looked at. A daily sweep rolled it N times at 1x..Nx and robbed caches nobody
-        /// looked at, on the strength of canassa's name for the routine ("npc_prox_periodic").
+        /// looked at, on the strength of the old name for the routine ("npc_prox_periodic").
         ///
         /// <para><b>The force-empty event is an OR</b> (global 0xdc54, set by the Banath temple
         /// guards' dialog 2200034): every non-exempt stash is emptied whatever the roll. Every rule
@@ -2958,8 +2958,8 @@ namespace BakAgain.World {
                 $"Z{_gameSession.CurrentZone:D2}DEF.DAT", owner: this);
             _zoneDef = zoneDef;
 
-            // *** THE VIEW ZOOM IS PER-ZONE, AND THE DUNGEONS DIFFER. *** zone_load re-reads it from
-            // Z##DEF.DAT on every zone change (ZONE.C:67-89); zones 1-9 ship 9 and zones 10-12 ship
+            // *** THE VIEW ZOOM IS PER-ZONE, AND THE DUNGEONS DIFFER. *** resource_loadZoneDataFiles re-reads it from
+            // Z##DEF.DAT on every zone change (resource_loadZoneDataFiles @0x7313b); zones 1-9 ship 9 and zones 10-12 ship
             // 8, which is a factor of two in projected scale. Measured in Mac Mordain Cadal from the
             // same save on both sides: pinned at 9 our corridor wall stood twice as tall on screen
             // as the original's (TASK-441). CreateWorldCamera's value is the overworld default;
@@ -2969,7 +2969,7 @@ namespace BakAgain.World {
             }
 
             // Seed the overhead map's remembered height — but only on a CHANGE of zone, which is the
-            // condition zone_load applies (nZoneId != nPrevZoneId). Seeding on every build would
+            // condition resource_loadZoneDataFiles applies (nZoneId != nPrevZoneId). Seeding on every build would
             // reset the player's zoom every time the world is rebuilt for the same zone (returning
             // from a location scene), which the original does not do.
             if (_gameSession.MapCameraZone != _gameSession.CurrentZone) {
@@ -2977,7 +2977,7 @@ namespace BakAgain.World {
                 _gameSession.MapCameraZ = zoneDef.CameraZPosition;
             }
 
-            // Zone music, decided from the definition we just read — zone_load_definition (ZONE.C)
+            // Zone music, decided from the definition we just read — zone_load_definition
             // does it at exactly this point. Only three cases get a track: underground, zone 6, and
             // the final chapter. EVERY OTHER ZONE IS SILENT — there is no travelling music in the
             // original, and what you hear out there is ambience and footsteps. This is also what
@@ -3084,7 +3084,7 @@ namespace BakAgain.World {
                     }
                 },
                 // A spell's effect is part of its turn: the original plays it inside the cast
-                // (cspell_invoke_effect, CSPELL.C:786), so the turn passes only once it is over (TASK-1011).
+                // (Spell_RunAnimationEffect, @0x6782f), so the turn passes only once it is over (TASK-1011).
                 arenaBusy: ArenaBusy,
                 // The loot screen is the travel HUD's, so the service asks rather than reaching for
                 // it. Same shape as showArena: a callback into whoever owns the UI.
@@ -3143,9 +3143,9 @@ namespace BakAgain.World {
             _preferences.Changed -= OnPreferencesChangedForRoamers;
             _preferences.Changed += OnPreferencesChangedForRoamers;
 
-            // *** ZONE.C's SETUP TAIL, IN ITS ORDER (:168-181). ***
-            //     if (nZoneId != nPrevZoneId) worldmove_step_tick_reset();
-            //     worldmove_rgn_chap_trans_apply();
+            // *** The original game's SETUP TAIL, IN ITS ORDER . ***
+            //     if (nZoneId != nPrevZoneId) worldMove_resetStepTick();
+            //     worldMove_applyRegionChapterTransition();
             //     g_gameState.nPrevZoneId = g_gameState.nZoneId;
             // A zone CHANGE re-arms the movement-cell boundary so the first step in the new zone
             // counts; a rebuild of the same zone leaves the counter where it was. The original's
@@ -3157,9 +3157,9 @@ namespace BakAgain.World {
                 _gameSession.TileBoundaryCrossed = tick;
             }
             // *** THE SEED GOES BEFORE THE ROAMING RESET, NOT AFTER IT. ***
-            // CZONE.C:56 calls czone_region_encounters_load() -> rgnenc_load_encounter_actors()
-            // right after the table wipe, and only then does ZONE.C:180's
-            // worldmove_rgn_chap_trans_apply reach rgnenc_reset_and_save. Ours seeded from
+            // The original's InitWorldTileSystem @0x72a00 calls LoadCurrentTileData() -> placeEncounterActors()
+            // right after the table wipe, and only then does the original's resource_loadZoneDataFiles @0x7313b's
+            // worldMove_applyRegionChapterTransition reach rgnEnc_roamingSlotsToUnplaced. Ours seeded from
             // DrawEncounterActorsAsync, seventy lines further down, so the reset ran against an
             // unseeded table, found nothing Roaming and wrote nothing — measured on dir.G01/SAVE07,
             // where the original's TEMP.GAM holds Unplaced at the party's ref-pair and ours held the
@@ -3187,7 +3187,7 @@ namespace BakAgain.World {
             _partyMovement.Stepped += AdvanceRoamingActors;
             _hotspots.StepTickThisStep = _partyMovement.TickIfTheStepStands;
 
-            // *** THE NEVER-DRAWN ENTITIES. *** proxscan_run drops the db1..db8 records (kind 7)
+            // *** THE NEVER-DRAWN ENTITIES. *** cullTileItemsByDrawDistance drops the db1..db8 records (kind 7)
             // and anything FILTER.DAT switches off for this detail level; they have no art and
             // drawing them puts the scan's own bookkeeping in the world. Once per zone, because
             // neither kind nor threshold changes as the party walks. The DISTANCE half of that scan

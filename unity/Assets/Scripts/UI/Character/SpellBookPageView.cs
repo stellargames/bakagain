@@ -10,7 +10,7 @@ namespace BakAgain.UI.Character {
     using PaletteResource = GameData.Resources.Palette.PaletteResource;
 
     /// <summary>
-    /// A character's spellbook page — <c>charscreen_draw_spell_book_actor</c>. Six category rows,
+    /// A character's spellbook page — <c>charScreen_drawSpellBookForActor</c>. Six category rows,
     /// each an icon in a box and the spells this character knows from that category.
     /// </summary>
     /// <remarks>
@@ -160,8 +160,8 @@ namespace BakAgain.UI.Character {
                     left = x,
                     top = y,
                     width = SpellBookPageLayout.TextWidth,
-                    // Centred in the row's 30-line box: textwrap_draw_aligned's flag 0x10
-                    // (TEXTWRAP.C, voff = (max_height - lines * line_height) / 2; CHARSCRN.C:83-87).
+                    // Centred in the row's 30-line box: font_DrawWrappedTextBlock's flag 0x10
+                    // (the original, voff = (max_height - lines * line_height) / 2; the original's charScreen_drawSpellBookForActor @0x57bf0).
                     height = SpellBookPageLayout.TextHeight,
                     color = colour,
                     whiteSpace = WhiteSpace.Normal,   // the list wraps inside its width

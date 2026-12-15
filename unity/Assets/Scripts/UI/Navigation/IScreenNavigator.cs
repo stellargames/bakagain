@@ -34,7 +34,7 @@ namespace BakAgain.UI.Navigation {
         /// What callers usually mean by "open this screen": the original's screen calls are
         /// blocking, and the code after them is the code that runs when the player is done. Being
         /// covered is not being done -- the character sheet runs inside the inventory screen's own
-        /// loop (CMBINV.C:338) -- so a screen that pushes another over itself does not resume its
+        /// loop (inventoryScreen_run @0x546f3) -- so a screen that pushes another over itself does not resume its
         /// opener; a pop, a replace or a clear that takes it off the stack does.
         /// </remarks>
         UniTask PushAndWaitAsync(IScreen screen);

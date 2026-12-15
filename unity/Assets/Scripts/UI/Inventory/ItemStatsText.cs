@@ -224,7 +224,7 @@ namespace BakAgain.UI.Inventory {
         /// <summary>
         /// The mod words, or "None". The original builds this with
         /// <c>sprintf("%s%s%s%s%s%s%s", (flags &amp; 0x1f80) ? "" : "None", &lt;the six words&gt;)</c>
-        /// (INVINSP.C:288) — SEVEN slots for six words, because the first is a "None"-or-empty
+        /// (UI_showItemStats @0x5a1da) — SEVEN slots for six words, because the first is a "None"-or-empty
         /// sentinel and <c>0x1F80</c> is exactly the six mod bits. The if/else below is that
         /// sentinel expressed directly, and produces the same string.
         ///
@@ -250,7 +250,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>The bless tiers, or "None" — the same sentinel shape as
         /// <see cref="ActiveMods"/>: <c>sprintf("%s%s%s%s", (flags &amp; 0xe000) ? "" : "None", …)</c>
-        /// (INVINSP.C:297), four slots for three tiers. See task-74.</summary>
+        /// (UI_showItemStats @0x5a1da), four slots for three tiers. See task-74.</summary>
         private static string BlessType(RuntimeItem item) {
             const ushort anyBless = 0xE000; // Blessed1|Blessed2|Blessed3
             if ((item.ItemFlags & anyBless) == 0) {
@@ -263,7 +263,7 @@ namespace BakAgain.UI.Inventory {
             return s.ToString();
         }
 
-        // ObjectInfo.Race is the +0x38 racial mask (canassa's wRace_mask) mapped to an enum whose
+        // ObjectInfo.Race is the +0x38 racial mask mapped to an enum whose
         // numeric values ARE the raw mask (None=0, Tsurani=1, Elf=2, Human=3, Dwarf=4). The original
         // switches on 1/2/4 and falls back to "Human" for any other non-zero value — which is why
         // Human=3 lands on the fallback and reads correctly. Reordering the enum would silently

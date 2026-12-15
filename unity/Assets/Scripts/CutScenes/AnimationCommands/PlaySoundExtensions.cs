@@ -19,13 +19,13 @@ namespace BakAgain.CutScenes.AnimationCommands {
                 string resourceKey = args.SoundId.ToString();
 
                 // *** A SONG IS NEVER PRELOADED, AND THAT IS FAITHFUL. *** The preload walk has a
-                // case for LoadSound only, and LoadSound is audio_sfx_register — which REFUSES ids
+                // case for LoadSound only, and LoadSound is audio_load_sound — which REFUSES ids
                 // at or above MusicPlayback.FirstMusicId (0x3e9). So you do not load a track, and
                 // 19 of the 42 shipped scripts play one without loading it: every chapter cutscene.
                 //
                 // This used to throw for exactly those, and CutsceneFrameProcessor catches and logs
                 // each command's exception — so the failure was silent and the chapter cutscenes
-                // simply had no music. The original has no such gate: PlaySound is `audio_play(p0)`,
+                // simply had no music. The original has no such gate: PlaySound is `audio_PlaySound(p0)`,
                 // which routes on the id and plays.
                 //
                 // Falling back to a direct load is the same fix GetImage carries for the same shape
@@ -39,7 +39,7 @@ namespace BakAgain.CutScenes.AnimationCommands {
                         Logger.LogWarning(e, "Could not load sound {SoundId} on demand.", args.SoundId);
                     }
                     if (fetched == null) {
-                        // Silent rather than fatal: audio_play on an id the driver has nothing for
+                        // Silent rather than fatal: audio_PlaySound on an id the driver has nothing for
                         // simply makes no noise.
                         Logger.LogWarning("Sound {SoundId} is not available; nothing played.", args.SoundId);
 

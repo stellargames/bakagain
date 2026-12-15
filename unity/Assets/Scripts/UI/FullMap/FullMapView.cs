@@ -68,12 +68,12 @@ namespace BakAgain.UI.FullMap {
         private IDialogManager _dialogs;
         private BakAgain.UI.InputCore.ActionLayer _layer;
 
-        /// <summary>Right-click help on Exit — FMAP.C:207-209.</summary>
+        /// <summary>Right-click help on Exit — the original's UI_full_map @0x70f60.</summary>
         private const int ExitHelpDialog = 0x80;
 
         /// <summary>
         /// The player's map takes the keyboard while it is up: Esc (scancode 1) and E (0x12) close
-        /// it and every other key is read and dropped (fmap_screen_run, FMAP.C:206-216) — TASK-803.
+        /// it and every other key is read and dropped (UI_full_map, @0x70f60) — TASK-803.
         /// </summary>
         private void PushInputLayer() {
             PopInputLayer();
@@ -114,8 +114,8 @@ namespace BakAgain.UI.FullMap {
 
         /// <summary>
         /// Loads what the hover label needs, once: the town table, and the game font drawn in pen 0
-        /// of FULLMAP.PAL — <c>fmap_screen_run</c> draws the name with text style 1 (no background
-        /// fill) and ink 0 (SCREENS/FMAP.C).
+        /// of FULLMAP.PAL — <c>UI_full_map</c> draws the name with text style 1 (no background
+        /// fill) and ink 0.
         /// </summary>
         private async UniTask EnsureTownLabelsAsync() {
             if (_towns == null) {
@@ -139,7 +139,7 @@ namespace BakAgain.UI.FullMap {
             }
         }
 
-        // The player-opened map's marker cycles its four frames, one every 6 BIOS ticks (FMAP.C:143-151);
+        // The player-opened map's marker cycles its four frames, one every 6 BIOS ticks (UI_full_map @0x70f60);
         // the loading-screen map keeps the still frame (TASK-1230 D7).
         private const float MarkerFrameSeconds = 6f / 18.2065f;
         private readonly Sprite[] _markerFrames = new Sprite[4];
@@ -188,8 +188,8 @@ namespace BakAgain.UI.FullMap {
 
         /// <summary>
         /// The town under the pointer, re-tested every frame as the original's loop does, and its
-        /// name drawn only when the town changes — <c>fmap_hit_test_cursor</c> and the label block
-        /// of <c>fmap_screen_run</c> (SCREENS/FMAP.C).
+        /// name drawn only when the town changes — <c>fmap_getTownIconAtMouse</c> and the label block
+        /// of <c>UI_full_map</c>.
         /// </summary>
         private void Update() {
             AnimateMarker();
@@ -222,7 +222,7 @@ namespace BakAgain.UI.FullMap {
         /// <summary>
         /// Exit, polled like the town names: this canvas has no uGUI EventSystem, so the Button's
         /// own onClick never fires — a click on Exit did nothing and the player's map could only be
-        /// left by keyboard (TASK-803). Left closes; right is the button's help (FMAP.C:206-210).
+        /// left by keyboard (TASK-803). Left closes; right is the button's help (UI_full_map @0x70f60).
         /// </summary>
         private void PollExitButton(BakAgain.UI.InputCore.IPointer pointer) {
             if (_onExit == null || _exitButton == null || !_exitButton.gameObject.activeInHierarchy
@@ -400,7 +400,7 @@ namespace BakAgain.UI.FullMap {
 
         /// <summary>
         /// What to draw over the map before it fades in, so both come up together: the chapter goal
-        /// is drawn on the black palette and one fade brings up both (GMAIN.C:178 then :186;
+        /// is drawn on the black palette and one fade brings up both (StartGameOrLoadSave @0x20835;
         /// StartGameOrLoadSave@0x20a7d then fadeIn@0x20aa7). One-shot: the next show runs it and
         /// clears it, so the player's own map never repeats a goal (TASK-1175).
         /// </summary>
@@ -609,7 +609,7 @@ namespace BakAgain.UI.FullMap {
 
             // Only the player-opened map gets a way out; as a loading screen this must offer none,
             // because the flow behind it dismisses it when the world is ready. The town names
-            // belong to the same interactive loop (fmap_screen_run), so they come with it.
+            // belong to the same interactive loop (UI_full_map), so they come with it.
             if (_onExit != null) {
                 await EnsureExitButtonAsync();
                 await EnsureTownLabelsAsync();
@@ -631,7 +631,7 @@ namespace BakAgain.UI.FullMap {
             await FadeAsync(0f, 1f, fadeInSeconds);
 
             // The hold paces the loading screen only: the player-opened map reads input on its first
-            // pass after the fade-in (FMAP.C:169), and the hold kept Exit/Esc waiting (TASK-1230 D8).
+            // pass after the fade-in (UI_full_map @0x70f60), and the hold kept Exit/Esc waiting (TASK-1230 D8).
             float elapsed = Time.unscaledTime - t0;
             if (_onExit == null && elapsed < minHoldSeconds) {
                 await UniTask.Delay(

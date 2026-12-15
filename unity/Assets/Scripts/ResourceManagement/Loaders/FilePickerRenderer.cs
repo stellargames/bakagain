@@ -105,8 +105,8 @@ namespace BakAgain.ResourceManagement.Loaders {
         /// the left-pane directory selection produced a new file list in the right
         /// pane). Selection highlight is recomputed from the source, and the window
         /// scrolls so the selected row stays visible — the screen's own Up/Down keys
-        /// land here, like the original's widget_list_scroll -> listwidget_ensure_visible
-        /// (canassa UI/WIDGET.C:215, LISTWDG.C:333).</summary>
+        /// land here, like the original's widget_scrollList -> listWidget_ensureVisible
+        /// (widget_scrollList @0x2b7cc, the original's listWidget_ensureVisible @0x47f41).</summary>
         public void Refresh(int actionId) {
             if (_pickers.ContainsKey(actionId)) {
                 EnsureRowVisible(actionId, _source.GetSelectedIndex(actionId));
@@ -177,8 +177,8 @@ namespace BakAgain.ResourceManagement.Loaders {
 
             // A press held on the track (the thumb included) sets the current row from the
             // pointer's place on it, on the press and on every move until release — the original's
-            // track region (widget_hit_test region 3, canassa UI/WIDGET.C:120-131) feeding
-            // widget_scrollbar_update (WIDGET.C:220) every poll the button is held (MENUPAGE.C:331).
+            // track region (menu_hitTestElementRegion region 3, @0x2b5e8) feeding
+            // filePicker_updateSelectionFromMouseY (@0x2b80f) every poll the button is held (menu_pollInput @0x2c704).
             track.RegisterCallback<PointerDownEvent>(evt => {
                 if (evt.button != 0) {
                     return;
@@ -201,8 +201,8 @@ namespace BakAgain.ResourceManagement.Loaders {
         }
 
         // The row whose thumb position is nearest the pointer (the thumb's centre on it), clamped to
-        // the list — widget_scrollbar_update's (offset + step/2) / step — then centred in the window
-        // as listwidget_set_selection does (canassa UI/LISTWDG.C:207-227).
+        // the list — filePicker_updateSelectionFromMouseY's (offset + step/2) / step — then centred in the window
+        // as listWidget_setSelection does (@0x47d49).
         private void SelectAtTrack(int actionId, FilePickerView view, Vector2 pointer) {
             int count = _source.GetItemCount(actionId);
             if (count == 0) {

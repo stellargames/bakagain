@@ -51,9 +51,9 @@ namespace BakAgain.World.Scenes {
         /// action code said so.
         /// </param>
         /// <param name="opened">Awaited once the panel is up, before the offer: the location fades it in
-        /// (MODALSCR.C:766-768).</param>
+        /// (UI_RestUntilTime @0x4ff5c).</param>
         /// <param name="closing">Awaited before the panel comes down: the location fades it out
-        /// (MODALSCR.C:816).</param>
+        /// (UI_RestUntilTime @0x4ff5c).</param>
         public async UniTask RunAsync(SaveGameContainerShopData shop,
             System.Func<UniTask> opened = null, System.Func<UniTask> closing = null) {
             if (shop == null) {
@@ -64,7 +64,7 @@ namespace BakAgain.World.Scenes {
 
             int price = InnStay.CostInRoyals(shop.InnCostPerNight);
             var firstOffer = true;
-            // Taken ONCE, before the first offer (MODALSCR.C:715): the 13-hour Sick cure counts
+            // Taken ONCE, before the first offer (UI_RestUntilTime @0x4ff5c): the 13-hour Sick cure counts
             // from here across every night bought, not from the start of each night.
             long arrivedTicks = _clock.Ticks;
 
@@ -76,8 +76,8 @@ namespace BakAgain.World.Scenes {
                 if (opened != null) {
                     await opened();
                 }
-                // *** THE OFFER'S OWN CHAIN DECIDES, AS dialog_play_record's ANSWER DOES. ***
-                // MODALSCR.C:772 is `if (dialog_play_record(0x13d672, 0) == 0) { sleep }`. Yes walks
+                // *** THE OFFER'S OWN CHAIN DECIDES, AS ExecuteDialog's ANSWER DOES. ***
+                // The original's UI_RestUntilTime @0x4ff5c is `if (ExecuteDialog(0x13d672, 0) == 0) { sleep }`. Yes walks
                 // on to the Var 3 router (global 30003, "party gold >= the price"): affordable plays
                 // "@4 settled up the account…" and answers 0, a pauper reaches "The innkeeper
                 // frowned…" whose SetReturnValue answers -1, and No answers its branch index, 1.
@@ -87,8 +87,8 @@ namespace BakAgain.World.Scenes {
                     await StayTheNightAsync(shop.InnRestHours, arrivedTicks);
                     // "In moments, they were all fast asleep…" ends the chain with SkipWait, so it is
                     // still up: the original's night redraws only the top of the screen
-                    // (MODALSCR.C:777-789). A whole party leaves with it drawn and the panel fades
-                    // with it (:815-816); another offer's full redraw removes it (:757-760).
+                    // (UI_RestUntilTime @0x4ff5c). A whole party leaves with it drawn and the panel fades
+                    // with it; another offer's full redraw removes it.
 
                     // AFTER the night, and with no affordability check — see
                     // InnStay.ChargedAfterTheStay.
@@ -123,15 +123,15 @@ namespace BakAgain.World.Scenes {
             _session.SetGlobalValue(InnStay.HoursGlobal, wakeHour);
             _session.SetGlobalValue(InnStay.RepeatOfferGlobal, firstOffer ? 0 : 1);
 
-            // Its last page stays drawn (DIALOG.C:1492-1500; the town's g_dialog_in_scene is cleared only
-            // for the night, MODALSCR.C:773/808): a refusal's "Another time nightmaster" fades out
+            // Its last page stays drawn (ExecuteDialog @0x494bb; the town's g_dialog_in_scene is cleared only
+            // for the night, the original's UI_RestUntilTime @0x4ff5c): a refusal's "Another time nightmaster" fades out
             // with the panel (TASK-923).
             return await _dialogs.ShowByIdLeavingLastPage(InnStay.OfferDialog);
         }
 
         /// <summary>
         /// How long each hand position of the night is held. The original only redraws
-        /// (MODALSCR.C:777-789, no timer), so its pace was the machine's; one Unity frame each ran a
+        /// (UI_RestUntilTime @0x4ff5c, no timer), so its pace was the machine's; one Unity frame each ran a
         /// 10-hour night in ~0.3 s and the chain's last page, "In moments, they were all fast
         /// asleep…", which is not waited for and stays up over the night, was gone unread (TASK-1269).
         /// </summary>
@@ -166,7 +166,7 @@ namespace BakAgain.World.Scenes {
                         CureSickness();
                     }
 
-                    // Two frames an hour, the hand on the hour and at half past (MODALSCR.C:777-789),
+                    // Two frames an hour, the hand on the hour and at half past (UI_RestUntilTime @0x4ff5c),
                     // so it walks round the rim rather than the night happening in one frozen frame.
                     foreach (int hand in InnStay.HandPositions(_clock.Ticks)) {
                         _screen?.ShowHand(hand);
@@ -183,7 +183,7 @@ namespace BakAgain.World.Scenes {
 
         /// <summary>
         /// Thirteen hours since the party walked up to the counter clears Sick outright, checked
-        /// after every hour (MODALSCR.C:790-794). Measured in the original: a 10-hour first night,
+        /// after every hour (UI_RestUntilTime @0x4ff5c). Measured in the original: a 10-hour first night,
         /// then the cure in the second night's third hour.
         /// </summary>
 
@@ -203,7 +203,7 @@ namespace BakAgain.World.Scenes {
             }
 
             foreach (byte characterId in _session.ActivePartyIndices) {
-                // MODALSCR.C:803 compares `stat_actor_get(char, 0x10, 0)` against mode 1 — the
+                // The original's UI_RestUntilTime @0x4ff5c compares `GetAttributeFromActor(char, 0x10, 0)` against mode 1 — the
                 // EFFECTIVE pool against the stored maxima — so a member an affliction is holding
                 // down keeps the night going. Summing the stored pair called them rested.
                 // See GameSession.EffectivePool.

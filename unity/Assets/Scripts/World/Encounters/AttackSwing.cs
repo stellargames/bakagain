@@ -28,7 +28,7 @@ namespace BakAgain.World.Encounters {
         public int CurrentFrame { get; private set; } = -1;
 
         /// <summary>The run's first frame and length: the swing four from twice the facing, the
-        /// thrust two from the facing (frame base CACTOR.C:1873-1883; TASK-1095).</summary>
+        /// thrust two from the facing (frame base the original's startCreatureBitmapAnimation @0x5ec23; TASK-1095).</summary>
         public static (int Start, int Frames) RunFor(int octant, bool thrust) =>
             RunFor(thrust ? ThrustSlot : SwingSlot, octant);
 
@@ -37,8 +37,8 @@ namespace BakAgain.World.Encounters {
             ThrustSlot = GameData.Resources.Combat.CombatAnimSlot.Thrust;
 
         /// <summary>
-        /// The run of a slot: its first frame and length, by <c>combat_actor_anim_play</c>'s frame base
-        /// (CACTOR.C:1856-1883) with each slot's frames-per-facing and facing rule, read from the creature
+        /// The run of a slot: its first frame and length, by <c>startCreatureBitmapAnimation</c>'s frame base
+        /// (startCreatureBitmapAnimation @0x5ec23) with each slot's frames-per-facing and facing rule, read from the creature
         /// animation rules (<see cref="CreatureAnimationResolver.RunFor"/>; TASK-1166). A slot that is not an
         /// attack has no run.
         /// </summary>
@@ -77,7 +77,7 @@ namespace BakAgain.World.Encounters {
         /// <summary>
         /// The run's pictures: faces of the mesh COMBAT.TBL gives the anim slot
         /// (<see cref="MeshRecord.RuntimeFlagsIndex"/> = slot), from the run's first frame. The frame
-        /// is an index into that mesh, not into the bitmap (CACTOR.C:828, 873): the thrust's mesh
+        /// is an index into that mesh, not into the bitmap (combat_actor_apply_render_table @0x5d307 and advanceCreatureAnimationFrame @0x5d37a): the thrust's mesh
         /// starts at picture 12, after the swing's twelve (TASK-1095).
         /// </summary>
         public static System.Collections.Generic.IReadOnlyList<SpriteBMeshFace> RunFaces(
@@ -86,7 +86,7 @@ namespace BakAgain.World.Encounters {
 
         /// <summary>
         /// Whether the run draws mirrored: the facing it stores (forced even in mode 3) is past 4
-        /// (CACTOR.C:1865-1867 store it, 891-894 set g_nActorSpriteFlip from it), whatever the
+        /// (startCreatureBitmapAnimation @0x5ec23 store it, 891-894 set g_nActorSpriteFlip from it), whatever the
         /// standing sprite was.
         /// </summary>
         /// <remarks>A slot that is not an attack takes the swing's (three-facing) rule, as it always did.</remarks>
@@ -117,7 +117,7 @@ namespace BakAgain.World.Encounters {
         }
 
         /// <summary>Plays the run; the task ends when the walking sprite is back (the original waits for it:
-        /// <c>combat_actor_anim_play(..., wait 1, ...)</c>, CACTOR.C:1828-1898).</summary>
+        /// <c>startCreatureBitmapAnimation(..., wait 1, ...)</c>, @0x5ec23).</summary>
         public UniTask Play(WorldEntityRenderContext ctx,
             System.Collections.Generic.IReadOnlyList<MeshRecord> meshes, string setName,
             int octant, int extent, int slot = GameData.Resources.Combat.CombatAnimSlot.Swing, int runs = 1) {
@@ -210,7 +210,7 @@ namespace BakAgain.World.Encounters {
         private WorldEntityRenderContext _ctx;
 
         /// <summary>Swings still playing. The arena counts them as busy, so the turn waits for them as the
-        /// original's <c>combat_actor_anim_play(..., wait 1, ...)</c> does (CACTOR.C:1895); kept here rather than
+        /// original's <c>startCreatureBitmapAnimation(..., wait 1, ...)</c> does (@0x5ec23); kept here rather than
         /// at the call site so a caller cannot forget it (TASK-972 round 4).</summary>
         public static int Playing { get; private set; }
 
@@ -219,7 +219,7 @@ namespace BakAgain.World.Encounters {
 
         /// <summary>
         /// The swing has ended on its last picture and holds it: a non-0 slot keeps its end frame
-        /// (CACTOR.C:862-864) until the next turn redraws the attacker (COMBAT.C:1434-1439), which
+        /// (advanceCreatureAnimationFrame @0x5d37a) until the next turn redraws the attacker (combat_arena_advance_turn? @0x6141c), which
         /// here is the arena redraw that replaces this sprite (TASK-1100).
         /// </summary>
         public bool Holding { get; internal set; }
@@ -248,7 +248,7 @@ namespace BakAgain.World.Encounters {
 
             // *** RUNS > 1: THE SLING THROWER POSES TWICE AND THEN STANDS. *** Creature 0x1a plays its slot-7
             // pose, slot 0 (not blocking, so never drawn), the pose again, then slot 0 before its flight
-            // (CBTAITRN.C:121-126; CACTOR.C:1912-1918), where every other shooter holds the pose's last
+            // (resolveRangedAttack @0x66114; the original's combat_actor_anim0_if_not_dead @0x5ee02), where every other shooter holds the pose's last
             // picture through the flight (TASK-1124).
             for (var pass = 0; pass < runs; pass++) {
                 bool first = true;

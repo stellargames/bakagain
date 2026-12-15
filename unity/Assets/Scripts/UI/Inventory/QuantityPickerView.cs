@@ -15,7 +15,7 @@ namespace BakAgain.UI.Inventory {
     ///
     /// <para>Value rules live in <see cref="QuantityPickerModel"/> (wrap-around single steps,
     /// clamp-then-wrap five-steps, the Give/None label). Shift+step = five-step, like the
-    /// original's Shift+arrow (INVINSP.C:113-134).</para>
+    /// original's Shift+arrow (quantityPickerDialog @0x59ea1).</para>
     ///
     /// <para>Layout is <b>loaded</b>, not baked: the panel rect, title and every button rect and
     /// caption come from REQ_INV2.DAT through the normal resource path, so a mod's replacement REQ
@@ -37,7 +37,7 @@ namespace BakAgain.UI.Inventory {
     /// same-stage overlays).</para>
     /// </summary>
     internal static class QuantityPickerView {
-        // REQ_INV2's action ids ARE the original's scancodes (INVINSP.C reads the same numbers off
+        // REQ_INV2's action ids ARE the original's scancodes (the original game reads the same numbers off
         // the keyboard), which is why the keyboard shortcuts and the buttons line up one-to-one.
         internal const int ActionGive = 0x22;   // 'G'
         internal const int ActionDown5 = 0x51;  // PgDn
@@ -46,7 +46,7 @@ namespace BakAgain.UI.Inventory {
         internal const int ActionUp5 = 0x49;    // PgUp
         internal const int ActionShare = 0x1F;  // 'S'
 
-        // Dropping the Share entry shrinks the panel: INVINSP.C:74-76 nudges it down 7 and takes 14
+        // Dropping the Share entry shrinks the panel: the original's quantityPickerDialog @0x59ea1 nudges it down 7 and takes 14
         // off its height (VGA px -> canonical x6). Code constants, not REQ data — they stay here.
         private const float NoShareYShift = 42f, NoShareHShrink = 84f;
 
@@ -69,7 +69,7 @@ namespace BakAgain.UI.Inventory {
         /// every caller already treats <c>&lt;= 0</c> as "no transfer".</para>
         /// </param>
         /// <param name="lockCount">Buying from a shop: the four step buttons are gated and no key
-        /// steps, so the answer is the whole stack, Share or None (INVINSP.C:73-78).</param>
+        /// steps, so the answer is the whole stack, Share or None (quantityPickerDialog @0x59ea1).</param>
         public static async UniTask<int> ShowAsync(VisualElement stage, InputLayerStack stack,
             int max, bool allowShare, IResourceProviderService resources = null,
             System.Threading.CancellationToken abandoned = default, bool lockCount = false) {
@@ -107,7 +107,7 @@ namespace BakAgain.UI.Inventory {
                 name = "qty_title", pickingMode = PickingMode.Ignore,
             };
             title.AddToClassList("qty-picker-title");
-            // The anchor is the CENTRE of the title (align 1 in invui_draw_text_aligned_shadow);
+            // The anchor is the CENTRE of the title (align 1 in DisplayText);
             // upper-center text alignment over a full-width strip achieves the same.
             title.style.left = 0f;
             title.style.right = 0f;
@@ -119,7 +119,7 @@ namespace BakAgain.UI.Inventory {
             void Refresh() => give.text = model.Label;
             bool Shift() => BakAgain.UI.InputCore.InputDriver.ShiftHeld;
             void Step(bool up, bool five) {
-                if (lockCount) { return; }   // a shop's count: INVINSP.C:73-78 gates entries 1-4
+                if (lockCount) { return; }   // a shop's count: the original's quantityPickerDialog @0x59ea1 gates entries 1-4
                 if (five) { if (up) { model.StepUp5(); } else { model.StepDown5(); } }
                 else { if (up) { model.StepUp(); } else { model.StepDown(); } }
                 Refresh();
@@ -137,7 +137,7 @@ namespace BakAgain.UI.Inventory {
                 AddButton(panel, layout, ActionShare, null, () => Resolve(-1));
             }
 
-            // Keyboard/gamepad, matching the original's scancode reads (INVINSP.C:112-166): arrows
+            // Keyboard/gamepad, matching the original's scancode reads (quantityPickerDialog @0x59ea1): arrows
             // step (left/down -, right/up +; Shift = 5), PgUp/PgDn are ±5, Enter accepts, Esc
             // cancels, G accepts and S shares. skipActivates:false — the clicks belong to the
             // buttons; without it every mouse release also accepted.
@@ -157,7 +157,7 @@ namespace BakAgain.UI.Inventory {
                 onAccelerator: c => {
                     switch (char.ToLowerInvariant(c)) {
                         case 'g': Resolve(model.Value); return true;
-                        // INVINSP.C:111-169: Space ends the loop with the value (0x39); ',' and '.'
+                        // The original's quantityPickerDialog @0x59ea1: Space ends the loop with the value (0x39); ',' and '.'
                         // step like the arrows (0x33 / 0x34), Shift for five.
                         case ' ': Resolve(model.Value); return true;
                         case ',': Step(up: false, five: Shift()); return true;

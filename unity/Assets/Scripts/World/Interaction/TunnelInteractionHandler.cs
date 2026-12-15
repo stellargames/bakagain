@@ -8,7 +8,7 @@ namespace BakAgain.World.Interaction {
     using GameData.Resources.World;
 
     /// <summary>
-    /// Clicking a tunnel or a tunnel exit — <c>wcursor_click_npc_or_trap</c> (WCURSOR.C:857).
+    /// Clicking a tunnel or a tunnel exit — <c>handle_Tunnel</c> (@0x77b19).
     /// </summary>
     /// <remarks>
     /// <b>The sibling of <see cref="TraversalInteractionHandler"/>, and for a long time these two

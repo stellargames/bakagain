@@ -104,8 +104,8 @@ namespace BakAgain.UI.InputCore {
         private bool Dispatch(UiIntent intent) {
             switch (intent.Kind) {
                 case UiIntentKind.MoveFocus: return MoveFocus(intent.Direction);
-                // Enter with nothing focused reaches the screen loop as its scancode, as menupage_run
-                // hands it every key (MENUPAGE.C:320-399): Enhanced combat's Confirm (TASK-972).
+                // Enter with nothing focused reaches the screen loop as its scancode, as menu_pollInput
+                // hands it every key (menu_pollInput @0x2c704): Enhanced combat's Confirm (TASK-972).
                 case UiIntentKind.Activate: return ActivateFocused() || (_onUnmatchedScancode?.Invoke(EnterScancode) ?? false);
                 case UiIntentKind.Cancel:
                     if (_onCancel == null) return false;
@@ -137,8 +137,8 @@ namespace BakAgain.UI.InputCore {
         /// single-push model.
         ///
         /// <para>Focus re-resolves <b>by cursor position</b>, not by index. In the original, focus
-        /// is the cursor — menupage_navigate warps it to the chosen entry (canassa
-        /// MENUPAGE.C:312-315) — so a redraw cannot move it. An index would also be wrong on its
+        /// is the cursor — menu_navigateFocus warps it to the chosen entry
+        /// (@0x2c50b) — so a redraw cannot move it. An index would also be wrong on its
         /// own terms: the inventory re-sorts its container on every render, so slot indices are not
         /// stable across a rebuild.</para>
         ///
@@ -268,8 +268,8 @@ namespace BakAgain.UI.InputCore {
         // loader's `req-hidden` class), so skipping them here is what keeps the entry list navigable.
         //
         // This also lands the original's own behaviour: its inventory page trims the live entry list to
-        // the seven chrome entries plus one per item (canassa CMBINV.C:60), and "More Info" is not among
-        // them — it becomes live only in the item-inspect view (INVINSP.C:407-417). Driving that off
+        // the seven chrome entries plus one per item (inventoryScreen_buildPage @0x54210), and "More Info" is not among
+        // them — it becomes live only in the item-inspect view (UI_showItem @0x5a778). Driving that off
         // visibility means each view gets the right list without a per-screen exception.
         //
         // Concretely: our grid-view chrome list is EIGHT live entries (the seven chrome hotspots plus
@@ -349,20 +349,20 @@ namespace BakAgain.UI.InputCore {
         // Letter accelerator. On the dialog choice row a char matching a widget label's leading letter
         // focuses + activates it. First match wins on ties. A hidden/unfocusable widget is skipped —
         // it must never be focused OR invoked, same as WidgetUnderCursor/ActivateFocused.
-        // The dialog choice menu's own scan (ASKABOUT.C:499-511): a letter that starts more than one label
+        // The dialog choice menu's own scan (ShowDialogChoiceMenu @0x4b54c): a letter that starts more than one label
         // selects nothing and the menu keeps waiting. Every other menu matches scancodes (see Accelerate).
         private readonly bool _ambiguousLetterSelectsNothing;
 
-        // menupage_run hands its screen loop every scancode, matched or not (MENUPAGE.C:320-399), so
+        // menu_pollInput hands its screen loop every scancode, matched or not (@0x2c704), so
         // a loop can act on a key no entry carries — combat's Ctrl+Q (TASK-801).
         private readonly Func<int, bool> _onUnmatchedScancode;
         private const int EnterScancode = 0x1c;
 
         private bool Accelerate(char c) {
             // *** A REQ MENU MATCHES THE KEY'S SCANCODE AGAINST ACTION IDS, NOT LABEL LETTERS. ***
-            // menupage_run (MENUPAGE.C:346-366) presses the entry whose wAction_id equals the scancode,
+            // menu_pollInput (@0x2c704) presses the entry whose wAction_id equals the scancode,
             // and a gated entry swallows its key. Only the dialog choice row scans first letters
-            // (ASKABOUT.C:499-511). Matching labels made the options menu's S start a new game where
+            // (ShowDialogChoiceMenu @0x4b54c). Matching labels made the options menu's S start a new game where
             // the original saves (0x1f), and left N, D and E dead (TASK-796).
             if (!_ambiguousLetterSelectsNothing) {
                 int scancode = GameData.Resources.World.KeyScancode.Of(c);

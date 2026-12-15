@@ -138,8 +138,8 @@ namespace BakAgain.Core.Services {
             } catch (Exception e) {
                 _logger.LogWarning(e, "Failed to enumerate save directories under {Path} for lowest-free-number.", SaveRoot);
             }
-            // Game numbers run 1..20: the original's mainmenu_savelist_nextfree_key
-            // starts at 1, and its directory scan (mainmenu_save_parse_filename)
+            // Game numbers run 1..20: the original's saveList_nextFreeKey
+            // starts at 1, and its directory scan (saveMenu_parseSlotFilename)
             // skips anything outside 1..20, so a .G00 would be invisible there.
             // Existing .G00 dirs are listed in Enhanced only (ListDirectoriesAsync).
             for (int n = 1; n <= MaxAllocationNumber; n++) {
@@ -185,7 +185,7 @@ namespace BakAgain.Core.Services {
             }
         }
 
-        // Classic is the original's list (MAINMENU.C:1626-1660, :1713-1731): one directory per .G##
+        // Classic is the original's list (saveMenu_enumerateSlotDirs @0x6fffe and saveMenu_parseSlotFilename @0x70074): one directory per .G##
         // number 1..20, sorted by number; a second directory with a number already listed is dropped,
         // so the first one findfirst returns wins. findfirst's order is the file system's; Spice86
         // sorts names case-insensitively (DosFileManager), and so does the port. Enhanced (owner,

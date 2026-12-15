@@ -7,9 +7,9 @@ namespace BakAgain.Core.Services {
     /// The game clock: the single owner of "how much game time has passed" and of the
     /// timer pool that time-scheduled effects hang off.
     ///
-    /// <para>Faithful port of the original's clock — <c>gstate_advance_time</c> (ovr131 @0x42b37,
-    /// canassa <c>SRC/GAME/STATE/GSTATE.C</c>) plus the timer pool <c>timerpool_tick</c>
-    /// (ovr133 @0x4396f, <c>SRC/GAME/STATE/TIMERPL.C</c>).</para>
+    /// <para>Faithful port of the original's clock — <c>AdvanceGameTimeAndHourlyUpkeep</c> (ovr131 @0x42b37)
+    /// plus the timer pool <c>TickExpiryTimers</c>
+    /// (ovr133 @0x4396f).</para>
     ///
     /// <para>Time lives in <see cref="GameSession.GameTimeIn2Seconds"/> — state stays data, this
     /// class is only the mutator. Everything that happens *because* time passed (party regen,
@@ -20,7 +20,7 @@ namespace BakAgain.Core.Services {
     /// compares the hour/day *index* before and after the addition, so advancing eight hours in
     /// one call runs the hourly work once, not eight times. Callers that want per-hour effects
     /// step hour by hour, which is what the rest loop does (<c>gstate_advance_half_hours</c>,
-    /// called once per increment from ENCAMP.C / MODALSCR.C).</para>
+    /// called once per increment from the original game).</para>
     ///
     /// <para>Owned elsewhere: the last-rest snapshot (<c>dwLastActionTimeSnapshot</c>) is
     /// <see cref="GameSession.LastRestTicks"/>, read by <c>PartyUpkeepService</c> for the hourly
@@ -97,10 +97,10 @@ namespace BakAgain.Core.Services {
         }
 
         /// <summary>
-        /// Counts every timer down WITHOUT moving the clock — <c>timerpool_tick</c> on its own.
+        /// Counts every timer down WITHOUT moving the clock — <c>TickExpiryTimers</c> on its own.
         /// </summary>
         /// <remarks>
-        /// <c>savegame_chapter_start_dispatch</c> calls <c>timerpool_tick(30000)</c> eighty times while
+        /// <c>go_to_chapter_impl</c> calls <c>TickExpiryTimers(30000)</c> eighty times while
         /// the game time is set separately, so a chapter start expires (and fires) the pool without
         /// raising the day and hour events <see cref="Advance"/> would.
         /// </remarks>
@@ -148,8 +148,8 @@ namespace BakAgain.Core.Services {
 
         /// <summary>The running-effects bit for a spell timer; nothing for the other kinds.</summary>
         /// <summary>
-        /// The carried light going out — <c>palette_fade_run_scheduled</c>'s key-0 arm calls
-        /// <c>itemuse_party_tick_temporary</c> when the value reaches zero (PALETTE.C:305-313).
+        /// The carried light going out — <c>updateLightSources</c>'s key-0 arm calls
+        /// <c>DecreaseAllLitItems</c> when the value reaches zero (updateLightSources @0x2d221).
         /// </summary>
         private void ApplyItemLight(TimerType type, int key, long remaining) {
             if (type != TimerType.Light || !GameData.Resources.World.LightSourceDecay.SpendsItemChargesAt(
@@ -167,7 +167,7 @@ namespace BakAgain.Core.Services {
 
         /// <summary>
         /// Using a lit light puts it out: its timer is zeroed and ticked, then the party's lights burn
-        /// down regardless (ITEMUSE.C:358-367). So a lit item whose timer is gone is still put out and
+        /// down regardless (Use_Item @0x58cbd). So a lit item whose timer is gone is still put out and
         /// spent; with a timer the tick already burnt it down and the second pass finds nothing lit,
         /// as in the original (TASK-1226 D6).
         /// </summary>
@@ -246,8 +246,8 @@ namespace BakAgain.Core.Services {
         /// <returns>How many entries were expired.</returns>
         /// <remarks>
         /// <b>Zero the entries and tick by ZERO — the two halves are the original's, in that
-        /// order.</b> EVTCOND.C case 13 writes <c>nValue = 0</c> over the matching pool entries and
-        /// then calls <c>timerpool_tick(0)</c>, and the tick is what actually ends the effect:
+        /// order.</b> the original game case 13 writes <c>nValue = 0</c> over the matching pool entries and
+        /// then calls <c>TickExpiryTimers(0)</c>, and the tick is what actually ends the effect:
         /// <see cref="TickTimers"/> runs the per-tick hooks and removes the zeroed entries. Writing
         /// the zeroes without ticking would leave dead entries in the pool holding their effect on
         /// until the clock next moved, which on a stationary party is a long time.
@@ -286,7 +286,7 @@ namespace BakAgain.Core.Services {
         }
 
         /// <summary>
-        /// <c>timerpool_tick</c>: every entry loses the elapsed ticks, clamped at zero; one that
+        /// <c>TickExpiryTimers</c>: every entry loses the elapsed ticks, clamped at zero; one that
         /// reaches zero is removed.
         ///
         /// <para><b>The two kinds do their work at different moments, and the order matters.</b>

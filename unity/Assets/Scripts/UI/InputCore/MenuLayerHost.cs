@@ -164,8 +164,8 @@ namespace BakAgain.UI.InputCore {
         /// Replace the pushed layer's widget list. A screen that builds focusable content of its
         /// own — the inventory's item cells — composes chrome + its own widgets and hands the whole
         /// list over on every rebuild. Mirrors the original, where the screen code (not the menu
-        /// system) builds and trims page->pEntries: cmbinv_combat_encounter_begin sets
-        /// wEntry_count = 7 and appends one entry per item (canassa CMBINV.C:60-145).
+        /// system) builds and trims page->pEntries: inventoryScreen_buildPage sets
+        /// wEntry_count = 7 and appends one entry per item (inventoryScreen_buildPage @0x54210).
         ///
         /// <para>Returns false when there is nothing to set — the loader has not built yet, or this
         /// is a ScreenInputLayer screen — so a caller can invoke it unconditionally.</para>
@@ -189,7 +189,7 @@ namespace BakAgain.UI.InputCore {
         // NavigationSubmit on its own focus ring. NavigableLayer suppresses that on its widgets; a
         // ScreenInputLayer has none, so on SAVE the arrows walked focus onto Remove Directory and
         // Enter then saved AND clicked it (TASK-847). The original has no focus here at all: Enter
-        // is the dialog's default action (MAINMENU.C mainmenu_save_save_game_dialog). Clicks don't
+        // is the dialog's default action (the original game dialog_SaveGame). Clicks don't
         // need focus, so the buttons simply stop being focusable.
         private static void MakeUnfocusable(IReadOnlyList<NavWidget> widgets) {
             if (widgets == null) {

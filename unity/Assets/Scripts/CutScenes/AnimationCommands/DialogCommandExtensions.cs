@@ -53,8 +53,8 @@ namespace BakAgain.CutScenes.AnimationCommands {
             };
         }
 
-        // *** THE PERSON IN A LOCATION IS DRAWN BY THIS COMMAND. *** ttmscript_show_dialog_action(-1, _)
-        // blits image slot 1, centred, standing on the floor line (TTMDLG.C:28-33). The palace's
+        // *** THE PERSON IN A LOCATION IS DRAWN BY THIS COMMAND. *** anim_show_dialog(-1, _)
+        // blits image slot 1, centred, standing on the floor line (anim_show_dialog @0x53df0). The palace's
         // g_misc 'Display' tag ends on it, so Katala was loaded and never drawn (TASK-1126).
         private static void HandleDrawActor(CutsceneState cutsceneState) {
             IndexedTexture actor = cutsceneState.GetImage(
@@ -135,7 +135,7 @@ namespace BakAgain.CutScenes.AnimationCommands {
             IndexedTexture image = cutsceneState.GetImage(0, 0);
             if (image != null) {
                 // The curve lives in GameData.BookPageTurn: it is a pure function of the step, it
-                // is OUR approximation rather than a port (nothing in the reconstructed source skews
+                // is OUR approximation rather than a port (nothing in the original skews
                 // this bitmap), and keeping it here made both facts invisible. Skew is in canonical
                 // px, proportional to the drawn image's canonical height — image.Height is raw
                 // bitmap px, which is why CanonicalHeight is the one to scale.

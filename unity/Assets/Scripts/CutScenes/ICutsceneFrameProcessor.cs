@@ -8,7 +8,7 @@ namespace BakAgain.CutScenes {
         /// <param name="showDialogs">
         /// Shows the queued dialog requests. Called as soon as a command queues one, so the line is
         /// up before the rest of the frame runs — the original shows it mid-frame and waits
-        /// (TTMDLG.C:84-99). Null leaves them for the caller after the frame.
+        /// (anim_show_dialog @0x53df0). Null leaves them for the caller after the frame.
         /// </param>
         UniTask ProcessFrameRuntimeAsync(IEnumerable<FrameCommand> commands, CutsceneState state,
             CancellationToken cancellationToken, System.Func<UniTask> showDialogs = null);

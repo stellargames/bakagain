@@ -9,7 +9,7 @@ namespace BakAgain.Book {
     /// <summary>
     /// The Enhanced page turn (TASK-872): the page on screen lifts from its outer edge, curls over the
     /// spine and lands as the facing page, uncovering the next page beneath. Not in the original, which
-    /// cuts straight to the next page (BOOKVIEW.C:171-190).
+    /// cuts straight to the next page (displayBook @0x4c91b).
     /// </summary>
     /// <remarks>
     /// The sheet's front is a screen grab of the outgoing page; its back is the facing page the
@@ -102,7 +102,7 @@ namespace BakAgain.Book {
         /// While above zero, screen changes fade instead of turning: a screen raised over a location
         /// (TASK-923). The location's page stays registered under that screen, so a turn grabbed the
         /// screen on top and then waited its whole timeout for a page that never came, a second's
-        /// freeze before a cut, both ways. The original fades there (MODALSCR.C:724, TOWNSCN.C:624-650).
+        /// freeze before a cut, both ways. The original fades there (UI_RestUntilTime @0x4ff5c, the original's GDS_RunScene @0x4de9d).
         /// </summary>
         public static int Suppressed { get; set; }
 

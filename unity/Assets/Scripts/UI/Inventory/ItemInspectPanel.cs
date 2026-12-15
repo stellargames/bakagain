@@ -23,12 +23,12 @@ namespace BakAgain.UI.Inventory {
     /// <see cref="InventoryLayout"/> — the engine-independent geometry hung off the screen's REQ
     /// resource. What stays here is behaviour: which line a name is drawn on, the easing, and the
     /// pens. All four text lines are drawn with <c>align == 1</c>, which
-    /// <c>invui_draw_text_aligned_shadow</c> implements as <c>x -= width/2</c> — i.e. each hint's
+    /// <c>DisplayText</c> implements as <c>x -= width/2</c> — i.e. each hint's
     /// Left is the line's CENTRE, not its left edge, which is why the labels carry a -50%
     /// translate.</para>
     /// </summary>
     internal sealed class ItemInspectPanel {
-        // invui_draw_text_aligned_shadow defaults: fg = pen 0x9F when the caller passes -1 (the
+        // DisplayText defaults: fg = pen 0x9F when the caller passes -1 (the
         // inspect view does), and a shadow drawn one pixel down-right in colour 0 (how far "one
         // pixel" is, is InventoryLayout.TextShadowOffsetX/Y). Shared with the grid's quantity
         // labels and the money readout — see InventoryTextStyle for why they are one colour.
@@ -80,7 +80,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// Fly the icon from <paramref name="from"/> to <paramref name="to"/>, one
-        /// <see cref="StepToward"/> per frame — <c>invinspect_animate_item_move</c> @0x5A0CB.
+        /// <see cref="StepToward"/> per frame — <c>invInspect_animateItemMove</c> @0x5A0CB.
         ///
         /// <para><b>The flight moves on a lattice, and that is deliberate.</b> The easing is
         /// "advance a twelfth of the remaining distance, plus one step" — the <c>+1</c> puts a
@@ -159,8 +159,8 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// Fly the icon back out to <paramref name="to"/> — the grid cell it came from — and
-        /// complete when it lands. This is the tail of <c>invinspect_item_flow</c>
-        /// (INVINSP.C:430 / <c>LAB_5a82_0d2c</c>): once the description (or the stat block) has been
+        /// complete when it lands. This is the tail of <c>UI_showItem</c>
+        /// (UI_showItem @0x5a778 / <c>LAB_5a82_0d2c</c>): once the description (or the stat block) has been
         /// dismissed, the SAME animation runs with its endpoints swapped, so the item visibly
         /// returns to the grid before the inventory screen is redrawn.
         ///
@@ -237,7 +237,7 @@ namespace BakAgain.UI.Inventory {
 
             _resources = resources;
             // The lines wait for the icon: UI_showItem flies it in first and draws the text after
-            // (INVINSP.C:347-391; TASK-1129 row 7).
+            // (UI_showItem @0x5a778; TASK-1129 row 7).
             foreach (VisualElement line in _text) {
                 line.style.visibility = Visibility.Hidden;
             }
@@ -248,7 +248,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// Take the text lines down, leaving the icon: the fly-back erases the content area on every
-        /// step (INVINSP.C:430 -> 187), so no line survives into it (TASK-1129 row 8).
+        /// step (UI_showItem @0x5a778 -> 187), so no line survives into it (TASK-1129 row 8).
         /// </summary>
         private async UniTaskVoid ShowTextWhenLandedAsync(int generation) {
             await _flightDone.Task;
@@ -272,7 +272,7 @@ namespace BakAgain.UI.Inventory {
         /// Draw the "More Info" stat lines produced by <see cref="ItemStatsText"/>
         /// (<c>UI_showItemStats</c> @0x5A1DA). Labels and values invert each other's pens: a label is
         /// pen 0 (black) text under a pen 0x0B shadow, a value is pen 0x9F text under a black shadow
-        /// — that's <c>invui_draw_text_aligned_shadow</c>'s fg/shadow arguments, where -1 means
+        /// — that's <c>DisplayText</c>'s fg/shadow arguments, where -1 means
         /// "default" (0x9F for the text, 0 for the shadow).
         /// </summary>
         internal void RenderStats(VisualElement root, IReadOnlyList<ItemStatsText.Line> lines) {
@@ -292,7 +292,7 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// One frame of the icon's travel between its grid cell and the inspect position, from
-        /// <c>invinspect_animate_item_move</c> @0x5A0CB: move a twelfth of the remaining distance,
+        /// <c>invInspect_animateItemMove</c> @0x5A0CB: move a twelfth of the remaining distance,
         /// plus one step in the direction of travel. The <c>+/-1</c> both sets a floor on the speed
         /// and guarantees termination — integer division alone would stall once the gap dropped
         /// below 12. Positions are counted in whole STEPS, not lengths: how long a step is comes
@@ -395,8 +395,8 @@ namespace BakAgain.UI.Inventory {
 
         /// <summary>
         /// The item's enchantment icons, riding on the flying icon at the source cell's top-left —
-        /// <c>invui_status_icons_render(flags, x + g_nInvSelItemIconDx + 1, y + ...Dy + 1)</c>
-        /// (INVINSP.C:188-191), the same offset from the sprite they had in the cell. The rule is
+        /// <c>DrawEffectIcons(flags, x + g_nInvSelItemIconDx + 1, y + ...Dy + 1)</c>
+        /// (invInspect_animateItemMove @0x5a0cb), the same offset from the sprite they had in the cell. The rule is
         /// <see cref="ItemStatusIcons"/>; inset and step are the grid's layout data.
         /// </summary>
         // ponytail: assumes the sprite was centred in its cell; a shop cell raises it (/4), so its

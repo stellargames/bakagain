@@ -10,7 +10,7 @@ namespace BakAgain.Core.Services {
     /// <c>DialogManager</c> (which seeds one for an entry handed to it directly, with no walk).
     ///
     /// <para>Built fresh per dialog play, matching the engine's own lifetime —
-    /// <c>dialog_play_record</c> re-seeds the slot table on every play, so the companions a
+    /// <c>ExecuteDialog</c> re-seeds the slot table on every play, so the companions a
     /// narration line names are genuinely re-rolled each time it is shown.</para>
     /// </summary>
     public static class DialogSlotContextFactory {
@@ -33,7 +33,7 @@ namespace BakAgain.Core.Services {
             }
 
             // *** THE ACTOR REGISTER NEVER NAMES SOMEONE WHO IS NOT HERE. *** V102CD's
-            // dialog_combatant_name_table_init (DIALOG.C:793-800) runs at the start of every play:
+            // InitDialogActorSlots (@0x49430) runs at the start of every play:
             // if nEvtArgActor0 is not in the active party it becomes global 30005, the chapter's
             // speaker, and the global itself is rewritten (TASK-493).
             if (rosterIds.Length > 0 && Array.IndexOf(rosterIds, primaryActor) < 0) {

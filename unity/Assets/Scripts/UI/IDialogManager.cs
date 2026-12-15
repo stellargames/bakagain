@@ -20,7 +20,7 @@ namespace BakAgain.UI {
         /// <summary>
         /// The canonical (1600x1200 stage) point of the world object a click is about to raise a message from: the next
         /// dialog's first speakerless record opens centred on it and grows out of it
-        /// (dialog_viewport_clip_point, DIALOG.C:708-728; TASK-1113 row 2). Null clears it.
+        /// (dialog_SetOriginPoint, @0x49285; TASK-1113 row 2). Null clears it.
         /// </summary>
         void SetWorldAnchor(UnityEngine.Vector2? canonicalPoint) { }
 
@@ -37,7 +37,7 @@ namespace BakAgain.UI {
         /// Render <paramref name="entry"/> with its branches as buttons, hand the laid-out panel and
         /// its area to <paramref name="decorate"/>, then await the choice — for a caller that paints
         /// into the page the way the original does after drawing it (the combat assessment's rows,
-        /// CBENC.C:307-349). The entry's own flags are untouched, so no menu-row reserve is taken
+        /// the original's UI_assessOpponent @0x63721). The entry's own flags are untouched, so no menu-row reserve is taken
         /// from a record that does not carry TextWithChoice.
         /// </summary>
         UniTask ShowEntry(DialogEntry entry,
@@ -106,7 +106,7 @@ namespace BakAgain.UI {
         /// <summary>
         /// Let presses through the panel a <see cref="DisplayEntry(DialogPlay, CancellationToken)"/>
         /// left up, to whatever screen is underneath. For a caller that ends the view on a press
-        /// anywhere, as the original's item description does (INVINSP.C:423-425).
+        /// anywhere, as the original's item description does (UI_showItem @0x5a778).
         /// </summary>
         void LetClicksThroughPanel();
 
@@ -154,9 +154,9 @@ namespace BakAgain.UI {
         /// <summary>
         /// <see cref="ShowById"/>, leaving the last page DRAWN when the play ends: only its input is
         /// released, and <see cref="ClearDialog"/> or the next show takes it down. What a dialog
-        /// inside a location does in the original: <c>dialog_play_record(key, 0)</c> with
-        /// <c>g_dialog_in_scene</c> set never clears the screen when it closes (DIALOG.C:1492-1500),
-        /// so the page stays until the next present (TOWNSCN.C:409, or the world's fade-out).
+        /// inside a location does in the original: <c>ExecuteDialog(key, 0)</c> with
+        /// <c>g_dialog_in_scene</c> set never clears the screen when it closes (ExecuteDialog @0x494bb),
+        /// so the page stays until the next present (GDS_RunScene @0x4de9d, or the world's fade-out).
         /// </summary>
         UniTask<int> ShowByIdLeavingLastPage(int id, CancellationToken cancellationToken = default) =>
             ShowById(id, cancellationToken);
@@ -165,7 +165,7 @@ namespace BakAgain.UI {
         /// <see cref="ShowEntry(DialogPlay, CancellationToken)"/>, leaving the last page drawn as
         /// <see cref="ShowByIdLeavingLastPage"/> does; <see cref="ClearDialog"/> takes it down. For a
         /// page the original leaves up while something after it plays, like an item's sound
-        /// (ITEMUSE.C:485-492: the text, then the blocking sound, then the redraw).
+        /// (Use_Item @0x58cbd: the text, then the blocking sound, then the redraw).
         /// </summary>
         UniTask ShowEntryLeavingLastPage(DialogPlay play, CancellationToken cancellationToken = default) =>
             ShowEntry(play, cancellationToken);
@@ -183,7 +183,7 @@ namespace BakAgain.UI {
         /// <summary>
         /// Shows a record with no branches and waits for a left click or Activate (true) or a right
         /// click or Cancel (false) — the original's own key/mouse poll after a non-waiting
-        /// dialog_play_record, as the bookmark's verify prompt does (MAINMENU.C:1456-1475).
+        /// ExecuteDialog, as the bookmark's verify prompt does (saveMenu_writeBookmark @0x6fbad).
         /// </summary>
         UniTask<bool> ShowAcceptOrCancelById(int id, CancellationToken cancellationToken = default);
 
