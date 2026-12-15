@@ -145,7 +145,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
             UniTask<int> pick = QuantityPickerView.ShowAsync(stage, stack, max: 3, allowShare: false);
             ForceLayout(stage);
 
-            // +1 from the maximum wraps to 0, which reads as the cancel affordance (INVINSP.C:90-98).
+            // +1 from the maximum wraps to 0, which reads as the cancel affordance (quantityPickerDialog @0x59ea1).
             Click(Button(stage, QuantityPickerView.ActionUp1));
             Assert.AreEqual("None: (Cancel)", GiveText(stage));
 
@@ -171,7 +171,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
                 panel = stage.Q<VisualElement>("quantity_picker");
                 Assert.IsNull(Button(stage, QuantityPickerView.ActionShare),
                     "Share must not be built when the destination can't take a distribution");
-                // INVINSP.C:74-76 — rect.y += 7, rect.height -= 14 (VGA px, x6 canonical).
+                // The original's quantityPickerDialog @0x59ea1 — rect.y += 7, rect.height -= 14 (VGA px, x6 canonical).
                 Assert.AreEqual(sharedTop + 42f, panel.style.top.value.value, 0.01f);
                 Assert.AreEqual(sharedHeight - 84f, panel.style.height.value.value, 0.01f);
 
@@ -191,7 +191,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
             Assert.AreEqual(-1, await pick, "Share is the caller's cue to run Distribute");
         });
 
-        // --- keyboard (INVINSP.C:112-166) -------------------------------------------------
+        // --- keyboard (quantityPickerDialog @0x59ea1) -------------------------------------------------
 
         [UnityTest]
         [Timeout(15000)]
@@ -211,8 +211,8 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         /// <summary>
         /// Buying from a shop the count is locked: the original gates entries 1-4, the four step
-        /// buttons, when the source has a shop record (INVINSP.C:73-78, CMBINV.C:917-922), and a
-        /// gated entry neither clicks nor takes its key (MENUPAGE.C:263, :355). The port let the
+        /// buttons, when the source has a shop record (quantityPickerDialog @0x59ea1, the original's pickupItem @0x558c2), and a
+        /// gated entry neither clicks nor takes its key (menu_navigateFocus @0x2c50b). The port let the
         /// count drop and then delivered fewer items at the whole stack's price (TASK-1093).
         /// </summary>
         [UnityTest]
@@ -252,7 +252,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
             await pick;
         });
 
-        // INVINSP.C:111-169: Space (0x39) ends the loop with the value, ',' (0x33) steps down and
+        // The original's quantityPickerDialog @0x59ea1: Space (0x39) ends the loop with the value, ',' (0x33) steps down and
         // '.' (0x34) steps up, as the arrows do (TASK-809). They reach a layer as Skip + the key.
         [UnityTest]
         [Timeout(15000)]
@@ -290,7 +290,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
             UniTask<int> noShare = QuantityPickerView.ShowAsync(stage, stack, 6, allowShare: false);
             stack.DispatchIntent(UiIntent.Accelerator('s'));
             Assert.AreEqual(UniTaskStatus.Pending, noShare.Status,
-                "S must do nothing when the panel has no Share entry (INVINSP.C:166 gate)");
+                "S must do nothing when the panel has no Share entry (quantityPickerDialog @0x59ea1 gate)");
             stack.DispatchIntent(UiIntent.Cancel());
             await noShare;
 

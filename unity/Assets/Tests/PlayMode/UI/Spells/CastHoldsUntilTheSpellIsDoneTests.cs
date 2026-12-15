@@ -9,7 +9,7 @@ namespace BakAgain.Tests.PlayMode.UI.Spells {
 
     /// <summary>
     /// A field spell's text is drawn over the empty cast panel, and the world comes back only after
-    /// the spell's handler returns (CSPELL.C:2394-2414, WORLDLP.C:312-314). The port popped the
+    /// the spell's handler returns (UI_Cast_Spell @0x69a97, the original's MainGameLoop @0x6c1da). The port popped the
     /// screen as the commit was raised, so the text came up over the live world (TASK-1128 row 1).
     /// </summary>
     public class CastHoldsUntilTheSpellIsDoneTests {
@@ -55,7 +55,7 @@ namespace BakAgain.Tests.PlayMode.UI.Spells {
 
         /// <summary>
         /// The caster's ring is gone while the spell runs: closing, the original pastes back the
-        /// portrait strip it saved before the ring was drawn (CSPELL.C:2396-2406), then the handler
+        /// portrait strip it saved before the ring was drawn (UI_Cast_Spell @0x69a97), then the handler
         /// runs. Seen in the original's Scent of Sarig: no ring on Owyn under the text (TASK-1128).
         /// </summary>
         [UnityTest]

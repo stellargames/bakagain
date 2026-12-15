@@ -36,7 +36,7 @@ namespace BakAgain.Tests.PlayMode.UI.Navigation {
 
         [Test]
         public void ADisabledImageButtonWearsTheBlankStone_NotItsOwnIcon() {
-            // widget_menu_draw (canassa UI/WIDGET.C:253) is `if (enable_gate) { blit(0x32); return; }`
+            // menu_type_3_4 (@0x2b898) is `if (enable_gate) { blit(0x32); return; }`
             // — the entry's own sprite is never reached.
             var disabled = new UiElement { Visible = true, Disabled = 1, ActionId = 2, IconBase = 10 };
             Assert.AreEqual(UserInterfaceLoader.DisabledButtonIcon,
@@ -51,7 +51,7 @@ namespace BakAgain.Tests.PlayMode.UI.Navigation {
 
         [Test]
         public void AnEntryTheSCREENGatesWearsTheStoneToo_NotJustOneTheDATAShips() {
-            // *** THE HALF THAT WAS MISSING. *** widget_menu_draw reads ONE gate; it does not care
+            // *** THE HALF THAT WAS MISSING. *** menu_type_3_4 reads ONE gate; it does not care
             // who set it. The authored Disabled field covers REQ_CAST's dead schools, but the travel
             // HUD's follow-road and cast buttons ship Disabled:0 and go unavailable at RUNTIME —
             // measured off-road on 2026-09-07, the original wore BICONS1#25 there and we wore the

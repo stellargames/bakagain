@@ -25,7 +25,7 @@ namespace BakAgain.Tests.CutScenes {
 
         [Test]
         public void ContinuePlaysTheSceneJustAsStartDoes() {
-            // 0x2000 is anim_script_object_restart (ANIMSCR.C:649): rewind to the scene's start and
+            // 0x2000 is execAdsCommand_2000 (@0x51048): rewind to the scene's start and
             // arm it; 0x2005 arms without rewinding. From a fresh state both play the scene from its
             // first frame. g_town's LAMUT-MAIN is the one shipped script that uses it, and skipping
             // it left LaMut's picture blank (TASK-717).
@@ -47,7 +47,7 @@ namespace BakAgain.Tests.CutScenes {
 
         [Test]
         public void AClickBetweenDialogsDoesNotEndTheScene() {
-            // The original's cutscene loop (GMAIN.C:355-366) reads no input while a scene plays;
+            // The original's cutscene loop (playChapterAnimationsAndBook @0x20dd4) reads no input while a scene plays;
             // only the dialogs consume clicks. Ending the scene on Activate threw away every line
             // still to come — C31's scene 2 lost "They are here." and James's two closing lines.
             Assert.IsFalse(CutscenePlayer.ActivateEndsTheScene(attractMode: false));

@@ -10,7 +10,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
     /// <summary>
     /// A struck target's hit tint waits for the shot to land. The original applies the hit after
-    /// world_rndr_ranged_attack_anim (CBTAITRN.C:139-168); the port painted the held tint when the
+    /// Combat_AnimateProjectileToTarget (resolveRangedAttack @0x66114); the port painted the held tint when the
     /// shooter's pose ended, so a flaming quarrel lit its target while still in the air (TASK-1227,
     /// forum p155).
     /// </summary>
@@ -47,8 +47,8 @@ namespace BakAgain.Tests.PlayMode.World {
         }
 
         /// <summary>The number waits for the landing's burst: the original applies the hit after the
-        /// particle burst (CBTAITRN.C:163-174), so a flaming quarrel's number floated ~6 s early (TASK-1232).
-        /// The recoil waits too: apply_damage sets it (COMBAT.C:375-381), so a splash victim glowed through
+        /// particle burst (resolveRangedAttack @0x66114), so a flaming quarrel's number floated ~6 s early (TASK-1232).
+        /// The recoil waits too: apply_damage sets it (applyDamageToActor @0x5f852), so a splash victim glowed through
         /// the whole burst when it was put on at the landing.</summary>
         [UnityTest]
         public System.Collections.IEnumerator TheLandingWaitsForTheBurst_NumberAndRecoilBoth() {

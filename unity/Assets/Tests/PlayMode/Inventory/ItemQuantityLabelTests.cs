@@ -10,8 +10,8 @@ namespace BakAgain.Tests.PlayMode.Inventory {
     using UnityEngine.UIElements;
 
     /// <summary>
-    /// Which number a grid cell shows, and when — <c>invui_grid_render</c>'s non-shop branch
-    /// (INVENTOR.C:495-520, <c>UI_DrawInventory</c> @0x56caf-0x56d45).
+    /// Which number a grid cell shows, and when — <c>UI_DrawInventory</c>'s non-shop branch
+    /// (UI_DrawInventory @0x5674d, <c>UI_DrawInventory</c> @0x56caf-0x56d45).
     ///
     /// <para>The interesting case is the last one: an item with charges or condition shows its
     /// number <b>only while its slot is the highlighted one</b>, which is how you read a torch's

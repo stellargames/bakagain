@@ -62,7 +62,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void AnInspectReadsTheFoesLivePools_NotItsRosterTemplate() {
-            // stat_actor_get(actor, 0|1, 0) reads the combatant's own Health/Stamina (CBENC.C:320-325),
+            // GetAttributeFromActor(actor, 0|1, 0) reads the combatant's own Health/Stamina (UI_assessOpponent @0x63721),
             // which damage lowers; the port's enemy stat table is the shared roster template.
             (CombatRuntime runtime, CombatEncounter fight) = Fight();
             Combatant foe = fight.Enemies[0];

@@ -64,7 +64,7 @@ namespace BakAgain.Tests.Editor.UI.InputCore {
             Assert.AreEqual(1, fired[1], "Right picks the immediate right neighbour, not the far one");
         }
 
-        // MENUPAGE.C:346-366: a REQ entry's action id is the scancode of the key that presses it, so the
+        // The original's menu_pollInput @0x2c704: a REQ entry's action id is the scancode of the key that presses it, so the
         // options menu's S is Save (0x1f) whatever its label starts with (TASK-796).
         [Test]
         public void Accelerator_PressesTheEntryWhoseActionIdIsTheKeysScancode() {
@@ -99,7 +99,7 @@ namespace BakAgain.Tests.Editor.UI.InputCore {
             Assert.AreEqual(1, fired[0], "1 is scancode 2, the first portrait");
         }
 
-        // ASKABOUT.C:499-511: the dialog choice menu counts the matches and a letter two labels share
+        // The original's ShowDialogChoiceMenu @0x4b54c: the dialog choice menu counts the matches and a letter two labels share
         // selects nothing; every other menu keeps the first match.
         [Test]
         public void Accelerator_SharedLetter_SelectsNothingOnlyWhenTheLayerAsksForIt() {
@@ -185,8 +185,8 @@ namespace BakAgain.Tests.Editor.UI.InputCore {
         }
 
         /// <summary>
-        /// In the original, focus IS the cursor — menupage_navigate warps it to the chosen entry
-        /// (canassa MENUPAGE.C:312-315) — so a redraw cannot move focus. Ours is bound to element
+        /// In the original, focus IS the cursor — menu_navigateFocus warps it to the chosen entry
+        /// (menu_navigateFocus @0x2c50b) — so a redraw cannot move focus. Ours is bound to element
         /// identity, so after a swap it re-resolves from the cursor position. An index would be
         /// wrong on its own terms too: the inventory re-sorts its container on every render, so
         /// slot indices are not stable across a rebuild.

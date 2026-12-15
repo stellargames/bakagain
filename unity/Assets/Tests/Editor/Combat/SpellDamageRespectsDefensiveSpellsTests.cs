@@ -17,9 +17,9 @@ namespace BakAgain.Tests.Editor.Combat {
     /// the defect after TASK-377 fixed the melee and ranged sites: its doc says it "bypasses armour
     /// the way the cost does", which is true of the armour flag and false of the other two.
     ///
-    /// <para>The original settles it in <c>combat_arena_apply_damage</c> (COMBAT.C:339 and :355):
+    /// <para>The original settles it in <c>applyDamageToActor</c> (@0x5f852):
     /// the type-6 absorb and the type-0x17 negation are both gated on <c>source_type == 0</c>, and
-    /// every spell-at-target call passes 0 (CSPELL.C:529, :550, :592, :1035, :1528, :2444). Only
+    /// every spell-at-target call passes 0 (Spell_ChainDamageToNearby @0x67143). Only
     /// self-damage and recoil pass 1.</para>
     /// </remarks>
     public class SpellDamageRespectsDefensiveSpellsTests {

@@ -11,7 +11,7 @@ namespace BakAgain.Tests.PlayMode.UI.Character {
     using UnityEngine.UIElements;
 
     /// <summary>
-    /// The compact character sheet as it reaches the screen — <c>charscreen_info_draw</c> @0x580fe.
+    /// The compact character sheet as it reaches the screen — <c>UI_attributes_screen</c> @0x580fe.
     /// The arithmetic itself is pinned in the .NET model tests; these cover what the renderer does
     /// with it, which is where a faithful model can still be drawn wrongly.
     /// </summary>
@@ -238,7 +238,7 @@ namespace BakAgain.Tests.PlayMode.UI.Character {
         _view.RenderAsync(_host, Character, _session, new EverySprite(parchment), palette: null)
             .GetAwaiter().GetResult();
 
-        // charscreen_info_draw copies the whole of page 1 before it draws anything, so the parchment
+        // UI_attributes_screen copies the whole of page 1 before it draws anything, so the parchment
         // is edge to edge and under everything — the REQ's buttons included, which were built first.
         VisualElement bottom = _host[0];
         Assert.That(bottom.name, Is.EqualTo("BakCharacterSheetParchment"));

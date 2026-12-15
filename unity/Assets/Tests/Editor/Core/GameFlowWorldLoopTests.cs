@@ -8,7 +8,7 @@ namespace BakAgain.Tests.Editor.Core {
     /// When the world loop may act on a dialog's exit request.
     /// </summary>
     /// <remarks>
-    /// The original reads <c>nWorldLoopExitRequest</c> at the bottom of a loop pass (WORLDLP.C:402),
+    /// The original reads <c>nWorldLoopExitRequest</c> at the bottom of a loop pass (MainGameLoop @0x6c1da),
     /// after the dialog that wrote it has returned. The port's pump ran every frame the travel
     /// screen was visible — which it is under a dialog — so Finn's chapter-4 conversation, whose
     /// first page writes Var 17, had chapter 5's scenes start under its remaining pages.
@@ -64,8 +64,8 @@ namespace BakAgain.Tests.Editor.Core {
     }
 
     /// <summary>
-    /// Chapter 4's setup arm lights the torch it hands Gorath: SAVEGAME.C:200's
-    /// <c>palette_fade_run_scheduled(palette_fade_schedule(0, 0x2a30))</c> is a kind-1 (light) timer on
+    /// Chapter 4's setup arm lights the torch it hands Gorath: the original's go_to_chapter_impl @0x41f0a's
+    /// <c>updateLightSources(SetLightTimer(0, 0x2a30))</c> is a kind-1 (light) timer on
     /// key 0, the carried light, for six game hours. The port skipped it as a fade (TASK-995).
     /// </summary>
     public class ChapterSetupArmTests {

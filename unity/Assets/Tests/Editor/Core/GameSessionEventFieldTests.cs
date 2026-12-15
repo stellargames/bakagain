@@ -17,7 +17,7 @@ namespace BakAgain.Tests.Editor.Core {
 
         [Test]
         public void TheActorRegisterIsResetWhenItNamesSomeoneNotInTheParty() {
-            // TASK-493, V102CD dialog_combatant_name_table_init: every play re-checks nEvtArgActor0
+            // TASK-493, V102CD InitDialogActorSlots: every play re-checks nEvtArgActor0
             // against the active party and falls back to global 30005, rewriting the global.
             var session = new GameSession();
             session.SetActiveParty(3, new byte[] { 0, 1, 2 });
@@ -62,7 +62,7 @@ namespace BakAgain.Tests.Editor.Core {
         [Test]
         public void TheChapterEventREADSBACKTheLiveChapter() {
             // TASK-570. The write half above has always worked; the READ fell through to the parsed
-            // save, so the two halves disagreed about one key. GSTATE.C:73 answers Var 7 from
+            // save, so the two halves disagreed about one key. The original's GetGlobalValue @0x42250 answers Var 7 from
             // g_gameState.nChapter — one storage read both ways — while the port has the Chapter
             // property (live) and the save's ChapterNumber (frozen at load).
             //

@@ -5,14 +5,14 @@ namespace BakAgain.Tests.Editor.Combat {
 
     /// <summary>
     /// What a pattern-driven monster does with an enemy in contact — the head of the cascade turn,
-    /// <c>combataiturn_pick_tile_or_attack</c> (CBTAITRN.C:32).
+    /// <c>monster_disengageBeforeCasting</c> (@0x65f70).
     /// </summary>
     /// <remarks>
     /// <b>The caster and the shooter answer the same fact in opposite ways, and neither was wired.</b>
-    /// <c>combatenc_ai_sel_execute_action</c> enters the caster branch through
-    /// <c>combatenc_actor_can_cast_spells(actor, 0)</c> — the zero withholds the adjacency test — so
+    /// <c>monster_combatTurn</c> enters the caster branch through
+    /// <c>canCastSpells(actor, 0)</c> — the zero withholds the adjacency test — so
     /// an engaged caster is admitted and then spends the turn backing away. The shooter branch's door
-    /// (<c>combatenc_show_missile_stat_row</c>) demands <c>1 &lt; nearestDist</c> outright, so an
+    /// (<c>combat_canShootCrossbow</c>) demands <c>1 &lt; nearestDist</c> outright, so an
     /// engaged shooter never gets in and melees instead.
     ///
     /// <para>Both were missing because <c>HotspotService.ProfileOf</c> fills

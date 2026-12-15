@@ -90,7 +90,7 @@ namespace BakAgain.Tests.PlayMode.UI {
         [UnityTest]
         [RequiresShippedGameData]
         public IEnumerator ASkipWaitChainPlaysThroughWithNoClick() {
-            // TASK-496: dialog_wait_for_acknowledge returns at once on 0x4000, so the inn's two room
+            // TASK-496: WaitForDialogInput returns at once on 0x4000, so the inn's two room
             // lines play straight on. Without the flag this chain would sit on its first line waiting
             // for a click the test never sends, and ShowById would never complete.
             var session = new GameSession();

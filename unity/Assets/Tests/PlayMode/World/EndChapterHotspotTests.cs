@@ -12,7 +12,7 @@ namespace BakAgain.Tests.PlayMode.World {
     /// </summary>
     /// <remarks>
     /// <b>Action code 15 raises the world-loop exit request; leaving the scene is only the second
-    /// half.</b> <c>TOWNSCN.C:569</c> is two lines — <c>nWorldLoopExitRequest = 1; exitFlag = 1;</c>
+    /// half.</b> the original's <c>GDS_RunScene</c> @0x4de9d is two lines — <c>nWorldLoopExitRequest = 1; exitFlag = 1;</c>
     /// — and the port had the exit without the request, so the click read as an ordinary way out
     /// and the chapter never turned.
     ///
@@ -68,7 +68,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         [Test]
         public void SceneDescription_LetsClicksThroughToTheHotspotsBeneathIt() {
-            // The original paints the description into the scene (TOWNSCN.C:216); the hotspots under
+            // The original paints the description into the scene (gds_drawExamineTextInScene @0x4dbcb); the hotspots under
             // it stay live. GDS6A's exit is a code-3 hotspot over the WHOLE text strip (y 684-1182),
             // and the pickable panel swallowed every click on it: arriving in Romney at chapter 3,
             // the party could not leave.
@@ -143,7 +143,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>
         /// TASK-1152 row 1: the shopkeeper's last page is still drawn when the inventory screen fades
-        /// the town out (CMBINV.C:231-233), so a shop or a container keeps it, like the inn; an
+        /// the town out (inventoryScreen_run @0x546f3), so a shop or a container keeps it, like the inn; an
         /// ordinary staying action still takes it down first.
         /// </summary>
         [Test]
@@ -156,8 +156,8 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>
         /// TASK-1152 row 2: the shop's own ramps, not the world's. In, the inventory screen fades the
-        /// town out and itself in at step 8 (CMBINV.C:232, :278); back, the town fades it out at step 8
-        /// and itself in at step 4, 17 writes (TOWNSCN.C:625, :646).
+        /// town out and itself in at step 8 (inventoryScreen_run @0x546f3); back, the town fades it out at step 8
+        /// and itself in at step 4, 17 writes (GDS_RunScene @0x4de9d).
         /// </summary>
         [Test]
         public void TheShopFadesUseTheOriginalsRamps() {

@@ -118,7 +118,7 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
 
         /// <summary>
         /// The fight's outcome line is shown over the arena after the fight is left, and the original
-        /// keeps its combat panel drawn under it (COMBAT.C:2674-2677). The port hid the Enhanced HUD
+        /// keeps its combat panel drawn under it (runCombatEncounter @0x62aaa). The port hid the Enhanced HUD
         /// and put the Classic menu's stones up in its place (TASK-1125 #7, seen 2026-11-21).
         /// </summary>
         [Test]
@@ -225,7 +225,7 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
 
         /// <summary>
         /// TASK-1096 row 3: under the outcome line the original redraws the last actor's stat panel
-        /// (COMBAT.C:2672, combat_arena_redraw_hud_bufs(0, 1)); the port put the travel portraits there.
+        /// (runCombatEncounter @0x62aaa, combat_arena_redraw_hud_bufs?(0, 1)); the port put the travel portraits there.
         /// </summary>
         [Test]
         public void TheArenaOnScreenHoldsTheLastStatsPanel() {
@@ -243,7 +243,7 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
         /// <summary>
         /// TASK-1107 D1: a cast bills the caster before its visual plays, and the Classic panel read
         /// the pools live, so the cost showed at the click. The original redraws the panel only after
-        /// the effect, with the target's damage (CSPELL.C:1459 effect, :1520/:1536 the bill).
+        /// the effect, with the target's damage (Cast_Spell @0x6850c effect the bill).
         /// </summary>
         [Test]
         public void TheStatsPanelHoldsWhileTheArenaPlays() {

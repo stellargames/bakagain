@@ -19,7 +19,7 @@ namespace BakAgain.Tests.PlayMode.World {
     /// A building whose message opens the inventory opens it on the building's OWN container.
     /// </summary>
     /// <remarks>
-    /// WCURSOR.C:340/346/370 — <c>cmbinv_inventory_screen_run(actor, 0, 0)</c>, with <c>actor</c>
+    /// The original's handle_Building @0x76b39 — <c>inventoryScreen_run(actor, 0, 0)</c>, with <c>actor</c>
     /// the clicked object's record. Tyr-Sog's inn is the case in hand: Geoffrey's "What would you
     /// like?" opened a member's pack because the screen was pushed unbound, and no food could be
     /// bought (TASK-555). The menu starts on a member's pack here for exactly that reason.
@@ -113,7 +113,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>
         /// Opening a building's shelf writes its open event, as every inventory screen does on a
-        /// container with a hotspot subrecord (CMBINV.C:249-254). The port wrote it only from the
+        /// container with a hotspot subrecord (inventoryScreen_run @0x546f3). The port wrote it only from the
         /// chest path, so the zone-3 house1 shelf never set 7993, which DIAL_Z19 and DIAL_Z30 read
         /// (TASK-1216).
         /// </summary>
@@ -156,7 +156,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>
         /// A right-click describes the building by its examine index, handed to dialog 0x60 in
-        /// nEvtArgCount (WCURSOR.C:378-380) - Var 0, global 30000, which is what 0x60's arms test.
+        /// nEvtArgCount (handle_Building @0x76b39) - Var 0, global 30000, which is what 0x60's arms test.
         /// The port wrote 30011, so every building was described by arm 0, "Private residence"
         /// (TASK-1123: the Crossroads Shop).
         /// </summary>
@@ -191,8 +191,8 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>
         /// A locked building runs its lock before anything else: Stellan's house in Eggley (zone 2,
-        /// lock 103, Nivek's key only) must not open for a party without the key. WCURSOR.C:331-333 —
-        /// <c>if (lookupkey != 0) { if (picklock_screen_run(lookupkey, 2, 0) == 0) goto cleanup;</c>.
+        /// lock 103, Nivek's key only) must not open for a party without the key. The original's handle_Building @0x76b39 —
+        /// <c>if (lookupkey != 0) { if (picklock_openScreenWithBestPicker(lookupkey, 2, 0) == 0) goto cleanup;</c>.
         /// The port skipped the lock, so the house opened in any chapter and the spy note could be
         /// taken and lost long before chapter 6 needs it (forum p169).
         /// </summary>
@@ -278,7 +278,7 @@ namespace BakAgain.Tests.PlayMode.World {
                 encounterData: new SaveGameContainerEncounterData(0, 0, 0, 0, 1, 19, 24),
                 timestamp: null, globalStateIndex: null);
 
-        // WCURSOR.C:297-356: a building's message plays AFTER its hotspot dispatch (no shipped record
+        // The original's handle_Building @0x76b39: a building's message plays AFTER its hotspot dispatch (no shipped record
         // sets MessageFirstFlag), and a dispatch that springs an ambush ends the click before it.
         // The Crystal Grove's Cup dwelling said "finally assured that they were alone" and then
         // attacked; the original opens straight on the ambush's "The door burst open".

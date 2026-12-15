@@ -14,8 +14,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
     ///
     /// <para><b>The byte had three writers and no readers.</b> A party wipe set
     /// <c>PartyDeathState</c>, the save persisted it, and the world carried on exactly as before —
-    /// ambushes still sprang, dialogs still fired. <c>WORLDLP.C</c> gates
-    /// <c>hotspotevt_activate_at_player</c> behind the flag; this is that gate.</para>
+    /// ambushes still sprang, dialogs still fired. The original game gates
+    /// <c>dispatchTriggers_phase1</c> behind the flag; this is that gate.</para>
     /// </summary>
     public class HotspotServicePartyDownTests {
         private const int Zone = 1;
@@ -71,7 +71,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
                 + "ambushed anyone, which is the way a gate test flatters itself");
         }
 
-        /// <summary>THE GUARD. Both non-zero values stop the pass — <c>WORLDLP.C</c> tests
+        /// <summary>THE GUARD. Both non-zero values stop the pass — the original game tests
         /// <c>!= 0</c>, and the pit writes 2 while the stat sweep writes 1.</summary>
         [TestCase(PartyDownState.Noticed)]
         [TestCase(PartyDownState.Asserted)]
@@ -171,7 +171,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         /// <summary>
         /// A spent trap still covers the point, so the click carries on: the grave is dug after its ambush
-        /// (HOTSPOT.C:231, the dispatch returns 1; :667, a fought encounter neither fires nor arms).
+        /// (hotspot_dispatchTypeAtPoint @0x73c46, the dispatch returns 1, a fought encounter neither fires nor arms).
         /// </summary>
         [Test]
         public void FireTrapEncounterAt_ASpentTrap_LetsTheClickProceed() {
@@ -186,7 +186,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         /// <summary>
         /// A spotted ambush springs on the NEXT click (TASK-1154, forum p108: Mitchel's house).
         /// The click path runs the trap with <c>g_wHotspotEventEnabled = 0</c>
-        /// (HOTSPOT.C:231-237), which skips the walking-only arm of <c>hotspotevt_trap_main_fire</c>:
+        /// (hotspot_dispatchTypeAtPoint @0x73c46), which skips the walking-only arm of <c>trapTrigger_phase2</c>:
         /// no movement-cell gate and no Stealth slip-past. So the second click fights even mid-cell
         /// and with a Stealth roll that would succeed — the port silently refused it.
         /// </summary>

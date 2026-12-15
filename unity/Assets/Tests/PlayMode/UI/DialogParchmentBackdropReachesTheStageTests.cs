@@ -165,7 +165,7 @@ namespace BakAgain.Tests.PlayMode.UI {
 
         /// <summary>
         /// A world click does not move a full-screen page (TASK-1153). Loading the parchment clears
-        /// the anchor (DIALOG.C:1048-1054, style 6), so the page keeps its authored place; moved onto
+        /// the anchor (ExecuteDialog @0x494bb, style 6), so the page keeps its authored place; moved onto
         /// the clicked house it sat 420 canonical px too high with its top lines off the parchment.
         /// </summary>
         [UnityTest]
@@ -181,7 +181,7 @@ namespace BakAgain.Tests.PlayMode.UI {
                 // assertion above is not passing because the anchor never reached the manager.
                 var box = new DialogEntry { Text = "\tThe door is locked.", DialogType = DialogType.Normal };
                 Assert.AreNotEqual(await PanelPlace(box, null), await PanelPlace(box, house),
-                    "an ordinary message still opens on the clicked object (DIALOG.C:1069)");
+                    "an ordinary message still opens on the clicked object (ExecuteDialog @0x494bb)");
             });
 
         private static async UniTask<(float, float)> PanelPlace(DialogEntry entry, Vector2? anchor) {

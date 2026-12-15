@@ -11,7 +11,7 @@ namespace BakAgain.Tests.Editor.Combat {
     /// <remarks>
     /// Since TASK-1166 <see cref="AttackSwing"/> and <see cref="DeathCollapse"/> ask the resolver, so comparing
     /// them with it would be the resolver against itself. The expected values are therefore LITERALS, taken from
-    /// the constant code before it was deleted (frame base CACTOR.C:1856-1883, per-slot shape :1947-1977), and
+    /// the constant code before it was deleted (frame base the original's startCreatureBitmapAnimation @0x5ec23, per-slot shape), and
     /// both the consumer and the resolver are held to them.
     /// </remarks>
     public class CreatureAnimationEquivalenceTests {

@@ -5,7 +5,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
     /// <summary>
     /// One spell that kills several plays their falls one after another: each death blocks until its
-    /// four frames have played (COMBAT.C:226; CACTOR.C:1957-1959, 1896-1897). The port started every
+    /// four frames have played (handleActorDeath @0x5f5f6; the original's combat_actor_play_anim_sprite1 @0x5ef0c and startCreatureBitmapAnimation @0x5ec23). The port started every
     /// fall on the same redraw (TASK-1125 #2).
     /// </summary>
     public class FallsPlayInTurnTests {
@@ -32,7 +32,7 @@ namespace BakAgain.Tests.PlayMode.World {
         [Test]
         public void ABodyBehindAnotherWaitsForItsNumber() {
             // The original kills one at a time, so the second body's number is not up until the first has
-            // fallen (COMBAT.C:226; TASK-1232): a Flamecast target's 15 floated before the splash victim fell.
+            // fallen (handleActorDeath @0x5f5f6; TASK-1232): a Flamecast target's 15 floated before the splash victim fell.
             var a = new GameObject("first").AddComponent<DeathCollapse>();
             var b = new GameObject("second").AddComponent<DeathCollapse>();
             System.Action was = DeathCollapse.LineMoved;
@@ -58,8 +58,8 @@ namespace BakAgain.Tests.PlayMode.World {
 
         [Test]
         public void AFallKeepsTheArenaBusyButDoesNotHoldARecoil() {
-            // The death run renders every frame and that render ticks the recoil (CACTOR.C:1821-1826,
-            // WORLDHIT.C:492): a splash victim's tint held through both falls of a Flamecast (TASK-1232).
+            // The death run renders every frame and that render ticks the recoil (playCreatureAnimationToCompletion @0x5ebfe,
+            // the original's RenderWorldView @0x22069): a splash victim's tint held through both falls of a Flamecast (TASK-1232).
             var world = (BakAgain.World.WorldRuntime)System.Runtime.Serialization.FormatterServices
                 .GetUninitializedObject(typeof(BakAgain.World.WorldRuntime));
             System.Reflection.PropertyInfo playing = typeof(DeathCollapse).GetProperty(nameof(DeathCollapse.Playing));

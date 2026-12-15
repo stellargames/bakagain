@@ -535,7 +535,7 @@ namespace BakAgain.Tests.PlayMode.UI.Combat {
             menu.PrimaryAction(CombatCommands.EscapeId);
 
             Assert.IsFalse(s.CombatPickPending, "Esc reached the Classic cancel and dropped the pick");
-            Assert.IsFalse(Spent(hero), "a dropped spell spends nothing (COMBAT.C:2140-2146)");
+            Assert.IsFalse(Spent(hero), "a dropped spell spends nothing (combat_arena_show_message_by_id @0x61f79)");
             Assert.AreEqual(ForecastAction.Thrust, c.Current()?.Action,
                 "with the pick gone the pointer still on A forecasts again, without moving");
         }
@@ -645,7 +645,7 @@ namespace BakAgain.Tests.PlayMode.UI.Combat {
             Assert.AreEqual("Mad God's Rage: choose a target", c.Model(2).Sentence);
         }
 
-        // A caster with no foe beside it: A two cells away, so the Cast stone is lit (COMBAT.C capability, nearest >= 2).
+        // A caster with no foe beside it: A two cells away, so the Cast stone is lit (the original game capability, nearest >= 2).
         private (HotspotService S, Combatant Hero, EnhancedCombatController C) CasterFight(bool phone,
             System.Func<bool> enhancedTurn = null) {
             var (s, hero, c) = Fight(phone: phone, enhancedTurn: enhancedTurn);

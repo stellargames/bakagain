@@ -106,7 +106,7 @@ namespace BakAgain.Tests.Editor.World.Collision {
         /// point.</b> A plain <c>World()</c> with no extra pit entities still lands the party
         /// somewhere: the polygon they walked ONTO is itself kind 15 and sits in the automap list,
         /// so <c>SelectTarget</c> picks it and they "fall" onto their own position. The original is
-        /// the same — <c>proxscan_paged_find_next_type0f</c> scans the visible list, which contains
+        /// the same — <c>proxScan_visibleListReverseIter</c> scans the visible list, which contains
         /// the pit you are standing in — so in practice the branch is reached through
         /// <c>g_full_redraw_needed</c> rather than through an absent pit.
         ///
@@ -157,8 +157,8 @@ namespace BakAgain.Tests.Editor.World.Collision {
 
         /// <summary>
         /// The step onto a pit costs no time: the descent sets bCombatExitRequest, and the world
-        /// loop then skips phase 2 and gstate_advance_time for that step (WORLDLP.C:181-201,
-        /// WORLDCRS.C:34-83). The port charged the quarter step (TASK-1112 row 8).
+        /// loop then skips phase 2 and AdvanceGameTimeAndHourlyUpkeep for that step (MainGameLoop @0x6c1da,
+        /// the original's worldCross_pitDescent @0x79ae0). The port charged the quarter step (TASK-1112 row 8).
         /// </summary>
         [Test]
         public void TheStepOntoAPitCostsNoTime() {
@@ -187,7 +187,7 @@ namespace BakAgain.Tests.Editor.World.Collision {
             Assert.Contains(PitDescent.FallSoundId, rig.Sounds);
 
             // The dialog waits for the last frame of the drop, as the original's does — it sits
-            // after the descent loop in WORLDCRS.C. Raising it on the first tick would put a modal
+            // after the descent loop in the original game. Raising it on the first tick would put a modal
             // over the fall it describes.
             CollectionAssert.IsEmpty(rig.Dialogs);
             Fall(rig);

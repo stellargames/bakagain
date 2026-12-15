@@ -30,8 +30,8 @@ namespace BakAgain.Tests.Editor.Core.States {
             Assert.AreEqual(1, ChapterScenes.PartCount(onePart, ChapterScenesMode.StartOnly));
         }
 
-        // A chapter's CLOSE is its second part alone: gmain_play_chapter_cutscene(chapter, 2, 1)
-        // (GMAIN.C:745) shows C<n>2.BOK and plays C<n>2.ADS, and its CHAPTER<n>.ADS title card is
+        // A chapter's CLOSE is its second part alone: playChapterAnimationsAndBook(chapter, 2, 1)
+        // (_main @0x21645) shows C<n>2.BOK and plays C<n>2.ADS, and its CHAPTER<n>.ADS title card is
         // channel 2, which no shipped chapter script has -- so no intro animation either.
         [Test]
         public void EndOnly_SelectsOnlyTheSecondPartAndNoTitleCard() {

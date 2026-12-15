@@ -8,7 +8,7 @@ namespace BakAgain.Tests.PlayMode.World {
     /// <summary>
     /// A body falls after the blow, and a spell's blow lands when its shot does. The original plays
     /// the projectile and the spell's effect blocking, then applies the damage that plays the fall
-    /// (CSPELL.C; world_rndr_ranged_attack_anim before apply_damage). The port held the fall for a
+    /// (the original; Combat_AnimateProjectileToTarget before apply_damage). The port held the fall for a
     /// melee swing only, so a spell kill fell while the bolt was still flying (TASK-1107 D7).
     /// </summary>
     public class SpellKillWaitsForTheShotTests {

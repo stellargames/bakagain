@@ -213,7 +213,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
         /// <summary>
         /// A purchase flies the item into the buyer's portrait and a sale flies it into the shop's
         /// window: in the original both are the ordinary drop, whose flight plays 0x3c when the other
-        /// side is a shop (INVENTOR.C:752-755, 779-786). The port only played the sound (TASK-1099).
+        /// side is a shop (invui_handleItemDrag @0x57063). The port only played the sound (TASK-1099).
         /// </summary>
         [UnityTest]
         public IEnumerator ABuyFliesToThePortrait_ASaleFliesToTheShopWindow([Values(true, false)] bool sale) {
@@ -243,7 +243,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
         /// <summary>
         /// TASK-1152 rows 3-4, a deliberate difference (owner 2026-11-27): a click on the window with
         /// an item selected flies it from its own cell with the drop's sound, like a drag. The
-        /// original's click arm moves it silently (CMBINV.C:375-383); before the fix the port flew it
+        /// original's click arm moves it silently (inventoryScreen_run @0x546f3); before the fix the port flew it
         /// from wherever the last drag had ended.
         /// </summary>
         [UnityTest]
@@ -272,7 +272,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
         }
 
         /// <summary>
-        /// A put-back into the chest's window flies there, with the drop's sound: INVENTOR.C:779-786
+        /// A put-back into the chest's window flies there, with the drop's sound: the original's invui_handleItemDrag @0x57063
         /// flies the icon to the window on every transfer that moved. The port flew only to a
         /// portrait, so a put-back was silent and nothing moved (TASK-1099).
         /// </summary>
@@ -299,7 +299,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         /// <summary>
         /// The flight takes no input: the original runs its 15 steps in a blocking loop
-        /// (INVENTOR.C:565-604, invUi_animateItemFlight @0x56e7f), so a click during it is not read.
+        /// (invUi_animateItemFlight @0x56e7f, invUi_animateItemFlight @0x56e7f), so a click during it is not read.
         /// The port's flight ran on the panel scheduler and every press was taken (TASK-1097 row 18).
         /// </summary>
         [UnityTest]
@@ -329,7 +329,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         /// <summary>
         /// A give draws the red ring (HEADS frame 8) on the target head for the whole flight
-        /// (INVENTOR.C:144-151 from the loop at :573) and takes it away with the icon (TASK-1129 row 5).
+        /// (UI_DrawPartyHeadHighlightCircles @0x562a5 from the loop) and takes it away with the icon (TASK-1129 row 5).
         /// </summary>
         [UnityTest]
         public IEnumerator AGiveRingsTheTargetHeadWhileTheItemFlies() {
@@ -371,7 +371,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         /// <summary>
         /// Keyboard/gamepad activation and the right-click are held during a drop flight too: the
-        /// original's flight is a blocking loop (INVENTOR.C:565-604). Only the pointer and the
+        /// original's flight is a blocking loop (invUi_animateItemFlight @0x56e7f). Only the pointer and the
         /// buttons were gated (TASK-1129 row 12).
         /// </summary>
         [Test]
@@ -388,8 +388,8 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
         }
 
         /// <summary>
-        /// The hover ring steps once per 9 timer ticks, about 38 ms: invui_portrait_refresh_animated
-        /// busy-waits g_nFrameTickCountdown and re-arms it to 9 (INVENTOR.C:152-154). The port stepped
+        /// The hover ring steps once per 9 timer ticks, about 38 ms: UI_DrawPartyHeadHighlightCircles
+        /// busy-waits g_nFrameTickCountdown and re-arms it to 9 (UI_DrawPartyHeadHighlightCircles @0x562a5). The port stepped
         /// every 0.11 s, about three times slower (TASK-1129 row 6).
         /// </summary>
         [Test]
@@ -401,7 +401,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
         /// <summary>
         /// A portrait clicked during an examine ends it and opens that member's sheet, with either
         /// button: measured in the original 2026-11-25 (t1008:1:3, rations examined, left click on Owyn
-        /// and Gorath, right click on Owyn). Anything else only ends the examine (DIALOG.C:155-175).
+        /// and Gorath, right click on Owyn). Anything else only ends the examine (PollDialogInput @0x48298).
         /// The pack never switches (TASK-1129 row 10).
         /// </summary>
         [Test]
@@ -432,7 +432,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         /// <summary>
         /// The inspect fly-in takes no input either: the original flies the icon in a blocking loop and
-        /// reads nothing until the description is up (INVINSP.C:347-348, input from :402). Exit during
+        /// reads nothing until the description is up (UI_showItem @0x5a778). Exit during
         /// the port's fly-in closed the screen and the description then showed over travel
         /// (TASK-1129 row 9).
         /// </summary>

@@ -6,9 +6,9 @@ namespace BakAgain.Tests.PlayMode.World {
 
     /// <summary>
     /// The kind-7 records (<c>db1..db8</c>, LaMut's buildings among them) are drawn on the overhead map
-    /// and nowhere else: the travel scan skips kind 7 (<c>proxscan_run</c>, PROXSCAN.C:90) while the
-    /// map's full frame (<c>world_render_frame_full</c>, WORLDHIT.C:192) draws from
-    /// <c>proxscan_encounter_records</c>, which admits it (PROXSCAN.C:220). The port hid them for the
+    /// and nowhere else: the travel scan skips kind 7 (<c>cullTileItemsByDrawDistance</c>, @0x4402b) while the
+    /// map's full frame (<c>worldRender_frameFull</c>, @0x21941) draws from
+    /// <c>scanNearbyDynamicItems?</c>, which admits it (@0x4438b). The port hid them for the
     /// whole zone, so LaMut's map was empty (owner, 2026-10-19).
     /// </summary>
     public class MapOnlyPatchesTests {
@@ -50,8 +50,8 @@ namespace BakAgain.Tests.PlayMode.World {
         }
 
         /// <summary>
-        /// The open-edge filler (genmtn) is the map's too: only <c>world_render_frame_full</c> draws
-        /// it (WORLDHIT.C:215-224), the frame the overhead map renders through (TASK-993).
+        /// The open-edge filler (genmtn) is the map's too: only <c>worldRender_frameFull</c> draws
+        /// it (worldRender_frameFull @0x21941), the frame the overhead map renders through (TASK-993).
         /// </summary>
         [Test]
         public void TheOpenEdgeFillerIsDrawnOnlyOnTheMap() {

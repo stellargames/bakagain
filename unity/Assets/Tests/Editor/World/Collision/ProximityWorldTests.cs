@@ -78,8 +78,8 @@ namespace BakAgain.Tests.Editor.World.Collision {
 
         [Test]
         public void TryScan_OverlappingRecords_TheNearestOneWins() {
-            // proximity_scan_list walks the visible list back to front, and every proxscan_full call
-            // site sorts that list with vislist_sort first (far -> near). Back-to-front over a
+            // testCollisionInWorldItemList walks the visible list back to front, and every proxScan_buildVisibleListFull call
+            // site sorts that list with depthSortVisibleItems first (far -> near). Back-to-front over a
             // far-to-near list therefore means "nearest first", regardless of table order.
             var near = Entry(kind: 0, Square(20000), radius: 20000);
             var far = Entry(kind: 1, Square(20000), radius: 20000);
@@ -93,7 +93,7 @@ namespace BakAgain.Tests.Editor.World.Collision {
 
         [Test]
         public void TryScan_PriorityModelsAreOnlyConsideredAfterEverythingElse() {
-            // vislist_sort partitions priority != 0 to the FRONT of the list, so the back-to-front
+            // depthSortVisibleItems partitions priority != 0 to the FRONT of the list, so the back-to-front
             // scan reaches them last — a proud model never steals a hit from the ground under it,
             // even when it is nearer.
             var proud = Entry(kind: 3, Square(20000), radius: 20000, drawPriority: 7);
@@ -152,7 +152,7 @@ namespace BakAgain.Tests.Editor.World.Collision {
 
         [Test]
         public void TryScan_RecordWithNoGidRegions_IsNeverAHit() {
-            // proximity_check_index bails on !zone->bVertex_count before any other test.
+            // testCollisionForWorldItem bails on !zone->bVertex_count before any other test.
             var propWithoutRegions = Entry(kind: 0, region: null, radius: 1000);
             var world = World(Filter(), new ProximityRecord(propWithoutRegions, 0, 0, 0, 0));
 

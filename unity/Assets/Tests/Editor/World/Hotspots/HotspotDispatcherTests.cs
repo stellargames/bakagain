@@ -6,7 +6,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
     using NUnit.Framework;
 
     /// <summary>
-    /// The hotspot dispatch pass — canassa <c>hotspotevt_disp_pending_events</c>. The halt on a zone
+    /// The hotspot dispatch pass — the original's <c>dispatchTriggers_phase2</c>. The halt on a zone
     /// transition and the re-checked availability gate are what a port loses by treating this as a
     /// simple foreach.
     /// </summary>
@@ -103,8 +103,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         /// <summary>
         /// The fight stops this pass, but what was queued behind it is handed back: the original's
-        /// fight blocks INSIDE the pass and the pass goes on after a win (HOTSPOT.C:162-190, the
-        /// halt is only the fled status, :533), so a Dial gated on the fight's post event plays
+        /// fight blocks INSIDE the pass and the pass goes on after a win (dispatchTriggers_phase2 @0x73b57, the
+        /// halt is only the fled status), so a Dial gated on the fight's post event plays
         /// right after it (T011011 Trap 0 -> Dial 95; T101010 Comb 305 -> Dial 29). TASK-1094.
         /// </summary>
         [Test]
@@ -164,7 +164,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void NoRoomToFightRefusesTheEncounterWithoutOpeningOrConsumingIt() {
-            // hotspotevt_type1_encounter_run returns outright: no arena, no dialog, nothing marked.
+            // combTrigger_phase2 returns outright: no arena, no dialog, nothing marked.
             // The encounter stays armed and will be offered again from somewhere there is room.
             var host = new FakeHost { CombatAvailable = true, RoomToFight = false };
             var comb = new TileEventTrigger {
@@ -418,8 +418,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         /// </summary>
         /// <remarks>
         /// <b>This test used to assert the opposite</b>, and that was the bug: the original writes
-        /// the entry's pending flag as <c>dialog_play_record(record.dialogId, 0) == 0</c>
-        /// (HOTSPOT.C:618), so the scene is entered only on the Yes. Measured at LaMut's gate on
+        /// the entry's pending flag as <c>ExecuteDialog(record.dialogId, 0) == 0</c>
+        /// (townTrigger_phase1 @0x744f6), so the scene is entered only on the Yes. Measured at LaMut's gate on
         /// 2026-09-13 — the original asks "Do you think we should go in for supplies?" and a No
         /// leaves the party on the road, while the port walked in without asking. TASK-470.
         /// </remarks>
@@ -439,10 +439,10 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         /// <c>Bkgr</c> asks too — it is the same handler and the same gate.
         /// </summary>
         /// <remarks>
-        /// <c>hotspotevt_dialog_popup_run</c> (kind 0) and <c>hotspotevt_show_record_message</c>
+        /// <c>bkgrTrigger_phase1</c> (kind 0) and <c>townTrigger_phase1</c>
         /// (kind 6) are the same six lines against a different DEF family. The two shipped Bkgr
         /// records whose dialog offers no choice answer 0 — <c>nResult</c> opens at 0
-        /// (DIALOG.C:837) — and 0 is the yes, so nothing that used to enter stops entering.
+        /// (ExecuteDialog @0x494bb) — and 0 is the yes, so nothing that used to enter stops entering.
         /// </remarks>
         [Test]
         public void ABkgrHotspotAsksTheSameWayATownGateDoes() {
@@ -633,7 +633,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void SlippingPast_WritesNoPostEvent() {
-            // The original's won roll trains Stealth and returns (HOTSPOT.C:486-489, IDA 0x74172-0x74181):
+            // The original's won roll trains Stealth and returns (combTrigger_phase2 @0x7409d, the original at 0x74172-0x74181):
             // no post-event flag, which is the fight's OUTCOME. Writing it here removed traps for good
             // (T081111 Trap 171) and lifted walls gated on it (T032015; TASK-1217).
             var host = new FakeHost { SneaksPast = true };

@@ -59,7 +59,7 @@ namespace BakAgain.Tests.Editor.World.Collision {
         }
 
         // A broad ground tile plus whatever obstacles the test adds. Overlaps are resolved by
-        // distance from the party (vislist_sort), so the ground record sits at its tile centre —
+        // distance from the party (depthSortVisibleItems), so the ground record sits at its tile centre —
         // 12000 units away, like a real 32000-unit `ground` placement — while obstacles sit right
         // next to the party. That is exactly how the shipped data resolves: a small terrain feature
         // out-ranks the big ground tile it overlaps.
@@ -106,13 +106,13 @@ namespace BakAgain.Tests.Editor.World.Collision {
         [Test]
         public void TheCameraFollowsTheGroundWithTheParty() {
             // *** ASSERTED THE OPPOSITE ONCE, AND THE PLAYER SAID NO. SETTLED 2026-08-26. ***
-            // The original DOES follow the ground: worldmove_party_attempt_move (WORLDMOV.C:87-123)
+            // The original DOES follow the ground: MoveParty_impl (@0x71902)
             // lets the step routines write the scanned ground z into the camera position and then
             // adds the zone default on top — literally _cameraHeightZ + groundZ.
             //
-            // The absolute z that started the argument (WORLDHIT.C:517-521) is a DIFFERENT camera,
+            // The absolute z that started the argument (combat_captureArenaBackdrop @0x2210b) is a DIFFERENT camera,
             // the combat arena's. The claim that "nothing in the movement path writes the camera z"
-            // came from a grep truncated by head -20 that cut WORLDMOV.C off the results.
+            // came from a grep truncated by head -20 that cut the original game off the results.
             //
             // Ground elevation 40 is what makes this discriminating: with flat ground both readings
             // coincide and the test would pass either way.
@@ -175,8 +175,8 @@ namespace BakAgain.Tests.Editor.World.Collision {
 
         /// <summary>
         /// The road turn is the same L_fail sweep as the free-walk pivot: the move returns 1, and the
-        /// world loop charges the step's time and steps the roamers (WORLDMOV.C:141-149,
-        /// WORLDLP.C:189-198). The port's road turn was free (TASK-1112).
+        /// world loop charges the step's time and steps the roamers (MoveParty_impl @0x71902,
+        /// the original's MainGameLoop @0x6c1da). The port's road turn was free (TASK-1112).
         /// </summary>
         [Test]
         public void TheRoadTurnStillCountsAsTheStepForTheWorld() {
@@ -212,7 +212,7 @@ namespace BakAgain.Tests.Editor.World.Collision {
 
         [Test]
         public void TravellingRefusesAHeadingThatIsNotAnExactCompassValue() {
-            // `worldmove_crossing_check_8dir` switches on the heading and its default is `return 0`,
+            // `TryAutoTravelStep` switches on the heading and its default is `return 0`,
             // so an off-compass heading is refused exactly like a wrong lattice line. Without the
             // test the port stepped along the TRUNCATED direction instead: measured live at
             // (671200, 823200), heading 64000 moved a clean +1600/+1600 while facing 4° off it.
@@ -302,7 +302,7 @@ namespace BakAgain.Tests.Editor.World.Collision {
         public void InEnhancedAJunctionDoesNotDropTravel_TheRoadGoesOnBothWays() {
             // Forum p=34 (TASK-1076): a track joining a main road from the south. North is not road,
             // west and east both are, so the sweep cannot pick a side and the press bumps
-            // (WORLDMOV.C:589-622: two continuations return 0). The road has not ended, so the
+            // (worldMove_sweepAdjacentCells @0x7257f: two continuations return 0). The road has not ended, so the
             // Enhanced leave-the-road rule must not fire; travel stays engaged as in the original.
             var rig = Build(
                 WorldWith(groundElevation: 0,
@@ -364,14 +364,14 @@ namespace BakAgain.Tests.Editor.World.Collision {
             CollectionAssert.IsEmpty(rig.Sounds, "a successful pivot is not a bump");
         }
 
-        // TASK-1018: worldmove_party_attempt_move returns 1 for a refused step that turns the party
-        // (WORLDMOV.C, the L_fail sweep arm), and the world loop then steps every roamer and advances the
-        // clock (WORLDLP.C:157, 181-197) as for any step. Measured in the original on c11-graves: the
+        // TASK-1018: MoveParty_impl returns 1 for a refused step that turns the party
+        // (the original, the L_fail sweep arm), and the world loop then steps every roamer and advances the
+        // clock (MainGameLoop @0x6c1da) as for any step. Measured in the original on c11-graves: the
         // roamer moved 400 on the press that only turned the party.
         /// <summary>
         /// A step that starts a fight is charged after the fight, not before it: the world loop runs
         /// the pending pass (the fight included) and only then advances the clock and its upkeep
-        /// (WORLDLP.C:189-198). Charged first, an hour's poison or exhaustion landed before the
+        /// (MainGameLoop @0x6c1da). Charged first, an hour's poison or exhaustion landed before the
         /// arena copied the party's pools and was undone when the fight wrote them back (TASK-1112).
         /// </summary>
         [Test]
@@ -421,7 +421,7 @@ namespace BakAgain.Tests.Editor.World.Collision {
         [Test]
         public void MoveForward_WhenTheOnlyOpeningIsBeyond45Degrees_StillPivots() {
             // *** THE SWEEP REACHES 90 DEGREES, NOT 45. *** This test asserted a bump until
-            // TASK-416: worldmove_sweep_alt_headings runs max_iters = 0x4000 / g_nWorldGridStride,
+            // TASK-416: TryAlternativeMove runs max_iters = 0x4000 / g_nWorldGridStride,
             // and 0x4000 IS 90 degrees, so the widest probe is a quarter turn either way. The
             // 45-degree reading came from a spec note, not from the routine, and it left the party
             // stopping dead in gaps the original walks straight through — which is what the user
@@ -592,7 +592,7 @@ namespace BakAgain.Tests.Editor.World.Collision {
         [Test]
         public void FollowRoadEngagesFromANYWHEREInsideARoadCell() {
             // *** THE GATE SAMPLES THE CELL CENTRE, NOT WHERE THE PARTY STANDS. ***
-            // worldmove_prox_find_near_pos (WORLDMOV.C:634-646) writes the party's own cell centre
+            // worldMove_findFreePositionNear (@0x72640) writes the party's own cell centre
             // into the position and queries THERE; the raw position is never asked about. The gate
             // used to scan the raw position for a road kind, so standing off-centre in a road cell
             // refused while the snap would have found the road at distance 0 — measured in the
@@ -622,9 +622,9 @@ namespace BakAgain.Tests.Editor.World.Collision {
 
         [Test]
         public void TheButtonsGateIsTheGroundUnderfoot_NotTheSnap() {
-            // worldloop_set_flag_8b_preds (WORLDLP.C:460-473) gates the button on
+            // updateMovementButtonGate (@0x6c97b) gates the button on
             // g_nWorldCrossingKind: the kind every move, zone load and teleport landing writes for the
-            // party's OWN position (WORLDMOV.C:104-115, 183, 349, 423). The snap belongs to the
+            // party's OWN position (MoveParty_impl @0x71902 and worldMove_applyCameraCrossing @0x71b0f and TryMoveStep @0x71f54 and TryAutoTravelStep @0x71fbc). The snap belongs to the
             // action. Off-centre in a road cell the button is inactive in the original; measured
             // after leaving Romney, where the original shows the bare stone (TASK-738).
             Rig rig = Build(RoadAtTheCellCentre());

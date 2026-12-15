@@ -12,10 +12,10 @@ namespace BakAgain.Tests.PlayMode.Inventory {
 
     /// <summary>
     /// Equip-by-drop rules, from the original's two gates (task-44):
-    ///   * the drop hit test in <c>invui_handle_item_drag</c> (INVENTOR.C:609) — the paperdoll box,
+    ///   * the drop hit test in <c>invui_handleItemDrag</c> (@0x57063) — the paperdoll box,
     ///     which is <see cref="InventoryLayout.PaperdollBox"/> and is exactly the panel fill the
     ///     screen paints there;
-    ///   * the category gate <c>cmbinv_member_can_equip_cat</c> (CMBINV.C:1084) — a caster may
+    ///   * the category gate <c>CanEquip</c> (@0x55fe2) — a caster may
     ///     equip Armor + Staff; a non-caster Armor + Sword + Crossbow.
     /// Both are pure functions so they can be pinned here without a live REQ build.
     /// </summary>
@@ -26,7 +26,7 @@ namespace BakAgain.Tests.PlayMode.Inventory {
         // box no implementation could hardcode by accident.
         private static readonly LayoutHint Box = new InventoryLayout().PaperdollBox;
 
-        // ---- cmbinv_member_can_equip_cat -----------------------------------------------
+        // ---- CanEquip -----------------------------------------------
 
         [Test]
         public void Caster_MayEquip_ArmorAndStaff_Only() {
@@ -55,7 +55,7 @@ namespace BakAgain.Tests.PlayMode.Inventory {
             }
         }
 
-        // ---- invui_handle_item_drag drop hit test ---------------------------------------
+        // ---- invui_handleItemDrag drop hit test ---------------------------------------
 
         [Test]
         public void PaperdollDropZone_IsTheShippedPaperdollBox() {
@@ -118,7 +118,7 @@ namespace BakAgain.Tests.PlayMode.Inventory {
         }
 
         /// <summary>
-        /// The original compares are strict on all four edges (invui_handle_item_drag 0x57307-0x5731e:
+        /// The original compares are strict on all four edges (invui_handleItemDrag 0x57307-0x5731e:
         /// `jle`/`jge` both skip the hit), so the boundary itself is OUTSIDE the drop zone.
         /// Rect.Contains would wrongly accept the min edge, which is what this pins.
         /// </summary>

@@ -19,9 +19,9 @@ namespace BakAgain.Tests.PlayMode.World {
         [UnityTest]
         public IEnumerator AWholePartysMorningFadesOutWithTheSleepPageStillUp() =>
             UniTask.ToCoroutine(async () => {
-                // TASK-1111 row 7: the night redraws only the top rect (MODALSCR.C:777-789), so "In
+                // TASK-1111 row 7: the night redraws only the top rect (UI_RestUntilTime @0x4ff5c), so "In
                 // moments, they were all fast asleep" is still drawn when a whole party leaves and the
-                // panel fades (:815-816). The port cleared it first.
+                // panel fades. The port cleared it first.
                 var session = new GameSession();
                 var clock = new BakAgain.Core.Services.GameClock(session);
                 var upkeep = new BakAgain.Core.Services.PartyUpkeepService(session, clock,

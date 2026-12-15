@@ -511,7 +511,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void ABracingRestRecoversAndParries() {
-            // The wanderer's give-up (CBTAIACT.C:65-68): enter_defense, then set_flag8_clear_flag1.
+            // The wanderer's give-up (monster_walkRandomTileThenAttackOrBrace @0x6a76b): enter_defense, then set_flag8_clear_flag1.
             var session = new GameSession();
             var runtime = new CombatRuntime(session);
             session.SetRosterActorForTest(400, StatBlock(health: 20), gridX: 5, gridY: 5);
@@ -567,7 +567,7 @@ namespace BakAgain.Tests.Editor.Combat {
         public void AWalkerKilledByCrystalGroundDoesNotBlockTheCellItDiedOn() {
             // TASK-1189: the walk resets the actor to its start and re-applies the end through
             // MoveTo, which marked the death cell occupied again after Kill had freed it. A dead
-            // occupant never blocks in the original (combatgrid_tile_blockd_cmbt, CMBTGRID.C:114-119),
+            // occupant never blocks in the original (combatGrid_cellHasLivingActor, @0x2d78b),
             // and measured there the dead walker's tile reads occupant 0.
             (CombatRuntime runtime, Combatant _, Combatant monster) = MeleeFight();
             runtime.Grid.SetTerrain(4, 4, CombatTerrain.Crystal);
@@ -584,9 +584,9 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void AWalkThatStopsShortKeepsItsTargetAndDoesNotSwing() {
-            // *** ONLY A REFUSED LAST STEP DROPS THE TARGET. *** combataipath_select_target ends
-            // `if (target && not-at-dest && walk_path(actor, 0) == 0) target = 0;` (CMBTAI.C:373-377),
-            // and walk_path returns its LAST step's result (CMBTAI.C:211), which is 1 for every step
+            // *** ONLY A REFUSED LAST STEP DROPS THE TARGET. *** combat_selectTargetByCriterion ends
+            // `if (target && not-at-dest && walk_path(actor, 0) == 0) target = 0;` (combat_selectTargetByCriterion @0x64ff6),
+            // and walk_path returns its LAST step's result (combat_actor_walkToTargetCell @0x64e9f), which is 1 for every step
             // that moved. A walk that ran out of movement keeps its target. This test asserted the
             // opposite until TASK-962; measured in both games, the original's E#1 at (5,4), short of
             // its dest (5,2), still read Gorath, the port's read nothing.
@@ -610,7 +610,7 @@ namespace BakAgain.Tests.Editor.Combat {
         public void AWalkWhoseStepIsRefusedDropsTheTarget() {
             // The control for the test above: the same fight with every cell the first step could
             // take walled off, so walk_path's last step returns 0 and the target goes
-            // (CMBTAI.C:377). It picks again next turn instead of shuffling against the wall.
+            // (combat_selectTargetByCriterion @0x64ff6). It picks again next turn instead of shuffling against the wall.
             (CombatRuntime runtime, CombatEncounter fight) =
                 FightWithEnemiesAt(StatBlock(health: 30), ((byte)7, (byte)7));
             Combatant monster = fight.Enemies[0];
@@ -653,8 +653,8 @@ namespace BakAgain.Tests.Editor.Combat {
         public void AMoveToAnUnreachableTileCostsNothing() {
             // *** THIS ASSERTED THE OPPOSITE UNTIL 2026-09-09, ON A WRONG READING OF THE ORIGINAL. ***
             // The old comment said "the move arm clears mayAct with no 'did it get anywhere' test".
-            // It has one, and it is the first thing the arm does: COMBAT.C:2324 gates the whole
-            // block on `combatgrid_cursor_tile_movable()`, clears CAF_READY and the target only
+            // It has one, and it is the first thing the arm does: the original's combat_arena_resolve_menu_action @0x626ca gates the whole
+            // block on `CombatGrid_IsCellFlagged()`, clears CAF_READY and the target only
             // INSIDE it, and the else branch merely returns to the idle state. A click on a tile
             // the actor cannot reach costs nothing at all.
             //
@@ -739,8 +739,8 @@ namespace BakAgain.Tests.Editor.Combat {
         public void ACannonShotAcrossARunOfCrystalGroundIsSwallowed() {
             // Forum p=60 (TASK-1115): a blaster fired straight across the current between two poles
             // and hit the party member behind it for 60. In the original the projectile's cell
-            // effect on crystal ground lights the run and writes -1 over the shot (CACTOR.C:1114-1130),
-            // and the flight returns a miss (WORLDHIT.C:714-718): no damage.
+            // effect on crystal ground lights the run and writes -1 over the shot (combat_actor_tile_entry_effect @0x5d933),
+            // and the flight returns a miss (Combat_AnimateProjectileToTarget @0x2236d): no damage.
             // The same fixture as above, plus two crystals whose run crosses both cannon columns at
             // row 2, between the muzzles (row 0) and anywhere the monster can step.
             var session = new GameSession();
@@ -766,7 +766,7 @@ namespace BakAgain.Tests.Editor.Combat {
         [Test]
         public void PushingADiamondOutOfABlastersLineExposesThePusher() {
             // Trap audit row #5: the push step returns 1 and walk_path still runs the blaster scan on
-            // the pusher's new cell (CMBTAI.C:133-143, 217-233). The diamond at (4,4) shielded that
+            // the pusher's new cell (moveCombatActorTowardTarget @0x64bc1 and combat_actor_walkToTargetCell @0x64e9f). The diamond at (4,4) shielded that
             // cell from the blaster at the top of column 4.
             var cues = new System.Collections.Generic.List<int>();
             var session = new GameSession();
@@ -796,7 +796,7 @@ namespace BakAgain.Tests.Editor.Combat {
         [Test]
         public void ABlasterShotAtAPushedClearDiamondFliesOnIntoWhoeverStandsBeyond() {
             // Trap audit #8: pushed into column 5, the see-through diamond draws the blaster at
-            // (5,0). The shot at its stub is a miss that flies straight on (WORLDHIT.C:616-731) and
+            // (5,0). The shot at its stub is a miss that flies straight on (Combat_AnimateProjectileToTarget @0x2236d) and
             // strikes the monster at (5,8).
             var cues = new System.Collections.Generic.List<int>();
             var session = new GameSession();
@@ -825,7 +825,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void EnteringAFightOnAGridWithAnExitSetsEvent0x27() {
-            // COMBAT.C:1404-1406: gstate_event_write(0x27, 1) when the grid has an exit (trap audit S1).
+            // The original's enterCombatGrid @0x61315: SetValue(0x27, 1) when the grid has an exit (trap audit S1).
             foreach (bool exit in new[] { false, true }) {
                 var session = new GameSession();
                 session.SetActorStatsForTest(0, StatBlock(health: 40));
@@ -840,8 +840,8 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void ACannonIsHeardAtTheMuzzleAndAgainAtTheTileCast() {
-            // The two cues cspell_apply_step_tile_spell's caller pair makes: audio_play(1) in
-            // combatgrid_actor_step_to_tile, then audio_play(10) in the tile cast itself. The third
+            // The two cues castCombatSpell's caller pair makes: audio_PlaySound(1) in
+            // Cast_Flamecast, then audio_PlaySound(10) in the tile cast itself. The third
             // id 1 in the list is the projectile's own launch, from ResolveCast — Flamecast's
             // AnimationEffectType is 3, so it flies, and the original plays that cue too. Asserting
             // the whole ORDERED list rather than "contains 10" is what keeps that doubling honest:
@@ -874,7 +874,7 @@ namespace BakAgain.Tests.Editor.Combat {
         /// <summary>
         /// A cast is drawn: the kind switch plays the caster's wind-up (ranged kinds, anim slot 8)
         /// or swing (slot 9) toward the target, on a miss too, and a negated cast plays none
-        /// (CSPELL.C:1303-1322). The port played no casting pose (TASK-1107 D3).
+        /// (Cast_Spell @0x6850c). The port played no casting pose (TASK-1107 D3).
         /// </summary>
         [TestCase(2, 8, TestName = "ACastArmsTheCastersWindupTowardItsTarget")]
         [TestCase(-2, 0, TestName = "ANegatedCastArmsNoPose")]
@@ -902,7 +902,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         /// <summary>
         /// The kind switch's cue (0x12 for a ranged kind) comes first, before the projectile's
-        /// launch, and a miss plays it too: CSPELL.C:1303-1317 runs on <c>isNeg == 0</c> alone and
+        /// launch, and a miss plays it too: the original's Cast_Spell @0x6850c runs on <c>isNeg == 0</c> alone and
         /// sits above the flight (TASK-1107 D2 order, D4).
         /// </summary>
         [TestCase(0, TestName = "ACastCueComesBeforeTheLaunchOnAHit")]
@@ -928,7 +928,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         /// <summary>
         /// While an arena draws the fight, a bolt's impact cue waits for the bolt to land: the
-        /// original plays 0x1d after its blocking flight (CSPELL.C:402-438). The port played it
+        /// original plays 0x1d after its blocking flight (Spell_ApplyHitWithProjectile @0x66ec9). The port played it
         /// with the launch (TASK-1107 D2).
         /// </summary>
         [Test]
@@ -959,7 +959,7 @@ namespace BakAgain.Tests.Editor.Combat {
             // CostTimesDuration used to RETURN after registering its lingering effect, so the
             // per-spell switch below it never ran and Despair's whole point, -20 on all three
             // accuracies, never happened (TASK-658). The original's calculation case breaks and
-            // falls through (CSPELL.C:1344-1370). Measured there on a Shade (SAVE90): melee
+            // falls through (Cast_Spell @0x6850c). Measured there on a Shade (SAVE90): melee
             // accuracy 51 -> 31, max unchanged, crossbow and casting left at 0.
             (CombatRuntime runtime, Combatant member, Combatant monster) = MeleeFight();
             ActorStat melee = runtime.StatsFor(monster)[(int)ActorAttribute.AccuracyMelee];
@@ -1011,7 +1011,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void LimsKragmaOnAnADJACENTTargetCostsTheCasterNOTHING() {
-            // CSPELL.C:1417-1423 sets pSpell = 0 within one cell, and the delivery switch below is
+            // The original's Cast_Spell @0x6850c sets pSpell = 0 within one cell, and the delivery switch below is
             // wrapped in `if (pSpell != 0)` — the same switch that bills the caster. So the refusal
             // has to be FREE, which is what separates this from Skyfire, where the cast runs and
             // only the magnitude is zero. Asserting the pool is the whole point: a version that
@@ -1048,7 +1048,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void MirrorwallStampsTheCLICKEDCellWithItsOwnTerrainKind() {
-            // The kind-5 arm of cspell_resolve_cast's wind-up switch: the cell you clicked, the
+            // The kind-5 arm of Cast_Spell's wind-up switch: the cell you clicked, the
             // spell's EffectSubject as the terrain, and Duration * the invested cost as the timer.
             // Deliberately NOT the target's cell and NOT the Damage word — that is PaintTileEffect,
             // the other tile path, which reads different fields and stamps somewhere else.
@@ -1062,7 +1062,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void ASecondMirrorwallOnTheSameCellIsRefusedSILENTLY() {
-            // combatgrid_place_tile_fx_at_cur writes only if the cell holds no element AND its
+            // ApplyElementToGridOnMouseClick writes only if the cell holds no element AND its
             // terrain reads 0. A wall is not 0, so it cannot be stacked — and the refusal is not
             // reported: ResolveCast still returns true, because the placement lives in the wind-up
             // switch and the cast is paid for either way. Asserting the return value is the point;
@@ -1194,7 +1194,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void AMirrorwallSWALLOWSStrengthDrainRatherThanReflectingIt() {
-            // cspell_apply_step_tile_spell's ONE guard is `spell_id != 0x2a`, and it wraps the whole
+            // castCombatSpell's ONE guard is `spell_id != 0x2a`, and it wraps the whole
             // body — so an intercepted Strength Drain reaches neither end. Both sides asserted,
             // because a version that simply skipped the interception would hit the target.
             (CombatRuntime runtime, Combatant member, Combatant monster) = MeleeFight();
@@ -1252,7 +1252,7 @@ namespace BakAgain.Tests.Editor.Combat {
             runtime.ResolveCast(member, monster, list.Spells[CannonLine.SpellId],
                 CannonLine.SpellId, 20, _ => 0);
 
-            // Flamecast splashes everyone near its target, the caster included (COMBAT.C:417), so the
+            // Flamecast splashes everyone near its target, the caster included (Flamecast_DamageActorsInRange @0x5faf6), so the
             // caster's loss is the cost plus that splash; what this test is about is that NOTHING
             // came back off the wall on top of it.
             int hit = targetBefore - (monster.Health + monster.Stamina);
@@ -1279,7 +1279,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void ASwingIsFREEForAnAttackerDownToItsLastPoint() {
-            // The gate is stat_actor_get(attacker, 0x10, 4) > 1 — the pool, which for index 0x10 is
+            // The gate is GetAttributeFromActor(attacker, 0x10, 4) > 1 — the pool, which for index 0x10 is
             // simply health + stamina. It is what stops the cost finishing off a combatant who has
             // one point left, so the boundary is asserted rather than the comfortable case.
             Assert.IsFalse(MeleeExchange.SwingIsBilled(1), "a pool of exactly 1 swings for free");
@@ -1288,14 +1288,14 @@ namespace BakAgain.Tests.Editor.Combat {
 
         /// <summary>A party member and one monster, both with real stat blocks.</summary>
         /// <summary>
-        /// combat_arena_advance_turn (COMBAT.C:1434-1439): the party member who just acted turns to
+        /// combat_arena_advance_turn? (@0x6141c): the party member who just acted turns to
         /// their target, then the arena is drawn, and only then does the next actor go. The port
         /// turned them in the model and drew it with the first monster's move (TASK-1100 D10).
         /// </summary>
         /// <summary>
         /// A party whose every survivor is held loses: the advance runs the monsters, one round
         /// boundary and the monsters again, finds no party member to pick, and the defeat test counts
-        /// a member who cannot act as down (COMBAT.C:1434-1460, 2576-2587). The port only counted the
+        /// a member who cannot act as down (combat_arena_advance_turn? @0x6141c and runCombatEncounter @0x62aaa). The port only counted the
         /// dead, so the monsters went on hitting the held party (TASK-1125 #3).
         /// </summary>
         [Test]
@@ -1316,7 +1316,7 @@ namespace BakAgain.Tests.Editor.Combat {
         /// <summary>
         /// At a round boundary the outgoing actor's poison ticks BEFORE the effects age: pick_next
         /// ticks it, finds nobody, and only then does refresh_all_stats age the effects
-        /// (CACTOR.C:1451-1453, COMBAT.C:1449-1452). So a Skin of the Dragon in its last round still
+        /// (combat_actor_pick_next @0x5e209, the original's combat_arena_advance_turn? @0x6141c). So a Skin of the Dragon in its last round still
         /// negates that tick; the port aged it away first (TASK-1125 #5).
         /// </summary>
         [Test]
@@ -1337,7 +1337,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         /// <summary>TASK-1199: with the last enemy held too, the first round boundary's pick finds nobody
         /// at all; the advance returned null with the fight not over, and the arena stood with no menu.
-        /// The original counts a held member as down there (COMBAT.C:1449-1456, 2576-2587).</summary>
+        /// The original counts a held member as down there (combat_arena_advance_turn? @0x6141c and runCombatEncounter @0x62aaa).</summary>
         [Test]
         public void APartyHeldWholeLosesEvenWhenTheEnemyIsHeldToo() {
             (CombatRuntime runtime, Combatant member, Combatant monster) = MeleeFight();
@@ -1381,7 +1381,7 @@ namespace BakAgain.Tests.Editor.Combat {
         }
 
         // *** A WOUNDED FIGHTER IS A WORSE FIGHTER. *** Every combat read in the original is
-        // stat_actor_get(actor, stat, 0), which scales by health through g_abStatRatio — 1, fully
+        // GetAttributeFromActor(actor, stat, 0), which scales by health through g_abStatRatio — 1, fully
         // weighted, for Strength, Defense, Speed and all three accuracies. Measured in the running
         // original with Locklear's health at 55 of 100 and then at 10: melee accuracy 58 -> 11,
         // strength 17 -> 4. The port read ActorStat.Base and none of that reached a swing
@@ -1409,7 +1409,7 @@ namespace BakAgain.Tests.Editor.Combat {
         }
 
         // The picker re-reads speed rather than using the one the fighter walked in with:
-        // combatenc_pick_next compares `stat_actor_get(cand, 2, 0)` for every candidate and takes
+        // combatenc_pick_next compares `GetAttributeFromActor(cand, 2, 0)` for every candidate and takes
         // the winner's as the acting budget. Measured in the running original, Locklear's speed is
         // 4 at health 55 of 100 and 1 at health 10.
         [Test]
@@ -1458,8 +1458,8 @@ namespace BakAgain.Tests.Editor.Combat {
         }
 
         // Forum, grimrow, 2026-11-11 (TASK-1073): "hit sounds happen while characters are walking".
-        // The original plays the cue after the swing animation, which blocks (COMBAT.C:487-525,
-        // CACTOR.C:1896); the port resolves the walk, the blow and the cue in one call and animates
+        // The original plays the cue after the swing animation, which blocks (resolveSwingAttack @0x5fc69,
+        // the original's startCreatureBitmapAnimation @0x5ec23); the port resolves the walk, the blow and the cue in one call and animates
         // them on the next redraw, so the cue sounded as the walk began. With the arena drawing, the
         // cue waits on the attacker until the arena says the swing is over.
         [TestCase(true)]
@@ -1484,7 +1484,7 @@ namespace BakAgain.Tests.Editor.Combat {
             Assert.AreEqual(1, cues.Count, "and not again");
         }
 
-        // TASK-1068: combat_actor_pool_teardown (CACTOR.C:128-138) runs at every fight's end and, for each
+        // TASK-1068: combat_actor_pool_teardown (@0x5c2e4) runs at every fight's end and, for each
         // party member, clears the combat-only (0x100) spell statuses and, on items marked 0x4 (used in
         // the fight), keeps only flags & 0xe07b. The port did neither, so Nago's Despair Thy Eyes stayed on
         // Gorath (-20 accuracies, -20 strength) and Owyn (-40) for every later fight.
@@ -1611,7 +1611,7 @@ namespace BakAgain.Tests.Editor.Combat {
         /// </summary>
         /// <remarks>
         /// <b>Only the first hundred-sided roll is redirected.</b> SwingIfAdjacent asks twice: first
-        /// combataipath_followup_action's parry check (CMBTAI.C:381), then
+        /// monster_meleeStrikeOrDefend's parry check (@0x653ea), then
         /// combatenc_ai_attempt_melee's swing-or-thrust pick. Answering both with a high number
         /// avoids the parry and then makes the attack miss, which fails the same assertion for the
         /// opposite reason — so the stub counts.
@@ -1634,8 +1634,8 @@ namespace BakAgain.Tests.Editor.Combat {
             (CombatRuntime runtime, Combatant member, Combatant monster) = MeleeFight();
             int before = member.Health + member.Stamina;
 
-            // *** THE CONTACT ROLL HAS TO SAY "ATTACK". *** combataipath_followup_action parries on
-            // RND(100) <= 25 (CMBTAI.C:381-388), so a stub that answers every roll with 0 makes the
+            // *** THE CONTACT ROLL HAS TO SAY "ATTACK". *** monster_meleeStrikeOrDefend parries on
+            // RND(100) <= 25 (monster_meleeStrikeOrDefend @0x653ea), so a stub that answers every roll with 0 makes the
             // monster raise its guard and this test asserts a swing that the game never promised.
             // The rule is real; the fixture has to pick the arm it is about.
             runtime.ResolveEnemyTurn(monster, Melee(), AttacksOnContact());
@@ -1651,7 +1651,7 @@ namespace BakAgain.Tests.Editor.Combat {
             // TASK-937, the chapter-1 fight in dir.G01 SAVE04 after Owyn's Flamecast kills E#0 on
             // (5,2): Locklear (2,1) and Gorath (6,2) are both three from E#1 on (3,4). The melee
             // selector accepts on `iDist < max_dist` and then tightens max_dist to iDist
-            // (CMBTAI.C:329,357), so the FIRST of two equals in party order wins: Locklear, dest
+            // (combat_selectTargetByCriterion @0x64ff6), so the FIRST of two equals in party order wins: Locklear, dest
             // (3,1). Taking the last one walked E#1 to Gorath's approach cell — the body's (5,2).
             var session = new GameSession();
             for (var i = 0; i < 3; i++) {
@@ -1741,7 +1741,7 @@ namespace BakAgain.Tests.Editor.Combat {
         public void AnEngagedCasterActuallyWalksAwayRatherThanDecidingTo() {
             // *** THE HALF THAT MAKES THE GATE WORTH HAVING. *** Suppressing the cast on its own
             // would leave the caster standing there doing nothing, which is not what the original
-            // does — combataiturn_pick_tile_or_attack spends the whole turn repositioning. A
+            // does — monster_disengageBeforeCasting spends the whole turn repositioning. A
             // Retreat that nothing carries out is the same "decided and not acted on" shape the
             // rout used to have.
             (CombatRuntime runtime, Combatant member, Combatant monster) = EngagedFight();
@@ -1880,7 +1880,7 @@ namespace BakAgain.Tests.Editor.Combat {
             Assert.AreEqual(DeathOutcome.RemovedFromField, runtime.LastDeath);
             Assert.IsFalse(runtime.LeavesCorpse(monster), "and left nothing to loot");
             Assert.IsFalse(runtime.Grid.IsOccupied(monster.X, monster.Y), "its tile is free again");
-            // combatenc_ai_suicide_on_arrival (CBENC.C:768-786) flies it out of view before the
+            // combatenc_flee_walk_and_exit_field (@0x64175) flies it out of view before the
             // removal; the arena needs to know to play that rather than drop it (TASK-1159).
             Assert.IsTrue(monster.RunOffPending, "the run-off is still to be shown");
             Assert.IsTrue(monster.DeathShown, "and no fall is");
@@ -2036,9 +2036,9 @@ namespace BakAgain.Tests.Editor.Combat {
         public void EACHAttackReadsItsOwnDamageField_TheyAreNotCrossed() {
             // *** THIS TEST USED TO ASSERT THE OPPOSITE, AND IT PASSED. *** It was called
             // DamageComesFromTHRUSTNotSwing and it pinned a reading assembled from two different
-            // routines: the to-hit from combat_arena_melee_attack (the SWING) and the damage from
-            // combat_arena_resolve_melee_swing (which passes attack_type = 1, so the THRUST). Read
-            // either body whole and it pairs like its name. What is actually swapped is canassa's
+            // routines: the to-hit from resolveSwingAttack (the SWING) and the damage from
+            // resolveThrustAttack (which passes attack_type = 1, so the THRUST). Read
+            // either body whole and it pairs like its name. What is actually swapped is the old
             // two FUNCTION names -- see CombatActionDispatch.AccuracyOf.
             //
             // Each weapon here has one large field and one small one, so a crossed reading would
@@ -2162,7 +2162,7 @@ namespace BakAgain.Tests.Editor.Combat {
         public void APoisonedCharacterRestsButRecoversNOTHING() {
             // *** RestAction.RecoveryAllowed had no caller, so resting healed through any
             // affliction. *** The gate is the character's CONDITION ranks — not, as a comment here
-            // said for most of a day, "skill-train bytes": canassa's base+displacement runs past
+            // said for most of a day, "skill-train bytes": the base+displacement runs past
             // aSkillTrainRate into abActorStatusRanks.
             var session = new GameSession();
             session.SetActorStatsForTest(0, StatBlock(health: 20));
@@ -2214,8 +2214,8 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void APoisonTickFloatsItsDamageAndFlinches() {
-            // combat_arena_poison_tick goes through combat_arena_apply_damage with knockback 2
-            // (COMBAT.C:209), which floats the damage and starts the recoil (COMBAT.C:377-385).
+            // combat_arena_poison_tick goes through applyDamageToActor with knockback 2
+            // (combat_arena_actor_poison_tick @0x5f5be), which floats the damage and starts the recoil (applyDamageToActor @0x5f852).
             (CombatRuntime runtime, Combatant member, Combatant monster) = MeleeFight();
             monster.Flags |= CombatantFlags.Poisoned;
             int before = monster.Health + monster.Stamina;
@@ -2228,9 +2228,9 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void APoisonResistantClassTakesHalfAndARoundedAwayTickFloatsMiss() {
-            // The tick passes damage flags 1 (COMBAT.C:209), and cbstat_apply_weakness_penalty halves
-            // for a class whose mask has that bit (CBSTAT.C:154): a roll of 1 becomes 0, which floats
-            // "miss" (COMBAT.C:386-389). Measured on a chapter-1 monster in Spice86: "miss", and "1".
+            // The tick passes damage flags 1 (combat_arena_actor_poison_tick @0x5f5be), and applyCreatureResistanceReduction halves
+            // for a class whose mask has that bit (applyCreatureResistanceReduction @0x6b666): a roll of 1 becomes 0, which floats
+            // "miss" (applyDamageToActor @0x5f852). Measured on a chapter-1 monster in Spice86: "miss", and "1".
             (CombatRuntime runtime, Combatant member, Combatant monster) = MeleeFight();
             var table = new GameData.Resources.Combat.CombatAffinityTables("t");
             for (int i = 0; i <= monster.ClassId; i++) {
@@ -2264,7 +2264,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void UnderSkinOfTheDragonAPoisonTickFloatsMissAndTakesNothing() {
-            // Effect 0x17 zeroes source-0 damage (COMBAT.C:349-352); knockback 2 then floats "miss".
+            // Effect 0x17 zeroes source-0 damage (applyDamageToActor @0x5f852); knockback 2 then floats "miss".
             (CombatRuntime runtime, Combatant member, Combatant monster) = MeleeFight();
             monster.Flags |= CombatantFlags.Poisoned;
             runtime.Encounter.Effects.Register(monster, SpellIds.SkinOfTheDragon, investedCost: 1,
@@ -2279,7 +2279,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void ALethalPoisonTickKills() {
-            // A tick that empties health dies on the spot (COMBAT.C:407-409), before the pick.
+            // A tick that empties health dies on the spot (applyDamageToActor @0x5f852), before the pick.
             (CombatRuntime runtime, Combatant member, Combatant monster) = MeleeFight();
             monster.Flags |= CombatantFlags.Poisoned;
 

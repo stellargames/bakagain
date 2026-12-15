@@ -18,9 +18,9 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
     /// A combat item used from the pack closes it by itself (TASK-947).
     /// </summary>
     /// <remarks>
-    /// <c>itemuse_dispatch_on_target</c> plays the "used" record and returns the item's id in a fight
-    /// (ITEMUSE.C:384-385, 486-508), and <c>cmbinv_inventory_screen_run</c> loops only while its result
-    /// is negative (CMBINV.C:445), so the screen ends there and the arena picks the target. Live with the
+    /// <c>Use_Item</c> plays the "used" record and returns the item's id in a fight
+    /// (Use_Item @0x58cbd), and <c>inventoryScreen_run</c> loops only while its result
+    /// is negative (inventoryScreen_run @0x546f3), so the screen ends there and the arena picks the target. Live with the
     /// Idol of Lassur: its text, then the arena's "Choose a target" with no pack. The port's pack stayed
     /// open until the player closed it.
     /// </remarks>
@@ -92,7 +92,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         [UnityTest]
         public IEnumerator UsingAnItemTheArenaDoesNotTakeLeavesThePackOpen() {
-            // The control: a use that hands the arena nothing keeps the loop going (CMBINV.C:445).
+            // The control: a use that hands the arena nothing keeps the loop going (inventoryScreen_run @0x546f3).
             (InventoryMenu menu, CountingNavigator nav) = PackWith(Pebble, ObjectType.Misc);
 
             menu.PrimaryAction(ButtonUse);

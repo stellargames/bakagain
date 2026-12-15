@@ -10,8 +10,8 @@ namespace BakAgain.Tests.Editor.Combat {
     using System.Collections.Generic;
 
     /// <summary>
-    /// A lost fight reaches the SAVE — <c>combat_arena_actor_die</c> ends with
-    /// <c>stat_combatant_apply_condition(actor, 6, 100)</c> (COMBAT.C:278), and that write is what
+    /// A lost fight reaches the SAVE — <c>handleActorDeath</c> ends with
+    /// <c>UpdateActorCondition(actor, 6, 100)</c> (handleActorDeath @0x5f5f6), and that write is what
     /// re-derives the party-down byte (TASK-264).
     ///
     /// <para><b>The two halves never met.</b> Combat models a downed actor with
@@ -86,8 +86,8 @@ namespace BakAgain.Tests.Editor.Combat {
         }
 
         /// <summary>
-        /// The Near-death write ends in <c>stat_combatant_modify(actor, 0x10, 0x7fff, 100)</c>
-        /// (STAT.C:397), whose cap at rank 100 is <c>(100-100)*30/100+1</c> = 1 (STAT.C:210): the
+        /// The Near-death write ends in <c>ChangeAttributeValue(actor, 0x10, 0x7fff, 100)</c>
+        /// (UpdateActorCondition @0x43600), whose cap at rank 100 is <c>(100-100)*30/100+1</c> = 1 (ChangeAttributeValue @0x431fc): the
         /// downed member lies at 1 health and 0 stamina for the rest of the fight. Seen in the
         /// original: Gorath downed by blaster shots read health 1, stamina 0, CAF_DEAD (TASK-1096 row 9).
         /// </summary>

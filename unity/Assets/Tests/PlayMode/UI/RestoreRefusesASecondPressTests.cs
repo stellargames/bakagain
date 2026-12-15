@@ -66,7 +66,7 @@ namespace BakAgain.Tests.PlayMode.UI {
         });
 
         /// <summary>TASK-1177 row 10: a save that cannot be read says so, with the original's 0x13b (DIAL_Z00 315,
-        /// GMAIN.C:189-190), where the port used to stay on the Restore screen without a word. The port keeps the
+        /// the original's StartGameOrLoadSave @0x20835), where the port used to stay on the Restore screen without a word. The port keeps the
         /// player on Restore with the old game intact; the original, whose game is already gone, drops to the title.</summary>
         [UnityTest]
         public IEnumerator AFailedRestore_SaysTheDataFileCouldNotBeRead() => UniTask.ToCoroutine(async () => {

@@ -23,8 +23,8 @@ namespace BakAgain.Tests.PlayMode.UI {
     /// <summary>
     /// A page whose play queued a location scene stays drawn when the play ends (TASK-1110 row 4).
     /// Krondor's sewer stairs: "They made their way out of the reeking blackness..." is up in the original
-    /// through the old song's fade, until the scene's own fade covers it (TOWNSCN.C:370-377; the world loop
-    /// runs the queued scene before it next draws, WORLDLP.C:94-95). The port tore the page down and showed
+    /// through the old song's fade, until the scene's own fade covers it (GDS_RunScene @0x4de9d; the world loop
+    /// runs the queued scene before it next draws, the original's MainGameLoop @0x6c1da). The port tore the page down and showed
     /// the sewer for the 1.5 s fade.
     /// </summary>
     public class DialogPageBeforeAQueuedSceneTests {

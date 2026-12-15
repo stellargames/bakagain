@@ -72,7 +72,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         /// <summary>
         /// TASK-1152 row 7, a deliberate difference (owner 2026-11-27): a sold stack merges with the
-        /// shelf's at once. The original merges only when the screen opens (CMBINV.C:245), so the same
+        /// shelf's at once. The original merges only when the screen opens (inventoryScreen_run @0x546f3), so the same
         /// stackable sold twice in one visit shows as two cells there.
         /// </summary>
         [Test]

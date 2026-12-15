@@ -29,7 +29,7 @@ namespace BakAgain.Tests.Editor.World {
         }
 
         // A door left open in a save is built in the open shape (passable) and must also stand on the
-        // open frame: worlddoor_load_door_records writes stateWord 7 for it (WORLDDOR.C:49-52), and the
+        // open frame: worldDoor_loadDoorRecords writes stateWord 7 for it (@0x79830), and the
         // renderer draws face stateWord % 8. It stood on frame 0, drawn shut (forum p114, TASK-1156).
         [Test]
         public void ADoorBuiltOpenStandsOnTheOpenFrame_AndOneBuiltShutOnTheFirst() {

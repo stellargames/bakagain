@@ -12,7 +12,7 @@ namespace BakAgain.Tests.PlayMode.UI {
 
     /// <summary>
     /// The in-game menu hands the world's track back on Cancel (UI_showMainMenu @0x6de78 keeps
-    /// audio_music_play(1015)'s return). Found by the random-play bot (TASK-1239): a Cancel pressed
+    /// audio_song_sub_1505A(1015)'s return). Found by the random-play bot (TASK-1239): a Cancel pressed
     /// while the menu's own track was still fading in restored the track saved on an EARLIER visit.
     /// </summary>
     public class InGameMenuMusicTests {

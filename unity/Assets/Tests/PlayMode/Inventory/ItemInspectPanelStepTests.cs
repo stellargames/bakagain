@@ -3,7 +3,7 @@ namespace BakAgain.Tests.PlayMode.Inventory {
     using NUnit.Framework;
 
     /// <summary>
-    /// Pins the icon-travel easing from <c>invinspect_animate_item_move</c> @0x5A0CB: each frame
+    /// Pins the icon-travel easing from <c>invInspect_animateItemMove</c> @0x5A0CB: each frame
     /// advances a twelfth of the remaining distance plus one pixel in the direction of travel.
     /// </summary>
     public class ItemInspectPanelStepTests {

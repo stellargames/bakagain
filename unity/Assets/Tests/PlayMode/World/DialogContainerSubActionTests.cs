@@ -13,8 +13,8 @@ namespace BakAgain.Tests.PlayMode.World {
     /// </summary>
     /// <remarks>
     /// <b>The rule these exist to pin is that a copy is a COPY.</b>
-    /// <c>itemuse_actor_spawn_clone_inv</c> writes the destination's list from the source's and
-    /// then calls <c>actorspawn_destroy_and_persist</c>, which flushes the record and frees the
+    /// <c>itemUse_spawnClonedInventory</c> writes the destination's list from the source's and
+    /// then calls <c>disposeContainer</c>, which flushes the record and frees the
     /// in-memory actor — the source keeps everything. The enum called subtype 5 "MoveContainer …
     /// and dispose source", and implementing that name would strip a shop's stockroom every time a
     /// dialog restocked its shelf.
@@ -221,7 +221,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>Consuming names the member who actually supplied it.</summary>
         /// <remarks>
-        /// itemtbl_pty_consum_one_kind sets nEvtArgActor0 to the first member up front and
+        /// party_consumeOneOfKindFromAnyMember sets nEvtArgActor0 to the first member up front and
         /// overwrites it with whoever had one, so a following line can speak about the character who
         /// paid. Asserting the DEFAULT too, since a test that only checks the supplier would pass
         /// with the field never written at all when the supplier happens to be first.

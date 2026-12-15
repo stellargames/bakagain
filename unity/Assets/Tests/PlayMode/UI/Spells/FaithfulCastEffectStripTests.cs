@@ -13,9 +13,9 @@ namespace BakAgain.Tests.PlayMode.UI.Spells {
 
     /// <summary>
     /// The faithful field cast screen keeps the running-spell runes on its top rod (TASK-928). The
-    /// original presents only the world-view rect of cast.scx (CSPELL.C:2115-2121), so the travel
-    /// frame around it stays on screen — with the plaque and runes spellfx_draw_events_caption drew
-    /// there (SPELLFX.C:379-404, called by the travel loop, WORLDLP.C:126).
+    /// original presents only the world-view rect of cast.scx (Spell_ShowWindowWithWipe @0x699c4), so the travel
+    /// frame around it stays on screen — with the plaque and runes UI_DrawActiveSpellSymbols drew
+    /// there (UI_DrawActiveSpellSymbols @0x6d238, called by the travel loop, the original's MainGameLoop @0x6c1da).
     /// </summary>
     public class FaithfulCastEffectStripTests {
         private EnhancedPrefsStash _stash;

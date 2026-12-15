@@ -20,10 +20,10 @@ namespace BakAgain.Tests.PlayMode.UI {
     /// TASK-907: the Save and Restore dialogs' two lists scroll with the mouse wheel and follow a drag
     /// on their scrollbars, driven through the real REQ-built dialog.
     /// <para>The drag is the original's: a press held on the scrollbar track sets the list's CURRENT ROW
-    /// from the cursor's place on the track (widget_hit_test region 3 -> g_nScrollTrackOffset,
-    /// widget_scrollbar_update, canassa UI/WIDGET.C:120-131 and 220-248, re-run every poll while the
-    /// button is held, UI/MENUPAGE.C:331-342), and listwidget_set_selection centres it
-    /// (UI/LISTWDG.C:207-227). The wheel is a port addition (a DOS mouse has none): one notch moves the
+    /// from the cursor's place on the track (menu_hitTestElementRegion region 3 -> g_nScrollTrackOffset,
+    /// filePicker_updateSelectionFromMouseY, the original's menu_hitTestElementRegion @0x2b5e8 and 220-248, re-run every poll while the
+    /// button is held, the original's menu_pollInput @0x2c704), and listWidget_setSelection centres it
+    /// (listWidget_setSelection @0x47d49). The wheel is a port addition (a DOS mouse has none): one notch moves the
     /// current row one, like the arrows.</para>
     /// </summary>
     [RequiresShippedGameData]
@@ -128,7 +128,7 @@ namespace BakAgain.Tests.PlayMode.UI {
             Send<PointerMoveEvent>(track, EventType.MouseDrag, new Vector2(x, row6.y));
             Assert.That(picker.GetSelectedIndex(Games), Is.EqualTo(6), "half way down = the middle row");
             Assert.That(FirstRow(root, Games), Is.EqualTo("D2 game 4"),
-                "centred, as listwidget_set_selection does (LISTWDG.C:222)");
+                "centred, as listWidget_setSelection does (@0x47d49)");
             Send<PointerMoveEvent>(track, EventType.MouseDrag, new Vector2(x, t.yMax + 400f));
             Assert.That(picker.GetSelectedIndex(Games), Is.EqualTo(GameCount - 1), "past the end: clamped");
             Assert.That(thumb.style.top.value.value, Is.EqualTo(travel).Within(0.5f), "the thumb at the bottom");
@@ -139,7 +139,7 @@ namespace BakAgain.Tests.PlayMode.UI {
             Send<PointerMoveEvent>(track, EventType.MouseMove, new Vector2(x, t.yMax));
             Assert.That(picker.GetSelectedIndex(Games), Is.EqualTo(0), "released: a bare move does nothing");
 
-            // A press on the track (not the thumb) takes the row there at once (WIDGET.C:220 on the press).
+            // A press on the track (not the thumb) takes the row there at once (filePicker_updateSelectionFromMouseY @0x2b80f on the press).
             Send<PointerDownEvent>(track, EventType.MouseDown, new Vector2(x, t.yMax - 1f));
             Send<PointerUpEvent>(track, EventType.MouseUp, new Vector2(x, t.yMax - 1f));
             Assert.That(picker.GetSelectedIndex(Games), Is.EqualTo(GameCount - 1), "a click low on the track");

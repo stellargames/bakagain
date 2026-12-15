@@ -7,7 +7,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
     using UnityEngine.UIElements;
 
     /// <summary>
-    /// The screen's own entry list, mirroring cmbinv_combat_encounter_begin (canassa CMBINV.C:60):
+    /// The screen's own entry list, mirroring inventoryScreen_buildPage (@0x54210):
     /// chrome first, then one entry per item. The catch-all is excluded because the original trims
     /// the live list to seven chrome entries plus the items — REQ entry 36 (action 128) is not live
     /// in the grid view at all, which is the same trim NeutralizeCatchAllHotspot models for picking.

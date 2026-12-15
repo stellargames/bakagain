@@ -4,8 +4,8 @@ namespace BakAgain.Tests.Editor.UI.Navigation {
     using UnityEngine;
 
     /// <summary>
-    /// The camp panel's stripe wipe (TASK-1109 row 8, Classic): screen_wipe_horizontal uncovers the new
-    /// frame from the centre of the rect outwards to both sides (SCREEN.C:464-472).
+    /// The camp panel's stripe wipe (TASK-1109 row 8, Classic): gfx_WipeStripesFromCenter uncovers the new
+    /// frame from the centre of the rect outwards to both sides (gfx_WipeStripesFromCenter @0x2b330).
     /// </summary>
     public class StripeWipeTests {
         private static readonly Rect Panel = new(65, 66, 1470, 606);

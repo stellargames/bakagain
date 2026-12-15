@@ -82,8 +82,8 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
         }
 
         // ---- which leaf of the "no room" record a refusal reads (TASK-944) --------------------
-        // INVENTOR.C:749: a drop on a PORTRAIT that the member refuses sets Var 0 to whether the
-        // SOURCE is a party member's pack (actor->bResidence == 1); INVENTOR.C:775: a drop on the
+        // The original's invui_handleItemDrag @0x57063: a drop on a PORTRAIT that the member refuses sets Var 0 to whether the
+        // SOURCE is a party member's pack (actor->bResidence == 1); the original's invui_handleItemDrag @0x57063: a drop on the
         // container window sets it to the DESTINATION's type. From a chest the portrait refusal is
         // "Owyn scowled. 'There isn't enough room...'", not "Owyn waved off the ...".
 

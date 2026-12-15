@@ -325,7 +325,7 @@ namespace BakAgain.Tests.PlayMode.UI.InputCore {
         // --- keyboard activation shares the pointer path's click counter ---
 
         /// <summary>
-        /// Enter is a confirm-click in the original (canassa MENUPAGE.C:444-445 —
+        /// Enter is a confirm-click in the original (menu_resolveHoverAndClick @0x2c97f —
         /// key_is_down(0x1c) feeds the same value the left mouse button does), so two quick Enters
         /// on the same item hit the same double-click deadline two mouse clicks do. Keyboard
         /// activation must therefore join the recogniser's run rather than run a second timer.

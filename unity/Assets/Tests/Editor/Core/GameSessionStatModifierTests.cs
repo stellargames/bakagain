@@ -160,8 +160,8 @@ namespace BakAgain.Tests.Editor.Core {
             Assert.AreEqual(2, who);
         }
 
-        // stat_party_find_extreme writes nEvtArgStat (STAT.C:335), which dialog slot kind 12 names
-        // (DIALOG.C:486). Read from the save alone, the scouting warning named roster 0, Locklear,
+        // getHighestValueInParty writes nEvtArgStat (@0x43538), which dialog slot kind 12 names
+        // (PopulateDialogSlotText @0x48b66). Read from the save alone, the scouting warning named roster 0, Locklear,
         // to a chapter-3 party he was not in.
         [Test]
         public void PartyBestBecomesTheDialogsTertiaryActor() {
@@ -174,7 +174,7 @@ namespace BakAgain.Tests.Editor.Core {
             Assert.AreEqual(who, session.DialogTertiaryActorId);
         }
 
-        // *** A PARTY ACTION TRAINS THE PARTY. *** stat_party_broadcast_status_op(stat, 1, 3) walks
+        // *** A PARTY ACTION TRAINS THE PARTY. *** ChangeAttributeValueForWholeParty(stat, 1, 3) walks
         // activeParty; the three hotspot rolls awarded only the member PartyExtreme named, so the
         // party trained about a third as fast at Scouting and Stealth (TASK-474).
         [Test]

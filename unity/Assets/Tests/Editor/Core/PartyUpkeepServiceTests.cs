@@ -55,7 +55,7 @@ namespace BakAgain.Tests.Editor.Core {
 
         [Test]
         public void ARaisedSkillQueuesItsNotice_AndTheSheetKeepsItsMark() {
-            // EVTCOND.C:333-361 from the world loop: a failed barding raised Barding party-wide, and
+            // The original's notifyPartyStatChanges @0x412e1 from the world loop: a failed barding raised Barding party-wide, and
             // the original said "The party's Barding ability has increased." on arrival in the world.
             // Use accumulates; repeat until a member's skill actually goes up (the fixture's actors
             // are not the ones that crossed a point on a single failed performance).
@@ -77,7 +77,7 @@ namespace BakAgain.Tests.Editor.Core {
 
         [Test]
         public void ACaughtAfflictionIsQueuedOnTheNextHour_AndItsFlagIsReadAndCleared() {
-            // TASK-500: stat_combatant_apply_condition sets CONDITION(7320 + character*7 + condition)
+            // TASK-500: UpdateActorCondition sets CONDITION(7320 + character*7 + condition)
             // and the party-dirty bit; the hourly tick drains them into "felt ill" dialogs.
             int flag = ConditionAnnouncements.FlagFor(1, ActorCondition.Poisoned);
             ConditionEngine.Apply(_session.ConditionsOf(1), ActorCondition.Poisoned, 20);
@@ -96,7 +96,7 @@ namespace BakAgain.Tests.Editor.Core {
         [Test]
         public void AnAfflictionCaughtInAFightIsToldOnTheNextTravelPass() {
             // Forum p164: poisoned in a fight, the notice came hours later. The original's world loop
-            // plays the dirty bits on its next pass (WORLDLP.C:97-99, EVTCOND.C:362-401).
+            // plays the dirty bits on its next pass (MainGameLoop @0x6c1da, the original's notifyPartyStatChanges @0x412e1).
             ConditionEngine.Apply(_session.ConditionsOf(1), ActorCondition.Poisoned, 20);
             var dialogs = new ShownDialogs();
 
@@ -109,7 +109,7 @@ namespace BakAgain.Tests.Editor.Core {
 
         [Test]
         public void AScriptedDeathSilencesTheNotices() {
-            // EVTCOND.C:332 returns on any bCombatExitRequest, including the 2 a scripted-death dialog
+            // The original's notifyPartyStatChanges @0x412e1 returns on any bCombatExitRequest, including the 2 a scripted-death dialog
             // writes with nobody Near-death (event 30016); the port read only the Near-death ranks.
             ConditionEngine.Apply(_session.ConditionsOf(1), ActorCondition.Poisoned, 20);
             _session.PartyDeathState = 2;
@@ -123,7 +123,7 @@ namespace BakAgain.Tests.Editor.Core {
         public void ALoadedGameDropsTheAnnouncementsTheOldOneQueued() {
             // TASK-1201: a queued "felt ill" outlived a restore and played in the loaded game, writing
             // the old game's actor and count into its globals. The original plays them inside the hourly
-            // tick (GSTATE.C:351-356), so none can be pending across a load.
+            // tick (gstate_hourly_tick @0x4291e), so none can be pending across a load.
             ConditionEngine.Apply(_session.ConditionsOf(1), ActorCondition.Poisoned, 20);
             _clock.AdvanceHours(1);
             Assert.That(_upkeep.PendingAnnouncements, Is.Not.Empty, "sanity: one is queued");
@@ -171,7 +171,7 @@ namespace BakAgain.Tests.Editor.Core {
 
         [Test]
         public void AwakeSeventeenHoursTheyAreToldToRest_EveryHourWhileNobodyDrops() {
-            // TASK-494, GSTATE.C:305: the warning alone at seventeen hours, then past eighteen the drain
+            // TASK-494, the original's gstate_hourly_tick @0x4291e: the warning alone at seventeen hours, then past eighteen the drain
             // followed by the warning again while the whole party is still conscious.
             AwakeAlmostSeventeenHours();
 
@@ -182,7 +182,7 @@ namespace BakAgain.Tests.Editor.Core {
 
         [Test]
         public void TheMendersTwelveHourBatchNagsOnce() {
-            // MODALSCR.C:669 clears allowEventDialog after the first event of the countdown.
+            // The original's modalScreen_runRepairService @0x4f9c0 clears allowEventDialog after the first event of the countdown.
             AwakeAlmostSeventeenHours();
             _upkeep.OneEventDialogPerBatch = true;
 
@@ -207,7 +207,7 @@ namespace BakAgain.Tests.Editor.Core {
 
         [Test]
         public void TheDailyMealLeavesTheLastMemberFedInTheActorRegister() {
-            // TASK-493: gstate_member_consume_rations writes nEvtArgActor0 for each member it feeds.
+            // TASK-493: party_memberEatOrStarve writes nEvtArgActor0 for each member it feeds.
             _session.EventActor = -1;
 
             _clock.Advance(GameClock.TicksPerDay - _clock.Ticks % GameClock.TicksPerDay);
@@ -287,7 +287,7 @@ namespace BakAgain.Tests.Editor.Core {
 
         [Test]
         public void TheGrowthLightsUpHealthAndStaminaOnTheSheet() {
-            // GSTATE.C:382-384 writes SKILL_IMPROVED(actor*0x11) and +1 beside the growth. Nothing
+            // The original's AdvanceGameTimeAndHourlyUpkeep @0x42b37 writes SKILL_IMPROVED(actor*0x11) and +1 beside the growth. Nothing
             // wrote these flags at all before TASK-611, so the sheet's highlight never fired.
             int health = CharacterSheetRow.ChangedFlagFor(0, (int)ActorAttribute.Health);
             int stamina = CharacterSheetRow.ChangedFlagFor(0, (int)ActorAttribute.Stamina);
@@ -464,10 +464,10 @@ namespace BakAgain.Tests.Editor.Core {
         /// A dialog time-skip whose page ADVANCED ITSELF must not feed the party — TASK-624.
         /// </summary>
         /// <remarks>
-        /// <c>GSTATE.C</c> runs <c>gstate_consume_rations_tick</c> only
-        /// <c>if (recompute_party != 0)</c>, and <c>DIALOG.C:1506</c> sets that to
+        /// The original game runs <c>party_consumeRationsForAll</c> only
+        /// <c>if (recompute_party != 0)</c>, and the original's <c>ExecuteDialog</c> @0x494bb sets that to
         /// <c>g_dwDialogInputCooldown == 0</c>. The cooldown is set by exactly one thing —
-        /// <c>dialog_wait_for_acknowledge</c>'s <c>flags &amp; 0x40</c> branch
+        /// <c>WaitForDialogInput</c>'s <c>flags &amp; 0x40</c> branch
         /// (<c>AutoAdvanceTimer</c>), where the page dismisses itself instead of waiting for the
         /// player. So a page that advanced itself does not earn the party a meal.
         ///
@@ -515,7 +515,7 @@ namespace BakAgain.Tests.Editor.Core {
         }
 
         /// <summary>
-        /// Only the MEAL is gated. <c>GSTATE.C</c> runs the near-death recovery immediately below
+        /// Only the MEAL is gated. The original game runs the near-death recovery immediately below
         /// it and outside the <c>recompute_party</c> test, so a skipped meal must not also skip the
         /// one free recovery a wounded party gets — the only way out of Near-death without a temple
         /// or Restoratives.

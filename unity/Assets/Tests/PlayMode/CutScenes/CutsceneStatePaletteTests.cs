@@ -70,7 +70,7 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
 
         [Test]
         public void RotateSlice_ANegativeOffsetIsNormalisedNotReversed() {
-            // palette_cycle_add does target = count + target, so -1 means "rotate by count-1" —
+            // palette_cycleAdd does target = count + target, so -1 means "rotate by count-1" —
             // which lands one step the OTHER way. Reversing instead would look right on a symmetric
             // window and wrong everywhere else.
             Color[] byMinusOne = Ramp(8);
@@ -122,7 +122,7 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
 
         [Test]
         public void AWindowNarrowerThanTwoEntriesIsDropped() {
-            // palette_cycle_add rejects count <= 1, so a single-entry window never becomes a cycle.
+            // palette_cycleAdd rejects count <= 1, so a single-entry window never becomes a cycle.
             _state.SetPaletteCycles(new List<CutsceneState.PaletteCycle> { Cycle(3, 3, 1) });
             Assert.IsFalse(_state.HasActivePaletteCycles);
         }
@@ -136,7 +136,7 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
         [Test]
         public void SettingCyclesREPLACESTheListRatherThanAppending() {
             // *** Faithful, and easy to get wrong. *** The original's 0x2402 calls
-            // palette_cycle_add(-1, 0, 0) first, which clears the list, before adding its bands. An
+            // palette_cycleAdd(-1, 0, 0) first, which clears the list, before adding its bands. An
             // appending implementation would accumulate windows across every command.
             _state.SetPaletteCycles(new List<CutsceneState.PaletteCycle> { Cycle(2, 6, 1) });
             Assert.IsTrue(_state.HasActivePaletteCycles);
@@ -178,7 +178,7 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
             // Exchange drew its shelves in exactly the right places painted in the town's outdoor
             // palette (TASK-427).
             //
-            // The original has no snapshot to go stale: palette_cycle_tick (PALDRV.C:159) rotates
+            // The original has no snapshot to go stale: palette_cycleTick (@0x19117) rotates
             // g_graphics_context.pPaletteScratchBuf in place, and loading a palette writes that same
             // buffer.
             _state.SetPalette(Ramp(FullPalette));

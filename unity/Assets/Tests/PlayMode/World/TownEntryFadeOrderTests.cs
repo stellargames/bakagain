@@ -28,7 +28,7 @@ namespace BakAgain.Tests.PlayMode.World {
     /// </summary>
     /// <remarks>
     /// The original paints the description bubble while the palette is still black and fades the
-    /// picture and the text in together (TOWNSCN.C:378-404). The port started the entry animation
+    /// picture and the text in together (GDS_RunScene @0x4de9d). The port started the entry animation
     /// before fading out, and the animation's hold raised the description at once — so entering
     /// LaMut printed "In many ways the town looked like..." over the travel view, with the HUD still
     /// up, for the whole fade-out. Drives the real <see cref="LocationScenePlayer.ShowAsync"/> and a
@@ -92,7 +92,7 @@ namespace BakAgain.Tests.PlayMode.World {
                     await Until(() => fade.Events.Contains("in"), "the town never faded in");
                     Assert.That(dialogs.Moments, Is.EqualTo(new[] { "covered, hud down, before fade-in" }),
                         "arriving: the description is painted under the fade, after the travel HUD is down "
-                        + "and before the fade-in starts, as TOWNSCN.C:378-404 does");
+                        + "and before the fade-in starts, as the original's GDS_RunScene @0x4de9d does");
                     Assert.That(fade.Events, Is.EqualTo(new[] { "out", "covered", "in" }));
 
                     // Into a second sub-scene. This show awaits the first one's held animation, which
@@ -103,14 +103,14 @@ namespace BakAgain.Tests.PlayMode.World {
                         "sub-scene 2 never showed");
                     await UniTask.Yield();
                     Assert.That(fade.Events, Is.EqualTo(new[] { "freeze", "thaw" }),
-                        "a sub-scene CUTS: fadeFlag is 1 only for the first scene (TOWNSCN.C:325, :376, "
-                        + ":398), and the owner chose the cut for the remake on 2026-10-21");
+                        "a sub-scene CUTS: fadeFlag is 1 only for the first scene (GDS_RunScene @0x4de9d), "
+                        + "and the owner chose the cut for the remake on 2026-10-21");
                     Assert.That(dialogs.Moments[1], Is.EqualTo("frozen, hud down"),
                         "the new description is painted while the old frame is still held, so it "
-                        + "appears with its picture at the cut (TOWNSCN.C:392 then :409)");
+                        + "appears with its picture at the cut (GDS_RunScene @0x4de9d)");
 
-                    // Leaving still fades: TOWNSCN.C:680 raises g_nSceneReloadPending and the world
-                    // loop fades out, repaints and fades in (WORLDLP.C:102-139).
+                    // Leaving still fades: the original's GDS_RunScene @0x4de9d raises g_nSceneReloadPending and the world
+                    // loop fades out, repaints and fades in (MainGameLoop @0x6c1da).
                     fade.Events.Clear();
                     Choose(player, 0);
                     await run;
@@ -152,12 +152,12 @@ namespace BakAgain.Tests.PlayMode.World {
         /// A hotspot dialog that precedes a sub-scene change stays drawn until the cut (TASK-914).
         /// </summary>
         /// <remarks>
-        /// TOWNSCN.C:478 plays the hotspot's dialog with <c>dialog_play_record(key, 0)</c>. Inside a
+        /// The original's GDS_RunScene @0x4de9d plays the hotspot's dialog with <c>ExecuteDialog(key, 0)</c>. Inside a
         /// scene that dialog never clears the screen when it closes: <c>screenDirty</c> is only set
-        /// by a modal record (DIALOG.C:874, modal is 0 here) or by the out-of-scene speaker branch
-        /// (:1005), so :1492-1500 leaves the last page drawn. A code 3/4 answer then skips the
-        /// refresh (needRefresh = 0, :608-617) and the next thing presented is the new sub-scene
-        /// (:409). Measured at Krondor GDS2A hotspot 4 (dialog 1500029): the narration page is on
+        /// by a modal record (ExecuteDialog @0x494bb, modal is 0 here) or by the out-of-scene speaker branch,
+        /// so it leaves the last page drawn. A code 3/4 answer then skips the
+        /// refresh (needRefresh = 0) and the next thing presented is the new sub-scene.
+        /// Measured at Krondor GDS2A hotspot 4 (dialog 1500029): the narration page is on
         /// screen until GDS2E replaces it in one change. The port took the panel down when the
         /// play ended, so the still the cut held was of the bare old picture. And the new sub-scene
         /// is drawn over the whole screen, so the page must not outlive the cut either: GDS40K
@@ -203,8 +203,8 @@ namespace BakAgain.Tests.PlayMode.World {
 
                     Assert.That(drawnAtFreeze, Is.True,
                         "the hotspot's last page is still drawn when the cut takes its still: in a "
-                        + "scene dialog_play_record leaves it up (DIALOG.C:1492-1500) until the next "
-                        + "sub-scene is presented (TOWNSCN.C:409)");
+                        + "scene ExecuteDialog leaves it up (@0x494bb) until the next "
+                        + "sub-scene is presented (GDS_RunScene @0x4de9d)");
                     Assert.That(atFreeze.panel, Is.Null,
                         "and the new sub-scene replaces it: it is gone once the cut is over");
                     Assert.That(ActivePanel(dialogs), Is.Null,
@@ -239,7 +239,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         private const int ActionDialogId = 1500029;
 
-        /// <summary>dlgRecord 0x49, the tavern keeper's "Out, out, out" (TOWNSCN.C:285).</summary>
+        /// <summary>dlgRecord 0x49, the tavern keeper's "Out, out, out" (container_PerformBarding @0x4dd1e).</summary>
         private const int ThrownOutDialogId = 73;
 
         /// <summary>
@@ -247,11 +247,11 @@ namespace BakAgain.Tests.PlayMode.World {
         /// presented, with no description redrawn in between (TASK-916).
         /// </summary>
         /// <remarks>
-        /// <c>townscene_resolv_enc_outcome</c> plays the line with <c>dialog_play_record(0x49, 0)</c>
-        /// inside the scene (TOWNSCN.C:299), so its page is not cleared when it closes
-        /// (DIALOG.C:1492-1500), and outcome 0 (:285-286) turns the action into code 3 (:533-538),
-        /// whose arm sets needRefresh = 0 (:608-609): no redraw until the exit scene's present
-        /// (:409). Measured at Krondor's Rainbow Parrot (GDS2C) on t916: the line stays until GDS2A
+        /// <c>container_PerformBarding</c> plays the line with <c>ExecuteDialog(0x49, 0)</c>
+        /// inside the scene (container_PerformBarding @0x4dd1e), so its page is not cleared when it closes
+        /// (ExecuteDialog @0x494bb), and outcome 0 turns the action into code 3 ,
+        /// whose arm sets needRefresh = 0: no redraw until the exit scene's present.
+        /// Measured at Krondor's Rainbow Parrot (GDS2C) on t916: the line stays until GDS2A
         /// replaces it in one change. The port closed the page and redrew the old description, so the
         /// cut held the bare tavern.
         /// </remarks>
@@ -293,7 +293,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
                     Assert.That(atFreeze, Is.SameAs(thrownOut),
                         "the cut's still holds the thrown-out line, not the bare tavern or its old "
-                        + "description: needRefresh is 0 on the code-3 arm (TOWNSCN.C:608-609)");
+                        + "description: needRefresh is 0 on the code-3 arm (GDS_RunScene @0x4de9d)");
                     Assert.That(drawnAtFreeze, Is.True, "and the line is still drawn then");
                     Assert.That(thrownOut.panel, Is.Null, "the exit scene replaces it at the cut");
                 } finally {
@@ -307,9 +307,9 @@ namespace BakAgain.Tests.PlayMode.World {
         /// (TASK-917).
         /// </summary>
         /// <remarks>
-        /// <c>modalscreen_teleport_spell_run</c> ends the map (MODALSCR.C:346-353) and plays 0x13d660
-        /// = 1300064 inside the scene (:361), which is not cleared when it closes; the destination
-        /// temple is then presented in one change (TOWNSCN.C:576-581 sets the next scene, :409).
+        /// <c>UI_teleportation</c> ends the map (@0x4ee7e) and plays 0x13d660
+        /// = 1300064 inside the scene, which is not cleared when it closes; the destination
+        /// temple is then presented in one change (GDS_RunScene @0x4de9d sets the next scene).
         /// Measured at Malac's Cross (GDS3C) to the Temple of Ishap on t917: the page stays until the
         /// temple, picture and description, replaces it. The port popped the map first, which put
         /// the travel HUD back over the location; the HUD's world-loop pump then drained the queued
@@ -372,7 +372,7 @@ namespace BakAgain.Tests.PlayMode.World {
                         + "while it is up its world-loop pump drains the move mid-location");
                     Assert.That(arrival, Is.Not.Null,
                         "the arrival page is still drawn when the destination is queued "
-                        + "(MODALSCR.C:361, in the scene, not cleared on close)");
+                        + "(UI_teleportation @0x4ee7e, in the scene, not cleared on close)");
                     Assert.That(atFreeze, Is.SameAs(arrival),
                         "and it is what the destination's cut holds as its still");
                     Assert.That(drawnAtFreeze, Is.True, "drawn, not a panel already taken down");
@@ -381,7 +381,7 @@ namespace BakAgain.Tests.PlayMode.World {
                         "the world half waits for the loop's exit; nothing drained it");
                     Assert.That(_sounds, Is.EqualTo(new[] { "play 12", "stop 12" }),
                         "the spark's flight sounds 12_SPELL2 from take-off and stops it on landing "
-                        + "(MODALSCR.C:294, :341-342)");
+                        + "(UI_teleportation @0x4ee7e)");
                 } finally {
                     player.Hide();
                 }
@@ -394,9 +394,9 @@ namespace BakAgain.Tests.PlayMode.World {
         /// that takes the map's last page down, and draws the description once (TASK-917).
         /// </summary>
         /// <remarks>
-        /// MODALSCR.C:364-366 plays 0x13d661 = 1300065 inside the scene and returns 0, so the
-        /// code-11 arm sets needRefresh (TOWNSCN.C:584) and the refresh paints the idle picture and
-        /// the description and presents them together, with no fade (:612-633). Driven in the Temple
+        /// The original's UI_teleportation @0x4ee7e plays 0x13d661 = 1300065 inside the scene and returns 0, so the
+        /// code-11 arm sets needRefresh (GDS_RunScene @0x4de9d) and the refresh paints the idle picture and
+        /// the description and presents them together, with no fade. Driven in the Temple
         /// of Silban: the port put the location back under the cut and then redrew the description
         /// a second time, which wiped its text in again over the bare picture.
         /// </remarks>
@@ -438,7 +438,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
                     Assert.That(dialogs.Moments, Is.EqualTo(new[] { "frozen, hud down" }),
                         "the description is drawn once, under the cut that takes the page down and "
-                        + "after the HUD the pop revealed is down again (TOWNSCN.C:612-633)");
+                        + "after the HUD the pop revealed is down again (GDS_RunScene @0x4de9d)");
                     Assert.That(_sounds, Is.Empty, "a declined teleport has no flight and no flight sound");
                 } finally {
                     player.Hide();
@@ -453,8 +453,8 @@ namespace BakAgain.Tests.PlayMode.World {
         /// </summary>
         /// <remarks>
         /// The container and shop arms (codes 5, 6, 8) run the inventory screen and set needRefresh
-        /// (TOWNSCN.C:519-549); the refresh paints the idle picture and the description once and
-        /// presents them (:624-650). Measured at the Rainbow Parrot (GDS2C hotspot 4): the original
+        /// (GDS_RunScene @0x4de9d); the refresh paints the idle picture and the description once and
+        /// presents them. Measured at the Rainbow Parrot (GDS2C hotspot 4): the original
         /// fades out of the shop and fades the tavern in with its description; the port wiped the
         /// description in, took it down and wiped it in again, because the raise redrew it and the
         /// action's own tail redrew it a second time.
@@ -492,7 +492,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
                     Assert.That(navigator.Pushed, Is.Null, "the container screen was raised and closed");
                     Assert.That(dialogs.Moments, Has.Count.EqualTo(1),
-                        "the description is drawn once when the screen closes (TOWNSCN.C:624-650)");
+                        "the description is drawn once when the screen closes (GDS_RunScene @0x4de9d)");
                     StringAssert.Contains("hud down", dialogs.Moments[0],
                         "and over the location, after the HUD the pop revealed is down again");
                 } finally {
@@ -506,8 +506,8 @@ namespace BakAgain.Tests.PlayMode.World {
         /// </summary>
         /// <remarks>
         /// Codes 5, 6 and 8 set <c>needRefresh = fadeFlag = 1</c> when the inventory screen returns
-        /// (TOWNSCN.C:519-549), and the refresh fades out, repaints the idle picture and the
-        /// description bubble, and fades in (:624-650). The port's navigator pop showed the travel
+        /// (GDS_RunScene @0x4de9d), and the refresh fades out, repaints the idle picture and the
+        /// description bubble, and fades in. The port's navigator pop showed the travel
         /// HUD, because a location is not on its stack: measured at the Rainbow Parrot (t906), one
         /// frame of the HUD over the world, then the bare tavern, then the description wiping in.
         /// </remarks>
@@ -549,7 +549,7 @@ namespace BakAgain.Tests.PlayMode.World {
                         "the pop lands on the location, not on the travel HUD");
                     Assert.That(dialogs.Moments, Is.EqualTo(new[] { "covered, hud down, before fade-in" }),
                         "the description is drawn once, under the fade, and fades in with the picture "
-                        + "(TOWNSCN.C:624-650)");
+                        + "(GDS_RunScene @0x4de9d)");
                 } finally {
                     player.Hide();
                 }
@@ -559,8 +559,8 @@ namespace BakAgain.Tests.PlayMode.World {
         /// The real navigator cuts, so the location fades the shop in and out itself (TASK-923 item 1).
         /// </summary>
         /// <remarks>
-        /// The inventory screen fades the town out before drawing (CMBINV.C:232, :278); the town's
-        /// refresh fades the inventory out and the town in (TOWNSCN.C:624-650).
+        /// The inventory screen fades the town out before drawing (inventoryScreen_run @0x546f3); the town's
+        /// refresh fades the inventory out and the town in (GDS_RunScene @0x4de9d).
         /// </remarks>
         [UnityTest]
         public IEnumerator TheShopOpensAndClosesUnderTheWorldFadeOnTheRealNavigator() =>
@@ -607,9 +607,9 @@ namespace BakAgain.Tests.PlayMode.World {
             });
 
         /// <summary>
-        /// The mender's screen cuts in and out: the code-16 arm calls modalscreen_inventory_request,
+        /// The mender's screen cuts in and out: the code-16 arm calls modalScreen_runRepairService,
         /// which has no fade, and sets needRefresh without fadeFlag, so the town comes back by the
-        /// unfaded refresh (TOWNSCN.C:562-567, :624-650; MODALSCR.C:503-535). The port faded it both
+        /// unfaded refresh (GDS_RunScene @0x4de9d; the original's modalScreen_runRepairService @0x4f9c0). The port faded it both
         /// ways like a shop (TASK-1111 row 2).
         /// </summary>
         [UnityTest]
@@ -672,7 +672,7 @@ namespace BakAgain.Tests.PlayMode.World {
         /// </summary>
         /// <remarks>
         /// After the service loop the arm's <c>needRefresh = 1</c> runs the unfaded refresh: the idle
-        /// picture and the description bubble are painted and presented once (TOWNSCN.C:624-650), so
+        /// picture and the description bubble are painted and presented once (GDS_RunScene @0x4de9d), so
         /// the farewell page is on screen until both are. Measured at Malac's Cross (t917 SAVE02):
         /// the port took the page down and wiped the description in over the bare chapel.
         /// </remarks>
@@ -705,7 +705,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
                     Assert.That(dialogs.Moments, Is.EqualTo(new[] { "frozen, hud down" }),
                         "the description is drawn under a still of the last page and appears with the "
-                        + "picture in one change (TOWNSCN.C:624-650)");
+                        + "picture in one change (GDS_RunScene @0x4de9d)");
                 } finally {
                     player.Hide();
                 }
@@ -728,10 +728,10 @@ namespace BakAgain.Tests.PlayMode.World {
         /// The inn's panel comes and goes under fades, with the location's sign off it (TASK-923 item 2).
         /// </summary>
         /// <remarks>
-        /// <c>modalscreen_rest_until_time</c> fades the location out before drawing the panel and
-        /// fades the panel out when it ends (MODALSCR.C:724-737, :830-835); code 7 then sets
-        /// <c>needRefresh = fadeFlag = 1</c> (TOWNSCN.C:550-559) and the refresh fades the tavern in
-        /// with its description (:624-650). Measured at the Rainbow Parrot's inn (t906): the port
+        /// <c>UI_RestUntilTime</c> fades the location out before drawing the panel and
+        /// fades the panel out when it ends (UI_RestUntilTime @0x4ff5c); code 7 then sets
+        /// <c>needRefresh = fadeFlag = 1</c> (GDS_RunScene @0x4de9d) and the refresh fades the tavern in
+        /// with its description. Measured at the Rainbow Parrot's inn (t906): the port
         /// kept "Rainbow Parrot Inn" over the panel and cut back to the tavern.
         /// </remarks>
         [UnityTest]
@@ -794,9 +794,9 @@ namespace BakAgain.Tests.PlayMode.World {
         [UnityTest]
         public IEnumerator TheInnkeepersLineFadesOutWithTheTavern() =>
             UniTask.ToCoroutine(async () => {
-                // TASK-1111 row 6: the hotspot line is left drawn (DIALOG.C:1492-1500) and the inn's
-                // fade-out takes the page and the picture together (TOWNSCN.C:550-557 ->
-                // MODALSCR.C:724). The port cleared the page before the fade began.
+                // TASK-1111 row 6: the hotspot line is left drawn (ExecuteDialog @0x494bb) and the inn's
+                // fade-out takes the page and the picture together (GDS_RunScene @0x4de9d ->
+                // the original's UI_RestUntilTime @0x4ff5c). The port cleared the page before the fade began.
                 InGameScreen hud = TravelHud();
                 var fade = new RecordingFade();
                 var dialogs = new InnkeeperSpeaks(fade);
@@ -834,9 +834,9 @@ namespace BakAgain.Tests.PlayMode.World {
         /// (TASK-923 item 3).
         /// </summary>
         /// <remarks>
-        /// In a scene the priest's reply is <c>dialog_play_record(.., 0)</c> (CHARSCRN.C:449-452),
-        /// which leaves its page drawn (DIALOG.C:1492-1500), and the service loop's next
-        /// <c>dialog_play_record</c> (TOWNSCN.C:597) boxes the menu page out over it: one page to the
+        /// In a scene the priest's reply is <c>ExecuteDialog(.., 0)</c> (charScreen_runTempleHealMenu @0x5877e),
+        /// which leaves its page drawn (ExecuteDialog @0x494bb), and the service loop's next
+        /// <c>ExecuteDialog</c> (GDS_RunScene @0x4de9d) boxes the menu page out over it: one page to the
         /// next. The port removed the reply's panel before the menu's full-screen wipe, so the wipe
         /// opened over the bare chapel (Malac's Cross, t917 SAVE02).
         /// </remarks>
@@ -937,9 +937,9 @@ namespace BakAgain.Tests.PlayMode.World {
         /// the travel HUD back meanwhile (TASK-917).
         /// </summary>
         /// <remarks>
-        /// The original's world loop does not run while <c>townscene_main_loop</c> does: the move a
+        /// The original's world loop does not run while <c>GDS_RunScene</c> does: the move a
         /// temple teleport queues is made by the world loop's next pass after the scene returns
-        /// (WORLDLP.C:94-95). The port's pump runs every frame the travel HUD is visible, and a
+        /// (MainGameLoop @0x6c1da). The port's pump runs every frame the travel HUD is visible, and a
         /// screen raised over a location brings the HUD back when it pops. Measured in the Temple of
         /// Ishap after a teleport from Malac's Cross: declining a second teleport popped the map,
         /// the pump took the first teleport's still-queued move, and the zone was rebuilt under the
@@ -1136,9 +1136,9 @@ namespace BakAgain.Tests.PlayMode.World {
         /// </summary>
         /// <remarks>
         /// The town returns into the world loop's dispatch pass, which charges the step there and
-        /// then (WORLDLP.C:191-198). Only the NEXT pass sees the queued record and moves the party
-        /// (:94-95, modalscreen_pending_scene_trans), and its answer raises the one fade-out /
-        /// repaint / fade-in (:102-139), so the destination is what fades in. The port faded the
+        /// then (MainGameLoop @0x6c1da). Only the NEXT pass sees the queued record and moves the party
+        /// (ProcessTeleportation), and its answer raises the one fade-out /
+        /// repaint / fade-in, so the destination is what fades in. The port faded the
         /// old position in, then moved, and charged the step after the move.
         /// </remarks>
         [UnityTest]
@@ -1176,11 +1176,11 @@ namespace BakAgain.Tests.PlayMode.World {
                     await UniTask.Yield();
 
                     Assert.That(flow.At.Value.Ticks, Is.EqualTo(before + TownGateStepTests.TicksPerLargeStep),
-                        "the step is charged before the teleport moves the party (WORLDLP.C:191-198, then :94-95)");
+                        "the step is charged before the teleport moves the party (MainGameLoop @0x6c1da,)");
                     Assert.That(flow.At.Value.Covered, Is.True,
                         "the party moves while the town's fade-out still covers the screen");
                     Assert.That(fade.Events, Is.EqualTo(new[] { "out", "covered", "in" }),
-                        "one fade: out of the town and in on the destination (WORLDLP.C:102-139)");
+                        "one fade: out of the town and in on the destination (MainGameLoop @0x6c1da)");
                     Assert.That(rig.Clock.Ticks, Is.EqualTo(before + TownGateStepTests.TicksPerLargeStep),
                         "and the step is charged once");
                 } finally {

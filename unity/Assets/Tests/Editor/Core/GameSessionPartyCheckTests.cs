@@ -8,7 +8,7 @@ namespace BakAgain.Tests.Editor.Core {
 
     /// <summary>
     /// The dialog party checks — global keys 40001..40013, which
-    /// <c>evtcond_range_d_read_handler</c> answers one bespoke query at a time (EVTCOND.C:80-170).
+    /// <c>dialog_evaluatePartyCondition</c> answers one bespoke query at a time (@0x40b39).
     /// </summary>
     /// <remarks>
     /// <b>These are not a range test, whatever the shared key range suggests.</b> Check 3 counts
@@ -24,7 +24,7 @@ namespace BakAgain.Tests.Editor.Core {
         private const byte SpoiledRations = 0x4a;
         private const byte Helmet = 0x31;
 
-        // The coordinates EVTCOND.C hard-codes. Repeated here deliberately: a test that read them
+        // The coordinates the original game hard-codes. Repeated here deliberately: a test that read them
         // from the constants it is checking would pass with both wrong.
         private static readonly (int Zone, int X, int Y)[] PoisonStashes = {
             (5, 0x16b2fb, 0x111547), (5, 0x16b2fb, 0x110f20), (5, 0x16b33a, 0x11083c),
@@ -87,7 +87,7 @@ namespace BakAgain.Tests.Editor.Core {
             return session;
         }
 
-        // Check 6 (EVTCOND.C:120): Owyn's staff and Gorath's sword, both EQUIPPED. It is what
+        // Check 6 (dialog_evaluatePartyCondition @0x40b39): Owyn's staff and Gorath's sword, both EQUIPPED. It is what
         // chapter 4's Sar-Sargoth doors forbid on; with no case the party was walled in for good.
         [Test]
         public void Check6_WantsOwynsStaffAndGorathsSwordInHand() {
@@ -119,7 +119,7 @@ namespace BakAgain.Tests.Editor.Core {
 
         [Test]
         public void Check3_CountsSlotsAboveTheConditionFloor_AndWantsMoreThanFive() {
-            // `count_out > 5`, and count_out is one per SLOT at condition >= 0x46 (EVTCOND.C:42).
+            // `count_out > 5`, and count_out is one per SLOT at condition >= 0x46 (party_surveyArmourAndOptionallyRepair @0x40a60).
             GameSession six = World(Pack(
                 (KingdomArmour, 70), (KingdomArmour, 100), (KingdomArmour, 70),
                 (KingdomArmour, 99), (KingdomArmour, 80), (KingdomArmour, 70)));

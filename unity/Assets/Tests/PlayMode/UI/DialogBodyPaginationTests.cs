@@ -14,9 +14,9 @@ namespace BakAgain.Tests.PlayMode.UI {
     /// <summary>
     /// THE FENCE for long dialog records: the original PAGES them, it does not clip them.
     ///
-    /// <para><c>dialog_render_text_with_tokens(record, text, fg, x, y, scroll_start)</c> draws from
+    /// <para><c>RenderDialogText(record, text, fg, x, y, scroll_start)</c> draws from
     /// line <c>scroll_start</c>, as many as fit, and leaves <c>g_wTextWrapLinesDrawn</c> /
-    /// <c>g_wTextWrapLinesRemaining</c> behind; the play loop (DIALOG.C:1361-1384) then does
+    /// <c>g_wTextWrapLinesRemaining</c> behind; the play loop (ExecuteDialog @0x494bb) then does
     /// <c>i += drawn</c> and re-renders while any remain. Until 2026-09-12 the port laid every line
     /// out and let the panel's <c>overflow: hidden</c> cut the tail off, so the last sentence of a
     /// long record simply never appeared (TASK-389).</para>
@@ -146,7 +146,7 @@ namespace BakAgain.Tests.PlayMode.UI {
             yield return null;
 
             // Row 2 is VGA (13, 11, 294, 101) with 3-row insets top and bottom, so the original
-            // lays the text out in 95 rows, and TEXTWRAP.C's "pitch * n - ls <= max_height" fits
+            // lays the text out in 95 rows, and the original game's "pitch * n - ls <= max_height" fits
             // EIGHT lines of 10+1. Measured in the original on this record: page 1 ends at "Now go
             // back the way ya come" — the eighth line — and page 2 carries the rest.
             //

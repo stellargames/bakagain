@@ -9,7 +9,7 @@ namespace BakAgain.Tests.Editor.Core {
 
     /// <summary>
     /// A line's "after" sound (op 12, pass 3) plays when its page is dismissed, not while it is
-    /// resolved: DIALOG.C:1445 runs pass 3 after the wait. The port played it before the page was
+    /// resolved: the original's ExecuteDialog @0x494bb runs pass 3 after the wait. The port played it before the page was
     /// drawn (TASK-1113 row 3; 53 shipped, e.g. DIAL_Z20 @39196).
     /// </summary>
     public class DialogAfterPageAudioTests {

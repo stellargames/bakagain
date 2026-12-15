@@ -7,7 +7,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
     /// <summary>
     /// The hotspot activate pass — docs/specs/collision-system.md §3.2-§3.4.1 and acceptance
-    /// criteria 7, 8, 21b, 21c. Faithful to canassa <c>hotspotevt_activate_at_player</c>.
+    /// criteria 7, 8, 21b, 21c. Faithful to the original's <c>dispatchTriggers_phase1</c>.
     /// </summary>
     public class HotspotActivatorTests {
         private sealed class FakeHost : IHotspotHost {
@@ -259,7 +259,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             Assert.IsFalse(new HotspotActivator(host).ActivateAt(list, 5, 5, new List<int>()));
         }
 
-        // hotspotevt_dispatch_at_point filters on wKind INSIDE the table walk (HOTSPOT.C:228), so the
+        // hotspot_dispatchTypeAtPoint filters on wKind INSIDE the table walk (@0x73c46), so the
         // done/tried flags stay keyed by the tile table's index. The tunnel path used to pass a
         // Zone-only list: the Diviner's Halls stairs (Zone 38, table index 4) read index 0's done
         // flag -- a Comb already fought -- and never offered the way out.

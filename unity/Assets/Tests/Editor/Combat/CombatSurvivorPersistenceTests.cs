@@ -9,8 +9,8 @@ namespace BakAgain.Tests.Editor.Combat {
 
     /// <summary>
     /// A fight's BODIES stay where the fight left them — <c>combat_actor_deploy_encounter</c>
-    /// (CACTOR.C:343). It walks <c>g_active_combatants</c>, which holds only the dead
-    /// (CACTOR.C:152-156, COMBAT.C:227), so a survivor is never written (TASK-534 corrected TASK-239).
+    /// (combat_actor_deploy_encounter @0x5c845). It walks <c>g_active_combatants</c>, which holds only the dead
+    /// (combat_actor_place_on_free_tile @0x5c3f4, the original's handleActorDeath @0x5f5f6), so a survivor is never written (TASK-534 corrected TASK-239).
     /// </summary>
     /// <remarks>
     /// <b>These assert the SAVE's block, not the combatant.</b> Sibling to
@@ -91,7 +91,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void THEPOSEIsAnOffsetFromThePartysTile_NotAWorldPosition() {
-            // *** THE TEST THIS FILE EXISTS FOR. *** combatgrid_tile_to_world_rotated ends by
+            // *** THE TEST THIS FILE EXISTS FOR. *** arena_cellToWorldOffset ends by
             // subtracting (camera / 64000) * 64000, and EncounterActorPlacement adds the party
             // tile's origin back when it reads. Storing an absolute position passes every smoke
             // test in tile 0 and puts survivors a whole tile out everywhere else.

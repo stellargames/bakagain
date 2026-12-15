@@ -13,7 +13,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
     /// During a fight the pack stays on whoever is acting.
     /// </summary>
     /// <remarks>
-    /// <c>CMBINV.C:344</c> gates the portrait-switch arm on
+    /// The original's <c>inventoryScreen_run</c> @0x546f3 gates the portrait-switch arm on
     /// <c>(target != memberIdx) &amp;&amp; (g_wInCombatMode == 0)</c>, so the original refuses it
     /// outright mid-combat. The port had no combat gate, so a player could open the acting
     /// character's pack and then rummage through anyone's (TASK-592).

@@ -83,8 +83,8 @@ namespace BakAgain.Tests.Editor.Combat {
 
             Assert.IsNotNull(summon);
             // *** IT FIGHTS FOR THE PARTY. *** This asserted Enemies until 2026-08-31 and pinned
-            // the defect: cspell_summon_monster uses combat_actor_party_add, and A is the party's
-            // side (COMBAT.C:125-130 / CBENC.C:908 / the index-100 split). See TASK-268.
+            // the defect: combat_summon_creature uses combat_actor_slot_append, and A is the party's
+            // side (combat_arena_mode_enter @0x5f2c0 / the original's IsActorInActorTable @0x644cd / the index-100 split). See TASK-268.
             Assert.Contains(summon, runtime.Encounter.Party);
             Assert.IsFalse(runtime.Encounter.Enemies.Contains(summon));
             Assert.IsFalse(summon.IsPartyMember,
@@ -313,9 +313,9 @@ namespace BakAgain.Tests.Editor.Combat {
         /// <remarks>
         /// <b>Found 2026-09-14: casting one was free.</b> The player's kind-6 cast armed a placement and
         /// the click went straight to <see cref="CombatRuntime.Summon"/>, never through the cast
-        /// resolution that bills the caster. In the original <c>cspell_summon_monster</c> is called
-        /// from inside <c>cspell_resolve_cast</c> (CSPELL.C:1329), whose tail bills the caster for
-        /// kinds 5, 6 and 8 (CSPELL.C:1536). The item path stays unbilled — its cost was the item.
+        /// resolution that bills the caster. In the original <c>combat_summon_creature</c> is called
+        /// from inside <c>Cast_Spell</c> (@0x6850c), whose tail bills the caster for
+        /// kinds 5, 6 and 8 (Cast_Spell @0x6850c). The item path stays unbilled — its cost was the item.
         /// </remarks>
         [Test]
         public void ASummonSPELLBillsTheCaster_whileTheItemPathDoesNot() {
@@ -354,7 +354,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         /// <summary>Dannon's Delusions' decoy: a helpless copy that expires with its spell.</summary>
         /// <remarks>
-        /// <c>cspell_summon_actor</c>: 1 health, 1 stamina, speed 0, ready, with a Dannon's Delusions
+        /// <c>combat_summon_decoy</c>: 1 health, 1 stamina, speed 0, ready, with a Dannon's Delusions
         /// slot lasting the cast's magnitude. The slot is what stops it acting, and the status tick
         /// removes it on expiry — clearing its tile, leaving no corpse.
         /// </remarks>
@@ -404,8 +404,8 @@ namespace BakAgain.Tests.Editor.Combat {
             // *** FOUND BY DRIVING THE HORN OF ALGON KOKOON IN A LIVE FIGHT. *** Its one use is two
             // placements, and without the grid being marked both conjured creatures landed on the
             // same cell with nothing refusing the second click — SummonPlacement.Accepts asks the
-            // grid, and the grid had not been told. cspell_summon_monster ends with
-            // combatgrid_tile_set_word for exactly this reason.
+            // grid, and the grid had not been told. combat_summon_creature ends with
+            // place_on_combat_grid for exactly this reason.
             CombatRuntime runtime = Runtime((Conjured, Template(Conjured)));
 
             Assert.IsTrue(GameData.Resources.Combat.SummonPlacement.Accepts(runtime.Grid, 3, 4),

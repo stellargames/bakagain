@@ -9,7 +9,7 @@ namespace BakAgain.Tests.Editor.Combat {
     using NUnit.Framework;
 
     /// <summary>
-    /// A killed encounter actor stays killed — the write <c>combat_arena_actor_die</c> ends with,
+    /// A killed encounter actor stays killed — the write <c>handleActorDeath</c> ends with,
     /// which had no caller on our side at all.
     /// </summary>
     /// <remarks>
@@ -111,7 +111,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void AFightWithNoKnownRecordWritesNothing() {
-            // rgnenc_persist_actor_removed scans the chunk's record-id list and returns without
+            // rgnEnc_clearSlotObject scans the chunk's record-id list and returns without
             // writing when the id is absent — the sixth encounter in a chunk has no slot. Writing
             // one anyway would stamp "gone" onto a real encounter's actors.
             (CombatRuntime runtime, GameSession session, Combatant member, Combatant monster) =

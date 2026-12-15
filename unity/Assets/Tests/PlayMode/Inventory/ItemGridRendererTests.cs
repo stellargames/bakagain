@@ -707,7 +707,7 @@ namespace BakAgain.Tests.PlayMode.Inventory {
         [Test]
         public void Faithful_AFullGrid_DoesNotScroll_AndKeepsItsCells() {
             // The control for TASK-66: shipped data fills at most the 7x4 loot and the 5x4 pack (the
-            // room rule, CMBINV.C:624-659), and neither may change by a pixel or grow a strip.
+            // room rule, the original's canItemFitInContainer @0x551ec), and neither may change by a pixel or grow a strip.
             var loot = new ItemGridRenderer();
             var lootRoot = new VisualElement();
             loot.Render(lootRoot, ContainerOf(28), ObjectsWithSlots(1), resources: null,
@@ -958,7 +958,7 @@ namespace BakAgain.Tests.PlayMode.Inventory {
         /// The session icon cache (task-50, JvE 2026-08-02): every re-render used to release +
         /// re-request each icon from Addressables, re-extracting the BMX from KRONDOR.001 per
         /// member switch / equip / transfer. Faithful shape is the original's own
-        /// <c>invui_inspect_images_load_once</c> / <c>invui_inspect_image_cleanup</c> pair: load
+        /// <c>invUi_loadInspectImagesOnce</c> / <c>invUi_freeInspectImages</c> pair: load
         /// once per screen session, free at exit.
         /// </summary>
         [Test]
@@ -1054,7 +1054,7 @@ namespace BakAgain.Tests.PlayMode.Inventory {
 
             Assert.IsNotNull(qty0, "0x8000-flagged item should always show its stack count");
             Assert.AreEqual("2", qty0.text, "quantity label text should be item.Variable");
-            Assert.IsNull(qty1, "unflagged item shows no number (INVENTOR.C:495 display gates)");
+            Assert.IsNull(qty1, "unflagged item shows no number (UI_DrawInventory @0x5674d display gates)");
         }
 
         // Cells are wired via the UI Toolkit Clickable manipulator (matching the project's

@@ -17,7 +17,7 @@ namespace BakAgain.Tests.PlayMode.UI {
     /// <remarks>
     /// The click repaints the ring first, so the NEW letter is already drawn at rest under the roll.
     /// The original redraws the bevelled box every frame before the two letters
-    /// (CIPHER.C:332), so that letter is never seen until the roll lands on it. The port's roll
+    /// (cipher_drawColumnLetter @0x7934a), so that letter is never seen until the roll lands on it. The port's roll
     /// window had no box of its own, and the finished letter showed through it from the click.
     /// </remarks>
     public class CipherRollCoversTheColumnTests {

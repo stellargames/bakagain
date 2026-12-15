@@ -14,12 +14,12 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
     /// <summary>
     /// An item that its own use spends still makes its use sound (forum p=50: the scroll, the Herbal
     /// Pack, the last Aventurine). The original plays <c>wUse_sfx</c> from the record it already holds
-    /// and only then removes the item (ITEMUSE.C:491-494); the port looked the sound up in the slot
+    /// and only then removes the item (Use_Item @0x58cbd); the port looked the sound up in the slot
     /// after the use, where the next item had moved up.
     /// </summary>
     public class ItemUseCueTests {
         private const int LightBowstringId = 77, LightCrossbowId = 30, BowstringCue = 22;
-        private const int ShopCue = 0x3c; // BUY: the shop's item flight, INVENTOR.C:565
+        private const int ShopCue = 0x3c; // BUY: the shop's item flight, the original's invUi_animateItemFlight @0x56e7f
 
         private readonly List<int> _cues = new();
         private GameObject _go;
@@ -40,8 +40,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         /// <summary>
         /// A purchase sounds (forum p=50, "no coin noises"). The original's buy is the ordinary drop
-        /// on a portrait, whose item flight plays BUY when the other side is a shop (INVENTOR.C:565,
-        /// :754).
+        /// on a portrait, whose item flight plays BUY when the other side is a shop (invUi_animateItemFlight @0x56e7f).
         /// </summary>
         [Test]
         public void ABuyPlaysTheShopSound() {
@@ -66,7 +65,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         /// <summary>
         /// A drink at the counter gulps its record's sound with its repeats (Ale: 64, two more —
-        /// three gulps), before the effect (SHOP.C:147-153). The port played it once, through a
+        /// three gulps), before the effect (BuyItem @0x5b6d2). The port played it once, through a
         /// path no cue log saw (TASK-1097).
         /// </summary>
         [Test]
@@ -94,13 +93,13 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
             Assert.AreEqual(Cysharp.Threading.Tasks.UniTaskStatus.Succeeded, drink.Status, "control: the drink ends at once");
             Assert.AreEqual(995, session.PartyGold, "control: it was paid for and drunk");
             // ...and then, as any purchase, BUY 0x3c with the item's flight (purchased = 1 ->
-            // transfer, INVENTOR.C:752-755, :565). The port stopped at the gulps.
+            // transfer, the original's invui_handleItemDrag @0x57063). The port stopped at the gulps.
             Assert.That(_cues, Is.EqualTo(new[] { 64, ShopCue }));
         }
 
         /// <summary>
         /// Equipping by a drop on the paperdoll goes through Use_Item, whose equip arm falls through
-        /// to the use sound (ITEMUSE.C:158-165 -> 490-492). No shipped weapon or armour carries one,
+        /// to the use sound (Use_Item @0x58cbd -> 490-492). No shipped weapon or armour carries one,
         /// so only modded data hears it (TASK-1129 row 15).
         /// </summary>
         [Test]
@@ -130,7 +129,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         /// <summary>
         /// No room, no price: the original checks the buyer's room before it names one and
-        /// refuses with 0x1b7748 at Var 0 = 0 (SHOP.C:128-131). The port quoted the price first and
+        /// refuses with 0x1b7748 at Var 0 = 0 (BuyItem @0x5b6d2). The port quoted the price first and
         /// only refused after the offer was accepted (TASK-1093).
         /// </summary>
         [Test]
@@ -156,7 +155,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
         /// <summary>
         /// TASK-1152 row 6: an item the shopkeeper has made unavailable (a haggle gone wrong writes -1
         /// into the price list) is refused before the room check, and silently: BuyItem returns 0 at
-        /// SHOP.C:117-119, ahead of the no-room line at :128-132, and the drag shows nothing for it.
+        /// The original's BuyItem @0x5b6d2, ahead of the no-room line, and the drag shows nothing for it.
         /// </summary>
         [Test]
         public void AnUnavailableItemOnAFullBuyerSaysNothing() {

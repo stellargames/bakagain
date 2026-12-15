@@ -12,9 +12,9 @@ namespace BakAgain.Tests.UI {
     /// reading, because a class with no rule behind it and a class with one look identical in code.
     /// </summary>
     /// <remarks>
-    /// <b>The original builds it as widget type 8</b>, which shares <c>widget_draw_text_button</c>
+    /// <b>The original builds it as widget type 8</b>, which shares <c>menu_type_6_8</c>
     /// with type 6 and differs only in the UNPRESSED branch: text pen <c>0x0a</c> becomes pen
-    /// <c>1</c> and the drop shadow is dropped (WIDGET.C:373-376). Same chrome, same fill, same
+    /// <c>1</c> and the drop shadow is dropped (menu_type_6_8 @0x2bb99). Same chrome, same fill, same
     /// edges — and the pressed branch does not read the type at all, which is why an asked topic
     /// still presses.
     ///

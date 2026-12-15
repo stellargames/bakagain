@@ -121,7 +121,7 @@ namespace BakAgain.Tests.Editor.Core {
         public void ResolvingAnEncounterAsksTheWORLDToSettleIt_notJustTheFlag() {
             // *** THREE OPERATIONS, AND THE FLAG IS ONLY THE FIRST. *** This test asserted that the
             // executor wrote ENCOUNTER_FOUGHT(id) itself, which was one third of
-            // rgnenc_mark_defended: the original also stops every roaming actor in the record and
+            // rgnEnc_roamingSlotsToPlaced: the original also stops every roaming actor in the record and
             // kills every still-living actor on its roster. A flag-only resolve leaves the monsters
             // standing on the map after the conversation that settled them, so the whole operation
             // is the world's and the dialog asks for it. Shipped ids: 343 and 645.
@@ -184,7 +184,7 @@ namespace BakAgain.Tests.Editor.Core {
         [Test]
         public void ExpireTimers_TICKSTheEntryOutRatherThanJustZeroingIt() {
             // Zeroing alone leaves a dead entry in the pool holding its effect on until the clock
-            // next moves. The original's case 13 zeroes AND calls timerpool_tick(0); this is that
+            // next moves. The original's case 13 zeroes AND calls TickExpiryTimers(0); this is that
             // second half, and it is what actually removes the entry.
             var clock = new GameClock(_session);
             clock.ScheduleTimer(TimerType.Light, 0, 5000);
@@ -306,7 +306,7 @@ namespace BakAgain.Tests.Editor.Core {
         public void BoostingASkillUsesTheEVENTActor_notTheSpeaker() {
             // *** nEvtArgActor0, not the slot table. *** The member is named "PrimarySpeaker" and
             // that is not what the original reads: the actor comes from whatever last picked one out
-            // of the party — for barding, the performer stat_party_find_extreme chose. Resolving a
+            // of the party — for barding, the performer getHighestValueInParty chose. Resolving a
             // speaker instead boosts a different character whenever the two differ.
             _session.SetActorStatsForTest(3, StatsWithBarding(40));
             _session.EventActor = 3;
@@ -333,7 +333,7 @@ namespace BakAgain.Tests.Editor.Core {
         /// <summary>A dialog raising a party-wide skill goes through the real engine.</summary>
         /// <remarks>
         /// `Type` is the change MODE, not a kind of attribute — the high byte of the op's first
-        /// word, straight into stat_combatant_modify's mode argument. All 80 shipped instances
+        /// word, straight into ChangeAttributeValue's mode argument. All 80 shipped instances
         /// carry 0, so hardcoding Absolute would look right until a mod authored anything else.
         /// </remarks>
         [Test]
@@ -345,7 +345,7 @@ namespace BakAgain.Tests.Editor.Core {
                 Actions = { new ChangeAttributeAction {
                     Target = 1, Attribute = ActorAttribute.Barding,
                     // 2560 = ten points: the amount is in 256ths, like every delta that
-                    // reaches stat_combatant_modify. Every shipped value is a multiple of 256.
+                    // reaches ChangeAttributeValue. Every shipped value is a multiple of 256.
                     MinimumAmount = 2560, MaximumAmount = 2560, Type = 0,
                 } },
             });
@@ -387,7 +387,7 @@ namespace BakAgain.Tests.Editor.Core {
         /// ApplyCondition ADDS to the rank rather than setting it.
         /// </summary>
         /// <remarks>
-        /// stat_combatant_apply_condition reads the current rank, adds, and clamps to 0..100 — so a
+        /// UpdateActorCondition reads the current rank, adds, and clamps to 0..100 — so a
         /// dialog can deepen a poison the party already has, or take some off with a negative
         /// amount. Setting would erase whatever the world had already done to them, and a test that
         /// only checked "is poisoned afterwards" would pass either way.

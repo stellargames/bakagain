@@ -10,7 +10,7 @@ namespace BakAgain.Tests.Editor.Core {
     /// <summary>
     /// Which save directories Restore and Save list (TASK-948). Classic is the original's rule: one
     /// directory per <c>.G##</c> number 1..20, sorted by number, the first one found winning
-    /// (MAINMENU.C:1626-1660, :1713-1731). Enhanced lists every directory, by number and then name.
+    /// (saveMenu_enumerateSlotDirs @0x6fffe and saveMenu_parseSlotFilename @0x70074). Enhanced lists every directory, by number and then name.
     /// Runs against a scratch folder, never the player's Saves.
     /// </summary>
     public class SaveDirectoryListingTests {
@@ -55,7 +55,7 @@ namespace BakAgain.Tests.Editor.Core {
             Assert.That(await Listed(), Is.EqualTo("OLD/0 ARENA/1 BOB/1 DIR/1 ZETA/2 LAMUT/3 BIG/21"));
         }
 
-        // MAINMENU.C:920-938: the typed name is matched against the LISTED labels only, so the name of
+        // The original's dialog_SaveGame @0x6e7e8: the typed name is matched against the LISTED labels only, so the name of
         // a hidden duplicate matches nothing and the game makes <name>.G<next free number>.
         [Test]
         public async Task Classic_SaveToAHiddenDuplicateName_MakesANewDirectoryAtTheNextFreeNumber() {

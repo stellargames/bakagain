@@ -23,7 +23,7 @@ namespace BakAgain.Tests.UI.InGame {
     }
 
     // The original never draws the compass in a fight (the arena loads cframe.scx and does not call
-    // uiwidget_compass_draw), so the travel HUD hides it while one is on.
+    // drawCompass), so the travel HUD hides it while one is on.
     public class CompassViewVisibilityTests {
         [Test]
         public void HidingThenShowing_TogglesTheWindow() {

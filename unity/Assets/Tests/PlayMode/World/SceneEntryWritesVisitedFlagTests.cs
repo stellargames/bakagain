@@ -10,12 +10,12 @@ namespace BakAgain.Tests.PlayMode.World {
     /// Entering a scene records the visit, through the method the scene loader calls.
     /// </summary>
     /// <remarks>
-    /// <c>TOWNSCN.C</c>:364-367 writes it in the entry block that also starts the scene music:
+    /// The original game writes it in the entry block that also starts the scene music:
     /// <code>
     /// if ((g_pCurrentTownScene->wFlags &amp; 0x80) != 0)
-    ///     gstate_event_write(TOWN_VISITED(g_pCurrentTownScene->wFlags &amp; 0x7f), 1);
+    ///     SetValue(TOWN_VISITED(g_pCurrentTownScene->wFlags &amp; 0x7f), 1);
     /// </code>
-    /// with <c>#define TOWN_VISITED(idx) ((idx) + 6480)</c> (GSTATE.H:79), which is our
+    /// with <c>#define TOWN_VISITED(idx) ((idx) + 6480)</c>, which is our
     /// <see cref="TeleportMenu.VisitedFlagFor"/>. Nothing in the port wrote it, so no temple ever
     /// became a teleport destination and the rift map refused for ever. TASK-561.
     ///

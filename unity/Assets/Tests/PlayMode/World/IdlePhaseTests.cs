@@ -8,8 +8,8 @@ namespace BakAgain.Tests.PlayMode.World {
 
     /// <summary>
     /// TASK-1168: the original starts each creature's idle at a random phase -- frame + RND(3) and a random tick counter
-    /// (combat_actor_anim_rand_phase, CACTOR.C:1921-1940, from COMBAT.C:136-147) -- and restarts the idle at the bottom of
-    /// every ping-pong, which puts the 7-tick first delay back on that frame (CACTOR.C:868-871 -> anim_play, loop_count 7).
+    /// (combat_actor_anim_rand_phase, @0x5ee32, from the original's combat_arena_mode_enter @0x5f2c0) -- and restarts the idle at the bottom of
+    /// every ping-pong, which puts the 7-tick first delay back on that frame (advanceCreatureAnimationFrame @0x5d37a -> anim_play, loop_count 7).
     /// The port started every creature in lockstep and used the first delay once.
     /// </summary>
     public class IdlePhaseTests {

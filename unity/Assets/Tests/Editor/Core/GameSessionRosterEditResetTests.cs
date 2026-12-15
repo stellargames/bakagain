@@ -49,8 +49,8 @@ namespace BakAgain.Tests.Editor.Core {
         /// <summary>
         /// The combat-table half of the same leak (TASK-1190): a kill's CAF_DEAD record staged before
         /// a load was written into the loaded timeline's next save, marking enemies dead that it never
-        /// fought. The original cannot: <c>savegame_read</c> (SAVEGAME.C:78) copies the whole body over
-        /// TEMP.GAM, where the fight wrote those records (CBENC.C:127).
+        /// fought. The original cannot: <c>CopyGameToTempGam</c> (@0x41dae) copies the whole body over
+        /// TEMP.GAM, where the fight wrote those records (SaveEncounterNpcsToTempGam @0x63265).
         /// </summary>
         [Test]
         public void ALoadDiscardsCombatRecordsStagedAgainstThePreviousSave() {

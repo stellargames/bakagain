@@ -15,8 +15,8 @@ namespace BakAgain.Tests.PlayMode.World {
 
     /// <summary>
     /// A step the activate pass turns back is put back BEFORE anything it queued runs: the original's
-    /// pass only marks events pending, WORLDMOV.C:141 restores the position, and the fight, trap or
-    /// speech runs from the main loop afterwards (WORLDLP.C:191). The port ran them on the forward
+    /// pass only marks events pending, the original's MoveParty_impl @0x71902 restores the position, and the fight, trap or
+    /// speech runs from the main loop afterwards (MainGameLoop @0x6c1da). The port ran them on the forward
     /// cell and rolled back after (TASK-1218). Drives the real PartyMovement, activator, dispatcher
     /// and HotspotService.
     /// </summary>
@@ -36,7 +36,7 @@ namespace BakAgain.Tests.PlayMode.World {
         }
 
         /// <summary>D4: a step east onto the next chunk, turned back by a block on its first cell. The
-        /// original resyncs after the restore (WORLDMOV.C:135); the port left the new chunk current with
+        /// original resyncs after the restore (MoveParty_impl @0x71902); the port left the new chunk current with
         /// none of its actors placed, and the next step wrote them all Removed.</summary>
         [Test]
         public void ACrossingTurnedBack_LeavesTheOldChunkCurrentAndRedrawsIt() {

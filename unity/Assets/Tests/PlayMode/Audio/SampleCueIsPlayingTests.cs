@@ -10,8 +10,8 @@ namespace BakAgain.Tests.PlayMode.Audio {
     /// <summary>
     /// A digitised sample counts as playing until it ends, so a repeated cue waits for it (forum p=50:
     /// the Armorer's Hammer's three strikes, a sample, sounded as one). The original's
-    /// <c>audio_sfx_play_n_times</c> waits for the driver's channel to free before each repeat
-    /// (AUDIO.C:433-438), whatever the sound is.
+    /// <c>audio_sound_play</c> waits for the driver's channel to free before each repeat
+    /// (audio_sound_play @0x157ff), whatever the sound is.
     /// </summary>
     public class SampleCueIsPlayingTests {
         [UnityTest]

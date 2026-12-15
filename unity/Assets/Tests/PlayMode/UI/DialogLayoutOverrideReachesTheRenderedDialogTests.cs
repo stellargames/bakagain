@@ -95,7 +95,7 @@ namespace BakAgain.Tests.PlayMode.UI {
                         DialogManager manager = Wire(host);
 
                         // A bare entry resolves to row 2 — bordered, so it builds chrome. Moved off row 2's own column,
-                        // where the original draws no frame (DIALOG.C:346-357, TASK-735).
+                        // where the original draws no frame (dialog_DrawChrome @0x48632, TASK-735).
                         await manager.DisplayEntry(FramedEntry());
 
                         VisualElement panel =

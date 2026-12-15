@@ -4,7 +4,7 @@ namespace BakAgain.Tests.World {
     using System.Collections.Generic;
 
     /// <summary>
-    /// Road following (WORLDMOV.C, spec §3.5). The cases below pin the parts that look like details
+    /// Road following (the original, spec §3.5). The cases below pin the parts that look like details
     /// and are not: diagonals move on both axes rather than by trig, a diagonal probe needs three
     /// samples rather than one, and a second continuation is a fork the party refuses to guess at.
     /// </summary>
@@ -237,7 +237,7 @@ namespace BakAgain.Tests.World {
 
         [Test]
         public void EngagingSAMPLESTHECELLCENTRE_NotWhereThePartyStands() {
-            // TASK-554. `worldmove_prox_find_near_pos` (WORLDMOV.C:634-646) writes the party's own
+            // TASK-554. `worldMove_findFreePositionNear` (@0x72640) writes the party's own
             // cell centre into the position and queries THERE first; the raw position is never
             // asked about. So a party standing anywhere inside a road cell engages, and this fake
             // answers road at the centre ONLY -- if the gate ever samples the raw position again,

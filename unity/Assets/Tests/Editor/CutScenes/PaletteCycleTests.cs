@@ -4,7 +4,7 @@ namespace BakAgain.Tests.Editor.CutScenes {
     using UnityEngine;
 
     /// <summary>
-    /// VGA palette colour-cycling — <c>palette_cycle_tick</c> (SRC/GFX/DRIVER/PALDRV.C) driven by
+    /// VGA palette colour-cycling — <c>palette_cycleTick</c> driven by
     /// TTM opcode 0x2402. The direction is the thing: rotating the wrong way makes water, fire and
     /// torchlight run backwards, which looks plausible enough to ship unnoticed.
     /// </summary>
@@ -42,7 +42,7 @@ namespace BakAgain.Tests.Editor.CutScenes {
 
         [Test]
         public void ANegativeOffsetComesOutAsOneStepTheOtherWay() {
-            // palette_cycle_add normalises it (target = count + target) rather than reversing.
+            // palette_cycleAdd normalises it (target = count + target) rather than reversing.
             Color[] palette = Ramp(5);
 
             CutsceneState.RotateSlice(palette, 0, 4, -1);
@@ -73,7 +73,7 @@ namespace BakAgain.Tests.Editor.CutScenes {
 
         [Test]
         public void TheWindowIsInclusiveAtBothEnds() {
-            // count = end - start + 1, from ttmscript_pal_cycle_band_add.
+            // count = end - start + 1, from ttm_addPaletteCycleBand.
             Color[] palette = Ramp(4);
 
             CutsceneState.RotateSlice(palette, 1, 2, 1);
@@ -94,7 +94,7 @@ namespace BakAgain.Tests.Editor.CutScenes {
 
         [Test]
         public void AWindowOfOneEntryOrNoneIsLeftAlone() {
-            // palette_cycle_add rejects count <= 1.
+            // palette_cycleAdd rejects count <= 1.
             Color[] palette = Ramp(4);
 
             CutsceneState.RotateSlice(palette, 2, 2, 1);

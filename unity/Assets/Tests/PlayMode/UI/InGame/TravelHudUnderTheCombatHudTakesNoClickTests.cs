@@ -19,9 +19,9 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
     /// Disabled, so it takes no pick) a click at canonical (1080,864) reached REQ_MAIN's follow-road
     /// toggle and played its press sound; the portraits and the edges of map, bookmark and options
     /// were reachable the same way. TASK-590 already refuses the actions, but the pick, the hover face
-    /// and the sound still happened. The original never polls REQ_MAIN in a fight (COMBAT.C:118, the
-    /// loop runs menupage_run(g_combat_menu) at :1736), and a click on a gated entry hits nothing
-    /// (MENUPAGE.C:446-458), so there is no sound either.
+    /// and the sound still happened. The original never polls REQ_MAIN in a fight (combat_arena_mode_enter @0x5f2c0, the
+    /// loop runs menu_pollInput(g_combat_menu)), and a click on a gated entry hits nothing
+    /// (menu_resolveHoverAndClick @0x2c97f), so there is no sound either.
     /// </remarks>
     public class TravelHudUnderTheCombatHudTakesNoClickTests {
         // generated/REQ/REQ_MAIN.json, panel at (0,0): name -> (x, y, w, h). The viewport's bottom is the

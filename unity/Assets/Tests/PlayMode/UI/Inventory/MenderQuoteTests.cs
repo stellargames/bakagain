@@ -19,7 +19,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
     /// The mender charges on the QUOTE's own answer, not on a gold test of our own.
     /// </summary>
     /// <remarks>
-    /// <c>MODALSCR.C</c> is <c>dialog_play_record(0x1b7763, 0); if (gstate_event_read(0x104) != 0)
+    /// The original game is <c>ExecuteDialog(0x1b7763, 0); if (GetGlobalValue(0x104) != 0)
     /// { gold -= cost; condition = 100; }</c> — no affordability test in C. Dialog 1800035's accept
     /// branch is flag 260 (= 0x104) and leads to an entry gated on Var 3, whose default arm is
     /// "I seem to be short" and <b>clears flag 260</b>.
@@ -86,8 +86,8 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         [UnityTest]
         public IEnumerator LeavingTheMenderChargesItsHoursBeforeTheScreenCloses() {
-            // TASK-1111 row 3: MODALSCR.C:668-672 advances the clock (and plays whatever event
-            // dialog that raises) before the :674-680 teardown, so a yawn lands over the mender.
+            // TASK-1111 row 3: the original's modalScreen_runRepairService @0x4f9c0 advances the clock (and plays whatever event
+            // dialog that raises) before the teardown, so a yawn lands over the mender.
             _go = new GameObject("MenderUnderTest");
             var document = _go.AddComponent<UIDocument>();
             _panelSettings = BakAgain.Tests.TestSupport.TestPanelSettings.Create();

@@ -7,7 +7,7 @@ namespace BakAgain.Tests.Editor.UI {
     public class DialogOpenWipeTests {
         /// <summary>
         /// A world-click message grows out of the clicked object: the mask's corner lerps from the
-        /// origin to the box's corner while its size grows from 0 (DIALOG.C:762-767; TASK-1113 row 2).
+        /// origin to the box's corner while its size grows from 0 (dialog_AnimateGrowFromOrigin @0x492f4; TASK-1113 row 2).
         /// </summary>
         [Test]
         public void WithAnOriginTheMaskGrowsOutOfThatPoint() {
@@ -32,8 +32,8 @@ namespace BakAgain.Tests.Editor.UI {
         }
 
         /// <summary>
-        /// A line with a speaker never wipes open: DIALOG.C:1060-1067 draws it straight, and only a
-        /// speakerless line reaches the wipe (:1076-1083). The port wiped every NPC line (TASK-1113).
+        /// A line with a speaker never wipes open: the original's ExecuteDialog @0x494bb draws it straight, and only a
+        /// speakerless line reaches the wipe. The port wiped every NPC line (TASK-1113).
         /// </summary>
         [Test]
         public void ALineWithASpeakerDoesNotWipe() {

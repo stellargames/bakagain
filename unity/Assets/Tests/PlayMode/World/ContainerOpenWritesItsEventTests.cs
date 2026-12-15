@@ -19,7 +19,7 @@ namespace BakAgain.Tests.PlayMode.World {
     /// Opening a container writes its game-state event id, through the handler the click uses.
     /// </summary>
     /// <remarks>
-    /// <c>cmbinv_inventory_screen_run</c> (canassa <c>SRC/SCREENS/CMBINV.C</c>) writes the
+    /// <c>inventoryScreen_run</c> writes the
     /// container's <c>wGame_state_event_id</c> as the screen comes up, and that field is our
     /// <see cref="SaveGameContainerEncounterData.GlobalDataKey2"/>. Nothing in the port wrote it, so
     /// six shipped containers never set their story flag — Brother Jeremy withholds Thiful's Bird
@@ -103,7 +103,7 @@ namespace BakAgain.Tests.PlayMode.World {
             await UniTask.Yield();
 
             Assert.AreEqual(1, session.GetGlobalValue(JeremysBoxFlag) ?? 0,
-                "opening the chest writes its wGame_state_event_id, as cmbinv_inventory_screen_run does");
+                "opening the chest writes its wGame_state_event_id, as inventoryScreen_run does");
         });
 
         /// <summary>

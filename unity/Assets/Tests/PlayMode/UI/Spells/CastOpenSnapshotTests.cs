@@ -14,7 +14,7 @@ namespace BakAgain.Tests.PlayMode.UI.Spells {
     /// linear, so in this linear-colour project UI Toolkit encoded them a second time. Measured
     /// 2026-10-22 on the travel view: sky (40,81,93) on screen came up (110,152,162) on the wipe's
     /// curtains, exactly the sRGB encoding of the real value. The original wipes over the travel view
-    /// itself (CSPELL.C:2114-2117 copies the front page).
+    /// itself (Spell_ShowWindowWithWipe @0x699c4 copies the front page).
     /// </remarks>
     [Category("Graphics")] // waits for a rendered frame and reads it back: CI runs these in the job with graphics
     public class CastOpenSnapshotTests {

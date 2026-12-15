@@ -12,8 +12,8 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
     using UnityEngine.UIElements;
 
     /// <summary>
-    /// The paperdoll box's drag-time pulse (task-44; <c>invui_portr_panel_fill_pulsing</c> @0x563D6,
-    /// INVENTOR.C:181 + its call site at 696-703).
+    /// The paperdoll box's drag-time pulse (task-44; <c>invui_pulseEquipPanelBorder</c> @0x563D6,
+    /// The original's invui_pulseEquipPanelBorder @0x563d6 + its call site at 696-703).
     ///
     /// <para>Two things are pinned. The <b>pen</b>: the original computes
     /// <c>phase &gt; 3 ? 0x71 - phase : 0x6B + phase</c> over <c>phase % 6</c>, a triangular
@@ -85,7 +85,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
             UpdateBorder(menu, dragging: true, slot: 0, point: new Vector2(100f, 100f));
 
             Assert.IsNull(Border(fill),
-                "cmbinv_member_can_equip_cat rejects Food, so the pulse gate never arms — the same "
+                "CanEquip rejects Food, so the pulse gate never arms — the same "
                 + "gate that makes the drop a silent snap-back");
         }
 

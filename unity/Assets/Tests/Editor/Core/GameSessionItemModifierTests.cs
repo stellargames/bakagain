@@ -10,8 +10,8 @@ namespace BakAgain.Tests.Editor.Core {
 
     /// <summary>
     /// TASK-510: carrying Weedwalkers (object 0x5a, Stealth +30) must show in the owner's stats, and
-    /// losing them must take it away — <c>stat_actor_recalc_equip_bonuses</c>, which the original runs
-    /// from <c>cmbinv_actor_pickup_item</c> for every item that reaches a party pack.
+    /// losing them must take it away — <c>ApplyAllModifiersFromItemsInInventory</c>, which the original runs
+    /// from <c>pickupItem</c> for every item that reaches a party pack.
     /// </summary>
     public class GameSessionItemModifierTests {
         private const byte Weedwalkers = 0x5a;

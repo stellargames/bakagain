@@ -15,7 +15,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
     /// <summary>
     /// A ration handed to a starving member through the inventory screen is eaten on the spot
-    /// (CMBINV.C:799-805, the receiver): the screen's own transfer path, with the pack mapped back to
+    /// (transferItem @0x5555e, the receiver): the screen's own transfer path, with the pack mapped back to
     /// its member, not only <c>InventoryAcquire.FeedIfStarving</c> in isolation.
     /// </summary>
     public class InventoryFeedsTheStarvingTests {

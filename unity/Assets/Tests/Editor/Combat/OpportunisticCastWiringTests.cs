@@ -4,7 +4,7 @@ namespace BakAgain.Tests.Editor.Combat {
     using NUnit.Framework;
 
     /// <summary>
-    /// The creature-specific spell passes, joined to the resolver — <c>combat_ai_pick_action</c>
+    /// The creature-specific spell passes, joined to the resolver — <c>caster_castKindredSupportSpell</c>
     /// running at the top of every targeted-cast attempt.
     /// </summary>
     /// <remarks>
@@ -77,7 +77,7 @@ namespace BakAgain.Tests.Editor.Combat {
         [Test]
         public void AnOrdinaryCastWithNothingToCastFallsToTheCastersTail() {
             // No catalogue, so the ordinary path picks no spell on any slot: every attempt fails
-            // and the turn ends in combat_ai_take_turn's tail (CBTAI.C:363-381, TASK-844) — it
+            // and the turn ends in monster_chooseSpellcastAction's tail (@0x65e3e, TASK-844) — it
             // used to stop on the first target found and cast nothing.
             CombatEncounter fight = Facing(enemyClass: 2);
             MonsterTurnResolver.Decision d =

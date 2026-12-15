@@ -184,7 +184,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         /// <summary>
         /// In a container (loot) view the original's action 0x16 falls through both residence
-        /// branches (CMBINV.C:358/399) and does nothing — a double-click there neither uses nor
+        /// branches (inventoryScreen_run @0x546f3) and does nothing — a double-click there neither uses nor
         /// deselects. Spec docs/specs/inventory-item-handling.md §3.
         /// </summary>
         [Test]
@@ -203,7 +203,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
         /// <summary>
         /// A press on dead space clears the selection — the original's
         /// `if (focused == 0 && click) { selSlot = -1 }` (0x570B1..0x570CD), where the live entries
-        /// are the chrome hotspots plus one per item (CMBINV.C:60).
+        /// are the chrome hotspots plus one per item (inventoryScreen_buildPage @0x54210).
         /// </summary>
         [Test]
         public void PressOnDeadSpace_ClearsTheSelection() {
@@ -288,8 +288,8 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         /// <summary>
         /// Esc (the Exit accelerator) while an item is examined ends the examine and leaves the screen
-        /// up: the original's examine waits in dialog_poll_arrow_or_button, which takes any key but the
-        /// arrows (DIALOG.C:155-170, INVINSP.C:424). Before this the port left the screen and the
+        /// up: the original's examine waits in PollDialogInput, which takes any key but the
+        /// arrows (PollDialogInput @0x48298, the original's UI_showItem @0x5a778). Before this the port left the screen and the
         /// description stayed on top of the world (forum bug, 2026-11-11).
         /// </summary>
         [Test]
@@ -305,8 +305,8 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         /// <summary>
         /// The examined item is left selected when the examine ends. The right-click made it the
-        /// menu's focused entry (menupage_state_0e84, used at MODALSCR.C:450/587 for the icon's anchor)
-        /// and nothing in invinspect_item_flow moves the focus, so the original shows it outlined red
+        /// menu's focused entry (get_pMenuEntry_word_3E756, used at the original's modalScreen_runShopBuySell @0x4f589 and modalScreen_runRepairService @0x4f9c0 for the icon's anchor)
+        /// and nothing in UI_showItem moves the focus, so the original shows it outlined red
         /// afterwards (TASK-1070, measured in the Crossroads Shop with Esc).
         /// </summary>
         [UnityTest]
@@ -352,8 +352,8 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         /// <summary>
         /// The detail window's keys/bag swap. The original's <c>highlight_slot</c> has three states
-        /// and the icon flag is <c>highlight_slot != -1</c> (INVENTOR.C:339): a selected slot
-        /// (<c>&gt;= 0</c>) and a drag in progress (<c>-2</c>, set at INVENTOR.C:668/753/780) both
+        /// and the icon flag is <c>highlight_slot != -1</c> (UI_DrawInventory @0x5674d): a selected slot
+        /// (<c>&gt;= 0</c>) and a drag in progress (<c>-2</c>, set at the original's invui_handleItemDrag @0x57063) both
         /// show the bag; only <c>-1</c> shows the keys. The drag state was missing, which is why
         /// starting a drag didn't swap the icon (JvE, 2026-07-30).
         /// </summary>
@@ -388,12 +388,12 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         /// <summary>
         /// A drop onto a portrait from a shop shelf keeps the dragged sprite and the target's ring up
-        /// through the price quote: INVENTOR.C:741-743 paints both before cmbinv_actor_transfer_item
+        /// through the price quote: the original's invui_handleItemDrag @0x57063 paints both before transferItem
         /// runs the offer. Measured buying Ale at the Black Sheep (TASK-736).
         /// </summary>
         /// <summary>
         /// A sale holds it too: a drop on the container window paints the dragged sprite before the
-        /// transfer (INVENTOR.C:768-771), and in a shop that transfer asks the sale price, so the
+        /// transfer (invui_handleItemDrag @0x57063), and in a shop that transfer asks the sale price, so the
         /// item hangs where it was dropped through the offer. The port dropped it (TASK-1099 row 15).
         /// </summary>
         [Test]
@@ -412,9 +412,9 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
         }
 
         /// <summary>
-        /// The container window's drag-time border, from the two <c>invui_portrait_panel_draw</c>
+        /// The container window's drag-time border, from the two <c>invUi_drawPortraitPanel</c>
         /// call sites: member view (0x57250) only while hovered — that's the live drop target;
-        /// container view (0x57279, and the redraw at INVENTOR.C:399-400) always.
+        /// container view (0x57279, and the redraw at the original's UI_DrawInventory @0x5674d) always.
         /// </summary>
         [Test]
         public void ContainerBorder_ShowsOnHoverInMemberView_AndAlwaysInContainerView() {
@@ -427,7 +427,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
             Assert.IsTrue(InventoryMenu.ShouldShowContainerBorder(true, false, memberView: false),
                 "container view: the whole drag, wherever the cursor is");
             // The screen REDRAW draws it too — `if (actor->bResidence != RES_PARTY_SLOT)
-            // invui_portrait_panel_draw(-1, 0)` (INVENTOR.C:399-400) — so a shop, chest or corpse
+            // invUi_drawPortraitPanel(-1, 0)` (UI_DrawInventory @0x5674d) — so a shop, chest or corpse
             // shows it with no drag at all. Measured at Romney's Port Exchange, 2026-10-02.
             Assert.IsTrue(InventoryMenu.ShouldShowContainerBorder(false, false, memberView: false),
                 "container view: always, from the redraw");
@@ -546,9 +546,9 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         /// <summary>
         /// A hold that becomes examine has used up its press: nothing of it may arm a later drag.
-        /// In the original the inspect is a blocking loop that any press leaves (INVINSP.C:424-426)
+        /// In the original the inspect is a blocking loop that any press leaves (UI_showItem @0x5a778)
         /// before the icon flies home, and a drag only ever starts from the cell under the cursor at
-        /// that moment (INVENTOR.C:642-650) -- never from a remembered one.
+        /// that moment (invui_handleItemDrag @0x57063) -- never from a remembered one.
         /// </summary>
         /// <remarks>
         /// <b>The phone froze here (TASK-971).</b> A long press opens the examine view and ends the

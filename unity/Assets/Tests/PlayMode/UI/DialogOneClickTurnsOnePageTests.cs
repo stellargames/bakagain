@@ -28,9 +28,9 @@ namespace BakAgain.Tests.PlayMode.UI {
     /// A click reaches a narrative page twice: as the Skip intent the input adapter raises on the
     /// release, and as the release on the page's scrim. Measured on 1300064 (two pages): the Skip
     /// turned the page and the scrim's release, dispatched after the turn, closed the last page in the
-    /// next frame. The original acts on a press made during the wait: <c>dialog_wait_for_acknowledge</c>
-    /// first waits for every button to be up (DIALOG.C:223, <c>dialog_input_wait_release</c>), then for
-    /// a press, then for its release (:239-250), so one click is one page.
+    /// next frame. The original acts on a press made during the wait: <c>WaitForDialogInput</c>
+    /// first waits for every button to be up (WaitForDialogInput @0x483a8, <c>WaitForAnyKeyOrButton</c>), then for
+    /// a press, then for its release, so one click is one page.
     /// </remarks>
     public class DialogOneClickTurnsOnePageTests {
         private const int DialogId = 1300064;
@@ -80,7 +80,7 @@ namespace BakAgain.Tests.PlayMode.UI {
             }
 
             Assert.AreEqual(UniTaskStatus.Pending, showing.Status,
-                "the last page waits for a press of its own (DIALOG.C:223, :239-249)");
+                "the last page waits for a press of its own (WaitForDialogInput @0x483a8)");
 
             // And a click of its own closes it.
             Send<PointerDownEvent>(scrim, EventType.MouseDown);

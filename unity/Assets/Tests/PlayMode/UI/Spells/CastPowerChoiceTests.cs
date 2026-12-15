@@ -16,7 +16,7 @@ namespace BakAgain.Tests.PlayMode.UI.Spells {
 
     /// <summary>
     /// While a power is being chosen the faithful screen reads only the ring and Escape
-    /// (cspell_select_power, CSPELL.C:2056-2083): a portrait click must not hand the cast to someone
+    /// (UI_SelectSpellCost, @0x69718 and gfx_WipeStripesFromCenter_ovr173 @0x69925): a portrait click must not hand the cast to someone
     /// else, whose spells and pool the chosen band was not worked out for, nor switch the school. The
     /// Enhanced screen lets a school click cancel the choice and switch (owner, 2026-10-18).
     /// </summary>
@@ -85,7 +85,7 @@ namespace BakAgain.Tests.PlayMode.UI.Spells {
 
         private const int School5Button = CastMenuSelection.FirstSchoolActionId + 5;
 
-        // The faithful screen: a school button does nothing while the power is chosen (CSPELL.C:2056-2083,
+        // The faithful screen: a school button does nothing while the power is chosen (UI_SelectSpellCost @0x69718 and gfx_WipeStripesFromCenter_ovr173 @0x69925,
         // the power loop reads only the ring and Escape).
         [Test]
         public void FaithfulScreen_ASchoolClickDuringThePowerChoiceIsIgnored() {

@@ -26,7 +26,7 @@ namespace BakAgain.Tests.PlayMode.Audio {
 
         /// <summary>
         /// Opening the cast screen unloads the world's sounds, and the unload stops a voice still
-        /// sounding (CSPELL.C:80-82 -> AUDIO.C:295-320, 403; AUDSTOP.C:8). The port only stopped
+        /// sounding (Load_spells @0x66700 -> the original's audio_unload_world_sounds @0x15603 and audio_unload_soundEffect @0x157e0; the original's audio_unload @0x3581a). The port only stopped
         /// ticking, so a voice already playing ran on under the ring (TASK-1128 row 4).
         /// </summary>
         [Test]

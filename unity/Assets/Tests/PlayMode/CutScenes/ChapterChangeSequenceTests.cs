@@ -20,7 +20,7 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
     /// <summary>
     /// TASK-1175, three steps of the chapter-change sequence the port had out of place.
     /// Item 2: the CHAPTER&lt;n&gt; title card plays over track 1015, started before the
-    /// card (GMAIN.C:329-332; <c>playChapterAnimationsAndBook</c>@0x20e23 <c>push 1015</c> then
+    /// card (playChapterAnimationsAndBook @0x20dd4; <c>playChapterAnimationsAndBook</c>@0x20e23 <c>push 1015</c> then
     /// <c>anim_startChannel</c>). The port asked for no track, so the card played over the closing
     /// chapter's music.
     /// </summary>
@@ -108,9 +108,9 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
 
         /// <summary>
         /// Item 1: world-loop exit value 2 (DIAL_Z30 @109569: ChangeParty, Teleport 38, Var17=2) is
-        /// mode 7 (WORLDLP.C:402-408): <c>gmain_play_chapter_cutscene(chapter, 3, 1)</c> plays
-        /// C93.ADS (GMAIN.C:756-758), the world reloads, and the entry's queued teleport is made by
-        /// the new loop's first pass (WORLDLP.C:94-95) -- after the scene. The port cleared the value
+        /// mode 7 (MainGameLoop @0x6c1da): <c>playChapterAnimationsAndBook(chapter, 3, 1)</c> plays
+        /// C93.ADS (_main @0x21645), the world reloads, and the entry's queued teleport is made by
+        /// the new loop's first pass (MainGameLoop @0x6c1da) -- after the scene. The port cleared the value
         /// and drained the teleport first, so the scene never played.
         /// </summary>
         [UnityTest]
@@ -145,8 +145,8 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
 
         /// <summary>
         /// Item 3: the chapter goal (DDX chapter + 293) is drawn before the map fades in, so both
-        /// come up together (GMAIN.C:178 <c>dialog_play_record</c> then GMAIN.C:186
-        /// <c>palette_fade_in</c>; StartGameOrLoadSave@0x20a7d then fadeIn@0x20aa7). The port showed it
+        /// come up together (StartGameOrLoadSave @0x20835 <c>ExecuteDialog</c> then the original's StartGameOrLoadSave @0x20835
+        /// <c>fadeIn</c>; StartGameOrLoadSave@0x20a7d then fadeIn@0x20aa7). The port showed it
         /// after the fade and the hold, two seconds after the map.
         /// </summary>
         [UnityTest]

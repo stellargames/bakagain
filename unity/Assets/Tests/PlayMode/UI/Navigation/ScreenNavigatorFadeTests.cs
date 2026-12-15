@@ -153,7 +153,7 @@ namespace BakAgain.Tests.PlayMode.UI.Navigation {
         /// <remarks>
         /// <b>Unfaded has to reach the screens' own dips, not only the navigator's fade.</b> The cast
         /// screen pushes unfaded because its wipe is the original's only transition there
-        /// (CSPELL.C:2108-2128, the travel view stays on screen until the wipe). Measured 2026-10-22
+        /// (Spell_ShowWindowWithWipe @0x699c4, the travel view stays on screen until the wipe). Measured 2026-10-22
         /// with a 20 Hz burst: the travel HUD still faded out to an empty frame and the cast screen
         /// faded in over its own cover, the "blank frame and ghost frame" of TASK-887.
         /// </remarks>

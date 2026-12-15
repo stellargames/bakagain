@@ -248,8 +248,8 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>
         /// <b>The clouds stand still while game time does</b> (TASK-964): the original's clock moves only
-        /// with the party's actions (gstate_advance_time, called from the step at WORLDLP.C:193, the map
-        /// travel at MAP.C:216, resting at MODALSCR.C:669/774 and ENCAMP.C:149, dialogs at DIALOG.C:1511),
+        /// with the party's actions (AdvanceGameTimeAndHourlyUpkeep, called from the step at the original's MainGameLoop @0x6c1da, the map
+        /// travel at the original's map_runFullMapLoop @0x6d49f, resting at the original's modalScreen_runRepairService @0x4f9c0 and UI_RestUntilTime @0x4ff5c and the original's UI_Encamp @0x703d0, dialogs at the original's ExecuteDialog @0x494bb),
         /// so with the clock unchanged two frames seconds apart show the same sky.
         /// </summary>
         [UnityTest]

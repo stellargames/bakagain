@@ -16,7 +16,7 @@ namespace BakAgain.Tests.PlayMode.UI.Character {
     /// <summary>
     /// <b>Opening the character sheet fades it in ONCE</b> (TASK-963). The original fades the screen
     /// out, draws the sheet under a zeroed palette and fades that up once, on the first draw only
-    /// (CHARSCRN.C:275 <c>palette_fade_out</c>, :303-306 <c>palette_fade_in</c> under
+    /// (charScreen_runInfoLoop @0x58378 <c>fadeOut</c> <c>fadeIn</c> under
     /// <c>firstDraw</c>). The port's navigator already fades every pushed screen's root in
     /// (ScreenBase.ShowAsync), and the sheet ran a second fade of its own after the push returned:
     /// fully shown, then snapped to 1/8 and faded up again.

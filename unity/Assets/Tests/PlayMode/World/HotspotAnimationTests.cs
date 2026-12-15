@@ -21,8 +21,8 @@ namespace BakAgain.Tests.PlayMode.World {
     /// (TASK-981).
     /// </summary>
     /// <remarks>
-    /// TOWNSCN.C:455-463 plays the hotspot's animation channel before its dialog; the loop tail
-    /// replays the idle one (:630). In the Blue Wheel (GDS1B, TVRN2.ADS) Sumani's hotspot carries
+    /// The original's GDS_RunScene @0x4de9d plays the hotspot's animation channel before its dialog; the loop tail
+    /// replays the idle one. In the Blue Wheel (GDS1B, TVRN2.ADS) Sumani's hotspot carries
     /// channel 7, "BW-SUMANI GONE": the inn drawn with nobody behind the counter. The port played
     /// nothing, so Sumani stood in the background while he talked. Drives the real
     /// <see cref="LocationScenePlayer"/>, <see cref="LocationScreen"/> and
@@ -54,9 +54,9 @@ namespace BakAgain.Tests.PlayMode.World {
                     await Act(player, screen, processor, dialogs);
 
                     Assert.That(dialogs.PictureDuringTalk, Is.EqualTo(SumaniGone),
-                        "the dialog plays over the hotspot's own animation (TOWNSCN.C:462)");
+                        "the dialog plays over the hotspot's own animation (GDS_RunScene @0x4de9d)");
                     Assert.That(processor.Played[^1], Is.EqualTo(Idle),
-                        "and the idle picture is back afterwards (TOWNSCN.C:630)");
+                        "and the idle picture is back afterwards (GDS_RunScene @0x4de9d)");
                 } finally {
                     player.Hide();
                 }
@@ -81,7 +81,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>
         /// A hotspot flagged to run on arrival talks as the scene opens, with no click, over its own
-        /// animation (TOWNSCN.C:384-392 then :455-463). Queen's Row (GDS3B hotspot 1, "QR-IVAN GONE")
+        /// animation (GDS_RunScene @0x4de9d). Queen's Row (GDS3B hotspot 1, "QR-IVAN GONE")
         /// opens on Ivan's conversation in the original; the port opened on the bare description.
         /// </summary>
         [UnityTest]
@@ -106,7 +106,7 @@ namespace BakAgain.Tests.PlayMode.World {
                 }
             });
 
-        /// <summary>The control: the same hotspot hidden in this chapter does not run (TOWNSCN.C:387).</summary>
+        /// <summary>The control: the same hotspot hidden in this chapter does not run (GDS_RunScene @0x4de9d).</summary>
         [UnityTest]
         public IEnumerator AnArrivalHotspotHiddenInThisChapterDoesNotRun() =>
             UniTask.ToCoroutine(async () => {

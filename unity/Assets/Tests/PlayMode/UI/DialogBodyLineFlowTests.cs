@@ -154,7 +154,7 @@ namespace BakAgain.Tests.PlayMode.UI {
 
         /// <summary>
         /// A text line never takes the pointer, not even after a re-layout rebuilds the lines. A
-        /// location's description sits over its Exit hotspot (TOWNSCN.C:216); the panel is made
+        /// location's description sits over its Exit hotspot (gds_drawExamineTextInScene @0x4dbcb); the panel is made
         /// click-through once, but a re-flow made new, pickable lines, so after a window resize the
         /// text hid "Exit" (forum p=34, TASK-1078).
         /// </summary>

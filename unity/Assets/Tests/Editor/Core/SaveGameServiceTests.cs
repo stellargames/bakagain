@@ -174,7 +174,7 @@ namespace BakAgain.Tests.Editor.Core {
 
         /// <summary>
         /// TASK-794: the header's map marker is where the party stands at the save — FMAP_XY.DAT at
-        /// the party's tile, icon from the heading (MAINMENU.C:963-970) — not the loaded header's.
+        /// the party's tile, icon from the heading (dialog_SaveGame @0x6e7e8) — not the loaded header's.
         /// </summary>
         [Test]
         public void SaveAsync_WritesTheMarkerForThePartysTileIntoTheHeader() {

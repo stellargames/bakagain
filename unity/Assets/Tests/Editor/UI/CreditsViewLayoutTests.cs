@@ -364,7 +364,7 @@ namespace BakAgain.Tests.Editor.UI {
         public void OnlyAnEntryWithBOTHHalvesGetsLeaderDots() {
             // *** FOUND BY COMPARING AGAINST THE RUNNING ORIGINAL, not by reading our own code. ***
             // The original guards the whole dot loop on both halves of the pair being non-empty
-            // (`strings[i][0] != 0 && strings[i+1][0] != 0`, CREDITS.C:131), so an entry's second and
+            // (`strings[i][0] != 0 && strings[i+1][0] != 0`, the original's scrollCredits @0x405f1), so an entry's second and
             // later names — a name with no role — get NO dots. Ours drew a leader whenever the NAME
             // was set, which put a full-width dotted rule under every continuation line: the
             // original's "Raymond E. Feist" under "ORIGINAL STORY:" sits bare, ours was underlined.

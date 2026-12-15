@@ -4,7 +4,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
     /// <summary>
     /// A grid toggle pressed during an attack waits for it: the original reads no input while the
-    /// attack runs (COMBAT.C:2361-2362), so the key is read once it ends. Redrawing mid-attack cut
+    /// attack runs (combat_arena_resolve_menu_action @0x626ca), so the key is read once it ends. Redrawing mid-attack cut
     /// the swing and snapped the corpse to its last frame (TASK-1100 D9).
     /// </summary>
     public class HeldWhileBusyTests {

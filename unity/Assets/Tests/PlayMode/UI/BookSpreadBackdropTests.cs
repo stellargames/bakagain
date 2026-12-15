@@ -397,7 +397,7 @@ namespace BakAgain.Tests.PlayMode.UI {
         }
 
         // ------------------------------------------------------------------ cutscene palette fades
-        // The original fades its whole 320x200 screen (TTM.C:554 fade-out, :582 fade-in, palette_set_scaled), so the book
+        // The original fades its whole 320x200 screen (anim_executeFrameFunctions @0x52c9f fade-out fade-in, color_blend), so the book
         // around a page fades with it: the table, the facing page and the crease, not the page alone.
 
         private CutsceneState CutsceneOn(RawImage surface) {
@@ -450,7 +450,7 @@ namespace BakAgain.Tests.PlayMode.UI {
         [UnityTest]
         public IEnumerator AFadeOutOfAPageThatIsStillThere_LightsTheBookAgain() => UniTask.ToCoroutine(async () => {
             // C62 frame 5 and C93 frame 92 fill only the picture, then fade the whole palette: when the
-            // palette comes back (TTM.C:578) the parchment is lit again, so the book must be too.
+            // palette comes back (anim_executeFrameFunctions @0x52c9f) the parchment is lit again, so the book must be too.
             RawImage surface = Surface();
             CutsceneState state = CutsceneOn(surface);
             try {

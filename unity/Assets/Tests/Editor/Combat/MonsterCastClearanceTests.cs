@@ -29,7 +29,7 @@ namespace BakAgain.Tests.Editor.Combat {
         private static MonsterTurnResolver Caster(int castingSkill) =>
             new MonsterTurnResolver(
                 // Pool at 40%: a caster that casts nothing then guards rather than advancing on
-                // someone (CBTAI.C:373), so Decision.Target stays the last attempt's aim these tests read.
+                // someone (monster_chooseSpellcastAction @0x65e3e), so Decision.Target stays the last attempt's aim these tests read.
                 _ => new MonsterTurnResolver.Profile(0, 40, canCastSpells: true, canShoot: false,
                     spellcastPattern: CasterPattern, crossbowAccuracy: 0, healthPercent: 100,
                     castingSkill: castingSkill),
@@ -43,7 +43,7 @@ namespace BakAgain.Tests.Editor.Combat {
         /// <remarks>
         /// <b>CLEARANCE COUNTS THE MONSTERS NEAR THE TARGET, NOT THE PARTY.</b> A first cut of this
         /// fixture packed party members round the victim and measured nothing at all:
-        /// <c>combatenc_party_within_cheby</c> scans the encounter roster despite its name, which is
+        /// <c>combatenc_count_bside_within_range</c> scans the encounter roster despite its name, which is
         /// what makes the pack SPREAD OUT instead of converging, and the resolver's own remarks
         /// already said so.
         ///
@@ -188,7 +188,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void TheFirstPassTakesKindZeroBeforeAHigherKindOne() {
-            // CBTAI.C:160-163: kind 0 over the whole book first, kind 1 only on -1. One high-to-low
+            // The original's monster_castSpellAtSelectedTarget @0x65a0f: kind 0 over the whole book first, kind 1 only on -1. One high-to-low
             // scan accepting either kind picked 22 here.
             CombatEncounter fight = CrowdedTarget();
             MonsterTurnResolver.Decision d =
@@ -199,8 +199,8 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void TheRetryTakesKindOneOnlyAndRollsToHit() {
-            // A novice's first pass refuses the crowded target; the retry (CBTAI.C:174) asks for
-            // kind 1 alone and casts through the to-hit roll (:33-42).
+            // A novice's first pass refuses the crowded target; the retry (monster_castSpellAtSelectedTarget @0x65a0f) asks for
+            // kind 1 alone and casts through the to-hit roll.
             CombatEncounter fight = CrowdedTarget();
             MonsterTurnResolver.Decision d =
                 CasterWithBook(0, Book((4, 0), (22, 1))).Resolve(fight, fight.Enemies[0]);

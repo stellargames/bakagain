@@ -24,7 +24,7 @@ namespace BakAgain.Tests.PlayMode.UI {
     /// otherwise waits for the player (TASK-912).
     /// </summary>
     /// <remarks>
-    /// <c>dialog_wait_for_acknowledge</c> (DIALOG.C:211-220) sets the deadline for a 0x40 record
+    /// <c>WaitForDialogInput</c> (@0x483a8) sets the deadline for a 0x40 record
     /// BEFORE it looks at the text speed: <c>(chars * 12 + 150) * scale / 100 / (chapter / 5 + 3)</c>
     /// timer ticks. Measured in the original on the zone 1 -> 2 crossing (t910.G01/SAVE02, Yes):
     /// dial_z27:1203, "The trip was dull...", closed with no input after 902 ticks at text speed 0,
@@ -69,7 +69,7 @@ namespace BakAgain.Tests.PlayMode.UI {
         [UnityTest]
         [RequiresShippedGameData]
         public IEnumerator WithoutTheFlagTheSameRecordWaitsForThePlayer() {
-            // The control: at Slow a plain record has no deadline (DIALOG.C:227-231).
+            // The control: at Slow a plain record has no deadline (WaitForDialogInput @0x483a8).
             UniTask<int> showing = Show(DialogEntryFlags.Legacy10);
             float deadline = Time.realtimeSinceStartup + 5f;
             while (Time.realtimeSinceStartup < deadline) {

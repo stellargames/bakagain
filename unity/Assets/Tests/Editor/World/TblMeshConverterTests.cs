@@ -88,8 +88,8 @@ namespace BakAgain.Tests.Editor.World {
 
         /// <summary>
         /// A face without flag 0x80 is drawn as its OUTLINE, not filled: r3d_polygon_resolve_shade_color
-        /// sets bGfx_fill_enabled = (flags &amp; 0x80) (R3D.ASM:2825) and draw_polygon draws only the
-        /// edges when it is 0 (POLYGON.ASM). COMBAT.TBL's see-through diamond 'wirecrys' is all such
+        /// sets bGfx_fill_enabled = (flags &amp; 0x80) (the original's calculateFaceShading @0x248f4) and draw_polygon draws only the
+        /// edges when it is 0. COMBAT.TBL's see-through diamond 'wirecrys' is all such
         /// faces and the original draws it as a wireframe (TASK-1120).
         /// </summary>
         [Test]
@@ -117,7 +117,7 @@ namespace BakAgain.Tests.Editor.World {
         /// <summary>
         /// A TEXTURED face (flag 0x10) is filled whatever 0x80 says: the original hands it to
         /// r3d_polygon_submit_textured_quad and moves on before the fill flag is ever read
-        /// (R3D.ASM:1230-1241). The mines' m_1way floor and ceiling are flags 0x11; drawn as outlines
+        /// (the original's processEntityFaces @0x23a48). The mines' m_1way floor and ceiling are flags 0x11; drawn as outlines
         /// they left every corridor black above and below (forum p116, TASK-1158).
         /// </summary>
         [Test]

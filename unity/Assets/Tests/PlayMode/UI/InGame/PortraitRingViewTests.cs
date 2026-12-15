@@ -10,7 +10,7 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
 
     /// <summary>
     /// The Enhanced HUD's rings read stats the faithful HUD never reads, so the read must change
-    /// nothing a save carries. <c>EffectiveStat</c> is <c>stat_actor_get</c>, which writes the slot's
+    /// nothing a save carries. <c>EffectiveStat</c> is <c>GetAttributeFromActor</c>, which writes the slot's
     /// cached-effective byte and frees lapsed modifiers — statediff caught the ring changing
     /// Stamina's cached byte (41 vs 40) through it.
     /// </summary>

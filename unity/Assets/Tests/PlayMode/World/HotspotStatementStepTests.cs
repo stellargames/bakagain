@@ -21,9 +21,9 @@ namespace BakAgain.Tests.PlayMode.World {
     /// </summary>
     /// <remarks>
     /// The original plays both modally inside the hotspot passes — Bloc in the activate pass
-    /// (HOTSPOT.C:133-134, :929-947), Dial in the dispatch pass (HOTSPOT.C:173-175, :579-597) — and
-    /// the world loop advances the clock for the step only after them (WORLDLP.C:190-198), so dialog
-    /// 64 (GSTATE.C:305-318) comes after the text. Measured on t911.G01 SAVE01/SAVE03 in both games:
+    /// (dispatchTriggers_phase1 @0x73a39), Dial in the dispatch pass (dispatchTriggers_phase2 @0x73b57) — and
+    /// the world loop advances the clock for the step only after them (MainGameLoop @0x6c1da), so dialog
+    /// 64 (gstate_hourly_tick @0x4291e) comes after the text. Measured on t911.G01 SAVE01/SAVE03 in both games:
     /// the original showed the text, then the yawn; the port showed the yawn 5-13 ms after the text
     /// and the text was gone. Drives the real <see cref="PartyMovement"/>, activator, dispatcher,
     /// <see cref="HotspotService"/>, <see cref="PartyUpkeepService"/> and the travel screen's

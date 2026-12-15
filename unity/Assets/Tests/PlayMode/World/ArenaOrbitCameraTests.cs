@@ -428,7 +428,7 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.AreEqual(0f, Vector3.Distance(eye, cam.transform.position), 1e-3f);
         }
 
-        // The original waits for a swing and a fall (combat_actor_anim_play wait 1, CACTOR.C:1895). A real
+        // The original waits for a swing and a fall (startCreatureBitmapAnimation wait 1, @0x5ec23). A real
         // AttackSwing, over a stub image set, keeps the arena busy until its last frame (review M3).
         [UnityEngine.TestTools.UnityTest]
         public System.Collections.IEnumerator ASwingHoldsTheArenaUntilItEnds() {
@@ -459,7 +459,7 @@ namespace BakAgain.Tests.PlayMode.World {
                 }
                 Assert.AreEqual(Cysharp.Threading.Tasks.UniTaskStatus.Succeeded, swing.Status);
                 Assert.IsFalse(world.ArenaBusyForTest, "idle once it has played");
-                // The last picture holds until the next redraw replaces the sprite (CACTOR.C:862-864):
+                // The last picture holds until the next redraw replaces the sprite (advanceCreatureAnimationFrame @0x5d37a):
                 // the held run stays on it so the idle gait leaves it alone (TASK-1107 D3, TASK-1100 D4).
                 yield return null;
                 yield return null;
@@ -473,7 +473,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>
         /// The killing blow flashes: the death run's first picture is drawn through the hit's fade
-        /// rung, the rest plain (the recoil lasts two render steps from the hit, CACTOR.C:1367-1369;
+        /// rung, the rest plain (the recoil lasts two render steps from the hit, the original's renderCombatGridScene @0x5dea8;
         /// TASK-1100 D5). A kill got no flash at all.
         /// </summary>
         [UnityEngine.TestTools.UnityTest]

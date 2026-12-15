@@ -14,8 +14,8 @@ namespace BakAgain.Tests.PlayMode.UI.Spells {
 
     /// <summary>
     /// A school switch on the cast screen sounds 27_MORPH once the new symbols are loaded, and the
-    /// first school the screen opens on does not: <c>if (school != prevSchool) audio_play(0x1b)</c>
-    /// with <c>prevSchool</c> seeded from the first school (CSPELL.C:2331-2345). Both the faithful
+    /// first school the screen opens on does not: <c>if (school != prevSchool) audio_PlaySound(0x1b)</c>
+    /// with <c>prevSchool</c> seeded from the first school (UI_Cast_Spell @0x69a97). Both the faithful
     /// and the Enhanced screen switch through <c>PrimaryAction</c>.
     /// </summary>
     public class CastSchoolMorphCueTests {

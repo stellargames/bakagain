@@ -11,7 +11,7 @@ namespace BakAgain.Tests.PlayMode.UI {
     /// scancode), and the options page's own Cancel is 18.
     /// </summary>
     /// <remarks>
-    /// MAINMENU.C:283-287: <c>case 0x01: if (reentering != 0) { result = 0; bRunning = 0; }</c> — in game,
+    /// The original's UI_showMainMenu @0x6de78: <c>case 0x01: if (reentering != 0) { result = 0; bRunning = 0; }</c> — in game,
     /// Esc leaves the menu exactly as Cancel (0x12) does; on the title menu it does nothing. Android's
     /// Back arrives as Esc, so without this Back could not close the in-game menu at all (TASK-1041).
     /// </remarks>

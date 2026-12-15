@@ -132,7 +132,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void ASURVIVORRecoversAPointAnHourOnTheWayBackIn() {
-            // CBENC.C:79-84.
+            // The original's combatenc_load_encounter_actors @0x6306d.
             Combatant monster = EnterAfterHours(14);
             Assert.AreEqual(80 + 14, monster.Health + monster.Stamina);
         }
@@ -163,7 +163,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void MADGODSRAGEGoesRoundUntilEveryOpponentFalls_AndBillsOnlyThreePerStrike() {
-            // CSPELL.C:879. Every draw at 0: both opponents struck every round for 15 + 0 + 5, every
+            // The original's Cast_Mad_Gods_Rage @0x67acc. Every draw at 0: both opponents struck every round for 15 + 0 + 5, every
             // strike exploding with cue 0x1d. No up-front bill -- the tail that charges the 20 is
             // skipped -- so the caster's whole loss is 3 per strike.
             var (runtime, fight, cues) = RageFight(SessionWith());
@@ -204,9 +204,9 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void EVILSEEKChainsThroughEveryOpponentInRosterOrderAtEightyPercentAHop() {
-            // CSPELL.C:565. Investment 10 -> the chain starts at 20; every later hop keeps 80%,
+            // The original's Cast_Evil_Seek @0x6734d. Investment 10 -> the chain starts at 20; every later hop keeps 80%,
             // truncated: 20, 16, 12. The next victim is the first living opponent in roster order not
-            // yet hit (:486), and the delivery's own magnitude is zeroed, so nothing lands twice.
+            // yet hit, and the delivery's own magnitude is zeroed, so nothing lands twice.
             GameSession session = SessionWith();
             session.SetRosterActorForTest(400, StatBlock(), 12, gridX: 5, gridY: 5);
             session.SetRosterActorForTest(401, StatBlock(), 12, gridX: 6, gridY: 5);
@@ -227,7 +227,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void EVILSEEKStartsNoChainWhenTheAimedTargetResists() {
-            // CSPELL.C:1370 -- the per-spell switch, case 44 included, runs only when the AIMED target
+            // The original's Cast_Spell @0x6850c -- the per-spell switch, case 44 included, runs only when the AIMED target
             // does not resist. Enemy 0's creature resists Evil Seek and the other two do not; they
             // still take nothing, because no chain starts. The original did exactly this to an
             // entry-306 rogue (TASK-541).
@@ -255,7 +255,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void FLAMECASTSplashesEveryoneButTheTargetWithinTwoCells() {
-            // COMBAT.C:417 via CSPELL.C:1487. A 40-point hit: the target takes 40, a neighbour one cell
+            // The original's Flamecast_DamageActorsInRange @0x5faf6 via the original's Cast_Spell @0x6850c. A 40-point hit: the target takes 40, a neighbour one cell
             // away takes (40 >> 2) - 1 = 9, and one three cells away takes nothing.
             GameSession session = SessionWith();
             session.SetRosterActorForTest(400, StatBlock(), 12, gridX: 5, gridY: 5);
@@ -281,7 +281,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void STEELFIREMarksTheTargetsEquippedSword() {
-            // CSPELL.C:1112 -- the first equipped item of category 1 in the TARGET's pack gets 0x200.
+            // The original's Cast_Steelfire @0x68166 -- the first equipped item of category 1 in the TARGET's pack gets 0x200.
             const byte SwordId = 5;
             GameSession session = SessionWith((SwordId, 50));
             session.SetRosterActorForTest(400, StatBlock(), 12, gridX: 5, gridY: 5);
@@ -305,7 +305,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void NIGHTFINGERSBurnsTheGloryHandAndPutsTheTargetsPackUp() {
-            // CSPELL.C:1084 -- the caster's Glory Hand goes, and the target's pack is opened.
+            // The original's Cast_Nightfingers @0x680ac -- the caster's Glory Hand goes, and the target's pack is opened.
             const byte GloryHandId = (byte)SpellCastRoutines.GloryHandObjectId;
             GameSession session = SessionWith((GloryHandId, 1));
             session.SetRosterActorForTest(400, StatBlock(), 12, gridX: 5, gridY: 5);
@@ -331,12 +331,12 @@ namespace BakAgain.Tests.Editor.Combat {
             Assert.AreSame(pack, opened);
             Assert.AreEqual(0, GameData.Resources.Inventory.InventoryQuery.CountByKind(pack, GloryHandId));
             Assert.IsFalse(flights.Any(f => f.Item1 == SpellVisualKind.StolenItemFlight),
-                "nothing taken, nothing flies (CSPELL.C:1103)");
+                "nothing taken, nothing flies (Cast_Nightfingers @0x680ac)");
         }
 
         [Test]
         public void INVITATIONPullsTheTargetOneCellPerPointOfPower_UpToTheDistance() {
-            // CSPELL.C:637 -- min(distance, intensity) steps at the caster's cell.
+            // The original's Cast_Invitiation @0x674af -- min(distance, intensity) steps at the caster's cell.
             var (runtime, _, member, monster) = Fight();
             int before = CombatGrid.ChebyshevDistance(member.X, member.Y, monster.X, monster.Y);
             Assume.That(before, Is.GreaterThan(1), "the fixture must leave room to pull");
@@ -365,7 +365,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void WINDSOFEORTISPushesTheVictimOneCellPerPointOfCost_AndBillsTheCasterOnce() {
-            // CSPELL.C:653/357. The routine pays the cost itself and ends the cast, so the tail's bill
+            // The original's Cast_Winds_of_Eortis @0x67526 and Spell_KnockbackAlongDirection @0x66dd1. The routine pays the cost itself and ends the cast, so the tail's bill
             // never runs: the caster's whole loss is the cost, once.
             var (runtime, _, member, monster) = Fight();
             (int dx, int dy) = PushStep(member, monster);
@@ -421,8 +421,8 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void THYMASTERSWillSendsAWyvernRunningAndSpendsTheEgg() {
-            // CSPELL.C:852 -- effect kind 18: a creature of type 0x29-0x2b gets cue 0x51, is routed
-            // (combatenc_actor_flee_tile_east picks its exit now) and the caster loses one egg.
+            // The original's Spell_RunAnimationEffect @0x6782f -- effect kind 18: a creature of type 0x29-0x2b gets cue 0x51, is routed
+            // (combatenc_pick_flee_destination picks its exit now) and the caster loses one egg.
             var (runtime, session, member, wyvern, cues) = WillFight(ThyMastersWill.FirstAffectedCreatureType);
             // The first draw lands the cast; every later one clears MonsterFleeDestination's
             // RND(100) > 50 bar, which a constant low roll never does -- the scan would pick nothing.
@@ -475,7 +475,7 @@ namespace BakAgain.Tests.Editor.Combat {
         /// </summary>
         /// <remarks>
         /// The body is the monster's pack: the original binds actor_record to
-        /// actorspawn_objfixed(100, slot, encounter), so it sits in zone 100 at (roster slot, encounter).
+        /// GetContainerAtLocation(100, slot, encounter), so it sits in zone 100 at (roster slot, encounter).
         /// </remarks>
         private static (CombatRuntime Runtime, GameSession Session, Combatant Member, Combatant Monster,
             List<int> Cues) MonsterShooterFight(int creatureType, byte quarrels, bool crossbow = true,
@@ -535,8 +535,8 @@ namespace BakAgain.Tests.Editor.Combat {
         }
 
         /// <summary>
-        /// A poisoned quarrel that lands poisons its target: CBTAITRN.C:158-160 sets mask bit 1 for
-        /// kinds 4..6 and COMBAT.C:361-363 hands it to cbstat_apply_drain_tick. The port gave a shot
+        /// A poisoned quarrel that lands poisons its target: the original's resolveRangedAttack @0x66114 sets mask bit 1 for
+        /// kinds 4..6 and the original's applyDamageToActor @0x5f852 hands it to applyWeaponPoisonOnHit. The port gave a shot
         /// no mask, so no enemy archer ever poisoned the party (TASK-1180, forum p147).
         /// </summary>
         [Test]
@@ -553,7 +553,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         /// <summary>
         /// A monster swinging an equipped poisoned blade from its own body poisons a party member —
-        /// the same cbstat_armor_coverage_mask read as a party member's (CBSTAT.C:172, COMBAT.C:537).
+        /// the same getEquippedSwordAttributeMask read as a party member's (@0x6b6e3, the original's resolveSwingAttack @0x5fc69).
         /// ~40 shipped enemy bodies carry one (0x80 on an equipped sword).
         /// </summary>
         [Test]
@@ -591,7 +591,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void AMonsterShooterArmsItsBoltToFly() {
-            // combataiturn_ranged_attack flies action 1, the bolt, before the damage (CBTAITRN.C:139);
+            // resolveRangedAttack flies action 1, the bolt, before the damage (@0x66114);
             // the port resolved the shot and drew nothing (TASK-1008).
             var (runtime, _, _, monster, _) = MonsterShooterFight(creatureType: 12, quarrels: 10);
 
@@ -602,8 +602,8 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void TheSpitterArmsItsGlobAndTintsItsVictimThroughRampFour() {
-            // combataiact_ranged_attack (CBTAIACT.C:235-257): shape 4 flies, then
-            // combat_arena_apply_damage(target, n, 0, 4, 0x200, 0) -- the 4 is the hit tint's ramp,
+            // monster_rangedPoisonAttack (@0x6ad76): shape 4 flies, then
+            // applyDamageToActor(target, n, 0, 4, 0x200, 0) -- the 4 is the hit tint's ramp,
             // markActorHit's remap, where a plain blow passes 1 (TASK-1008).
             var (runtime, _, member, monster, _) = MonsterShooterFight(
                 creatureType: 0x36, quarrels: 0, crossbow: false);
@@ -617,7 +617,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void TheSpittersGlobBurstsOnItsVictim() {
-            // g_nVfxParticleColor = 0xe8; worldfx_combat_damage_ptcl_burst(target, 0x23) (CBTAIACT.C:249-251).
+            // g_nVfxParticleColor = 0xe8; playParticleBurstAtActor(target, 0x23) (monster_rangedPoisonAttack @0x6ad76).
             var (runtime, _, member, monster, _) = MonsterShooterFight(
                 creatureType: 0x36, quarrels: 0, crossbow: false);
             var visuals = new List<(SpellVisual Visual, Combatant To)>();
@@ -632,7 +632,7 @@ namespace BakAgain.Tests.Editor.Combat {
         [Test]
         public void AShadesHeavyShotFliesItsOwnShapeAndBurstsThroughItsRamp() {
             // 0x39 always takes the heavy shot: shape 0x32 flies, the target is tinted through ramp 3 while
-            // sparks of 0xa0 burst at spread 0x2d, and the damage call passes 3 (CBTAIACT.C:95-131).
+            // sparks of 0xa0 burst at spread 0x2d, and the damage call passes 3 (monster_heavyOrLightRangedShot @0x6a899).
             var (runtime, _, member, monster, _) = MonsterShooterFight(
                 creatureType: 0x39, quarrels: 0, crossbow: false);
             var visuals = new List<(SpellVisual Visual, Combatant To)>();
@@ -651,7 +651,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void TheRusalkasShotSweepsItsVictimsTintThroughFourRamps() {
-            // CBTAIACT.C:157-168: shape 0x3b flies, then knockbackFrame 1..4 is drawn a frame each before
+            // The original's monster_rangedKnockbackElseCloseIn @0x6aa74: shape 0x3b flies, then knockbackFrame 1..4 is drawn a frame each before
             // the damage.
             var (runtime, _, member, monster, _) = MonsterShooterFight(
                 creatureType: 0x38, quarrels: 0, crossbow: false);
@@ -667,8 +667,8 @@ namespace BakAgain.Tests.Editor.Combat {
                 (new SpellVisual(SpellVisualKind.KnockbackSweep, Spread: MonsterMeleeTurn.KnockbackFrames), member));
         }
 
-        // combat_ai_take_turn's tail (CBTAI.C:373-381): a caster whose slots cast nothing advances
-        // through combataipath_select_target, which walks and never swings (CMBTAI.C). Timirianya's
+        // monster_chooseSpellcastAction's tail (@0x65e3e): a caster whose slots cast nothing advances
+        // through combat_selectTargetByCriterion, which walks and never swings. Timirianya's
         // Pantathians, who cannot cast there, used to punch the party to death on arrival.
         [Test]
         public void ACasterWithNothingToCastClosesInButDoesNotSwing() {
@@ -706,7 +706,7 @@ namespace BakAgain.Tests.Editor.Combat {
         /// <summary>
         /// A species shooter poses toward its target before the flight: 0x39 its ranged wind-up
         /// (slot 8), the other heavy shooters the crossbow pose (slot 7), a light shot the thrust
-        /// (slot 4) (CBTAIACT.C:115-119, 133). The port drew no pose (TASK-1124 #1).
+        /// (slot 4) (monster_heavyOrLightRangedShot @0x6a899). The port drew no pose (TASK-1124 #1).
         /// </summary>
         [TestCase(MonsterTurnRoutines.AlwaysHeavyCreature, CombatAnimSlot.Windup)]
         public void ASpeciesHeavyShooterPosesBeforeItsShot(int creature, int slot) {
@@ -732,7 +732,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void ASpeciesHeavyShotHitsWholeWithItsLaunchAndImpactCues() {
-            // combataiact_ranged_attack_turn: no to-hit roll, no armour, RNDR(0x14, 0x1d), cue 0x12
+            // monster_heavyOrLightRangedShot: no to-hit roll, no armour, RNDR(0x14, 0x1d), cue 0x12
             // before the flight and 0x15 after it. 0x39 takes the heavy shot whatever the roll says;
             // the resolver's rolls sit at their ceilings so the abort roll lets it shoot.
             var (runtime, _, member, monster, cues) = MonsterShooterFight(
@@ -748,7 +748,7 @@ namespace BakAgain.Tests.Editor.Combat {
         }
 
         /// <summary>
-        /// The heavy shot's impact 0x15 and its sparks come after the flight (CBTAIACT.C:115-131); the
+        /// The heavy shot's impact 0x15 and its sparks come after the flight (monster_heavyOrLightRangedShot @0x6a899); the
         /// launch 0x12 comes before it. The port played all three at the decision (TASK-1124 #5).
         /// </summary>
         [Test]
@@ -771,7 +771,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         /// <summary>
         /// A flaming quarrel bursts into fire on the target it hits: colour 200, spread 10, after the
-        /// flight (CBTAITRN.C:163-172). The port had only the cue (TASK-1124 #8).
+        /// flight (resolveRangedAttack @0x66114). The port had only the cue (TASK-1124 #8).
         /// </summary>
         [Test]
         public void AFlamingQuarrelBurstsOnTheTargetWhenItLands() {
@@ -794,7 +794,7 @@ namespace BakAgain.Tests.Editor.Combat {
         }
 
         /// <summary>
-        /// A thrown rock's impact 0x49 sounds after its flight (CBTAITRN.C:130-132); the port played it
+        /// A thrown rock's impact 0x49 sounds after its flight (resolveRangedAttack @0x66114); the port played it
         /// at the throw (TASK-1124 #4).
         /// </summary>
         [Test]
@@ -818,7 +818,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void AThrownRockNeedsNoQuarrel() {
-            // CBTAIACT.C:188 calls combataiturn_ranged_attack(actor, target, 8) with no selection in
+            // The original's monster_shootAtRangeElseSelectAction @0x6ab78 calls resolveRangedAttack(actor, target, 8) with no selection in
             // front of it. The quarrel selector refuses kind 8, so routing the rock through it would
             // leave every charging creature unable to throw anything.
             var (runtime, _, member, monster, cues) = MonsterShooterFight(
@@ -835,7 +835,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         /// <summary>
         /// While an arena draws the fight, a shot's hit cue waits for the bolt to land: the original
-        /// plays 0x42 after its blocking flight (CBTAITRN.C:139 then :162). The port played it at the
+        /// plays 0x42 after its blocking flight (resolveRangedAttack @0x66114). The port played it at the
         /// click (TASK-1124 #3).
         /// </summary>
         [Test]
@@ -858,7 +858,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         /// <summary>
         /// The shooter plays its crossbow pose, anim slot 7 toward the target, before the bolt leaves,
-        /// and the discharge 0x44 sounds after that pose (CBTAITRN.C:121, 135-136; CACTOR.C:1903).
+        /// and the discharge 0x44 sounds after that pose (resolveRangedAttack @0x66114; the original's combat_actor_anim7_field2_var @0x5edbd).
         /// The port drew no pose and played 0x44 at the click (TASK-1124 #1, #2).
         /// </summary>
         [Test]
@@ -884,7 +884,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         /// <summary>
         /// Creature 0x1a (the sling thrower) poses twice before its stone flies, and every other shooter
-        /// once (CBTAITRN.C:121-126; TASK-1124).
+        /// once (resolveRangedAttack @0x66114; TASK-1124).
         /// </summary>
         [Test]
         public void TheSlingThrowerPosesTwice() {
@@ -902,7 +902,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         /// <summary>
         /// The shooter's crossbow wears LAST, after the hit sound and the damage, so a snap sounds
-        /// after the bolt has landed (CBTAITRN.C:162, 174-177). The port wore it before the flight and
+        /// after the bolt has landed (resolveRangedAttack @0x66114). The port wore it before the flight and
         /// snapped at the click (TASK-1124 #6).
         /// </summary>
         [Test]
@@ -945,7 +945,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void AMissedBoltFliesOnAndStrikesTheFirstBystanderInItsWay() {
-            // CBTAITRN.C:100-180: the miss is a deflected flight (WORLDHIT.C:614-623) and the first
+            // The original's getCrossbowAccuracyBonus @0x660cb and combat_actor_pickQuarrelKind @0x66309: the miss is a deflected flight (Combat_AnimateProjectileToTarget @0x2236d) and the first
             // living combatant it crosses takes the shot -- weapon damage, knockback and armour wear.
             // The roll of 99 misses; the deflection draws (1, max) turn the heading by 0x6ff, still
             // through (5,2) on the first step.
@@ -967,7 +967,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void AShotAcrossAnOpaqueDiamondIsStoppedThere() {
-            // Trap audit #4: case 5 of the cell effect ends any flight at element 9 (CACTOR.C:1144-1153),
+            // Trap audit #4: case 5 of the cell effect ends any flight at element 9 (combat_actor_tile_entry_effect @0x5d933),
             // so the bolt that would have hit is a miss.
             GameSession session = SessionWith((CrossbowId, 100), (QuarrelId, 10));
             session.SetRosterActorForTest(400, StatBlock(), 12, gridX: 5, gridY: 5);
@@ -987,7 +987,7 @@ namespace BakAgain.Tests.Editor.Combat {
         [Test]
         public void AFlamecastAcrossTheCurrentIsSwallowedAndHurtsNobody() {
             // Trap audit #4: the party's own Flamecast dies on the current between two poles exactly
-            // as a blaster's does (CACTOR.C:1114-1130, WORLDHIT.C:714-721).
+            // as a blaster's does (combat_actor_tile_entry_effect @0x5d933, the original's Combat_AnimateProjectileToTarget @0x2236d).
             GameSession session = SessionWith();
             session.SetRosterActorForTest(400, StatBlock(), 12, gridX: 5, gridY: 5);
             var runtime = new CombatRuntime(session, null, Entries(), Objects());
@@ -1010,7 +1010,7 @@ namespace BakAgain.Tests.Editor.Combat {
         [Test]
         public void TheCrossbowWearsEVENOnAMiss() {
             // *** THE ASYMMETRY A COPY OF THE MELEE PATH LOSES. *** The original's
-            // cbstat_damage_equipped_items(attacker, 2, 0x100) is the routine's LAST statement,
+            // ApplyItemDegradation(attacker, 2, 0x100) is the routine's LAST statement,
             // outside the hit branch — so missing still costs the shooter condition. Melee wears the
             // weapon only on a hit, and putting both inside `if (hit)` is the easy mistake.
             var (runtime, session, member, monster) = Fight((CrossbowId, 100), (QuarrelId, 10));
@@ -1036,7 +1036,7 @@ namespace BakAgain.Tests.Editor.Combat {
         // Delusions — one of the five whose magnitude the original zeroes before delivery. Using it
         // as a stand-in "generic spell" made three of them assert that a spell which deals nothing
         // deals damage, and they only came apart when the zeroing was finally wired. Candle Glow has
-        // no per-spell arm (CSPELL.C:1372-1455) and no SpellCastTail.HookFor, and is not Skyfire,
+        // no per-spell arm (Cast_Spell @0x6850c) and no SpellCastTail.HookFor, and is not Skyfire,
         // whose metal-gear rule lives in the magnitude itself.
         private const int OrdinarySpell = SpellIds.CandleGlow;
 
@@ -1083,7 +1083,7 @@ namespace BakAgain.Tests.Editor.Combat {
             // exercised the table lookup and the arithmetic separately, so ResolveCast applying the
             // doubling at the WRONG POINT sailed through all of it for as long as it existed.
             //
-            // cspell_resolve_cast doubles its COST and then calls cspell_compute_effect_magnitude on
+            // Cast_Spell doubles its COST and then calls Spell_CalcEffectMagnitude on
             // the result. A FixedAmount spell ignores its cost, so a vulnerable target takes the
             // record's damage word unchanged. Doubling the computed magnitude instead — which this
             // method used to do — gives 18 here.
@@ -1146,8 +1146,8 @@ namespace BakAgain.Tests.Editor.Combat {
         [Test]
         public void ATargetingTypeTwoCastHEALSTheTargetsPool() {
             // *** THE HEAL IS ITS OWN DELIVERY. *** SpellCastTail routes targeting type 2 to
-            // combat_ai_resolve_hit, which moves the combined pool — it never reaches
-            // combat_arena_apply_damage, whose `damage >= 1` gate is why the DAMAGE path cannot
+            // Spell_HealTarget, which moves the combined pool — it never reaches
+            // applyDamageToActor, whose `damage >= 1` gate is why the DAMAGE path cannot
             // restore anything. Getting this wrong the other way costs the game its ordinary heal.
             var (runtime, _, member, monster) = Fight((CrossbowId, 100));
             monster.Health = 10;
@@ -1159,7 +1159,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
             Assert.Greater(Pool(monster), before, "type 2 restores rather than damages");
             Assert.AreEqual(-(Pool(monster) - before), monster.DamageFloat,
-                "and floats the gain, negated (CSPELL.C:1217-1219)");
+                "and floats the gain, negated (Spell_HealTarget @0x682f3)");
         }
 
         [Test]
@@ -1179,7 +1179,7 @@ namespace BakAgain.Tests.Editor.Combat {
         [Test]
         public void AHealDoesNOTMoveTheTargetsPool() {
             // *** A NEGATIVE MAGNITUDE ON THE DAMAGE PATH IS A NO-OP, NOT A HEAL. ***
-            // combat_arena_apply_damage gates its whole body on `damage >= 1`, so the original
+            // applyDamageToActor gates its whole body on `damage >= 1`, so the original
             // simply does nothing with it. This test caught a real regression the moment the heal
             // delivery was added: passing an UNSIGNED magnitude here turned a
             // spell that does nothing into one that deals ten damage. (That absolute value is
@@ -1206,7 +1206,7 @@ namespace BakAgain.Tests.Editor.Combat {
             Assert.Less(Pool(member), before, "and the caster is still billed for it");
         }
         /// <summary>TASK-1196: a Wind Elemental drained of all its Strength dies outright, through the
-        /// full death routine (CSPELL.C:1235-1236, combat_arena_actor_die(target, 1)). The port only set
+        /// full death routine (Cast_Drain_Strength @0x6841d, handleActorDeath(target, 1)). The port only set
         /// the Dead flag: its cell stayed blocked and no death was recorded.</summary>
         [Test]
         public void ADrainedWindElementalDiesTheWholeWay() {
@@ -1251,8 +1251,8 @@ namespace BakAgain.Tests.Editor.Combat {
 
         /// <summary>
         /// A MISSED Strength Drain or Evil Seek still lands. The original's per-spell switch runs
-        /// behind the resistance test only (CSPELL.C:1370-1437, cases 42 and 44); the hit gates
-        /// nothing but the delivered damage (:1520). The port returned on the miss first, so the
+        /// behind the resistance test only (Cast_Spell @0x6850c, cases 42 and 44); the hit gates
+        /// nothing but the delivered damage. The port returned on the miss first, so the
         /// caster paid and nothing happened (TASK-1105).
         /// </summary>
         [Test]
@@ -1282,8 +1282,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         /// <summary>
         /// Firestorm burns the target and every other living foe in the line of fire, each with
-        /// its own roll (effect 19 -> cspell_chain_damage_targets, CSPELL.C:509-562, 813-815; IDA
-        /// Spell_ChainDamageToNearby@67143). Its post-animation hook zeroes the ordinary delivery
+        /// its own roll (effect 19 -> Spell_ChainDamageToNearby, @0x67143 and Spell_RunAnimationEffect @0x6782f). Its post-animation hook zeroes the ordinary delivery
         /// because the chain has dealt it. The port zeroed it and dealt nothing (TASK-1106).
         /// </summary>
         [Test]
@@ -1309,8 +1308,8 @@ namespace BakAgain.Tests.Editor.Combat {
 
         /// <summary>
         /// Each foe the chain reaches is preceded by the caster turning and winding up toward it
-        /// (cspell_chain_damage_targets: audio 0x12, then combat_actor_play_ranged_windup toward that
-        /// foe, CSPELL.C:536-541). The port played only the cue and the burst (TASK-1118).
+        /// (Spell_ChainDamageToNearby: audio 0x12, then combat_actor_play_ranged_windup toward that
+        /// foe, the original's Spell_ChainDamageToNearby @0x67143). The port played only the cue and the burst (TASK-1118).
         /// </summary>
         [Test]
         public void FirestormWindsUpTowardEachFoeItChainsTo() {
@@ -1372,9 +1371,9 @@ namespace BakAgain.Tests.Editor.Combat {
             return total;
         }
 
-        // Chapter 8's power source is not a party-only rule: cspell_check_castable refuses every
-        // spell to a caster with no equipped Crystal Staff (CSPELL.C:1581-1597), and the AI's picker
-        // asks it too (CSPELL.C:289). Timirianya's Pantathians carry nothing, so they never cast there;
+        // Chapter 8's power source is not a party-only rule: CanSpellBeCast refuses every
+        // spell to a caster with no equipped Crystal Staff (CanSpellBeCast @0x68c46), and the AI's picker
+        // asks it too (monster_selectSpellToCast @0x66c20). Timirianya's Pantathians carry nothing, so they never cast there;
         // the port let them, and two of them with a Nethermander wiped the party at the Cup dwelling.
         [TestCase(7, 40)]
         [TestCase(8, -1)]

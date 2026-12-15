@@ -145,7 +145,7 @@ namespace BakAgain.Tests.Editor.UI {
 
         [Test]
         public void EveryBodyIsCentredInItsTextRect_StripsAndSpeakersIncluded() {
-            // textwrap_draw_aligned centres the block on 0x10 (TEXTWRAP.C:127-131), which every style
+            // font_DrawWrappedTextBlock centres the block on 0x10 (@0x4b93f), which every style
             // row carries. Measured: Romney's six-line description starts higher than the Port
             // Exchange's four, and a one-line cutscene reply sits lower than a four-line one.
             foreach (DialogEntry entry in new[] { Narrative(), PillSpeaker() }) {
@@ -160,7 +160,7 @@ namespace BakAgain.Tests.Editor.UI {
 
         [Test]
         public void AChoiceRecordCentresAboveItsMenuRow() {
-            // DIALOG.C:645-647 takes the menu row off the rect before laying out. Measured on
+            // The original's RenderDialogText @0x48d7b takes the menu row off the rect before laying out. Measured on
             // Romney's gambler: the port's offer sat 10 VGA rows low until this was counted.
             DialogStyle style = BorderlessShadowedStyle();
             DialogEntry offer = Narrative();
@@ -171,7 +171,7 @@ namespace BakAgain.Tests.Editor.UI {
 
         [Test]
         public void TheFramelessColumnKeepsTheFillAndDropsBorderAndBevel() {
-            // DIALOG.C:346-357. Measured on the Black Sheep's price quote: the original is flat.
+            // The original's dialog_DrawChrome @0x48632. Measured on the Black Sheep's price quote: the original is flat.
             bool enhanced = BakAgain.Core.GameOptions.Enhanced;
             try {
                 BakAgain.Core.GameOptions.Enhanced = false;
@@ -199,8 +199,8 @@ namespace BakAgain.Tests.Editor.UI {
 
         [Test]
         public void ANamePillCanBeBuiltOnItsOwn_forALocationSign() {
-            // dialog_draw_speech_bubble draws a town scene's "#Romney#" exactly as it draws a
-            // speaker (TOWNSCN.C:213), so the sign is the same pill: fill 0x0B, rim 0x0F, ink 0x0A.
+            // dialog_DrawNameBubble draws a town scene's "#Romney#" exactly as it draws a
+            // speaker (gds_drawExamineTextInScene @0x4dbcb), so the sign is the same pill: fill 0x0B, rim 0x0F, ink 0x0A.
             Color[] palette = DistinctivePalette();
 
             VisualElement built = DialogPanelBuilder.BuildNamePill("Romney", null, palette);
@@ -325,7 +325,7 @@ namespace BakAgain.Tests.Editor.UI {
         }
 
         /// <summary>
-        /// A speaker does not move the body (DIALOG.C:576-641): it starts at the same inset as a
+        /// A speaker does not move the body (RenderDialogText @0x48d7b): it starts at the same inset as a
         /// narrative body. The text's own "\n" after "#Name#" is what puts it a line lower.
         /// </summary>
         [Test]
@@ -538,7 +538,7 @@ namespace BakAgain.Tests.Editor.UI {
             VisualElement titled = DialogPanelBuilder.BuildPanel(
                 TitledSpeaker(), BorderlessShadowedStyle(), null, Palette());
             Assert.AreEqual(36f, titled.Q("BakDialogSpeaker").style.top.value.value);
-            // The style row's own top pad, speaker or not (DIALOG.C:576-641). It was 216 — VGA 36
+            // The style row's own top pad, speaker or not (RenderDialogText @0x48d7b). It was 216 — VGA 36
             // below the area top — until TASK-720 measured C31 in the original: the body starts the
             // style's top pad, plus the text's own leading newline, below the top.
             Assert.AreEqual(BorderlessShadowedStyle().TextPadTop, titled.Q("BakDialogBody").style.top.value.value);

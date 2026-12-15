@@ -164,7 +164,7 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
         public void ADrawPastTheEndOfTheFileDrawsNothingAndSaysNothing() {
             // TASK-1063. C21 (chapter 2's palace audience) loads C21B1.BMP, which holds 4 images,
             // and then draws images 4..7 from it. The original's image table has count+1 entries
-            // with a null terminator, and its draw skips a null entry (TTM.C case 0xa504), so the
+            // with a null terminator, and its draw skips a null entry (the original game case 0xa504), so the
             // frames show nothing there -- measured on Spice86, 12 Gorath frames identical. The
             // port logged a not-found exception per draw instead.
             Select(1);

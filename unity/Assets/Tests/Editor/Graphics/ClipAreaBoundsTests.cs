@@ -8,7 +8,7 @@ namespace BakAgain.Tests.Editor.Graphics {
     ///
     /// <para>The Rect's width/height slots hold <b>xMax/yMax</b>, inclusive — not extents. TTM
     /// <c>0x4004</c> writes its four parameters straight into
-    /// <c>clip.xmin/ymin/xmax/ymax</c> (canassa SRC/SCRIPT/TTM.C), and
+    /// <c>clip.xmin/ymin/xmax/ymax</c>, and
     /// <see cref="DrawingUtils.CalculateRects"/> is written to match. Nothing pinned it, and the
     /// field names say the opposite.</para>
     /// </summary>

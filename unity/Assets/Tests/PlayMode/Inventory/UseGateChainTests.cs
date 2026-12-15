@@ -5,8 +5,8 @@ namespace BakAgain.Tests.PlayMode.Inventory {
     using NUnit.Framework;
 
     /// <summary>
-    /// The use-gate chain that runs before any item dispatch — <c>itemuse_dispatch_on_target</c>
-    /// (ITEMUSE.C:104-131, <c>Use_Item</c> @0x58cbd).
+    /// The use-gate chain that runs before any item dispatch — <c>Use_Item</c>
+    /// (Use_Item @0x58cbd, <c>Use_Item</c> @0x58cbd).
     ///
     /// <para>Two things are worth pinning independently: that each gate maps to the right refusal
     /// record, and that they are tested in the original's <b>order</b>. Order is observable — an
@@ -29,7 +29,7 @@ namespace BakAgain.Tests.PlayMode.Inventory {
 
         /// <summary>
         /// Armour cannot be changed in a fight, whatever its flags: Use_Item refuses category 4 in
-        /// combat with 0x1b7747 (ITEMUSE.C:136-139). The port had no such gate (TASK-1098).
+        /// combat with 0x1b7747 (Use_Item @0x58cbd). The port had no such gate (TASK-1098).
         /// </summary>
         [Test]
         public void ArmourIsRefusedInCombat_AndAllowedOutOfIt() {

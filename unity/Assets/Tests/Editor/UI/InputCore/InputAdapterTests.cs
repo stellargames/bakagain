@@ -563,7 +563,7 @@ namespace BakAgain.Tests.Editor.UI.InputCore {
             }
         }
 
-        // The four arrows are the exception the original names (DIALOG.C:161-171 discards them), and
+        // The four arrows are the exception the original names (PollDialogInput @0x48298 discards them), and
         // here they are already the Navigate map's MoveFocus — a second Skip for the same press would
         // page a dialog the arrow is supposed to leave alone.
         [Test]

@@ -8,7 +8,7 @@ namespace BakAgain.Tests.PlayMode.UI {
     /// <remarks>
     /// The hover highlight is the button's icon one brighter, and -1 is the sentinel for "no icon" —
     /// so the arithmetic put -1 + 1 = 0 on screen, icon 0 being a real sprite. The picklock screen's
-    /// Use stone is bare by the original's own rule (INVENTOR.C leaves it so when neither of its two
+    /// Use stone is bare by the original's own rule (the original game leaves it so when neither of its two
     /// meanings applies) and grew a small arrow on hover (TASK-585).
     /// </remarks>
     [TestFixture]

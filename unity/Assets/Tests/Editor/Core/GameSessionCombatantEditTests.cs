@@ -81,7 +81,7 @@ namespace BakAgain.Tests.Editor.Core {
         [Test]
         public void ARetreatsCellsAreWhereTheNextFightFieldsTheEnemy() {
             // TASK-1183: re-engaging in the same session fielded the enemy on its LOADED cell while the
-            // save held the retreat's. The original reads the one TEMP.GAM record for both (CBENC.C:76-79).
+            // save held the retreat's. The original reads the one TEMP.GAM record for both (combatenc_load_encounter_actors @0x6306d).
             var session = new GameSession();
             session.SetRosterActorForTest(400, Stats(9), creatureType: 9, gridX: 2, gridY: 4);
 

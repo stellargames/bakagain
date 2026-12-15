@@ -71,7 +71,7 @@ namespace BakAgain.Tests.Editor.Core {
             // recorded the tile the party ENTERED THE ZONE on, not the one it was standing in.
             // SAVE39 sat at tile (19,10) and stored (10,18). All 16 shipped original saves agree
             // with their own position, because the original keeps nPlayerTileX/Y in step
-            // (CZONE.C:266) — so a port save was not interchangeable with one.
+            // (SyncWorldCoordsFromTile @0x72f25) — so a port save was not interchangeable with one.
             var session = new GameSession();
             session.PlaceAt(Somewhere());
             byte tileOnArrival = session.WorldX;

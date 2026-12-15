@@ -10,9 +10,9 @@ namespace BakAgain.Tests.PlayMode.UI.Spells {
     using UnityEngine.UIElements;
 
     /// <summary>
-    /// A locator's cue is the SUCCESS sound: <c>audio_play(0xc)</c> / <c>(0xd)</c> sits inside the
+    /// A locator's cue is the SUCCESS sound: <c>audio_PlaySound(0xc)</c> / <c>(0xd)</c> sits inside the
     /// roll's success branch, and the failure branch only says "a complete waste of time"
-    /// (SPELLFX.C:164-191).
+    /// (Cast_Eyes_of_Ishap @0x6cdbf and Cast_Nacre_Cicatrix @0x6ce5f).
     /// </summary>
     public class FieldSpellLocatorCueTests {
         private readonly List<int> _cues = new();

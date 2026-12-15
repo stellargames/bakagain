@@ -63,7 +63,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             Assert.IsTrue(service.StartCombat(new TileEventTrigger {
                 Type = TileEventType.Comb, EntryNumber = 0, StartX = 0, StartY = 0, EndX = 7, EndY = 7 }));
             CombatEncounter fight = service.Combat.Encounter;
-            // The real picker: it re-reads Speed through the health scaling (CBENC.C:726-738).
+            // The real picker: it re-reads Speed through the health scaling (SelectFastestCombatReadyActor @0x63fff).
             service.Combat.AdvanceToPartyTurn();
             Assert.IsTrue(fight.Current?.IsPartyMember ?? false, "the fixture needs a party member's turn");
             return (service, fight.Current);
@@ -100,7 +100,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         }
 
         // Owner, 2026-11-01: on the enemies' turn their sprite followed the mouse. The original faces the cursor
-        // only from the player's input loop (COMBAT.C:2325, 2346, 2406), so a monster never turns to it.
+        // only from the player's input loop (combat_arena_resolve_menu_action @0x626ca), so a monster never turns to it.
         [Test]
         public void OnlyAPartyMemberTurnsToTheCursor_NeverAMonsterOnItsTurn() {
             var (s, hero) = PartyTurn();
@@ -159,13 +159,13 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
                     }
                 }
             }
-            expected.Remove((0, 0)); // never playable (CMBTGRID.C:724-725)
+            expected.Remove((0, 0)); // never playable (Load_grid @0x2e7ee)
             CollectionAssert.AreEquivalent(expected, marks.Reach);
         }
 
         [Test]
         public void ReachUsesTheHealthScaledSpeed() {
-            // The runtime re-reads Speed through the health scaling at every pick (CBENC.C:726-738);
+            // The runtime re-reads Speed through the health scaling at every pick (SelectFastestCombatReadyActor @0x63fff);
             // marks take Combatant.Speed as the click does, so a wounded actor's reach is smaller.
             var (full, fa) = PartyTurn(partyHealth: 99);
             var (half, ha) = PartyTurn(partyHealth: 40);

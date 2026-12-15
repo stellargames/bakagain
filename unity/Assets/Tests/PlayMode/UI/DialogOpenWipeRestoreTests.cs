@@ -144,8 +144,8 @@ namespace BakAgain.Tests.PlayMode.UI {
 
         /// <summary>
         /// A world-click grow draws the empty FRAME at each step's size, the text only once it is
-        /// full size: dialog_animate_open calls dialog_frame_draw with the lerped rect
-        /// (DIALOG.C:761-767), and the text is drawn after it returns. The port revealed the
+        /// full size: dialog_AnimateGrowFromOrigin calls dialog_DrawChrome with the lerped rect
+        /// (dialog_AnimateGrowFromOrigin @0x492f4), and the text is drawn after it returns. The port revealed the
         /// finished box, text and all, through a growing mask (TASK-1113 row 2).
         /// </summary>
         [UnityTest]

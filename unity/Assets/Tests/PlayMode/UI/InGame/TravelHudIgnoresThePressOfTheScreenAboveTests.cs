@@ -11,7 +11,7 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
     /// TASK-935: the cast screen commits a spell on the press and pops in that frame, so the press
     /// reached the travel HUD rebuilt under it and its release clicked the arena — River Song summoned
     /// on the cell under the spell's symbol. The original's menu acts on a release only for a press
-    /// anchored on the same entry (MENUPAGE.C menupage_input_poll).
+    /// anchored on the same entry (the original game menu_resolveHoverAndClick).
     /// </remarks>
     [TestFixture]
     public class TravelHudIgnoresThePressOfTheScreenAboveTests {

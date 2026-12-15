@@ -24,9 +24,9 @@ namespace BakAgain.Tests.PlayMode.World {
     /// </summary>
     /// <remarks>
     /// The original runs the picklock screen as the inventory screen over a work actor, and on a
-    /// successful drop with an owner (a chest, <c>picklock_screen_run(.., 0, pActor)</c>,
-    /// WCURSOR.C:607) swaps that screen's actor for the chest and redraws, without leaving the loop
-    /// or fading (CMBINV.C:289-295). The port popped the lock screen back to the travel HUD and then
+    /// successful drop with an owner (a chest, <c>picklock_openScreenWithBestPicker(.., 0, pActor)</c>,
+    /// the original's handle_Container @0x77284) swaps that screen's actor for the chest and redraws, without leaving the loop
+    /// or fading (inventoryScreen_run @0x546f3). The port popped the lock screen back to the travel HUD and then
     /// pushed the loot screen, so the world showed for about half a second between them.
     /// </remarks>
     public class PickedChestOpensInPlaceTests {
@@ -137,7 +137,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>
         /// Re-opening a chest the party picked open this session asks no "robbed while away?": the
-        /// original's lock arm never runs the theft roll (WCURSOR.C:603-608, IDA handle_Container case 2
+        /// original's lock arm never runs the theft roll (handle_Container @0x77284, handle_Container case 2
         /// @0x77469 skips the only call @0x774ab), and the port's stays-unlocked choice (TASK-1103) re-enters
         /// it as a plain open, which did roll (TASK-1216).
         /// </summary>
@@ -159,7 +159,7 @@ namespace BakAgain.Tests.PlayMode.World {
         });
 
         /// <summary>
-        /// The verdict pause is modal: PICKLOCK.C:116-118 busy-waits 0xaf ticks and then shows the
+        /// The verdict pause is modal: the original's picklock_tryItemOnLock @0x5beb0 busy-waits 0xaf ticks and then shows the
         /// verdict before any input is read again, so Exit during the pause does nothing. The port
         /// let it close the screen and lose the attempt (TASK-1104 row 8).
         /// </summary>
@@ -240,8 +240,8 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.IsFalse(_menuGo.activeSelf, "Exit closes the loot as usual");
 
             // *** AND THE CHEST SAYS NOTHING (TASK-974). *** The lock arm leaves bHandled 0
-            // (WCURSOR.C:606-607), so neither the second inventory run (:624) nor deferred_msg (:626-629,
-            // :706-707) happens: a picked chest's message is not played.
+            // (handle_Container @0x77284), so neither the second inventory run nor deferred_msg
+            // happens: a picked chest's message is not played.
             for (int i = 0; i < 10; i++) { await UniTask.Yield(); }
             Assert.IsFalse(dialogs.Shown.Contains(ChestMessage), "a picked chest plays no message after its loot");
         });

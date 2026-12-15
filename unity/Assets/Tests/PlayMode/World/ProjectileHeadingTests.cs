@@ -4,8 +4,8 @@ namespace BakAgain.Tests.PlayMode.World {
     using UnityEngine;
 
     /// <summary>
-    /// world_rndr_ranged_attack_anim yaws the projectile toward its target (WORLDHIT.C:654) and draws a
-    /// ground shadow under it (world_render_combat_grid_sprite, WORLDHIT.C:743-760). The port's arrow
+    /// Combat_AnimateProjectileToTarget yaws the projectile toward its target (@0x2236d) and draws a
+    /// ground shadow under it (worldRender_combatGridSprite, @0x2271e). The port's arrow
     /// flew at identity rotation, end-on to the arena camera, and without a shadow (TASK-1008).
     /// </summary>
     public class ProjectileHeadingTests {

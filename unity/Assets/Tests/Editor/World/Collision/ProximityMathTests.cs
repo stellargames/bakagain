@@ -5,7 +5,7 @@ namespace BakAgain.Tests.Editor.World.Collision {
 
     /// <summary>
     /// The point-in-polygon / ground-height / distance primitives of the original proximity
-    /// system (canassa WORLD/ZONE/PROXIM.C, R3D/CORE/DISTDIR.ASM). See
+    /// system. See
     /// docs/specs/collision-system.md §2.3 / §2.4 / §1.
     /// </summary>
     public class ProximityMathTests {

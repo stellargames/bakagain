@@ -35,7 +35,7 @@ namespace BakAgain.Tests.Editor.World {
         }
 
         // The original's dialog is modal, so a sub-action-12 request is consumed after the whole
-        // conversation (WORLDLP.C:185). Between two of our pages the travel screen owns input for a
+        // conversation (MainGameLoop @0x6c1da). Between two of our pages the travel screen owns input for a
         // frame; the pass must wait, or Navon's fight opens on the first page of his confrontation.
         [Test]
         public void ARequestedHotspotPassWaitsForTheConversationToEnd() {
@@ -59,7 +59,7 @@ namespace BakAgain.Tests.Editor.World {
 
         [Test]
         public void AnAutomaticTurnSwingsAStridePerFrameTheShortWayAndLandsExactly() {
-            // worldmove_animate_hdg_tgt (WORLDMOV.C:161), TASK-443: one stride per rendered frame.
+            // HandleMoveEvent (@0x71aae), TASK-443: one stride per rendered frame.
             Assert.AreEqual((ushort)0x2000, PartyMovement.SwingStep(0x0000, 0x5000, 0x2000));
             Assert.AreEqual((ushort)0xE000, PartyMovement.SwingStep(0x0000, 0xC000, 0x2000), "the short way round");
             Assert.IsNull(PartyMovement.SwingStep(0x4000, 0x5000, 0x2000), "within a stride it lands");

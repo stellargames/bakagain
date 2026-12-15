@@ -8,7 +8,7 @@ namespace BakAgain.Tests.Editor.Core {
     /// Spell status effects reaching a party member's modifier table — TASK-251's spell call site.
     /// </summary>
     /// <remarks>
-    /// <c>cspell_try_add_status_effect</c> (CSPELL.C:1053). Three rules, each of which reads
+    /// <c>Character_AddTimedAttributeModifier</c> (@0x68016). Three rules, each of which reads
     /// backwards from the obvious guess, so each is asserted rather than assumed.
     /// </remarks>
     public class GameSessionSpellStatusTests {

@@ -13,12 +13,12 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
     /// <remarks>
     /// <b>Shop-ness belongs to the container, not to the screen.</b> The original has no shop mode
     /// to be in: <c>cmbinv_transfer</c> branches on the container carrying a shop subrecord
-    /// (<c>actorrec_get_subrecord(.., SUBREC_EVENT_STATE)</c>, CMBINV.C:787-792) and hands off to
-    /// <c>shop_npc_transaction</c> there. Its one screen-wide flag, <c>g_bInventoryShopMode</c>, is
-    /// the picklock screen's — PICKLOCK.C is its only writer.
+    /// (<c>container_GetOffsetToData(.., SUBREC_EVENT_STATE)</c>, the original's transferItem @0x5555e) and hands off to
+    /// <c>BuyItem</c> there. Its one screen-wide flag, <c>g_bInventoryShopMode</c>, is
+    /// the picklock screen's — the original game is its only writer.
     ///
     /// <para>That distinction is not academic here: location action codes 5, 6 and 8 open a
-    /// shopkeeper's shelf through <see cref="InventoryMenu.SetContainer"/> (TOWNSCN.C:519/527/544,
+    /// shopkeeper's shelf through <see cref="InventoryMenu.SetContainer"/> (GDS_RunScene @0x4de9d,
     /// three identical arms), and a shelf that arrives with no shop attached hands its stock over
     /// free. Scavenger's Meet — the chapter-1 picklock supplier — is reached exactly that way.</para>
     /// </remarks>

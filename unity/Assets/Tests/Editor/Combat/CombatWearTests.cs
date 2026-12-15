@@ -120,7 +120,7 @@ namespace BakAgain.Tests.Editor.Combat {
         }
 
         /// <summary>
-        /// COMBAT.C:543 and :664: a melee blow that misses floats "miss" over the defender
+        /// The original's resolveSwingAttack @0x5fc69: a melee blow that misses floats "miss" over the defender
         /// (dmgFloatValue 1 with a negative countdown). The port marked only hits, so a miss showed
         /// nothing. DamageFloat 0 is the port's "miss".
         /// </summary>
@@ -146,7 +146,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void ABlowAShieldSoaksWhollyFloatsNothing() {
-            // apply_damage returns before the float when the type-6 pool takes it all (COMBAT.C:339-350).
+            // apply_damage returns before the float when the type-6 pool takes it all (applyDamageToActor @0x5f852).
             (CombatRuntime runtime, GameSession _, Combatant member, Combatant monster) =
                 Fight(Objects(), (SwordId, 100));
             runtime.Encounter.Effects.Register(monster, SpellIds.HochosHaven, investedCost: 1,
@@ -159,8 +159,8 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void ANegatedBlowFloatsMissWithoutAFlinch() {
-            // Skin of the Dragon zeroes it (COMBAT.C:349-352); damage 0 with knockback floats "miss"
-            // and sets no CAF_KNOCKBACK (COMBAT.C:377-390).
+            // Skin of the Dragon zeroes it (applyDamageToActor @0x5f852); damage 0 with knockback floats "miss"
+            // and sets no CAF_KNOCKBACK (applyDamageToActor @0x5f852).
             (CombatRuntime runtime, GameSession _, Combatant member, Combatant monster) =
                 Fight(Objects(), (SwordId, 100));
             runtime.Encounter.Effects.Register(monster, SpellIds.SkinOfTheDragon, investedCost: 1,
@@ -174,8 +174,8 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void AnUnparriedMissStillWorksTheWeapon() {
-            // COMBAT.C:551-552 (swing) and :670-671 (thrust): a miss nobody parried calls
-            // cbstat_damage_equipped_items on the attacker's weapon, which in V102CD stamps 0x4
+            // The original's resolveSwingAttack @0x5fc69 (swing) (thrust): a miss nobody parried calls
+            // ApplyItemDegradation on the attacker's weapon, which in V102CD stamps 0x4
             // before its break roll. Measured in the original: misses set the Broadsword's 0x4 and
             // one took it from 73 to 71; parried misses left it untouched.
             (CombatRuntime runtime, GameSession session, Combatant member, Combatant monster) =
@@ -267,7 +267,7 @@ namespace BakAgain.Tests.Editor.Combat {
         }
 
         /// <summary>A frosted blade's landed blow flashes Skin of the Dragon's sparkle on the target
-        /// (COMBAT.C:401, CSPELL.C:1039).</summary>
+        /// (applyDamageToActor @0x5f852, the original's ApplyOneShotSpellEffect @0x67fce).</summary>
         [Test]
         public void AFrostedBladesBlowFlashesTheSparkle() {
             var (runtime, member, monster, seen) = CoatedFight(0x0400);

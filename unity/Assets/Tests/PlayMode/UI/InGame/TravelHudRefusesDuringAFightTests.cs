@@ -10,7 +10,7 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
     /// The HUD stays on screen during a fight and the combat band painted over it is
     /// PickingMode.Ignore, so its hotspots stayed live underneath: a click on what looks like the
     /// combat stats readout went through to a party-portrait hotspot and opened that member's pack
-    /// (TASK-590). The original never runs REQ_MAIN during a fight — COMBAT.C:118 loads
+    /// (TASK-590). The original never runs REQ_MAIN during a fight — the original's combat_arena_mode_enter @0x5f2c0 loads
     /// combat.dat/shoot.dat and the fight loop polls those — so the page answering nothing is the
     /// faithful behaviour, not a special case.
     /// </remarks>

@@ -19,7 +19,7 @@ namespace BakAgain.Tests.PlayMode.UI {
     /// TASK-1176: once a save has started, the Save screen takes no more presses. A second Save (a double
     /// click) or a Cancel while the first is still running used to run again — on success each run fires
     /// <c>Saved</c> (Pop(2)) and the second popped the travel screen, leaving no screen at all. The original's
-    /// save blocks, so no second press can arrive (MAINMENU.C:227-230).
+    /// save blocks, so no second press can arrive (UI_showMainMenu @0x6de78).
     /// <para>The test scene has no session, so the real save fails and shows dialog 150; the fake dialog
     /// manager holds that dialog open, which is the window the second press falls in.</para>
     /// </summary>
@@ -101,7 +101,7 @@ namespace BakAgain.Tests.PlayMode.UI {
 
         /// <summary>TASK-1185: a save that THROWS (here a new directory the disk refuses) escaped the
         /// async void press handler: no dialog, and the guard stayed set, so Save was dead until the screen
-        /// was reopened. The original shows its line and keeps the screen (MAINMENU.C:931-933, 971-973).</summary>
+        /// was reopened. The original shows its line and keeps the screen (dialog_SaveGame @0x6e7e8).</summary>
         [UnityTest]
         public IEnumerator ASaveThatThrows_ShowsTheFailureLineAndKeepsTheScreen() => UniTask.ToCoroutine(async () => {
             var scope = Object.FindAnyObjectByType<VContainer.Unity.LifetimeScope>();
@@ -137,7 +137,7 @@ namespace BakAgain.Tests.PlayMode.UI {
         });
 
         /// <summary>TASK-1185: a new directory the disk refuses is "could not be created" (148), not
-        /// "no more slots" (147), which is only for when every number is taken (MAINMENU.C:926-933).</summary>
+        /// "no more slots" (147), which is only for when every number is taken (dialog_SaveGame @0x6e7e8).</summary>
         [UnityTest]
         public IEnumerator ADirectoryTheDiskRefuses_SaysSoAndNotThatTheSlotsAreFull() => UniTask.ToCoroutine(async () => {
             var scope = Object.FindAnyObjectByType<VContainer.Unity.LifetimeScope>();
@@ -171,9 +171,9 @@ namespace BakAgain.Tests.PlayMode.UI {
         });
 
         /// <summary>TASK-1177 row 5: both boxes lose their trailing spaces before any check, as the original's
-        /// dlgwidget_dialog_rstrip_widgets does (UI/DLGWIDG.C:285-297, called at MAINMENU.C:905): "Day3 " overwrites
+        /// dlgwidget_dialog_rstrip_widgets does (@0x46fcb, called at the original's dialog_SaveGame @0x6e7e8): "Day3 " overwrites
         /// "Day3", an all-spaces name is "no file name" (151), and a leading space is not trimmed, so the directory
-        /// name fails the format check (146; the original's validator forbids ' ', MAINMENU.C:1347).</summary>
+        /// name fails the format check (146; the original's validator forbids ' ', the original's checkDirectoryName @0x6f949).</summary>
         [UnityTest]
         public IEnumerator TrailingSpacesAreStripped_ALeadingSpaceIsRefused() => UniTask.ToCoroutine(async () => {
             var scope = Object.FindAnyObjectByType<VContainer.Unity.LifetimeScope>();

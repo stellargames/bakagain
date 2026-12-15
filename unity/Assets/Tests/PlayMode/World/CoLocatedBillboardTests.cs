@@ -22,8 +22,8 @@ namespace BakAgain.Tests.PlayMode.World {
     /// start tile alone (T011016 items 22 and 35 at 669600,1039200). The sprite shader turns both quads
     /// into the one plane through their shared pivot, so the depth test settled each pixel by rounding
     /// noise: the darker and lighter tree swapped patches while the view turned. The original paints
-    /// its sprites far to near with no depth buffer (VISLIST.C vislist_sort, WORLDFRM.C
-    /// worldframe_render_chapter), so one tree lies wholly over the other.
+    /// its sprites far to near with no depth buffer (the original game depthSortVisibleItems, the original game
+    /// worldFrame_renderScene), so one tree lies wholly over the other.
     /// </summary>
     [RequiresShippedGameData]
     [Category("Graphics")]

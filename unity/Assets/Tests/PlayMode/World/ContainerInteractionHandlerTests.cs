@@ -26,7 +26,7 @@ namespace BakAgain.Tests.PlayMode.World {
         /// The flag a container sets by being OPENED is its encounter subrecord's SECOND word.
         /// </summary>
         /// <remarks>
-        /// <c>cmbinv_inventory_screen_run</c> (canassa SRC/SCREENS/CMBINV.C) writes
+        /// <c>inventoryScreen_run</c> writes
         /// <c>wGame_state_event_id</c> as the container screen comes up, and in the 9-byte
         /// <c>ActorSubrec08_HotspotAction</c> that word is our <c>GlobalDataKey2</c>. Brother
         /// Jeremy's box carries 56012 and he withholds Thiful's Bird Migrations until it is set.

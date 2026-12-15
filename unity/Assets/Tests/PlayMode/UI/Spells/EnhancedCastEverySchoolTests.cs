@@ -22,8 +22,8 @@ namespace BakAgain.Tests.PlayMode.UI.Spells {
     /// <summary>
     /// The Enhanced spellbook opens every school, and shows a known spell it cannot cast now dull
     /// and inert (TASK-1023). The original gates the schools by the REQ it loads (the field one
-    /// disables the four combat schools, CSPELL.C:2173-2178) and never draws an uncastable spell
-    /// (cspell_check_castable, CSPELL.C:1568), so a combat spell learned from a scroll was nowhere
+    /// disables the four combat schools, the original's UI_Cast_Spell @0x69a97) and never draws an uncastable spell
+    /// (CanSpellBeCast, the original's CanSpellBeCast @0x68c46), so a combat spell learned from a scroll was nowhere
     /// to be seen outside a fight. Classic keeps both rules.
     /// </summary>
     public class EnhancedCastEverySchoolTests {

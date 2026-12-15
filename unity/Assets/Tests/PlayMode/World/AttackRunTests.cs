@@ -4,8 +4,8 @@ namespace BakAgain.Tests.PlayMode.World {
 
     /// <summary>
     /// The thrust is its own run: anim slot 4, two frames per facing, starting at the facing
-    /// (combat_actor_play_anim_sprite4, CACTOR.C:1947-1950; frame base :1873-1883), where the
-    /// swing is slot 3, four frames from twice the facing (:1952-1955). The port played the swing
+    /// (combat_actor_play_anim_sprite4, @0x5eeca; frame base), where the
+    /// swing is slot 3, four frames from twice the facing. The port played the swing
     /// for both, so every walking attack ran twice as long and showed other pictures (TASK-1095).
     /// </summary>
     public class AttackRunTests {
@@ -27,8 +27,8 @@ namespace BakAgain.Tests.PlayMode.World {
         /// <summary>
         /// A cast's pose is anim slot 8 (ranged kinds: two frames from twice the facing, mode 5, so an
         /// odd octant keeps its own run) or slot 9 (the rest: two frames from the even facing, mode 3):
-        /// combat_actor_play_ranged_windup / play_melee_swing, CACTOR.C:1967-1977, frame base
-        /// :1856-1883 (TASK-1107 D3).
+        /// combat_actor_play_ranged_windup / play_melee_swing, @0x5ef51 and combat_actor_play_slot9_gesture? @0x5ef93, frame base
+        /// (TASK-1107 D3).
         /// </summary>
         [TestCase(8, 3, 6, 2)]
         [TestCase(8, 6, 4, 2)]
@@ -45,7 +45,7 @@ namespace BakAgain.Tests.PlayMode.World {
         /// <summary>
         /// The frame is a face of the slot's own mesh, not a bitmap index: COMBAT.TBL gives each anim
         /// slot a mesh (RuntimeFlagsIndex = the slot) whose faces name the pictures, and the thrust's
-        /// mesh starts at picture 12, after the swing's twelve (CACTOR.C:828/873). Seen in the
+        /// mesh starts at picture 12, after the swing's twelve (combat_actor_apply_render_table @0x5d307 and advanceCreatureAnimationFrame @0x5d37a). Seen in the
         /// original: Owyn's thrust east is OWN2 pictures 14 then 15 (wind-back, lunge); the port drew
         /// the swing's 2 and 3 (TASK-1095, 2026-11-21).
         /// </summary>
@@ -67,7 +67,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>
         /// A run facing past south-west draws a lower facing's pictures MIRRORED: the stored facing
-        /// (mode 3 forced even) above 4 sets g_nActorSpriteFlip (CACTOR.C:1865-1867, 891-894). The port
+        /// (mode 3 forced even) above 4 sets g_nActorSpriteFlip (startCreatureBitmapAnimation @0x5ec23 and advanceCreatureAnimationFrame @0x5d37a). The port
         /// took the flip from the standing sprite, so Owyn casting west at James from an unflipped
         /// stance showed west's pictures facing east (TASK-1107 D3, compared with the original).
         /// </summary>
@@ -83,7 +83,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>
         /// Each slot draws from one of the creature's three bitmaps: 0-1 the first, 3-6 the second,
-        /// 7-9 the third (combat_actor_rsrc_load_3values, CACTOR.C:577-596). The port drew every run
+        /// 7-9 the third (prepareCreatureAnimSet, @0x5ce0a). The port drew every run
         /// from the second, so Owyn's wind-up showed OWN2's pictures, not OWN3's raised staff
         /// (TASK-1107 D3, compared with the original).
         /// </summary>

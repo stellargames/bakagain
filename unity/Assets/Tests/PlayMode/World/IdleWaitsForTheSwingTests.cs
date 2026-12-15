@@ -46,8 +46,8 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>
         /// A victim killed by a shot still in the air goes on breathing until it lands. The original
-        /// redraws, and so steps, every actor through the flight (WORLDHIT.C:696, CACTOR.C:1324 ->
-        /// WORLDHIT.C:450) and kills only after it; the port froze the stand-in at the shot, which told
+        /// redraws, and so steps, every actor through the flight (Combat_AnimateProjectileToTarget @0x2236d, the original's renderCombatGridScene @0x5dea8 ->
+        /// the original's worldRender_actorAtTile @0x21f05) and kills only after it; the port froze the stand-in at the shot, which told
         /// the player the shot would kill (TASK-1227, forum p155).
         /// </summary>
         [UnityTest]
@@ -92,8 +92,8 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>
         /// The swing's last picture holds until the turn is handed on: a non-0 animation slot ends on
-        /// its end frame and stays (CACTOR.C:862-864), released only when the next turn redraws the
-        /// attacker (COMBAT.C:1434-1439). The port snapped back to standing as the swing ended, before
+        /// its end frame and stays (advanceCreatureAnimationFrame @0x5d37a), released only when the next turn redraws the
+        /// attacker (combat_arena_advance_turn? @0x6141c). The port snapped back to standing as the swing ended, before
         /// the victim fell (TASK-1100 D4). The idle must not step it either.
         /// </summary>
         [UnityTest]

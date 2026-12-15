@@ -12,7 +12,7 @@ namespace BakAgain.Tests.PlayMode.UI {
 
     /// <summary>
     /// James (actor 30) ships only ACT030A.BMX, yet the dialog asks for his plain face, ACT030.BMP.
-    /// The original asks for it too (ASKABOUT.C, askabout_actor_spr_cache_get) and gets no table
+    /// The original asks for it too (the original, LoadActorFace) and gets no table
     /// back, so no face is drawn and nothing is said. The port logged an InvalidKeyException on
     /// every chapter-2 dialog with James (Linux dev build, 2026-11-08).
     /// </summary>

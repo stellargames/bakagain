@@ -19,11 +19,11 @@ namespace BakAgain.Tests.PlayMode.World {
     /// the answer, or after the crossing (TASK-910).
     /// </summary>
     /// <remarks>
-    /// The original asks inside <c>hotspotevt_activate_at_player</c> (<c>hotspotevt_action_try_enter_zone</c>,
-    /// HOTSPOT.C:839-860) with the party on the border cell, puts the step back once that returns
-    /// (WORLDMOV.C:126-135), crosses from the dispatch pass (<c>hotspotevt_action_enter_zone</c>,
-    /// HOTSPOT.C:192, :863-889) and only then advances the clock for the step, quartered when the zone
-    /// it is now in is underground (WORLDLP.C:190-198). The port charged the step before the prompt
+    /// The original asks inside <c>dispatchTriggers_phase1</c> (<c>zoneTrigger_phase1</c>,
+    /// The original's zoneTrigger_phase1 @0x74a82) with the party on the border cell, puts the step back once that returns
+    /// (MoveParty_impl @0x71902), crosses from the dispatch pass (<c>zoneTrigger_phase2</c>,
+    /// The original's dispatchTriggers_phase2 @0x73b57) and only then advances the clock for the step, quartered when the zone
+    /// it is now in is underground (MainGameLoop @0x6c1da). The port charged the step before the prompt
     /// was answered, and the hour's "Locklear yawned" replaced the prompt. Same shape as
     /// <see cref="TownGateStepTests"/>; drives the real <see cref="PartyMovement"/>, activator,
     /// dispatcher and <see cref="HotspotService"/>.
@@ -154,7 +154,7 @@ namespace BakAgain.Tests.PlayMode.World {
                 "the step was put back before the crossing");
             Assert.AreEqual(before, rig.AtCrossing.Value.Ticks, "the step is not charged until the crossing is over");
             Assert.AreEqual(before + (TicksPerLargeStep / 4), rig.Clock.Ticks,
-                "it is charged once, after, at the rate of the zone the party is now in (WORLDLP.C:192-197)");
+                "it is charged once, after, at the rate of the zone the party is now in (MainGameLoop @0x6c1da)");
         }
     
         // TASK-1206: a once-only border whose crossing did not happen (GameFlow busy, or the zone failed
@@ -183,7 +183,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         // Owner, 2026-11-01: out of the mines by the stairs and straight back in gave "must not be important".
         // The crossing marked hotspot 0 as tried AFTER the zone change, i.e. the way back in the zone just
-        // entered; the original's enter_zone sets no tried flag (HOTSPOT.C:863-887).
+        // entered; the original's enter_zone sets no tried flag (zoneTrigger_phase2 @0x74af2).
         [Test]
         public void ACrossingMarksNothingTriedInTheZoneItEnters() {
             Rig rig = Build();

@@ -7,7 +7,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
     using UnityEngine.TestTools;
 
     /// <summary>
-    /// The bookmark button in MAINMENU.C:1450-1499 order (TASK-752). Measured on c740.G01/SAVE01: the
+    /// The bookmark button in the original's saveMenu_writeBookmark @0x6fbad order (TASK-752). Measured on c740.G01/SAVE01: the
     /// original asked "Left click to save Bookmark file. Right click to cancel."; the port wrote the
     /// file and then said "The Bookmark could not be saved!".
     /// </summary>
@@ -55,8 +55,8 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
             CollectionAssert.AreEqual(new[] { "ask " + 0x14c, "show " + 0x14d }, d.Calls);
         });
 
-        /// <summary>TASK-1177 row 11: resource.cfg's "bookmarkverify = 0" skips the prompt (MAINMENU.C:1450-1499 tests
-        /// g_cfgBookmarkVerify, CFGPARSE.C:86): the bookmark is written at once, silently.</summary>
+        /// <summary>TASK-1177 row 11: resource.cfg's "bookmarkverify = 0" skips the prompt (saveMenu_writeBookmark @0x6fbad tests
+        /// g_cfgBookmarkVerify, the original's LoadConfig @0x43a40): the bookmark is written at once, silently.</summary>
         [UnityTest]
         public IEnumerator VerifyOff_WritesWithoutAsking() => UniTask.ToCoroutine(async () => {
             var d = new Recording { Accept = false };

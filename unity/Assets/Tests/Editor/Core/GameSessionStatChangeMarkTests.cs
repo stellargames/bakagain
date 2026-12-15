@@ -5,7 +5,7 @@ namespace BakAgain.Tests.Editor.Core {
     using NUnit.Framework;
 
     /// <summary>
-    /// The two writes <c>stat_combatant_modify</c> makes after a change (STAT.C:300-307).
+    /// The two writes <c>ChangeAttributeValue</c> makes after a change (@0x431fc).
     /// </summary>
     /// <remarks>
     /// <b>The original does them INSIDE the routine, so no caller can forget.</b> The port returns
@@ -70,8 +70,8 @@ namespace BakAgain.Tests.Editor.Core {
 
         [Test]
         public void ASkillLOSSStillMarksTheSheet_butIsNotAnImprovement() {
-            // STAT.C:301 — `(1 < stat_idx) || (origBase < slot->base)`. For a skill the first half
-            // is true, so ANY movement marks. The dirty bit at :305 tests the increase separately.
+            // The original's ChangeAttributeValue @0x431fc — `(1 < stat_idx) || (origBase < slot->base)`. For a skill the first half
+            // is true, so ANY movement marks. The dirty bit tests the increase separately.
             GameSession session = Session();
 
             session.ModifyStatOf(Character, ActorAttribute.Stealth, Points(-5));
@@ -106,7 +106,7 @@ namespace BakAgain.Tests.Editor.Core {
 
         [Test]
         public void AChangeThatMovesNothingMarksNothing() {
-            // The second condition at :300 is `slot->base != origBase`. A zero delta is a no-op and
+            // The second condition is `slot->base != origBase`. A zero delta is a no-op and
             // must not light the sheet up.
             GameSession session = Session();
 

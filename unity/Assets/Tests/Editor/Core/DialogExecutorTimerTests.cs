@@ -140,7 +140,7 @@ namespace BakAgain.Tests.Editor.Core {
         /// <summary>
         /// A line reached as the next line of a conversation spends its time skip too: the original
         /// accumulates op 13 over every page of the conversation and spends it at the close
-        /// (DIALOG.C:1505-1516). The port spent only the opening resolve's, so 24 shipped lines
+        /// (ExecuteDialog @0x494bb). The port spent only the opening resolve's, so 24 shipped lines
         /// ("Time passed...", spell lessons, book reading) moved no clock (TASK-1113).
         /// </summary>
         [Test]

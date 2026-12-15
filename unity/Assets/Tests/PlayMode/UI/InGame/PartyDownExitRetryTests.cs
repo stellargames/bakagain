@@ -45,13 +45,13 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
 
         /// <summary>
         /// The game-over exit waits for the line that ends the fight: the original plays it modally
-        /// and only then reaches the world loop's exit (COMBAT.C:2588-2604, WORLDLP.C:399-401). The
+        /// and only then reaches the world loop's exit (runCombatEncounter @0x62aaa, the original's MainGameLoop @0x6c1da). The
         /// port started the exit as soon as the fight was over, under the line (TASK-1096 row 8).
         /// </summary>
         [Test]
         public void ThePartyDoesNotMoveWhileADialogPlays() {
             // TASK-1112 row 4: the original polls input only after the hotspot pass returns
-            // (WORLDLP.C:206) and dialog_play_record blocks (HOTSPOT.C:89-215). A held forward key's
+            // (MainGameLoop @0x6c1da) and ExecuteDialog blocks (dispatchTriggers_phase1 @0x73a39 and dispatchTriggers_phase2 @0x73b57). A held forward key's
             // repeat could step between a hotspot dialog starting and its input layer going up.
             Assert.IsFalse(InGameScreen.PartyMayMove(travelling: true, lifting: false, clickRunning: false, dialogsPlaying: 1));
             Assert.IsTrue(InGameScreen.PartyMayMove(travelling: true, lifting: false, clickRunning: false, dialogsPlaying: 0),
@@ -60,7 +60,7 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
 
         /// <summary>
         /// TASK-1110 row 9: after Yes to a town, the original walks in and runs GDS_RunScene inside
-        /// the dispatch pass (HOTSPOT.C:636-652), so no travel input is read until the town returns.
+        /// the dispatch pass (townTrigger_phase2 @0x7455b), so no travel input is read until the town returns.
         /// The port's travel layer stayed live between the prompt closing and the location's fade.
         /// </summary>
         [Test]

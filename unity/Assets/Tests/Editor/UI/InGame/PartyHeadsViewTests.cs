@@ -49,7 +49,7 @@ namespace BakAgain.Tests.UI.InGame {
             Assert.That(resources.LoadCalls, Is.EqualTo(9));
         }
 
-        // RESBLIT.C:226-229: every slot past partySize gets HEADS.BMX#6 (CHARACTER_POOL_SIZE), the
+        // The original's addHeads @0x166a7: every slot past partySize gets HEADS.BMX#6 (CHARACTER_POOL_SIZE), the
         // empty bowl. Seen in chapter 6 (Owyn and Pug): the original drew the bowl, the port a black hole.
         [Test]
         public void ATwoMemberParty_DrawsTheEmptyBowlInTheThirdSlot() {

@@ -13,8 +13,8 @@ namespace BakAgain.Tests.PlayMode.Inventory {
 
     /// <summary>
     /// The grid contributes its cells to the screen's nav model. In the original the item cells ARE
-    /// menu entries — cmbinv_combat_encounter_begin appends one per item to the same page->pEntries
-    /// list as the chrome hotspots (canassa CMBINV.C:108, 142) — so they must be NavWidgets, not a
+    /// menu entries — inventoryScreen_buildPage appends one per item to the same page->pEntries
+    /// list as the chrome hotspots (inventoryScreen_buildPage @0x54210) — so they must be NavWidgets, not a
     /// parallel mechanism.
     /// </summary>
     public class ItemGridRendererNavTests {

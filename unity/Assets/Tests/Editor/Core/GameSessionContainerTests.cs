@@ -15,7 +15,7 @@ namespace BakAgain.Tests.Editor.Core {
                 lockData: null, dialogData: null, shopData: null, encounterData: null,
                 timestamp: null, globalStateIndex: null);
 
-        // Zone 0, (x=7, y=0) — where boot_party_state_load_from_temp (canassa BOOT.C:132) binds
+        // Zone 0, (x=7, y=0) — where LoadActorsFromTempGamStream (@0x417e2) binds
         // g_gameState.shared_inventory. Its type is SharedKeys (the DOS RES_PICKLOCK_BUFFER
         // residence), NOT Inventory, which is exactly why it can't be found through the by-actor
         // member-pack index.
@@ -83,7 +83,7 @@ namespace BakAgain.Tests.Editor.Core {
 
         // Zone 7's stump at (803640,917246) carries two records told apart only by chapter band:
         // rations in chapter 7, Coltari Poison in every chapter. The original takes the first record
-        // in file order whose band holds the chapter (ACTSPAWN.C:130-132); the location index kept
+        // in file order whose band holds the chapter (GetContainerAtLocation @0x5ac4a); the location index kept
         // the LAST, so chapter 7's stump handed over poison and its 33 rations never appeared.
         [TestCase(7, 72)]
         [TestCase(3, 105)]

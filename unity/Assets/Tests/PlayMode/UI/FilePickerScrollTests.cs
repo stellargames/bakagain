@@ -8,8 +8,8 @@ namespace BakAgain.Tests.PlayMode.UI {
 
     /// <summary>
     /// A selection the screen moved itself (SAVE/LOAD's own Up/Down, which end in a Refresh) is
-    /// scrolled into view one row at a time, like the original's widget_list_scroll ->
-    /// listwidget_ensure_visible (canassa UI/WIDGET.C:215, UI/LISTWDG.C:333).
+    /// scrolled into view one row at a time, like the original's widget_scrollList ->
+    /// listWidget_ensureVisible (widget_scrollList @0x2b7cc, @0x47f41).
     /// </summary>
     public class FilePickerScrollTests {
         private sealed class Source : IFilePickerSource {

@@ -14,7 +14,7 @@ namespace BakAgain.Tests.Editor.Combat {
     /// </summary>
     /// <remarks>
     /// <b>SpellEffectMagnitude answers 0 for this calculation ON PURPOSE.</b> The duration spells
-    /// are a different arm of <c>cspell_resolve_cast</c>'s subkind switch — which is what our
+    /// are a different arm of <c>Cast_Spell</c>'s subkind switch — which is what our
     /// SpellCalculation enum is, offset by one. Treating that zero as "no effect" gives every buff
     /// and debuff in the game nothing at all.
     /// </remarks>

@@ -44,7 +44,7 @@ namespace BakAgain.Tests.Core {
 
         [Test]
         public void Advance_RaisesHourElapsedOncePerCall_HoweverManyHoursItCovers() {
-            // Faithful to gstate_advance_time: it compares the hour index before/after, so one
+            // Faithful to AdvanceGameTimeAndHourlyUpkeep: it compares the hour index before/after, so one
             // eight-hour jump does the hourly work once. Callers wanting per-hour effects step.
             var (_, clock) = NewClock();
             int hours = 0;
@@ -238,7 +238,7 @@ namespace BakAgain.Tests.Core {
         }
 
         /// <summary>TASK-1226 D6: putting out a light burns down even with no timer left, as the
-        /// original's unconditional itemuse_party_tick_temporary does (ITEMUSE.C:358-367); and with a
+        /// original's unconditional DecreaseAllLitItems does (Use_Item @0x58cbd); and with a
         /// timer, the torch is spent once, not twice.</summary>
         [TestCase(false)]
         [TestCase(true)]

@@ -108,7 +108,7 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
         }
 
         /// <summary>A second command REPLACES the running cycles — the handler resets the list with
-        /// <c>palette_cycle_add(-1, 0, 0)</c> before adding. Accumulating instead would leave the
+        /// <c>palette_cycleAdd(-1, 0, 0)</c> before adding. Accumulating instead would leave the
         /// first window cycling for the rest of the scene.</summary>
         [Test]
         public void AStartREPLACESTheCyclesAlreadyRunning() {

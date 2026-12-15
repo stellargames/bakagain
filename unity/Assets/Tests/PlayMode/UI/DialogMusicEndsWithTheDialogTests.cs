@@ -17,8 +17,8 @@ namespace BakAgain.Tests.PlayMode.UI {
     /// back (forum p=43, Philip's encounter music looping on the travel screen).
     /// </summary>
     /// <remarks>
-    /// The original saves the track as the conversation opens (DIALOG.C:836,
-    /// <c>audio_music_play(-999)</c>) and plays it again as it closes (DIALOG.C:1491), which fades
+    /// The original saves the track as the conversation opens (ExecuteDialog @0x494bb,
+    /// <c>audio_song_sub_1505A(-999)</c>) and plays it again as it closes (ExecuteDialog @0x494bb), which fades
     /// the dialog's song out. The play is driven through the real private <c>Playing</c> bracket by
     /// reflection; the songs are bare <see cref="AudioResource"/>s, which the manager records as
     /// the current track before it finds they hold no MIDI.
@@ -44,7 +44,7 @@ namespace BakAgain.Tests.PlayMode.UI {
         /// <summary>
         /// Forum p=51: a fight's song came back and looped after a later shop. The fight's end
         /// fades its song out (1.5 s) and its outcome line opens a dialog inside that fade. The
-        /// original cannot be asked in between, its fade blocks (AUDIO.C:111-113), so the dialog
+        /// original cannot be asked in between, its fade blocks (audio_song_sub_1505A @0x1505a), so the dialog
         /// must find silence there, not the song on its way out.
         /// </summary>
         [UnityTest]
@@ -246,7 +246,7 @@ namespace BakAgain.Tests.PlayMode.UI {
                 }
                 Assert.AreEqual(before, midi.CurrentTrack,
                     "the dialog's song must end with the dialog and the track it found come back "
-                    + "(DIALOG.C:1491); it kept looping on the travel screen");
+                    + "(ExecuteDialog @0x494bb); it kept looping on the travel screen");
                 // The track counts as current from the request on (forum p=51), so let the fade and
                 // the load finish inside the capture: the load's "no variant" note came after it.
                 float settled = Time.realtimeSinceStartup + (float)MusicPlayback.FadeSeconds + 0.5f;

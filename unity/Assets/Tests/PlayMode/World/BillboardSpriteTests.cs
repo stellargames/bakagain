@@ -117,7 +117,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         [UnityTest]
         public IEnumerator DrawnTopCentre_IsAboveTheMiddleOfThePicture() {
-            // CACTOR.C combat_actor_draw_float_damage: x = billboard left + width / 2, y = its top - 5.
+            // the original game drawFloatingCombatNumber: x = billboard left + width / 2, y = its top - 5.
             foreach (float h in new[] { 0f, 135f, 270f }) {
                 View(h);
                 yield return null;
@@ -140,7 +140,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>
         /// A damage number follows the body it floats over: the original re-reads the sprite's screen
-        /// top every frame (CACTOR.C:1000-1001), so the number rides down with a falling body. The port
+        /// top every frame (drawFloatingCombatNumber @0x5d6dd), so the number rides down with a falling body. The port
         /// read it once (TASK-1100 D11). Once the body is gone the anchor holds its last place.
         /// </summary>
         [Test]

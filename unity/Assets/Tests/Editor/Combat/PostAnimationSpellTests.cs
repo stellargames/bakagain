@@ -10,10 +10,10 @@ namespace BakAgain.Tests.Editor.Combat {
     using System.Collections.Generic;
 
     /// <summary>
-    /// The two post-animation hooks whose whole effect lives there — CSPELL.C:1458-1486.
+    /// The two post-animation hooks whose whole effect lives there — the original's Cast_Spell @0x6850c.
     /// </summary>
     /// <remarks>
-    /// <c>cspell_resolve_cast</c>, after <c>cspell_invoke_effect</c> and only on a hit: case 0x20
+    /// <c>Cast_Spell</c>, after <c>Spell_RunAnimationEffect</c> and only on a hit: case 0x20
     /// (Final Rest) takes the target off the grid and kills it; case 0x24 (The Fetters of Rime)
     /// plays 0x4d and adds a Grief of 1000 Nights slot of <c>intensity * Duration</c>, which is what
     /// freezes the victim (Grief is one of the three incapacitating effects).
@@ -72,7 +72,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void FinalRestTakesABodyOffTheFieldSoItNeverRises() {
-            // The type-7 cursor (COMBAT.C:2202-2207) only accepts a CAF_DEAD actor; Final Rest's
+            // The type-7 cursor (combat_arena_disp_spell_action @0x62360) only accepts a CAF_DEAD actor; Final Rest's
             // arm then removes it from the grid and kills it again with no animation.
             var (runtime, fight) = Fight();
             Combatant target = fight.Enemies[0];

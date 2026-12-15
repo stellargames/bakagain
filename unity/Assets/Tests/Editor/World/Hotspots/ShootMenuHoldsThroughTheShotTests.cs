@@ -8,8 +8,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
     /// <summary>
     /// The shoot menu gives way to the combat menu only after the shot has played: the original
-    /// fires (COMBAT.C:2416, a blocking call through the whole animation) and then sets the menu slot
-    /// back (:2435). The port swapped menus at the click (TASK-1124 #11).
+    /// fires (combat_arena_resolve_menu_action @0x626ca, a blocking call through the whole animation) and then sets the menu slot
+    /// back. The port swapped menus at the click (TASK-1124 #11).
     /// </summary>
     public class ShootMenuHoldsThroughTheShotTests {
         private GameObject _shootGo, _menuGo;

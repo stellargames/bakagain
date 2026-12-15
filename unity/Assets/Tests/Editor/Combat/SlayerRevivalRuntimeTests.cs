@@ -103,8 +103,8 @@ namespace BakAgain.Tests.Editor.Combat {
 
         /// <summary>TASK-1195: the rise put the creature back with MoveTo onto the tile it already had,
         /// which returns early, so the cell its death freed stayed free and another actor could walk onto
-        /// the risen Slayer. The original writes it back into its tile (CACTOR.C:282-289, V102CD branch;
-        /// called from CBTAIACT.C:284).</summary>
+        /// the risen Slayer. The original writes it back into its tile (combat_actor_grid_remove @0x5c6f5, V102CD branch;
+        /// called from the original's monster_riseAsBlackSlayer @0x6ae5b).</summary>
         [Test]
         public void TheRisenCreatureHoldsItsCellAgain() {
             var (runtime, fight) = Fight();
@@ -172,7 +172,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
             Assert.AreEqual(1, runtime.TickSlayerRevivals(), "it should rise");
             CollectionAssert.AreEqual(new[] { SlayerRevival.RisingSound }, cues,
-                "combataiact_bhood_revive_cycle plays 0x47 once, between the grid removal and the VFX");
+                "monster_riseAsBlackSlayer plays 0x47 once, between the grid removal and the VFX");
 
             // And nothing more on later ticks: the countdown is cleared by the rise, so a second
             // sweep must not find it again and re-sound it.
@@ -183,7 +183,7 @@ namespace BakAgain.Tests.Editor.Combat {
         [Test]
         public void ABodyUnderSOMEONEIsSilent_AndStaysSilentEveryTick() {
             // *** THE CUE IS INSIDE THE TILE TEST. *** The whole cycle is wrapped in
-            // `if (combatgrid_tile_is_blocked(...) == 0)`, and by this point the countdown has
+            // `if (GridCellIsBlocked(...) == 0)`, and by this point the countdown has
             // already run out — so the attempt repeats every single tick for as long as somebody
             // stands on the grave. A cue placed on the attempt rather than the rise would fire once
             // a round, for ever, from a creature that never gets up.

@@ -43,7 +43,7 @@ namespace BakAgain.Tests.PlayMode.Inventory {
 
         [Test]
         public void TypeLine_Amount_ComesFromTheUnnamed0x8000_NotStackable() {
-            // The trap: IDA's Stackable is 0x800, but the Amount gate tests 0x8000.
+            // The trap: Stackable is 0x800, but the Amount gate tests 0x8000.
             Assert.AreEqual("Amount: 12",
                 ItemInspectText.TypeLine(Item(variable: 12), Obj(flags: 0x8000)));
             Assert.IsNull(ItemInspectText.TypeLine(Item(variable: 12), Obj(flags: 0x800)),
@@ -125,7 +125,7 @@ namespace BakAgain.Tests.PlayMode.Inventory {
                 ItemInspectText.StatusLine(Item(itemFlags: 0x40 | 0x10 | 0x20), Obj(), affecting: true));
         }
 
-        /// <summary>The ", " belongs to "Using": INVINSP.C:377-383 strcat's it only inside the branch
+        /// <summary>The ", " belongs to "Using": the original's UI_showItem @0x5a778 strcat's it only inside the branch
         /// that wrote "Using". This test used to pin ", Broken", a misreading of that block; the
         /// original shows "Repairable" on James's carried 74% Lamprey (TASK-731).</summary>
         [Test]

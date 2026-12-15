@@ -29,7 +29,7 @@ namespace BakAgain.Tests.PlayMode.UI.Navigation {
     /// location (tier -3) are not on the navigator's stack, so a pushed screen does not hide them; and
     /// the REQ stage is non-picking (TASK-267), so a screen only covered what its own entries covered.
     /// The original runs each screen's own menu loop and never hit-tests the HUD's widgets while it is
-    /// up (COMBAT.C:1736 polls g_combat_menu only between screens).</para>
+    /// up (combatTargetingLoop @0x61a67 polls g_combat_menu only between screens).</para>
     /// <para>A pick that hits NOTHING is a leak too: in the game that point is the HUD or the world.
     /// The HUD bases themselves are the documents clicks must pass through, and are listed with why.
     /// Raised the way the game raises them: a navigator screen through its own ShowAsync, an overlay

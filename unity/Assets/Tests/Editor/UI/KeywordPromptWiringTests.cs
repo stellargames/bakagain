@@ -8,7 +8,7 @@ namespace BakAgain.Tests.Editor.UI {
     /// <remarks>
     /// <b>The prompt is the NAME PLATE with a longer string, not a heading of its own.</b>
     /// <c>ShowKeywordDialog</c> concatenates "&lt;name&gt; asked about:" and hands it to
-    /// <c>dialog_draw_speech_bubble</c> — the same routine that draws an ordinary speaker name.
+    /// <c>dialog_DrawNameBubble</c> — the same routine that draws an ordinary speaker name.
     /// A port looking for somewhere above the grid to write a heading finds nothing, which is why
     /// this sat unwired after the rest of the keyword flow was built.
     /// </remarks>
@@ -29,7 +29,7 @@ namespace BakAgain.Tests.Editor.UI {
             Assert.IsFalse(DialogSpeakerNamePill.ResolvesToAName(255));
 
             // — but it is NEVER CALLED WITH 255. ExecuteDialog substitutes the running party
-            // speaker at the top of its record loop (DIALOG.C:885), so every one of the nineteen
+            // speaker at the top of its record loop (ExecuteDialog @0x494bb), so every one of the nineteen
             // reaches the lookup as a party id and gets its portrait and its heading. The player
             // sees an unnamed, faceless page only in the port.
             var speakers = new DialogSpeakerSentinel();

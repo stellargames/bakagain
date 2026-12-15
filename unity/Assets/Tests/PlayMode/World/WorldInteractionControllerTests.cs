@@ -66,7 +66,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>
         /// A world click is modal until its handler returns: the original runs the explosion and the
-        /// door swing inside the click (WCURSOR.C:630-680, 784-855), so the party cannot step during
+        /// door swing inside the click (handle_Container @0x77284 and handle_Door @0x778df), so the party cannot step during
         /// them. The travel screen reads <c>Busy</c> to hold movement (TASK-1104 row 10).
         /// </summary>
         [UnityTest]
@@ -193,8 +193,8 @@ namespace BakAgain.Tests.PlayMode.World {
         });
 
         /// <summary>
-        /// Underground the corpse reach is 2500, not 7000: wcursor_zone_open_container
-        /// (canassa WCURSOR.C:225-229) picks 0x9c4 when g_game_mode == 2. 26 shipped corpses lie in
+        /// Underground the corpse reach is 2500, not 7000: handle_Corpse
+        /// (handle_Corpse @0x76a0a) picks 0x9c4 when g_game_mode == 2. 26 shipped corpses lie in
         /// zones 10-12, and the port's zone kind was hard-wired to overground.
         /// </summary>
         [UnityTest]

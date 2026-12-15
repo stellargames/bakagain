@@ -10,9 +10,9 @@ namespace BakAgain.Tests.PlayMode.UI {
     /// A REQ button's +1 face is its PRESSED face, not its hover face.
     /// </summary>
     /// <remarks>
-    /// menupage_draw_entries passes <c>(entry == g_pMenuPressAnchor) ? g_wMenuDragSubMode : 0</c>
-    /// (MENUPAGE.C:168-169), and the poll sets the anchor only while the button is held on the entry
-    /// (MENUPAGE.C:438-491). Measured in combat: the original's shield stays on face 28 under the
+    /// menu_drawElements passes <c>(entry == g_pMenuPressAnchor) ? g_wMenuDragSubMode : 0</c>
+    /// (menu_drawElements @0x2c3ee), and the poll sets the anchor only while the button is held on the entry
+    /// (menu_resolveHoverAndClick @0x2c97f). Measured in combat: the original's shield stays on face 28 under the
     /// pointer; the port lit face 29 on every hover.
     /// </remarks>
     public class PressFaceTests {
@@ -51,8 +51,8 @@ namespace BakAgain.Tests.PlayMode.UI {
         }
 
         // GitHub #3 / TASK-1000: the main menu's TextButtons had no pressed look. The original has one:
-        // widget_draw_text_button with `pressed` set fills pen 0x0b instead of 0x0e, swaps the outline and
-        // edge pens (1 and 4) and draws the label in pen 6 (WIDGET.C:351-403), and it is lit by the same
+        // menu_type_6_8 with `pressed` set fills pen 0x0b instead of 0x0e, swaps the outline and
+        // edge pens (1 and 4) and draws the label in pen 6 (menu_type_6_8 @0x2bb99), and it is lit by the same
         // press anchor as the image buttons. A gated button draws its greyed label and is never pressed.
         [UnityTest]
         public IEnumerator ATextButtonWearsThePressedLookOnlyWhileHeld() {

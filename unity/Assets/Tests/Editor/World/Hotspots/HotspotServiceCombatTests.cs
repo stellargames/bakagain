@@ -133,7 +133,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         /// <summary>
         /// The entry line's wording follows the surprise roll: dialog Var 0 (<c>nEvtArgCount</c>) is 0
         /// when the party got the drop, 1 when the roll failed and 2 when they were not here recently,
-        /// written before the record plays (HOTSPOT.C:513-523, :764-774). Dialog 21 branches on it, so
+        /// written before the record plays (combTrigger_phase2 @0x7409d). Dialog 21 branches on it, so
         /// left stale it told the player they had the drop on fights where the enemy moved first.
         /// </summary>
         [TestCase(0, 0L, 0, true)]      // a roll at or under Stealth 20: the drop
@@ -167,7 +167,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         [Test]
         public void AnArmedSpellRecordsTheTargetUnderTheCursor_AndKeepsItOverACellItCannotAim() {
             // TASK-540. Case 4 of combat_arena_resolve_menu_action writes the cursor's combatant on
-            // every pass the cell is a legal aim (COMBAT.C:2408), with no click; any other cell drops
+            // every pass the cell is a legal aim (combat_arena_resolve_menu_action @0x626ca), with no click; any other cell drops
             // the state for that pass and clears nothing. Live on SAVE88 with Invitation armed, Owyn's
             // target became the troll under the cursor and stayed on it over an empty cell and himself.
             Rig rig = Build();
@@ -200,9 +200,9 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         [Test]
         public void AnArmedSpellOutlinesTheTargetItWouldTakeInCyan_AndNothingWhereItWouldNot() {
             // TASK-929. With a spell armed the turn loop draws the cursor marker as stateA 4 -- COMBAT.TBL
-            // shape 0's face 4, pen 208, cyan (WORLDHIT.C:490, COMBAT.C:2534) -- only while
+            // shape 0's face 4, pen 208, cyan (RenderWorldView @0x22069, the original's runCombatEncounter @0x62aaa) -- only while
             // combat_arena_disp_spell_action accepts the cell; anywhere else stateA is -1 and no square
-            // is drawn (COMBAT.C:2246-2256). Not the melee preview's yellow face 0.
+            // is drawn (combat_arena_disp_spell_action @0x62360). Not the melee preview's yellow face 0.
             Rig rig = Build(start: new GameData.Resources.Config.StartData("START.DAT") { CombatGridCellSize = 300 });
             Assert.IsTrue(rig.Service.StartCombat(CombTrigger()));
             CombatEncounter fight = rig.Service.Combat.Encounter;
@@ -234,7 +234,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void AnAimedSpellQuotesItsHitChanceOnTheFoe_AnAutoHitSpellQuotesNone() {
-            // TASK-1026: Enhanced lists the aim panel's hit chance on every foe (COMBAT.C:1092: the rows show
+            // TASK-1026: Enhanced lists the aim panel's hit chance on every foe (combat_arena_draw_tgt_info_hud @0x60a71: the rows show
             // for a type-0 spell over a living enemy it takes). An auto-hit spell (type 1) has no rows.
             (Rig rig, CombatEncounter fight, Combatant acting) = ArmedFight(0);
             int expected = rig.Service.Combat.SpellTargetStats(acting, fight.Enemies[0],
@@ -272,10 +272,10 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         [Test]
         public void ATypeZeroSpellNeedsALineOfFire_ALivingCombatantInTheWayRefusesTheCell() {
             // TASK-930. Type 0 (Flamecast) takes a living encounter actor only when its tile has the
-            // move map's bit 2 (COMBAT.C:2191-2195), which combatgrid_build_move_attack_map sets when
-            // combat_actor_trace_proj_path reaches the occupant (CMBTGRID.C:1432-1435): a living
-            // combatant other than shooter and target on the way stops it (CACTOR.C:1190-1197).
-            // Types 1/4 have no such test (COMBAT.C:2197-2201).
+            // move map's bit 2 (combat_arena_disp_spell_action @0x62360), which combatGrid_buildReachAndFireMap sets when
+            // combat_actor_trace_proj_path reaches the occupant (combatGrid_buildReachAndFireMap @0x2fa9a): a living
+            // combatant other than shooter and target on the way stops it (combat_actor_trace_proj_path @0x5da59).
+            // Types 1/4 have no such test (combat_arena_disp_spell_action @0x62360).
             (Rig rig, CombatEncounter fight, Combatant acting) = ArmedFight(0);
             Combatant enemy = fight.Enemies[0];
             acting.X = 2; acting.Y = 2;
@@ -293,15 +293,15 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             int clearLines = rig.Service.CombatPanelContent(0, partyMember: false).Lines.Count;
             Assert.AreEqual(4, AimEdges(rig), "the control: with the line clear the same enemy is taken");
             // The Accuracy/Damage rows draw only while stateA is 4, i.e. while the cell is accepted
-            // (combat_arena_draw_tgt_info_hud, COMBAT.C:1105-1109, 1122-1125).
+            // (combat_arena_draw_tgt_info_hud, @0x60a71).
             Assert.AreEqual(clearLines - 4, blockedLines, "the refused enemy gets no Accuracy/Damage rows (two label+value pairs)");
         }
 
         [Test]
         public void ATypeZeroSpellNeedsALineOfFire_GroundThatStopsAProjectileRefusesTheCellToo() {
-            // Trap audit #4: the same trace runs the cell effect with do_apply = 0 (CACTOR.C:1186), so
+            // Trap audit #4: the same trace runs the cell effect with do_apply = 0 (combat_actor_trace_proj_path @0x5da59), so
             // out-of-bounds ground, an opaque diamond or a wreck on the way ends it as a living
-            // combatant does (CACTOR.C:1144-1157).
+            // combatant does (combat_actor_tile_entry_effect @0x5d933).
             (Rig rig, CombatEncounter fight, Combatant acting) = ArmedFight(0);
             Combatant enemy = fight.Enemies[0];
             acting.X = 2; acting.Y = 2;
@@ -331,10 +331,10 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void AnEnemyAimedSpellRefusesThePartysSummon() {
-            // TASK-930. Types 0, 1 and 4 take only combatenc_is_encounter_actor (COMBAT.C:2192, 2198),
-            // a member of g_pCombatOtherActors (CBENC.C:908), which is the enemy array while the party
-            // aims (COMBAT.C:128). A summon joins the party's array (cspell_summon_monster ->
-            // combat_actor_party_add, CSPELL.C:712, CACTOR.C:184), so it is no encounter actor.
+            // TASK-930. Types 0, 1 and 4 take only IsActorInActorTable (combat_arena_disp_spell_action @0x62360),
+            // a member of g_pCombatOtherActors (IsActorInActorTable @0x644cd), which is the enemy array while the party
+            // aims (combat_arena_mode_enter @0x5f2c0). A summon joins the party's array (combat_summon_creature ->
+            // combat_actor_slot_append, the original game, @0x5c502), so it is no encounter actor.
             foreach (int type in new[] { 0, 1, 4 }) {
                 (Rig rig, CombatEncounter fight, Combatant acting) = ArmedFight(type);
                 acting.X = 2; acting.Y = 2;
@@ -344,7 +344,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             }
 
             foreach (int type in new[] { 2, 3 }) {
-                // Already refused before TASK-930: charSlot 0 (COMBAT.C:2186), which every summon has.
+                // Already refused before TASK-930: charSlot 0 (combat_arena_disp_spell_action @0x62360), which every summon has.
                 (Rig rig, CombatEncounter fight, Combatant acting) = ArmedFight(type);
                 acting.X = 2; acting.Y = 2;
                 fight.Party.Add(Bystander(0, 3, 3));
@@ -355,7 +355,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void FinalRestRefusesADeadPartyMember_AndTakesADeadEnemy() {
-            // TASK-930. Type 7 asks combat_actor_encounter_at_tile (COMBAT.C:2203, CACTOR.C:315).
+            // TASK-930. Type 7 asks combat_actor_encounter_at_tile (combat_arena_disp_spell_action @0x62360, @0x5c7ac).
             (Rig r7, CombatEncounter f7, Combatant a7) = ArmedFight(7);
             a7.X = 2; a7.Y = 2;
             Combatant downed = Bystander(2, 3, 3);
@@ -387,8 +387,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         /// <summary>TASK-1197: the Classic menu stays up while enemy turns play out, and a press then acted
         /// on the monster whose turn it was (Defend gave it Parry, Rest healed it). The original reads the
-        /// menu only once a party member is current: combat_arena_advance_turn runs every encounter
-        /// actor's turn inside its own loop (COMBAT.C:1445-1456).</summary>
+        /// menu only once a party member is current: combat_arena_advance_turn? runs every encounter
+        /// actor's turn inside its own loop (combat_arena_advance_turn? @0x6141c).</summary>
         [Test]
         public void APressDuringAnEnemysTurnDoesNothingToTheEnemy() {
             Rig rig = Build(start: new GameData.Resources.Config.StartData("START.DAT") { CombatGridCellSize = 300 });
@@ -426,10 +426,10 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void InspectArmed_TheCursorCellIsMarkedNearWhite_WhateverStandsOnIt() {
-            // Inspect is stateA 3 (COMBAT.C:2062-2067); combat_arena_disp_spell_action never refuses it
-            // (its invalid tests skip 3, COMBAT.C:2174-2175, 2240), and only an off-grid cursor (move cost
-            // 1000) turns it to -1 (COMBAT.C:2296-2299). So the turn loop draws face 3, pen 175 near-white,
-            // on every cell under the cursor (COMBAT.C:2534), and no move marker.
+            // Inspect is stateA 3 (combat_arena_show_message_by_id @0x61f79); combat_arena_disp_spell_action never refuses it
+            // (its invalid tests skip 3, the original's combat_arena_disp_spell_action @0x62360), and only an off-grid cursor (move cost
+            // 1000) turns it to -1 (combat_arena_resolve_menu_action @0x626ca). So the turn loop draws face 3, pen 175 near-white,
+            // on every cell under the cursor (runCombatEncounter @0x62aaa), and no move marker.
             (Rig rig, CombatEncounter fight, Combatant acting) = PartyTurn();
             Combatant enemy = fight.Enemies[0];
             (int, int) free = FreeMovableCell(rig, acting);
@@ -449,7 +449,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
                 Assert.AreEqual(0, Edges(rig, BakAgain.World.Encounters.ArenaOverlayKind.MoveCell), "and no move marker");
                 Assert.AreEqual(0, Edges(rig, BakAgain.World.Encounters.ArenaOverlayKind.AimCell));
             }
-            // On the acting member's own cell the actors' pass draws face 2 over it (CACTOR.C:1364-1366):
+            // On the acting member's own cell the actors' pass draws face 2 over it (renderCombatGridScene @0x5dea8):
             // live in the original, only the green square shows there.
             rig.Service.CursorCell = (acting.X, acting.Y);
             Assert.AreEqual(0, Edges(rig, BakAgain.World.Encounters.ArenaOverlayKind.PickCell), "the green covers it");
@@ -460,8 +460,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void ASummonItemsTilePick_MarksAnUnblockedCellNearWhite_AndNotAnOccupiedOne() {
-            // cspell_select_target_tile (CSPELL.C:680-688), raised by the item summons (COMBAT.C:1815-1821):
-            // face 3 on an in-range cell combatgrid_tile_is_blocked passes, -1 elsewhere.
+            // combat_pick_summon_tile (@0x6758f), raised by the item summons (combat_arena_resume_dispatch @0x61b6c):
+            // face 3 on an in-range cell GridCellIsBlocked passes, -1 elsewhere.
             (Rig rig, CombatEncounter fight, Combatant acting) = PartyTurn();
             Combatant enemy = fight.Enemies[0];
             (int, int) free = FreeMovableCell(rig, acting);
@@ -476,7 +476,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void AnArmedItemOutlinesTheEnemyItWouldTakeInCyan_AndAnAdjacentOnlyItemOnlyWhenOrthogonal() {
-            // combat_arena_pick_target_actor (COMBAT.C:1714-1759): face 4 under the cursor while it is on an
+            // combatTargetingLoop (@0x61a67): face 4 under the cursor while it is on an
             // encounter actor (combat_actor_terr_under_cur: the living only), orthogonally adjacent for the
             // two arms that ask (0x32, 0x33: requires_action_pred 1); -1 otherwise.
             (Rig rig, CombatEncounter fight, Combatant acting) = PartyTurn();
@@ -508,9 +508,9 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void ASummonItemHoldsTheTurnUntilItsTileIsPicked_AndNothingElseAnswersMeanwhile() {
-            // The item summons pick their tile inside the pack's dispatch (cspell_summon_monster(id, 1) ->
-            // cspell_select_target_tile, COMBAT.C:1815-1821, CSPELL.C:680-708), a loop that draws only the
-            // tile marker and takes only a tile; case 22 clears CAF_READY after it (COMBAT.C:2115-2128).
+            // The item summons pick their tile inside the pack's dispatch (combat_summon_creature(id, 1) ->
+            // combat_pick_summon_tile, the original's combat_arena_resume_dispatch @0x61b6c, @0x6758f), a loop that draws only the
+            // tile marker and takes only a tile; case 22 clears CAF_READY after it (combat_arena_show_message_by_id @0x61f79).
             // Live with Eliaem's Heart: Owyn's green square stayed up, E#0's cell had no marker, and the
             // placement ended Owyn's turn. The port spent the turn at the pack's close, so the next
             // member's melee preview drew its yellow ring during the pick.
@@ -550,8 +550,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         [Test]
         public void AnArmedItemThatActsOnItsTargetSpendsTheTurn() {
             // Case 22 of combat_arena_show_message_by_id: after combat_arena_suspend_char_screen returns
-            // (its resume_dispatch ran the item's pick and effect, COMBAT.C:1762-1849), a use that armed no
-            // spell clears CAF_READY (COMBAT.C:2115-2128). Live: the Idol of Lassur on E#0 left Owyn's flags
+            // (its resume_dispatch ran the item's pick and effect, the original's combat_arena_resume_dispatch @0x61b6c), a use that armed no
+            // spell clears CAF_READY (combat_arena_show_message_by_id @0x61f79). Live: the Idol of Lassur on E#0 left Owyn's flags
             // 0x00 and the turn went to Locklear; the port kept Owyn ready.
             (Rig rig, CombatEncounter fight, Combatant acting) = PartyTurn();
             Combatant enemy = fight.Enemies[0];
@@ -569,7 +569,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         [TestCase(30, false)]
         [TestCase(99, false)]
         public void RoricsSealGoesOffInTheUsersOwnHandBelowThirty(int roll, bool backfires) {
-            // TASK-1007. Case 0x0f (COMBAT.C:1800-1808): after the pick, RND(100) < 0x1e casts Mind Melt
+            // TASK-1007. Case 0x0f (combat_arena_resume_dispatch @0x61b6c): after the pick, RND(100) < 0x1e casts Mind Melt
             // (0x16, -0xf) at g_current_actor instead of the picked target.
             var rig = Build(roll: roll, start: new GameData.Resources.Config.StartData("START.DAT") { CombatGridCellSize = 300 });
             Assert.IsTrue(rig.Service.StartCombat(CombTrigger()));
@@ -598,7 +598,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [UnityEngine.TestTools.UnityTest]
         public System.Collections.IEnumerator AMonstersTurnEndsOnlyOnceTheArenaHasPlayedIt() {
-            // TASK-1011. cspell_invoke_effect plays the effect inside the cast (CSPELL.C:786-870), so a
+            // TASK-1011. Spell_RunAnimationEffect plays the effect inside the cast (@0x6782f and Cast_Black_Nimbus @0x67a82), so a
             // turn ends only once its effect has landed. The party's settle already waited on the
             // arena; a monster's paced turn handed on after its fixed beat whatever was still playing.
             var busy = false;
@@ -673,8 +673,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void AnArmedItemsPanelSaysChooseATarget_AndNothingElse() {
-            // combat_arena_pick_target_actor redraws combat_arena_draw_tgt_info_hud(0, -1, 0, 0) on every pass
-            // (COMBAT.C:1751): no spell record, so the prompt alone (COMBAT.C:1099-1121). Live with the Idol of
+            // combatTargetingLoop redraws combat_arena_draw_tgt_info_hud(0, -1, 0, 0) on every pass
+            // (combatTargetingLoop @0x61a67): no spell record, so the prompt alone (combat_arena_draw_tgt_info_hud @0x60a71). Live with the Idol of
             // Lassur: "Choose a target", nothing under it, over E#0, an empty cell and Owyn; the port was blank.
             (Rig rig, CombatEncounter fight, Combatant acting) = PartyTurn();
             Assert.AreNotEqual(GameData.Resources.Combat.SpellTargetPanel.Prompt, FirstLine(rig, -1, false),
@@ -693,7 +693,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         [Test]
         public void AnArmedItemKeepsWaitingThroughAClickThatTakesNothing() {
             // The pick loop ends only on a click with a target, a click whose tile row is past 140, or Escape
-            // (COMBAT.C:1752-1756); any other click leaves it waiting. Live with the Idol: a click on the empty
+            // (combatTargetingLoop @0x61a67); any other click leaves it waiting. Live with the Idol: a click on the empty
             // (2,3) and one on Rest left "Choose a target" up and Owyn ready (flags 0x01). The port disarmed.
             (Rig rig, CombatEncounter fight, Combatant acting) = PartyTurn();
             Combatant enemy = fight.Enemies[0];
@@ -720,9 +720,9 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void EscapeEndsAnItemsPick_NothingIsTaken_AndTheTurnIsSpent() {
-            // combat_arena_pick_target_actor ends on menuResult == 1, Escape's scancode (COMBAT.C:1752-1756), with
-            // no target, so resume_dispatch returns before itemtbl_inv_consume_one_by_kind (COMBAT.C:1774-1780) and
-            // case 22 then clears CAF_READY (COMBAT.C:2115-2127).
+            // combatTargetingLoop ends on menuResult == 1, Escape's scancode (@0x61a67), with
+            // no target, so resume_dispatch returns before inventory_consumeOneOfKind (combat_arena_resume_dispatch @0x61b6c) and
+            // case 22 then clears CAF_READY (combat_arena_show_message_by_id @0x61f79).
             (Rig rig, CombatEncounter fight, Combatant acting) = PartyTurn();
             Combatant enemy = fight.Enemies[0];
             rig.Service.UseCombatItemForTest(0x0c);
@@ -740,7 +740,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         [Test]
         public void EscapeDropsAnArmedSpell_AndTheTurnGoesOn() {
             // Case 1 of the command switch: an armed spell (spell_result != -1) is dropped and the loop goes on with
-            // the same actor (COMBAT.C:2140-2146) -- unlike the item pick, which sits inside case 22.
+            // the same actor (combat_arena_show_message_by_id @0x61f79) -- unlike the item pick, which sits inside case 22.
             (Rig rig, CombatEncounter fight, Combatant acting) = PartyTurn();
             rig.Service.ArmSpellForTest(new GameData.Resources.Spells.Spell("S") {
                 Name = "Flamecast", TargetingType = 0,
@@ -759,7 +759,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void TheHudAnswersNothingDuringAnItemsPick_ButEscape() {
-            // The pick runs menupage_run each pass and keeps only Escape (COMBAT.C:1736, 1752-1756): a button, its
+            // The pick runs menu_pollInput each pass and keeps only Escape (combatTargetingLoop @0x61a67): a button, its
             // accelerator or a describe right-click gives an id the loop drops. Live (TASK-947): Rest did nothing.
             var menuObject = new UnityEngine.GameObject("CombatMenuUnderTest");
             try {
@@ -792,10 +792,10 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void ASummonItemsTilePickBlanksTheHudButtonsAndThePortrait_UntilItIsPlaced() {
-            // After the pack, combat_arena_view_rstr_disp(1) puts up cframe.scx (COMBAT.C:1696-1702, 879) and
-            // nothing redraws the buttons or the face until case 22's combat_arena_redraw_hud_bufs, after the
-            // dispatch (COMBAT.C:2114). The actor picks redraw them (COMBAT.C:1727-1734); the tile pick does not
-            // (CSPELL.C:671-708). Live with Eliaem's Heart: blank stones, empty socket, blank parchment.
+            // After the pack, combat_arena_view_rstr_disp?(1) puts up cframe.scx (@0x619e5 and combat_arena_round_trans_show @0x605ec) and
+            // nothing redraws the buttons or the face until case 22's combat_arena_redraw_hud_bufs?, after the
+            // dispatch (combat_arena_show_message_by_id @0x61f79). The actor picks redraw them (combatTargetingLoop @0x61a67); the tile pick does not
+            // (combat_pick_summon_tile @0x6758f). Live with Eliaem's Heart: blank stones, empty socket, blank parchment.
             var menuObject = new UnityEngine.GameObject("CombatMenuUnderTest");
             try {
                 BakAgain.UI.Combat.CombatMenu menu = menuObject.AddComponent<BakAgain.UI.Combat.CombatMenu>();
@@ -838,10 +838,10 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void TheDecoysTilePickKeepsTheCastsPanel_AndTheHud() {
-            // Dannon's Delusions asks for its tile inside the cast (cspell_invoke_effect kind 17 ->
-            // cspell_summon_actor -> cspell_select_target_tile, CSPELL.C:743-752, 848-851), which redraws no
+            // Dannon's Delusions asks for its tile inside the cast (Spell_RunAnimationEffect kind 17 ->
+            // combat_summon_decoy -> combat_pick_summon_tile, @0x676f7 and Spell_RunAnimationEffect @0x6782f), which redraws no
             // panel: the turn loop's last one stays, "Choose a target" and the spell's name, drawn over a party
-            // member so with no rows (COMBAT.C:1105-1125). Live, Owyn on himself: that panel, the buttons and the
+            // member so with no rows (combat_arena_draw_tgt_info_hud @0x60a71). Live, Owyn on himself: that panel, the buttons and the
             // face, through the pick. The port's panel was blank.
             var menuObject = new UnityEngine.GameObject("CombatMenuUnderTest");
             try {
@@ -856,8 +856,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
                 Assert.GreaterOrEqual(stamina, 5, "the fixture's caster can pay from stamina");
                 rig.Service.ResolveCombatTargetClick(acting.PartySlot, partyMember: true, isPrimary: true);
                 Assert.IsTrue(acting.CanAct(strict: true), "the control: the cast waits for its tile");
-                // The bill is the resolve's tail, after cspell_invoke_effect has placed the decoy
-                // (CSPELL.C:1459, 1518-1538): live, Owyn read 40 through the pick and 35 after it.
+                // The bill is the resolve's tail, after Spell_RunAnimationEffect has placed the decoy
+                // (Cast_Spell @0x6850c): live, Owyn read 40 through the pick and 35 after it.
                 Assert.AreEqual(stamina, acting.Stamina, "nothing is billed during the tile pick");
 
                 var lines = rig.Service.CombatPanelContent(-1, false).Lines;
@@ -867,7 +867,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
                     System.Linq.Enumerable.Select(lines, l => l.Text));
                 Assert.IsFalse(menu.IsBlank, "the buttons stay");
                 Assert.AreEqual(acting.ClassId, rig.Service.ActingPortraitHeadId(), "and the face");
-                // ...but the tile pick drops what the menu returns (CSPELL.C:680-708), Escape too (TASK-950).
+                // ...but the tile pick drops what the menu returns (combat_pick_summon_tile @0x6758f), Escape too (TASK-950).
                 var issued = 0;
                 menu.CommandIssued += (_, _) => issued++;
                 menu.PrimaryAction(CombatCommands.RestId);
@@ -885,8 +885,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void ASpellWithNoTileToPickIsBilledByTheClickThatCastsIt() {
-            // The control for the decoy's late bill: every cast is billed at cspell_resolve_cast's tail
-            // (CSPELL.C:1518-1538), which for a spell with no tile pick inside is the click that cast it.
+            // The control for the decoy's late bill: every cast is billed at Cast_Spell's tail
+            // (Cast_Spell @0x6850c), which for a spell with no tile pick inside is the click that cast it.
             (Rig rig, CombatEncounter fight, Combatant acting) = PartyTurn();
             rig.Service.ArmSpellForTest(new GameData.Resources.Spells.Spell("S") {
                 Name = "Skin of the Dragon", TargetingType = 3,
@@ -901,10 +901,10 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void BlackNimbusMarksACrystalInCyan_AndAnEmptyCellIsNeitherMarkedNorCastAt() {
-            // Type 8 takes a cell whose grid combatant is a crystal, paged_id 7 or 8 (COMBAT.C:2209-2214);
-            // anywhere else is invalid, stateA -1 and move cost 1000 (COMBAT.C:2246-2256), so no marker and
-            // the click is not acted on (COMBAT.C:2411). Over a crystal the click casts with no actor
-            // (COMBAT.C:2412-2413).
+            // Type 8 takes a cell whose grid combatant is a crystal, paged_id 7 or 8 (combat_arena_disp_spell_action @0x62360);
+            // anywhere else is invalid, stateA -1 and move cost 1000 (combat_arena_disp_spell_action @0x62360), so no marker and
+            // the click is not acted on (combat_arena_resolve_menu_action @0x626ca). Over a crystal the click casts with no actor
+            // (combat_arena_resolve_menu_action @0x626ca).
             var traps = new TrapData("TRAPS.DAT");
             var record = new TrapEncounter { Index = (int)EncounterNumber };
             record.Elements.Add(new TrapElement { Type = (int)TrapElementType.RedCrystal, GridX = 1, GridY = 8 });
@@ -934,9 +934,9 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void AClickOnAnAdjacentDiamondPushesIt() {
-            // The move map's dry walk counts an adjacent pushable as reached: combataipath_step_to_target
+            // The move map's dry walk counts an adjacent pushable as reached: moveCombatActorTowardTarget
             // jumps to its success exit on terrain 5 when the target is adjacent and the walk is the dry
-            // one (CMBTAI.C:130-133), so combatgrid_build_move_attack_map marks the cell and the click
+            // one (moveCombatActorTowardTarget @0x64bc1), so combatGrid_buildReachAndFireMap marks the cell and the click
             // moves the actor into it, shoving the diamond (TASK-1003).
             var traps = new TrapData("TRAPS.DAT");
             var record = new TrapEncounter { Index = (int)EncounterNumber };
@@ -956,8 +956,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void HoveringAnAdjacentDiamondSaysItWillBePushed() {
-            // combat_actor_show_push_prompt replaces the stats panel over a terrain-5 cell the acting
-            // member can move to (COMBAT.C:2547-2550; TASK-1244).
+            // UI_DisplayObjectWillBePushed replaces the stats panel over a terrain-5 cell the acting
+            // member can move to (runCombatEncounter @0x62aaa; TASK-1244).
             var traps = new TrapData("TRAPS.DAT");
             var record = new TrapEncounter { Index = (int)EncounterNumber };
             record.Elements.Add(new TrapElement { Type = (int)TrapElementType.DiamondSolid, GridX = 3, GridY = 9 });
@@ -978,7 +978,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         [Test]
         public void AShoveIntoABlockedCellSaysPathIsBlocked() {
             // The dry walk counts the adjacent diamond as reached, so the click goes through; the real
-            // walk's shove then fails on the second diamond and steps back (CMBTAI.C:130-137; TASK-1244).
+            // walk's shove then fails on the second diamond and steps back (moveCombatActorTowardTarget @0x64bc1; TASK-1244).
             var traps = new TrapData("TRAPS.DAT");
             var record = new TrapEncounter { Index = (int)EncounterNumber };
             record.Elements.Add(new TrapElement { Type = (int)TrapElementType.DiamondSolid, GridX = 3, GridY = 9 });
@@ -1018,7 +1018,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         [Test]
         public void ADiamondTwoCellsAwayIsNotAMove() {
             // The control: the success exit needs the target ADJACENT (g_bActorAdjacentToTarget,
-            // CMBTAI.C:205-209); further off, the dry walk stops at the diamond like any other block.
+            // the original's combat_actor_walkToTargetCell @0x64e9f); further off, the dry walk stops at the diamond like any other block.
             var traps = new TrapData("TRAPS.DAT");
             var record = new TrapEncounter { Index = (int)EncounterNumber };
             record.Elements.Add(new TrapElement { Type = (int)TrapElementType.DiamondSolid, GridX = 4, GridY = 9 });
@@ -1050,9 +1050,9 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         [Test]
         public void FinalRestArmed_TheCursorFindsTheBodyOnItsCell_AndTheClickLaysItToRest() {
             // TASK-933. A death puts the body in g_active_combatants and clears the tile's occupant
-            // (COMBAT.C:227 -> combat_actor_register, CACTOR.C:267-279); type 7 alone looks there,
-            // through combat_actor_encounter_at_tile (COMBAT.C:2202-2207, CACTOR.C:315-327), and the
-            // click casts at it (COMBAT.C:2412-2421). The port's pick saw only the living.
+            // (handleActorDeath @0x5f5f6 -> combat_actor_register, @0x5c6b1); type 7 alone looks there,
+            // through combat_actor_encounter_at_tile (combat_arena_disp_spell_action @0x62360, @0x5c7ac), and the
+            // click casts at it (combat_arena_resolve_menu_action @0x626ca). The port's pick saw only the living.
             (Rig rig, CombatEncounter fight, Combatant acting, Combatant body) = FightWithABody();
             rig.Service.ArmSpellForTest(new GameData.Resources.Spells.Spell("S") {
                 Name = "Final Rest", TargetingType = 7,
@@ -1074,7 +1074,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void WithoutFinalRestTheBodysCellReadsEmpty() {
-            // The control: everything else sees the tile the death cleared (CACTOR.C:270), so with
+            // The control: everything else sees the tile the death cleared (combat_actor_register @0x5c6b1), so with
             // nothing armed, or another spell armed, the cursor finds nobody there.
             (Rig rig, CombatEncounter fight, Combatant acting, Combatant body) = FightWithABody();
             UnityEngine.Vector3 cell = rig.Service.CellCentreWorld(4, 3).Value;
@@ -1086,10 +1086,10 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void ASummonSpellAsksForATileLikeAnyCast_AndTheClickedTileTakesTheCreature() {
-            // TASK-935. Combat action 46 leaves stateA 4 after the cast screen (COMBAT.C:2043-2047),
+            // TASK-935. Combat action 46 leaves stateA 4 after the cast screen (combat_arena_show_message_by_id @0x61f79),
             // so the turn loop shows "Choose a target" and waits; types 5/6 take a free tile
-            // (COMBAT.C:2218-2224), and kind 6 then summons at the cursor tile with no prompt of its
-            // own (CSPELL.C:1329, cspell_summon_monster(id, 0)). The port armed a summon spell with
+            // (combat_arena_disp_spell_action @0x62360), and kind 6 then summons at the cursor tile with no prompt of its
+            // own (Cast_Spell @0x6850c, combat_summon_creature(id, 0)). The port armed a summon spell with
             // nothing pending, so the panel kept the caster's stats.
             const int Rusalki = 56;
             Rig rig = Build(start: new GameData.Resources.Config.StartData("START.DAT") { CombatGridCellSize = 300 });
@@ -1134,10 +1134,10 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void ASummonsCellNamesTheSummon_AndEveryCursorArmRefusesIt() {
-            // TASK-934. The cursor reads the tile's occupant (combat_actor_terr_under_cur, CACTOR.C:741)
-            // and a summon is one (CSPELL.C:738 writes its tile word). It is on the party's side
-            // (CACTOR.C:184), so the move/melee states refuse it as no encounter actor
-            // (COMBAT.C:2239-2243) and a ground spell refuses its tile as blocked (COMBAT.C:2216-2219).
+            // TASK-934. The cursor reads the tile's occupant (combat_actor_terr_under_cur, @0x5d155)
+            // and a summon is one (combat_summon_creature @0x67655 writes its tile word). It is on the party's side
+            // (combat_actor_slot_append @0x5c502), so the move/melee states refuse it as no encounter actor
+            // (combat_arena_disp_spell_action @0x62360) and a ground spell refuses its tile as blocked (combat_arena_disp_spell_action @0x62360).
             // The port named it (-1, false) -- nobody -- so a summon spell clicked on it cast anyway.
             const int Rusalki = 56;
             Rig rig = Build(start: new GameData.Resources.Config.StartData("START.DAT") { CombatGridCellSize = 300 });
@@ -1199,7 +1199,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         [Test]
         public void AClickTheArmedAimRefusesIsIgnored_TheTurnIsKeptAndTheSpellStaysArmed() {
             // TASK-546. The original's cursor marks a refused cell with move cost 1000, and case 4 acts
-            // on a click only below that (COMBAT.C:2411): the prompt stays up and nothing is spent.
+            // on a click only below that (combat_arena_resolve_menu_action @0x626ca): the prompt stays up and nothing is spent.
             // The port used to drop back to movement, which closed the shoot menu and disarmed the spell.
             Rig rig = Build();
             Assert.IsTrue(rig.Service.StartCombat(CombTrigger()));
@@ -1227,7 +1227,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void WhileTheAssessmentIsUp_TheParchmentKeepsTheInspectorsStats_NotTheMeleePreview() {
-            // CBENC.C:307-349 plays 0x84, paints the rows and plays 0x85 inside the inspect click;
+            // The original's UI_assessOpponent @0x63721 plays 0x84, paints the rows and plays 0x85 inside the inspect click;
             // the turn loop does not run, so the HUD keeps what case 47's stateA = 3 left there --
             // the acting member's stats (TASK-743). Measured in the zone-1 ambush.
             Rig rig = Build();
@@ -1276,7 +1276,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         [Test]
         public void TheAssessmentPageIsTheOpeningRecordsOwnText_NoRowsAndNoMenuReserve() {
-            // CBENC.C:307-349 paints the rows into 0x84's page; they are not text. And 0x84 carries
+            // The original's UI_assessOpponent @0x63721 paints the rows into 0x84's page; they are not text. And 0x84 carries
             // no TextWithChoice, so its text is laid out without the menu row's reserve (TASK-742).
             var opening = new GameData.Resources.Dialog.DialogEntry {
                 Text = "Locklear studied his opponent.",
@@ -1298,7 +1298,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             Assert.AreEqual((285f, 342f), HotspotService.AssessmentRowInPanel(
                 new GameData.Resources.Combat.HudPanelLine("Health:", 70, 68), panel));
             // 0x85's box is VGA (259,98,38,18); its one button is laid out inside it like any
-            // choice row (ASKABOUT.C:400-410): w = "Accept" (29) + 10, x = 38/2 + 4 - 39/2, y = 18 - (10 + 11),
+            // choice row (CreateMenuEntriesFromDialogData @0x4b1e7): w = "Accept" (29) + 10, x = 38/2 + 4 - 39/2, y = 18 - (10 + 11),
             // so the original draws Accept at VGA (263,95,39,14): x 263-301, as measured in the zone-1 ambush.
             Assert.AreEqual((263f * 5 - 65, 95f * 6 - 66, 39f * 5, 14f * 6), HotspotService.AcceptButtonInPanel(
                 GameData.Resources.Layout.LayoutHint.PxRect(1295, 588, 190, 108), "Accept", panel));
@@ -1307,7 +1307,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         [Test]
         public void ArmingInspectKeepsTheActingMembersStatsOnTheParchment() {
             // Case 47 only sets stateA = 3; with no spell chosen the turn loop keeps drawing
-            // combat_actor_draw_stats_panel(g_current_actor) (COMBAT.C:2062-2067, 2552-2558).
+            // UI_show_healthStaminaSpeedStrength(g_current_actor) (combat_arena_show_message_by_id @0x61f79 and runCombatEncounter @0x62aaa).
             // Measured in the zone-1 ambush: the original kept Locklear's stats, the port blanked them.
             Rig rig = Build();
             Assert.IsTrue(rig.Service.StartCombat(CombTrigger()));
@@ -1381,11 +1381,11 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         /// turn's own refresh redrew it again; the second rebuilt the sprites while the first had just
         /// started the shooter's pose, so the pose was cut after a frame and the bolt left early
         /// (TASK-1124 #10, measured: pose 336-470 ms of ~865). The original renders once per loop
-        /// pass (COMBAT.C:2524-2560).
+        /// pass (runCombatEncounter @0x62aaa).
         /// </summary>
         /// <summary>
         /// A death the arena has not drawn yet is drawn before the fight's outcome line. A poison tick
-        /// in the advance can make the last kill after the turn's redraw (COMBAT.C:205-210 -> 226, the
+        /// in the advance can make the last kill after the turn's redraw (combat_arena_actor_poison_tick @0x5f5be -> 226, the
         /// blocking fall); the port ended the fight over a combatant still standing (TASK-1125 #4).
         /// </summary>
         [UnityEngine.TestTools.UnityTest]
@@ -1473,8 +1473,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             Assert.AreEqual(1, redraws);
         }
 
-        /// <summary>A fled Comb fight turns road travel off; a won one does not (HOTSPOT.C:560 runs
-        /// worldloop_party_move_done_clr only on the flight branch; TASK-1219).</summary>
+        /// <summary>A fled Comb fight turns road travel off; a won one does not (combTrigger_phase2 @0x7409d runs
+        /// finishPartyMovementAndUpdateGate only on the flight branch; TASK-1219).</summary>
         [TestCase(true, false)]
         [TestCase(false, true)]
         public void RoadTravelIsOffAfterAFlight_AndKeptAfterAWin(bool flee, bool travellingAfter) {
@@ -1493,7 +1493,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         }
 
         /// <summary>TASK-1221: the original writes each enemy's whole CombatantState when the party gets
-        /// away (CBENC.C:115) and reads it back on the next fight (CBENC.C:75-78), so a routed or
+        /// away (SaveEncounterNpcsToTempGam @0x63265) and reads it back on the next fight (combatenc_load_encounter_actors @0x6306d), so a routed or
         /// poisoned enemy stays so. The port kept only Dead.</summary>
         [Test]
         public void AnEnemyRunningAndPoisonedWhenThePartyFled_IsStillBothNextFight() {
@@ -1532,8 +1532,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         /// <summary>
         /// Forum p152: the encounter north of Harlech (0x14f, 335) re-arms when beaten, and every fight after
         /// the first was won on entry. The original saves the fight's actors when the fight ends
-        /// (combatenc_release_actors, CBENC.C:182-186) and re-arms after it returns (HOTSPOT.C:568-569,
-        /// evtcond_dispatch_key_to_handler); the port re-armed first and then wrote the dead back over it.
+        /// (combatenc_teardown_encounter, @0x63454) and re-arms after it returns (combTrigger_phase2 @0x7409d,
+        /// runEncounterCompletionScript); the port re-armed first and then wrote the dead back over it.
         /// </summary>
         [Test]
         public void AReArmingEncounterIsAliveAndWholeAfterItIsBeaten() {
@@ -1575,7 +1575,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         /// <summary>
         /// Encounter 0x4a's parting line comes after the fight's own line and the leave: the original
         /// plays the outcome line, tears the arena down, and only then runs the hotspot's completion
-        /// (COMBAT.C:2603-2676, HOTSPOT.C:569-574, EVTCOND.C:408-409). The port played it while
+        /// (runCombatEncounter @0x62aaa, the original's combTrigger_phase2 @0x7409d, the original's runEncounterCompletionScript @0x414c8). The port played it while
         /// settling, before the outcome line (TASK-1096 row 2).
         /// </summary>
         [Test]
@@ -1597,7 +1597,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         /// <summary>
         /// A creature that vanishes (classes 49/56/57) still falls first: the original plays the
-        /// death run and only then takes it off the field (COMBAT.C:226-258). The arena drew no body
+        /// death run and only then takes it off the field (handleActorDeath @0x5f5f6). The arena drew no body
         /// for it at all, so it was simply gone (TASK-1100 D2). It is placed until its run starts.
         /// </summary>
         [Test]
@@ -1618,7 +1618,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         /// <summary>
         /// A routed monster that reached the edge is drawn STANDING until its run-off starts: the
         /// slide walks it onto the edge cell, and the original then flies it out of view
-        /// (CBENC.C:768-786; TASK-1159).
+        /// (combatenc_flee_walk_and_exit_field @0x64175; TASK-1159).
         /// </summary>
         [Test]
         public void AMonsterThatRanOffIsDrawnStandingUntilItsRunOffStarts() {
@@ -1636,7 +1636,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         /// <summary>
         /// A fighter is drawn facing the way its grid facing says, whatever heading the party walked
-        /// in on: the original picks arena pictures from the grid facing alone (WORLDHIT.C:756-768).
+        /// in on: the original picks arena pictures from the grid facing alone (worldRender_combatGridSprite @0x2271e).
         /// The arena is laid out on the party's exact heading, so the sprite yaw must use the same
         /// heading; flooring it to an octant drew everyone up to 45 degrees off and turned a thrust
         /// straight ahead into the side picture (TASK-1160, forum p123).
@@ -1666,8 +1666,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         /// <summary>
         /// A wandering monster's live position is stored when a fight starts. The original does it
-        /// in zone_teardown -> rgnenc_persist_zone_snapshot (ZONE.C:261-262, RGNENC.C:385-405), and
-        /// an underground fight's bodies are put back at the stored pose (RGNENC.C:420-423); without
+        /// in UnloadZone -> rgnEnc_saveActiveObjectsTileRelative (@0x7370a, @0x75993), and
+        /// an underground fight's bodies are put back at the stored pose (rgnEnc_writeSlotObject @0x75a66); without
         /// it they lay where the group first spawned, round a corner in the sewers (TASK-1126).
         /// </summary>
         [Test]
@@ -1696,8 +1696,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         }
 
         /// <summary>
-        /// A dialog that settles a fight shows it at once: rgnenc_mark_defended turns the slot into a
-        /// body (RGNENC.C:493-497) and rgnenc_render_object reads that on the next draw, so the
+        /// A dialog that settles a fight shows it at once: rgnEnc_roamingSlotsToPlaced turns the slot into a
+        /// body (rgnEnc_roamingSlotsToPlaced @0x75c1b) and renderEncounterEnemySprite reads that on the next draw, so the
         /// Nighthawk who takes poison in Cavall Run falls; the port left him standing (TASK-1170).
         /// The body lies where the actor walked to: the original leaves the drawn object in place.
         /// </summary>
@@ -1772,8 +1772,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         /// <summary>
         /// The fight's music starts after the encounter's entry line: the original plays the line,
-        /// then enters the arena, whose entry starts the combat track (HOTSPOT.C:539-542,
-        /// COMBAT.C:106-110). The port started the music under the line (TASK-1112 row 3).
+        /// then enters the arena, whose entry starts the combat track (combTrigger_phase2 @0x7409d,
+        /// the original's combat_arena_mode_enter @0x5f2c0). The port started the music under the line (TASK-1112 row 3).
         /// </summary>
         [Test]
         public void TheFightsMusicStartsAfterTheEntryLine() {
@@ -1785,7 +1785,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         /// <summary>
         /// The fight's music plays on under its outcome line; the world's comes back once the line is
-        /// done: dialog_play_record, then combat_arena_mode_exit's audio_music_play (COMBAT.C:2601-2605,
+        /// done: ExecuteDialog, then combat_arena_mode_exit's audio_song_sub_1505A (runCombatEncounter @0x62aaa,
         /// 2674-2675, 169). The port swapped the music before the line (TASK-1125 #6).
         /// </summary>
         [Test]
@@ -1934,7 +1934,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
     [Test]
     public void AnEncounterTheChunkDoesNotCarryHasNOAddress() {
-        // rgnenc_persist_actor_removed scans the chunk's record-id list and returns without writing
+        // rgnEnc_clearSlotObject scans the chunk's record-id list and returns without writing
         // when the id is absent. "We do not know where this goes" is an answer, not a failure.
         Rig rig = Build();
         rig.Service.ActivateAtPartyPosition(0, 0);
@@ -2136,7 +2136,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
     [Test]
     public void OnlyTheTemplatesOwnActorCountIsPlaced() {
-        // RGNENC.C:241 places j < pTmpl->pActors[0].kind (the setup's SlotCount), however many of the
+        // The original's placeEncounterActors @0x75359 places j < pTmpl->pActors[0].kind (the setup's SlotCount), however many of the
         // seven roster slots are live. The port placed all seven, so slots past the count came up as
         // creature 0: never drawn (no sprite), yet in the placed list the camp check walks (TASK-1238).
         Rig rig = PlacementRig();
@@ -2157,8 +2157,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
     [Test]
     public void ADEADRosterActorIsNeverSeededAndSoNeverPlaced() {
-        // *** DEAD IS A FLAG, NOT A HEALTH OF ZERO. *** rgnenc_load_encounter_actors reads the
-        // combat record and tests inner.flags & CAF_DEAD (RGNENC.C:205); it never looks at a stat.
+        // *** DEAD IS A FLAG, NOT A HEALTH OF ZERO. *** placeEncounterActors reads the
+        // combat record and tests inner.flags & CAF_DEAD (placeEncounterActors @0x75359); it never looks at a stat.
         // This used to pass `health: 0` and so asserted a rule the game does not have — and the port
         // implemented that rule, which called every un-rolled monster dead and seeded nothing.
         // Measured on dir.G01/SAVE07: the original seeded three slots of the party's ref-pair and we
@@ -2207,10 +2207,10 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
     public void WalkingBackIntoAChunkFindsItsActorWhereItWasPlacedNotAtTheTileCorner() {
         // *** A PLACED ACTOR'S POSE IS STORED, NOT JUST ITS KIND. *** The original writes each drawn
         // actor's position back into the block, relative to the party's tile, before anything
-        // re-reads it (rgnenc_persist_zone_snapshot, RGNENC.C:385; rgnenc_zone_rectr_save_objects,
-        // :338), and its own saves carry those poses. Storing only the kind left the offsets zero,
+        // re-reads it (rgnEnc_saveActiveObjectsTileRelative, @0x75993; rgnEnc_savePlacedObjectsTileRelative),
+        // and its own saves carry those poses. Storing only the kind left the offsets zero,
         // so the next derivation -- a chunk re-entered, a load, or an underground fight's body
-        // (rgnenc_persist_actor_placed keeps the stored pose there, :424) -- put the actor on the
+        // (rgnEnc_writeSlotObject keeps the stored pose there) -- put the actor on the
         // tile's corner. Found in chapter 9: every zone-12 body lay at (704000,896000).
         Rig rig = PlacementRig();
         rig.Service.PlaceEncounterActors();
@@ -2230,7 +2230,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
     [Test]
     public void WalkingOffAChunkPutsItsRoamersBackToPending() {
-        // rgnenc_zone_rectr_save_objects on the chunk being left (CZONE.C:88, RGNENC.C:338): a roamer
+        // rgnEnc_savePlacedObjectsTileRelative on the chunk being left (CheckAndLoadNewTile @0x72b02, @0x7585a): a roamer
         // is owed a fresh placement, so it comes back at its template spawn with a new walk phase.
         Rig rig = PlacementRig();
         rig.Service.PlaceEncounterActors();
@@ -2253,8 +2253,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
     [Test]
     public void ARelocationOntoAnotherChunkLeavesTheChunkItCameFrom() {
         // A teleport or zone entry inside the zone reloads the chunk's encounters at once
-        // (ZONE.C:216-236 -> czone_region_encounters_load), saving the one left first as a step does
-        // (CZONE.C:88). No hotspot pass runs for it, so the leave cannot wait for one (TASK-1171).
+        // (TeleportToLocation @0x735bf -> LoadCurrentTileData), saving the one left first as a step does
+        // (CheckAndLoadNewTile @0x72b02). No hotspot pass runs for it, so the leave cannot wait for one (TASK-1171).
         Rig rig = PlacementRig();
         rig.Service.PlaceEncounterActors();
         int at = RoamerEntry(rig);
@@ -2306,8 +2306,8 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
     [Test]
     public void AWiderTurnAngleSnapsThePartysHeadingToIt() {
-        // worldmove_rgn_chap_trans_apply: a grown grid stride (the TURN preference) runs
-        // worldmove_plr_hdg_align_grid on the party's yaw (WORLDMOV.C:78-82, :173-175) (TASK-994).
+        // worldMove_applyRegionChapterTransition: a grown grid stride (the TURN preference) runs
+        // worldMove_alignHeadingToGrid on the party's yaw (worldMove_applyRegionChapterTransition @0x718a8) (TASK-994).
         Rig rig = PlacementRig();
         rig.Session.LastSeenGridStride = 2048;
         rig.Session.Rotation = 2048;
@@ -2326,13 +2326,13 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
         rig.Service.OnStepSizeChanged(rig.Session.LastSeenStepSpeed, 1024);
 
-        Assert.AreEqual(3000, rig.Session.Rotation, "only a grown stride aligns (WORLDMOV.C:79)");
+        Assert.AreEqual(3000, rig.Session.Rotation, "only a grown stride aligns (worldMove_applyRegionChapterTransition @0x718a8)");
         Assert.AreEqual(1024, rig.Session.LastSeenGridStride);
     }
 
     [Test]
     public void AStepSizeResetReportsItselfAndTheRePlacementStoresThePoseAgain() {
-        // rgnenc_reset_and_save zeroes a roamer's pose and re-places it at once (RGNENC.C:457-476).
+        // rgnEnc_roamingSlotsToUnplaced zeroes a roamer's pose and re-places it at once (@0x75b89).
         // The true return is what makes WorldRuntime do the re-placing; before, nothing did, and a
         // fight started in the same chunk wrote its bodies from the zeroed pose.
         Rig rig = PlacementRig();
@@ -2634,9 +2634,9 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
     /// </summary>
     /// <remarks>
     /// <b>The dead actor keeping Ready is faithful</b> -- the original's kill sets CAF_DEAD and
-    /// leaves CAF_READY alone (canassa COMBAT.C:277), exactly as <c>CombatEncounter.Kill</c> does.
+    /// leaves CAF_READY alone (handleActorDeath @0x5f5f6), exactly as <c>CombatEncounter.Kill</c> does.
     /// The original refuses at the point the ACTING actor is chosen: a dead <c>g_current_actor</c>
-    /// never becomes <c>g_acting_actor</c> (CACTOR.C:1451-1457). <c>ResolveCombatTargetClick</c> is
+    /// never becomes <c>g_acting_actor</c> (combat_actor_pick_next @0x5e209). <c>ResolveCombatTargetClick</c> is
     /// where our architecture reaches that same predicate, and it was the one of three sibling
     /// handlers that did not.
     ///

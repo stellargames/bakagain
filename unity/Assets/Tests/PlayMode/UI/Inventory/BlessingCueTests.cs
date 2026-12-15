@@ -16,8 +16,8 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
     using UnityEngine.UIElements;
 
     /// <summary>
-    /// An accepted, paid blessing sounds 62_BLESS: <c>audio_sfx_play_n_times(0x3e, 0, 1)</c> right after
-    /// the gold and the bless bits (MODALSCR.C:474-478). A declined offer is silent.
+    /// An accepted, paid blessing sounds 62_BLESS: <c>audio_sound_play(0x3e, 0, 1)</c> right after
+    /// the gold and the bless bits (modalScreen_runShopBuySell @0x4f589). A declined offer is silent.
     /// </summary>
     public class BlessingCueTests {
         private const int SwordId = 7;
@@ -63,7 +63,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         /// <summary>
         /// The already-blessed page names the item: the original sets <c>nEvtArgItemId</c> before
-        /// <c>dialog_play_record(0x13d66f)</c> (MODALSCR.C:458-462), so "@ presented the @1 to a
+        /// <c>ExecuteDialog(0x13d66f)</c> (modalScreen_runShopBuySell @0x4f589), so "@ presented the @1 to a
         /// priest" reads "the Moredhel Lamprey". The port named it only after that page (TASK-990).
         /// </summary>
         [UnityTest]
@@ -81,7 +81,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
         private const int RationsId = 98;
 
         /// <summary>
-        /// The refusal names the item it refuses: MODALSCR.C:465-466 publish the item and the cost
+        /// The refusal names the item it refuses: the original's modalScreen_runShopBuySell @0x4f589 publish the item and the cost
         /// before the category test that refuses (1300081's @0). The port refused first and named
         /// whatever was clicked before (TASK-1111 row 4).
         /// </summary>

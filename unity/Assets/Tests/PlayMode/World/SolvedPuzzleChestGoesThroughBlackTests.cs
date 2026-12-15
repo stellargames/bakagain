@@ -27,8 +27,8 @@ namespace BakAgain.Tests.PlayMode.World {
     /// </summary>
     /// <remarks>
     /// The original fades the riddle to black as the cipher screen's solved path ends
-    /// (CIPHER.C:205-209), and the inventory screen then fades the loot in from black
-    /// (CMBINV.C:232-240, :269-271). The port closed the riddle straight onto the world and pushed
+    /// (UI_RunCipherPuzzle @0x78c60), and the inventory screen then fades the loot in from black
+    /// (inventoryScreen_run @0x546f3). The port closed the riddle straight onto the world and pushed
     /// the loot with two screen fades, so the world showed between them.
     /// </remarks>
     public class SolvedPuzzleChestGoesThroughBlackTests {
@@ -105,7 +105,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>
         /// The world's track comes back last, after the riddle has gone to black and been torn down:
-        /// CIPHER.C:205-229 fades at :208 and calls audio_music_play(nTrack) at :229. The port put it
+        /// The original's UI_RunCipherPuzzle @0x78c60 fades and calls audio_song_sub_1505A(nTrack). The port put it
         /// back before the fade (TASK-1104 row 11).
         /// </summary>
         [UnityTest]
@@ -225,9 +225,9 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.IsTrue(cover.LootUpWhenLifted, "the black lifts onto the loot, not onto the world");
             Assert.IsFalse(cover.Up, "and it does lift");
             Assert.AreEqual(ScreenFade.CipherFadeOutSeconds, cover.OutSeconds,
-                "the riddle goes to black at the cipher's own ramp (CIPHER.C:207), not the world fade's");
+                "the riddle goes to black at the cipher's own ramp (UI_RunCipherPuzzle @0x78c60), not the world fade's");
             Assert.AreEqual(ScreenFade.InventoryFadeInSeconds, cover.InSeconds,
-                "and the loot comes up at the inventory's (CMBINV.C:269-271)");
+                "and the loot comes up at the inventory's (inventoryScreen_run @0x546f3)");
             Assert.AreSame(menu, navigator.Current, "the loot screen is up");
             Assert.AreEqual(SaveGameContainerType.Chest, menu.DisplayedContainer?.ContainerType,
                 "showing the chest");
@@ -240,8 +240,8 @@ namespace BakAgain.Tests.PlayMode.World {
 
             await navigator.Pop();
         });
-            // TASK-978: the map's Cheat Central chest (TOWNSCN.C:761-773) runs the same cipher, whose solved
-        // path goes to black (CIPHER.C:205-213: the fade, then the palette put back at once on a black
+            // TASK-978: the map's Cheat Central chest (townScene_openPuzzleChest @0x4e996) runs the same cipher, whose solved
+        // path goes to black (UI_RunCipherPuzzle @0x78c60: the fade, then the palette put back at once on a black
         // screen); the menu is drawn on it. The port closed the riddle onto the map.
         [UnityTest]
         public IEnumerator ASecondClickWhileTheChestIsBusyIsIgnored() => UniTask.ToCoroutine(async () => {
@@ -348,7 +348,7 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.AreEqual(0, mapFrames, "frames that showed the map between the riddle and the menu");
             Assert.AreEqual(ScreenFade.CipherFadeOutSeconds, cover.OutSeconds, "to black at the cipher's ramp");
             Assert.IsTrue(cover.LootUpWhenLifted, "the black lifts onto the menu");
-            Assert.AreEqual(0f, cover.InSeconds, "as a cut: the cipher puts the palette back at once (CIPHER.C:211-213)");
+            Assert.AreEqual(0f, cover.InSeconds, "as a cut: the cipher puts the palette back at once (UI_RunCipherPuzzle @0x78c60)");
             Assert.IsFalse(cover.Up);
             Assert.AreSame(cheat, navigator.Current, "Cheat Central is up");
 

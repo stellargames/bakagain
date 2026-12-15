@@ -57,7 +57,7 @@ namespace BakAgain.Tests.Editor.Core {
                 timestamp: null, globalStateIndex: null);
 
         /// <summary>
-        /// ACTSPAWN.C:83 spawns a RES_SELF_SPAWN record when the chapter is inside its band. That is
+        /// The original's actor_spawnLocationActorsForChapter @0x5ab67 spawns a RES_SELF_SPAWN record when the chapter is inside its band. That is
         /// the only thing that puts the DIE chest south of Yabon in the world (TASK-557): a plain
         /// chest is a WLD placement and not this pass's business, and a record banded to another
         /// chapter stays out.
@@ -114,7 +114,7 @@ namespace BakAgain.Tests.Editor.Core {
         }
 
         // The record itself carries the dungeon bag: the original stamps 0x89 at the claim when the
-        // zone is underground (ACTSPAWN.C:244-248), so the save is right even if the bag is never drawn.
+        // zone is underground (actor_allocEncounterSlotEvictingLru @0x5aea4), so the save is right even if the bag is never drawn.
         [Test]
         public void ResolveGroundDropTarget_InAnUndergroundZone_ClaimsTheDungeonBag() {
             GameSession session = SessionWith(FreeSlot());
@@ -126,7 +126,7 @@ namespace BakAgain.Tests.Editor.Core {
             Assert.AreEqual(GroundContainerPool.UndergroundBagWorldItemId, target.Container.WorldItemId);
         }
 
-        /// <summary>The engine's first pass (<c>actorspawn_objfixed</c>) finds a container already
+        /// <summary>The engine's first pass (<c>GetContainerAtLocation</c>) finds a container already
         /// on the spot and simply transfers into it, leaving the pool untouched.</summary>
         [Test]
         public void ResolveGroundDropTarget_MergesIntoAContainerAlreadyOnThatSpot() {
@@ -356,7 +356,7 @@ namespace BakAgain.Tests.Editor.Core {
         /// <summary>Looting must not start writing headers: that path is unchanged and its edits
         /// stay item-only.</summary>
         /// <summary>A party pack is written on every save, changed or not, as the original's
-        /// mainmenu_save_party_to_tmp does; an untouched chest still is not (TASK-1224).</summary>
+        /// saveMenu_flushPartyToTemp does; an untouched chest still is not (TASK-1224).</summary>
         [Test]
         public void CollectDirtyContainerEdits_AlwaysWritesAPartyPack() {
             var slots = new SaveGameInventoryItemData[24];
@@ -402,7 +402,7 @@ namespace BakAgain.Tests.Editor.Core {
         }
 
         /// <summary>
-        /// The original overflows the bag it moves the pile into (ITEMUSE.C:570-590 copies with no
+        /// The original overflows the bag it moves the pile into (itemUse_openGroundPile @0x59a7f copies with no
         /// capacity check), and the save then keeps only what fits. The port's call (owner,
         /// 2026-11-30): fill a second bag on the same spot (TASK-1155 #1).
         /// </summary>

@@ -8,9 +8,9 @@ namespace BakAgain.Tests.PlayMode.World {
     using UnityEngine.TestTools;
 
     /// <summary>
-    /// A town description closes on a key as well as on a click or mouse drift: townscene_cursor_wait_for_drag
-    /// polls dialog_poll_arrow_or_button, which returns every scancode but the arrows and NumLock/ScrollLock
-    /// (TOWNSCN.C:221-244, DIALOG.C:155-181). The port read only the pointer (TASK-1113 row 12).
+    /// A town description closes on a key as well as on a click or mouse drift: gds_waitToDismissExamineText
+    /// polls PollDialogInput, which returns every scancode but the arrows and NumLock/ScrollLock
+    /// (gds_waitToDismissExamineText @0x4dc6e, the original's PollDialogInput @0x48298). The port read only the pointer (TASK-1113 row 12).
     /// </summary>
     public class LocationDescriptionKeyDismissTests {
         private GameObject _go;
@@ -56,7 +56,7 @@ namespace BakAgain.Tests.PlayMode.World {
             yield return null;
             stack.DispatchIntent(UiIntent.Move(NavDirection.Left));
             for (int i = 0; i < 4; i++) { yield return null; }
-            Assert.IsFalse(done, "the arrows are dropped (DIALOG.C:169)");
+            Assert.IsFalse(done, "the arrows are dropped (PollDialogInput @0x48298)");
             stack.DispatchIntent(UiIntent.Cancel());
             for (int i = 0; i < 4 && !done; i++) { yield return null; }
             Assert.IsTrue(done, "Esc is a scancode like any other");

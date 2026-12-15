@@ -33,7 +33,7 @@ namespace BakAgain.Tests.Editor.Combat {
         // *** HEALTH 20, NOT 10, AND THE DIFFERENCE IS LOAD-BEARING FOR THE CAST TESTS. ***
         // The cast gate is `health > g_anStatCheckThreshold[i]` and those entries hold 10, so a
         // caster on exactly 10 can never commit an attempt. It still SELECTS on every attempt —
-        // combatenc_ai_pick_target_by_role clears and refills actor->inner->target each time — so
+        // combat_selectTargetByMode clears and refills actor->inner->target each time — so
         // such a caster ends its turn aiming wherever the LAST slot in its row pointed, which is
         // usually nowhere. Every "the row's mode decides WHO" test below reads the FIRST committing
         // slot, so they need a caster that can actually commit. At 10 they passed by accident.
@@ -89,7 +89,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         /// <summary>
         /// One castable kind-1 spell (Mind Melt's slot). Without a spell an attempt that finds a
-        /// target is a failed attempt and the row walks on (TASK-844, CBTAI.C:363-370), so the
+        /// target is a failed attempt and the row walks on (TASK-844, the original's monster_chooseSpellcastAction @0x65e3e), so the
         /// targeting tests need something to cast.
         /// </summary>
         private static readonly System.Collections.Generic.Dictionary<int, GameData.Resources.Spells.Spell>
@@ -135,7 +135,7 @@ namespace BakAgain.Tests.Editor.Combat {
                 Resolver(canCast: true).Resolve(enc, m).Action);
         }
 
-        // ---- the species switch (CBENC.C:925) ---------------------------------------------
+        // ---- the species switch (monster_combatTurn @0x64501) ---------------------------------------------
 
         [Test]
         public void ASpeciesClassATTACKSInsteadOfForfeitingItsTurn() {
@@ -145,8 +145,8 @@ namespace BakAgain.Tests.Editor.Combat {
             // outside, like an AI that had been "decided correctly and not acted on".
             //
             // ADJACENT on purpose, and 0x13, whose adjacent branch is a plain swing at the nearest
-            // (CBTAIACT.C:23-30). This used 0x38 until TASK-1149: an engaged 0x38 first tries to
-            // back off (pick_tile_or_attack(actor, 1, 1), CBTAIACT.C:171), so it is not a melee case.
+            // (monster_meleeAdjacentElseCastOrShoot @0x6a700). This used 0x38 until TASK-1149: an engaged 0x38 first tries to
+            // back off (pick_tile_or_attack(actor, 1, 1), the original's monster_rangedKnockbackElseCloseIn @0x6aa74), so it is not a melee case.
             Combatant m = Monster(SpeciesClass);
             CombatEncounter enc = Fight(m, Member(1, 0));
 
@@ -159,7 +159,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void ARangedSpeciesClassShootsRatherThanClosing() {
-            // 0x29 is one of the four on combataiact_ranged_attack_turn. Lumping these in with the
+            // 0x29 is one of the four on monster_heavyOrLightRangedShot. Lumping these in with the
             // melee group would have them walk into contact, which is the opposite of the routine.
             Combatant m = Monster(CoinFlipRangedSpeciesClass);
             CombatEncounter enc = Fight(m, Member(2, 0));
@@ -169,7 +169,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void ASpeciesClassAimsAtTheNEARESTOpponentEvenWhenAnAllyAlreadyHasIt() {
-            // Every species routine opens with combatenc_find_nearest_actor, which has no attacker
+            // Every species routine opens with combatenc_find_nearest_living_enemy, which has no attacker
             // cap. Measured in entry 93 on 2026-09-14: five 0x39s all shot Gorath, the party member
             // nearest to each of them. The melee selector's cap would send this one to the far member.
             Combatant m = Monster(CoinFlipRangedSpeciesClass, x: 2, y: 4);
@@ -185,7 +185,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void THESOCALLEDChargeClassShootsFromThreeTilesAndCLOSESInside() {
-            // 0x1d's routine is named combataiact_action_charge_near and charges nothing: at three
+            // 0x1d's routine is named monster_shootAtRangeElseSelectAction and charges nothing: at three
             // tiles with a passing roll it shoots, and only closer does it fall back.
             Combatant far = Monster(ShootAtRangeSpeciesClass);
             Assert.AreEqual(AiAction.Shoot,
@@ -198,8 +198,8 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void THEDISTANCEConditionalClassMeleesWhenAdjacent() {
-            // 0x13 alone branches on range: combataiact_pick_melee_or_missl swings when the nearest
-            // actor is within one tile (CBTAIACT.C:28).
+            // 0x13 alone branches on range: monster_meleeAdjacentElseCastOrShoot swings when the nearest
+            // actor is within one tile (monster_meleeAdjacentElseCastOrShoot @0x6a700).
             Combatant m = Monster(SpeciesClass);
             CombatEncounter enc = Fight(m, Member(1, 0));
 
@@ -225,7 +225,7 @@ namespace BakAgain.Tests.Editor.Combat {
             Assert.AreSame(castEnc.Party[0], cast.Target);
             // TASK-508: without the spell id RunEnemyTurn casts nothing.
             Assert.AreEqual(MonsterTurnRoutines.DefaultSpellKind, cast.SpellId);
-            Assert.IsNull(cast.CastPower, "combat_ai_actor_cast_spell uses the AI's usual power");
+            Assert.IsNull(cast.CastPower, "monster_castSpellAtTarget uses the AI's usual power");
 
             Combatant other = Monster(SpeciesClass);
             CombatEncounter shootEnc = Fight(other, Member(2, 0));
@@ -235,7 +235,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void AWandererThatGivesUpRestsAndBracesOnAHighRoll() {
-            // CBTAIACT.C:64-69 -- combatenc_actor_enter_defense (the REST path), then the parry flag
+            // The original's monster_walkRandomTileThenAttackOrBrace @0x6a76b -- combatenc_enter_defend_stance (the REST path), then the parry flag
             // only when 0x32 < roll. It used to take the party's Defend: parry always, no heal.
             Combatant wanderer = Monster(0x31);
             CombatEncounter enc = Fight(wanderer, Member(2, 0));
@@ -259,7 +259,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void THEWANDERINGClassCastsItsRolledSpellAtHalfItsHealth() {
-            // CBTAIACT.C:71 -- roll < 0x32 picks spell 5, the power is halfStat, not the AI cost.
+            // The original's monster_walkRandomTileThenAttackOrBrace @0x6a76b -- roll < 0x32 picks spell 5, the power is halfStat, not the AI cost.
             const int WanderingSpeciesClass = 0x31;
             Combatant wanderer = Monster(WanderingSpeciesClass);
             CombatEncounter enc = Fight(wanderer, Member(2, 0));
@@ -332,8 +332,8 @@ namespace BakAgain.Tests.Editor.Combat {
         [TestCase(true, 0, TestName = "ACorpsesKeptTargetDoesNotCrowdItsVictim")]
         [TestCase(false, 1, TestName = "ALivingAllysTargetDoesCrowdIt_TheControl")]
         public void TheAttackerCountSkipsTheDead(bool allyIsDead, int expectedPick) {
-            // A corpse keeps its target (TASK-962: combat_arena_actor_die never clears it), so the
-            // per-target attacker count has to skip it, as CMBTAI.C:351-352 does on CAF_DEAD.
+            // A corpse keeps its target (TASK-962: handleActorDeath never clears it), so the
+            // per-target attacker count has to skip it, as the original's combat_selectTargetByCriterion @0x64ff6 does on CAF_DEAD.
             // One chooser, one other enemy, two members: the cap is (1 + 2 - 1) / 2 = 1, so an ally
             // that counts saturates the near member and sends the chooser to the far one.
             Combatant chooser = Monster(x: 0, y: 0);
@@ -354,8 +354,8 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void AKeptTargetOutOfReachIsDroppedBeforeTheChooserCountsAttackers() {
-            // follow_tgt_check clears the target (CMBTAI.C:412) BEFORE select_target counts who already
-            // aims at each candidate (CMBTAI.C:351), so a monster never counts itself. Since TASK-962 a
+            // follow_tgt_check clears the target (monster_meleeEngageOrApproachTarget @0x6541e) BEFORE select_target counts who already
+            // aims at each candidate (combat_selectTargetByCriterion @0x64ff6), so a monster never counts itself. Since TASK-962 a
             // monster keeps its target after a short approach walk; counting itself made the cap of
             // (1 + 2 - 1) / 2 = 1 refuse the member it was walking to. Measured in the chapter-1 fight:
             // the original's E#1 went on to Gorath, the port's turned to Locklear.
@@ -571,7 +571,7 @@ namespace BakAgain.Tests.Editor.Combat {
         [Test]
         public void WhenNoAttemptCommitsTheCasterCastsNothingAndAdvances() {
             // A roll of 99 never commits (the gate is < 91), so the row is walked and nothing is
-            // taken. The caster turn's tail then advances on anyone (99 > 10, full pool) — CBTAI.C:373.
+            // taken. The caster turn's tail then advances on anyone (99 > 10, full pool) — the original's monster_chooseSpellcastAction @0x65e3e.
             Combatant m = Monster();
             CombatEncounter enc = Fight(m, Member(2, 0));
 
@@ -622,7 +622,7 @@ namespace BakAgain.Tests.Editor.Combat {
                 Resolver(canShoot: true, crossbowPattern: 0).Resolve(enc, m).Action);
         }
 
-        // CBTAITRN.C:361-367: with no attempt run, the crossbow turn ends on the fatigue/morale roll —
+        // The original's monster_chooseCrossbowAction @0x6660c: with no attempt run, the crossbow turn ends on the fatigue/morale roll —
         // advance under 75 or at full stamina, otherwise rest. Pattern 0 runs no attempt (TASK-807).
         [Test]
         public void APatternZeroShooterTiredAndUnluckyRests() {
@@ -644,7 +644,7 @@ namespace BakAgain.Tests.Editor.Combat {
                 Resolver(canShoot: true, crossbowPattern: 2, roll: 0, partyCanShoot: true, crossbowAccuracy: 75).Resolve(enc, m).Action);
         }
 
-        // ---- the two row walks (TASK-528, CBTAITRN.C:331 / CMBTAI.C:496) --------------------------
+        // ---- the two row walks (TASK-528, the original's monster_chooseCrossbowAction @0x6660c / the original's monster_chooseMeleeMoveAction @0x65652) --------------------------
 
         [Test]
         public void APatternTwoShooterWithNobodyItsRowNamesFallsThroughToFollowingAnyone() {
@@ -657,7 +657,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
             Assert.AreEqual(AiAction.MeleeOrMove, d.Action);
             Assert.AreSame(enc.Party[0], d.Target);
-            // CBTAITRN.C:369 clears the target as the turn's LAST line, after the chosen slot has run —
+            // The original's monster_chooseCrossbowAction @0x6660c clears the target as the turn's LAST line, after the chosen slot has run —
             // so the resolver only marks it and CombatRuntime.ResolveEnemyTurn clears it afterwards.
             Assert.IsTrue(d.ClearsTargetAfterTurn, "take_actor_turn clears the target on the way out");
         }
@@ -696,7 +696,7 @@ namespace BakAgain.Tests.Editor.Combat {
         [Test]
         public void AnEngagedKnockbackCreatureBacksOffBeforeClosingIn() {
             // TASK-1149. 0x38 adjacent has no knockback shot, so it calls
-            // pick_tile_or_attack(actor, 1, 1) (CBTAIACT.C:171-173): engaged, it looks for a better
+            // pick_tile_or_attack(actor, 1, 1) (monster_rangedKnockbackElseCloseIn @0x6aa74): engaged, it looks for a better
             // cell or swings, which the port carries out as Retreat (RunRetreatStep).
             Combatant m = Monster(RangedKnockbackSpeciesClass);
             CombatEncounter enc = Fight(m, Member(1, 0));
@@ -706,8 +706,8 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void ACreaturesShotLeavesItsRememberedTargetAlone() {
-            // TASK-1148. The species shots never write inner->target (CBTAIACT.C:85-140,
-            // CBTAITRN.C:102); only a melee or the melee row does (COMBAT.C:471, CMBTAI.C:358).
+            // TASK-1148. The species shots never write inner->target (monster_heavyOrLightRangedShot @0x6a899,
+            // the original's resolveRangedAttack @0x66114); only a melee or the melee row does (resolveSwingAttack @0x5fc69, the original's combat_selectTargetByCriterion @0x64ff6).
             Combatant m = Monster(CoinFlipRangedSpeciesClass, x: 0, y: 0);
             Combatant near = Member(2, 0);
             Combatant remembered = Member(0, 9);
@@ -723,7 +723,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void TheChargeRoutineForgetsItsTargetAfterTheTurn() {
-            // TASK-1148. action_charge_near ends both branches with inner->target = 0 (CBTAIACT.C:190).
+            // TASK-1148. action_charge_near ends both branches with inner->target = 0 (monster_shootAtRangeElseSelectAction @0x6ab78).
             Combatant m = Monster(ShootAtRangeSpeciesClass, x: 0, y: 0);
             CombatEncounter enc = Fight(m, Member(2, 0));
 
@@ -732,9 +732,9 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void ACreatureRoutineThatHandsOffWalksItsOwnMeleeRow() {
-            // TASK-1137. 0x1d's routine closes in with combataipath_select_action when the nearest
-            // foe is under three cells (CBTAIACT.C:177-186), and that walks the creature's melee
-            // row (CMBTAI.C:496-518), not the nearest. Row 8 opens with follow(engaged) across the
+            // TASK-1137. 0x1d's routine closes in with monster_chooseMeleeMoveAction when the nearest
+            // foe is under three cells (monster_shootAtRangeElseSelectAction @0x6ab78), and that walks the creature's melee
+            // row (monster_chooseMeleeMoveAction @0x65652), not the nearest. Row 8 opens with follow(engaged) across the
             // field, so the member already fighting it is chosen over the idle one beside it.
             Combatant m = Monster(ShootAtRangeSpeciesClass, x: 0, y: 0);
             Combatant idle = Member(2, 0);
@@ -754,7 +754,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void ACreatureRoutineThatSwingsItselfStillTakesTheNearest() {
-            // 0x13 never hands off: adjacent, it swings at the nearest (CBTAIACT.C:23-30), row or not.
+            // 0x13 never hands off: adjacent, it swings at the nearest (monster_meleeAdjacentElseCastOrShoot @0x6a700), row or not.
             Combatant m = Monster(SpeciesClass, x: 0, y: 0);
             Combatant beside = Member(1, 0);
             Combatant engaged = Member(0, 9);
@@ -772,7 +772,7 @@ namespace BakAgain.Tests.Editor.Combat {
 
         [Test]
         public void ACasterThatCastsNothingAdvancesSlowlyOrGuards_AndDropsItsTarget() {
-            // CBTAI.C:373-383. No catalogue, so no slot casts. Full pool and a roll over 10: advance,
+            // The original's monster_chooseSpellcastAction @0x65e3e. No catalogue, so no slot casts. Full pool and a roll over 10: advance,
             // capped at max(nearest, 7) - 6 = 1 step. A roll of 5: guard. Either way the target clears.
             Combatant m = Monster();
             CombatEncounter enc = Fight(m, Member(2, 0));

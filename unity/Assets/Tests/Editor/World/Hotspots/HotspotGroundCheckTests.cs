@@ -12,7 +12,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
 
     /// <summary>
     /// The sweep behind <see cref="HotspotService.EnoughGroundToFight"/> —
-    /// <c>combatgrid_plr_prox_sweep_cnt</c>.
+    /// <c>countOpenGroundCellsInArena</c>.
     /// </summary>
     public class HotspotGroundCheckTests {
         private const int CellSize = 300;
@@ -122,7 +122,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             // "Rotate is Q14 fixed point and truncates, StepDelta rounds a double". That was a real
             // disagreement inside the port, and the tolerance absorbed it instead of reporting it —
             // StepDelta was the one that was wrong. The original's step is
-            // worldmove_vec2_rotate_add_q14 (WORLDMOV.C:463): a Q14 multiply and an ARITHMETIC
+            // AdvancePosition (@0x7224c): a Q14 multiply and an ARITHMETIC
             // shift, which floors. StepDelta now does the same, so the two agree by construction
             // and this can demand equality (TASK-421).
             foreach (ushort heading in new ushort[] { 0, 0x2000, 0x4000, 0x8000, 0xC000 }) {
@@ -139,7 +139,7 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         [Test]
         public void UndergroundTheSweepDoesNotRunAtAll() {
             // The original answers the ground question down there by counting floor pixels and
-            // never sweeps ground kinds (CMBTGRID.C:379-387); the kind sweep would refuse nearly
+            // never sweeps ground kinds (grid_countAtLeast24? @0x2de06); the kind sweep would refuse nearly
             // every mine fight. With no floor count supplied, as here, the check abstains.
             var (service, _, sampled) = Build((x, y) => -1);   // a void: would refuse above ground
             service.SetZoneForTest(1, start: Start(), underground: true);

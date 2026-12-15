@@ -7,7 +7,7 @@ namespace BakAgain.Tests.Editor.Combat {
     /// The resolver plays EITHER side, which is what makes auto-resolve possible.
     /// </summary>
     /// <remarks>
-    /// <b>The original does this by swapping a global.</b> <c>combat_arena_swap_tgt_state</c> re-aims
+    /// <b>The original does this by swapping a global.</b> <c>switchActorTablesAandB</c> re-aims
     /// one pair of actor lists so the same AI routine plays the party — which is why an
     /// auto-resolved party fights exactly like a monster would
     /// (<see cref="AutoResolveLoop.PartyTurnsUseTheMonsterAiWithSidesSwapped"/>). Deriving the sides

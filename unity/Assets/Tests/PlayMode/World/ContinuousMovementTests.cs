@@ -16,7 +16,7 @@ namespace BakAgain.Tests.PlayMode.World {
     /// <summary>
     /// Enhanced continuous walking (TASK-966): the party glides in the original's Small steps, and
     /// time, the hotspot pass, the Stealth cell tick and collision stay the original's per-step rules
-    /// (WORLDLP.C:190-198, WORLDMOV.C:87-155 and :775-795, HOTSPOT.C:474/729).
+    /// (MainGameLoop @0x6c1da, the original's MoveParty_impl @0x71902, the original's combTrigger_phase2 @0x7409d and trapTrigger_phase2 @0x746c4).
     /// </summary>
     public class ContinuousMovementTests {
         private const float Cadence = ClassicMovementDriver.RepeatStepsPerSecond;
@@ -97,8 +97,8 @@ namespace BakAgain.Tests.PlayMode.World {
 
         // ---- the cell tick the hotspot pass reads (TASK-1223 D2) ------------------------------------
 
-        // The original advances the tick inside the move (WORLDMOV.C:126-137) before the world loop runs
-        // the dispatch pass (WORLDLP.C:191), which reads it (HOTSPOT.C:474). So from a reset (count 0,
+        // The original advances the tick inside the move (MoveParty_impl @0x71902) before the world loop runs
+        // the dispatch pass (MainGameLoop @0x6c1da), which reads it (combTrigger_phase2 @0x7409d). So from a reset (count 0,
         // tick 1) the pass sees 0,0,0,1 at Small, 0,1 at Medium and 1 at Large -- never the reset's 1.
         [TestCase(StepSize.Small, new[] { 0, 0, 0, 1, 0, 0, 0, 1 })]
         [TestCase(StepSize.Medium, new[] { 0, 1, 0, 1 })]
@@ -135,7 +135,7 @@ namespace BakAgain.Tests.PlayMode.World {
         }
 
         // A dialog's requested pass is the world loop's step: hotspot_active = 1, so the loop charges a
-        // world step after it, a quarter underground (WORLDLP.C:185-197; audit after forum p164).
+        // world step after it, a quarter underground (MainGameLoop @0x6c1da; audit after forum p164).
         [TestCase(false, 120L)]
         [TestCase(true, 30L)]
         public void ARequestedPassChargesOneWorldStep(bool underground, long expected) {
@@ -147,7 +147,7 @@ namespace BakAgain.Tests.PlayMode.World {
         }
 
         // A step the pass turns back never stood, so a read after the rollback (the dispatch pass runs after
-        // it, HotspotService.ActivateAtPartyPosition) sees the stored tick (WORLDMOV.C:124-137): three Small
+        // it, HotspotService.ActivateAtPartyPosition) sees the stored tick (MoveParty_impl @0x71902): three Small
         // steps from a reset store 0, the fourth would set 1, and turned back it leaves the 0 to be read.
         [Test]
         public void ATurnedBackStepReadsTheStoredTick() {
@@ -292,7 +292,7 @@ namespace BakAgain.Tests.PlayMode.World {
         [Test]
         public void ABlockedGlideStopsOnTheLastWalkablePointAndBumpsAtTheHeldCadence() {
             // Rock covering y -3500..-2500; walking backward (south) is refused at the first probe into
-            // it, with no pivot rescue (WORLDMOV.C:140 sweeps only for mode 1, forward).
+            // it, with no pivot rescue (MoveParty_impl @0x71902 sweeps only for mode 1, forward).
             var rig = Build(StepSize.Small, world: WorldWith((Rock, 0, -3000, 500)), camera: true);
             Glide(rig, -1, 120);   // 2 s held
             Glide(rig, 0, 30);
@@ -513,7 +513,7 @@ namespace BakAgain.Tests.PlayMode.World {
             }
             var records = new List<ProximityRecord> {
                 // The ground tile sits 12000 away so a nearby feature out-ranks it, as in the shipped data
-                // (vislist_sort; PartyMovementCollisionTests).
+                // (depthSortVisibleItems; PartyMovementCollisionTests).
                 new ProximityRecord(Entry(Ground, 16000), 0, 12000, 0, 0),
             };
             foreach (var (kind, x, y, half) in features) {

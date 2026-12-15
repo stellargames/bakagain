@@ -13,13 +13,13 @@ namespace BakAgain.Tests.Editor.UI {
     /// </summary>
     /// <remarks>
     /// The rule itself — every active member at or above 80% — was never wrong. The quantity was:
-    /// <c>stat_party_all_above_pct</c> (STAT.C:451-470) asks <c>stat_actor_get(char, 0x10, <b>3</b>)</c>,
+    /// <c>party_allMembersAboveStatPercent</c> (@0x437c6) asks <c>GetAttributeFromActor(char, 0x10, <b>3</b>)</c>,
     /// which is <c>st-&gt;base</c>, the stored pair, i.e. <see cref="StatEngine.HealthPool"/>.
     /// <c>PartyIsRested</c> read the EFFECTIVE pool instead, so an afflicted member dragged the
     /// party below the line and the game offered a rest the original refuses.
     ///
     /// <para>That test gates two things, which is why it matters twice over: the rest loop's stop
-    /// condition (ENCAMP.C:140) and the Camp button itself (ENCAMP.C:82-87, which greys entry 0 and
+    /// condition (UI_Encamp @0x703d0) and the Camp button itself (UI_Encamp @0x703d0, which greys entry 0 and
     /// slides Exit into its place).</para>
     /// </remarks>
     public class CampRestedTestReadsTheBasePoolTests {

@@ -166,7 +166,7 @@ namespace BakAgain.Tests.PlayMode.Graphics
         //
         // The mapping from opcode to orientation is verified against the driver rather than the
         // command names: TTM sets flip_flags = (opcode & 0xf0) >> 4, and the blitter dispatches
-        // through g_apfnMcgSpriteFlipDispatch (MCG.ASM:2394), a 4-slot table of
+        // through g_apfnMcgSpriteFlipDispatch, a 4-slot table of
         // noflip / VFLIP / HFLIP / hvflip. So opcode 0xa514 is a vertical flip and 0xa524 a
         // horizontal one, which is what the extractor calls them.
 

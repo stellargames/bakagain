@@ -17,8 +17,8 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
     /// <summary>
     /// Leaving the loot screen settles the container it was opened on — the Unity counterpart of
-    /// <c>actorspawn_destroy_and_persist</c>, which every world-container handler calls the moment
-    /// <c>cmbinv_inventory_screen_run</c> returns (WCURSOR.C:213/252/1054). A self-spawning bag
+    /// <c>disposeContainer</c>, which every world-container handler calls the moment
+    /// <c>inventoryScreen_run</c> returns (handle_Bag @0x76905 and handle_Corpse @0x76a0a and handle_Dirt @0x7805e). A self-spawning bag
     /// looted dry there goes back to RES_FREE and out of the visible pool; anything else is left
     /// exactly as it is.
     ///
@@ -107,7 +107,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
         }
 
         /// <summary>Opening a container only to look stamps its last-touch time: the entry merge sets
-        /// needsFlush whatever moved (CMBINV.C:245, :581) and the flush stamps it (ACTSPAWN.C:151-158;
+        /// needsFlush whatever moved (inventoryScreen_run @0x546f3) and the flush stamps it (actor_flushToTempIfAllowed @0x5ade1;
         /// TASK-1220). A chest left at stamp 0 could never be robbed.</summary>
         [Test]
         public void OpeningAContainer_StampsItsLastTouchTime() {
@@ -229,7 +229,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
         /// <summary>TASK-507: discarding a STACK waits on the quantity picker. The bag used to be
         /// settled as the picker opened, when it was still empty, so it was freed and the stack then
         /// moved into a Free record nothing indexes: gone from the pack and from the world. The
-        /// original runs the picker inside cmbinv_actor_pickup_item and settles after.</summary>
+        /// original runs the picker inside pickupItem and settles after.</summary>
         [UnityTest]
         [Timeout(15000)]
         public IEnumerator DiscardingAStack_KeepsTheBagUntilThePickerHasAnswered() =>
@@ -272,8 +272,8 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
                 CollectionAssert.Contains(bags.Spawned, bag, "and appeared in the world");
             });
 
-        /// <summary>The spare-bag line is read before the item moves: dialog_play_record blocks, and
-        /// only then does the pickup (and a stack's quantity picker) run (CMBINV.C:1064-1072). The
+        /// <summary>The spare-bag line is read before the item moves: ExecuteDialog blocks, and
+        /// only then does the pickup (and a stack's quantity picker) run (dropItemToGround @0x55eb8). The
         /// port fired the line and opened the picker under it (TASK-1129 row 3).</summary>
         [UnityTest]
         [Timeout(15000)]
@@ -314,7 +314,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         /// <summary>After a discard the dropped bag is the screen's other inventory: the window shows the
         /// bag and opens it, and the next drop on the window goes straight into that bag
-        /// (g_other_inventory_actor, CMBINV.C:1064-1072, 385-392). The port kept the keyring
+        /// (g_other_inventory_actor, the original's dropItemToGround @0x55eb8 and inventoryScreen_run @0x546f3). The port kept the keyring
         /// (TASK-1129 row 2).</summary>
         [UnityTest]
         [Timeout(15000)]
@@ -362,7 +362,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         /// <summary>
         /// A refused drop is read before the grid comes back: the original shows the line blocking
-        /// with the item still lifted and returns after it (INVENTOR.C:741-751; TASK-1129 row 4). The
+        /// with the item still lifted and returns after it (invui_handleItemDrag @0x57063; TASK-1129 row 4). The
         /// result is therefore awaitable and does not finish while the line is up.
         /// </summary>
         [Test]
@@ -382,7 +382,7 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         /// <summary>
         /// The Classic screen fades in only once its page is built and drawn: the original builds
-        /// the page and draws the inventory, then fades the palette in (CMBINV.C:273-279). The port
+        /// the page and draws the inventory, then fades the palette in (inventoryScreen_run @0x546f3). The port
         /// faded the chrome in ~110 ms before the grid and icons appeared (TASK-1129 row 11).
         /// </summary>
         [UnityTest]

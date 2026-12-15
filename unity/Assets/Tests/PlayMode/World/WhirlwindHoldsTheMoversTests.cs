@@ -9,7 +9,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
     /// <summary>
     /// Winds of Eortis flies its whirlwind to the victim's OLD cell and only then walks it back —
-    /// <c>world_rndr_ranged_attack_anim</c> before <c>cspell_actor_walk_steps</c> (CSPELL.C:653-668).
+    /// <c>Combat_AnimateProjectileToTarget</c> before <c>Spell_KnockbackAlongDirection</c> (Cast_Winds_of_Eortis @0x67526).
     /// The rules move the victim at once, so the arena's slide has to wait for the flight (TASK-117).
     /// </summary>
     public class WhirlwindHoldsTheMoversTests {
@@ -40,7 +40,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         [UnityTest]
         public IEnumerator EvilSeeksHopsHoldTheBoardToo() {
-            // cspell_invoke_effect plays Evil Seek's whole chain before the board shows its damage;
+            // Spell_RunAnimationEffect plays Evil Seek's whole chain before the board shows its damage;
             // the redraw floated "50"/"40" from the first frame (TASK-117).
             SpellVfx vfx = Vfx();
             vfx.Enqueue(new SpellVisual(SpellVisualKind.HopBurst), new Combatant(), new Combatant());
@@ -50,8 +50,8 @@ namespace BakAgain.Tests.PlayMode.World {
 
         [UnityTest]
         public IEnumerator FinalRestsSinkHoldsTheBoard() {
-            // cspell_invoke_effect sinks the body BEFORE the post-animation arm takes it off the grid
-            // (CSPELL.C:1459-1475). Our rules remove it at once, so a redraw that did not wait dropped
+            // Spell_RunAnimationEffect sinks the body BEFORE the post-animation arm takes it off the grid
+            // (Cast_Spell @0x6850c). Our rules remove it at once, so a redraw that did not wait dropped
             // the sprite before the sink could move it: the body just vanished (TASK-117).
             SpellVfx vfx = Vfx();
             vfx.Enqueue(new SpellVisual(SpellVisualKind.Sink), new Combatant(), new Combatant());
@@ -69,7 +69,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         [UnityTest]
         public IEnumerator AnyVisualKeepsTheArenaPlayingUntilItHasPlayed() {
-            // cspell_invoke_effect plays every effect inside the cast (CSPELL.C:786-870), so the turn
+            // Spell_RunAnimationEffect plays every effect inside the cast (@0x6782f and Cast_Black_Nimbus @0x67a82), so the turn
             // cannot pass while one is on screen; the fight waits on Playing (TASK-1011).
             SpellVfx vfx = Vfx();
             Assert.IsFalse(vfx.Playing, "the control: nothing queued");

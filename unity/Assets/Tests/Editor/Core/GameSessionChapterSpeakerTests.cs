@@ -4,7 +4,7 @@ namespace BakAgain.Tests.Editor.Core {
     using NUnit.Framework;
 
     /// <summary>
-    /// Var 5, the chapter's speaker, is computed (GSTATE.C:80): Pug when he is in the party, else
+    /// Var 5, the chapter's speaker, is computed (GetGlobalValue @0x42250): Pug when he is in the party, else
     /// g_chapterDefaultSpeaker[chapter - 1]. Read from the save, chapter 4's dialogs named James.
     /// </summary>
     public class GameSessionChapterSpeakerTests {

@@ -20,8 +20,8 @@ namespace BakAgain.Tests.PlayMode.World {
     /// A chest says its own message once it has been looted, not before and not never.
     /// </summary>
     /// <remarks>
-    /// The chest click (canassa <c>INPUT/WCURSOR.C</c>, the <c>bHandled</c> arm) runs the inventory
-    /// screen and then plays SUBREC_INTERACT_MSG as <c>deferred_msg</c> in its cleanup (:702-706).
+    /// The chest click (the original, the <c>bHandled</c> arm) runs the inventory
+    /// screen and then plays SUBREC_INTERACT_MSG as <c>deferred_msg</c> in its cleanup.
     /// The port never did, so Moraeulf's VICTORY chest never said "the Waani isn't here", never set
     /// 8110, and Squire Phillip never offered the Waani: chapter 7 could not be finished.
     /// </remarks>
@@ -116,7 +116,7 @@ namespace BakAgain.Tests.PlayMode.World {
             await UniTask.Yield();
 
             Assert.IsTrue(dialogs.Shown.Contains(VictoryChestMessage),
-                "the chest says its own message once the loot screen closes (WCURSOR.C:702-706)");
+                "the chest says its own message once the loot screen closes (handle_Container @0x77284)");
         });
     }
 }

@@ -16,7 +16,7 @@ namespace BakAgain.Tests.PlayMode.World {
     /// </summary>
     /// <remarks>
     /// Dialog 79's root picks its wording by Var 0 = 0..3 (chest, door, building, ladder), and
-    /// WCURSOR.C:574 sets <c>g_gameState.nEvtArgCount = 0</c> before playing it. The port left
+    /// The original's handle_Container @0x77284 sets <c>g_gameState.nEvtArgCount = 0</c> before playing it. The port left
     /// whatever was there — 78 on t117/SAVE02 — so no branch matched, nothing was shown, the empty
     /// walk answered 0 = Yes, and the chest went off without asking. TASK-117.
     /// </remarks>
@@ -91,9 +91,9 @@ namespace BakAgain.Tests.PlayMode.World {
         }
 
         /// <summary>
-        /// A sprung trap does NOT open the chest. WCURSOR.C: Yes on 0x4f sets bDenied, the
+        /// A sprung trap does NOT open the chest. The original game: Yes on 0x4f sets bDenied, the
         /// explosion arm plays 0xc0 and spends the trap, and bHandled stays 0, so
-        /// cmbinv_inventory_screen_run (:624) is skipped. Measured in the original on t117/SAVE03:
+        /// inventoryScreen_run is skipped. Measured in the original on t117/SAVE03:
         /// after "Something clicked..." it is back on the travel view.
         /// </summary>
         [UnityTest]
@@ -142,7 +142,7 @@ namespace BakAgain.Tests.PlayMode.World {
         /// <summary>
         /// A failed disarm springs the trap at once: handle_Container @0x773d1 jumps on difficulty
         /// &gt;= best LockPicking to 0x77437, which sets the denied flag the explosion arm runs on
-        /// (WCURSOR.C:592-596, :633-676). The port fell through to dialog 79 instead, and No there
+        /// (handle_Container @0x77284). The port fell through to dialog 79 instead, and No there
         /// walked away unharmed (TASK-1101).
         /// </summary>
         [UnityTest]

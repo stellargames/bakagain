@@ -8,7 +8,7 @@ namespace BakAgain.Tests.PlayMode.UI.Spells {
 
     /// <summary>
     /// While a power is being chosen the original reads only the ring, the click and Escape
-    /// (UI_SelectSpellCost, CSPELL.C:2010-2079; menupage_run is not called), so a click on Exit and
+    /// (UI_SelectSpellCost, @0x69718; menu_pollInput is not called), so a click on Exit and
     /// the M key do nothing there. Escape still closes. The port closed on all three (TASK-1128 row 5).
     /// </summary>
     public class CastPowerChoiceExitTests {
@@ -76,7 +76,7 @@ namespace BakAgain.Tests.PlayMode.UI.Spells {
     
         /// <summary>
         /// The opening wipe and a school switch block in the original (Spell_ShowWindowWithWipe,
-        /// CSPELL.C:2081-2132; the hold, load, cue and morph at 2332-2348), so a click made while
+        /// The original's gfx_WipeStripesFromCenter_ovr173 @0x69925 and UI_Cast_Spell @0x69a97; the hold, load, cue and morph at 2332-2348), so a click made while
         /// either runs is not read. The port's were asynchronous and Exit closed the screen mid-wipe
         /// (TASK-1128 rows 7 and 9).
         /// </summary>
@@ -101,7 +101,7 @@ namespace BakAgain.Tests.PlayMode.UI.Spells {
     
         /// <summary>
         /// A right-click (or keypad +) picks a symbol or a power too: getMouseClick passes either
-        /// button (COMBAT.C:191-202), read at CSPELL.C:2063 and 2311 (TASK-1128 row 6).
+        /// button (getMouseClick @0x5f59a), read at the original's UI_SelectSpellCost @0x69718 and 2311 (TASK-1128 row 6).
         /// </summary>
         [Test]
         public void TheRightButtonPicksAsTheLeftDoes() {

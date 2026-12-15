@@ -17,7 +17,7 @@ namespace BakAgain.Tests.Editor.Combat {
     /// instead of running its AI, for every enemy due before the party's first turn. A port that
     /// gave the party a free round instead would be twice as generous and look plausible.
     ///
-    /// <para><b>canassa calls this parameter <c>b_has_fired</c> and that name is wrong</b> — nothing
+    /// <para><b>this was once called parameter <c>b_has_fired</c> and that name is wrong</b> — nothing
     /// about it concerns firing.</para>
     /// </remarks>
     public class CombatOpeningDropTests {

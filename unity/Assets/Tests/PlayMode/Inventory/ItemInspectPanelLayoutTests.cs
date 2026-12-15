@@ -167,7 +167,7 @@ namespace BakAgain.Tests.PlayMode.Inventory {
 
         /// <summary>
         /// The name, type and status lines come after the icon has flown in: UI_showItem animates the
-        /// icon first and draws the text after it (INVINSP.C:347-391; TASK-1129 row 7).
+        /// icon first and draws the text after it (UI_showItem @0x5a778; TASK-1129 row 7).
         /// </summary>
         [Test]
         public void TheTextWaitsForTheIconToLand() {
@@ -185,7 +185,7 @@ namespace BakAgain.Tests.PlayMode.Inventory {
 
         /// <summary>
         /// Closing clears the text before the icon flies home: the fly-back erases the content area
-        /// on every step (INVINSP.C:430 -> 187; TASK-1129 row 8).
+        /// on every step (UI_showItem @0x5a778 -> 187; TASK-1129 row 8).
         /// </summary>
         [Test]
         public void HidingTheTextLeavesNoLines() {
@@ -265,7 +265,7 @@ namespace BakAgain.Tests.PlayMode.Inventory {
 
         /// <summary>
         /// The flying icon carries the item's enchantment icons at its source cell's top-left
-        /// (<c>invui_status_icons_render(flags, x + g_nInvSelItemIconDx + 1, ...)</c>, INVINSP.C:188-191):
+        /// (<c>DrawEffectIcons(flags, x + g_nInvSelItemIconDx + 1, ...)</c>, the original's invInspect_animateItemMove @0x5a0cb):
         /// relative to the sprite they sit where they sat in the cell. James's blessed sword keeps
         /// its gold cross while it is inspected.
         /// </summary>

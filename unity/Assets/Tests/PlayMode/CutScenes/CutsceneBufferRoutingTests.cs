@@ -149,7 +149,7 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
         }
         [Test]
         public void ASavedRectSlotIsNotAScreenBuffer() {
-            // Slot 3 and screen buffer 3 share a number and nothing else (TTM.C:464-480): saving
+            // Slot 3 and screen buffer 3 share a number and nothing else (anim_executeFrameFunctions @0x52c9f): saving
             // into it leaves the page alone, and the restore lands in the DRAW buffer.
             Fill(_state.GetIndexedBuffer(DrawBuffer), Color.green);
             Fill(_state.GetIndexedBuffer(3), Color.red);
@@ -169,7 +169,7 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
         [UnityEngine.TestTools.UnityTest]
         public System.Collections.IEnumerator ADialogIsShownWHEREItSitsInTheFrame_beforeTheCommandsAfterIt() =>
             Cysharp.Threading.Tasks.UniTask.ToCoroutine(async () => {
-            // ttmscript_show_dialog_action (TTMDLG.C:84-99) presents only the text strip and waits
+            // anim_show_dialog (@0x53df0) presents only the text strip and waits
             // for the click before the next opcode runs. C71's last frame is "Dialog 149 |
             // FillArea(whole screen) | FadeOut | EndScene": the port ran the fill first and showed
             // Arutha's line over black.

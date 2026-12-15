@@ -12,8 +12,8 @@ namespace BakAgain.Tests.Editor.Combat {
     /// An enemy that died in an earlier attempt at the same encounter is fielded dead (TASK-1061).
     /// </summary>
     /// <remarks>
-    /// combatenc_pty_load_chap_state copies each roster actor's whole saved CombatantState into the
-    /// arena (CBENC.C:78-79) and resets only its target (CBENC.C:92-93), so the flags byte, CAF_DEAD
+    /// combatenc_load_encounter_actors copies each roster actor's whole saved CombatantState into the
+    /// arena (combatenc_load_encounter_actors @0x6306d) and resets only its target (combatenc_load_encounter_actors @0x6306d), so the flags byte, CAF_DEAD
     /// included, is what the fight starts with. Measured in the original on the c49 barn save: Nago
     /// read flags 0x03, never acted, and the fight ended when his three warriors fell.
     /// </remarks>
@@ -57,8 +57,8 @@ namespace BakAgain.Tests.Editor.Combat {
         /// </summary>
         /// <remarks>
         /// combat_arena_mode_enter gives a CAF_DEAD enemy the death run's last frame, no wait
-        /// (COMBAT.C:143-144, CACTOR.C:1962-1963, 1883-1885), and outside a trap grid never places or
-        /// registers it (CACTOR.C:145-156), so the original does not draw it at all. Measured on the
+        /// (combat_arena_mode_enter @0x5f2c0, the original's combat_actor_anim_spr1_alt @0x5ef2d and startCreatureBitmapAnimation @0x5ec23), and outside a trap grid never places or
+        /// registers it (combat_actor_place_on_free_tile @0x5c3f4), so the original does not draw it at all. Measured on the
         /// p145 save after a retreat: npc flags 0x03, three figures from the first frame.
         /// </remarks>
         [Test]

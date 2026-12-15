@@ -21,7 +21,7 @@ namespace BakAgain.Tests.World.Hotspots {
 
         [Test]
         public void AnIndexPastTheTableCountsAsAlreadyFoughtSoItNeverFires() {
-            // hotspotevt_enc_fought_read returns 1 rather than reading a flag, which is how a record
+            // GetGlobal5220_6220 returns 1 rather than reading a flag, which is how a record
             // pointing nowhere is disabled instead of spawning something undefined.
             Assert.IsTrue(HotspotRules.EncounterIndexOutOfRange(1000));
             Assert.IsTrue(HotspotRules.EncounterIndexOutOfRange(50000));

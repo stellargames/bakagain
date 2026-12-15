@@ -375,7 +375,7 @@ namespace BakAgain.Tests.PlayMode.World {
 
         /// <summary>
         /// A tint left when the action ends clears on its own while the fight waits (TASK-1173): the original redraws
-        /// on every pass of the input loop (COMBAT.C:2504-2534) and each redraw ticks the recoil (WORLDHIT.C:492), so
+        /// on every pass of the input loop (runCombatEncounter @0x62aaa) and each redraw ticks the recoil (RenderWorldView @0x22069), so
         /// the port ticks it once per arena frame while the arena is idle. No arena redraw comes in this test.
         /// </summary>
         [UnityTest]
@@ -459,7 +459,7 @@ namespace BakAgain.Tests.PlayMode.World {
         /// <summary>
         /// TASK-1184: two timed spell tints on one sprite. The first timer to finish took the tint off while the
         /// second still counted, so the newer colour vanished early. The original keeps one tint per combatant, the
-        /// newest wins, and it ends with the sequence (CSPELL.C:470-483): it holds until the LAST timer ends.
+        /// newest wins, and it ends with the sequence (Spell_PlayProjectileBurst @0x66ffa): it holds until the LAST timer ends.
         /// </summary>
         [UnityTest]
         public IEnumerator AnEarlierTintEndingLeavesTheNewerOneShowing() => UniTask.ToCoroutine(async () => {

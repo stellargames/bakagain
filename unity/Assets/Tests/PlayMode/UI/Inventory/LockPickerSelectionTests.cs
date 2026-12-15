@@ -14,8 +14,8 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
     /// A portrait click while a lock is up says WHO IS PICKING. It does not open that member's pack.
     /// </summary>
     /// <remarks>
-    /// CMBINV.C has two portrait arms. The party-inventory one (:331-345) reassigns <c>actor</c>,
-    /// so the grid becomes that member's pack; the shop/picklock one (:409-423) does
+    /// The original game has two portrait arms. The party-inventory one reassigns <c>actor</c>,
+    /// so the grid becomes that member's pack; the shop/picklock one does
     /// <c>memberIdx = target;</c> and nothing else. We ran the first arm in both modes, so clicking
     /// a portrait at a lock swapped the party's picklocks and keys off the screen for that member's
     /// belongings — and, because the attempt was judged against the party's best regardless, the

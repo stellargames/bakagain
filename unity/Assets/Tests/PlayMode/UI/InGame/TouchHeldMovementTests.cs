@@ -67,7 +67,7 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
             Assert.IsTrue(_state.SwallowNextArrowClick, "and the release click must not add a step");
         }
 
-        /// <summary>The overhead map's zoom stones repeat when held, as the original's do (MAP.C:252-273,
+        /// <summary>The overhead map's zoom stones repeat when held, as the original's do (map_runFullMapLoop @0x6d49f,
         /// the same 0x5a arm as the arrows; TASK-1230 D11).</summary>
         [Test]
         public void AHeldZoomStoneRepeatsAfterTheDeadTimeAndSwallowsItsRelease() {

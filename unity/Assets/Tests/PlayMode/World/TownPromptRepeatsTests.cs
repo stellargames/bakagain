@@ -10,8 +10,8 @@ namespace BakAgain.Tests.PlayMode.World {
 
     /// <summary>
     /// A town's entry prompt comes back on every step onto its trigger, a visit or not: the original's
-    /// town path (<c>hotspotevt_show_record_message</c> / <c>hotspotevt_action_enter_town</c>,
-    /// HOTSPOT.C:618-652) sets neither the done flag nor the per-tile silence. The port silenced it
+    /// town path (<c>townTrigger_phase1</c> / <c>townTrigger_phase2</c>,
+    /// The original's townTrigger_phase1 @0x744f6 and townTrigger_phase2 @0x7455b) sets neither the done flag nor the per-tile silence. The port silenced it
     /// after a visit, so leaving LaMut and walking west crossed the gate column without a word and
     /// reached hills the original never lets the party see (owner, 2026-10-19).
     /// </summary>

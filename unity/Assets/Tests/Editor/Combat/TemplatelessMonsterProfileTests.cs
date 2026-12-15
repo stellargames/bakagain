@@ -11,8 +11,8 @@ namespace BakAgain.Tests.Editor.Combat {
     /// <remarks>
     /// Nago at Rowe's Barn is creature type 63, which has an MNAMES name and no MONST63.DAT. The port
     /// handed such a creature an empty profile -- never a caster -- so he only swung and rested. The
-    /// original asks the actor's own stat 7 (combatenc_actor_can_cast_spells, CBENC.C:546) and stat 5
-    /// (combatenc_show_missile_stat_row, CBENC.C:507) and never consults MONST there.
+    /// original asks the actor's own stat 7 (canCastSpells, @0x63c42) and stat 5
+    /// (combat_canShootCrossbow, @0x63bc9) and never consults MONST there.
     /// </remarks>
     public class TemplatelessMonsterProfileTests {
         private static ActorStat[] Live(int casting, int crossbow) {

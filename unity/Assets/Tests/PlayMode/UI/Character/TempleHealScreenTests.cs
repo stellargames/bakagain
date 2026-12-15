@@ -13,7 +13,7 @@ namespace BakAgain.Tests.PlayMode.UI.Character {
     using UnityEngine.TestTools;
 
     /// <summary>
-    /// The temple healing screen's loop — <c>charscreen_temple_heal_menu</c> @0x5877e. The pricing
+    /// The temple healing screen's loop — <c>charScreen_runTempleHealMenu</c> @0x5877e. The pricing
     /// and cure rules are pinned in the .NET <c>TempleHealMenu</c> tests; these are about the screen
     /// wiring them together, which is where a correct rule can still be applied to the wrong member
     /// or in the wrong order.
@@ -130,12 +130,12 @@ namespace BakAgain.Tests.PlayMode.UI.Character {
             Assert.That(Bill(0), Is.LessThan(full));
         }
 
-        // ---- the cure itself (CHARSCRN.C:512-525) ----------------------------------------------
+        // ---- the cure itself (charScreen_runTempleHealMenu @0x5877e) ----------------------------------------------
 
         /// <summary>
         /// A paid cure restarts the awake clock from NOW: <c>dwLastActionTimeSnapshot = game_time</c>
-        /// (CHARSCRN.C:519), as the inn does. Zero would make the whole game's age read as time awake,
-        /// and the next hourly tick would drain the party (GSTATE.C:304-317).
+        /// (charScreen_runTempleHealMenu @0x5877e), as the inn does. Zero would make the whole game's age read as time awake,
+        /// and the next hourly tick would drain the party (gstate_hourly_tick @0x4291e).
         /// </summary>
         [UnityTest]
         public IEnumerator ACureRestartsTheRestClockFromNowNotFromZero() => UniTask.ToCoroutine(async () => {
@@ -150,7 +150,7 @@ namespace BakAgain.Tests.PlayMode.UI.Character {
         });
 
         /// <summary>
-        /// The cure's sound, 12_SPELL2, after the "cured" dialog (CHARSCRN.C:517-518).
+        /// The cure's sound, 12_SPELL2, after the "cured" dialog (charScreen_runTempleHealMenu @0x5877e).
         /// </summary>
         [UnityTest]
         public IEnumerator ACurePlaysItsSoundAfterTheCuredDialog() => UniTask.ToCoroutine(async () => {
@@ -182,7 +182,7 @@ namespace BakAgain.Tests.PlayMode.UI.Character {
 
         /// <summary>
         /// A second Cure while the first one's dialog is still coming up does nothing: the original's
-        /// cure arm is one blocking pass, so no input is read until it is over (CHARSCRN.C:513-531).
+        /// cure arm is one blocking pass, so no input is read until it is over (charScreen_runTempleHealMenu @0x5877e).
         /// The port took the bill a second time (TASK-1111 row 12).
         /// </summary>
         [UnityTest]

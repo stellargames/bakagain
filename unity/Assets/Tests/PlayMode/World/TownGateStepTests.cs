@@ -19,9 +19,9 @@ namespace BakAgain.Tests.PlayMode.World {
     /// </summary>
     /// <remarks>
     /// The original moves the party onto the gate, asks there, and only then puts it back
-    /// (<c>worldmove_party_attempt_move</c>, WORLDMOV.C:113-135, around
-    /// <c>hotspotevt_show_record_message</c>, HOTSPOT.C:618). The town runs from the dispatch pass and
-    /// the step's time is charged after it (WORLDLP.C:190-198), so the "Locklear yawned" a step can
+    /// (<c>MoveParty_impl</c>, @0x71902, around
+    /// <c>townTrigger_phase1</c>, @0x744f6). The town runs from the dispatch pass and
+    /// the step's time is charged after it (MainGameLoop @0x6c1da), so the "Locklear yawned" a step can
     /// raise comes on leaving the town. The port rolled the step back and charged it before the
     /// question was even on screen, and the yawn knocked the question away. Drives the real
     /// <see cref="PartyMovement"/>, activator, dispatcher and <see cref="HotspotService"/>; only the
@@ -135,16 +135,16 @@ namespace BakAgain.Tests.PlayMode.World {
 
             Assert.IsNotNull(rig.Walked, "a Yes walks the approach before the location");
             Assert.AreEqual(new[] { 16, 15, 14, 13, 12 }, rig.Walked.ConvertAll(p => p.X / Cell),
-                "from the record's cell along the road until it ends (MAP.C:537-549)");
+                "from the record's cell along the road until it ends (approachWalkToScenePosition @0x6dc6a)");
             Assert.AreEqual((C(13), C(20)), (rig.AtWalk.Value.X, rig.AtWalk.Value.Y),
                 "the step was put back before the walk");
             Assert.AreEqual(before, rig.AtWalk.Value.Ticks, "the step is not charged until the visit is over");
-            Assert.AreEqual(TownApproachMapHeight, rig.AtWalk.Value.MapZ, "the walk is seen from 0x1b968 (MAP.C:521)");
+            Assert.AreEqual(TownApproachMapHeight, rig.AtWalk.Value.MapZ, "the walk is seen from 0x1b968 (approachWalkToScenePosition @0x6dc6a)");
 
             Assert.AreEqual((C(16), C(20), East), (rig.Session.PositionX, rig.Session.PositionY, rig.Session.Rotation),
-                "the party is left on the record's cell facing away from the town (MAP.C:556-557)");
+                "the party is left on the record's cell facing away from the town (approachWalkToScenePosition @0x6dc6a)");
             Assert.AreEqual(TownApproachMapHeight, rig.Session.MapCameraZ,
-                "and the map keeps the walk's height, as map_camera_restore_z_yaw stores it (MAP.C:559, :482)");
+                "and the map keeps the walk's height, as map_restoreCameraZYaw stores it (approachWalkToScenePosition @0x6dc6a)");
             Assert.AreEqual(before + TicksPerLargeStep, rig.Clock.Ticks, "the step is charged once, after the visit");
         }
 

@@ -13,7 +13,7 @@ namespace BakAgain.Tests.PlayMode.World {
     using UnityEngine.TestTools;
 
     /// <summary>
-    /// The rope swing across a pit — <c>worldcross_hotspot_use_rope</c>'s two loops.
+    /// The rope swing across a pit — <c>handle_Pit</c>'s two loops.
     /// </summary>
     /// <remarks>
     /// <b>Everything here was modelled, tested and unconsumed until now</b> — <c>StepUnits</c>,

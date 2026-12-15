@@ -16,8 +16,8 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
     /// A character sheet opened over the pack COVERS it; it does not close it (TASK-925).
     /// </summary>
     /// <remarks>
-    /// The original runs the sheet inside the inventory loop (canassa CMBINV.C:338, and the
-    /// shop/picklock arm at :409-419), so nothing the visit set up — the shop, the lock, the temple's
+    /// The original runs the sheet inside the inventory loop (inventoryScreen_run @0x546f3, and the
+    /// shop/picklock arm), so nothing the visit set up — the shop, the lock, the temple's
     /// offer, the mender's running bill — is touched by it. The port's navigator hides a covered
     /// screen, and the pack's end-of-visit settlement used to run on that hide: back from the sheet,
     /// a shop's shelf was a plain grid and handed its stock out unpaid.
