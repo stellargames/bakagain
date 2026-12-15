@@ -5,8 +5,8 @@ using GameData.Resources.Object;
 using System.Collections.Generic;
 using Xunit;
 
-/// <summary>Tests for the cmbinv_consolidate_stacks / cmbinv_combat_sort_initiative port
-/// (CMBINV.C:570/545). Rations = flags 0x8800 (Stackable + count display), MaxAmount 14.</summary>
+/// <summary>Tests for the inventory_CombineStackables / inventory_Sort port
+/// (inventory_CombineStackables @0x5507e and inventory_Sort @0x54fc3). Rations = flags 0x8800 (Stackable + count display), MaxAmount 14.</summary>
 public class InventoryOrderTests {
     private const ushort Equipped = (ushort)GameData.ItemFlags.Equipped;
 
@@ -32,7 +32,7 @@ public class InventoryOrderTests {
     }
 
     [Fact] public void Consolidate_OverfullMerge_SplitsIntoMaxAndRemainder() {
-        // 10 + 9 vs MaxAmount 14 → a full stack of 14 plus a remainder of 5 (CMBINV.C:603-604).
+        // 10 + 9 vs MaxAmount 14 → a full stack of 14 plus a remainder of 5 (inventory_CombineStackables @0x5507e).
         var c = C(new RuntimeItem(72, 10, 0), new RuntimeItem(72, 9, 0));
         InventoryOrder.Consolidate(c, Objs(), equippedOrder: true);
         Assert.Equal(2, c.Items.Count);

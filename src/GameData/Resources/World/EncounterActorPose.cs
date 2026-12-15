@@ -3,8 +3,8 @@ namespace GameData.Resources.World;
 using GameData.Resources.Animation;
 
 /// <summary>
-/// How a roaming encounter actor faces the camera and walks — <c>rgnenc_render_object</c>
-/// (<c>SRC/GAME/ENC/RGNENC.C</c>).
+/// How a roaming encounter actor faces the camera and walks — <c>renderEncounterEnemySprite</c>
+///.
 ///
 /// <para>These are billboards, not models: the actor has one sprite per facing, chosen from the
 /// angle between it and the camera, and the far side of the turn is drawn by <b>mirroring</b> the
@@ -162,7 +162,7 @@ public static class EncounterActorPose {
     /// <para><b>NOT the same rule as the combat creature's gait — do not fold them together.</b>
     /// <see cref="Combat.CreatureAnimationStep"/> is <c>advanceCreatureAnimationFrame</c> (ovr167),
     /// which bounces at the top and RESTARTS at the bottom, carries an authored frame range, and
-    /// re-rolls a random delay every frame. This is <c>rgnenc_render_object</c>: a fixed three
+    /// re-rolls a random delay every frame. This is <c>renderEncounterEnemySprite</c>: a fixed three
     /// frames bouncing at both ends for ever. Both are right for their own renderer.</para>
     ///
     /// <b>It is a ping-pong, not a loop</b>: the frames run 0, 1, 2, 1, 0, 1, 2 … so the middle

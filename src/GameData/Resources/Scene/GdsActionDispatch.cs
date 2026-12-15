@@ -53,15 +53,15 @@ public static class GdsActionDispatch {
     /// </summary>
     /// <remarks>
     /// <b>It is not a hotspot code, which is why it is missing from <see cref="KindOf"/>.</b>
-    /// <c>TOWNSCN.C</c>'s loop handles it after the <c>action &lt; 0x80</c> skip:
+    /// The original game's loop handles it after the <c>action &lt; 0x80</c> skip:
     /// <code>
     /// if (action == 1) {
-    ///     townscene_anim_channel_play_sync(g_pCurrentTownScene->nExitAnim);
+    ///     playAnimationScene(g_pCurrentTownScene->nExitAnim);
     ///     sceneIdx = g_pCurrentTownScene->nExitScene;
     ///     if (sceneIdx &lt;= 0) exitFlag = 1;
     /// }
     /// </code>
-    /// <c>action</c> comes from <c>menupage_run</c>, which answers 1 when the click lands on no menu
+    /// <c>action</c> comes from <c>menu_pollInput</c>, which answers 1 when the click lands on no menu
     /// entry — the entries being the scene's hotspots. So the destination is the SCENE's
     /// <see cref="GdsScene.NextSceneLetter"/>, not a hotspot's, and
     /// <see cref="TransitionLeavesTheLocation"/> decides whether that is a sub-scene move or the way
@@ -83,8 +83,8 @@ public static class GdsActionDispatch {
     /// The code that opens the MENDER — the inventory screen in mode 2, not a buy list.
     /// </summary>
     /// <remarks>
-    /// <c>TOWNSCN.C</c>'s <c>di == 0x10</c> arm calls
-    /// <c>modalscreen_inventory_request(bInvreq_arg_x, bInvreq_arg_y)</c>, i.e. the shop block's
+    /// The original game's <c>di == 0x10</c> arm calls
+    /// <c>modalScreen_runRepairService(bInvreq_arg_x, bInvreq_arg_y)</c>, i.e. the shop block's
     /// repair-category mask and its repair markup. Buying and selling is a CONTAINER arm (codes 5,
     /// 6 and 8), which is why <see cref="ActionKind.ShopScreen"/> covers exactly one code and its
     /// summary says "buy/repair" — the repair half is the one that reaches it.
@@ -255,7 +255,7 @@ public static class GdsActionDispatch {
 
     /// <summary>The dialog result that opens the healing screen.</summary>
     /// <remarks>
-    /// <c>charscreen_temple_heal_menu</c> @0x5877e, called with the container's
+    /// <c>charScreen_runTempleHealMenu</c> @0x5877e, called with the container's
     /// <c>ShopkeeperSkill</c> as its price percentage and <c>ShopType</c> as its mode (0x4e599).
     ///
     /// <para><b>These numbers are branch POSITIONS, not keyword flags.</b> The service dialog

@@ -9,16 +9,16 @@ using System.Collections.Generic;
 /// <b>Cannons DO fire, and this task previously concluded they do not.</b> The earlier sweep looked
 /// for reads of terrain 10-13 and found only three — the loader, the writer and the renderer's yaw
 /// pick — and closed the item as "scenery that blocks a tile and points somewhere". The read it
-/// could not find is a comparison against a PARAMETER: <c>combatgrid_tile_passable_check</c> tests
+/// could not find is a comparison against a PARAMETER: <c>cannon_rayStopsAtCell</c> tests
 /// <c>terrain == required_terrain</c>, and the constants live at its only call site,
-/// <c>combatgrid_step_search</c>, which passes them as DIRECTION codes. Nothing in either function
+/// <c>cannon_fireAtActorInLine?</c>, which passes them as DIRECTION codes. Nothing in either function
 /// mentions a cannon, so a search by terrain id cannot turn it up.
 ///
 /// <para><b>The direction code and the cannon's terrain id are the same number.</b> That is the
 /// trick the original is playing: scanning west looks for terrain 11, east for 10, north for 12,
 /// south for 13 — each scan hunting the one cannon kind that could be pointing back down it.</para>
 ///
-/// <para>The firing itself is <c>cspell_apply_step_tile_spell(mover, 4, 0x14, -2)</c>: it builds a
+/// <para>The firing itself is <c>castCombatSpell(mover, 4, 0x14, -2)</c>: it builds a
 /// throwaway caster standing ON THE CANNON'S TILE and resolves spell 4 at intensity 20 against the
 /// walker. Placing the stub at the cannon rather than at the victim is what makes any
 /// distance-dependent part of the effect measure from the cannon, so this is a shot from there and
@@ -52,7 +52,7 @@ public static class CannonLine {
     /// <summary><c>sound_arrow</c> (1) — the cannon going off, played at the muzzle.</summary>
     /// <remarks>
     /// <b>A cannon shot is heard TWICE on this id, and that is the original's.</b>
-    /// <c>combatgrid_actor_step_to_tile</c> plays it before it resolves anything, and the cast it
+    /// <c>Cast_Flamecast</c> plays it before it resolves anything, and the cast it
     /// then resolves flies a projectile, whose own launch plays id 1 again
     /// (<see cref="SpellProjectileSound.LaunchCue"/>, reached because Flamecast's
     /// <c>AnimationEffectType</c> is 3). Two separate call sites, not one heard twice — do not
@@ -63,7 +63,7 @@ public static class CannonLine {
     /// <summary><c>sound_select</c> (10) — the tile cast itself, after the muzzle.</summary>
     /// <remarks>
     /// <b>The cue belongs to the tile cast, not to the cannon.</b>
-    /// <c>cspell_apply_step_tile_spell</c> (CSPELL.C:1130) plays it, and that routine has a second
+    /// <c>castCombatSpell</c> (@0x681e2) plays it, and that routine has a second
     /// caller — a spell whose flight was intercepted mid-air re-resolves through it
     /// (<see cref="SpellReflection"/>, which plays this same constant). Both are the same noise
     /// because they are the same routine.
@@ -103,9 +103,9 @@ public static class CannonLine {
     ///
     /// <para><b>This remark used to say a cannon's fireball cannot wreck a post, and that was wrong
     /// (TASK-1115).</b> It took Flamecast's <c>AnimationEffectType</c> (3) for the projectile's shape.
-    /// The shape is set by <c>cspell_apply_hit_at</c>, which maps spell kind 4 to <c>animKind = 2</c>
-    /// (CSPELL.C:410-412), and shape 2 is exactly the one <c>combat_actor_tile_entry_effect</c>'s
-    /// crystal arm collapses a run for (CACTOR.C:1118-1123). So the wiki's "posts can be deactivated if
+    /// The shape is set by <c>Spell_ApplyHitWithProjectile</c>, which maps spell kind 4 to <c>animKind = 2</c>
+    /// (Spell_ApplyHitWithProjectile @0x66ec9), and shape 2 is exactly the one <c>combat_actor_tile_entry_effect</c>'s
+    /// crystal arm collapses a run for (combat_actor_tile_entry_effect @0x5d933). So the wiki's "posts can be deactivated if
     /// hit by a cannon's fireball" holds; see <see cref="ProjectileInterception"/>.</para>
     /// </remarks>
     public static (int Dx, int Dy) FiringDirection(CombatTerrain cannon) {

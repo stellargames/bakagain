@@ -5,7 +5,7 @@ namespace GameData.Resources.Dialog;
 /// they stood when the walk reached it.
 ///
 /// <para>The two travel together because the slots are the state of <b>this</b> play, not of the
-/// entry — the engine re-seeds them per <c>dialog_play_record</c> (DIALOG.C:849), so showing the
+/// entry — the engine re-seeds them per <c>ExecuteDialog</c> (@0x494bb), so showing the
 /// same entry twice can legitimately name different companions. Handing the entry around without
 /// its slots is what loses the writes made by the text-less router entries the walk passed
 /// through.</para>
@@ -45,7 +45,7 @@ public sealed class DialogPlay {
     /// The records entries pushed on the way (op 0x10), newest on top — played when a tree ends.
     /// </summary>
     /// <remarks>
-    /// <c>dialog_play_record</c> keeps this stack for the whole conversation (DIALOG.C:1441-1475), so
+    /// <c>ExecuteDialog</c> keeps this stack for the whole conversation (@0x494bb), so
     /// it travels with the play like the slots do (TASK-543).
     /// </remarks>
     public System.Collections.Generic.Stack<string> Pushed { get; }

@@ -5,7 +5,7 @@ using GameData.Resources.Object;
 using System;
 
 /// <summary>
-/// The tinker at a shop — <c>modalscreen_inventory_request</c> (MODALSCR.C:503), which the town
+/// The tinker at a shop — <c>modalScreen_runRepairService</c> (@0x4f9c0), which the town
 /// scene reaches on hotspot action code 16.
 ///
 /// <para><b>It is the inventory screen in mode 2, not a shop.</b> The routine sets
@@ -115,7 +115,7 @@ public static class ShopRepair {
     /// </summary>
     /// <remarks>
     /// <b>The original ORs these and then counts the result down</b>
-    /// (<c>timeFlags |= di; ... while (timeFlags-- != 0) gstate_advance_time(0x708, ...)</c>), so the
+    /// (<c>timeFlags |= di; ... while (timeFlags-- != 0) AdvanceGameTimeAndHourlyUpkeep(0x708, ...)</c>), so the
     /// accumulated bitmask is read as a number of hours — <see cref="GameState.GameTime.UnitsPerHour"/>
     /// is 1800 and 0x708 is 1800. Two consequences the player actually feels, both faithful:
     /// mending three swords costs the same four hours as mending one, and a sword plus a piece of
@@ -188,7 +188,7 @@ public static class ShopRepair {
     // field the inventory screen prints as a percentage.
     private static int Condition(RuntimeItem item) => item.Variable;
 
-    /// <summary>The sound a paid repair makes, and its extra repeats (MODALSCR.C:614-643, :655).</summary>
+    /// <summary>The sound a paid repair makes, and its extra repeats (modalScreen_runRepairService @0x4f9c0).</summary>
     public static (int Sound, int ExtraRepeats) SoundFor(ObjectType kind) => kind switch {
         ObjectType.Sword => (0x12, 2),
         ObjectType.Armor => (0x14, 1),

@@ -7,7 +7,7 @@ using Xunit;
 
 /// <summary>
 /// An entry's own <c>SetTextVariable</c> ops, applied on top of the seeded table
-/// (<c>dialog_cmbt_name_assign_kind</c> @0x48b66). The standing defaults themselves are
+/// (<c>PopulateDialogSlotText</c> @0x48b66). The standing defaults themselves are
 /// <see cref="DialogSlotSeedingTests"/>; this covers the kinds an entry names.
 /// Spec: docs/specs/party-money-display.md §3.5-§3.7 for the money kinds.
 /// </summary>
@@ -37,7 +37,7 @@ public class DialogSlotPopulatorTests {
 
     /// <summary>TASK-1055, a deliberate deviation (owner): the inn's Delekhan gift (DIAL_Z13 @14835)
     /// reads "he produced @0 sovereigns" with no op of its own filling slot 0, which still holds the
-    /// room's price as money ("5 sovereigns") from the play's first record (DIALOG.C:510), so the
+    /// room's price as money ("5 sovereigns") from the play's first record (PopulateDialogSlotText @0x48b66), so the
     /// original prints "5 sovereigns sovereigns" and pays 50. The port names the gift's own amount.</summary>
     [Fact]
     public void TheDelekhanGift_NamesTheSovereignsItPays_NotTheRoomsPrice() {
@@ -224,7 +224,7 @@ public class DialogSlotPopulatorTests {
         Assert.Equal("Lockpick", Slot(1, 29, context));
     }
 
-    // The engine hardcodes both kind-27 destinations (DIALOG.C:531-535: `g_speaker_names[0]` and
+    // The engine hardcodes both kind-27 destinations (PopulateDialogSlotText @0x48b66: `g_speaker_names[0]` and
     // `g_speaker_names[1]` are literals) — the requested slot is ignored entirely. Request slot 3
     // to prove the write still lands on 0/1 and that slot 3 is untouched, rather than clobbered.
     [Fact]

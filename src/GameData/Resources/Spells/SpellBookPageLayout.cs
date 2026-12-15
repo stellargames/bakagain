@@ -1,8 +1,8 @@
 namespace GameData.Resources.Spells;
 
 /// <summary>
-/// Where the spellbook page puts its six rows — <c>charscreen_draw_spell_book_actor</c>
-/// (<c>SRC/CHAR/CHARSCRN.C</c>). Canonical 1600x1200 (VGA x5 across, x6 down).
+/// Where the spellbook page puts its six rows — <c>charScreen_drawSpellBookForActor</c>
+///. Canonical 1600x1200 (VGA x5 across, x6 down).
 /// </summary>
 /// <remarks>
 /// <b>Every row is drawn, including the empty ones.</b> The box and its icon are painted before the
@@ -77,7 +77,7 @@ public static class SpellBookPageLayout {
     public const int TextWidth = 0x109 * 5;
 
     /// <summary>Height the list is laid out in — VGA 0x1e.</summary>
-    /// <remarks>The list is centred vertically in it (textwrap_draw_aligned flag 0x10) — TASK-754.</remarks>
+    /// <remarks>The list is centred vertically in it (font_DrawWrappedTextBlock flag 0x10) — TASK-754.</remarks>
     public const int TextHeight = 0x1e * 6;
 
     /// <summary>The pen the spell list is written in.</summary>
@@ -95,7 +95,7 @@ public static class SpellBookPageLayout {
     /// Whether the page waits for the player before anything else can happen.
     /// </summary>
     /// <remarks>
-    /// It does — the original loops on <c>dialog_poll_arrow_or_button</c> until a key or a click,
+    /// It does — the original loops on <c>PollDialogInput</c> until a key or a click,
     /// so the page is modal and the sheet beneath it is not interactive while it is up.
     /// </remarks>
     public const bool IsModal = true;

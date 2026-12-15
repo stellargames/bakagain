@@ -12,7 +12,7 @@ using Xunit;
 /// </summary>
 /// <remarks>
 /// <c>Cast_Spell</c>'s <c>switch (spellNumber - 3)</c> is forty-two arms wide and mostly empty;
-/// sixteen do something. Read straight off the reconstruction (CSPELL.C:1372-1455) the arms are
+/// sixteen do something. Read straight off the original (Cast_Spell @0x6850c) the arms are
 /// 3, 6, 9, 12, 13, 14, 15, 20, 21, 23, 25, 27, 30, 37, 42 and 44 — the sixteen ids below —
 /// and <c>CombatRuntime.ResolveCast</c> dispatches each by id.
 ///

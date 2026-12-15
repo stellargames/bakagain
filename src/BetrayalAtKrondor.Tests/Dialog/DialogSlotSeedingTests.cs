@@ -6,8 +6,8 @@ using Xunit;
 
 /// <summary>
 /// The standing slot defaults every dialog play starts from —
-/// <c>dialog_combatant_name_table_init</c> (DIALOG.C:777-793), called once by
-/// <c>dialog_play_record</c> (DIALOG.C:849) before it walks any record.
+/// <c>InitDialogActorSlots</c> (@0x49430), called once by
+/// <c>ExecuteDialog</c> (@0x494bb) before it walks any record.
 ///
 /// <para>It clears all six slots, then seeds four of them <b>in this order</b>: slot 4 (kind 7),
 /// slot 5 (kind 15), slot 3 (kind 14), slot 0 (kind 31). The order matters because the random

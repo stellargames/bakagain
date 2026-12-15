@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 /// <summary>
 /// Whether there is enough open ground here to hold a fight at all —
-/// <c>combatgrid_tiles_over_thresh</c> (canassa CMBTGRID.C:379).
+/// <c>grid_countAtLeast24?</c> (@0x2de06).
 ///
 /// <para>Checked BEFORE an encounter fires, by both the combat hotspot and the trap one. If it
 /// fails, the trigger simply returns: no fight, no dialog, nothing marked. So an ambush laid on a
@@ -67,7 +67,7 @@ public static class CombatGroundCheck {
     /// stand on one to fight. Reusing the movement check here would let an arena be laid out across
     /// open pits.</para>
     ///
-    /// <para>(Not to be confused with the ROAD-travel gate, <c>worldmove_prox_query_at_cell</c>,
+    /// <para>(Not to be confused with the ROAD-travel gate, <c>checkWorldItemCollision</c>,
     /// which accepts 1 and 2 only. There are three different "can you be here" sets in the world
     /// code and they differ by one or two kinds each.)</para>
     ///

@@ -4,8 +4,8 @@ using GameData.Resources.Location;
 using Xunit;
 
 /// <summary>
-/// The full map names the town under the pointer — <c>fmap_hit_test_cursor</c> and the label
-/// placement in <c>fmap_screen_run</c> (canassa SCREENS/FMAP.C), TASK-793.
+/// The full map names the town under the pointer — <c>fmap_getTownIconAtMouse</c> and the label
+/// placement in <c>UI_full_map</c>, TASK-793.
 /// </summary>
 public class FullMapTownHoverTests {
     // The shipped header (3,3,9,9) scaled into canonical space (x5 / x6).

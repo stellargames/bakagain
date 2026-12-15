@@ -4,7 +4,7 @@ using GameData;
 
 /// <summary>
 /// How much a spell actually does, given what the caster paid for it —
-/// <c>Spell_CalcEffectMagnitude</c> @0x68245 (canassa's <c>cspell_compute_effect_magnitude</c>).
+/// <c>Spell_CalcEffectMagnitude</c> @0x68245.
 ///
 /// <para>This is the consumer that gives <see cref="SpellCalculation"/> its meaning: the enum
 /// selects which of five arithmetics turns the invested cost into damage, healing or effect points.

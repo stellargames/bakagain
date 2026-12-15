@@ -11,9 +11,9 @@ using Xunit;
 /// <c>approachWalkToScenePosition</c> passes animate=1 and the main loop passes 0, so roaming was
 /// metered by DISTANCE, one roaming step per quarter-cell the party covered. That ran monsters at the
 /// party's own pace, four times the original's at the default Large step (owner, 2026-11-01). The
-/// byte-matched source says otherwise: the world loop stores <c>worldmove_party_attempt_move</c>'s
-/// result (WORLDLP.C:264), passes it as <c>animate</c> on the next render (WORLDLP.C:157), which
-/// steps every roamer once (WORLDHIT.C:64-66), then clears it (WORLDLP.C:203). IDA agrees: MainGameLoop calls drawMap with <c>push 0</c> once
+/// the original says otherwise: the world loop stores <c>MoveParty_impl</c>'s
+/// result (MainGameLoop @0x6c1da), passes it as <c>animate</c> on the next render (MainGameLoop @0x6c1da), which
+/// steps every roamer once (drawMap @0x21711), then clears it (MainGameLoop @0x6c1da). The original agrees: MainGameLoop calls drawMap with <c>push 0</c> once
 /// before the loop (0x6c310) and with <c>push di</c>, the move result, inside it (0x6c3b1); the old note
 /// read only the first. One roaming tick per
 /// party step, whatever the step length (MOVEMENT.DAT: 400, 800 or 1,600).
@@ -31,9 +31,9 @@ public class RoamingCadenceTests {
         Assert.Equal(RoamingStepDistance, RoamingMovement.StepDistance);
     }
 
-    // TASK-1018: one roaming tick per party step EVENT, not per distance. worldmove_party_attempt_move
+    // TASK-1018: one roaming tick per party step EVENT, not per distance. MoveParty_impl
     // returns 1 for a step that stands, a step a hotspot rolled back and a refused step that pivots, and
-    // the world loop steps every roamer on each (WORLDLP.C:157, 264). Measured in the original on
+    // the world loop steps every roamer on each (MainGameLoop @0x6c1da). Measured in the original on
     // c11-graves at Large: 400 per press, the press that only turned the party included.
     [Theory]
     [InlineData(1, 1)]      // a Classic step, a stood-back step or a pivot: one roaming step

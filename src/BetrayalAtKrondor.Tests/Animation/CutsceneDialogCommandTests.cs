@@ -25,7 +25,7 @@ public class CutsceneDialogCommandTests {
 
     [Fact]
     public void MINUSONEIsADrawCommand_NotDialog1599999() {
-        // It blits image slot 1 in every mode (TTMDLG.C:28-33). Falling through to the display arm
+        // It blits image slot 1 in every mode (anim_show_dialog @0x53df0). Falling through to the display arm
         // would ask for a dialog id below the base, a lookup that cannot succeed.
         Assert.Equal(CutsceneDialogCommand.Kind.DrawActor, CutsceneDialogCommand.KindOf(-1, 0));
         Assert.Equal(CutsceneDialogCommand.Kind.DrawActor, CutsceneDialogCommand.KindOf(-1, 255));
@@ -41,7 +41,7 @@ public class CutsceneDialogCommandTests {
 
     [Fact]
     public void ModeTwoOpensTheChapterBookTheIdSpells() {
-        // TTMDLG.C:110: case 2 is gmain_play_chapter_intro(arg / 10, arg % 10). C93.TTM's 94 is the
+        // The original's anim_show_dialog @0x53df0: case 2 is playChapterBook(arg / 10, arg % 10). C93.TTM's 94 is the
         // epilogue, C94.BOK; C41.TTM's 44..46 are C44..C46.
         Assert.Equal(CutsceneDialogCommand.Kind.OpenBook, CutsceneDialogCommand.KindOf(94, 2));
         Assert.Equal("C94.BOK", CutsceneDialogCommand.BookFor(94));
@@ -98,15 +98,15 @@ public class CutsceneDialogCommandTests {
         Assert.True(CutsceneDialogCommand.WaitsForInput(0, none));    // narrative, waits
         Assert.False(CutsceneDialogCommand.WaitsForInput(2, none));   // open book
         Assert.False(CutsceneDialogCommand.WaitsForInput(3, none));   // narrative, auto-advances
-        Assert.True(CutsceneDialogCommand.WaitsForInput(5, none));    // dialog_play_record
+        Assert.True(CutsceneDialogCommand.WaitsForInput(5, none));    // ExecuteDialog
     }
 
     [Theory]
     [InlineData(1)]
     [InlineData(4)]
     public void MODES1And4WaitOnlyWhenTheRECORDSaysSo(int arg2) {
-        // Both are dialog_show_by_key(key, 0) (TTMDLG.C:104-117), which waits only if the record
-        // carries 0x20 and not 0x40 (DIALOG.C:673-686). C42's conversation is mode 1 with 0x20 on
+        // Both are dialog_Show2(key, 0) (anim_show_dialog @0x53df0), which waits only if the record
+        // carries 0x20 and not 0x40 (dialog_Show2 @0x4912e). C42's conversation is mode 1 with 0x20 on
         // every line but two: the port treated 1 as "select font", never waited, and ran fifteen
         // lines past in a few seconds.
         Assert.True(CutsceneDialogCommand.WaitsForInput(arg2,
@@ -129,7 +129,7 @@ public class CutsceneDialogCommandTests {
 
     [Fact]
     public void ANarrativeLineWaitsWhateverTheRecordsOwnWaitBitsSay() {
-        // TTMDLG.C case 0 draws the record and calls dialog_wait_for_acknowledge(100, 0, 1, 0): the
+        // the original game case 0 draws the record and calls WaitForDialogInput(100, 0, 1, 0): the
         // FLAGS argument is 0, so the record's SkipWait/auto-advance bits never apply. C31's lines all
         // carry SkipWait, and honouring it flashed five of them past in a frame.
         var record = new GameData.Resources.Dialog.DialogEntry {
@@ -150,7 +150,7 @@ public class CutsceneDialogCommandTests {
     [InlineData(1)]
     [InlineData(4)]
     public void AShowByKeyLineKeepsTheRecordsFlags(int arg2) {
-        // dialog_show_by_key waits with the RECORD's flags (DIALOG.C:685), and 0x20 there is what
+        // dialog_Show2 waits with the RECORD's flags (@0x4912e), and 0x20 there is what
         // keeps it waiting for the click. Stripping it as mode 0 does timed C42's lines out.
         var record = new GameData.Resources.Dialog.DialogEntry {
             Flags = GameData.Resources.Dialog.DialogEntryFlags.KeepAcceptingKeyboard,
@@ -169,7 +169,7 @@ public class CutsceneDialogCommandTests {
 
     [Fact]
     public void MinusOneDrawsTheActorInSlotOne() {
-        // ttmscript_show_dialog_action(-1, _) blits image slot 1 (TTMDLG.C:22-33): the person a
+        // anim_show_dialog(-1, _) blits image slot 1 (@0x53df0): the person a
         // location's scene loads, Katala in the palace (TASK-1126). It was treated as nothing.
         Assert.Equal(CutsceneDialogCommand.Kind.DrawActor, CutsceneDialogCommand.KindOf(-1, 6));
     }

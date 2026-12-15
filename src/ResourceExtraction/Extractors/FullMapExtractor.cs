@@ -7,7 +7,7 @@ using System.Text;
 
 /// <summary>
 /// Parses FMAP_TWN.DAT — the world-map town labels. See <see cref="FullMapTowns"/>
-/// for the layout and the IDA references (Load_fmap_twn.dat @ ovr183:0x713cd).
+/// for the layout and the references into the original (Load_fmap_twn.dat @ ovr183:0x713cd).
 ///
 /// Layout: four u16 geometry constants, a u16 town count, then for each town a
 /// u16 name length, that many ASCII bytes (NUL-terminated in the file), and the
@@ -48,7 +48,7 @@ public class FullMapTownExtractor : ExtractorBase<FullMapTowns> {
 
 /// <summary>
 /// Parses FMAP_XY.DAT — the per-tile "you are here" marker positions. See
-/// <see cref="FullMapPositions"/> for the layout and the IDA references
+/// <see cref="FullMapPositions"/> for the layout and the references into the original
 /// (Load_fmap_xy.dat @ ovr183:0x71634).
 ///
 /// Layout: exactly 12 zones, each a u16 marker count followed by that many

@@ -2,7 +2,7 @@ namespace GameData.Resources.Config;
 
 /// <summary>
 /// The rest dial's behaviour — what a stone means, and what counts as pressing one.
-/// Faithful port of the clock-entry arm of <c>encamp_run</c> @0x703d0 (ovr182), around 0x706d9.
+/// Faithful port of the clock-entry arm of <c>UI_Encamp</c> @0x703d0 (ovr182), around 0x706d9.
 /// The geometry and hit test live on <see cref="EncampData"/>.
 /// </summary>
 /// <remarks>
@@ -107,7 +107,7 @@ public static class EncampDial {
     /// (<c>var_14</c>) whose meaning would take reading <c>UI_Encamp</c>'s state machine to pin
     /// down. Nothing here needs it, and guessing it would be worse than saying so.</para>
     /// </remarks>
-    /// <param name="targetHour">A dial rest's wake hour, red for the whole rest (ENCAMP.C:348-349).</param>
+    /// <param name="targetHour">A dial rest's wake hour, red for the whole rest (encamp_drawDialStones @0x70a4a).</param>
     public static int IconFor(int stone, int markedHour, int highlightedStone = -1,
         int spanStartHour = -1, int spanEndHour = -1, int targetHour = -1) {
         if (highlightedStone >= 0 && stone == highlightedStone) {

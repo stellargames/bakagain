@@ -9,8 +9,8 @@ using System.IO;
 /// </summary>
 /// <remarks>
 /// <c>nResult</c> is a 16-bit <c>int</c> in the original, and the values the callers test for are
-/// negative: <c>dialog_play_record(...) == -1</c> cancels a building interaction outright
-/// (WCURSOR.C:355), and <c>GdsSceneRules.OutcomeFor</c> maps -1, -2, -3, -4 and -5 onto scene
+/// negative: <c>ExecuteDialog(...) == -1</c> cancels a building interaction outright
+/// (handle_Building @0x76b39), and <c>GdsSceneRules.OutcomeFor</c> maps -1, -2, -3, -4 and -5 onto scene
 /// actions. Reading the word unsigned turns every one of them into 65531..65535, which matches
 /// nothing — <b>84 of the corpus's 97 SetReturnValue actions are negative</b> (-1 x67, -2 x9,
 /// -4 x8, across 13 dialog files), so the unsigned reading silently disabled the lot.

@@ -4,7 +4,7 @@ using GameData.Resources.Combat;
 using Xunit;
 
 /// <summary>
-/// What a monster in contact with its target does — <c>combataipath_followup_action</c>.
+/// What a monster in contact with its target does — <c>monster_meleeStrikeOrDefend</c>.
 /// </summary>
 public class ContactParryTests {
     [Theory]

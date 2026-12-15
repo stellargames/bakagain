@@ -7,8 +7,7 @@ using System.Collections.Generic;
 
 /// <summary>
 /// The party table on the camp screen — a row per active member with their health-and-stamina and
-/// their rations. Faithful port of <c>UI_show_actor_healthStatus</c> @0x70d2d (ovr182,
-/// canassa <c>encamp_draw_party_stats</c>).
+/// their rations. Faithful port of <c>UI_show_actor_healthStatus</c> @0x70d2d (ovr182).
 /// </summary>
 /// <remarks>
 /// This is what fills the camp panel. Positions are canonical 1600x1200 (VGA x5 across, x6 down).

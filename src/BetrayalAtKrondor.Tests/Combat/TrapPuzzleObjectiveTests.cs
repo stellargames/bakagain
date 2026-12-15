@@ -36,9 +36,9 @@ public class TrapPuzzleObjectiveTests {
 
     [Fact]
     public void ACorpsePastTheLineEndsThePuzzleAsInTheOriginal() {
-        // combatgrid_actor_past_terr6_row tests `charSlot != 0 && gridY >= exitRow` with no dead check
-        // (CMBTGRID.C:1305-1306), and a dead party member keeps both: combat_arena_actor_die neither
-        // clears charSlot nor moves the corpse (COMBAT.C:213-283). So a member killed on the exit row
+        // HasAnyoneReachedTheExit tests `charSlot != 0 && gridY >= exitRow` with no dead check
+        // (HasAnyoneReachedTheExit @0x2f83b), and a dead party member keeps both: handleActorDeath neither
+        // clears charSlot nor moves the corpse (handleActorDeath @0x5f5f6). So a member killed on the exit row
         // (a blaster on the step that reached it) gets the party out.
         var encounter = new CombatEncounter { HasObjective = true, ObjectiveExitRow = 6 };
         encounter.Party.Add(new Combatant { PartySlot = 1, Y = 6, Flags = CombatantFlags.Dead });
@@ -49,7 +49,7 @@ public class TrapPuzzleObjectiveTests {
 
     [Fact]
     public void AllDownIsALossEvenWithACorpsePastTheLine() {
-        // COMBAT.C:2588-2605: every member down plays the loss (0x6b) before any win is read.
+        // The original's runCombatEncounter @0x62aaa: every member down plays the loss (0x6b) before any win is read.
         var encounter = new CombatEncounter { HasObjective = true, ObjectiveExitRow = 6 };
         encounter.Party.Add(new Combatant { PartySlot = 1, Y = 6, Flags = CombatantFlags.Dead });
         Assert.True(encounter.IsOver());
@@ -58,7 +58,7 @@ public class TrapPuzzleObjectiveTests {
 
     [Fact]
     public void TheExitDoesNotEndATrapFightWhileAnEnemyStands() {
-        // COMBAT.C:2268: past the exit row AND combatenc_alive_actor_count() == 0 (TASK-1115 audit).
+        // The original's combat_arena_turn_actor_inact @0x62636: past the exit row AND combatenc_alive_actor_count() == 0 (TASK-1115 audit).
         CombatEncounter encounter = WithObjective(6, 6);
         encounter.Enemies.Add(new Combatant { Health = 10 });
         Assert.False(encounter.IsOver());

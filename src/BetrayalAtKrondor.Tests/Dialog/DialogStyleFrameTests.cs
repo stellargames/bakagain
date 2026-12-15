@@ -7,8 +7,8 @@ using Xunit;
 public class DialogStyleFrameTests {
     [Fact]
     public void TheInventoryRowAtItsOwnColumnDrawsNoFrame() {
-        // dialog_frame_draw skips the border and the bevel when the rect's x is 0x0D
-        // (DIALOG.C:346-357). Rows 2 and 5 sit there, so a shop's price quote is a flat panel.
+        // dialog_DrawChrome skips the border and the bevel when the rect's x is 0x0D
+        // (dialog_DrawChrome @0x48632). Rows 2 and 5 sit there, so a shop's price quote is a flat panel.
         DialogStyle row5 = new DialogStyleTable().Get(5)!;
         Assert.False(row5.DrawsFrame(row5.DefaultArea));
     }

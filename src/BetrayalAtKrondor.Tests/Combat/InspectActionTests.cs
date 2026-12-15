@@ -20,7 +20,7 @@ public class InspectActionTests {
 
     [Fact]
     public void YouCannotInspectYourOwnParty() {
-        // The gate is combatenc_is_encounter_actor, so a party member under the cursor does nothing.
+        // The gate is IsActorInActorTable, so a party member under the cursor does nothing.
         InspectAction.Result r = InspectAction.Resolve(
             moveCost: 3, confirmed: true, targetIsEncounterActor: false);
 

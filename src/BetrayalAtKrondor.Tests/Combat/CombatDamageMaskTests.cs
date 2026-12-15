@@ -3,7 +3,7 @@ namespace BetrayalAtKrondor.Tests.Combat;
 using GameData.Resources.Combat;
 using Xunit;
 
-/// <summary><c>cbstat_armor_coverage_mask</c> — what damage types a swing is made of.</summary>
+/// <summary><c>getEquippedSwordAttributeMask</c> — what damage types a swing is made of.</summary>
 public class CombatDamageMaskTests {
     [Fact]
     public void APlainSwingStillCarriesTheBaseTypes() =>
@@ -48,7 +48,7 @@ public class CombatDamageMaskTests {
     }
 
     /// <summary>
-    /// A landed quarrel's mask (CBTAITRN.C:143-167): 0x540, plus poison for the three poisoned
+    /// A landed quarrel's mask (resolveRangedAttack @0x66114): 0x540, plus poison for the three poisoned
     /// kinds and 8 for a flaming one. The port gave a shot no mask, so a poisoned quarrel never
     /// poisoned anybody (TASK-1180).
     /// </summary>

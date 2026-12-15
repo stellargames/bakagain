@@ -3,7 +3,7 @@ namespace BetrayalAtKrondor.Tests.Spells;
 using GameData.Resources.Spells;
 using Xunit;
 
-/// <summary>cspell_gfx_wipe_horizontal_split (CSPELL.C:2081) over the cast panel (TASK-815).</summary>
+/// <summary>gfx_WipeStripesFromCenter_ovr173 (@0x69925) over the cast panel (TASK-815).</summary>
 public class CastOpenWipeTests {
     [Fact]
     public void ItStepsThreePixelsFromTheCentreFor49Ticks() {

@@ -12,11 +12,11 @@ using Xunit;
 /// without inventing a size.
 /// </summary>
 /// <remarks>
-/// <b>How the original reaches it.</b> <c>rgnenc_render_object</c> sets
+/// <b>How the original reaches it.</b> <c>renderEncounterEnemySprite</c> sets
 /// <c>shapeId = g_nProximityTableCount + creatureNumber</c> and draws through the ordinary entity
-/// path. <c>ts_get_shape</c> walks the shape-table SLOTS subtracting each one's count
-/// (SHAPETBL.C:138-152), and <c>zone_load</c> fills slot 0 from the zone's own <c>Z##.TBL</c> and
-/// slot 1 from <c>combat.tbl</c> (ZONE.C:147-148). The zone's GID block has one proximity zone per
+/// path. <c>worldItemIndexToPtr</c> walks the shape-table SLOTS subtracting each one's count
+/// (worldItemIndexToPtr @0x3165c), and <c>resource_loadZoneDataFiles</c> fills slot 0 from the zone's own <c>Z##.TBL</c> and
+/// slot 1 from <c>combat.tbl</c> (resource_loadZoneDataFiles @0x7313b). The zone's GID block has one proximity zone per
 /// shape, so <c>g_nProximityTableCount</c> is exactly slot 0's count — and the sum lands on
 /// <c>COMBAT.TBL[creatureNumber]</c>.
 ///

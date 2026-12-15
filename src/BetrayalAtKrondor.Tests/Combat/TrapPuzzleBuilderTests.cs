@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// Laying a TRAPS.DAT encounter onto the combat grid (CMBTGRID.C). The cases below pin the mapping
+/// Laying a TRAPS.DAT encounter onto the combat grid. The cases below pin the mapping
 /// that is easy to get wrong: element ids and terrain kinds are different spaces, and a positive id
 /// means something standing on the grid while a negative one is mostly a marker.
 /// </summary>
@@ -318,7 +318,7 @@ public class TrapPuzzleBuilderTests {
 
     [Fact]
     public void AFiredDiamondLightsTheRunFromWhereItLanded() {
-        // combatgrid_place_actor_on_tile (CMBTGRID.C:867) moves the diamond onto the crystal FIRST
+        // PushTrapElement moves the diamond onto the crystal FIRST
         // and only then traces the run, so the trace starts at the diamond (its advance stops at
         // the first combatant). Traced after the diamond is gone, the run's start is lost.
         TrapPuzzle puzzle = TrapPuzzleBuilder.Build(Elements((9, 3, 3)));

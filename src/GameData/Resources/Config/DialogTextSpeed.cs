@@ -2,7 +2,7 @@ namespace GameData.Resources.Config;
 
 /// <summary>
 /// How long a dialog panel stays up before dismissing itself, from the player's
-/// <see cref="TextSpeed"/> preference — <c>dialog_input_wait_timed</c> (DIALOG.C:224-240).
+/// <see cref="TextSpeed"/> preference — <c>dialog_input_wait_timed</c> (WaitForDialogInput @0x483a8).
 /// </summary>
 public static class DialogTextSpeed {
     /// <summary>
@@ -38,22 +38,22 @@ public static class DialogTextSpeed {
     /// </summary>
     /// <remarks>
     /// <para><b>The deadline counts <c>g_timer_ticks</c>, the 59.17 Hz clock</b> (<see cref="Animation.GameTick"/>):
-    /// <c>deadline += g_timer_ticks</c> (DIALOG.C:218, :236), and that counter is bumped by
-    /// <c>syslowio_timer_tick_isr</c>, registered with interval 4 (BOOT.C:212) — every fourth
+    /// <c>deadline += g_timer_ticks</c> (WaitForDialogInput @0x483a8), and that counter is bumped by
+    /// <c>incrementTimers</c>, registered with interval 4 (InitializeGameHardware @0x419ed) — every fourth
     /// interrupt, not every one. Measured in the original (TASK-912): Timer2 @0x3d8d4 advanced 900
     /// while the BIOS tick advanced 277, i.e. 13/4 per BIOS tick. Read at the interrupt rate, every
     /// timed panel closed four times too soon.</para>
     ///
-    /// <para><b><c>AutoAdvanceTimer</c> (0x40) closes itself at every text speed.</b> DIALOG.C:211-220
+    /// <para><b><c>AutoAdvanceTimer</c> (0x40) closes itself at every text speed.</b> the original's WaitForDialogInput @0x483a8
     /// sets its deadline before the text-speed test, divided by <c>chapter / 5 + 3</c>, and returns at
-    /// once; the caller waits out the rest (<c>dialog_input_wait_with_cooldown</c>, e.g. HOTSPOT.C:886
+    /// once; the caller waits out the rest (<c>FinishDialogWait</c>, e.g. The original's zoneTrigger_phase2 @0x74af2
     /// after a zone crossing). It is decided before the 0x20 loop, so 0x20 does not hold it. Measured:
     /// dial_z27:1203 ("The trip was dull...", 213 characters drawn, chapter 1) closed with no input
     /// after 902 ticks at text speed 0.</para>
     ///
     /// <para>Otherwise: <c>null</c> at <see cref="TextSpeed.Slow"/>, which is "wait for the player" —
-    /// the engine sets an infinite deadline there (DIALOG.C:227-231) — and for a record carrying 0x20
-    /// (<c>while (deadline &gt; g_timer_ticks || (flags &amp; 0x20))</c>, DIALOG.C:238).</para>
+    /// the engine sets an infinite deadline there (WaitForDialogInput @0x483a8) — and for a record carrying 0x20
+    /// (<c>while (deadline &gt; g_timer_ticks || (flags &amp; 0x20))</c>, the original's WaitForDialogInput @0x483a8).</para>
     ///
     /// <para>Not modelled: the engine's flag-8 dialogs, which use the timeout even at Slow and
     /// divide it by <c>chapter / 5 + 2</c>.</para>
@@ -75,15 +75,15 @@ public static class DialogTextSpeed {
 
     /// <summary>
     /// The characters the engine counts as read: <c>g_wTextWrapXAccum</c> sums
-    /// <c>lines[fl].end - lines[fl].start</c> (TEXTWRAP.C:145), so tabs, line breaks and markup tags
+    /// <c>lines[fl].end - lines[fl].start</c> (font_DrawWrappedTextBlock @0x4b93f), so tabs, line breaks and markup tags
     /// are not counted. Read live in the original after dial_z27:1203: 213, for an extracted text of
     /// 220 (two tabs, one line break, <c>&lt;i/&gt;</c>).
     /// </summary>
     /// <remarks>Speaker tokens (<c>@5</c>) are counted as written, not as the name they become.</remarks>
     /// <summary>
-    /// The wait on one page of a record (DIALOG.C:1366-1369): pages before the last are waited with
-    /// flags 0, the last with the record's flags, from which a record that paged has lost 0x40
-    /// (:1363-1365). The deadline counts the characters on THIS page. Null waits for the player.
+    /// The wait on one page of a record (ExecuteDialog @0x494bb): pages before the last are waited with
+    /// flags 0, the last with the record's flags, from which a record that paged has lost 0x40.
+    /// The deadline counts the characters on THIS page. Null waits for the player.
     /// </summary>
     public static double? PageDeadlineSeconds(int pageCharacters, TextSpeed speed,
         Dialog.DialogEntryFlags recordFlags, int chapter, bool lastPage, bool paged) {

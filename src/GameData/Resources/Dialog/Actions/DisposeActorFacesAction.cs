@@ -5,7 +5,7 @@ namespace GameData.Resources.Dialog.Actions;
 /// DDX record are unused (<c>call j_disposeActorFaces</c> at 0x4a20a in <c>ExecuteDialog</c>).
 /// </summary>
 /// <remarks>
-/// <b>Deliberately not ported.</b> <c>askabout_free_paged_image_table</c> releases the cache that
+/// <b>Deliberately not ported.</b> <c>disposeActorFaces</c> releases the cache that
 /// <see cref="ChangeFaceAction"/> warms — memory management for a 640K machine, not game behaviour.
 /// Nothing a player can see depends on it: the drawing path reloads whatever it needs.
 ///

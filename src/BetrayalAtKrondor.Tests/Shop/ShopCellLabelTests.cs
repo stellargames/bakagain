@@ -38,7 +38,7 @@ public class ShopCellLabelTests {
 
     [Fact]
     public void TheCountArmIsTakenForEitherBitOfTheMask_NotJust0x8000() {
-        // *** THE MASK IS 0xa000, NOT 0x8000. *** INVENTOR.C:465 tests both bits, so a 0x2000 item
+        // *** THE MASK IS 0xa000, NOT 0x8000. *** The original's UI_DrawInventory @0x5674d tests both bits, so a 0x2000 item
         // takes the count arm too. Reading the corner label's rule across (0x8000, else 0x3000
         // select-only) gets Quarrels right by luck and this case wrong.
         Assert.Equal("Thing (7)", ShopCellLabel.LinesFor("Thing", 0, (ObjectFlags)0x2000, 7).Last);
@@ -77,7 +77,7 @@ public class ShopCellLabelTests {
 
     [Fact]
     public void TheSplitCharacterItselfIsDropped_NotKeptOnEitherLine() {
-        // INVENTOR.C nul-terminates AT the index and restarts at index+1, so the space at the split
+        // the original game nul-terminates AT the index and restarts at index+1, so the space at the split
         // belongs to neither line. An off-by-one here shows as a leading space on the lower line.
         (string? first, string last) =
             ShopCellLabel.LinesFor("Tsurani Light Crossbow", 13, (ObjectFlags)0x1008, 100);

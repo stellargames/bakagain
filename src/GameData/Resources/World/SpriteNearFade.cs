@@ -6,8 +6,8 @@ namespace GameData.Resources.World;
 /// </summary>
 /// <remarks>
 /// <b>The original culls; the port fades (owner's decision, 2026-10-04, TASK-746).</b>
-/// <c>worldrender_sprite_billboard</c> returns without drawing when the sprite is closer than
-/// octagonal 0x5dc = 1500 world units (WORLDRND.C:196-199). Without any cull, a sprite at the camera
+/// <c>renderSprite2</c> returns without drawing when the sprite is closer than
+/// octagonal 0x5dc = 1500 world units (renderSprite2 @0x23031). Without any cull, a sprite at the camera
 /// filled the whole viewport with giant texels (c668, c846n, c13). The port fades a sprite out between
 /// <see cref="ShownFrom"/> (the original's threshold, so anything the original draws is drawn whole)
 /// and <see cref="HiddenWithin"/>, to avoid the hard pop.

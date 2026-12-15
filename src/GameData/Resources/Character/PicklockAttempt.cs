@@ -3,8 +3,8 @@ namespace GameData.Resources.Character;
 using System;
 
 /// <summary>
-/// What happens when you drop something on a lock — <c>picklock_screen_handle_drop</c>
-/// (<c>SRC/SCREENS/PICKLOCK.C</c>).
+/// What happens when you drop something on a lock — <c>picklock_tryItemOnLock</c>
+///.
 ///
 /// <para>There are <b>two entirely different mechanics</b> behind the one screen, and they share
 /// almost nothing: lockpicks succeed on a skill comparison with no roll at all, while a key either
@@ -73,7 +73,7 @@ public static class PicklockAttempt {
     }
 
     /// <summary>
-    /// The lock score each key kind opens — <c>g_abInvQuizAnswerTable</c> (PICKLOCK.C:29).
+    /// The lock score each key kind opens — <c>g_abInvQuizAnswerTable</c>.
     /// </summary>
     /// <remarks>
     /// <b>A key's kind is an INDEX, not its value.</b> The eleven keys are object ids 61..71, so
@@ -120,7 +120,7 @@ public static class PicklockAttempt {
     ///
     /// <para>So a <b>higher-scoring key is safer</b> to try, and a skilled picker breaks fewer keys —
     /// the lock's own difficulty does not enter into it at all. The original reads the same table
-    /// entry here that it compares with (PICKLOCK.C:130), so passing the kind straight in understates
+    /// entry here that it compares with (picklock_tryItemOnLock @0x5beb0), so passing the kind straight in understates
     /// the threshold for every key.</para>
     /// </summary>
     public static int KeyBreakThreshold(int keyKind, int skill) =>

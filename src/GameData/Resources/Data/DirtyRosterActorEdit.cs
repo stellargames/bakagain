@@ -18,7 +18,7 @@ using GameData.Resources.Character;
 /// <para>Attributes only, where <see cref="DirtyActorEdit"/> also carries conditions and known
 /// spells: a fight changes an enemy's stats and the rest of its record is what the save already
 /// held. The original copies the whole 95 bytes back
-/// (<c>SaveEncounterNpcsToTempGam</c>, IDA <c>0x63265</c>) rather than filtering, so widen this the
+/// (<c>SaveEncounterNpcsToTempGam</c>, @0x63265) rather than filtering, so widen this the
 /// day combat is found to change something else.</para>
 /// </remarks>
 public readonly struct DirtyRosterActorEdit {

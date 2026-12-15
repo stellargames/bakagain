@@ -18,7 +18,7 @@ using Xunit;
 /// <b>The offset is the thing under test.</b> These go out through <see cref="SaveGameWriter"/> and
 /// back in through <see cref="SaveGameExtractor"/>, so a wrong base or stride shows up as a wound
 /// landing on the wrong creature rather than as a passing unit test. The base is independently
-/// confirmed: <c>SaveEncounterNpcsToTempGam</c> (IDA <c>0x63265</c>) writes each surviving enemy at
+/// confirmed: <c>SaveEncounterNpcsToTempGam</c> (@0x63265) writes each surviving enemy at
 /// <c>0x90E7 + slot * 0x5F</c>, and 0x90E7 is exactly
 /// <c>StateDataSize + WorldDataSize</c>.
 /// </remarks>

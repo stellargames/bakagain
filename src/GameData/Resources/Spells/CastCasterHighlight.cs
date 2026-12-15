@@ -6,9 +6,9 @@ namespace GameData.Resources.Spells;
 /// <remarks>
 /// <b>It is an image, not a drawn ellipse.</b> <c>CASTFACE.BMX</c> holds seven entries: 0..5 are the
 /// ring beads and <b>6 is this highlight</b> — a 280x270 circle outline in blue-grey, at canonical
-/// scale. <c>cspell_cast_menu_loop</c> blits it over the caster's face
-/// (<c>emsimg_map_then_call_180c(&amp;g_pCastfaceSpriteTable[6]-&gt;wImageData, ...)</c>,
-/// CSPELL.C:2207) and never draws a shape.
+/// scale. <c>UI_Cast_Spell</c> blits it over the caster's face
+/// (<c>emsImg_mapPagesAndCallVmcode(&amp;g_pCastfaceSpriteTable[6]-&gt;wImageData, ...)</c>,
+/// the original's UI_Cast_Spell @0x69a97) and never draws a shape.
 ///
 /// <para><b>The strip is regular; the REQ click areas are not.</b> The original saves and restores
 /// the whole portrait band as one rect — <c>cga_save_rect_to_buffer(pDest, 0xf, 0x8e, 0xa8, 0x2d)</c>

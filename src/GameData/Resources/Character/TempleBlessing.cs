@@ -1,9 +1,9 @@
 namespace GameData.Resources.Character;
 
 /// <summary>
-/// The temple's weapon-blessing service — <c>modalscreen_req_inv_run</c>
-/// (<c>SRC/SCREENS/MODALSCR.C</c>), reached from a temple's dialog loop
-/// (<c>SRC/SCREENS/TOWNSCN.C</c>).
+/// The temple's weapon-blessing service — <c>modalScreen_runShopBuySell</c>
+///, reached from a temple's dialog loop
+///.
 ///
 /// <para><b>It is not a screen of its own.</b> The temple runs the ordinary inventory screen in a
 /// second mode, where clicking an item offers to bless it instead of using it — the same trick the
@@ -55,11 +55,11 @@ public static class TempleBlessing {
     /// </summary>
     /// <param name="basePrice">The item's base price from the item table.</param>
     /// <param name="pricePercent">
-    /// The temple's percentage of that base price. canassa calls this <c>qty_mult</c>; it is not a
+    /// The temple's percentage of that base price. this was once called <c>qty_mult</c>; it is not a
     /// quantity multiplier.
     /// </param>
     /// <param name="surcharge">
-    /// The temple's flat fee, in <b>tens</b>. canassa calls this <c>tax</c>. Both come from the
+    /// The temple's flat fee, in <b>tens</b>. this was once called <c>tax</c>. Both come from the
     /// temple actor's event-state record, so different temples charge differently.
     /// </param>
     /// <remarks>

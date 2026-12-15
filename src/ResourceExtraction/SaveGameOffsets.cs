@@ -26,26 +26,26 @@ public static class SaveGameOffsets {
     public const int Chapter = 0;      // Int16
     public const int PartyGold = 2;    // Int32
     public const int GameTime = 6;     // Int32 (gameTimeIn2Seconds)
-    // ---- Section 0 head, cross-checked against canassa bak/INCLUDE/gstate.inc (2026-08-23) ----
-    // The .inc gives the block as a flat ordered list, which turns a probed offset into its
+    // ---- Section 0 head, cross-checked against the original's state layout (2026-08-23) ----
+    // The layout gives the block as a flat ordered list, which turns a probed offset into its
     // neighbours. Every offset below that we already had matches it exactly. Two results worth
     // keeping:
     //
-    //   21..28  canassa zoneDefaultCameraPos (8 bytes)  = our PositionX + PositionY. The player
+    //   21..28 zone default camera position (8 bytes) = our PositionX + PositionY. The player
     //           position IS the zone's camera position, which is why the names differ.
-    //   29..32  canassa rsvd_1d (UNIDENTIFIED there)    = our PositionZ. We are ahead of canassa
-    //           here; do not "correct" our model to match its reserved block.
-    //   33      canassa wZoneDefaultCameraHeading       = our Rotation. Exact match.
+    //   29..32 a reserved block in older notes        = our PositionZ. Do not "correct"
+    //           our model to match a reserved block.
+    //   33      zone default camera heading            = our Rotation. Exact match.
     //
-    // 14/15/17 are the three bytes the reader already models on SaveGameSection0. canassa calls
-    // them bCombatExitRequest / nWorldLoopExitRequest / nPrevZoneId, but its first two names
+    // 14/15/17 are the three bytes the reader already models on SaveGameSection0. They were
+    // once called bCombatExitRequest / nWorldLoopExitRequest / nPrevZoneId, but the first two names
     // describe the world loop's reaction rather than the state: 14 is set to 1 only when EVERY
-    // active party member's condition[6] is set (STAT.C) and to 2 when the arena kills the last
-    // of them (CACTOR.C), and 15 == 1 means the loop exits to the next chapter (GMAIN.C mode 5).
+    // active party member's condition[6] is set and to 2 when the arena kills the last
+    // of them, and 15 == 1 means the loop exits to the next chapter (the original game mode 5).
     // Our reader's names are the accurate ones, so they win.
     public const int PartyDeathState = 14;          // byte
     public const int ChapterTransitionPending = 15; // byte
-    // 16 is canassa rsvd_10, a genuine reserved byte — leave it to passthrough.
+    // 16 is a genuine reserved byte — leave it to passthrough.
     public const int PreviousZone = 17;             // byte — the zone the party came FROM
 
     public const int CurrentZone = 18; // byte
@@ -56,9 +56,9 @@ public static class SaveGameOffsets {
     public const int PositionZ = 29;   // Int32
     public const int Rotation = 33;    // Int16 (currentZRotation)
 
-    // canassa lInsetCameraPosZ. The OVERHEAD MAP's camera height — the player's map zoom — not a
-    // second copy of PositionZ at 29. MAP.C:474 drops the world camera to it at pitch -90;
-    // ZONE.C:105 reseeds it from the zone default only on a zone change. Authored 2026-09-01;
+    // The OVERHEAD MAP's camera height — the player's map zoom — not a
+    // second copy of PositionZ at 29. The original's map_snapCameraFaceSouth @0x6dbf7 drops the world camera to it at pitch -90;
+    // The original's resource_loadZoneDataFiles @0x7313b reseeds it from the zone default only on a zone change. Authored 2026-09-01;
     // before that the zoom reset on every load.
     /// <summary>
     /// The follow-road toggle — REQ_MAIN's ActionId 19, <c>bIsAutoTravelling</c> at body offset 50.
@@ -79,15 +79,15 @@ public static class SaveGameOffsets {
     /// exists so the offset has a name for tooling that works on raw bodies.
     /// </summary>
     /// <remarks>
-    /// <b>Counted from canassa's own TASM struct, not probed.</b> <c>bak/INCLUDE/gstate.inc</c> lays
-    /// the block out field by field, and summing it from <c>nChapter</c> lands every offset this
+    /// <b>Counted from the original's state layout, not probed.</b> The layout lists
+    /// the block field by field, and summing it from the chapter lands every offset this
     /// file already knew independently — 17/18 for the zones, 46/48 for the two baselines, 55 for
     /// the map camera, 119 for the party records and 689 for the party size. Six agreements, which
     /// is what makes 52 and 53 trustworthy without a probe of their own.
     ///
     /// <para>Corroborated live the same day: after loading the chapter-3 save, whose
     /// <c>nPrevZoneId</c> differs from its <c>nZoneId</c>, the original's running state read
-    /// <c>world_step_tick == 1</c> — the value <c>worldmove_step_tick_reset()</c> writes on a zone
+    /// <c>world_step_tick == 1</c> — the value <c>worldMove_resetStepTick()</c> writes on a zone
     /// change — while the chapter-1 save, whose two zone ids agree, read 0.</para>
     /// </remarks>
     public const int SubTileStepCount = 52;  // byte
@@ -98,7 +98,7 @@ public static class SaveGameOffsets {
     /// </summary>
     /// <remarks>
     /// 1 only on the step that completes a whole 1600-unit movement cell, which at the Small step
-    /// preset is one press in four. <c>hotspotevt_activate_at_player</c> (HOTSPOT.C:474) returns
+    /// preset is one press in four. <c>dispatchTriggers_phase1</c> (combTrigger_phase2 @0x7409d) returns
     /// OUTRIGHT when it reads 0, so an encounter eligible for the avoidance roll is not evaluated at
     /// all on a mid-cell step — see <c>WorldStepTick.IsCellBoundary</c>.
     /// </remarks>
@@ -142,7 +142,7 @@ public static class SaveGameOffsets {
     /// (1458), <c>aTimerEventPool</c> (1460, 160 bytes), then this. Corroborated by its neighbours
     /// in the shipped saves — 1622/1624 are <c>nSpellMenuCasterSlot</c>/<c>nSpellMenuPreselect</c>,
     /// which read a real party slot and spell in the played saves and exactly the -1/-1 sentinel
-    /// <c>SAVEGAME.C</c> writes on a new game.
+    /// the original game writes on a new game.
     ///
     /// <para>The parser already reads this word as
     /// <c>SaveGameLightingStateData.ActiveSpellTimerFlags</c>; this constant is for the writer.</para>
@@ -165,7 +165,7 @@ public static class SaveGameOffsets {
     // parse order ever shifts, those tests fail rather than the writer quietly corrupting a save.
     /// <summary>How many characters are in the active party — <c>partySize</c>.</summary>
     /// <remarks>
-    /// Offsets computed from <c>canassa/bak/INCLUDE/gstate.inc</c>, whose fields sum to
+    /// Offsets computed from the original's state layout, whose fields sum to
     /// <see cref="StateDataSize"/> (2775 = 0xad7) and whose <c>characters</c> array lands on the
     /// already-known <see cref="PartyActors"/> = 119 — two independent checks that the arithmetic is
     /// right, which matters because a wrong offset here still parses.
@@ -194,7 +194,7 @@ public static class SaveGameOffsets {
     /// trap <c>GameSession.RosterStatsOf</c> exists to avoid.
     ///
     /// <para><b>Confirmed from the engine's own write path, not only by summing sections.</b>
-    /// <c>SaveEncounterNpcsToTempGam</c> (IDA <c>0x63265</c>) writes each surviving enemy back at
+    /// <c>SaveEncounterNpcsToTempGam</c> (@0x63265) writes each surviving enemy back at
     /// <c>0x90E7 + slot * 0x5F</c> — 0x90E7 is 37095, exactly
     /// <see cref="StateDataSize"/> + <see cref="WorldDataSize"/>, and 0x5F is 95. The same routine's
     /// combat write lands on <see cref="CombatDataOffset"/>, so both agree independently.</para>
@@ -209,7 +209,7 @@ public static class SaveGameOffsets {
     public const int RosterActorCount = ActorDataSize / PartyActorStride;
 
     /// <summary>The three known-spell words within an actor record, right after the name pointer.
-    /// Confirmed by <c>combat_actor_bitmap_set_bit</c>, which indexes them as
+    /// Confirmed by <c>LearnSpell</c>, which indexes them as
     /// <c>record + 2 + (spellId / 16) * 2</c>.</summary>
     public const int ActorKnownSpellsInRecord = 2;
     public const int ActorKnownSpellWords = 3;

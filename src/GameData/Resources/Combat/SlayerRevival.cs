@@ -1,7 +1,7 @@
 namespace GameData.Resources.Combat;
 
 /// <summary>
-/// The fallen getting back up — <c>SRC/COMBAT/AI/CBTAIACT.C</c>'s revive cycle and the per-tick
+/// The fallen getting back up — the original game's revive cycle and the per-tick
 /// sweep that drives it.
 ///
 /// <para><b>A fallen Nighthawk rises as a Black Slayer.</b> The revive does not merely restore an
@@ -132,15 +132,15 @@ public static class SlayerRevival {
 
     /// <summary><c>sound_trapsup</c> (71) — the rise, heard once per creature that gets up.</summary>
     /// <remarks>
-    /// <b>Inside the tile test, not before it.</b> <c>combataiact_bhood_revive_cycle</c>
-    /// (CBTAIACT.C:260) opens with <c>if (combatgrid_tile_is_blocked(...) == 0)</c> and everything
+    /// <b>Inside the tile test, not before it.</b> <c>monster_riseAsBlackSlayer</c>
+    /// (monster_riseAsBlackSlayer @0x6ae5b) opens with <c>if (GridCellIsBlocked(...) == 0)</c> and everything
     /// including this cue is inside it, so a body waiting under something that has blocked its
     /// grave is SILENT. Playing on the attempt rather than the rise would tick every round for as
     /// long as the tile stayed occupied — see <see cref="CanRiseOnTile"/>, which is retried each
     /// tick once the countdown has run out.
     ///
     /// <para><b>And it belongs to the rise, not to the transformation.</b> It plays before the
-    /// species change and unconditionally of it (CBTAIACT.C:287), so the creature that was already
+    /// species change and unconditionally of it (monster_riseAsBlackSlayer @0x6ae5b), so the creature that was already
     /// the risen type sounds exactly like the one morphing into it — gating on
     /// <see cref="TypeAfterRising"/> changing anything would silence half of them.</para>
     ///
@@ -174,10 +174,10 @@ public static class SlayerRevival {
     /// <returns>Exactly <see cref="CombatantFlags.Ready"/>, whatever went in.</returns>
     /// <remarks>
     /// <b>THE RISE WIPES EVERY OTHER FLAG, AND THIS IS THE ONE LINE A PORT GETS WRONG.</b>
-    /// <c>actor-&gt;inner-&gt;flags = CAF_READY</c> (CBTAIACT.C:303) is a plain assignment, so Dead,
+    /// <c>actor-&gt;inner-&gt;flags = CAF_READY</c> (monster_riseAsBlackSlayer @0x6ae5b) is a plain assignment, so Dead,
     /// Fleeing, Poison, Parry and Knockback all go together. Writing <c>flags |= Ready</c> — which
     /// is what the sentence "it gets up ready to act" suggests, and what the same subsystem does in
-    /// four OTHER places (CBENC.C:751, CACTOR.C:1411) — leaves the Dead bit set. The result is a
+    /// four OTHER places (combatenc_begin_round_reset_flags @0x640ff, the original's combat_actor_refresh_all_stats @0x5e095) — leaves the Dead bit set. The result is a
     /// fully-healed corpse standing on the field: <c>IsDead</c> still true, so it never acts, never
     /// counts as a live enemy and can never be killed again.
     ///

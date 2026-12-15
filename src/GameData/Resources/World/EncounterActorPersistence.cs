@@ -1,9 +1,9 @@
 namespace GameData.Resources.World;
 
 /// <summary>
-/// Remembering which roaming-encounter actors are still standing — <c>rgnenc_persist_actor_placed</c>,
-/// <c>rgnenc_persist_actor_removed</c> and <c>rgnenc_savefile_init_35slot_tbl</c>
-/// (<c>SRC/GAME/ENC/RGNENC.C</c>).
+/// Remembering which roaming-encounter actors are still standing — <c>rgnEnc_writeSlotObject</c>,
+/// <c>rgnEnc_clearSlotObject</c> and <c>rgnEnc_initSlotTable35</c>
+///.
 ///
 /// <para>This is the state that makes a killed roaming group <b>stay</b> killed: the combat death
 /// handler calls the removal path, and the entry is written straight into <c>TEMP.GAM</c> so a

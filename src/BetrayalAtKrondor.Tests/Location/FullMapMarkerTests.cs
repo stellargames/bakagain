@@ -8,7 +8,7 @@ using Xunit;
 
 /// <summary>
 /// The full map's party marker comes from FMAP_XY.DAT at the party's tile, with the icon from the
-/// heading — <c>fmap_xy_lookup_for_chapter</c> and <c>fmap_screen_run</c> (canassa SCREENS/FMAP.C),
+/// heading — <c>Load_fmap_xy.dat</c> and <c>UI_full_map</c>,
 /// TASK-794.
 /// </summary>
 public class FullMapMarkerTests {
@@ -53,7 +53,7 @@ public class FullMapMarkerTests {
     }
 
     [Theory]
-    // fmap_farptr_normalize rounds the heading to the nearest eighth, a half rounding up;
+    // fmap_normalizeHeading rounds the heading to the nearest eighth, a half rounding up;
     // the icon base is that eighth times four, and 360 degrees wraps to north.
     [InlineData(0x0000, 0)]
     [InlineData(0x0FFF, 0)]

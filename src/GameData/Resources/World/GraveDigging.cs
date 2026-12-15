@@ -21,7 +21,7 @@ public static class GraveDigging {
     /// <b>*** 83, NOT 30. ***</b> This read <c>0x1e</c> until 2026-08-31, which is the <b>Light
     /// Crossbow</b> — a grave built on it would have refused to dig for want of a bow. The push at
     /// <c>handle_Grave</c> +0x14B assembles as <c>6A 53</c>, so the immediate is <c>0x53</c> = 83,
-    /// and object 83 in the shipped OBJINFO.DAT is named "Shovel". IDA renders it through an enum
+    /// and object 83 in the shipped OBJINFO.DAT is named "Shovel". our listing shows it as an enum
     /// member also called <c>Shovel</c>, which is why the disassembly reads correctly either way and
     /// the wrong number could sit here unnoticed.
     ///
@@ -157,15 +157,15 @@ public static class GraveDigging {
     /// </summary>
     /// <remarks>
     /// <b>This is a record flush, NOT a world-level removal</b> — the earlier wording here claimed
-    /// the latter and the source does not support it. WCURSOR.C's dig routine allocates an in-memory
-    /// actor record with <c>actorspawn_objfixed(zone, x, y)</c>, and around the trap dispatch it
-    /// does <c>actorspawn_destroy_and_persist(record)</c> — the paired free — then **re-reads the
+    /// the latter and the source does not support it. The original game's dig routine allocates an in-memory
+    /// actor record with <c>GetContainerAtLocation(zone, x, y)</c>, and around the trap dispatch it
+    /// does <c>disposeContainer(record)</c> — the paired free — then **re-reads the
     /// record immediately afterwards**, because the spawn may have rewritten it:
     /// <code>
-    /// actorspawn_destroy_and_persist(actor_record);            /* flush + free */
+    /// disposeContainer(actor_record);            /* flush + free */
     /// actor_record = 0;
-    /// if (hotspotevt_dispatch_at_point(7, x, y, &amp;extra) != 0) { ... }
-    /// actor_record = actorspawn_objfixed(zone, pos_x, pos_y);  /* re-read */
+    /// if (hotspot_dispatchTypeAtPoint(7, x, y, &amp;extra) != 0) { ... }
+    /// actor_record = GetContainerAtLocation(zone, pos_x, pos_y);  /* re-read */
     /// </code>
     /// The grave is not taken off the field by this; the same routine flushes the record again on
     /// every exit path, trap or no trap.

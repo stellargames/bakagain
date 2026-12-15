@@ -2,7 +2,7 @@ namespace GameData.Resources.Data;
 
 using GameData.Resources.GameState;
 
-// One DEF_ENAB.DAT payload entry. Layout mirrors IDA's `def_enab` struct
+// One DEF_ENAB.DAT payload entry. Layout mirrors the original's `def_enab` struct
 // (size 7). Consumer: enabTrigger_phase2 (ovr187:0x74bf2). No phase-1 handler.
 //
 // Handler rolls (random%4096) % 100 and compares against Chance. If the

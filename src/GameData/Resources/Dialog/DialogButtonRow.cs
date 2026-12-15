@@ -115,7 +115,7 @@ public static class DialogButtonRow {
     /// <para><b>The measurement itself is deliberately NOT in this layer, and a duplicate was
     /// deleted for it.</b> A <c>Font.FontMetrics</c> was written here against
     /// <c>FontResource</c> before its Unity twin <c>BakFontData</c> was found — same routine, same
-    /// two IDA addresses, same remarks. The twin wins because it carries the FNT width tables as
+    /// two addresses in the original, same remarks. The twin wins because it carries the FNT width tables as
     /// data and so needs no loaded font: the dialog row is placed as it is built, before any font
     /// resource has resolved and before UI Toolkit's own measurement returns anything but zero.
     /// A GameData version would have to be handed a FontResource that does not exist yet.</para>

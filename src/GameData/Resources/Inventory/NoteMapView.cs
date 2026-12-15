@@ -1,7 +1,7 @@
 namespace GameData.Resources.Inventory;
 
 /// <summary>
-/// Using a note to look at a map — <c>ITEMUSE.C</c>'s category-16 branch.
+/// Using a note to look at a map — the original game's category-16 branch.
 ///
 /// <para><b>Almost none of it is about maps.</b> Notes are a whole item category, but exactly one
 /// note in the game shows anything, and that one carries the map it shows in its condition byte.

@@ -2,7 +2,7 @@ namespace GameData.Resources.Combat;
 
 /// <summary>
 /// The one encounter that fights against a painted backdrop instead of the world —
-/// <c>combat_captureArenaBackdrop</c> (IDA <c>0x2210b</c>).
+/// <c>combat_captureArenaBackdrop</c> (@0x2210b).
 /// </summary>
 /// <remarks>
 /// <b>It overwrites the arena backdrop AFTER the world is drawn into it.</b> The routine renders

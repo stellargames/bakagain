@@ -5,9 +5,9 @@ using System.Collections.Generic;
 
 /// <summary>
 /// The creature-specific spell reactions that run <b>before</b> anything else on an AI turn —
-/// <c>combat_ai_pick_action</c> (<c>SRC/COMBAT/AI/CBTAI.C</c>).
+/// <c>caster_castKindredSupportSpell</c>.
 ///
-/// <para><c>combat_ai_execute_turn</c> calls this first and returns immediately if it fires, so
+/// <para><c>monster_castSpellAtSelectedTarget</c> calls this first and returns immediately if it fires, so
 /// these preempt the morale check's outcome, the class routines and the capability cascade alike.
 /// Three passes, each looking for one group of creature types on the field and casting one specific
 /// spell at the first one it settles on.</para>
@@ -18,15 +18,15 @@ using System.Collections.Generic;
 /// monsters buffing the party. Four independent checks agree on the correction:</para>
 ///
 /// <list type="number">
-/// <item><c>combat_ai_try_cast_heal</c> (CBTAI.C:219) scans <c>g_pCombatOtherActors</c> for the
+/// <item><c>monster_healAnAlly</c> (@0x65bcd) scans <c>g_pCombatOtherActors</c> for the
 /// wounded and heals them, skipping the caster itself. A heal goes to your own side, so
 /// <b>Other</b> is the actor's own side and <c>g_pCombatActiveActors</c> — the array THIS routine
 /// reads — is the enemy list.</item>
-/// <item><c>combatenc_is_encounter_actor</c> tests membership of <c>g_pCombatOtherActors</c>, and
-/// the turn loop at COMBAT.C:1445 runs the AI for exactly the actors it accepts — so during an
+/// <item><c>IsActorInActorTable</c> tests membership of <c>g_pCombatOtherActors</c>, and
+/// the turn loop at the original's combat_arena_advance_turn? @0x6141c runs the AI for exactly the actors it accepts — so during an
 /// ordinary monster turn Other holds the monsters.</item>
 /// <item>The party-side AI case swaps first: <c>if (flags &amp; CAF_AI_SUMMON) { swap;
-/// combatenc_ai_run_turn(); swap; }</c> (COMBAT.C:2278). The swap exists to keep "Active = my
+/// combatenc_ai_run_turn(); swap; }</c> (combat_arena_turn_actor_inact @0x62636). The swap exists to keep "Active = my
 /// enemies" true for an actor on the other side.</item>
 /// <item>The spells, which is the check that makes it unarguable — see the constants below.</item>
 /// </list>
@@ -181,7 +181,7 @@ public static class OpportunisticCasts {
 
     /// <summary>
     /// Run the three passes over <paramref name="enemies"/> and return the first cast that
-    /// commits — <c>combat_ai_pick_action</c> end to end.
+    /// commits — <c>caster_castKindredSupportSpell</c> end to end.
     /// </summary>
     /// <param name="enemies">
     /// The acting actor's OPPONENTS, in field order. See the type summary for why this is the
@@ -189,7 +189,7 @@ public static class OpportunisticCasts {
     /// </param>
     /// <param name="rnd"><c>RND(n)</c>.</param>
     /// <param name="castable">
-    /// <c>cspell_check_castable(spell, actor, 0)</c> — whether this actor can afford and knows
+    /// <c>CanSpellBeCast(spell, actor, 0)</c> — whether this actor can afford and knows
     /// the given spell right now.
     /// </param>
     /// <remarks>

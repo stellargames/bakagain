@@ -4,7 +4,7 @@ using GameData.Resources.Character;
 using Xunit;
 
 /// <summary>
-/// The gate at the top of <c>charscreen_temple_heal_menu</c> @0x5877e. What carries: a temple treats
+/// The gate at the top of <c>charScreen_runTempleHealMenu</c> @0x5877e. What carries: a temple treats
 /// afflictions, not injuries, and it has two different things to say about it.
 /// </summary>
 public class TempleHealEntryTests {

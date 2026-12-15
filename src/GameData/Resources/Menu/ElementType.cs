@@ -6,7 +6,7 @@ namespace GameData.Resources.Menu;
 /// a <see cref="TextButton"/> variant sharing <c>menu_type_6_8</c>. It appears in no shipped REQ
 /// FILE, which is why it is not in this enum — but the engine does use it: the keyword menu builds
 /// type 8 at runtime for an already-asked topic. The only difference is in the UNPRESSED branch of
-/// <c>widget_draw_text_button</c> — text pen 0x0a becomes 1 and the drop shadow is dropped — so it
+/// <c>menu_type_6_8</c> — text pen 0x0a becomes 1 and the drop shadow is dropped — so it
 /// is the same button, differently lettered, and it still presses.)
 /// </summary>
 public enum ElementType {

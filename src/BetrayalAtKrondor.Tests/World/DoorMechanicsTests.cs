@@ -4,7 +4,7 @@ using GameData.Resources.World;
 using Xunit;
 
 /// <summary>
-/// wcursor_object_toggle_open_close. Two rules carry the behaviour: the lock lives in a rotation
+/// handle_Door. Two rules carry the behaviour: the lock lives in a rotation
 /// field, and you cannot pull a door shut while standing in it.
 /// </summary>
 public class DoorMechanicsTests {

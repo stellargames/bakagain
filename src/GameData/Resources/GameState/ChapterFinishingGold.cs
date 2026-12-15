@@ -1,8 +1,8 @@
 namespace GameData.Resources.GameState;
 
 /// <summary>
-/// The party's gold at the start of each chapter — the record <c>savegame_chapter_start_dispatch</c>
-/// writes on the way in and reads back for chapters 5 to 8 (canassa SAVEGAME.C:152-156, :229-231).
+/// The party's gold at the start of each chapter — the record <c>go_to_chapter_impl</c>
+/// writes on the way in and reads back for chapters 5 to 8 (go_to_chapter_impl @0x41f0a).
 /// </summary>
 /// <remarks>
 /// <b>Written before the CHAP file is applied, read after it.</b> Entering chapter N (N &gt; 1) stores the

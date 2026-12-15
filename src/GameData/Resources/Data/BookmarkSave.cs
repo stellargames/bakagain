@@ -1,7 +1,7 @@
 namespace GameData.Resources.Data;
 
 /// <summary>
-/// The travel HUD's bookmark — <c>mainmenu_save_bookmark</c> (SCREENS/MAINMENU.C), reached from the
+/// The travel HUD's bookmark — <c>saveMenu_writeBookmark</c>, reached from the
 /// world loop's action 0x30.
 /// </summary>
 /// <remarks>
@@ -36,8 +36,8 @@ public static class BookmarkSave {
 
     /// <summary>"The Bookmark could not be saved!" — shown only when the write FAILS.</summary>
     /// <remarks>
-    /// <b>Corrected 2026-10-03 (TASK-752): this was read as the success line.</b> savegame_write
-    /// returns <c>ok = 1</c> on success (SAVEGAME.C:57-75), and MAINMENU.C:1491-1495 returns on a
+    /// <b>Corrected 2026-10-03 (TASK-752): this was read as the success line.</b> SaveGameFromTempGam
+    /// returns <c>ok = 1</c> on success (SaveGameFromTempGam @0x41c00), and the original's saveMenu_writeBookmark @0x6fbad returns on a
     /// non-zero result before playing 0x90. The record's own text says it is the failure report.
     /// </remarks>
     public const int WriteFailedDialog = 0x90;
@@ -53,8 +53,8 @@ public static class BookmarkSave {
     /// <b>Only a failed write speaks</b>; a good one is silent.
     /// </summary>
     /// <remarks>
-    /// Corrected 2026-10-03 (TASK-752). This said the opposite, from reading <c>savegame_write != 0</c>
-    /// as a failure; it is the success value (SAVEGAME.C:57, <c>ok = 1</c>). On success the routine
+    /// Corrected 2026-10-03 (TASK-752). This said the opposite, from reading <c>SaveGameFromTempGam != 0</c>
+    /// as a failure; it is the success value (SaveGameFromTempGam @0x41c00, <c>ok = 1</c>). On success the routine
     /// returns with only the verify prompt's "Saving Bookmark..." having shown.
     /// </remarks>
     public static bool ReportsWriteFailure => true;

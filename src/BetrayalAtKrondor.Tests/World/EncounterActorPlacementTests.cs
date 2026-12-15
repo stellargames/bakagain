@@ -184,7 +184,7 @@ public class EncounterActorPlacementTests {
 
         Assert.Equal(5, p.RosterSlot);
         Assert.Equal(42, p.EncounterNumber);
-        // Kind 4 is a body (RGNENC.C:427, :498, drawn with the static pose at :642-660).
+        // Kind 4 is a body (rgnEnc_writeSlotObject @0x75a66, drawn with the static pose).
         Assert.True(p.Downed);
         Assert.Equal((TileX * (long)WorldPlacement.TileSize) + 1, p.WorldX);
     }

@@ -6,12 +6,12 @@ using System.Collections.Generic;
 /// <summary>A range of positions in a creature's slot mesh (or the walk's bitmap column group).</summary>
 public readonly record struct OriginalRun(int Start, int Frames, bool Mirrored);
 
-/// <summary>Turns <see cref="CreatureAnimationRules"/> into the runs and delays the original's <c>combat_actor_anim_play</c> computes.</summary>
+/// <summary>Turns <see cref="CreatureAnimationRules"/> into the runs and delays the original's <c>startCreatureBitmapAnimation</c> computes.</summary>
 public static class CreatureAnimationResolver {
     /// <summary>Arena frame length at Normal combat speed.</summary>
     private const double MsPerTick = 60.0;
 
-    /// <summary>CACTOR.C:1856-1883: Three forces the octant even; above 4 mirrors to 8 - octant; frame base is
+    /// <summary>The original's startCreatureBitmapAnimation @0x5ec23: Three forces the octant even; above 4 mirrors to 8 - octant; frame base is
     /// facing * framesPerFacing/2 (Three) or facing * framesPerFacing (Five). Octant -1 counts as 0.</summary>
     public static OriginalRun RunFor(CreatureAnimationRules rules, CreatureAnimationKind kind, int octant) {
         AnimationRule r = Rule(rules, kind);
@@ -66,7 +66,7 @@ public static class CreatureAnimationResolver {
     }
 
     /// <summary>Package facing fallback for octant o (-1 counts as 0): tag <c>kind_o</c>, else <c>kind_(8-o)</c> mirrored,
-    /// else the same two for o made even (o - o%2, as CACTOR's Three rule), else the kind's lowest-octant tag
+    /// else the same two for o made even (o - o%2, as the original's Three rule), else the kind's lowest-octant tag
     /// unmirrored (<see cref="LowestFacing"/>), else the idle by the same steps. The reader rejects a package
     /// without any idle tag, so this always finds a run for a package it built.
     /// Resolved once per (kind, octant) and kept on the package (<see cref="CreaturePackage.Runs"/>): sprites ask every frame.</summary>
@@ -117,7 +117,7 @@ public static class CreatureAnimationResolver {
 
     /// <summary>Gait steps per cell an original creature walks: one half of its three-frame ping-pong, so each
     /// step reads as a stride. The one value every walk (the world's, the arena's, the run-off) counts in.
-    /// ponytail: a flat count per cell; the original resets the walk animation on every step (CMBTAI.C:56, :172)
+    /// ponytail: a flat count per cell; the original resets the walk animation on every step (animateCombatActorMove @0x64a90)
     /// rather than running it on, and that look was not asked for.</summary>
     public const int GaitStepsPerCell = 3;
 

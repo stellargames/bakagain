@@ -3,7 +3,7 @@ namespace GameData.Resources.World;
 using GameData.Resources.GameState;
 
 /// <summary>
-/// How bright the world is at a given moment — IDA <c>GetTimeOfDayLightIntensity</c>
+/// How bright the world is at a given moment — the original's <c>GetTimeOfDayLightIntensity</c>
 /// (seg031 @0x2d0bb). The daylight term the palette blend starts from; the special light sources
 /// layer on top of it.
 ///
@@ -63,7 +63,7 @@ public static class DaylightLevel {
     public static int At(long gameTimeIn2Seconds) => WithFloor(gameTimeIn2Seconds, Night);
 
     /// <summary>
-    /// The same curve with a different night floor — IDA <c>GetTimeOfDayLighting</c>
+    /// The same curve with a different night floor — the original's <c>GetTimeOfDayLighting</c>
     /// (seg031 @0x2d153).
     /// </summary>
     /// <param name="nightFloor">What the level falls to at night.</param>

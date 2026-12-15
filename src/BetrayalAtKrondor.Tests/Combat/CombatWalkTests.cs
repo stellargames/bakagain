@@ -67,7 +67,7 @@ public class CombatWalkTests {
 
     [Fact]
     public void WithNoOverrideATrapDealsTheCELLSOwnCountdown() {
-        // cspell_tile_trap_trigger reads combatgrid_tile_field4 at the actor's cell and hands that
+        // triggerTileHazardOnActor reads GetGridCellValue at the actor's cell and hands that
         // number to the damage routine — the countdown IS the charge, which is how Gambit of the
         // Eight gets its "Damage: Variable". 37 above is a test override; this is the real source.
         CombatGrid grid = GridWith(CombatTerrain.Open, (2, 5));
@@ -81,7 +81,7 @@ public class CombatWalkTests {
 
     [Fact]
     public void AFiredTrapClearsBOTHItsKindAndItsCountdown() {
-        // combatgrid_set_tile_effect(x, y, 0, -1) clears the pair. Clearing only the terrain leaves
+        // apply_to_combat_grid_cell(x, y, 0, -1) clears the pair. Clearing only the terrain leaves
         // a live timer on an Open cell, which the decay tick would then age for nothing — and the
         // cell would expire a second time, reverting terrain that is already Open.
         CombatGrid grid = GridWith(CombatTerrain.Open, (2, 5));
@@ -250,7 +250,7 @@ public class CombatWalkTests {
     [Fact]
     public void APusherSteppingIntoTheDiamondsCellIsShotByABlasterThatSeesIt() {
         // The push returns through LAB_0408 and walk_path still runs the terrain switch and
-        // combatgrid_step_search on the pusher's new cell (CMBTAI.C:133-143, 217-233). The diamond at
+        // cannon_fireAtActorInLine? on the pusher's new cell (moveCombatActorTowardTarget @0x64bc1 and combat_actor_walkToTargetCell @0x64e9f). The diamond at
         // (4,5) shielded that cell from the blaster at the top of column 4; pushing it away exposes
         // the pusher.
         TrapPuzzle puzzle = TrapPuzzleBuilder.Build(new[] { (9, 4, 5), (-12, 4, 0) });
@@ -262,12 +262,12 @@ public class CombatWalkTests {
 
         Assert.Equal(PushResult.Moved, result.Shove!.Value.Result);
         Assert.Contains(result.Hazards, h => h.Kind == CombatWalk.HazardKind.CannonShot && (h.X, h.Y) == (4, 5));
-        Assert.Equal(new[] { "shove Moved", "CannonShot" }, order);   // the diamond's own scan comes first (CMBTAI.C:141)
+        Assert.Equal(new[] { "shove Moved", "CannonShot" }, order);   // the diamond's own scan comes first (moveCombatActorTowardTarget @0x64bc1)
     }
 
     [Fact]
     public void AFailedPushStillRunsTheBlasterScanOnTheCellThePusherStandsOn() {
-        // A refused push puts the actor back and returns 1 (CMBTAI.C:133-137, LAB_038e), so the walk
+        // A refused push puts the actor back and returns 1 (moveCombatActorTowardTarget @0x64bc1, LAB_038e), so the walk
         // goes on and step_search runs on the start cell every remaining step.
         TrapPuzzle puzzle = TrapPuzzleBuilder.Build(new[] { (9, 4, 5), (9, 5, 5), (-12, 3, 0) });
         var actor = new Combatant { PartySlot = 1, X = 3, Y = 5, Speed = 2, Health = 200 };
@@ -329,9 +329,9 @@ public class CombatWalkTests {
     /// A probe answers whether it GOT THERE, which is the only thing a dry run is asked.
     /// </summary>
     /// <remarks>
-    /// The original's probe is <c>combataipath_actor_walk_path(actor, 1)</c> and its non-zero
+    /// The original's probe is <c>combat_actor_walkToTargetCell(actor, 1)</c> and its non-zero
     /// return is exactly "reachable" — that is what sets bit 1 of the move/attack map
-    /// (CMBTGRID.C:1401, :1419), which the wandering routine rerolls against. Ours returned a
+    /// (combatGrid_actorCanReachCell @0x2fa36), which the wandering routine rerolls against. Ours returned a
     /// hard-coded false, so <c>Arrived</c> could not be read after a probe at all (TASK-615).
     ///
     /// <para>The out-of-reach half is the control: without it "always false" would pass the first
@@ -356,7 +356,7 @@ public class CombatWalkTests {
 
     /// <summary>
     /// Owner, 2026-10-01: combat movement looked instantaneous. The original draws the walker across
-    /// every cell it steps (CMBTAI.C:36-60, once per step from :211), so the view needs the cells.
+    /// every cell it steps (animateCombatActorMove @0x64a90, once per step), so the view needs the cells.
     /// </summary>
     [Fact]
     public void AWalkRecordsEveryCellItStepsThrough() {
@@ -389,8 +389,8 @@ public class CombatWalkTests {
     }
 
     /// <summary>
-    /// The walker is drawn as a shape flying at 100 world units a frame (CMBTAI.C:60) over the
-    /// octagonal distance between cell centres (WORLDHIT.C:660-665): 3 frames for a 300-unit
+    /// The walker is drawn as a shape flying at 100 world units a frame (animateCombatActorMove @0x64a90) over the
+    /// octagonal distance between cell centres (Combat_AnimateProjectileToTarget @0x2236d): 3 frames for a 300-unit
     /// straight step, 4 for a diagonal (300 + 3*300/8 = 412).
     /// </summary>
     [Theory]

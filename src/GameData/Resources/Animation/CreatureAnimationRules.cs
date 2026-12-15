@@ -8,7 +8,7 @@ using System.Runtime.Serialization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-/// <summary>The creature animation runs the combat arena plays (CACTOR animation slots).</summary>
+/// <summary>The creature animation runs the combat arena plays (the original's combat-actor animation slots).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum CreatureAnimationKind { Idle, Death, Swing, Thrust, Crossbow, Windup, Cast }
 
@@ -70,7 +70,7 @@ public sealed class AnimationDurationJsonConverter : JsonConverter<AnimationDura
     }
 }
 
-/// <summary>One animation's rule: which CACTOR slot and bitmap, its shape, and its timing.</summary>
+/// <summary>One animation's rule: which combat-actor animation slot and bitmap, its shape, and its timing.</summary>
 public sealed class AnimationRule {
     public int Slot { get; set; }
     public int Bitmap { get; set; }

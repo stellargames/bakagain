@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// Skipping a target nobody can stand next to — <c>combataipath_select_target</c>'s approach gate.
+/// Skipping a target nobody can stand next to — <c>combat_selectTargetByCriterion</c>'s approach gate.
 /// </summary>
 public class ApproachBlockedTests {
     // The monster is west and south of the target, so the approach cells are the target's east and

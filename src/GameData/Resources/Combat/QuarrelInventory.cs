@@ -6,7 +6,7 @@ using System;
 
 /// <summary>
 /// How much ammunition a combatant is carrying — <c>combat_actor_cnt_qrls_kind</c>
-/// (canassa CACTOR.C:403).
+/// (combat_actor_cnt_qrls_kind @0x5c9cb).
 ///
 /// <para>Feeds two things: the Shoot half of the HUD's capability cell
 /// (<see cref="CombatCapability.CanShoot"/>, which asks for the total), and the SHOOT menu's per-kind
@@ -29,7 +29,7 @@ public static class QuarrelInventory {
     /// The creature that shoots without carrying anything — <b>creature 0x1a</b>.
     /// </summary>
     /// <remarks>
-    /// <c>combataiturn_sel_consum_qrl</c>'s first line: <c>if (creatureType == 0x1a) return 9;</c>.
+    /// <c>combat_actor_pickQuarrelKind</c>'s first line: <c>if (creatureType == 0x1a) return 9;</c>.
     /// It returns before the count is read and before anything is consumed, and <b>9 is outside the
     /// 0..7 kind range</b> — so this creature's ammunition is innate rather than carried. A port that
     /// runs it through the ordinary path finds an empty pack and refuses every shot.
@@ -43,7 +43,7 @@ public static class QuarrelInventory {
     public const int NoKind = -1;
 
     /// <summary>
-    /// Which kind a shot will actually use — <c>combataiturn_sel_consum_qrl</c>'s selection half.
+    /// Which kind a shot will actually use — <c>combat_actor_pickQuarrelKind</c>'s selection half.
     /// </summary>
     /// <param name="creatureType">The shooter's creature type.</param>
     /// <param name="requestedKind">The chosen kind, or <see cref="AllKinds"/> to let it pick.</param>

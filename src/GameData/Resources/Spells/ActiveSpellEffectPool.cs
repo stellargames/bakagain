@@ -6,8 +6,7 @@ using System.Collections.Generic;
 /// <summary>
 /// One lingering spell effect on a combatant — a node in <c>p20activeSpellEffects</c>.
 ///
-/// <para>Field names follow IDA rather than canassa, which calls the spell number <c>nType</c> and
-/// the invested cost <c>nSource</c>; both are less accurate than what the code stores.</para>
+/// <para>Field names follow what the original stores: the spell number and the invested cost.</para>
 /// </summary>
 public sealed class ActiveSpellEffect {
     /// <summary>The spell that placed this effect. <see cref="ActiveSpellEffectPool.None"/> marks
@@ -15,14 +14,14 @@ public sealed class ActiveSpellEffect {
     public int SpellNumber { get; set; } = ActiveSpellEffectPool.None;
 
     /// <summary>The power the caster invested, which is what the effect scales from.</summary>
-    /// <remarks><b>Deliberately unread</b>: the original never reads nSource either — CSPELL.C:175 writes it and nothing else touches it; TASK-1006.</remarks>
+    /// <remarks><b>Deliberately unread</b>: the original never reads nSource either — the original's ApplySpellToActor @0x66951 writes it and nothing else touches it; TASK-1006.</remarks>
     public int InvestedCost { get; set; }
 
     /// <summary>How long the effect lasts.</summary>
     public int Duration { get; set; }
 
     /// <summary>Ticks elapsed. Zeroed when the effect is registered.</summary>
-    /// <remarks><b>Deliberately unread</b>: nAge_ticks only phases the wire box's colour cycle (CACTOR.C:920/1036/1044); the port's WireBox cycles on its own frame count; TASK-1006.</remarks>
+    /// <remarks><b>Deliberately unread</b>: nAge_ticks only phases the wire box's colour cycle (combat_actor_rndr_stat_vfx_pre? @0x5d5ad and combat_actor_render_status_vfx? @0x5d7cc); the port's WireBox cycles on its own frame count; TASK-1006.</remarks>
     public int Age { get; set; }
 
     /// <summary>The effect's byte payload (<c>field_A</c>); its meaning is per-spell.</summary>
@@ -38,8 +37,7 @@ public sealed class ActiveSpellEffect {
 /// combatant on the field and chained per actor.
 ///
 /// <para>Ported from <c>initActiveSpellEffectSlots</c>, <c>getNextFreeActiveSpellEffectSlot</c>,
-/// <c>ApplySpellToActor</c> @0x66951 and <c>RemoveActorSpellEffectSlot</c> @0x66a1f (canassa's
-/// <c>cspell_status_effect_*</c>). Each actor holds the index of its first effect and the nodes
+/// <c>ApplySpellToActor</c> @0x66951 and <c>RemoveActorSpellEffectSlot</c> @0x66a1f. Each actor holds the index of its first effect and the nodes
 /// link forward from there; a free node is one whose <see cref="ActiveSpellEffect.SpellNumber"/> is
 /// <see cref="None"/>.</para>
 ///
@@ -151,8 +149,7 @@ public sealed class ActiveSpellEffectPool {
     /// <i>first</i> effect sets the chain head to <see cref="None"/> instead of to the removed
     /// node's successor, so every later effect on that actor is orphaned: still marked in use, no
     /// longer reachable, and never freed for the rest of the encounter. Removing any other effect
-    /// unlinks correctly. Confirmed in the disassembly at 0x66a3a, not merely inherited from
-    /// canassa.</para>
+    /// unlinks correctly. Confirmed in the disassembly at 0x66a3a.</para>
     ///
     /// <para>It is kept because it is observable play behaviour — a character can lose one buff and
     /// keep another that should have gone with it, and a long fight can exhaust the pool. If the
@@ -188,7 +185,7 @@ public sealed class ActiveSpellEffectPool {
     }
 
     /// <summary>
-    /// Drops every effect on an actor — <c>cspell_status_effect_clear_actor</c>.
+    /// Drops every effect on an actor — <c>removeAllSpellEffectFromActor</c>.
     ///
     /// <para>Unlike <see cref="Remove"/> this frees the whole chain, so it is the only path that
     /// reliably returns an actor's slots to the pool.</para>
@@ -206,7 +203,7 @@ public sealed class ActiveSpellEffectPool {
 
     /// <summary>
     /// The actor's slot holding a given spell, or <see cref="None"/> —
-    /// <c>cspell_stat_effect_find_type</c>. This is how the engine asks "is this one already
+    /// <c>getSpellEffectSlot</c>. This is how the engine asks "is this one already
     /// affected".
     /// </summary>
     public int Find(Combatant actor, int spellNumber) {
@@ -228,7 +225,7 @@ public sealed class ActiveSpellEffectPool {
 
     /// <summary>
     /// Ages one actor's effects by a round and releases the expired ones —
-    /// <c>cspell_actor_tick_status_effects</c>. The arena sweeps every combatant through this.
+    /// <c>tickActorStatusChain</c>. The arena sweeps every combatant through this.
     ///
     /// <para><b>This is where the head-removal defect bites.</b> The walk captures each node's
     /// successor <i>before</i> releasing it, so when the first effect expires the rest are still

@@ -21,8 +21,8 @@ namespace GameData.Resources.World;
 /// independent sources agree:</para>
 /// <list type="bullet">
 ///   <item><b>Type 1 is <see cref="Road"/>, straight from the original's own travel gate.</b>
-///     <c>worldmove_prox_query_at_cell</c> (WORLDMOV.C:524) reads
-///     <c>ts_get_shape(...)-&gt;kind</c> — this byte — and returns true for <b>1 or 2 only</b>.
+///     <c>checkWorldItemCollision</c> (@0x723e4) reads
+///     <c>worldItemIndexToPtr(...)-&gt;kind</c> — this byte — and returns true for <b>1 or 2 only</b>.
 ///     Type 2 is already named <c>bridge*</c> in the data, so 1 is the road it pairs with. Its
 ///     faces confirm it: 2151 of them use pen 1 (Road) and 619 pen 2 (Path), and almost nothing
 ///     else.</item>

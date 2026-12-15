@@ -6,8 +6,8 @@ using GameData;
 using GameData.Resources.Character;
 
 /// <summary>
-/// How fighting improves a character — <c>combat_arena_melee_attack</c>
-/// (<c>SRC/COMBAT/ARENA/COMBAT.C</c>).
+/// How fighting improves a character — <c>resolveSwingAttack</c>
+///.
 ///
 /// <para><b>There is no experience for a kill.</b> Nothing in the death handler awards anything,
 /// and the word "experience" does not appear anywhere in the combat sources: advancement is
@@ -43,7 +43,7 @@ public static class CombatAdvancement {
 
     /// <summary>
     /// The defender's awards for a melee attack that MISSED — Defense once more, and once more
-    /// again unless the miss was a parry (COMBAT.C:541/:550 for the swing, :663/:669 for the thrust).
+    /// again unless the miss was a parry (resolveSwingAttack @0x5fc69 for the swing for the thrust).
     /// </summary>
     /// <param name="parried">The defender's Parry flag was up and it could act (<c>CanAct(false)</c>).</param>
     public static void OnMeleeMissed(ActorStat? defenderDefense, bool parried,
@@ -108,7 +108,7 @@ public static class CombatAdvancement {
     /// <remarks>
     /// Paid whether or not the cast then hits, as the attacker's award in
     /// <see cref="OnMeleeDeclared"/> is. It is NOT unconditional: only the wind-up kinds reach it,
-    /// and never on a negated cast (<c>SpellEffectApplication.AwardsCastingSkill</c>, CSPELL.C:1305).
+    /// and never on a negated cast (<c>SpellEffectApplication.AwardsCastingSkill</c>, the original's Cast_Spell @0x6850c).
     /// </remarks>
     public static void OnSpellCast(ActorStat? casterCasting,
         Func<ActorAttribute, int>? casterStudy = null,
@@ -139,7 +139,7 @@ public static class CombatAdvancement {
     /// The combatant's study bonus for this attribute, or null for none. A delegate rather than a
     /// number because one call can advance two different attributes
     /// (<see cref="OnMeleeHit"/> pays Melee and Strength) and the emphasis mark is per attribute —
-    /// STAT.C:271 asks for THIS rating's own flag before applying the actor's rate.
+    /// The original's ChangeAttributeValue @0x431fc asks for THIS rating's own flag before applying the actor's rate.
     /// </param>
     private static void Award(ActorStat? stat, ActorAttribute attribute,
         Func<ActorAttribute, int>? study = null,

@@ -54,7 +54,7 @@ public static class DialogTextRuns {
     /// The CP437 glyphs of bytes 0xE0-0xFF, in byte order. <b>The original draws none of them.</b>
     /// </summary>
     /// <remarks>
-    /// <c>font_render_glyph_or_ctrl</c> (canassa GFX/FONT/FONT.C:217-218) takes any byte whose high
+    /// <c>drawCharacter</c> (@0x15e9f) takes any byte whose high
     /// nibble is 0xE0 OR 0xF0 as a control code and switches on the low nibble alone, so 0xE3 is the
     /// same italic as 0xF3; nibbles 6-15 have no arm and draw nothing. The telepathic voices of
     /// chapter 8's Seven Pillars put 0xE3 before every letter, and with only 0xF0-0xF5 known here

@@ -51,7 +51,7 @@ public class CombatTargetSelectionTests {
     public void GroundAimedType6SkipsTheCapabilityGuardThat5Has() {
         // *** Faithful port of an asymmetry in the original. *** Both types aim at ground, but only
         // type 5 is guarded on the actor being unable to shoot. If this ever "gets fixed" the two
-        // lines below stop disagreeing, and that is the signal to go back to COMBAT.C:2423.
+        // lines below stop disagreeing, and that is the signal to go back to the original's combat_arena_resolve_menu_action @0x626ca.
         Assert.Equal(CombatTargetSelection.Resolution.RevertToMove,
             CombatTargetSelection.Resolve(true, 3, OnField, actorCanShoot: true, hasTarget: false,
                 CombatTargetSelection.GroundTargetingType));

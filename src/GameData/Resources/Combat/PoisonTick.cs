@@ -4,7 +4,7 @@ using System;
 
 /// <summary>
 /// The poison damage a combatant takes at the end of its own turn
-/// (<c>combat_arena_actor_poison_tick</c>, canassa COMBAT.C:205).
+/// (<c>combat_arena_actor_poison_tick</c>, @0x5f5be).
 ///
 /// <para><b>Poison is paid per TURN, not per round.</b> The original ticks it inside
 /// <c>combat_actor_pick_next</c> (@0x5e209) on the OUTGOING actor, before scanning for who acts
@@ -58,11 +58,11 @@ public static class PoisonTick {
     /// <param name="absorbPool">Remaining points of an active absorb shield, or null when none.</param>
     /// <param name="weakToDamageType">Creature is weak to poison.</param>
     /// <param name="resistsDamageType">Creature resists poison.</param>
-    /// <param name="negated">Skin of the Dragon is up: the tick is zeroed (COMBAT.C:349-352).</param>
+    /// <param name="negated">Skin of the Dragon is up: the tick is zeroed (applyDamageToActor @0x5f852).</param>
     /// <remarks>
     /// <b>1 or 2 points</b> — <c>RND2(2) + 1</c>, a flat roll with no stat, weapon or level input.
     ///
-    /// <para><b>Armour does not apply.</b> <c>combat_arena_apply_damage</c> has no armour step at
+    /// <para><b>Armour does not apply.</b> <c>applyDamageToActor</c> has no armour step at
     /// all; the armour reduction lives on the melee path. So plate is no defence against poison,
     /// which is easy to get wrong by routing this through the attack pipeline.</para>
     ///

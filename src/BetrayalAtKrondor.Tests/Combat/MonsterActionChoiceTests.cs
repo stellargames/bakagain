@@ -4,7 +4,7 @@ using GameData.Resources.Combat;
 using Xunit;
 
 /// <summary>
-/// Melee, cast or shoot — <c>combataiact_pick_melee_or_missl</c> (CBTAIACT.C:23).
+/// Melee, cast or shoot — <c>monster_meleeAdjacentElseCastOrShoot</c> (@0x6a700).
 /// </summary>
 /// <remarks>
 /// <b>The last of the AI-routine duplicates.</b> MonsterActionChoice and

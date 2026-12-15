@@ -5,7 +5,7 @@ using GameData.Resources.Combat;
 using Xunit;
 
 /// <summary>
-/// The encounter turn loop (CACTOR.C / CBENC.C). The cases below pin the two rules that decide real
+/// The encounter turn loop. The cases below pin the two rules that decide real
 /// fights — ties going to the last scanned, and the speed floor — plus the end conditions, which are
 /// asymmetric between the two sides.
 /// </summary>
@@ -204,8 +204,8 @@ public class CombatEncounterTests {
     public void ARoundResetReadiesEveryEnemy_ButOnlyTheLivingParty() {
         // TASK-959. The round reset is two loops: combat_actor_refresh_all_stats readies a party
         // member and drops their defend order only when they are neither dead nor fled
-        // (CACTOR.C:1407-1413); combatenc_refresh_actor_flags readies every enemy, the dead included
-        // (CBENC.C:751). A death only ORs CAF_DEAD (COMBAT.C:278), so a corpse keeps whatever Ready it had.
+        // (combat_actor_refresh_all_stats @0x5e095); combatenc_begin_round_reset_flags readies every enemy, the dead included
+        // (combatenc_begin_round_reset_flags @0x640ff). A death only ORs CAF_DEAD (handleActorDeath @0x5f5f6), so a corpse keeps whatever Ready it had.
         Combatant fallen = Member(5);
         fallen.Flags = CombatantFlags.Dead | CombatantFlags.DefendCommand;
         Combatant living = Member(4, slot: 2);
@@ -223,11 +223,11 @@ public class CombatEncounterTests {
 
     [Fact]
     public void ARoundResetStopsAnEnemyPointingAtACorpse_ButThePartyKeepsItsTarget() {
-        // TASK-961. Only combatenc_refresh_actor_flags drops a dead target, and it runs over the
-        // enemies alone (CBENC.C:752-755); the party's loop never touches inner->target
-        // (CACTOR.C:1397-1430). A member who killed its target last round still faces the corpse
-        // after its next turn (COMBAT.C:1436 -> CBENC.C:995) and still counts as "target dead" for
-        // the enemy AI's role 6 (CMBTAI.C:313, CBENC.C:592). This test used to pin the member's
+        // TASK-961. Only combatenc_begin_round_reset_flags drops a dead target, and it runs over the
+        // enemies alone (combatenc_begin_round_reset_flags @0x640ff); the party's loop never touches inner->target
+        // (combat_actor_refresh_all_stats @0x5e095). A member who killed its target last round still faces the corpse
+        // after its next turn (combat_arena_advance_turn? @0x6141c -> the original's combatenc_face_target_or_nearest @0x64673) and still counts as "target dead" for
+        // the enemy AI's role 6 (combat_selectTargetByCriterion @0x64ff6, the original's combat_selectTargetByMode @0x63ce6). This test used to pin the member's
         // target cleared too, which the original never does.
         Combatant corpse = Enemy(4);
         Combatant member = Member(5);
@@ -385,7 +385,7 @@ public class CombatEncounterTests {
 
     [Fact]
     public void AQuietRemovalHasNoFallToShow() {
-        // combat_arena_actor_die(actor, 0) skips the death run (COMBAT.C:220-226). The arena plays a
+        // handleActorDeath(actor, 0) skips the death run (@0x5f5f6). The arena plays a
         // fall for every dead combatant whose fall is not yet shown, so a fleeing troll that reached
         // the edge dropped dead on screen (forum p123).
         Combatant runner = Enemy(5, classId: 1);
@@ -423,10 +423,10 @@ public class CombatEncounterTests {
 
     [Fact]
     public void ADeadCombatantKeepsItsTarget() {
-        // combat_arena_actor_die (COMBAT.C:212-288) never writes inner->target, and nor does the
-        // round reset for a target that is still alive (CBENC.C:752-755). Measured: the original's
+        // handleActorDeath never writes inner->target, and nor does the
+        // round reset for a target that is still alive (combatenc_begin_round_reset_flags @0x640ff). Measured: the original's
         // dead E#0 still read Gorath a round after it died (TASK-962). The corpse cannot act on it
-        // and the attacker count skips it (CMBTAI.C:351-352), so nothing reads it in a fight.
+        // and the attacker count skips it (combat_selectTargetByCriterion @0x64ff6), so nothing reads it in a fight.
         Combatant hero = Member(5);
         Combatant beast = Enemy(5);
         beast.Target = hero;
@@ -498,7 +498,7 @@ public class CombatEncounterTests {
 
     /// <summary>An expired Dannon's Delusions decoy leaves the field when the round begins.</summary>
     /// <remarks>
-    /// cspell_actor_tick_status_effects (CSPELL.C:2458) fires Final Rest on an actor whose decoy slot
+    /// tickActorStatusChain (@0x6a261) fires Final Rest on an actor whose decoy slot
     /// runs out, clears its tile and removes it with no corpse. The pool always reported the verdict;
     /// BeginRound now acts on it, and an ordinary actor beside it is untouched.
     /// </remarks>

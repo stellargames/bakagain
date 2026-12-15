@@ -4,7 +4,7 @@ using GameData.Resources.Combat;
 using Xunit;
 
 /// <summary>
-/// Whether a creature routs — <c>combatenc_ai_morale_flee_check</c>.
+/// Whether a creature routs — <c>combatenc_morale_flee_check</c>.
 /// </summary>
 public class MonsterMoraleTests {
     // g_ai_flee_threshold_table, extracted to generated/EXE/combat-affinity.json.
@@ -58,7 +58,7 @@ public class MonsterMoraleTests {
     public void AHigherStatValueMakesACreatureMoreLikelyToRout_NotLess() {
         // *** The polarity trap. *** The term is 8 - value, and a LARGER index is the CALM end of
         // the table — so 8 is the jumpiest a creature can be and 0 the steadiest. Both names for
-        // this field (canassa's "morale", our "FleeThreshold") read the other way round in English.
+        // this field (once called "morale", our "FleeThreshold") read the other way round in English.
         Assert.True(MonsterMorale.HigherValueMeansMoreLikelyToRout);
         Assert.True(MonsterMorale.IndexFor(50, morale: 2) > MonsterMorale.IndexFor(50, morale: 8));
         Assert.True(Routs(staminaPercent: 50, morale: 8, roll: 20), "the 8 runs");

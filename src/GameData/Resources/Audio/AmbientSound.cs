@@ -1,7 +1,7 @@
 namespace GameData.Resources.Audio;
 
 /// <summary>
-/// The world's ambient sound effects — <c>audio_ambient_tick</c> (<c>SRC/AUDIO/ENGINE/AUDIO.C</c>),
+/// The world's ambient sound effects — <c>audio_play_ambientSound</c>,
 /// called once per pass of the world loop.
 /// </summary>
 /// <remarks>
@@ -51,9 +51,9 @@ public static class AmbientSound {
 
     /// <summary>The single sound a dungeon makes: a water drip.</summary>
     /// <remarks>
-    /// Confirmed twice over — <c>audio_ambient_tick</c> plays literal 3, and
+    /// Confirmed twice over — <c>audio_play_ambientSound</c> plays literal 3, and
     /// <c>audio_unload_world_sounds</c> frees literal 3 on the underground branch where the outdoor
-    /// branch frees its bird list. IDA's sound enum names 3 <c>sound_drip</c>.
+    /// branch frees its bird list. our names for the original's sounds names 3 <c>sound_drip</c>.
     /// </remarks>
     public const int UndergroundSfx = 3;   // sound_drip
 
@@ -71,9 +71,9 @@ public static class AmbientSound {
     /// <b>What the flag means is NOT established, and the sounds are only suggestive.</b>
     /// </summary>
     /// <remarks>
-    /// Named against IDA's sound enum, the two sets are crickets-and-an-owl before, and birdsong
+    /// Named against the original's sound enum, the two sets are crickets-and-an-owl before, and birdsong
     /// after — which reads as night giving way to day. That reading is not supported: 0x753a is an
-    /// ordinary save-state event flag, it is written nowhere in the reconstructed sources, and its
+    /// ordinary save-state event flag, it is written nowhere in the original, and its
     /// only other reader gates an NPC interaction branch, which a clock would fit oddly.
     ///
     /// <para>So the sound sets are recorded as what they are and the flag is left unnamed. Calling

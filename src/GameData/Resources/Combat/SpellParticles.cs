@@ -16,7 +16,7 @@ internal static class ParticlePoints {
 }
 
 /// <summary>
-/// The combat spell particle systems of <c>WORLDFX.C</c>, stepped one original combat frame at a
+/// The combat spell particle systems of the original game, stepped one original combat frame at a
 /// time (<see cref="SpellVisuals.FrameSeconds"/>). Engine-free: the Unity side only draws the
 /// points, so the motion rules are testable here.
 /// </summary>
@@ -31,8 +31,8 @@ public static class SpellParticles {
     private static int Range(Func<int, int> rnd, int lo, int hi) => lo + rnd(hi - lo + 1);
 
     /// <summary>
-    /// The damage spark burst — <c>worldfx_combat_damage_ptcl_burst</c> and its update
-    /// (WORLDFX.C:281-374): 25 sparks from z=250, gravity 6 a frame, one bounce at half speed if
+    /// The damage spark burst — <c>playParticleBurstAtActor</c> and its update
+    /// (playParticleBurstAtActor @0x3075c and vfx_stepParticlesInFrontOfActor @0x30a93): 25 sparks from z=250, gravity 6 a frame, one bounce at half speed if
     /// they land faster than 72, otherwise they die on the ground.
     /// </summary>
     public sealed class SparkBurst {
@@ -61,7 +61,7 @@ public static class SpellParticles {
         }
 
         /// <summary>Each live spark's ground shadow — a 1-px dot in pen 0x18 at z=0 under it
-        /// (<c>worldfx_render_star</c>, WORLDFX.C:209-212).</summary>
+        /// (<c>vfx_drawParticleWithGroundShadow</c>, the original's vfx_drawRingPulseHalf_prePass @0x30384).</summary>
         public IEnumerable<ParticlePoint> Shadows {
             get {
                 for (var i = 0; i < Count; i++) {
@@ -101,8 +101,8 @@ public static class SpellParticles {
     }
 
     /// <summary>
-    /// Motes in polar form around the target — the flux vortex (WORLDFX.C:73-171) and the particle
-    /// blast ring (WORLDFX.C:92-135) share one pool and one draw.
+    /// Motes in polar form around the target — the flux vortex (advanceParticleStep @0x30068 and vfx_playGroundedSparkTrail @0x30280) and the particle
+    /// blast ring (vfx_playActorPoseThenExpandingSparkSweep @0x3015a) share one pool and one draw.
     /// </summary>
     public sealed class Orbit {
         private readonly int[] _radius = new int[Count];
@@ -156,7 +156,7 @@ public static class SpellParticles {
 
         /// <summary>
         /// A "zap" this frame: each drawn mote within 200 has a 1-in-50 chance of striking instead of
-        /// being drawn — the target flashes red and cue 4 plays (WORLDFX.C:196-205).
+        /// being drawn — the target flashes red and cue 4 plays (vfx_drawRingPulseHalf_prePass @0x30384).
         /// </summary>
         public bool RollZap() {
             for (var i = 0; i < Count; i++) {
@@ -169,11 +169,11 @@ public static class SpellParticles {
 
         /// <summary>
         /// The damage the vortex's zaps add this frame — the two overlay passes of
-        /// <c>worldfx_ptcl_overlay_step_back</c> / <c>_render_front</c> (WORLDFX.C:176-245).
+        /// <c>vfx_drawRingPulseHalf_prePass</c> / <c>_render_front</c> (@0x30384 and vfx_drawRingPulseHalf_mainPass @0x3051e).
         /// </summary>
         /// <remarks>
         /// Every drawn mote closer than 200 rolls one in fifty, and a strike adds <c>2 + RND2(4)</c>
-        /// to <c>g_nSnowParticleSeedX</c> (IDA <c>fluxZapDamage</c> @0x3efbc). The back pass takes
+        /// to <c>g_nSnowParticleSeedX</c> (<c>fluxZapDamage</c> @0x3efbc). The back pass takes
         /// the motes whose angle is positive and the front pass those whose angle is negative, so a
         /// mote at angle exactly 0 is in neither and cannot strike.
         /// </remarks>
@@ -220,9 +220,9 @@ public static class SpellParticles {
 
     /// <summary>
     /// Unfortunate Flux's damage: the vortex played to its end, its zaps summed —
-    /// <c>worldfx_flux_vortex_play</c> (WORLDFX.C:137-169) stepping every mote and then rendering,
+    /// <c>vfx_playGroundedSparkTrail</c> (@0x30280) stepping every mote and then rendering,
     /// frame after frame until none is left outside radius 75. <c>Cast_Spell</c>'s post-animation
-    /// case 20 then takes the total as the spell's magnitude (CSPELL.C:1492-1494).
+    /// case 20 then takes the total as the spell's magnitude (Cast_Spell @0x6850c).
     /// </summary>
     public static int FluxZapTotal(Func<int, int> rnd) {
         Orbit vortex = Orbit.Vortex(rnd);
@@ -235,7 +235,7 @@ public static class SpellParticles {
         return total;
     }
 
-    /// <summary>Six fresh twinkles around the body — <c>worldfx_sparkle_burst</c> (WORLDFX.C:36):
+    /// <summary>Six fresh twinkles around the body — <c>vfx_drawTwinklingStarsAtActor</c> (@0x2ff05):
     /// x ±150, y 0..149, z 0..349; one in four is drawn as a "+".</summary>
     public static IEnumerable<(ParticlePoint At, bool Cross)> Sparkles(Func<int, int> rnd) {
         for (var i = 0; i < 6; i++) {
@@ -245,8 +245,8 @@ public static class SpellParticles {
     }
 
     /// <summary>
-    /// One lightning bolt from the actor's chest (z=250) straight up — <c>worldfx_render_flame_at_actor</c>
-    /// (WORLDFX.C:376). The original walks screen pixels in 10 px rises, each ending ±10 px sideways;
+    /// One lightning bolt from the actor's chest (z=250) straight up — <c>vfx_drawCrackleAboveActor</c>
+    /// (vfx_drawCrackleAboveActor @0x30aac). The original walks screen pixels in 10 px rises, each ending ±10 px sideways;
     /// here the rise is expressed as a fraction of the bolt's height so the renderer picks the scale.
     /// </summary>
     /// <returns>Vertices as (sideways offset in screen px, fraction of the way up, 0..1).</returns>
@@ -259,10 +259,10 @@ public static class SpellParticles {
     }
 
     /// <summary>Bolts drawn this frame: 1 + RND2(2) before the sprite and RND2(2) after
-    /// (CACTOR.C:939-945, 1063-1067).</summary>
+    /// (combat_actor_rndr_stat_vfx_pre? @0x5d5ad and combat_actor_render_status_vfx? @0x5d7cc).</summary>
     public static int BoltCount(Func<int, int> rnd) => 1 + rnd(2) + rnd(2);
 
-    /// <summary>The wire box's eight corners (WORLDFX.C:411), ±140 around the tile, 0..400 high.</summary>
+    /// <summary>The wire box's eight corners (vfx_drawCrackleAboveActor @0x30aac), ±140 around the tile, 0..400 high.</summary>
     public static readonly ParticlePoint[] BoxCorners = {
         new(-140, 140, 0), new(140, 140, 0), new(140, 140, 400), new(-140, 140, 400),
         new(-140, -140, 400), new(-140, -140, 0), new(140, -140, 0), new(140, -140, 400),
@@ -274,6 +274,6 @@ public static class SpellParticles {
     };
 
     /// <summary>The box's pen at a given age: it walks 0xD0..0xD6 and the front edges run one
-    /// ahead (WORLDFX.C:442, 461).</summary>
+    /// ahead (vfx_projectBoxCornersAroundActor @0x30bfb and vfx_drawActorBoxEdges_prePass @0x30ca9).</summary>
     public static int BoxColour(int age, bool front) => (age % 7) + (front ? 0xd1 : 0xd0);
 }

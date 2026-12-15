@@ -21,7 +21,7 @@ using System.Text;
 ///   GID: grid/collision data per entity type
 ///   DAT: rendering data — geometry and sprite references
 ///
-/// DAT-section layout on disk (verified against IDA: LoadZoneTableDatTag 0x31503,
+/// DAT-section layout on disk (verified against the original: LoadZoneTableDatTag 0x31503,
 /// RenderWorldItem 0x2a89f, renderShapeDispatcher 0x2a70c, sub_seg027_5D9 0x2a6d9,
 /// computeEntityViewExtent 0x238d7, sub_seg027_2BB 0x2a3bb —
 /// see docs/FileFormats/ZoneTable-DAT.md §1a/§1b/§1c):
@@ -32,10 +32,10 @@ using System.Text;
 ///      Terminated by (0, 0). LoadZoneTableDatTag relocates these in-place.
 ///
 ///   2. Top-level entity (14 bytes) — TableDatInfo:
-///        +0x00 u8  entityFlags       (bit 0x20 EF_UNBOUNDED → no bbox; bit 0x40 EF_DEPTH_SORTED → per-mesh painter's-algorithm sort)
-///        +0x01 u8  entityType
-///        +0x02 u8  drawPriority      (painter's-sort layer; renamed from misnomer terrainType)
-///        +0x03 u8  vertexScale       (shift count for vertex coords + extent)
+///        +0x00 u8 entityFlags       (bit 0x20 EF_UNBOUNDED → no bbox; bit 0x40 EF_DEPTH_SORTED → per-mesh painter's-algorithm sort)
+///        +0x01 u8 entityType
+///        +0x02 u8 drawPriority      (painter's-sort layer; renamed from misnomer terrainType)
+///        +0x03 u8 vertexScale       (shift count for vertex coords + extent)
 ///        +0x04 u16 unknown04         (interaction param? non-zero only on ~20 interactive entities)
 ///        +0x06 u16 unknown06         (interaction param? same)
 ///        +0x08 u16 lodCount
@@ -57,10 +57,10 @@ using System.Text;
 ///        +0x04 u16 meshBaseOffset    (segment-relative)
 ///
 ///   4. Mesh records (14 bytes each, meshCount of them, at MeshBaseOffset; stride 0xE):
-///        +0x00 u8  runtimeFlagsIndex (0xFF = no runtime lookup)
-///        +0x01 u8  sortNormalVertex  (vertex index for depth-sort dot product; 0xFF = skip; only read when EF_DEPTH_SORTED)
-///        +0x02 u8  sortAnchorVertex  (vertex index used as anchor reference; 0xFF = use global default)
-///        +0x03 u8  vertexCount
+///        +0x00 u8 runtimeFlagsIndex (0xFF = no runtime lookup)
+///        +0x01 u8 sortNormalVertex (vertex index for depth-sort dot product; 0xFF = skip; only read when EF_DEPTH_SORTED)
+///        +0x02 u8 sortAnchorVertex (vertex index used as anchor reference; 0xFF = use global default)
+///        +0x03 u8 vertexCount
 ///        +0x04 u16 pVertexArray     (segment-relative)
 ///        +0x06 u16 meshFaceCount
 ///        +0x08 u16 pMeshFaceData    (segment-relative)
@@ -76,7 +76,7 @@ using System.Text;
 /// </summary>
 public class ZoneTableExtractor : ExtractorBase<ZoneTable>
 {
-    // entityFlags bit definitions (verified 2026-04-27 against IDA disasm):
+    // entityFlags bit definitions (verified 2026-04-27 against the original disasm):
     //   0x20 = EF_UNBOUNDED    — when SET, the 12-byte bbox is omitted.
     //   0x40 = EF_DEPTH_SORTED — when SET, cullEntityForRender (0x2a3bb) computes a
     //          per-mesh dot product from MeshRecord.SortNormalVertex / SortAnchorVertex
@@ -87,7 +87,7 @@ public class ZoneTableExtractor : ExtractorBase<ZoneTable>
 
     // Non-square-pixel (1.2) aspect bake. The original 320×200 mode-13h image was shown on a
     // 4:3 CRT, so pixels were 1.2× taller than wide and the 3D renderer applied NO compensation
-    // (one focal constant for X and Y — verified in IDA: projectPoint32/perspectiveDivide32).
+    // (one focal constant for X and Y — verified in the original: projectPoint32/perspectiveDivide32).
     // Vertices were therefore authored to be viewed THROUGH that vertical stretch: a house meant
     // to read as 2:1 was stored as 2.4:1 raw coords. Rendering raw coords on modern square pixels
     // makes everything ~20% too squat, so we bake the 1.2 back into the world-up axis here.
@@ -319,7 +319,7 @@ public class ZoneTableExtractor : ExtractorBase<ZoneTable>
     }
 
     /// <summary>
-    /// Parse the GID section. Layout (verified 2026-04-29 against IDA: LoadZoneTableGidTag
+    /// Parse the GID section. Layout (verified 2026-04-29 against the original: LoadZoneTableGidTag
     /// 0x29ac9, sub_seg026_92/108/228/419/59D — see docs/FileFormats/ZoneTable-DAT.md §0b):
     ///
     ///   1. Pointer table — same encoding as DAT: numItems × 4 bytes (lower:u16, upper:u16).

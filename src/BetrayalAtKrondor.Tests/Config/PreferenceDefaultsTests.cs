@@ -43,7 +43,7 @@ public class PreferenceDefaultsTests {
     [Fact]
     public void TheStepPresetPicksBothTheDistanceAndTheClockRate() {
         // MOVEMENT.DAT: StepDistances[3] then TurnAngles[3] then SecondsPerStep[3], and
-        // WORLDMOV.C indexes the FIRST and THIRD with step_speed. The two move TOGETHER: every
+        // the original game indexes the FIRST and THIRD with step_speed. The two move TOGETHER: every
         // preset is 6.667 units per game-second (400/60, 800/120, 1600/240), so the preset sets
         // the GRANULARITY of a press and not the party's speed, and a journey costs the same game
         // time at any setting. Asserted here because the tempting reading — "bigger step, so time

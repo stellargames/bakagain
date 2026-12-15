@@ -23,7 +23,7 @@ public class MonsterActionPatternsTests {
 
     [Fact]
     public void EveryRowIsAPermutationOfTheEightSlots() {
-        // A transcription slip from the IDA bytes almost always breaks this — it duplicates one
+        // A transcription slip from the original's bytes almost always breaks this — it duplicates one
         // slot and drops another — which is what makes it worth asserting over the raw values.
         int[] all = Enumerable.Range(1, MonsterActionPatterns.SlotCount).ToArray();
         foreach (int pattern in Patterns) {
@@ -92,7 +92,7 @@ public class MonsterActionPatternsTests {
 
     [Fact]
     public void ThePatternTwoRowsDecodeToTheShippedWalks() {
-        // Shooters start at attempt 1: 8, 3, 7, 4, 5, 6, 1 (CBTAITRN.C:331 reads the table from index 1).
+        // Shooters start at attempt 1: 8, 3, 7, 4, 5, 6, 1 (monster_chooseCrossbowAction @0x6660c reads the table from index 1).
         var shooter = new List<MonsterActionPatterns.Slot>();
         for (int a = MonsterActionPatterns.CrossbowFirstAttempt; a < MonsterActionPatterns.SlotCount; a++) {
             shooter.Add(MonsterActionPatterns.CrossbowSlot(MonsterActionPatterns.CrossbowSlotFor(2, a)));

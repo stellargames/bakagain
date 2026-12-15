@@ -3,8 +3,8 @@ namespace GameData.Resources.Spells;
 using System.Collections.Generic;
 
 /// <summary>
-/// The casting ring's shape and its hit-testing — <c>cspell_hotspot_cursor_in_range</c> and
-/// <c>cspell_hotspot_hittest_at_cursor</c> (<c>SRC/COMBAT/SPELL/CSPELL.C</c>).
+/// The casting ring's shape and its hit-testing — <c>UI_GetRingPositionAtMouse</c> and
+/// <c>UI_GetSymbolAtMouse</c>.
 ///
 /// <para>Positions come from <c>RING.DAT</c>; this is only the arithmetic over them.</para>
 /// </summary>
@@ -100,7 +100,7 @@ public static class CastRingLayout {
     public const int SliderHoverIcon = 5;
 
     // ---------------------------------------------------------------- the slider's opening sweep
-    // cspell_select_power, CSPELL.C:2041-2052: before the slider takes input, one frame per step.
+    // UI_SelectSpellCost, @0x69718: before the slider takes input, one frame per step.
 
     /// <summary>Frames in the opening sweep: 29 for the ring turning over, then one per power up
     /// to the top of the band.</summary>
@@ -148,13 +148,13 @@ public static class CastRingLayout {
     /// <param name="maximumPower">The highest power this caster can afford — the band's high end.</param>
     /// <remarks>
     /// <b>Corrected 2026-10-03 (TASK-755): the band does not follow the cursor.</b> Every pass of the
-    /// selection loop redraws <c>baseCost - 1 .. maxPower</c> (end exclusive, CSPELL.C:2051-2054); only
+    /// selection loop redraws <c>baseCost - 1 .. maxPower</c> (end exclusive, the original's UI_SelectSpellCost @0x69718); only
     /// the intro animation (2045-2050) grows it, and the cursor adds just the one hover icon on top.
     /// </remarks>
     public static bool IsInAffordableBand(int position, int minimumPower, int maximumPower) =>
         position >= minimumPower - 1 && position < maximumPower;
 
-    /// <summary>The band pass marks its fifths: <c>cspell_draw_spr_path_5th_off(1, ..., 1)</c>.</summary>
+    /// <summary>The band pass marks its fifths: <c>UI_drawCastRingIcons(1, ..., 1)</c>.</summary>
     public const bool BandMarksAnchors = true;
 
     /// <summary>Whether a ring position is one of the six category anchors.</summary>

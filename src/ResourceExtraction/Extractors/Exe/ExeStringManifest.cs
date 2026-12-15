@@ -63,7 +63,7 @@ public static class ExeStringManifest {
     private static ExeStringTableEntry E(string name, string text) => new ExeStringTableEntry(name, text);
 
     public static IReadOnlyList<ExeStringTable> Tables { get; } = new List<ExeStringTable> {
-        // 0x37880 in the IDA database, stride 23, SEVEN entries — not six starting at "Plagued".
+        // 0x37880 in the original, stride 23, SEVEN entries — not six starting at "Plagued".
         //
         // This was wrong until task-73. The table was declared anchored on "Plagued" (0x37897),
         // which silently dropped index 0 and shifted every remaining key one place off the
@@ -147,8 +147,8 @@ public static class ExeStringManifest {
         // "From:"/"Cost:" sit between the teleport-cost singleton (money.teleport_cost, "%d
         // sovereigns") and the money wordings in the baseline, so grouped with the teleport UI
         // rather than a bare "item" label. "To:" (UI_teleportation @0x4ee7e) draws between them,
-        // the destination counterpart to "From:" — only found once IDA's string-window minlen
-        // was lowered to 2 (default 5 hides it, same as "Left" below).
+        // the destination counterpart to "From:" — only found once the string search
+        // went down to two characters (a minimum of 5 hides it, same as "Left" below).
         new ExeStringSingle { Key = "base:uistring:money.teleport_from_label", Text = "From:", Occurrence = 0 },
         new ExeStringSingle { Key = "base:uistring:money.teleport_to_label", Text = "To:", Occurrence = 0 },
         new ExeStringSingle { Key = "base:uistring:money.teleport_cost_label", Text = "Cost:", Occurrence = 0 },
@@ -164,7 +164,7 @@ public static class ExeStringManifest {
         // readout used elsewhere (e.g. the More Info panel), not part of the item block above or
         // below despite sitting between them in the string pool. "N/A" is the fallback when the
         // actor has no value for the attribute; "of" is the separator in a "<current> of <max>"
-        // reading. Both only found once IDA's string-window minlen was lowered to 2.
+        // reading. Both only found once the string search went down to two characters.
         new ExeStringSingle { Key = "base:uistring:attribute.value_unavailable", Text = "N/A", Occurrence = 0 },
         new ExeStringSingle { Key = "base:uistring:attribute.current_of_max_separator", Text = "of", Occurrence = 0 },
 
@@ -220,7 +220,7 @@ public static class ExeStringManifest {
         // ItemStatsText.ActiveMods appends SIX words (Poisoned, Frosted, Flaming, Steelfired,
         // Enhanced×2). The bless format has FOUR %s against THREE tiers.
         //
-        // RESOLVED, task-74 (INVINSP.C:288 and :297): the extra %s is a LEADING "None"-or-empty
+        // RESOLVED, task-74 (UI_showItemStats @0x5a1da): the extra %s is a LEADING "None"-or-empty
         // sentinel, not a missing word —
         //     sprintf(buf, "%s%s%s%s%s%s%s", (flags & 0x1f80) ? "" : "None", <the six words>)
         //     sprintf(buf, "%s%s%s%s",       (flags & 0xe000) ? "" : "None", <the three tiers>)
@@ -233,7 +233,7 @@ public static class ExeStringManifest {
         // word they join (the mods, the tiers, "None") is separately keyed — so formatting through
         // them would buy nothing and would only re-import the sentinel trick.
         new ExeStringSingle { Key = "base:uistring:itemstats.active_mods_value_format", Text = "%s%s%s%s%s%s%s", Occurrence = 0 },
-        // Fallback text when none of the mod flags below are set. Only found once IDA's
+        // Fallback text when none of the mod flags below are set. Only found once the string search
         // string-window minlen was lowered to 2.
         new ExeStringSingle { Key = "base:uistring:itemstats.active_mods_none", Text = "None", Occurrence = 0 },
         new ExeStringSingle { Key = "base:uistring:itemstats.mod_poisoned", Text = "Poisoned ", Occurrence = 0 },
@@ -250,7 +250,7 @@ public static class ExeStringManifest {
         new ExeStringSingle { Key = "base:uistring:itemstats.bless_type_value_format", Text = "%s%s%s%s", Occurrence = 0 },
         // Fallback text when none of the blessed-tier flags below are set. Same literal as
         // itemstats.active_mods_none above but a distinct call site, hence occurrence 1. Only
-        // found once IDA's string-window minlen was lowered to 2.
+        // found once the string search went down to two characters.
         new ExeStringSingle { Key = "base:uistring:itemstats.bless_type_none", Text = "None", Occurrence = 1 },
         new ExeStringSingle { Key = "base:uistring:itemstats.bless_tier_1", Text = "#1 (+5%)", Occurrence = 0 },
         new ExeStringSingle { Key = "base:uistring:itemstats.bless_tier_2", Text = "#2 (+10%)", Occurrence = 0 },
@@ -258,7 +258,7 @@ public static class ExeStringManifest {
         // Racial line.
         new ExeStringSingle { Key = "base:uistring:itemstats.racial_mod_label", Text = "Racial Mod:", Occurrence = 0 },
         new ExeStringSingle { Key = "base:uistring:itemstats.race_tsurani", Text = "Tsurani", Occurrence = 0 },
-        // Only found once IDA's string-window minlen was lowered to 2 — "Elf" is 3 characters.
+        // Only found once the string search went down to two characters — "Elf" is 3 characters.
         new ExeStringSingle { Key = "base:uistring:itemstats.race_elf", Text = "Elf", Occurrence = 0 },
         new ExeStringSingle { Key = "base:uistring:itemstats.race_dwarf", Text = "Dwarf", Occurrence = 0 },
         new ExeStringSingle { Key = "base:uistring:itemstats.race_human", Text = "Human", Occurrence = 0 },
@@ -280,7 +280,7 @@ public static class ExeStringManifest {
         // drawFloatingCombatNumber (0x5d6dd): replaces the numeric damage readout with this
         // literal when an attack misses. Sits between the item-inspect block and the world
         // messages below in the string pool despite being combat feedback, not item or world
-        // text. Only found once IDA's string-window minlen was lowered to 2.
+        // text. Only found once the string search went down to two characters.
         new ExeStringSingle { Key = "base:uistring:combat.miss_indicator", Text = "miss", Occurrence = 0 },
 
         // World interaction messages.
@@ -319,10 +319,10 @@ public static class ExeStringManifest {
         new ExeStringSingle { Key = "base:uistring:combat.assess_defense_label", Text = "Defense:", Occurrence = 0 },
 
         // Two back-to-back "Choose a target" / "Accuracy:" / "Damage:" blocks — the SPELL target
-        // panel (combat_arena_draw_tgt_info_hud, COMBAT.C:1117-1140) followed by the ranged
-        // (crossbow) one (combat_arena_draw_tgt_info_panel, :1187-1230), the latter immediately
+        // panel (combat_arena_draw_tgt_info_hud, @0x60a71) followed by the ranged
+        // (crossbow) one (combat_arena_draw_tgt_info_panel), the latter immediately
         // followed by "quarrels remaining". The melee panel prints "Damage"/"Accuracy" without
-        // colons (:1276, :1298), so the first block was never melee's. The "_melee" keys are a
+        // colons, so the first block was never melee's. The "_melee" keys are a
         // misnomer kept for key stability: they ARE the spell panel's strings (SpellTargetPanel).
         new ExeStringSingle { Key = "base:uistring:combat.choose_target_melee", Text = "Choose a target", Occurrence = 0 },
         new ExeStringSingle { Key = "base:uistring:combat.accuracy_label_melee", Text = "Accuracy:", Occurrence = 2 },
@@ -336,9 +336,9 @@ public static class ExeStringManifest {
         // site — distinct from the stat-panel labels above), plus bare "Damage"/"Accuracy"
         // (no colon, so not duplicates of the labels above) and a "Left"/"Right" [-hand] column
         // pair, both pushed back-to-back in the same function (sub_ovr168_1C03 @0x60ec3).
-        // "Left" was previously believed not to exist anywhere in the exe — that was wrong: IDA's
-        // string-window default (minlen 5) was hiding it (4 characters). Found once the minlen
-        // was lowered to 2.
+        // "Left" was previously believed not to exist anywhere in the exe — that was wrong: a string
+        // search with a minimum length of 5 was hiding it (4 characters). Found once the minimum
+        // went down to 2.
         new ExeStringSingle { Key = "base:uistring:combat.weapon_table_thrust", Text = "Thrust", Occurrence = 1 },
         new ExeStringSingle { Key = "base:uistring:combat.weapon_table_swing", Text = "Swing", Occurrence = 1 },
         new ExeStringSingle { Key = "base:uistring:combat.weapon_table_damage", Text = "Damage", Occurrence = 0 },
@@ -378,7 +378,7 @@ public static class ExeStringManifest {
         // save's entry in the Save/Load list — player-visible text that happens to travel through
         // a file rather than straight to a renderer. Not reported by the generator at all: the
         // function's only text route is j_dialog_Show (0x38810), a far-jump thunk whose callees
-        // IDA does not resolve, so nothing connects it to the hand-listed draw primitives. Keyed
+        // the disassembly does not resolve, so nothing connects it to the hand-listed draw primitives. Keyed
         // by hand and documented under the baseline's "Residual limits".
         new ExeStringSingle { Key = "base:uistring:savegame.bookmark_name", Text = "Copied Bookmark", Occurrence = 0 },
     };

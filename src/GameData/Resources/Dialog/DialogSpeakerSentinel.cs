@@ -9,9 +9,9 @@ using System.Collections.Generic;
 /// <remarks>
 /// <b>255 does not mean "nobody".</b> <c>ExecuteDialog</c> rewrites <c>record-&gt;wSpeaker_id</c> at
 /// the top of its record loop, before anything is drawn and before the name is looked up
-/// (canassa DIALOG.C:882-897):
+/// (ExecuteDialog @0x494bb):
 /// <code>
-/// if (id == 0xfe) id = gstate_event_read(0x7535) + 1;   /* the chapter's speaker */
+/// if (id == 0xfe) id = GetGlobalValue(0x7535) + 1;   /* the chapter's speaker */
 /// if (id == 0xff)      id = partySpeaker;
 /// else if (id == 0xfd) id = npcSpeaker;
 /// else if (id >= 0xf0) { ...combat speaker slots... }
@@ -25,11 +25,11 @@ using System.Collections.Generic;
 /// <para><b>The two latches are why this is an object and not a function.</b> A record naming a
 /// party member (1..6) or an NPC does not merely draw that speaker, it becomes the answer for every
 /// later 0xff / 0xfd in the same conversation. <see cref="Begin"/> starts a conversation, matching
-/// <c>partySpeaker = gstate_event_read(0x7535) + 1; npcSpeaker = 0;</c> at DIALOG.C:834.</para>
+/// <c>partySpeaker = GetGlobalValue(0x7535) + 1; npcSpeaker = 0;</c> at the original's ExecuteDialog @0x494bb.</para>
 ///
 /// <para><b>Sentinel use in the shipped data</b>, over all 8203 entries of the 32 DDX files:
 /// 0xff 221 times, 0xfe 15, 0xfd once, and 0xf0..0xf5 192 times. All four are resolved here.
-/// The last family indexes the six text-variable slots — <c>g_speaker_kinds</c> (DIALOG.C:68), which
+/// The last family indexes the six text-variable slots — <c>g_speaker_kinds</c>, which
 /// this port already models as <see cref="DialogSlotTable.Kinds"/>. An earlier note here said the
 /// port had no equivalent of that table; it was written after grepping a GUESSED type name instead
 /// of the concept, and the table had been there the whole time.</para>
@@ -59,7 +59,7 @@ public sealed class DialogSpeakerSentinel {
     /// <summary>
     /// Set by the last <see cref="Resolve"/> when — and only when — a combat slot named a party
     /// member: the original writes <c>g_gameState.nEvtArgActor0</c> in that one arm of the ladder
-    /// and nowhere else in it (DIALOG.C:888). Null otherwise, so a caller can mirror the write
+    /// and nowhere else in it (ExecuteDialog @0x494bb). Null otherwise, so a caller can mirror the write
     /// without guessing which records should make it.
     /// </summary>
     public int? NewPrimaryActor { get; private set; }
@@ -112,7 +112,7 @@ public sealed class DialogSpeakerSentinel {
 
         if (IsCombatSpeakerSlot(id)) {
             // *** 0xf0+n IS "whoever slot n holds", and it LATCHES like a literal id. ***
-            // DIALOG.C:886-890 reads g_speaker_kinds[n], makes it the primary actor, and assigns
+            // The original's ExecuteDialog @0x494bb reads g_speaker_kinds[n], makes it the primary actor, and assigns
             // kind+1 to BOTH wSpeaker_id and partySpeaker — so a later 0xff in the same
             // conversation follows the combatant this record named.
             int slot = id - FirstCombatSpeakerSlot;
@@ -137,7 +137,7 @@ public sealed class DialogSpeakerSentinel {
 
         if (id > 0 && id <= LastPartyActorNumber) {
             PartySpeaker = id;
-            // *** A LITERAL PARTY SPEAKER MOVES THE PRIMARY ACTOR TOO. *** DIALOG.C:895-897 is
+            // *** A LITERAL PARTY SPEAKER MOVES THE PRIMARY ACTOR TOO. *** The original's ExecuteDialog @0x494bb is
             // `partySpeaker = wSpeaker_id; nEvtArgActor0 = partySpeaker - 1;`, so a later bare '@'
             // names whoever last spoke — "Locklear motioned up the road" makes the mender's "@
             // rummaged around" say Locklear (TASK-493). 0xfe reaches this branch too, as it does there.

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 /// <summary>
 /// The props of a trap arena rising out of the ground as the fight opens —
-/// <c>combat_arena_burn_terr_cutsc</c> (canassa COMBAT.C:718).
+/// <c>combat_arena_burn_terr_cutsc?</c> (@0x601fd).
 /// </summary>
 /// <remarks>
 /// <b>Every prop rises on its own clock.</b> The duration is rolled PER TILE, uniform in
@@ -17,7 +17,7 @@ using System.Collections.Generic;
 /// visibly wrong in that very encounter, which has four of them.
 ///
 /// <para><b>It plays for a puzzle arena, not for every fight.</b> The gate is
-/// <c>combatgrid_any_terrain_6</c> — literally "does any tile have terrain 6" — and terrain 6 is the
+/// <c>CombatGridHasExit</c> — literally "does any tile have terrain 6" — and terrain 6 is the
 /// puzzle's exit. See <see cref="PlaysFor"/>.</para>
 ///
 /// <para><b>The terrain must be put back.</b> Painting the effect overwrites the cell's kind, and
@@ -34,12 +34,12 @@ public sealed class TrapPropEmergence {
     /// <summary>Shortest a prop can take to surface — <c>RNDR(0x190, 0x2bb)</c>'s low bound.</summary>
     public const int MinimumDuration = 0x190;
 
-    /// <summary>Longest — and inclusive, because <c>RNDR</c> is (RAND.H:33).</summary>
+    /// <summary>Longest — and inclusive, because <c>RNDR</c> is.</summary>
     public const int MaximumDuration = 0x2bb;
 
     /// <summary>
     /// Effect ticks the cutscene runs per rendered frame — its inner
-    /// <c>for (i = 0; i &lt; 15; i++) cspell_tick_damage_terrain()</c>.
+    /// <c>for (i = 0; i &lt; 15; i++) tickTerrainEffectsAndDamageOccupants()</c>.
     /// </summary>
     public const int TicksPerFrame = 15;
 
@@ -77,9 +77,9 @@ public sealed class TrapPropEmergence {
     /// Whether an element id names one of the props that rises.
     /// </summary>
     /// <remarks>
-    /// <b>The original's predicate for this is called <c>combatgrid_is_combatant_type</c></b>
-    /// (CMBTGRID.C:1100) and selects {7, 8, 9, 10, 0xb, 0x28} — the crystals, diamonds, cannon and
-    /// wreck. It is a PROP test whatever its name says, which is the sort of thing canassa's names
+    /// <b>The original's predicate for this is called <c>IsValidTrapElementType</c></b>
+    /// (IsValidTrapElementType @0x2f305) and selects {7, 8, 9, 10, 0xb, 0x28} — the crystals, diamonds, cannon and
+    /// wreck. It is a PROP test whatever its name says, which is the sort of thing the old names
     /// do; the set is what carries over, not the word.
     /// </remarks>
     public static bool Rises(int elementId) =>
@@ -152,7 +152,7 @@ public sealed class TrapPropEmergence {
         }
 
         // Each prop whose timer has run out gets its own ground back on this frame, not when the
-        // last one is up (COMBAT.C:756-772, trap audit #10): until then its tile read as the
+        // last one is up (combat_arena_burn_terr_cutsc? @0x601fd, trap audit #10): until then its tile read as the
         // timer's revert kind, so a risen blaster was not yet a blaster.
         foreach ((int x, int y, CombatTerrain terrain) in _restore) {
             if ((int)grid.TerrainAt(x, y) != RisingKind && grid.TerrainAt(x, y) != terrain) {
@@ -178,7 +178,7 @@ public sealed class TrapPropEmergence {
 
     /// <summary>
     /// The kind a cell is drawn as: while its prop rises, the saved kind it will get back (the
-    /// original's combat_arena_anim_tbl_lookup_2d, CACTOR.C:1283-1286), so a rising cannon already
+    /// original's combat_arena_anim_tbl_lookup_2d, the original's combat_actor_grid_rndr_tile_feat? @0x5dc7a), so a rising cannon already
     /// points its way; otherwise the cell's own kind.
     /// </summary>
     public CombatTerrain TerrainUnder(CombatGrid grid, int x, int y) {

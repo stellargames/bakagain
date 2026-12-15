@@ -2,7 +2,7 @@ namespace GameData.Resources.Character;
 
 /// <summary>
 /// Where the character sheet puts things — the panel, its two columns and the condition list.
-/// Faithful port of <c>charscreen_info_draw</c> @0x580fe (ovr160, CHARSCRN.C).
+/// Faithful port of <c>UI_attributes_screen</c> @0x580fe (ovr160).
 /// </summary>
 /// <remarks>
 /// <b>The sheet has two sizes and the caller picks.</b> The compact form is portrait, ratings panel
@@ -19,7 +19,7 @@ public static class CharacterSheetLayout {
     /// <b>The screen fades in, and does NOT fade out.</b>
     /// </summary>
     /// <remarks>
-    /// <c>charscreen_info_loop</c> fades the OUTGOING screen to black on entry, blacks the frame,
+    /// <c>charScreen_runInfoLoop</c> fades the OUTGOING screen to black on entry, blacks the frame,
     /// loads INVENTOR.PAL at zero intensity, draws the sheet under it, and fades up on the first
     /// draw only. Leaving does none of that: the loop ends, the saved palette is put back and the
     /// caller redraws. A port that pairs the fade-in with a matching fade-out on close adds a
@@ -33,7 +33,7 @@ public static class CharacterSheetLayout {
     /// How long the fade takes: <b>eight frames</b>.
     /// </summary>
     /// <remarks>
-    /// <c>palette_fade_out(0, 0x100, 8, 1)</c> walks the palette intensity from 63 down by 8 a step
+    /// <c>fadeOut(0, 0x100, 8, 1)</c> walks the palette intensity from 63 down by 8 a step
     /// — 63, 55, 47, 39, 31, 23, 15, 7 — presenting a frame at each, and the fade in mirrors it. So
     /// it is counted in FRAMES, not seconds, and it is far snappier than a typical UI fade: eight
     /// frames is about a seventh of a second, where the full-map screen's own fade is half a second.
@@ -105,11 +105,11 @@ public static class CharacterSheetLayout {
     /// vines.
     /// </summary>
     /// <remarks>
-    /// <c>charscreen_info_draw</c> opens with <c>gfx_present_dispatch(0, 0, 320, 200)</c> from page 1
-    /// to page 2 (<c>CHARSCRN.C:199-201</c>): a full-frame copy of whatever page 1 holds, and every
+    /// <c>UI_attributes_screen</c> opens with <c>gfx_present_dispatch(0, 0, 320, 200)</c> from page 1
+    /// to page 2 (<c>UI_attributes_screen</c> @0x580fe): a full-frame copy of whatever page 1 holds, and every
     /// caller leaves <c>DIALOG.SCR</c> there — the info screen loads it itself (<c>:274</c>), the
     /// temple healer inherits it from the priest's dialog. It is not the quote's styled box: the two
-    /// <c>dialog_render_text_with_tokens</c> calls after the sheet are the text's shadow and face.
+    /// <c>RenderDialogText</c> calls after the sheet are the text's shadow and face.
     /// </remarks>
     public const string Parchment = Resources.Dialog.DialogBackdrop.Resource;
 
@@ -146,8 +146,8 @@ public static class CharacterSheetLayout {
     public const bool PortraitIsAlternate = true;
 
     /// <summary>
-    /// The palette the sheet installs for itself — <c>CHARSCRN.C:281</c>,
-    /// <c>chunk_load_into_slot("INVENTOR.PAL")</c>.
+    /// The palette the sheet installs for itself — the original's <c>charScreen_runInfoLoop</c> @0x58378,
+    /// <c>resourceLoadPalette("INVENTOR.PAL")</c>.
     /// </summary>
     /// <remarks>
     /// It is not only the pens' palette. The portrait's surround is painted from it too, because an

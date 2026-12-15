@@ -8,7 +8,7 @@ using GameData.Resources.Layout;
 /// <remarks>
 /// <b>The panels differ only in what they put on the parchment</b> — the parchment, the pen and the
 /// placement are the same for all three (<c>combat_arena_draw_tgt_info_panel</c>,
-/// <c>combat_arena_hud_melee_panel</c>, <c>combat_actor_draw_stats_panel</c>). Expressing the
+/// <c>combat_arena_hud_melee_panel</c>, <c>UI_show_healthStaminaSpeedStrength</c>). Expressing the
 /// content as positioned lines keeps the view free of any per-panel knowledge, so a new panel is a
 /// model rather than a second renderer.
 /// </remarks>
@@ -45,7 +45,7 @@ public readonly struct HudPanelLine {
 }
 
 /// <summary>
-/// How a line is placed against its x — the original's <c>font_draw_text_ds</c> conventions.
+/// How a line is placed against its x — the original's <c>displayText</c> conventions.
 /// </summary>
 /// <remarks>
 /// <b>Right alignment is a real case, not a convenience.</b> The melee panel's swing column is

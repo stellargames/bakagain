@@ -7,7 +7,7 @@ using GameData.Resources.Object;
 using Xunit;
 
 /// <summary>
-/// Drinking a stat potion — <c>ITEMUSE.C:302-329</c>, effect category 0x12 (TASK-262).
+/// Drinking a stat potion — the original's <c>Use_Item</c> @0x58cbd, effect category 0x12 (TASK-262).
 /// </summary>
 /// <remarks>
 /// The five shipped potions are the whole of this category, and every one of them did nothing at
@@ -45,8 +45,8 @@ public class PotionModifierTests {
     [Fact]
     public void APotionFillsASlotFromFieldsNamedForSomethingElse() {
         // *** THREE OF THE FOUR RECORD WORDS ARE READ FOR A DIFFERENT PURPOSE HERE. *** EffectArgA
-        // is the FLAGS word, EffectArgB the STAT MASK, UseEffectAmount (canassa's
-        // wEffect_chance_pct) the VALUE rather than a percentage, and EffectDurationHours (its
+        // is the FLAGS word, EffectArgB the STAT MASK, UseEffectAmount
+        // the VALUE rather than a percentage, and EffectDurationHours (its
         // wEffect_stat_value) the DURATION rather than a stat. Reading them by their names puts a
         // chance where the value belongs.
         (RuntimeContainer pack, ItemUseContext ctx, ActorStatModifiers.Slot[] slots) = Drinker();
@@ -110,7 +110,7 @@ public class PotionModifierTests {
 
     [Fact]
     public void InAFight_ALapsedCombatOnlyModifierDoesNotBlockADrinkEither() {
-        // STAT.C:33-36 expires a combat-only slot only while g_wInCombatMode, and the potion's sweep
+        // The original's stat_applyModifierToValue @0x42ea0 expires a combat-only slot only while g_wInCombatMode, and the potion's sweep
         // runs in the mode the screen was opened in (TASK-1226 D10).
         (RuntimeContainer pack, ItemUseContext ctx, ActorStatModifiers.Slot[] slots) =
             Drinker(gameTime: 100000);

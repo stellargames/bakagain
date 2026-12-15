@@ -7,7 +7,7 @@ using GameData.Resources.Object;
 using System.Collections.Generic;
 using Xunit;
 
-/// <summary>Lighting a carried light — ITEMUSE.C:356 — and its burn-down, ITEMUSE.C:593.</summary>
+/// <summary>Lighting a carried light — the original's Use_Item @0x58cbd — and its burn-down, the original's DecreaseAllLitItems @0x59b4b.</summary>
 public class ItemLightTests {
     private const byte Torch = (byte)InventoryConsume.TorchObjectId;
     private const byte Ring = (byte)ItemLight.RingOfPrandurObjectId;
@@ -64,7 +64,7 @@ public class ItemLightTests {
 
     [Fact]
     public void ATorchInTheNaphthaCavernsExplodes_AndInAFightIsPutAway() {
-        // ITEMUSE.C:370-376: chapter 4, zone 11. Neither lights the torch nor spends it.
+        // The original's Use_Item @0x58cbd: chapter 4, zone 11. Neither lights the torch nor spends it.
         var clock = new Clock();
         RuntimeContainer pack = Pack(Torch, 2, lit: false);
         ItemUseContext context = Context(clock);
@@ -97,7 +97,7 @@ public class ItemLightTests {
 
         ItemUseResult result = InventoryUse.Use(pack, 0, InventoryUse.NoTarget, Objects(), Context(clock));
 
-        Assert.Equal(ItemUseOutcome.Returned, result.Outcome); // ITEMUSE.C:358-367 returns before the tail: silent
+        Assert.Equal(ItemUseOutcome.Returned, result.Outcome); // The original's Use_Item @0x58cbd returns before the tail: silent
         Assert.Equal(1, clock.Extinguished);
     }
 
@@ -123,7 +123,7 @@ public class ItemLightTests {
 
     [Fact]
     public void TheLastTorchBurnsAway_AndTheLastItemTakesItsPlace() {
-        // cmbinv_actor_inv_remove_item swaps the last item in (CMBINV.C:735-743; TASK-1226 D5).
+        // RemoveItemFromContainer swaps the last item in (@0x554ef; TASK-1226 D5).
         var pack = new RuntimeContainer();
         pack.Items.Add(new RuntimeItem(Torch, 1, (ushort)ItemFlags.Lit));
         pack.Items.Add(new RuntimeItem(10, 0, 0));

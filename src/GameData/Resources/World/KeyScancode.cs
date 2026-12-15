@@ -2,7 +2,7 @@ namespace GameData.Resources.World;
 
 /// <summary>
 /// The DOS (set 1) scancode of a letter or digit key. A REQ page's action ids ARE scancodes, and
-/// <c>menupage_run</c> presses the entry whose id equals the key's scancode (MENUPAGE.C:346-366) —
+/// <c>menu_pollInput</c> presses the entry whose id equals the key's scancode (@0x2c704) —
 /// see <see cref="TravelHotkeys"/> for how that reads on the travel HUD.
 /// </summary>
 public static class KeyScancode {

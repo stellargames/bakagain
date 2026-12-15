@@ -29,13 +29,13 @@ public static class UiTemplates {
     /// <summary>"Cancel" — the party picker's last row; no EXE entry carries it alone.</summary>
     public const string PartyPickerCancel = "port:template:party_picker_cancel";
 
-    /// <summary>"GoodBye" — the ask-about menu's farewell, a literal in ASKABOUT.C:310.</summary>
+    /// <summary>"GoodBye" — the ask-about menu's farewell, a literal in the original's BuildKeywordMenu @0x4ae91.</summary>
     public const string Farewell = "port:template:farewell";
 
     /// <summary>"OK" — the button of a dialog record with no branches.</summary>
     public const string Ok = "port:template:ok";
 
-    /// <summary>"Give: <c>{n}</c>", with " (All)" at the maximum — INVINSP.C:90-98, from the
+    /// <summary>"Give: <c>{n}</c>", with " (All)" at the maximum — the original's quantityPickerDialog @0x59ea1, from the
     /// EXE's own pieces. <c>{max}</c> is <c>yes</c> or <c>no</c>.</summary>
     public const string QuantityGive = "port:template:quantity_give";
 
@@ -452,7 +452,7 @@ public static class UiTemplates {
     }
 
     /// <summary>"<c>{using}</c>, <c>{state}</c>" — an item's status line when it is both in use and
-    /// broken or repairable; INVINSP.C:377-383 strcat's the ", " (TASK-775).</summary>
+    /// broken or repairable; the original's UI_showItem @0x5a778 strcat's the ", " (TASK-775).</summary>
     public const string ItemUsingAndState = "port:template:item_using_and_state";
 
     /// <summary>CHEAT CENTRAL's subtitle.</summary>
@@ -713,7 +713,7 @@ public static class UiTemplates {
         (HudTurnHint, _ => "tap a foe or a square"),
         (HudCurrentOfMax, _ => "{current}/{max}"),
         (HudCurrentBase, _ => "{current} ({base})"),
-        // The two base damages, labelled as the original's inspect labels them (INVINSP.C:248-251,
+        // The two base damages, labelled as the original's inspect labels them (UI_showItemStats @0x5a1da,
         // "%d+Strength" under Thrust and under Swing): "Dmg -7/3" read as a range. Short enough for the
         // desktop card's line; the hit chance is the forecast's. Written Strength-first with the sum
         // ("Str−7 = 5"), which the owner found clearer than "-7+Str" (2026-11-01); {thrust} and {swing}

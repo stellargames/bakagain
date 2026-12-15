@@ -4,10 +4,10 @@ using System.Collections.Generic;
 
 /// <summary>
 /// The creature types a zone offers in a given chapter — <c>Z##SHP.DAT</c>, read by
-/// <c>rgnenc_load_zone_shape_index</c> (<c>SRC/GAME/ENC/RGNENC.C</c>).
+/// <c>resource_load_ZxxSHP_DAT</c>.
 ///
 /// <para><b>What the file really is: an animation-residency list.</b> The loader's only action is to
-/// call <c>combat_actor_bnames_load_cached</c> on each entry, and the zone teardown releases the
+/// call <c>PrepareCreatureBitmap</c> on each entry, and the zone teardown releases the
 /// same four — so the table names <i>which monster art stays loaded</i> for this zone and chapter,
 /// not which monsters the game may spawn. The two coincide because a roaming encounter can only show
 /// a creature whose art is resident, which is why it reads as a spawn roster.</para>

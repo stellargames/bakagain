@@ -4,7 +4,7 @@ using GameData.Resources.Audio;
 using Xunit;
 
 /// <summary>
-/// audio_music_play. The sentinels are the part a port gets wrong: -999 asks, -1 silences, and
+/// audio_song_sub_1505A. The sentinels are the part a port gets wrong: -999 asks, -1 silences, and
 /// re-requesting what is already playing deliberately does nothing.
 /// </summary>
 public class MusicPlaybackTests {

@@ -3,19 +3,19 @@ namespace GameData.Resources.Combat;
 using System.Collections.Generic;
 
 /// <summary>
-/// Using an item during a fight — <c>combat_arena_resume_dispatch</c> (COMBAT.C:1762).
+/// Using an item during a fight — <c>combat_arena_resume_dispatch</c> (@0x61b6c).
 /// </summary>
 /// <remarks>
 /// <b>The command id IS the object id.</b> The routine's <c>switch</c> arms are 0x02, 0x04, 0x09,
 /// 0x0b, 0x0c, 0x0d, 0x0f, 0x32, 0x33 and 0x34, and its shared tail calls
-/// <c>itemtbl_inv_consume_one_by_kind(inventory, command_id)</c> — the same value. So this is not a
+/// <c>inventory_consumeOneOfKind(inventory, command_id)</c> — the same value. So this is not a
 /// menu-action table that happens to line up with items; it is ten object ids dispatched directly.
 ///
 /// <para><b>Two arms deliberately fall out BEFORE the shared tail and so consume nothing</b>: the
 /// Lightning Staff underground, and the Idol of Lassur in chapter 8. Reading the tail as
 /// unconditional would silently eat an item on both.</para>
 ///
-/// <para><b>The flag <c>g_bStormAmplify</c> is not a storm.</b> canassa's name says weather; the
+/// <para><b>The flag <c>g_bStormAmplify</c> is not a storm.</b> the old name says weather; the
 /// routine sets it on <c>case 0x0d</c>, immediately after the cast menu returns, and 0x0d is object
 /// 13 — the <b>Infinity Pool</b>. It is that item's +50% amplification of the spell you just chose.
 /// <c>SpellCostModifiers.Effective</c>'s <c>surcharged</c> parameter is this and nothing else.</para>
@@ -34,12 +34,12 @@ public static class CombatItemUse {
         /// <summary>No target is picked at all.</summary>
         None,
 
-        /// <summary>Any encounter actor on the grid — <c>combat_arena_pick_target_actor(0)</c>.</summary>
+        /// <summary>Any encounter actor on the grid — <c>combatTargetingLoop(0)</c>.</summary>
         AnyEnemy,
 
         /// <summary>
         /// An encounter actor <b>orthogonally adjacent</b> to the user —
-        /// <c>combat_arena_pick_target_actor(1)</c>, which adds <c>combatgrid_actors_ortho_adj</c>.
+        /// <c>combatTargetingLoop(1)</c>, which adds <c>combatGrid_orthogonallyAdjacent</c>.
         /// </summary>
         AdjacentEnemy,
     }
@@ -49,16 +49,16 @@ public static class CombatItemUse {
         /// <summary>Cast <see cref="Use.SpellId"/> at <see cref="Use.Cost"/>.</summary>
         CastSpell,
 
-        /// <summary>Kill the target outright — <c>combat_arena_actor_die</c>, no roll.</summary>
+        /// <summary>Kill the target outright — <c>handleActorDeath</c>, no roll.</summary>
         SlayTarget,
 
         /// <summary>Conjure <see cref="Use.SummonCreature"/>.</summary>
         Summon,
 
-        /// <summary>Send the target off the east edge — <c>combatenc_actor_flee_tile_east</c>.</summary>
+        /// <summary>Send the target off the east edge — <c>combatenc_pick_flee_destination</c>.</summary>
         RouteOne,
 
-        /// <summary>Send a whole team off — <c>combatenc_apply_flee_tile_team</c>.</summary>
+        /// <summary>Send a whole team off — <c>combatenc_flee_all_of_class</c>.</summary>
         RouteTeam,
 
         /// <summary>Open the cast menu, then amplify what was cast.</summary>
@@ -91,7 +91,7 @@ public static class CombatItemUse {
         public int SpellId { get; }
 
         /// <summary>
-        /// The intensity passed to <c>cspell_resolve_cast</c>, <b>negative</b>.
+        /// The intensity passed to <c>Cast_Spell</c>, <b>negative</b>.
         /// </summary>
         /// <remarks>
         /// These are the literals the routine passes, and they are the reason
@@ -138,7 +138,7 @@ public static class CombatItemUse {
 
     /// <summary>The Infinity Pool's amplification of the spell chosen through it: <b>+50%</b>.</summary>
     /// <remarks>
-    /// Applied by <c>cspell_resolve_cast</c> as <c>intensity += intensity &gt;&gt; 1</c> — see
+    /// Applied by <c>Cast_Spell</c> as <c>intensity += intensity &gt;&gt; 1</c> — see
     /// <see cref="Spells.SpellCostModifiers.Surcharge"/>, which is the same shift and the same
     /// rounding. The flag is cleared by the resolve, so it amplifies exactly one cast.
     /// </remarks>
@@ -149,9 +149,9 @@ public static class CombatItemUse {
     /// returns.
     /// </summary>
     /// <remarks>
-    /// <c>combat_arena_suspend_char_screen</c> (COMBAT.C:1849) is the only caller:
+    /// <c>combat_arena_suspend_char_screen</c> is the only caller:
     /// <code>
-    /// cmdId = cmbinv_inventory_screen_run(actor->actor_record, partySlot + 1, 0);
+    /// cmdId = inventoryScreen_run(actor->actor_record, partySlot + 1, 0);
     /// ...
     /// combat_arena_resume_dispatch(cmdId, ...);
     /// </code>
@@ -167,9 +167,9 @@ public static class CombatItemUse {
     /// <b>Holding SHIFT opens the character INFO screen instead</b>, which uses nothing.
     /// </summary>
     /// <remarks>
-    /// The branch is <c>menupage_state_0e7c() == 2 || key_is_down(0x2a) || key_is_down(0x36)</c> —
-    /// either shift key. That path calls <c>charscreen_info_loop</c> and never assigns
-    /// <c>cmdId</c>, which the dispatch is then called with regardless; in the reconstruction the
+    /// The branch is <c>menu_getButtonClicked() == 2 || key_is_down(0x2a) || key_is_down(0x36)</c> —
+    /// either shift key. That path calls <c>charScreen_runInfoLoop</c> and never assigns
+    /// <c>cmdId</c>, which the dispatch is then called with regardless; in the original, the
     /// value is simply uninitialised. Nothing in the ten arms matches an arbitrary value often, so
     /// it reads as harmless, but it is not a deliberate "no item" sentinel and should not be ported
     /// as one — pass an id that matches nothing, on purpose.
@@ -246,7 +246,7 @@ public static class CombatItemUse {
 
     /// <summary>
     /// Which items the SCREEN hands to this dispatch at all — the two places
-    /// <c>itemuse_dispatch_on_target</c> sets <c>combat_result</c>.
+    /// <c>Use_Item</c> sets <c>combat_result</c>.
     /// </summary>
     /// <param name="objectType">The item's <c>ObjectType</c> (the original's category).</param>
     /// <param name="objectId">The item's object id.</param>
@@ -285,7 +285,7 @@ public static class CombatItemUse {
 
     /// <summary>
     /// Whether an equipped, intact staff used in a fight refuses to fire, and the line it says first
-    /// (0 when it only says "nothing happens") -- ITEMUSE.C:141-153.
+    /// (0 when it only says "nothing happens") -- the original's Use_Item @0x58cbd.
     /// </summary>
     /// <remarks>
     /// Every refusal falls to the tail with the outcome still 0, so "nothing happens" (0x1b7743)
@@ -313,7 +313,7 @@ public static class CombatItemUse {
     /// </summary>
     /// <remarks>
     /// The screen's consume/degrade block is guarded by <c>combat_result &lt; 0</c>, precisely
-    /// because this dispatch's shared tail runs <c>itemtbl_inv_consume_one_by_kind</c>. So the
+    /// because this dispatch's shared tail runs <c>inventory_consumeOneOfKind</c>. So the
     /// natural reading — "the screen used it, so mark it used" — <b>eats two of the item</b> for
     /// exactly the ten arms this class exists for.
     /// <para><b>Deliberately callerless.</b> InventoryMenu.TakeCombatCommand hands the id back without consuming it.</para>

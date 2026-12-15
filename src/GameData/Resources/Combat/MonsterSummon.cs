@@ -36,14 +36,14 @@ public static class MonsterSummon {
     /// </summary>
     /// <remarks>
     /// <c>combat_actor_slot_append</c> @0x5c502 — the function behind the misleading old name
-    /// <c>combat_actor_party_add</c> — opens with <c>cmp actornr, 7 / jge return_0</c>. The party is
+    /// <c>combat_actor_slot_append</c> — opens with <c>cmp actornr, 7 / jge return_0</c>. The party is
     /// built into that same array wholesale by <c>combat_actors_build_from_party</c> and a summon
     /// takes the next free slot, so the room a summon needs is what the PARTY has left: a full
     /// six-member party leaves one, and a party of three leaves four.
     ///
     /// <para><b>The routine's other refusal is dead code in the shipped binary, and reading it as
-    /// live would have added a check that can never fire.</b> Three probes follow the cap, and IDA's
-    /// own comment on the function describes them as refusing "if any of the three bitmap-array
+    /// live would have added a check that can never fire.</b> Three probes follow the cap, and our
+    /// earlier note on the function describes them as refusing "if any of the three bitmap-array
     /// probes comes back null, so a creature whose art failed to load does not occupy a slot". The
     /// bytes say otherwise: all three are <c>b8</c> — <c>mov ax, imm16</c> — loading the constant
     /// addresses 0x503e, 0x5054 and 0x506a and testing THOSE against zero, against the <c>8b 36</c>
@@ -90,7 +90,7 @@ public static class MonsterSummon {
     /// <see cref="MonsterMorale.Routs"/> rejects 0xff before it computes anything and rejects zero
     /// after the roll has been made and passed. <see cref="Monster.MonsterStats.FleeThreshold"/>
     /// says the same thing — 0 means never, and MONST19/MONST28 ship it. So does
-    /// <see cref="MonsterFleeDestination.WontMoveMorale"/>, corrected against IDA the day before
+    /// <see cref="MonsterFleeDestination.WontMoveMorale"/>, corrected against the original the day before
     /// this was: THREE models in this folder agreed and only this one dissented.
     ///
     /// <para><b>The zero is deliberate and it STICKS, which is the part that proves it.</b> The

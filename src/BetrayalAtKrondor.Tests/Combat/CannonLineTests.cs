@@ -94,7 +94,7 @@ public class CannonLineTests {
 
     [Fact]
     public void ALivingBodyIsCoverAndACorpseIsNot() {
-        // combatgrid_tile_blockd_cmbt answers false for a dead combatant, so stepping behind a
+        // combatGrid_cellHasLivingActor answers false for a dead combatant, so stepping behind a
         // fallen ally does not shield you. The caller supplies liveness because the grid's own
         // occupancy also carries elements.
         TrapPuzzle puzzle = TrapPuzzleBuilder.Build(Elements((LaysCannonEast, 1, 5)));

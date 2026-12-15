@@ -46,7 +46,7 @@ public class CipherPuzzleSoundTests {
 
     /// <summary>Every bolt has a latch to paint, and there are no spare sprites.</summary>
     /// <remarks>
-    /// PUZZLE.BMX ships exactly two images and CIPHER.C blits one per bolt. Pinning the two counts
+    /// PUZZLE.BMX ships exactly two images and the original game blits one per bolt. Pinning the two counts
     /// together is what stops a third bolt being added with nothing to draw, or a latch being
     /// dropped and only heard.
     /// </remarks>

@@ -37,7 +37,7 @@ public readonly struct MonsterTurn {
 
 /// <summary>
 /// The per-creature turn routines that sit in front of the generic capability cascade — the
-/// <c>SRC/COMBAT/AI/</c> handlers a class id dispatches to. See <see cref="CombatAi"/> for the
+/// combat AI handlers a class id dispatches to. See <see cref="CombatAi"/> for the
 /// dispatch itself and why a class with a routine here never reaches the cascade.
 ///
 /// <para>Only the <b>decisions</b> are here. Walking the path, rolling the attack and resolving the
@@ -161,24 +161,24 @@ public static class MonsterTurnRoutines {
     /// <summary>The creature that always takes the heavy shot, whatever the roll says.</summary>
     public const int AlwaysHeavyCreature = 0x39;
 
-    /// <summary>The heavy shot's launch cue — <c>audio_play(0x12)</c>, before the projectile flies.</summary>
+    /// <summary>The heavy shot's launch cue — <c>audio_PlaySound(0x12)</c>, before the projectile flies.</summary>
     public const int HeavyShotLaunchCue = 0x12;
 
-    /// <summary>The heavy shot's impact cue — <c>audio_play(0x15)</c>, once it lands.</summary>
+    /// <summary>The heavy shot's impact cue — <c>audio_PlaySound(0x15)</c>, once it lands.</summary>
     /// <remarks>
-    /// <b>The light shot plays neither</b>: its branch (CBTAIACT.C:126-130) has no audio call at all.
+    /// <b>The light shot plays neither</b>: its branch (monster_heavyOrLightRangedShot @0x6a899) has no audio call at all.
     /// </remarks>
     public const int HeavyShotImpactCue = 0x15;
 
     /// <summary>The heavy shot's spark burst on the target — <c>g_nVfxParticleColor = 0xa0</c>,
-    /// <c>worldfx_combat_damage_ptcl_burst(target, 0x2d)</c> (CBTAIACT.C:126-128); the target glows through
-    /// its knockback ramp meanwhile (:123-125). The light shot has none.</summary>
+    /// <c>playParticleBurstAtActor(target, 0x2d)</c> (monster_heavyOrLightRangedShot @0x6a899); the target glows through
+    /// its knockback ramp meanwhile. The light shot has none.</summary>
     public const int HeavyShotBurstColour = 0xa0;
 
     /// <summary>See <see cref="HeavyShotBurstColour"/>.</summary>
     public const int HeavyShotBurstSpread = 0x2d;
 
-    /// <summary>Damage flags both shots pass — <c>combat_arena_apply_damage(..., 0x200, 0)</c>.</summary>
+    /// <summary>Damage flags both shots pass — <c>applyDamageToActor(..., 0x200, 0)</c>.</summary>
     public const int RangedTurnDamageFlags = 0x200;
 
     /// <summary>What the ranged routine settles on.</summary>

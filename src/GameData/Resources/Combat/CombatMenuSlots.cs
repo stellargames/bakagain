@@ -16,7 +16,7 @@ using System.Collections.Generic;
 /// </summary>
 public static class CombatMenuSlots {
     // ---- COMBAT.DAT: one cell, three faces, chosen by what the actor can do -----------------------
-    // combat_arena_melee_menu_refresh (canassa COMBAT.C ~1335).
+    // combat_arena_melee_menu_refresh (combat_arena_menu_refr_avail? @0x611f4).
 
     /// <summary>Shown when the acting character can take a ranged shot.</summary>
     public const int ShootActionId = 0x1f;      // 31
@@ -41,9 +41,9 @@ public static class CombatMenuSlots {
     /// <b>RESOLVED (2026-08-22): the answer is right, the stated reason was wrong, and the case is
     /// unreachable anyway.</b>
     ///
-    /// <para><b>There is no precedence in code.</b> <c>combat_arena_menu_refr_avail</c>
-    /// (COMBAT.C ~1334) sets all three entries INDEPENDENTLY, and <c>bActive_flag</c> gates both
-    /// drawing (WIDGET.C:161) and hit-testing (COMBAT.C:1049). What decides a click is ENTRY ORDER:
+    /// <para><b>There is no precedence in code.</b> <c>combat_arena_menu_refr_avail?</c>
+    /// (combat_arena_menu_refr_avail? @0x611f4) sets all three entries INDEPENDENTLY, and <c>bActive_flag</c> gates both
+    /// drawing (menu_drawElement @0x2b73a) and hit-testing (combat_arena_shootmenu_qrl_cur? @0x60983). What decides a click is ENTRY ORDER:
     /// the hit-test scans forward and breaks on the first active entry whose rect contains the
     /// cursor. In the shipped COMBAT.DAT, Shoot (31) is entry 0, Cast (46) entry 1, the label (14)
     /// entry 2 — all three at (1000, 786), 160x156. So if both were live, Shoot would take the
@@ -57,20 +57,20 @@ public static class CombatMenuSlots {
     /// at one cell without ever stacking two.</para>
     ///
     /// <para>Superseded reading, kept because it was wrong in an instructive way:</para> This returns a single id, on the
-    /// reading that shooting is tested before casting. Re-checking against canassa on 2026-08-22 did
-    /// not confirm it: <c>combat_arena_menu_refr_avail</c> (COMBAT.C ~1334) sets all three entries
+    /// reading that shooting is tested before casting. Re-checking against the original on 2026-08-22 did
+    /// not confirm it: <c>combat_arena_menu_refr_avail?</c> (@0x611f4) sets all three entries
     /// INDEPENDENTLY —
     /// <code>
-    /// 0x1f -> combatenc_show_missile_stat_row(actor)
-    /// 0x2e -> combatenc_actor_can_cast_spells(actor, 1)
+    /// 0x1f -> combat_canShootCrossbow(actor)
+    /// 0x2e -> canCastSpells(actor, 1)
     /// 0x0e -> neither of the above, and wEnable_gate = 1 always
     /// </code>
-    /// with no precedence between them, and <c>bActive_flag</c> gates both drawing (WIDGET.C:161)
-    /// and hit-testing (COMBAT.C:1049). So an actor who could shoot AND cast would have the original
+    /// with no precedence between them, and <c>bActive_flag</c> gates both drawing (menu_drawElement @0x2b73a)
+    /// and hit-testing (combat_arena_shootmenu_qrl_cur? @0x60983). So an actor who could shoot AND cast would have the original
     /// drawing BOTH at the same cell.
     ///
     /// <para>The routine this summary originally cited, <c>combat_arena_melee_menu_refresh</c>, does
-    /// not exist anywhere in canassa — so the precedence claim has no located source and should be
+    /// not exist anywhere in the original — so the precedence claim has no located source and should be
     /// treated as unsupported until someone finds one.</para>
     ///
     /// <para><b>Not changed yet, deliberately.</b> Modelling it faithfully means expressing all three
@@ -92,7 +92,7 @@ public static class CombatMenuSlots {
     public static bool CapabilitySlotIsClickable(int actionId) => actionId != NeitherActionId;
 
     // ---- SHOOT.DAT: two pages of four, over the same four cells -----------------------------------
-    // combat_arena_shootmenu_rebuild / combat_arena_menu_find_item_page (COMBAT.C ~966).
+    // combat_arena_shootmenu_rebuild? / combat_arena_menu_find_item_page? (@0x607e4).
 
     /// <summary>
     /// The action id for each quarrel kind, in kind order — the original's
@@ -134,7 +134,7 @@ public static class CombatMenuSlots {
     /// <b>A button's page comes from WHERE IT SITS, not from which id it is.</b>
     /// </summary>
     /// <remarks>
-    /// <c>combat_arena_menu_find_item_page</c> looks the id up in the live entry list and returns
+    /// <c>combat_arena_menu_find_item_page?</c> looks the id up in the live entry list and returns
     /// <c>(index &gt;&gt; 2) + 1</c> — the first four cells are page one, the next four page two.
     ///
     /// <para><b>And the entry list is rewritten for every actor.</b> <c>shootmenu_rebuild</c> walks
@@ -156,7 +156,7 @@ public static class CombatMenuSlots {
     /// must carry that kind.
     /// </summary>
     /// <remarks>
-    /// Both halves of <c>combat_arena_shootmenu_ent_avail</c>. The ammunition test is the one a port
+    /// Both halves of <c>combat_arena_shootmenu_ent_avail?</c>. The ammunition test is the one a port
     /// drops, and it is why the menu shows only what you are carrying rather than offering an empty
     /// kind that then fails.
     /// </remarks>
@@ -167,7 +167,7 @@ public static class CombatMenuSlots {
     /// Whether an UNCLAIMED cell is drawn as the blank stone: only on the page being shown.
     /// </summary>
     /// <remarks>shootmenu_rebuild gives the empty cells action -1/-2 and makes the one equal to
-    /// <c>-page</c> active with its enable gate set (COMBAT.C), which widget_menu_draw paints as the
+    /// <c>-page</c> active with its enable gate set, which menu_type_3_4 paints as the
     /// bare disc (TASK-758). The other page's empty cells are not drawn.</remarks>
     public static bool EmptyCellShowsBlankStone(int slotIndex, int currentPage) =>
         PageOfSlot(slotIndex) == currentPage;
@@ -201,7 +201,7 @@ public static class CombatMenuSlots {
 
     /// <summary>
     /// The quarrel kind Shoot opens on: the actor's remembered kind while it is still carried, else
-    /// the highest kind carried, else -1 (COMBAT.C:952-964 over CBTAITRN.C:180-229).
+    /// the highest kind carried, else -1 (combat_arena_menu_sync_sel_actor? @0x6078a over the original's combat_actor_pickQuarrelKind @0x66309).
     /// </summary>
     /// <param name="remembered">The kind the actor last picked this fight; P1.DAT starts every
     /// member on 0.</param>
@@ -220,7 +220,7 @@ public static class CombatMenuSlots {
     }
 
     /// <summary>The page whose cell holds <paramref name="kind"/> after the repack
-    /// (<c>combat_arena_menu_find_item_page</c>); the first page when it is not carried.</summary>
+    /// (<c>combat_arena_menu_find_item_page?</c>); the first page when it is not carried.</summary>
     public static int PageOfKind(int kind, IReadOnlyList<int>? quarrelsOfKind) {
         if (kind < 0 || kind >= ActionIdByQuarrelKind.Length) {
             return FirstPage;
@@ -235,7 +235,7 @@ public static class CombatMenuSlots {
     /// The one entry the shoot menu never activates — the hidden character-screen zone.
     /// </summary>
     /// <remarks>
-    /// <c>combat_arena_menu_entry_flags</c> sets <c>bActive_flag = 1</c> on every entry whose action
+    /// <c>combat_arena_menu_entry_flags?</c> sets <c>bActive_flag = 1</c> on every entry whose action
     /// id is not <c>0x16</c>. So this zone keeps whatever the file gave it, and SHOOT.DAT ships it
     /// <c>Visible: false</c> — it is present, hit-testable in the original's sense, and never
     /// activated by the menu itself.
@@ -265,7 +265,7 @@ public static class CombatMenuSlots {
     /// <b>The flags are rewritten EVERY TURN, not once when the menu is built.</b>
     /// </summary>
     /// <remarks>
-    /// <c>combat_arena_menu_entry_flags</c> is the first thing <c>combat_arena_turn_loop</c> calls,
+    /// <c>combat_arena_menu_entry_flags?</c> is the first thing <c>combat_arena_turn_loop</c> calls,
     /// so anything that disabled an entry during a turn is undone before the next one. A port that
     /// set these once at construction would let a one-turn state leak into the rest of the fight.
     ///

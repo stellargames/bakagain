@@ -37,7 +37,7 @@ public class EncounterObjectStatesTests {
 
     [Fact]
     public void LeavingAChunkResetsRoamersKeepsBodiesAndRemovesTheRest() {
-        // rgnenc_zone_rectr_save_objects (RGNENC.C:338-382): kind 3 -> 0x200 with a zero pose, kind 4
+        // rgnEnc_savePlacedObjectsTileRelative (@0x7585a): kind 3 -> 0x200 with a zero pose, kind 4
         // kept as it stands, every other kind -> 0x100 with a zero pose. Only the chunk being left.
         var states = new EncounterObjectStates();
         states.SetStateWord(4, 0, 0, 0x0305);
@@ -130,7 +130,7 @@ public class EncounterObjectStatesTests {
 
     [Fact]
     public void TheBlockEndsWhereTheCombatantPoolBegins() {
-        // Two independent derivations of the same boundary. This class walked canassa's macro chain
+        // Two independent derivations of the same boundary. This class walked the save's layout chain
         // (GAM_ENC_OBJ_STATE <- GAM_ENC_VISITED_TIME(700) <- ... <- sizeof(GameState)); the save
         // writer's block sizes were measured separately. They must meet, and if a future edit moves
         // either, this says so instead of leaving one of them quietly wrong.
@@ -151,7 +151,7 @@ public class EncounterObjectStatesTests {
         return null;
     }
 
-    // ---- the zone-change table init (rgnenc_savefile_init_35slot_tbl, RGNENC.C:108) ---------
+    // ---- the zone-change table init (rgnEnc_initSlotTable35, @0x752ee) ---------
 
     [Fact]
     public void THEZONECHANGEInitWipesEveryRefPair_NotJustTheCurrentOne() {
@@ -208,7 +208,7 @@ public class EncounterObjectStatesTests {
     public void THEWALKPHASESurvivesBeingStored() {
         // *** The low bits are read back by the draw. *** rgnenc_draw_encounter_actor takes
         // `state & 3` as the walk frame and `state & 4` as the rising/falling toggle
-        // (RGNENC.C:578-579), so a writer that keeps only the kind restarts every actor on frame 0
+        // (renderEncounterEnemySprite @0x75ddf), so a writer that keeps only the kind restarts every actor on frame 0
         // walking the same way after a load.
         var states = new EncounterObjectStates();
         int fresh = GameData.Resources.World.EncounterActorSpawn.FreshlyPlacedState(
@@ -232,7 +232,7 @@ public class EncounterObjectStatesTests {
         Assert.Equal(0, states[EncounterObjectStates.IndexOf(4, 1, 3)].KindState & 7);
     }
 
-    // ---- the encounter reset sweep (rgnenc_reset_and_save, RGNENC.C:457) --------------------
+    // ---- the encounter reset sweep (rgnEnc_roamingSlotsToUnplaced, @0x75b89) --------------------
 
     [Fact]
     public void THERESETSweepTouchesRoamersOnly() {

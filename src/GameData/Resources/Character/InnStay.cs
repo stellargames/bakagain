@@ -79,7 +79,7 @@ public static class InnStay {
 
     /// <summary>
     /// Where the night draws the dial's hand in one game hour: on the hour, then at half past
-    /// (MODALSCR.C:777-789, two presents per hour), in ticks of the day.
+    /// (UI_RestUntilTime @0x4ff5c, two presents per hour), in ticks of the day.
     /// </summary>
     public static int[] HandPositions(long ticks) {
         int hour = (int)(ticks % TicksPerDay) / TicksPerHour * TicksPerHour;
@@ -194,12 +194,12 @@ public static class InnStay {
 
     /// <summary>
     /// Whether an hour of an inn stay cures Sick: thirteen hours after the first night's arrival,
-    /// checked only after the loop's advances (MODALSCR.C:790-794), never after the accept-time
-    /// one that opens each night (:774; TASK-1111).
+    /// checked only after the loop's advances (UI_RestUntilTime @0x4ff5c), never after the accept-time
+    /// one that opens each night (TASK-1111).
     /// </summary>
     public static bool CuresSickness(int hourOfStay, long sinceArrival) =>
         hourOfStay > 0 && sinceArrival >= SickCureHours * TicksPerHour;
 
-    /// <summary>MODALSCR.C:791 tests elapsed time against 0x5b68 = 13 hours.</summary>
+    /// <summary>The original's UI_RestUntilTime @0x4ff5c tests elapsed time against 0x5b68 = 13 hours.</summary>
     public const int SickCureHours = 13;
 }

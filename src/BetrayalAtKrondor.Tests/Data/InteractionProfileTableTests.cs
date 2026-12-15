@@ -60,9 +60,9 @@ public class InteractionProfileTableTests {
     /// <remarks>
     /// <b>They share an empty profile and they do NOT share a handler.</b> This asserted one
     /// behaviour for all three until 2026-09-09, and that was the bug: <c>wcursor_click_world_hotspot</c>
-    /// switches on <c>kind - 6</c> (WCURSOR.C:95), sending Tunnel (20) to case 14 and TunnelExit (39)
-    /// to case 33 — both <c>wcursor_click_npc_or_trap</c> — while only Ladder (42) reaches case 36's
-    /// <c>wcursor_click_fixedobj_picklock</c>. Running the tunnels on the ladder's handler is what
+    /// switches on <c>kind - 6</c> (HandleEnvironmentInteraction_impl @0x76573), sending Tunnel (20) to case 14 and TunnelExit (39)
+    /// to case 33 — both <c>handle_Tunnel</c> — while only Ladder (42) reaches case 36's
+    /// <c>handle_Ladder</c>. Running the tunnels on the ladder's handler is what
     /// left the Mac Mordain Cadal with no exit, because that handler knows nothing about the hotspot
     /// action a tunnel carries.
     ///
@@ -248,7 +248,7 @@ public class InteractionProfileTableTests {
     /// nothing else in the build would notice.
     /// </summary>
     [Theory]
-    // type                              examine  action  notActionable  loot
+    // type                              examine action notActionable loot
     [InlineData(WorldEntityType.Bag,          93,    158,          154,  true)]  // handle_Bag @0x76905
     [InlineData(WorldEntityType.DeadAnimal,  172,    171,          154,  true)]  // handle_DeadAnimal @0x777e3
     [InlineData(WorldEntityType.Dirt,        155,     15,          154,  true)]  // handle_Dirt @0x7805e

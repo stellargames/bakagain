@@ -9,7 +9,7 @@ using System.IO;
 /// (block 0 = aboveground, block 1 = underground), each
 /// <see cref="DetectData.EntityTypeCount"/> little-endian i32 ranges indexed by entity-type
 /// tag. The block count is derived from the stream length. See <see cref="DetectData"/> for
-/// the semantics and the IDA references (Load_detect.dat @ ovr190:0x76510).
+/// the semantics and the references into the original (Load_detect.dat @ ovr190:0x76510).
 /// </summary>
 public class DetectExtractor : ExtractorBase<DetectData> {
     private const int BlockBytes = DetectData.EntityTypeCount * sizeof(int); // 172

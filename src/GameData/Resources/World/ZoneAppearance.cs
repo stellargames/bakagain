@@ -8,7 +8,7 @@ using System.Text.Json.Serialization;
 /// remap the overhead map is drawn through. Twenty bytes in most zones.
 /// </summary>
 /// <remarks>
-/// Read by <c>ResourceLoad_Z__.DAT</c> (IDA 0x6d3a0) as part of the zone load, and consumed in two
+/// Read by <c>ResourceLoad_Z__.DAT</c> (@0x6d3a0) as part of the zone load, and consumed in two
 /// places: the sky/ground band setup (<c>sub_ovr138_5B5</c> → <c>drawHorizonSkyAndGround</c>) takes
 /// the pens, and the overhead map installs <see cref="Remaps"/> into the render view for as long
 /// as it is up.

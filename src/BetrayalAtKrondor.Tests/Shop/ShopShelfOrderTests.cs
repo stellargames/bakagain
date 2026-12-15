@@ -10,7 +10,7 @@ using GameData.Resources.Shop;
 using Xunit;
 
 /// <summary>
-/// The order a shop puts its shelf in — <c>cmbinv_item_compare</c>'s <c>sort_mode == 1</c> branch.
+/// The order a shop puts its shelf in — <c>CompareInventoryItems</c>'s <c>sort_mode == 1</c> branch.
 /// </summary>
 /// <remarks>
 /// <b>Measured against the original, not inferred.</b> Fletcher's Post in LaMut (GDS1C), chapter 1,

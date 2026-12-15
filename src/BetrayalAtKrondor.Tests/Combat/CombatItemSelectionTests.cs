@@ -6,7 +6,7 @@ using Xunit;
 
 /// <summary>
 /// Which items the inventory screen hands to the arena — the two <c>combat_result</c> sites in
-/// <c>itemuse_dispatch_on_target</c> (TASK-263).
+/// <c>Use_Item</c> (TASK-263).
 /// </summary>
 public class CombatItemSelectionTests {
     [Fact]

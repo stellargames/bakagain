@@ -4,7 +4,7 @@ using GameData.Resources.Combat;
 using Xunit;
 
 /// <summary>
-/// The combatant status bits, against <c>INCLUDE/defines.h</c>.
+/// The combatant status bits, against the original's constants.
 /// </summary>
 public class CombatantFlagsTests {
     [Fact]
@@ -42,7 +42,7 @@ public class CombatantFlagsTests {
 
     [Fact]
     public void TheRoundResetLeavesARoutingMonsterRouting() {
-        // *** What the wrong bit actually cost. *** combatenc_refresh_actor_flags clears
+        // *** What the wrong bit actually cost. *** combatenc_begin_round_reset_flags clears
         // CAF_DEFEND_CMD and nothing else. While Fleeing was numbered 0x10 and BeginRound cleared
         // the flag called "Defending" — also 0x10 — a monster that decided to run had the decision
         // wiped at the next round boundary and went back to fighting.

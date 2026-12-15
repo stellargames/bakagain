@@ -3,7 +3,7 @@ namespace GameData.Resources.Spells;
 /// <summary>
 /// RING.DAT — the 30 positions of the spell-casting ring. The casting interface arranges its
 /// icons around a fixed elliptical ring of 30 slots; every 5th slot is a spell-category anchor
-/// (6 categories x 5 = 30), one per SYMBOL&lt;n&gt;.DAT. Reversed from IDA ovr173
+/// (6 categories x 5 = 30), one per SYMBOL&lt;n&gt;.DAT. Reversed from the original (ovr173)
 /// (ReadSymbolsAndRingDat @0x6900c, UI_drawCastRingIcons @0x6910e,
 /// UI_GetRingPositionAtMouse @0x69690). See docs/FileFormats/RING.DAT.md.
 /// </summary>

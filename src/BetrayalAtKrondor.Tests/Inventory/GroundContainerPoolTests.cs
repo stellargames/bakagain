@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// The ground-bag slot pool (<c>actorspawn_enc_location</c>, ACTSPAWN.C:170) — free-slot-first,
+/// The ground-bag slot pool (<c>actor_allocEncounterSlotEvictingLru</c>, the original's disposeContainer @0x5ae59) — free-slot-first,
 /// then least-recently-touched recycling with protected bags sorted last.
 /// </summary>
 public class GroundContainerPoolTests {
@@ -90,7 +90,7 @@ public class GroundContainerPoolTests {
         Assert.False(recycled);
     }
 
-    // ACTSPAWN.C:244-248: g_game_mode == 2 (underground) stamps 0x89, travel 0xA6. Z10-Z12's
+    // The original's actor_allocEncounterSlotEvictingLru @0x5aea4: g_game_mode == 2 (underground) stamps 0x89, travel 0xA6. Z10-Z12's
     // tables have "bag" at 0x89 and "null" (Z10, Z11) or a corpse (Z12) at 0xA6 (forum p114).
     [Theory]
     [InlineData(false, 0xA6)]
@@ -118,7 +118,7 @@ public class GroundContainerPoolTests {
         Assert.True(slot.Dirty);
     }
 
-    // ACTSPAWN.C:244-248 stamps the bag's world item when the record is CREATED, by the zone's mode:
+    // The original's actor_allocEncounterSlotEvictingLru @0x5aea4 stamps the bag's world item when the record is CREATED, by the zone's mode:
     // a bag claimed underground carries 0x89 in the save, not only on screen (TASK-1156 review).
     [Fact]
     public void Claim_Underground_StampsTheDungeonBag() {

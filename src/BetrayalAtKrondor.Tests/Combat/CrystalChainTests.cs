@@ -84,7 +84,7 @@ public class CrystalChainTests {
     [Fact]
     public void TheWildcardACCEPTSCrystals_WhichIsTheOppositeOfWhatThisUsedToAssert() {
         // *** THIS TEST DEFENDED AN INVERTED RULE. *** It read "any-kind tracing rejects crystals
-        // and accepts everything else". combatgrid_tile_walkable_kind computes
+        // and accepts everything else". checkTrapCrystalAtCell computes
         // !(cmbt && paged_id != 7 && paged_id != 8): true for an empty tile OR one holding a
         // crystal, false for a foreign element. A crystal passes; something else does not.
         TrapPuzzle puzzle = PuzzleWith((Crystal, 3, 3), (Diamond, 4, 3));

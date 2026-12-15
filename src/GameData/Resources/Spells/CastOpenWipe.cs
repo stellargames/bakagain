@@ -1,8 +1,8 @@
 namespace GameData.Resources.Spells;
 
 /// <summary>
-/// The cast screen's opening reveal — <c>cspell_cast_menu_open_transition</c> /
-/// <c>cspell_gfx_wipe_horizontal_split</c> (CSPELL.C:2081-2131).
+/// The cast screen's opening reveal — <c>Spell_ShowWindowWithWipe</c> /
+/// <c>gfx_WipeStripesFromCenter_ovr173</c> (@0x69925 and UI_Cast_Spell @0x69a97).
 /// </summary>
 /// <remarks>
 /// The panel is drawn off screen and copied over the world view one strip pair per timer tick,

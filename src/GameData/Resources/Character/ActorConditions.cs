@@ -32,7 +32,7 @@ public sealed class ActorConditions {
 
     /// <summary>
     /// Raised by <see cref="ConditionEngine.Apply"/> on every Near-death write — where the original
-    /// recomputes the party-down byte (STAT.C:382).
+    /// recomputes the party-down byte (UpdateActorCondition @0x43600).
     /// </summary>
     public Action? NearDeathChanged { get; set; }
 

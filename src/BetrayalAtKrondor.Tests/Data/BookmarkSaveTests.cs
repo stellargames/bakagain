@@ -33,8 +33,8 @@ public class BookmarkSaveTests {
 
     [Fact]
     public void ONLYAFAILEDWRITESPEAKS() {
-        // savegame_write returns ok = 1 on SUCCESS (SAVEGAME.C:57-75), and MAINMENU.C:1491-1495 returns
-        // on a non-zero result before dialog_play_record(0x90, 1). So a good write is silent and 0x90,
+        // SaveGameFromTempGam returns ok = 1 on SUCCESS (@0x41c00), and the original's saveMenu_writeBookmark @0x6fbad returns
+        // on a non-zero result before ExecuteDialog(0x90, 1). So a good write is silent and 0x90,
         // "The Bookmark could not be saved!", is the failure report (TASK-752: the port had it inverted).
         Assert.True(BookmarkSave.ReportsWriteFailure);
         Assert.Equal(0x90, BookmarkSave.WriteFailedDialog);

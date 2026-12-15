@@ -4,7 +4,7 @@ using GameData.Resources.Spells;
 using Xunit;
 using static GameData.Resources.Spells.CastRingLayout;
 
-/// <summary>The slider's opening sweep, cspell_select_power CSPELL.C:2041-2052 (TASK-815).</summary>
+/// <summary>The slider's opening sweep, UI_SelectSpellCost @0x69718 (TASK-815).</summary>
 public class CastRingFillTests {
     [Fact]
     public void TheSweepHas29TurnFramesThenOnePerPower() {

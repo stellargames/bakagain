@@ -1,7 +1,7 @@
 namespace GameData.Resources.Combat;
 
 /// <summary>
-/// <c>combataiact_action_charge_near</c> (canassa CBTAIACT.C:177) — fifth of the nine AI action
+/// <c>monster_shootAtRangeElseSelectAction</c> (@0x6ab78) — fifth of the nine AI action
 /// routines.
 ///
 /// <para><b>The name is wrong here too: it does not charge.</b> Given room and a clear path it

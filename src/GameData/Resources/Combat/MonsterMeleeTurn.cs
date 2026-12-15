@@ -1,7 +1,7 @@
 namespace GameData.Resources.Combat;
 
 /// <summary>
-/// <c>combataiact_actor_melee_attack</c> (canassa CBTAIACT.C:142) — fourth of the nine AI action
+/// <c>monster_rangedKnockbackElseCloseIn</c> (@0x6aa74) — fourth of the nine AI action
 /// routines.
 ///
 /// <para><b>The name is wrong: this routine's main branch is a RANGED attack.</b> It reaches for
@@ -27,11 +27,11 @@ public static class MonsterMeleeTurn {
     /// <summary>Damage flags.</summary>
     public const int DamageFlags = 0x200;
 
-    /// <summary>The launch cue — <c>audio_play(0x51)</c>, before the projectile flies.</summary>
+    /// <summary>The launch cue — <c>audio_PlaySound(0x51)</c>, before the projectile flies.</summary>
     public const int LaunchCue = 0x51;
 
     /// <summary>
-    /// The landing cue — <c>audio_play(0x1d)</c>, played AFTER the damage and the four knockback
+    /// The landing cue — <c>audio_PlaySound(0x1d)</c>, played AFTER the damage and the four knockback
     /// frames rather than on impact.
     /// </summary>
     public const int LandingCue = 0x1d;
@@ -39,8 +39,8 @@ public static class MonsterMeleeTurn {
     /// <summary>The hit-tint ramp the blow passes (see MonsterHeavyRangedTurn.Knockback).</summary>
     public const int Knockback = 1;
 
-    /// <summary>What flies — <c>world_rndr_ranged_attack_anim(.., 0x3b, 0x15e, -1)</c>, COMBAT.TBL
-    /// <c>spell6</c> (CBTAIACT.C:157).</summary>
+    /// <summary>What flies — <c>Combat_AnimateProjectileToTarget(.., 0x3b, 0x15e, -1)</c>, COMBAT.TBL
+    /// <c>spell6</c> (monster_rangedKnockbackElseCloseIn @0x6aa74).</summary>
     public const int ProjectileShape = 0x3b;
 
     /// <summary>

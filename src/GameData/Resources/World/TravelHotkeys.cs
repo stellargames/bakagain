@@ -12,8 +12,8 @@ namespace GameData.Resources.World;
 /// keyboard produces is already the action the menu page dispatches, which is why those ids look
 /// arbitrary until you put them next to a scancode chart.
 ///
-/// <para>That also explains the toggle the port was missing. <c>WORLDLP.C:316</c> sends action 0x32
-/// to <c>map_main_loop()</c>, and <c>MAP.C:398</c> — the map screen's OWN dispatch for the same
+/// <para>That also explains the toggle the port was missing. The original's <c>MainGameLoop</c> @0x6c1da sends action 0x32
+/// to <c>map_runFullMapLoop()</c>, and @0x6d49f — the map screen's OWN dispatch for the same
 /// action — sets <c>keep_running = 0</c>. One action, both halves, because both pages carry an
 /// entry for it (TASK-584).</para>
 ///
@@ -26,7 +26,7 @@ public static class TravelHotkeys {
     /// <remarks>
     /// <b>Returning the scancode is not a shortcut, it IS the answer</b> — see the type's remarks.
     /// A caller should still check that the page it is dispatching to actually carries an entry for
-    /// the id, exactly as <c>menupage_run</c> does: a letter whose scancode matches no entry must do
+    /// the id, exactly as <c>menu_pollInput</c> does: a letter whose scancode matches no entry must do
     /// nothing rather than fire a neighbouring action.
     /// </remarks>
     public static int ActionFor(char letter) {
@@ -38,9 +38,9 @@ public static class TravelHotkeys {
             case 'O': return 0x18;   // 24 — options
             case 'M': return 0x32;   // 50 — the local map
             case '1': return 0x02;   // 2-4 — the portraits: inventory, or with Shift the
-            case '2': return 0x03;   //       character sheet (WORLDLP.C:355-371, MAP.C:405-419)
+            case '2': return 0x03;   //       character sheet (MainGameLoop @0x6c1da, the original's map_runFullMapLoop @0x6d49f)
             case '3': return 0x04;
-            case 'F': return 0x21;   // 33 — the full map: no button on the HUD, but WORLDLP.C:324
+            case 'F': return 0x21;   // 33 — the full map: no button on the HUD, but the original's MainGameLoop @0x6c1da
                                      //      acts on the scancode anyway (TASK-797)
             default: return NoAction;
         }

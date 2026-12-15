@@ -34,8 +34,8 @@ public class MonsterDisengageTests {
 
     [Fact]
     public void WithoutMayAttackTheActorWalksEvenWithNowhereBetter() {
-        // The third argument is not decoration: `... && may_attack` (CBTAITRN.C:73-83). The one
-        // caller that passes zero is combataipath_select_action's own low-stamina fallback, and
+        // The third argument is not decoration: `... && may_attack` (monster_disengageBeforeCasting @0x65f70). The one
+        // caller that passes zero is monster_chooseMeleeMoveAction's own low-stamina fallback, and
         // without the term it would recurse straight back into itself.
         Assert.False(MonsterSpellcasting.DefersToMovementAi(
             foundSomewhereBetter: false, roll: 99, mayAttack: false));

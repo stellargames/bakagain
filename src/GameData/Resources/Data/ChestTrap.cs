@@ -60,7 +60,7 @@ public static class ChestTrap {
     /// </summary>
     /// <remarks>
     /// The failure arm sets the denied flag (handle_Container @0x77437), and the explosion arm runs
-    /// on it: no "you failed" line, the boom is the answer (WCURSOR.C:592-596, :633-676; TASK-1101).
+    /// on it: no "you failed" line, the boom is the answer (handle_Container @0x77284; TASK-1101).
     /// <para><b>Deliberately callerless.</b> ContainerInteractionHandler.TryTrappedAsync springs the trap on a failed disarm.</para>
     /// </remarks>
     public static bool AnnouncesFailure => false;
@@ -110,7 +110,7 @@ public static class ChestTrap {
 
     /// <summary>
     /// The zone-table shape drawn over the chest as it explodes: <c>boom</c>, 0xb6 overworld and
-    /// 0x8e underground (canassa R3D/ACTOR/ACTOROVL.C). Its three sprite faces are the three
+    /// 0x8e underground. Its three sprite faces are the three
     /// BOOM.BMX frames and size them — frame 0, the spark, is the small one.
     /// </summary>
     public static int ExplosionShape(bool underground) => underground ? 0x8e : 0xb6;

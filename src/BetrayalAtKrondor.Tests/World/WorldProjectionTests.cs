@@ -58,7 +58,7 @@ public class WorldProjectionTests {
 
     [Fact]
     public void UndergroundShiftEightSeesTwiceTheGroundOfShiftNine() {
-        // Z10-Z12 ship 8 (ZONE.C:76-77 reads it per zone): half the focal length, twice the ground.
+        // Z10-Z12 ship 8 (resource_loadZoneDataFiles @0x7313b reads it per zone): half the focal length, twice the ground.
         double nine = WorldProjection.VerticalFovDegrees(TravelViewHeight, 5 << 9);
         double eight = WorldProjection.VerticalFovDegrees(TravelViewHeight, 5 << 8);
         double ratio = Math.Tan(eight * Math.PI / 360.0) / Math.Tan(nine * Math.PI / 360.0);

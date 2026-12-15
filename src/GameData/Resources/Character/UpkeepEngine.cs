@@ -7,8 +7,8 @@ using System;
 /// <summary>
 /// What the passage of time does to a party member: hourly regeneration and affliction drift,
 /// exhaustion when they go too long without rest, and the once-a-day recoveries. Ported from
-/// <c>gstate_advance_time</c> (0x42b37) and its hourly tick <c>gstate_hourly_tick</c> (0x4291e),
-/// canassa <c>SRC/GAME/STATE/GSTATE.C</c>.
+/// <c>AdvanceGameTimeAndHourlyUpkeep</c> (0x42b37) and its hourly tick <c>gstate_hourly_tick</c> (0x4291e),
+/// the original game.
 ///
 /// <para>These are the per-actor rules only. Deciding <i>when</i> to run them (the clock's hour and
 /// day boundaries), which actors are in the party, and what to do with the results — the tiredness
@@ -29,13 +29,13 @@ public static class UpkeepEngine {
 
     /// <summary>
     /// "We need rest" — dialog 0x40, raised from the hourly tick once the party has been awake
-    /// <see cref="ExhaustionWarningTicks"/> (GSTATE.C:305).
+    /// <see cref="ExhaustionWarningTicks"/> (gstate_hourly_tick @0x4291e).
     /// </summary>
     public const int RestPromptDialog = 0x40;
 
     /// <summary>
     /// Whether one member's health+stamina pool is at or above <paramref name="percent"/> of its
-    /// maximum — the per-member half of <c>stat_party_all_above_pct</c> (STAT.C:451).
+    /// maximum — the per-member half of <c>party_allMembersAboveStatPercent</c> (@0x437c6).
     /// </summary>
     /// <remarks>
     /// <b>THE THRESHOLD IS TRUNCATED, NOT THE RATIO.</b> The original computes
@@ -136,7 +136,7 @@ public static class UpkeepEngine {
             // RegenBonus goes NEGATIVE for the afflictions that sap (poison, starvation), so this
             // is a drain as often as a heal -- and a drain that empties the pool owes Near-death.
             //
-            // *** NEAR-DEATH REPLACES THE HEAL TARGET; IT DOES NOT JUST SLOW IT. *** STAT.C:206-211,
+            // *** NEAR-DEATH REPLACES THE HEAL TARGET; IT DOES NOT JUST SLOW IT. *** The original's ChangeAttributeValue @0x431fc,
             // inside the stat 0x10 branch:
             //
             //     target = (mode * uMaxSum) / 100;
@@ -168,7 +168,7 @@ public static class UpkeepEngine {
     public const int SpoiledRationsObjectId = 74;
 
     /// <summary>
-    /// A day's meal for one party member — <c>gstate_member_consume_rations</c>.
+    /// A day's meal for one party member — <c>party_memberEatOrStarve</c>.
     ///
     /// <para>The party eats in strict order of preference and stops at the first thing it finds:
     /// good rations, then spoiled (which feed you but add 3 to Sick), then poisoned. Poisoned
@@ -209,7 +209,7 @@ public static class UpkeepEngine {
     /// </summary>
     /// <param name="conditions">
     /// The actor's affliction row, so a drain that empties the pool can put them into Near-death
-    /// the way <c>STAT.C:225</c> does. Optional: omit it and only the pool moves.
+    /// the way the original's <c>ChangeAttributeValue</c> @0x431fc does. Optional: omit it and only the pool moves.
     /// </param>
     public static bool ApplyExhaustion(ActorStat health, ActorStat stamina, int characterIndex,
         ActorConditions? conditions = null) {

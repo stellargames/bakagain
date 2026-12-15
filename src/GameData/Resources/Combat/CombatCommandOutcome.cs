@@ -2,7 +2,7 @@ namespace GameData.Resources.Combat;
 
 /// <summary>
 /// What pressing a combat button actually does to the turn — <c>combat_arena_show_message_by_id</c>
-/// and its caller (canassa COMBAT.C ~1938, ~2515).
+/// and its caller (combat_arena_show_message_by_id @0x61f79 and runCombatEncounter @0x62aaa).
 ///
 /// <para><b>Combat buttons split into two kinds, and a port that misses the split gets the turn
 /// structure wrong.</b> Some commands RESOLVE immediately and spend the turn; others only arm a
@@ -22,7 +22,7 @@ public static class CombatCommandOutcome {
         /// <remarks>
         /// Identified 2026-08-22, and it is the opposite of what the control flow first suggested:
         /// the successful branch is <see cref="TargetSelection"/>, and this one is the fall-through
-        /// after <c>cspell_cast_menu_loop</c> answers -1. The same branch also clears the pending
+        /// after <c>UI_Cast_Spell</c> answers -1. The same branch also clears the pending
         /// selection (<c>p_param5 = -1</c>), which is what a cancel should do.
         /// </remarks>
         CastCancelled = 1,
@@ -35,7 +35,7 @@ public static class CombatCommandOutcome {
         /// </summary>
         /// <remarks>
         /// Shared by two commands, which is what names it: Shoot arms it (after
-        /// <c>combat_arena_shootmenu_rebuild</c> repacks the quarrel cells for this actor — see
+        /// <c>combat_arena_shootmenu_rebuild?</c> repacks the quarrel cells for this actor — see
         /// <see cref="CombatMenuSlots.PackCells"/>), and Cast arms it once a spell has actually been
         /// picked. Calling it "the shoot menu" would have missed the spell half.
         /// </remarks>
@@ -49,7 +49,7 @@ public static class CombatCommandOutcome {
     /// to none — so a command cannot both spend the turn and leave something armed.
     ///
     /// <para><see cref="CombatCommands.Command.Rest"/> is the subtle one: its case does NOT set the
-    /// flag. <c>combatenc_actor_enter_defense</c> clears <see cref="CombatantFlags.Ready"/> itself,
+    /// flag. <c>combatenc_enter_defend_stance</c> clears <see cref="CombatantFlags.Ready"/> itself,
     /// and the caller notices on the next pass — the turn still ends, just by a different route.
     /// Modelled as spending the turn, because that is what it does.</para>
     /// </remarks>
@@ -86,7 +86,7 @@ public static class CombatCommandOutcome {
     /// </summary>
     /// <param name="spellChosen">False when the picker returned -1, i.e. the player backed out.</param>
     /// <remarks>
-    /// <b>Cast opens a MODAL spell picker inline</b> — <c>cspell_cast_menu_loop</c> runs a whole
+    /// <b>Cast opens a MODAL spell picker inline</b> — <c>UI_Cast_Spell</c> runs a whole
     /// selection UI over the arena and returns a result, and only then does targeting begin. So
     /// pressing Cast does not arm targeting; <i>choosing a spell</i> does.
     ///

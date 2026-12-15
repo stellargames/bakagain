@@ -92,10 +92,10 @@ public static class CombatEncounterOpening {
     /// (@0x62b2d) is the whole of its effect:
     /// <code>
     /// cmp [bp+arg_4], 0
-    /// jnz  forfeit
+    /// jnz forfeit
     ///      pOtherActor = pCurrentActor ; no surprise — the enemy TAKES its turn
     ///      combatenc_ai_run_turn()
-    ///      jmp  next
+    ///      jmp next
     /// forfeit:
     ///      pCurrentActor->pCombatData->combatStatus_ &amp;= ~READY
     /// next:
@@ -105,8 +105,8 @@ public static class CombatEncounterOpening {
     /// act before the party's first turn. So a surprise does not grant an extra action; it takes one
     /// away from each enemy, once.
     ///
-    /// <para><b>*** THE CANASSA NAME FOR THIS PARAMETER IS WRONG. ***</b> The reconstruction calls
-    /// it <c>b_has_fired</c> in <c>combat_arena_turn_loop</c>, and its body has exactly this
+    /// <para><b>*** THE OLD NAME FOR THIS PARAMETER IS WRONG. ***</b> It was once called
+    /// <c>b_has_fired</c> in <c>combat_arena_turn_loop</c>, and its body has exactly this
     /// shape — run the AI when clear, clear <c>CAF_READY</c> when set. Nothing about it concerns
     /// firing; it is "the party got the drop". Naming a port after it would leave the surprise
     /// mechanic looking like ammunition bookkeeping.</para>

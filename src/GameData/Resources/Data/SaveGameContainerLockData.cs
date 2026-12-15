@@ -4,7 +4,7 @@ namespace GameData.Resources.Data;
 /// <c>SUBREC_PARAMS</c> — the four bytes that follow a container record when flag 0x01 is set.
 ///
 /// <para><b>It is a UNION of three readings, not a lock record.</b> <c>ActorSubrec01_Params</c>
-/// (ACTOR.H:200) overlays <c>Cipher</c>, <c>DoorKey</c> and <c>Proximity</c> on the same four
+/// overlays <c>Cipher</c>, <c>DoorKey</c> and <c>Proximity</c> on the same four
 /// bytes, and which one applies is decided by what the actor IS. The property names here are the
 /// lock arm because that was the first consumer; they are not the meaning of the bytes.</para>
 ///

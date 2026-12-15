@@ -15,7 +15,7 @@ public static class PicklockWorkingSet {
     /// </summary>
     /// <remarks>
     /// <b>The prompt belongs to the lock screen, not to whatever clicked it.</b>
-    /// <c>picklock_screen_run</c> opens with <c>dialog_play_record(0x4f, 1)</c> and only proceeds
+    /// <c>picklock_openScreenWithBestPicker</c> opens with <c>ExecuteDialog(0x4f, 1)</c> and only proceeds
     /// when the player answers yes, so a chest, a door, a ladder and a locked NPC all get it — the
     /// container handler is right that <c>handle_Container</c> asks nothing, and wrong that there
     /// is nothing to ask.

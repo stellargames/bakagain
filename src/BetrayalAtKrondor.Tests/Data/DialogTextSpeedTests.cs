@@ -6,7 +6,7 @@ using Xunit;
 
 /// <summary>
 /// How long a dialog holds itself up, from the text-speed preference
-/// (<c>dialog_input_wait_timed</c>, DIALOG.C:224-240).
+/// (<c>dialog_input_wait_timed</c>, the original's WaitForDialogInput @0x483a8).
 /// </summary>
 public class DialogTextSpeedTests {
     [Fact]
@@ -44,8 +44,8 @@ public class DialogTextSpeedTests {
 
     [Fact]
     public void TheDeadlineCountsTheSixtyHertzTimer_NotTheInterruptRate() {
-        // The deadline is `+ g_timer_ticks` (DIALOG.C:218, :236), and g_timer_ticks is bumped by
-        // syslowio_timer_tick_isr, registered with interval 4 (BOOT.C:212) — every fourth IRQ0, so
+        // The deadline is `+ g_timer_ticks` (WaitForDialogInput @0x483a8), and g_timer_ticks is bumped by
+        // incrementTimers, registered with interval 4 (InitializeGameHardware @0x419ed) — every fourth IRQ0, so
         // 59.17 Hz (GameTick), not 236.7. Measured 2026-10-21 in the original (TASK-912): Timer2
         // advanced 900 while the BIOS tick advanced 277, i.e. 13/4 per BIOS tick.
         double medium = DialogTextSpeed.AutoDismissSeconds(100, TextSpeed.Medium)!.Value;
@@ -68,7 +68,7 @@ public class DialogTextSpeedTests {
 
     [Fact]
     public void ARecordCarrying0x20NeverTimesOut() {
-        // `while (deadline > g_timer_ticks || (flags & 0x20))` (DIALOG.C:238): with 0x20 the
+        // `while (deadline > g_timer_ticks || (flags & 0x20))` (WaitForDialogInput @0x483a8): with 0x20 the
         // deadline never ends the wait, whatever the text speed.
         Assert.Null(DialogTextSpeed.AutoDismissSeconds(100, TextSpeed.Fast,
             GameData.Resources.Dialog.DialogEntryFlags.KeepAcceptingKeyboard));
@@ -77,7 +77,7 @@ public class DialogTextSpeedTests {
 
     [Fact]
     public void AnAutoAdvanceRecordClosesItselfEvenAtSlow() {
-        // DIALOG.C:211-220: under flags & 0x40 the deadline is set before the text-speed test, so
+        // The original's WaitForDialogInput @0x483a8: under flags & 0x40 the deadline is set before the text-speed test, so
         // it runs at Slow too, divided by chapter / 5 + 3. Measured in the original (TASK-912):
         // dial_z27:1203 drew 213 characters in chapter 1 and closed with no input after 902 ticks.
         double? seconds = DialogTextSpeed.AutoDismissSeconds(213, TextSpeed.Slow,
@@ -109,7 +109,7 @@ public class DialogTextSpeedTests {
 
     [Fact]
     public void OnlyTheDrawnCharactersCount() {
-        // g_wTextWrapXAccum sums `lines[fl].end - lines[fl].start` (TEXTWRAP.C:145): tabs, line
+        // g_wTextWrapXAccum sums `lines[fl].end - lines[fl].start` (font_DrawWrappedTextBlock @0x4b93f): tabs, line
         // breaks and markup are not drawn. Read live in the original after dial_z27:1203: 213,
         // where the extracted text is 220 long (two tabs, one line break, `<i/>`).
         const string text = "\tThe trip was <i/>dull.\n\tWith only the occasional cold draft to chill their bones as they moved through the pass, it was a relief to finally feel the more temperate winds typical to the southern reaches of the Kingdom...";
@@ -119,7 +119,7 @@ public class DialogTextSpeedTests {
     }
 
     // TASK-1113: every page waits with a deadline from ITS OWN drawn characters, and a page before
-    // the last is waited with flags 0 (DIALOG.C:1366-1369, 223-237), so at Medium/Fast it turns by
+    // the last is waited with flags 0 (ExecuteDialog @0x494bb and WaitForDialogInput @0x483a8), so at Medium/Fast it turns by
     // itself; only Slow waits for the player. The port suppressed the deadline on every page but the
     // last, and timed the last by the whole record.
     [Fact]

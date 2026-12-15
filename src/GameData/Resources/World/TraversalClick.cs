@@ -1,7 +1,7 @@
 namespace GameData.Resources.World;
 
 /// <summary>
-/// Clicking a <b>ladder</b> — <c>wcursor_click_fixedobj_picklock</c> (WCURSOR.C:999), the handler
+/// Clicking a <b>ladder</b> — <c>handle_Ladder</c> (@0x77f52), the handler
 /// for entity kind <b>42</b> and no other.
 /// </summary>
 /// <remarks>
@@ -10,8 +10,8 @@ namespace GameData.Resources.World;
 /// is a lock, and the lock is not optional.
 ///
 /// <para><b>This summary said "kinds 20, 39 and 42" until 2026-09-09, and that sentence was the
-/// bug.</b> <c>wcursor_click_world_hotspot</c> switches on <c>kind - 6</c> (WCURSOR.C:95): 20 lands
-/// on case 14 and 39 on case 33, both <c>wcursor_click_npc_or_trap</c>, and only 42 reaches case
+/// bug.</b> <c>wcursor_click_world_hotspot</c> switches on <c>kind - 6</c> (HandleEnvironmentInteraction_impl @0x76573): 20 lands
+/// on case 14 and 39 on case 33, both <c>handle_Tunnel</c>, and only 42 reaches case
 /// 36. Tunnels and tunnel exits are <see cref="TunnelClick"/>, whose click dispatches a zone
 /// hotspot — which is how a mine is left, and why giving them this handler left the Mac Mordain
 /// Cadal with no exit at all.</para>
@@ -48,7 +48,7 @@ public static class TraversalClick {
     /// </summary>
     /// <remarks>
     /// The building click tests <c>lookupKey != 0</c> before running the lock; this one does not.
-    /// <c>picklock_screen_run</c> is called unconditionally, and it opens its prompt and its screen
+    /// <c>picklock_openScreenWithBestPicker</c> is called unconditionally, and it opens its prompt and its screen
     /// even for a key of zero — a zero simply lands in the lowest difficulty tier.
     ///
     /// <para>So a ladder cannot be walked through by giving it no lock, and a port cannot ship an
@@ -67,7 +67,7 @@ public static class TraversalClick {
     /// <remarks>
     /// <b>The one condition <see cref="LockFlowAlwaysRuns"/> does not cover, and it is easy to lose
     /// to a defaulting getter.</b> The original's guard is an assignment inside the test —
-    /// <c>(pSubrec1 = actorrec_get_subrecord(actor_record, SUBREC_PARAMS)) != 0</c> — so an object
+    /// <c>(pSubrec1 = container_GetOffsetToData(actor_record, SUBREC_PARAMS)) != 0</c> — so an object
     /// with no params block plays <see cref="NothingToDoDialog"/> and never opens the picklock
     /// screen.
     ///

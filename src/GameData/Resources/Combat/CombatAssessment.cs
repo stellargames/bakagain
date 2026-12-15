@@ -5,14 +5,14 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// What Inspect shows you about an enemy — <c>combatenc_anim_actor_stat_rolls</c>
-/// (canassa CBENC.C:307) and its line drawer at CBENC.C:269.
+/// What Inspect shows you about an enemy — <c>UI_assessOpponent</c>
+/// (UI_assessOpponent @0x63721) and its line drawer at the original's combatenc_assess_draw_stat_line @0x6362c.
 /// </summary>
 /// <remarks>
 /// <b>THIS IS WHAT THE ASSESSMENT SKILL IS FOR, and it was the one thing our port had no consumer
 /// for.</b> Each row is offered separately and drawn only if <c>RND(100) &lt;= inspectorAssessment</c>
 /// — a poor assessor learns one or two of the enemy's numbers, a good one learns most of them. The
-/// roll is against the <b>inspector's</b> skill (<c>stat_actor_get(g_current_actor, 8, 0)</c>), not
+/// roll is against the <b>inspector's</b> skill (<c>GetAttributeFromActor(g_current_actor, 8, 0)</c>), not
 /// against anything the target has.
 ///
 /// <para><b>You always learn something.</b> The whole set is re-offered until at least one row
@@ -22,7 +22,7 @@ using System.Linq;
 ///
 /// <para><b>It is NOT the HUD stats panel</b>, which is
 /// <see cref="ActorStatsPanel"/>: different rows, different place, and a dialog record either side.
-/// <c>combat_arena_switch_active_actor</c> — the routine the Inspect arm calls — never assigns
+/// <c>combat_arena_switch_active_actor?</c> — the routine the Inspect arm calls — never assigns
 /// <c>g_current_actor</c>; it unloads the spell subsystem for heap room, calls this, and reloads.
 /// See <see cref="InspectAction"/>.</para>
 /// </remarks>
@@ -91,11 +91,11 @@ public static class CombatAssessment {
     /// The rows offered, in order.
     /// </summary>
     /// <param name="targetCanShoot">
-    /// <c>combatenc_show_missile_stat_row(target)</c> — the same predicate that offers the Shoot
+    /// <c>combat_canShootCrossbow(target)</c> — the same predicate that offers the Shoot
     /// button, asked of the <b>target</b>. See <see cref="CombatCapability.CanShoot"/>.
     /// </param>
     /// <param name="targetCanCast">
-    /// <c>combatenc_actor_can_cast_spells(target, 0)</c> — note the 0, which skips the adjacency
+    /// <c>canCastSpells(target, 0)</c> — note the 0, which skips the adjacency
     /// rule the menu's own test applies.
     /// </param>
     /// <remarks>

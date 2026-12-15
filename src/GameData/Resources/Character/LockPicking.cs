@@ -1,7 +1,7 @@
 namespace GameData.Resources.Character;
 
 /// <summary>
-/// The shared lock-picking rules — <c>picklock_screen_run</c> (<c>SRC/SCREENS/PICKLOCK.C</c>), which
+/// The shared lock-picking rules — <c>picklock_openScreenWithBestPicker</c>, which
 /// chests, doors, locked buildings and ladders all route through.
 /// </summary>
 public static class LockPicking {
@@ -15,23 +15,23 @@ public static class LockPicking {
     /// <c>nEvtArgCount</c>, so it only selects which wording the prompt uses — the actual challenge
     /// comes from the score. Naming it "mode" invites reading it as a tier.</para>
     ///
-    /// <para><b>Named from the WORDING each value selects</b>, not from canassa: dialog 79 branches on
+    /// <para><b>Named from the WORDING each value selects</b>, not from a guessed name: dialog 79 branches on
     /// Var 0 = 0, 1, 2, 3 to "The box's lid refused to budge", "@0 tried the door. It's locked
     /// tight", "The building appears to have been abandoned" and the ladder grate. Until 2026-09-27
     /// 0 was named Person and 2 Container, so a locked chest was prompted with the building's line.</para>
     /// </summary>
     public enum LockContext {
-        /// <summary>A chest or other container — WCURSOR.C:607, the container handler's lock case,
+        /// <summary>A chest or other container — the original's handle_Container @0x77284, the container handler's lock case,
         /// which also passes the container's world actor.</summary>
         Container = 0,
 
-        /// <summary>A door (<c>wcursor_object_toggle_open_close</c>).</summary>
+        /// <summary>A door (<c>handle_Door</c>).</summary>
         Door = 1,
 
-        /// <summary>A locked building entrance — WCURSOR.C:332, keyed by the actor's door key.</summary>
+        /// <summary>A locked building entrance — the original's handle_Building @0x76b39, keyed by the actor's door key.</summary>
         Building = 2,
 
-        /// <summary>A ladder or other fixed traversal object (<c>wcursor_click_fixedobj_picklock</c>).</summary>
+        /// <summary>A ladder or other fixed traversal object (<c>handle_Ladder</c>).</summary>
         Traversal = 3,
     }
 

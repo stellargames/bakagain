@@ -1,7 +1,7 @@
 namespace GameData.Resources.Combat;
 
 /// <summary>
-/// A casting monster's turn — <c>combat_ai_execute_turn</c> (canassa CBTAI.C:145).
+/// A casting monster's turn — <c>monster_castSpellAtSelectedTarget</c> (@0x65a0f).
 ///
 /// <para>Runs <b>after</b> <see cref="OpportunisticCasts"/>: if a species-targeted cast fired, the
 /// turn is over and none of this happens.</para>
@@ -61,7 +61,7 @@ public static class MonsterCasterTurn {
     /// </summary>
     /// <remarks>
     /// The first arm calls <c>combat_actor_trace_proj_path</c> before casting. The retry arm goes
-    /// straight to <c>combat_ai_resolve_attack_attempt</c> with no path test, so the fallback can act
+    /// straight to <c>monster_castSpellAtTargetWithToHitRoll</c> with no path test, so the fallback can act
     /// through cover the first pass would have refused.
     /// </remarks>
     public static bool FirstPassNeedsLineOfSight => true;

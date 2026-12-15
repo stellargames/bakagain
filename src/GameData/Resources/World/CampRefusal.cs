@@ -1,12 +1,12 @@
 namespace GameData.Resources.World;
 
 /// <summary>
-/// Whether the party may make camp where it stands — the gate at the top of <c>encamp_run</c>
-/// (canassa <c>SRC/SCREENS/ENCAMP.C:78-80</c>).
+/// Whether the party may make camp where it stands — the gate at the top of <c>UI_Encamp</c>
+/// (<c>UI_Encamp</c> @0x703d0).
 /// </summary>
 /// <remarks>
 /// <b>The camp screen does not open at all when something is watching.</b> The original's first act
-/// is <c>if (proxscan_vis_rec_kind_0e3e()) dialog_play_record(0x65, 1);</c> — it plays "Something
+/// is <c>if (anyHostileActorInView_impl()) ExecuteDialog(0x65, 1);</c> — it plays "Something
 /// moved. <i>On second thought, let's not sleep here</i>" and returns, so there is no dial, no rest
 /// and no time passed. A port that opens the panel regardless lets the party bed down beside a
 /// monster.
@@ -16,14 +16,14 @@ namespace GameData.Resources.World;
 /// refused with dialog 101, ours rested and came out at 7/55, 3/40 and 27/60 health with zero
 /// stamina across the party and no food left. The refusal is what stops that.</para>
 ///
-/// <para><b>What counts as watching:</b> <c>proxscan_vis_rec_kind_0e3e</c> rebuilds the visible-entry
+/// <para><b>What counts as watching:</b> <c>anyHostileActorInView_impl</c> rebuilds the visible-entry
 /// list and returns 1 for the first entry that is an encounter actor
 /// (<c>shapeId == g_nProximityTableCount</c>) whose state kind is 3 —
-/// <c>rgnenc_slot_actor_kind_eq_placed</c>, which is <see cref="EncounterObjectStates.KindRoaming"/>.
+/// <c>worldItemIsHostileActor</c>, which is <see cref="EncounterObjectStates.KindRoaming"/>.
 /// A standing guard or a corpse does not stop you sleeping; something on the move does.</para>
 ///
 /// <para><b>Underground the sight range is capped ON TOP of the list's own reach.</b>
-/// PROXSCAN.C:264 is <c>if (g_game_mode != 2 || *plDist &lt;= 0x2134)</c>, so in a dungeon only an
+/// The original's anyHostileActorInView_impl @0x44515 is <c>if (g_game_mode != 2 || *plDist &lt;= 0x2134)</c>, so in a dungeon only an
 /// actor within <see cref="UndergroundSightRange"/> counts. Above ground "anything the scan listed"
 /// still applies — but the scan's list is itself distance-filtered as it is built, which is
 /// <see cref="VisibleListRange"/>. Reading that sentence as "no limit above ground" is what made the
@@ -41,7 +41,7 @@ public static class CampRefusal {
     /// </summary>
     /// <remarks>
     /// <b>The check scans a list that was already distance-filtered as it was built.</b>
-    /// <c>proxscan_run</c> / <c>proxscan_filter_by_distance</c> append an entry only when
+    /// <c>cullTileItemsByDrawDistance</c> / <c>cullSpecialItemsByDrawDistance</c> append an entry only when
     /// <c>metric &lt; g_aFilterTable[shape.kind]</c>, so "anything the scan listed" is not "anything
     /// in the chunk" — and walking the chunk instead made the port refuse a camp on open road where
     /// the original camps. TASK-499.

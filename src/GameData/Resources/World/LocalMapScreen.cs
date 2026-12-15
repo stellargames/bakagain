@@ -1,7 +1,7 @@
 namespace GameData.Resources.World;
 
 /// <summary>
-/// The overhead map — <c>sub_ovr180_11F</c> (IDA 0x6d49f, canassa <c>map_main_loop</c>) over
+/// The overhead map — <c>sub_ovr180_11F</c> (the original at 0x6d49f) over
 /// <c>REQ_MAP.DAT</c>. Opened from the travel HUD's map button (action 50) and closed by the same
 /// button, by Esc, or by action 1.
 /// </summary>
@@ -12,8 +12,8 @@ namespace GameData.Resources.World;
 /// game's own help text calls the extra controls "zoom the map view up/down". A port that draws a
 /// top-down picture of the zone is building a different feature.
 ///
-/// <para><b>canassa calls the entry function <c>map_camera_snap_face_south</c> and it is wrong.</b>
-/// IDA (0x6dbf7) writes <c>0xC000</c> — <see cref="TopDownPitch"/>, −90° — into
+/// <para><b>the entry function was once called <c>map_snapCameraFaceSouth</c> and it is wrong.</b>
+/// The original (0x6dbf7) writes <c>0xC000</c> — <see cref="TopDownPitch"/>, −90° — into
 /// <c>camera.rotation3d.x</c>, the field the zone def's DefaultCameraPitch also lands in. Nothing
 /// touches the yaw. The camera is tipped to look straight down, and the view still faces wherever
 /// the party faces, which is exactly why the CD build has a non-rotating-map option
@@ -246,7 +246,7 @@ public static class LocalMapScreen {
     }
 
     /// <summary>
-    /// The pitch entry forces: <b>−90°, straight down</b> (0xC000 as written by IDA 0x6dbf7).
+    /// The pitch entry forces: <b>−90°, straight down</b> (0xC000 as written by the original 0x6dbf7).
     /// </summary>
     public const short TopDownPitch = unchecked((short)0xC000);
 
@@ -280,7 +280,7 @@ public static class LocalMapScreen {
     /// North-up mode renders at yaw 0 and puts the party's heading into the marker instead; the
     /// default renders at the party's own yaw and the marker is a fixed arrow. Either way there is a
     /// marker from <c>mapicons.bmp</c> at the centre of the viewport — the party is drawn, not
-    /// implied by the camera. (<c>drawMap</c>, IDA 0x21711, which saves and restores the yaw around
+    /// implied by the camera. (<c>drawMap</c>, the original at 0x21711, which saves and restores the yaw around
     /// the render rather than turning the camera for good.)
     /// </remarks>
     public static int MapRendersWithYaw(int partyYaw, bool northUp) => northUp ? 0 : partyYaw;
@@ -289,7 +289,7 @@ public static class LocalMapScreen {
     /// <b>The map view is NOT the travel render seen from above.</b>
     /// </summary>
     /// <remarks>
-    /// <c>drawMap</c>'s outdoor branch (IDA <c>sub_seg021_231</c> @0x21941) fills the viewport with
+    /// <c>drawMap</c>'s outdoor branch (<c>sub_seg021_231</c> @0x21941) fills the viewport with
     /// a solid pen and then draws the depth-sorted world items over it. There is no sky, no horizon
     /// strip and no ground band — the things a first-person view needs and an overhead one has no
     /// use for. Pointing the travel renderer downwards therefore shows the horizon backdrop and a
@@ -313,7 +313,7 @@ public static class LocalMapScreen {
     /// <para><b>It IS the 3D renderer, restricted — not a 2D map.</b> An earlier version of this
     /// note said it "never runs the 3D pass"; that is wrong. The function sets up the same camera
     /// (<c>r3d_camera_setup_view</c>) and draws each surviving entity with the same
-    /// <c>actorrender_entity</c> the world uses, doors included. What changes is WHICH entities are
+    /// <c>RenderWorldItem</c> the world uses, doors included. What changes is WHICH entities are
     /// drawn — only those whose <see cref="EncounterVisitTable"/> bit is set for their tile — and
     /// what they are drawn against: a flat fill in the zone's sky pens instead of sky, ground and
     /// horizon. The party marker is drawn over it exactly as on the world map
@@ -324,7 +324,7 @@ public static class LocalMapScreen {
 
     /// <summary>
     /// The automap draws entities from the zone's <b>map</b> model table (<c>Z##M.TBL</c>), not the
-    /// world one — <c>worldrender_swap_record_table(0, 2)</c> swaps slot 2 in for the duration and
+    /// world one — <c>SwapTblDataSlots(0, 2)</c> swaps slot 2 in for the duration and
     /// swaps it back afterwards. Only the three underground zones ship a Z##M.TBL, which is
     /// corroboration that this path is theirs alone.
     ///

@@ -4,8 +4,8 @@ using GameData.Resources.Character;
 using System.Collections.Generic;
 
 /// <summary>
-/// Walking into a pit — <c>worldcross_dungeon_descent_anim</c>
-/// (<c>SRC/GAME/WORLD/WORLDCRS.C</c>). Terrain kind 15 is walkable on purpose: falling in is the
+/// Walking into a pit — <c>worldCross_pitDescent</c>
+///. Terrain kind 15 is walkable on purpose: falling in is the
 /// point.
 ///
 /// <para><b>It does not take you to the level below</b>, despite reading that way and despite the
@@ -60,8 +60,8 @@ public static class PitDescent {
     /// <para><b>And it really is the party-death byte, used for exactly what it is for.</b> The
     /// stat code raises the same field to 1 when it NOTICES every active member has Near-death set,
     /// which is the route an ORDINARY party wipe takes — including one in the arena, because
-    /// <c>combat_arena_actor_die</c> applies Near-death and the sweep does the rest. (The arena's own
-    /// literal 2 is <c>combat_actor_kill_remaining_enc</c>, reached only from COMBAT.C case 16 behind
+    /// <c>handleActorDeath</c> applies Near-death and the sweep does the rest. (The arena's own
+    /// literal 2 is <c>combat_actor_kill_remaining_enc</c>, reached only from the original game case 16 behind
     /// <c>key_is_down(0x1d)</c> and a confirmation — a give-up command, not a killing blow. This
     /// comment used to call it "the arena kills the last of them", which named the rarer path.)
     /// The fall has itself put the
@@ -80,7 +80,7 @@ public static class PitDescent {
     /// What the fall does to the party.
     ///
     /// <para><b>Every active member is put at full Near-death, not merely damaged.</b> The original
-    /// calls <c>stat_combatant_apply_condition(member, 6, 100)</c> — condition 6 is Near-death, not
+    /// calls <c>UpdateActorCondition(member, 6, 100)</c> — condition 6 is Near-death, not
     /// attribute 6 — so this is far more severe than a hit-point loss, and it lands on the whole
     /// party at once regardless of who was leading.</para>
     ///
@@ -139,8 +139,8 @@ public static class PitDescent {
     // ---------------------------------------------------------------- where the party lands
 
     /// <summary>
-    /// Which entity the fall drops the party onto — <c>proxscan_paged_find_next_type0f</c>
-    /// (PROXSCAN.C:279).
+    /// Which entity the fall drops the party onto — <c>proxScan_visibleListReverseIter</c>
+    /// (proxScan_visibleListReverseIter @0x445a4).
     /// </summary>
     /// <param name="visibleEntityKinds">
     /// The visibility pass's entry list, <b>in the order it appended them</b>, each entry's shape
@@ -152,12 +152,12 @@ public static class PitDescent {
     /// paging, no cursor and no "next":
     /// <code>
     /// for (i = g_nVisibleEntryCount - 1; i >= 0; i--)
-    ///     if (ts_get_shape(entry[i]-&gt;shapeId)-&gt;kind == 0x0f) return 1;
+    ///     if (worldItemIndexToPtr(entry[i]-&gt;shapeId)-&gt;kind == 0x0f) return 1;
     /// </code>
     /// It scans the visible-entity list <b>backwards</b> and takes the first match — so the answer is
     /// the <b>LAST</b> pit the visibility pass appended.
     ///
-    /// <para><b>This is a PROXIMITY-FILTERED set, not the zone.</b> <c>proxscan_visibility</c>
+    /// <para><b>This is a PROXIMITY-FILTERED set, not the zone.</b> <c>proxScan_buildVisibleListCombat</c>
     /// rebuilds the list every pass: each combat-zone region in order, then the world-object pool,
     /// keeping only entries inside their own kind's threshold from the party
     /// (<c>g_aFilterTable[kind]</c>). So the party lands on a pit that is <i>near</i> them, and the

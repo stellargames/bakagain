@@ -5,7 +5,7 @@ namespace GameData.Resources.Data;
 public enum ChestLockState { Open, Locked, Trapped, Puzzle }
 
 public static class ChestLock {
-    /// <summary>lockFlags.lock_trapped bit (IDA).</summary>
+    /// <summary>lockFlags.lock_trapped bit (the original).</summary>
     public const byte TrappedFlag = 0x04;
 
     public static ChestLockState Resolve(SaveGameContainerLockData? lockData) {

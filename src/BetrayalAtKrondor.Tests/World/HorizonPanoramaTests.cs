@@ -7,7 +7,7 @@ public class HorizonPanoramaTests {
     // Panel sizes are the canonical texture's: 256x29 VGA px extracted at 5x6 = 1280x174 (TASK-764).
     [Fact]
     public void FacingNorthTheLeftEdgeIsThreePanelsIn() {
-        // yaw 0: uQuad = (-1 >> 14) & 3 = 3, uScroll = 0 -> panel 3 at x 0 (SKYREND.C:194-196).
+        // yaw 0: uQuad = (-1 >> 14) & 3 = 3, uScroll = 0 -> panel 3 at x 0 (drawHorizonSkyAndGround @0x460c7).
         Assert.Equal((768 + 13) / 1024.0, HorizonPanorama.LeftEdgeRingFraction(0, 1280), 6);
     }
 

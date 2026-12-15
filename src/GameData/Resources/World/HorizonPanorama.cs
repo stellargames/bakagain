@@ -3,7 +3,7 @@ namespace GameData.Resources.World;
 using System;
 
 /// <summary>
-/// Where the Z##H.BMX panorama sits on screen — <c>skyrender_sky_ground_bands</c> (SKYREND.C:190-202).
+/// Where the Z##H.BMX panorama sits on screen — <c>drawHorizonSkyAndGround</c> (@0x460c7).
 /// </summary>
 /// <remarks>
 /// <b>A screen-space backdrop at native size, not a world object.</b> The four panels form a ring

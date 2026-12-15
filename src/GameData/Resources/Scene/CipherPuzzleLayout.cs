@@ -2,7 +2,7 @@ namespace GameData.Resources.Scene;
 
 /// <summary>
 /// Where a cipher column's letter is drawn, and what a click on it does —
-/// <c>sub_ovr191_6EA</c> @0x7934a (canassa <c>cipher_puzzle_layout_letters</c>).
+/// <c>sub_ovr191_6EA</c> @0x7934a.
 /// </summary>
 /// <remarks>
 /// <b>The columns come from REQ_PUZL, not from the font.</b> REQ_PUZL.DAT ships fifteen click
@@ -54,7 +54,7 @@ public static class CipherPuzzleLayout {
     /// <b>REQ_PUZL's authored column rects are DISCARDED — the screen recomputes them.</b>
     /// </summary>
     /// <remarks>
-    /// <c>cipher_puzzle_layout_letters</c> walks the page's entries and overwrites each one's rect
+    /// <c>menu_sub_79269</c> walks the page's entries and overwrites each one's rect
     /// before anything is drawn: a cell sized from the FONT, a row CENTRED on the screen, and a
     /// fixed <see cref="RowTopVga"/>. The positions in the file are only ever a placeholder — the
     /// data ships fifteen columns marching from the left edge, and using them puts a short word in
@@ -71,7 +71,7 @@ public static class CipherPuzzleLayout {
     /// <summary>
     /// The glyph box every cell is built on, in canonical units: the font's nominal width (the
     /// header byte, <see cref="GameData.Resources.Font.FontResource.NominalWidth"/>) and its height,
-    /// as <c>cipher_puzzle_layout_letters</c> does (CIPHER.C:260-261). The same for every column, so a
+    /// as <c>menu_sub_79269</c> does (@0x79269). The same for every column, so a
     /// narrow letter does not shrink its wheel (TASK-1071). A font without a nominal width uses its
     /// widest glyph.
     /// </summary>
@@ -228,7 +228,7 @@ public static class CipherPuzzleLayout {
     /// The blank pixel row between riddle lines.
     /// </summary>
     /// <remarks>
-    /// <c>textwrap_draw_aligned</c> (TEXTWRAP.C:95) advances by <c>line_height + line_spacing</c>,
+    /// <c>font_DrawWrappedTextBlock</c> (@0x4b93f) advances by <c>line_height + line_spacing</c>,
     /// and the dialog renderer passes 1 — so consecutive lines step by the font's height PLUS one,
     /// never by the height alone.
     ///
@@ -275,7 +275,7 @@ public static class CipherPuzzleLayout {
     public static int IncomingLetterOffset(int fontHeight) => -RollTravel(fontHeight);
 
     // ------------------------------------------------------------------ reading it at all
-    // CIPHER.C:112. The screen is built and rendered ONCE in the alien script, and only then does
+    // The original's UI_RunCipherPuzzle @0x78c60. The screen is built and rendered ONCE in the alien script, and only then does
     // it resolve — for a party that can read it.
 
     /// <summary>The script the riddle is always drawn in first.</summary>
@@ -357,7 +357,7 @@ public static class CipherPuzzleLayout {
 
     /// <summary>Dialog played after the lock gives way.</summary>
     /// <remarks>
-    /// <b>After the bolt animation, not on the solving click</b> — CIPHER.C:205 sits past the two
+    /// <b>After the bolt animation, not on the solving click</b> — the original's UI_RunCipherPuzzle @0x78c60 sits past the two
     /// sprite blits and the 200-tick hold, so the line lands on an open chest rather than over the
     /// lock still closing.
     /// </remarks>
@@ -365,7 +365,7 @@ public static class CipherPuzzleLayout {
 
     /// <summary>The image set the two opened latches come from.</summary>
     /// <remarks>
-    /// <c>resblit_load_asset_table("puzzle.bmx", 0)</c> at CIPHER.C:66 — loaded with the screen and
+    /// <c>LoadBMPorBMX("puzzle.bmx", 0)</c> at the original's UI_RunCipherPuzzle @0x78c60 — loaded with the screen and
     /// used only on a solve. It holds exactly two sprites, which is why the sequence has exactly
     /// two bolts.
     /// </remarks>
@@ -376,7 +376,7 @@ public static class CipherPuzzleLayout {
     /// </summary>
     /// <remarks>
     /// <b>Solving the riddle replaces the latch art, and that is the visible half of the
-    /// sequence.</b> CIPHER.C:189 and :197 blit <c>pImgTable[0]</c> at (0x1e, 0x17) and
+    /// sequence.</b> the original's UI_RunCipherPuzzle @0x78c60 blit <c>pImgTable[0]</c> at (0x1e, 0x17) and
     /// <c>pImgTable[1]</c> at (0x100, 0x14) — one per bolt, each straight after its
     /// <see cref="CipherPuzzleSound.BoltCue"/> — so the two lock plates on PUZZLE.SCX are painted
     /// over with open ones, left first and then right.
@@ -384,7 +384,7 @@ public static class CipherPuzzleLayout {
     /// <para>The two y values differ by three pixels and the sprites are 77 and 79 rows tall: the
     /// latches are not a mirrored pair and neither position can be derived from the other.</para>
     ///
-    /// <para><b>Each blit is issued twice</b> (once either side of <c>screen_frame_present</c>),
+    /// <para><b>Each blit is issued twice</b> (once either side of <c>MouseUpdateCursorImage</c>),
     /// which is the double-buffer idiom for "make this stick" and not two draws — there is nothing
     /// to reproduce in a retained-mode UI.</para>
     /// </remarks>
@@ -399,7 +399,7 @@ public static class CipherPuzzleLayout {
     /// it..."), 0xce on Exit ("Left click on this button to exit the puzzle...").
     /// </summary>
     /// <remarks>
-    /// CIPHER.C:157-176 plays them when <c>menupage_state_0e7c() != 1</c> — that is the mouse button
+    /// The original's UI_RunCipherPuzzle @0x78c60 plays them when <c>menu_getButtonClicked() != 1</c> — that is the mouse button
     /// (<see cref="GameData.Resources.Menu.MenuClickButton"/>: 1 = primary), not a mode. They were
     /// recorded here as "refusals"; the text says what they are (TASK-802).
     /// </remarks>
@@ -419,7 +419,7 @@ public static class CipherPuzzleLayout {
     /// </summary>
     /// <remarks>
     /// <b>The original has no answer to this and neither can we.</b>
-    /// <c>dissolve_transition_lfsr</c> (DISSOLV.C) walks all 320x200 pixels in LFSR order copying
+    /// <c>dissolve_transitionLfsr</c> walks all 320x200 pixels in LFSR order copying
     /// page 2 to the front page one <c>putpixel</c> at a time, with no frame sync and no delay — so
     /// the effect's duration is whatever 64,000 far-vtable pixel writes cost on the machine it runs
     /// on. There is no tick count, palette-write count or step budget to port, the way

@@ -29,7 +29,7 @@ public class UiTemplatesTests {
 
     [Fact]
     public void TheHudWeaponLineLabelsThrustAndSwing_AsTheOriginalsInspectDoes() {
-        // Owyn's staff read "Dmg -7/3", which looks like a range. It is two base damages: INVINSP.C:248-254
+        // Owyn's staff read "Dmg -7/3", which looks like a range. It is two base damages: the original's UI_showItemStats @0x5a1da
         // prints "%d+Strength" under Thrust (nThrust_damage) and under Swing (nSwing_damage).
         // Written Strength-first with the sum (owner, 2026-11-01): "Str-7 = 5".
         Assert.Equal("Thrust Str\u22127 = 5 \u00b7 Swing Str+3 = 15",
@@ -68,7 +68,7 @@ public class UiTemplatesTests {
 
     [Fact]
     public void TheItemStatusJoinerIsATemplate() {
-        // INVINSP.C:377-383 strcat's ", " between "Using" and the item's state (TASK-775).
+        // The original's UI_showItem @0x5a778 strcat's ", " between "Using" and the item's state (TASK-775).
         Assert.Equal("Using, Repairable",
             UiTemplates.Format(UiTemplates.ItemUsingAndState, ("using", (object)"Using"), ("state", (object)"Repairable")));
 

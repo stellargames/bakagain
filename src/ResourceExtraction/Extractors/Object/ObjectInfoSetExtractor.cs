@@ -9,7 +9,7 @@ using System.Text;
 /// <summary>
 /// Parses OBJINFO.DAT — 138 fixed 80-byte item-definition records — into an
 /// <see cref="ObjectInfoSet"/> indexable by object id; see <see cref="ObjectInfo"/> for
-/// the per-field IDA references.
+/// the per-field references into the original.
 /// </summary>
 public class ObjectInfoSetExtractor : ExtractorBase<ObjectInfoSet> {
     private const int RecordCount = 138;

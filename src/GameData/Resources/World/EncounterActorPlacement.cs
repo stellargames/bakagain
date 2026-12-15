@@ -4,7 +4,7 @@ using Data;
 
 /// <summary>
 /// Putting one encounter actor on the field — the placement loop of
-/// <c>rgnenc_load_encounter_actors</c> (canassa RGNENC.C:216-260).
+/// <c>placeEncounterActors</c> (@0x75359).
 ///
 /// <para>One actor at a time, so the rule can be read and tested on its own; the caller walks the
 /// chunk's encounter records and each record's roster. The seed pass that decides which slots are
@@ -15,8 +15,8 @@ using Data;
 /// <b>Everything is measured from the PARTY's tile, not the encounter's.</b> The original reads the
 /// party tile once and uses it as the origin for every actor it places, template and stored pose
 /// alike — the same tile-relative convention as the encounter landings, the hotspot box and the
-/// corpse container. (canassa's locals for it are named <c>bZoneY</c>/<c>bZoneX</c> and receive x
-/// and y respectively; the swap is in the names only.)
+/// corpse container. (Old names for its locals had x and y
+/// swapped; the swap is in the names only.)
 /// </remarks>
 public static class EncounterActorPlacement {
     /// <summary>
@@ -100,7 +100,7 @@ public static class EncounterActorPlacement {
         /// <b>THE REBASE IS THE WHOLE REASON THE ARRIVAL TEST WORKS.</b> The record stores them
         /// tile-relative, like the primary spawn — measured across the shipped data, every waypoint a
         /// moving pattern actually reads is in <c>[0, 64000)</c>. The original adds the party-tile
-        /// origin to all four at placement time (RGNENC.C:280-283) and the updater then compares them
+        /// origin to all four at placement time (placeEncounterActors @0x75359) and the updater then compares them
         /// against the actor's ABSOLUTE position by exact equality. Left tile-relative, that
         /// comparison can only ever match in tile (0, 0), and every patrol elsewhere walks off in a
         /// straight line forever — which is exactly the failure
@@ -240,8 +240,8 @@ public static class EncounterActorPlacement {
         placed = new Placed(rosterSlot, bare.CreatureNumber, bare.WorldX, bare.WorldY, bare.Facing,
             bare.Roams, bare.Pattern, System.Linq.Enumerable.ToArray(bare.WaypointX),
             System.Linq.Enumerable.ToArray(bare.WaypointY),
-            // Kind 4 is a BODY: the only state the original writes it for (RGNENC.C:427, :498), and
-            // the world draw gives it the static four-direction pose (RGNENC.C:642-660).
+            // Kind 4 is a BODY: the only state the original writes it for (rgnEnc_writeSlotObject @0x75a66), and
+            // the world draw gives it the static four-direction pose (renderEncounterEnemySprite @0x75ddf).
             downed: EncounterActorSpawn.KindOf(stateWordAfter) == EncounterActorSpawn.KindOf(EncounterActorSpawn.Standing),
             encounterNumber: encounterNumber);
         return true;

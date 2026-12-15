@@ -5,7 +5,7 @@ using GameData.Resources.Object;
 
 /// <summary>
 /// The equip rules for the four wearable categories (Sword, Crossbow, Staff, Armor), ported
-/// from KRONDOR.EXE via the canassa reconstruction. Spec:
+/// from KRONDOR.EXE. Spec:
 /// <c>docs/specs/inventory-item-handling.md</c> §2-§3. The load-bearing invariant is
 /// "equip-first": a party member can never hold a weapon/armor in the grid while the matching
 /// paperdoll slot is empty, because the first one to arrive auto-equips
@@ -16,7 +16,7 @@ public static class InventoryEquip {
     private const ushort EquippedFlag = (ushort)ItemFlags.Equipped;
 
     /// <summary>
-    /// <c>CanEquip</c> @0x55fe2 (CMBINV.C:1084): a caster may equip Staff and Armor; a
+    /// <c>CanEquip</c> @0x55fe2 (@0x55fe2): a caster may equip Staff and Armor; a
     /// non-caster Sword, Crossbow and Armor. Nothing else about the member is consulted.
     /// </summary>
     public static bool CanEquipCategory(ObjectType type, bool isCaster) =>
@@ -57,7 +57,7 @@ public static class InventoryEquip {
     }
 
     /// <summary>
-    /// The equip half of <c>Use_Item</c> @0x58cbd (ITEMUSE.C:159-166): clear Equipped on every
+    /// The equip half of <c>Use_Item</c> @0x58cbd (@0x58cbd): clear Equipped on every
     /// item of the same category in the container, then set it on this one. Idempotent for an
     /// already-equipped item, and silent in the original (outcome -2, no "used" text).
     /// </summary>

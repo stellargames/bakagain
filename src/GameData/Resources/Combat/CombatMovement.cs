@@ -46,8 +46,8 @@ public readonly struct StepResult {
 /// <summary>
 /// Combat-grid movement: one tile at a time, toward a destination.
 ///
-/// <para>Ported from <c>combataipath_step_to_target</c> and <c>combataipath_resolv_blockd_diag</c>
-/// (<c>SRC/COMBAT/AI/CMBTAI.C</c>).</para>
+/// <para>Ported from <c>moveCombatActorTowardTarget</c> and <c>adjustStepForTrapCrystals</c>
+///.</para>
 ///
 /// <para><b>There is no path search.</b> Movement is greedy sign-stepping with a single tile of
 /// wall-sliding, so a concave obstacle stalls an actor outright — which is why the original has a
@@ -131,7 +131,7 @@ public static class CombatMovement {
 
     /// <summary>
     /// Forbids squeezing diagonally between two crystals by zeroing one delta, forcing an orthogonal
-    /// step instead (<c>combataipath_resolv_blockd_diag</c>).
+    /// step instead (<c>adjustStepForTrapCrystals</c>).
     /// </summary>
     /// <remarks>
     /// Only applies to a diagonal move whose <i>both</i> orthogonal neighbours are crystals. Which

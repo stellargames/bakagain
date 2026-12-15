@@ -23,7 +23,7 @@ public static class ChapterCatalogBuilder {
             };
             for (int p = 1; p <= MaxContentsParts; p++) {
                 // The book and the animation are independent: the original shows the book if it
-                // opens and plays the ADS if it exists (GMAIN.C:348-368). C22/C42/C62/C72/C82 ship
+                // opens and plays the ADS if it exists (playChapterAnimationsAndBook @0x20dd4). C22/C42/C62/C72/C82 ship
                 // an ADS and no book, and that ADS is the chapter's whole close.
                 string bookArchive = $"C{n}{p}.BOK";
                 string animArchive = $"C{n}{p}.ADS";

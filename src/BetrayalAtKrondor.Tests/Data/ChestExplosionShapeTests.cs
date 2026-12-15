@@ -11,7 +11,7 @@ using Xunit;
 
 /// <summary>
 /// The chest explosion is a TBL model of its own: shape 0xb6 overworld, 0x8e underground
-/// (canassa R3D/ACTOR/ACTOROVL.C, actoroverlay_render_actor), drawn over the chest with its sprite
+/// (the original, actorOverlay_renderActor), drawn over the chest with its sprite
 /// table swapped to BOOM. Its sprite faces size the frames — the first one is the small spark.
 /// </summary>
 public class ChestExplosionShapeTests {

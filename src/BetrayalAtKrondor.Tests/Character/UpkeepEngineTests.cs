@@ -5,7 +5,7 @@ using GameData.Resources.Character;
 using Xunit;
 
 /// <summary>
-/// What an hour and a day of game time do to a party member — <c>gstate_advance_time</c> and its
+/// What an hour and a day of game time do to a party member — <c>AdvanceGameTimeAndHourlyUpkeep</c> and its
 /// hourly tick.
 /// </summary>
 public class UpkeepEngineTests {

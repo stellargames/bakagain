@@ -78,7 +78,7 @@ public static class SaveGameWriter {
             // first `size` of them, and zeroing would claim character 0 sits in the spare slots.
         }
         // ...unless the caller hands over the slot image itself, which is what the original stores:
-        // its ChangeParty writes all three slots from the action (DIALOG.C:1216-1218). TASK-532.
+        // its ChangeParty writes all three slots from the action (ExecuteDialog @0x494bb). TASK-532.
         if (fields.ActivePartySlots != null) {
             int slots = Math.Min(fields.ActivePartySlots.Length, SaveGameOffsets.ActivePartySlots);
             for (var slot = 0; slot < slots; slot++) {
@@ -101,7 +101,7 @@ public static class SaveGameWriter {
         if (fields.CastMenuSchool.HasValue) {
             PatchI16(SaveGameOffsets.CastMenuSchool, fields.CastMenuSchool.Value);
         }
-        // Offsets 14, 15 and 17 — cross-checked against canassa's gstate.inc. Offset 16 between
+        // Offsets 14, 15 and 17 — cross-checked against the original's state layout. Offset 16 between
         // them is rsvd_10, a genuine reserved byte, so it stays in passthrough rather than being
         // written as a zero we cannot justify.
         PatchU8(SaveGameOffsets.PartyDeathState, fields.PartyDeathState);
@@ -140,7 +140,7 @@ public static class SaveGameWriter {
         }
 
         // The dungeon automap's marks. The block is written whole rather than per-mark because
-        // that is how the original does it too (gstate_temp_file_write_at over the entire 0x668),
+        // that is how the original does it too (WriteObjectToTempGam over the entire 0x668),
         // and because a mark is a bit in a bitmap the party keeps adding to — there is no smaller
         // unit to patch. Body offset, not the 0xb3b a save FILE shows: see EncounterVisitTable.
         if (automapVisits != null && automapVisits.Save(body, EncounterVisitTable.BodyOffset)) {
@@ -286,7 +286,7 @@ public static class SaveGameWriter {
 
                 // The same attribute quintuples as a party record — identical layout, different
                 // section. The original writes the WHOLE 95 bytes back for a surviving enemy
-                // (SaveEncounterNpcsToTempGam, IDA 0x63265); patching the attribute block is the
+                // (SaveEncounterNpcsToTempGam, the original at 0x63265); patching the attribute block is the
                 // same picture while combat changes nothing outside it.
                 int recordOffset = SaveGameOffsets.RosterActors
                     + edit.ActorSlot * SaveGameOffsets.PartyActorStride

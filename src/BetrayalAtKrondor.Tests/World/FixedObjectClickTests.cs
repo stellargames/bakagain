@@ -5,7 +5,7 @@ using GameData.Resources.World;
 using Xunit;
 
 /// <summary>
-/// Clicking a building or gate in the world — <c>wcursor_click_fixedobj_full</c>.
+/// Clicking a building or gate in the world — <c>handle_Building</c>.
 /// </summary>
 public class FixedObjectClickTests {
     [Fact]
@@ -28,9 +28,9 @@ public class FixedObjectClickTests {
     /// </summary>
     /// <remarks>
     /// The gate used to be handed "the encounter subrecord exists", which pinned 28 of the 96
-    /// encounter-bearing containers to the party's own tile. WCURSOR.C:285 tests the subrecord AND
-    /// <c>bHas_hotspot</c>, the byte inside it that IDA names <c>hasHotspot</c> — and
-    /// <c>handle_Grave</c> @0x77d5b tests the same byte the same way. canassa's name is the
+    /// encounter-bearing containers to the party's own tile. The original's handle_Building @0x76b39 tests the subrecord AND
+    /// <c>bHas_hotspot</c>, the byte inside it that we name <c>hasHotspot</c> — and
+    /// <c>handle_Grave</c> @0x77d5b tests the same byte the same way. the old name is the
     /// misleading half: it reads as "there is a hotspot" when it is a field within one.
     /// </remarks>
     [Fact]
@@ -93,7 +93,7 @@ public class FixedObjectClickTests {
 
     [Fact]
     public void AMessageWithNowhereFurtherToGoIsSpoken_NotNothingToDo() {
-        // TASK-550. WCURSOR.C plays an unlocked object's message before it looks for a warp or the
+        // TASK-550. The original game plays an unlocked object's message before it looks for a warp or the
         // inventory bit, so a message-only door (Brother Jeremy's, gated on the day) speaks once its
         // gate passes. Answering NothingToDo skipped the message and said "This must not be very
         // important" instead, and Jeremy could never be met.
@@ -117,7 +117,7 @@ public class FixedObjectClickTests {
 
     [Fact]
     public void ThePackedWarpIsUnpackedByTheGDSLayerAndNotHere() {
-        // townscene_main_loop unpacks a high byte over the index it was given — the same rule
+        // GDS_RunScene unpacks a high byte over the index it was given — the same rule
         // GDS_RunScene applies to every scene reference, and GdsSceneRules already owns it. Two
         // copies of one packing convention would be free to drift.
         Assert.True(FixedObjectClick.WarpIsUnpackedByTheGdsLayer);
@@ -137,8 +137,8 @@ public class FixedObjectClickTests {
 
     [Fact]
     public void ANegativeDialogAnswerCancelsTheClick_AndZeroDoesNot() {
-        // *** A dialog can call the whole interaction off. *** WCURSOR.C:355 is
-        // `if (dialog_play_record(msgId, 0) == -1) goto cleanup;`, so the town scene below it never
+        // *** A dialog can call the whole interaction off. *** The original's handle_Building @0x76b39 is
+        // `if (ExecuteDialog(msgId, 0) == -1) goto cleanup;`, so the town scene below it never
         // runs. The armourer's refusal is that -1, and the port entered his shop anyway until the
         // answer was read (TASK-467).
         Assert.True(FixedObjectClick.AnswerCancelsClick(-1));

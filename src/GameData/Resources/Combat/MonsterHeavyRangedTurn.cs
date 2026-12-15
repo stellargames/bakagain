@@ -1,11 +1,11 @@
 namespace GameData.Resources.Combat;
 
 /// <summary>
-/// <c>combataiact_ranged_attack</c> (canassa CBTAIACT.C:235) — seventh of the nine AI action
+/// <c>monster_rangedPoisonAttack</c> (@0x6ad76) — seventh of the nine AI action
 /// routines, and the hardest-hitting one in the file.
 ///
 /// <para>Distinct from <see cref="MonsterTurnRoutines.ChooseRangedTurn"/>, which is
-/// <c>combataiact_ranged_attack_TURN</c>: canassa gives two routines near-identical names for very
+/// <c>combataiact_ranged_attack_TURN</c>: the old names give two routines near-identical names for very
 /// different attacks.</para>
 /// </summary>
 public static class MonsterHeavyRangedTurn {
@@ -35,15 +35,15 @@ public static class MonsterHeavyRangedTurn {
     public static readonly (int Min, int Max) Damage = (0x2d, 0x4a);
 
     /// <summary>The hit-tint ramp — the damage call's fourth argument, <c>markActorHit</c>'s remap
-    /// (a plain blow passes 1; see HitReaction). Named "knockback" by canassa; it moves nobody.</summary>
+    /// (a plain blow passes 1; see HitReaction). Once named "knockback"; it moves nobody.</summary>
     public const int Knockback = 4;
 
-    /// <summary>What flies — <c>world_rndr_ranged_attack_anim(.., 4, 100, -1)</c>, COMBAT.TBL <c>spell3</c>
-    /// (CBTAIACT.C:246).</summary>
+    /// <summary>What flies — <c>Combat_AnimateProjectileToTarget(.., 4, 100, -1)</c>, COMBAT.TBL <c>spell3</c>
+    /// (monster_rangedPoisonAttack @0x6ad76).</summary>
     public const int ProjectileShape = 4;
 
     /// <summary>The spit's spark burst — <c>g_nVfxParticleColor = 0xe8</c>,
-    /// <c>worldfx_combat_damage_ptcl_burst(target, 0x23)</c> (CBTAIACT.C:249-251), no tint meanwhile.</summary>
+    /// <c>playParticleBurstAtActor(target, 0x23)</c> (monster_rangedPoisonAttack @0x6ad76), no tint meanwhile.</summary>
     public const int BurstColour = 0xe8;
 
     /// <summary>See <see cref="BurstColour"/>.</summary>
@@ -52,7 +52,7 @@ public static class MonsterHeavyRangedTurn {
     /// <summary>Damage flags.</summary>
     public const int DamageFlags = 0x200;
 
-    /// <summary>The impact cue — <c>audio_play(0x15)</c>. The routine has no launch cue.</summary>
+    /// <summary>The impact cue — <c>audio_PlaySound(0x15)</c>. The routine has no launch cue.</summary>
     public const int ImpactCue = 0x15;
 
     /// <summary>Whether the routine attacks, rather than deferring to pathing.</summary>

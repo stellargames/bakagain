@@ -155,7 +155,7 @@ public class DialogSpeakerSentinelTests {
 
     [Fact]
     public void ALiteralPartySpeakerBecomesThePrimaryActor_ButTheRunningOneAndAnNpcDoNot() {
-        // TASK-493, DIALOG.C:895-897: nEvtArgActor0 = partySpeaker - 1 for a literal 1..6.
+        // TASK-493, the original's ExecuteDialog @0x494bb: nEvtArgActor0 = partySpeaker - 1 for a literal 1..6.
         var speakers = new DialogSpeakerSentinel();
         speakers.Begin(ChapterSpeaker);
 

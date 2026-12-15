@@ -102,7 +102,7 @@ public static class InventoryTransfer {
         ObjectInfo? rec = objects?.GetById(item.ObjectId);
         ObjectType category = rec?.ObjectType ?? ObjectType.Misc;
 
-        // transferItem @0x5555e first branch (CMBINV.C:758-771): an equipped melee weapon or
+        // transferItem @0x5555e first branch (@0x5555e): an equipped melee weapon or
         // staff never unequips. Member->member where the target also has one of the same
         // category equipped swaps the two slots in place — both stay equipped, no space checks.
         // Every other destination refuses (caller plays DDX 1800014). Crossbow and armor are
@@ -136,7 +136,7 @@ public static class InventoryTransfer {
             }
         }
 
-        // pickupItem @0x558c2 (CMBINV.C:881-901), immediately after those guards: a key bound for
+        // pickupItem @0x558c2 (@0x558c2), immediately after those guards: a key bound for
         // a PARTY MEMBER never enters that member's pack — it diverts to the party's one shared
         // keys inventory. One slot per key kind: a kind already on the ring just bumps its count,
         // a new kind is appended with count 1. There is no fit test on this path at all (the ring
@@ -252,12 +252,12 @@ public static class InventoryTransfer {
     }
 
     /// <summary>
-    /// "Share with party" (distributeStackToParty @0x5579E, CMBINV.C:825): the stack splits
+    /// "Share with party" (distributeStackToParty @0x5579E, @0x5579e): the stack splits
     /// across every recipient with room, in order, as progressive integer portions
     /// (remaining × assigned ÷ recipientCount — small stacks can leave early recipients
     /// empty-handed, faithfully). Zero recipients with room refuses; otherwise the source slot
     /// is removed first.
-    /// <para><b>A starving recipient eats on the spot</b> (CMBINV.C:858-861): each member who got
+    /// <para><b>A starving recipient eats on the spot</b> (distributeStackToParty @0x5579e): each member who got
     /// a portion of food and has a Starving rank eats one meal from his pack, inside the loop.
     /// <paramref name="conditionsOf"/> names each recipient's conditions; null skips the meal.</para>
     /// </summary>
@@ -270,7 +270,7 @@ public static class InventoryTransfer {
     }
 
     /// <summary>Whether "Share with party" has anyone to give to: a recipient needs room in its
-    /// slot budget, a merge into a stack it carries does not count (CMBINV.C:836-842). A shop asks
+    /// slot budget, a merge into a stack it carries does not count (distributeStackToParty @0x5579e). A shop asks
     /// this before it charges (TASK-1193).</summary>
     public static bool CanDistribute(RuntimeItem item, IReadOnlyList<RuntimeContainer> recipients,
         ObjectInfoSet? objects) {
@@ -398,8 +398,8 @@ public static class InventoryTransfer {
         return free;
     }
 
-    // The keyring insert (pickupItem @0x558c2 / CMBINV.C:886-900). The original asks
-    // itemtbl_inv_count_by_kind first and then bumps EVERY slot of that kind — a loop that can
+    // The keyring insert (pickupItem @0x558c2 / @0x558c2). The original asks
+    // countItems first and then bumps EVERY slot of that kind — a loop that can
     // only ever see one, since the else-branch is the only thing that appends. Reproduced as
     // written rather than "find the one slot", so a save that somehow carries two slots of one
     // key behaves as the original would. The key's own count is discarded: a picked-up key is
@@ -418,8 +418,8 @@ public static class InventoryTransfer {
     /// The half of the cat-7 branch that is not about moving: a kind already on the ring bumps its
     /// count, a new kind is appended with count 1, and there is no fit test — the ring never
     /// refuses. Shared with <see cref="InventoryAcquire"/>, because a key a DIALOG hands over goes
-    /// to the same place as one picked up: <c>cmbinv_actor_acquire_item</c> (CMBINV.C:1008) opens
-    /// with <c>if (rec-&gt;wCategory == 7) cmbinv_actor_pickup_item(...)</c> before it looks at the
+    /// to the same place as one picked up: <c>acquireItemIntoParty</c> (@0x55d15) opens
+    /// with <c>if (rec-&gt;wCategory == 7) pickupItem(...)</c> before it looks at the
     /// member's pack at all.
     /// </remarks>
     public static void AddKeyToRing(RuntimeItem item, RuntimeContainer keys, ObjectInfoSet? objects) {
@@ -439,7 +439,7 @@ public static class InventoryTransfer {
             keys.Items.Add(added);
         }
         keys.Dirty = true;
-        InventoryOrder.Sort(keys, objects, equippedOrder: false); // cmbinv_combat_sort_initiative
+        InventoryOrder.Sort(keys, objects, equippedOrder: false); // inventory_Sort
     }
 
     // The shared insert: destination receives a clone carrying `amount`, arriving unequipped
@@ -470,7 +470,7 @@ public static class InventoryTransfer {
         return Result.Moved;
     }
 
-    // The top-up path (pickupItem @0x558c2, CMBINV.C:980-995): bump the destination stack
+    // The top-up path (pickupItem @0x558c2, @0x558c2): bump the destination stack
     // (clamped to bMax_stack) and reduce the source. The original never removes the source here
     // (giving everything leaves 1 behind); the port removes it, since its quantity is capped at
     // what is carried (TASK-1192).
@@ -498,7 +498,7 @@ public static class InventoryTransfer {
     // excluded from a character's slot-footprint sums by canItemFitInContainer.
     /// <summary>
     /// Whether this item refuses to leave its owner because it is worn — the first branch of
-    /// <c>cmbinv_actor_transfer_item</c> (CMBINV.C:758-771).
+    /// <c>transferItem</c> (@0x5555e).
     /// </summary>
     /// <remarks>
     /// <b>Only a member-to-member move of the SAME category escapes it, by swapping.</b> Every
@@ -518,7 +518,7 @@ public static class InventoryTransfer {
     /// </remarks>
     /// <summary>
     /// The refusal a discard to the ground meets before any bag is looked for, or null: a worn sword
-    /// or staff, a lit torch, an active Ring of Prandur (dropItemToGround@0x55eb8, CMBINV.C:1052-1063;
+    /// or staff, a lit torch, an active Ring of Prandur (dropItemToGround@0x55eb8, @0x55eb8;
     /// the same tests <see cref="Plan"/> makes). Asked first so a refused drop claims no bag (TASK-1129).
     /// </summary>
     public static Result? GroundRefusal(RuntimeItem item, ObjectType category, SaveGameContainerType sourceType) {

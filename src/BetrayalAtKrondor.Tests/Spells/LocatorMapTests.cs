@@ -12,7 +12,7 @@ using Xunit;
 public class LocatorMapTests {
     [Fact]
     public void TheFoodSearchIsTheOnlyOneThatTakesBushesAndCarcasses() {
-        // This is what settles a naming IDA had flagged as an unverified guess: the food pass is the
+        // This is what settles a naming we had flagged as an unverified guess: the food pass is the
         // only one whose type set contains the things food comes from — and it then asks HasFood.
         WorldEntityType[] food = LocatorMap.MarkedTypesFor(FieldSpells.LocatorTarget.Food);
         Assert.Contains(WorldEntityType.Bush, food);

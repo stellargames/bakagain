@@ -45,7 +45,7 @@ public sealed class PendingTeleport {
 
     /// <summary>The waiting row's id, or null when the slot is empty.</summary>
     /// <remarks>
-    /// A peek, not a take. TOWNSCN.C:460/510 snapshots <c>abTeleportRecord[0]</c> before a
+    /// A peek, not a take. The original's GDS_RunScene @0x4de9d snapshots <c>abTeleportRecord[0]</c> before a
     /// hotspot's dialog and compares it afterwards to decide whether that dialog queued a
     /// teleport — the location loop exits when it did. Comparing <see cref="HasAnything"/>
     /// instead would miss a dialog that REPLACES one already waiting.

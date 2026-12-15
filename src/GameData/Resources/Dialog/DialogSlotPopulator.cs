@@ -6,9 +6,9 @@ using GameData.Resources.Text;
 using System.Globalization;
 
 /// <summary>
-/// Fills a <see cref="DialogSlotTable"/> — the port of <c>dialog_cmbt_name_assign_kind</c>
-/// (<c>PopulateDialogSlotText</c> @0x48b66, DIALOG.C:444) and of the seeding pass
-/// <c>dialog_combatant_name_table_init</c> (DIALOG.C:777) that every dialog play begins with.
+/// Fills a <see cref="DialogSlotTable"/> — the port of <c>PopulateDialogSlotText</c>
+/// (<c>PopulateDialogSlotText</c> @0x48b66, @0x48b66) and of the seeding pass
+/// <c>InitDialogActorSlots</c> (@0x49430) that every dialog play begins with.
 ///
 /// <para>The engine's model, which this reproduces: a slot is written by <b>kind</b>, never by slot
 /// index. Four slots get standing defaults at the start of a play; an entry's own ops then overwrite
@@ -23,7 +23,7 @@ using System.Globalization;
 /// attribute name from global 30018).
 /// Any other kind leaves the slot's current text alone rather than inventing one, so an unmodelled
 /// kind now shows the seeded default instead of a raw token — better, but still not right. The one
-/// gap left in the corpus's kind set is 32 (<c>askabout_name_or_keyword_lookup</c>, DIALOG.C:477-479);
+/// gap left in the corpus's kind set is 32 (<c>askabout_partyNameOrKeywordString</c>, the original's PopulateDialogSlotText @0x48b66);
 /// see the kind table in <c>PopulateDialogSlotText</c> for the full switch.</para>
 /// </summary>
 public static class DialogSlotPopulator {
@@ -33,7 +33,7 @@ public static class DialogSlotPopulator {
     /// The engine global the money text-variables read (<c>global_30014</c>, TEMP.GAM +0x05A6):
     /// the amount currently being quoted to the player. Whatever is about to charge them writes it
     /// first — a shop its price, a temple its fee, the inn its nightly rate, and the inventory
-    /// screen's money button the party's own purse (<c>sub_ovr157_4E3</c> @0x54b18, CMBINV.C:354),
+    /// screen's money button the party's own purse (<c>sub_ovr157_4E3</c> @0x54b18, the original's inventoryScreen_run @0x546f3),
     /// which is why "how much do we have?" is spoken through source 19 rather than 20.
     /// </summary>
     public const int QuotedAmountGlobalKey = 30014;
@@ -76,7 +76,7 @@ public static class DialogSlotPopulator {
 
     /// <summary>
     /// The table a dialog play starts from: cleared, then seeded with the four standing defaults in
-    /// the engine's own order — slot 4, slot 5, slot 3, slot 0 (DIALOG.C:789-792).
+    /// the engine's own order — slot 4, slot 5, slot 3, slot 0 (InitDialogActorSlots @0x49430).
     ///
     /// <para>The order is not cosmetic. The random picker refuses an actor already held by a
     /// <i>lower</i> slot, so seeding 4 before 5 makes slot 5 defer to slot 4, while slot 3 — seeded
@@ -94,7 +94,7 @@ public static class DialogSlotPopulator {
 
     /// <summary>
     /// Apply one entry's <see cref="SetTextVariableAction"/>s on top of the table, as
-    /// <c>dialog_play_record</c> does for each record it displays (DIALOG.C:861).
+    /// <c>ExecuteDialog</c> does for each record it displays (@0x494bb).
     ///
     /// <para><b>Known gap:</b> the engine runs this for every record it walks THROUGH, not only the
     /// leaf it ends up showing, so an op on an intermediate branch entry is currently lost. Nothing
@@ -123,8 +123,8 @@ public static class DialogSlotPopulator {
     /// <summary>
     /// <b>A deliberate deviation from the original (owner, TASK-1055).</b> The inn's Delekhan gift
     /// reads "he produced @0 sovereigns", but no op of its own fills slot 0: it still holds the room's
-    /// price as money from the play's first record (DIAL_Z13 @11718, source 19, DIALOG.C:510; the
-    /// slots reset only when a play starts, DIALOG.C:849), so the original prints "5 sovereigns
+    /// price as money from the play's first record (DIAL_Z13 @11718, source 19, the original's PopulateDialogSlotText @0x48b66; the
+    /// slots reset only when a play starts, the original's ExecuteDialog @0x494bb), so the original prints "5 sovereigns
     /// sovereigns" and then pays 50. Here slot 0 names the gift's own amount, so every language reads it.
     /// </summary>
     internal const string DelekhanGiftKey = "base:ddx:dial_z13:14835";
@@ -220,7 +220,7 @@ public static class DialogSlotPopulator {
                 return;
             // Kind 27 writes TWO slots, and both destinations are hardcoded in the engine — slot 0
             // for the name, slot 1 for the value — regardless of which slot was requested
-            // (DIALOG.C:531-535, `g_speaker_names[0]` / `g_speaker_names[1]` are literals, not
+            // (PopulateDialogSlotText @0x48b66, `g_speaker_names[0]` / `g_speaker_names[1]` are literals, not
             // `g_speaker_names[slot]`). That second write is why DIAL_Z24's "@1" was blank while
             // every other token in the corpus resolved. Do NOT "fix" this to use `slot` — a real
             // request for a non-zero slot would be a bug in the dialog data, not in this port.
@@ -244,7 +244,7 @@ public static class DialogSlotPopulator {
     }
 
     /// <summary>
-    /// The constrained random picker, <c>dialog_assign_rand_cmbt_name</c> (DIALOG.C:400). Draws a
+    /// The constrained random picker, <c>ProcessDialogBranch</c> (@0x48a50). Draws a
     /// party member at random and keeps it only if it clears both filters:
     ///
     /// <list type="bullet">

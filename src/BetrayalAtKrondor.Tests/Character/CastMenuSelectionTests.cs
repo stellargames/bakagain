@@ -54,11 +54,11 @@ public class CastMenuSelectionTests {
         // spell he knows there is Candle Glow and Candle Glow is refused above ground. That reads
         // like an off-by-one and is not one.
         //
-        // The original settles it twice over. cspell_cast_menu_loop assigns school = 5 with nothing
-        // remembered (CSPELL.C:2181), and cspell_symbol_resources_load builds the name with
-        // szFile[6] = chapter + '1' (CSPELL.C:1745) — so 5 IS SYMBOL6, the same 0-based/1-based
+        // The original settles it twice over. UI_Cast_Spell assigns school = 5 with nothing
+        // remembered (UI_Cast_Spell @0x69a97), and ReadSymbolsAndRingDat builds the name with
+        // szFile[6] = chapter + '1' (ReadSymbolsAndRingDat @0x6900c) — so 5 IS SYMBOL6, the same 0-based/1-based
         // relationship CastScreen.LoadSchoolAsync uses. And the ring draws only CASTABLE spells
-        // (cspell_menu_animate_hilite gates each glyph on cspell_check_castable, CSPELL.C:1840), so
+        // (UI_drawSpellSymbols gates each glyph on CanSpellBeCast, @0x69252), so
         // the original draws the same empty ring from the same save. The emptiness was the correct
         // rendering of that state.
         Assert.Equal(5, CastMenuSelection.DefaultSchool);

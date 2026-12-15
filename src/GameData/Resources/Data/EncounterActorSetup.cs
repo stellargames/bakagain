@@ -2,7 +2,7 @@ namespace GameData.Resources.Data;
 
 // The 339-byte encounter actor-placement block shared by DEF_COMB (at
 // payload offset 0x3A) and DEF_TRAP (at payload offset 0x44). Identical
-// layout in both. Mirrors IDA's `encounterEnemyTable`.
+// layout in both. Mirrors the original's `encounterEnemyTable`.
 //
 // When an encounter is initialised, placeEncounterActors (ovr188 @0x75359)
 // SCOPYs this whole block into the runtime buffer `p5times339bytes` and walks
@@ -23,7 +23,7 @@ public class EncounterActorSetup {
 }
 
 // One 48-byte enemy placement record inside EncounterActorSetup. Mirrors
-// IDA's `encounterEnemy` struct.
+// the original's `encounterEnemy` struct.
 public class EnemySlot {
     public ushort CreatureNumber { get; set; }          // 0x00 — `mnames` enum. Slot 0's value is assigned to the `creatureType` global when the encounter fires.
 

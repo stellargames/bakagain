@@ -139,7 +139,7 @@ public class DialogTypeResolverTests {
 
     [Fact]
     public void EntryOverload_DoesNotMutateEntry() {
-        // The original game writes back to dialogEntry.dialogType at 0x485af,
+        // the original game writes back to dialogEntry.dialogType at 0x485af,
         // but the C# port treats the entry as immutable input.
         var entry = new DialogEntry {
             DialogType = DialogType.PlainWithoutBox, // 3

@@ -7,7 +7,7 @@ using System.Linq;
 /// The figure drawn inside the casting ring — one closed six-vertex outline per school.
 /// </summary>
 /// <remarks>
-/// <b>It is line work, not a picture.</b> <c>hexanim_move_tiles</c> (HEXANIM.C) takes the six
+/// <b>It is line work, not a picture.</b> <c>animateSpellHexMorph</c> takes the six
 /// vertices of the school being left and the six of the school being entered and draws them with
 /// <c>draw_line</c>, so the figure is stroked in a single pen with nothing behind it. That is why
 /// it reads as red line art over the ring's own texture rather than as a sprite on a disc.
@@ -25,7 +25,7 @@ using System.Linq;
 ///
 /// <para>Coordinates are absolute VGA screen positions, which is how the original stores them —
 /// they land inside the ring's own rect (VGA 18,15 size 111x93, the region
-/// <c>cspell_cast_menu_open_transition</c> saves and restores around every redraw). Scale by
+/// <c>Spell_ShowWindowWithWipe</c> saves and restores around every redraw). Scale by
 /// <c>x*5, y*6</c> for canonical space.</para>
 /// </remarks>
 public static class CastRingSigil {
@@ -65,7 +65,7 @@ public static class CastRingSigil {
     /// The edges, as vertex index pairs.
     /// </summary>
     /// <remarks>
-    /// <c>hexanim_draw_hexagon_outline</c> strokes 0-1, 1-2, 2-3, 3-4, 4-5 and then closes 0-5 —
+    /// <c>draw6lines</c> strokes 0-1, 1-2, 2-3, 3-4, 4-5 and then closes 0-5 —
     /// note the close joins the FIRST vertex to the LAST, which is an ordinary closed path only
     /// because the loop stops at 4. Sets repeat vertices to fold the path back on itself, which is
     /// how six edges make figures like a square with both diagonals (set 4) rather than a hexagon.
@@ -88,7 +88,7 @@ public static class CastRingSigil {
     public const int MorphSteps = 0x25;
 
     /// <summary>
-    /// The morph, frame by frame — <c>hexanim_move_tiles</c> (HEXANIM.C:22): each frame is the
+    /// The morph, frame by frame — <c>animateSpellHexMorph</c> (@0x6b14b): each frame is the
     /// <see cref="TrailLength"/> figures to stroke, oldest first, the oldest in
     /// <see cref="TrailFirstPen"/> and each newer one pen higher.
     /// </summary>

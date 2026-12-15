@@ -23,11 +23,11 @@ public enum SubActionType {
     /// takes a <c>do_repair</c> flag and has two callers: the dialog CONDITION side passes 0 and
     /// counts, which is the behaviour the old name and remark described; this sub-action passes
     /// <b>1</b>, which walks every party member's items and, for each of category 4 with
-    /// <c>condition &lt; 100</c>, sets the condition to 100 and clears flag 0x20 (EVTCOND.C:21-53,
-    /// case 2 at :193).
+    /// <c>condition &lt; 100</c>, sets the condition to 100 and clears flag 0x20 (party_surveyArmourAndOptionallyRepair @0x40a60,
+    /// case 2).
     ///
     /// <para>Armour is right — category 4 is armour on both sides of the port (equipped category-4
-    /// items carry the damage-type resistances in CBSTAT.C:297, and our own
+    /// items carry the damage-type resistances in the original's SubtractOpponentItemEffect @0x6b949, and our own
     /// <c>ObjectType.Armor = 4</c>). Only the verb was wrong, and it is the half that matters:
     /// implementing this from the old name gives a counter, and the armour the player just paid to
     /// have mended stays broken.</para>
@@ -52,8 +52,8 @@ public enum SubActionType {
     /// <b>Not a cancel, despite the name, and the opposite of <see cref="CancelCombatEncounter2" />
     /// rather than its sibling.</b> The body finds the zone hotspot matching the id and clears the
     /// trigger's done, scout-tried and scouted flags, then calls
-    /// <c>hotspotevt_enc_fought_clear(id)</c> — which writes <c>ENCOUNTER_FOUGHT(id) = <b>0</b></c>
-    /// (HOTSPOT.C:1093) — and reloads the encounter's enemy party. Every one of those is a RESET.
+    /// <c>UnsetGlobal_5220_6220(id)</c> — which writes <c>ENCOUNTER_FOUGHT(id) = <b>0</b></c>
+    /// (UnsetGlobal_5220_6220 @0x74f54) — and reloads the encounter's enemy party. Every one of those is a RESET.
     ///
     /// <para>Implementing this from the old remark ("remove a combat encounter... peacefully resolve
     /// a fight") would make a dialog that talks a fight down re-arm it instead. Corrected 2026-09-03
@@ -68,7 +68,7 @@ public enum SubActionType {
     /// <c>combatenc_rearm_roster_actors(id)</c>.</para>
     ///
     /// <para><b>What it actually needs is the ROSTER RE-ARM</b>, and that routine is already
-    /// CONFIRMED in the IDA database @0x64977: for every live slot of the encounter's seven-entry
+    /// CONFIRMED in the original @0x64977: for every live slot of the encounter's seven-entry
     /// roster it FULL-HEALS the actor (Health.Current &lt;- Health.Maximum) and sets its
     /// <c>CombatantState.combatStatus</c> back to 1. So a re-armed encounter is fought against
     /// monsters at full health that are no longer dead.</para>
@@ -92,8 +92,8 @@ public enum SubActionType {
     /// <b>This is the one that peacefully resolves a fight</b>, which the old remark attributed to
     /// <see cref="CancelCombatEncounter" /> while calling this a sibling of it "via a different
     /// sub-routine path". They are not siblings: this one calls
-    /// <c>hotspotevt_enc_fought_set(id)</c> — <c>ENCOUNTER_FOUGHT(id) = <b>1</b></c>
-    /// (HOTSPOT.C:1084) — and the other writes 0.
+    /// <c>SetGlobal_5220_6220(id)</c> — <c>ENCOUNTER_FOUGHT(id) = <b>1</b></c>
+    /// (SetGlobal_5220_6220 @0x74f2e) — and the other writes 0.
     ///
     /// <para><b>Field2 = 0 means EVERY loaded encounter record</b>, not "no id": the original loops
     /// the zone's records and filters on the id only when it is non-zero. Two of the five shipped
@@ -110,23 +110,23 @@ public enum SubActionType {
     /// Copies the container at (0, 20, 0) over the one at (1, 2, 3). Nothing is moved or disposed.
     /// </summary>
     /// <remarks>
-    /// <b>*** 5 AND 6 ARE THE SAME BODY, AND 5 FALLS THROUGH INTO 6. ***</b> EVTCOND.C case 5 has
+    /// <b>*** 5 AND 6 ARE THE SAME BODY, AND 5 FALLS THROUGH INTO 6. ***</b> the original game case 5 has
     /// no <c>break</c>, so it runs the copy and then runs case 6's identical copy immediately
     /// after. Both members' old summaries described a difference — "dispose source" against "the
     /// source is not disposed" — that does not exist in either body. A second identical copy
     /// changes nothing, so porting this as one copy is faithful in outcome.
     ///
-    /// <para><b>Nothing is disposed by either.</b> <c>itemuse_actor_spawn_clone_inv</c>
-    /// (ITEMUSE.C:555) writes the destination's list from the source's and calls
-    /// <c>actorspawn_destroy_and_persist</c> — which flushes the record and frees the in-memory
+    /// <para><b>Nothing is disposed by either.</b> <c>itemUse_spawnClonedInventory</c>
+    /// (itemUse_spawnClonedInventory @0x59a08) writes the destination's list from the source's and calls
+    /// <c>disposeContainer</c> — which flushes the record and frees the in-memory
     /// actor. The source keeps every item; the "destroy" is an allocation going away, not a
     /// container being emptied. Implementing "move" from the member name would strip a shop's
     /// stockroom.</para>
     ///
-    /// <para><b>The first argument is the ZONE.</b> <c>actorspawn_objfixed</c> names it
+    /// <para><b>The first argument is the ZONE.</b> <c>GetContainerAtLocation</c> names it
     /// <c>kind</c> and matches it against the OBJFIXED record's <c>kind</c> header field, which
     /// reads as an object category — but every caller passes a zone id, plainly so in
-    /// <c>itemuse_ground_pile_open_inv</c>, which passes <c>g_gameState.nZoneId</c>.</para>
+    /// <c>itemUse_openGroundPile</c>, which passes <c>g_gameState.nZoneId</c>.</para>
     ///
     /// <para>The <see cref="ItemFlags.Equipped"/> bit is cleared on every item copied
     /// (<c>flags &amp;= 0xffbf</c>): something being worn where it came from must not read as worn
@@ -135,7 +135,7 @@ public enum SubActionType {
     /// <para><b>NEITHER IS USED BY THE SHIPPED GAME — zero instances across every DDX — and their
     /// destination does not exist.</b> No container sits at (1, 2, 3) in the save or in
     /// OBJFIXED.DAT in ANY of the nine chapters, checked. So the original's
-    /// <c>itemuse_actor_spawn_clone_inv</c> would dereference a null actor here; the missing
+    /// <c>itemUse_spawnClonedInventory</c> would dereference a null actor here; the missing
     /// <c>break</c> never mattered because the path is never taken. Ported anyway, since a mod can
     /// author one and the copy is shared with <see cref="RelocateContainers" /> — but it is the one
     /// sub-action with no shipped behaviour to be faithful to.</para>
@@ -181,7 +181,7 @@ public enum SubActionType {
     /// </summary>
     /// <remarks>
     /// <b>"Full charge" was the wrong word</b> — the body writes <c>condition = 100</c>
-    /// (EVTCOND.C case 9), which is durability, not a spell charge. It is a repair, and it is why
+    /// (the original game case 9), which is durability, not a spell charge. It is a repair, and it is why
     /// this and <see cref="CountArmorState" /> share a shape.
     ///
     /// <para><b>Equipped only</b> (<c>flags &amp; 0x40</c>), category 1, and the blessing is SET
@@ -213,27 +213,27 @@ public enum SubActionType {
     /// <remarks>
     /// <b>The old remark had this exactly backwards</b> ("min(global_reward_money, Field2), only
     /// lowers"). The body is <c>if (Field2 &gt; X) X = Field2;</c> — a MAX that only ever RAISES
-    /// (EVTCOND.C case 11).
+    /// (the original game case 11).
     ///
     /// <para><b>And it is not the reward money — it is the ESTABLISHMENT'S FUND</b>, byte 7 of the
     /// speaking actor's <c>SUBREC_EVENT_STATE</c> block. The town scene loads it from that actor,
     /// plays the dialog, writes it back clamped to 0xfa and zeroes its working copy
-    /// (TOWNSCN.C:467-508), so it is per-establishment state that survives the conversation.</para>
+    /// (GDS_RunScene @0x4de9d), so it is per-establishment state that survives the conversation.</para>
     ///
     /// <para><b>*** IT IS THE BARDING FUND, AND THIS PORT ALREADY NAMED IT CORRECTLY. ***</b> An
     /// earlier note here called it "a running debt or tab with that character", flagged as
-    /// interpretation — it was wrong, and the sign was backwards. TOWNSCN.C:260-293 reads the same
+    /// interpretation — it was wrong, and the sign was backwards. The original's container_PerformBarding @0x4dd1e reads the same
     /// byte as the money a tavern owes for a performance: it pays out <c>counter * 10</c> gold,
     /// gated on the party's best Barding (stat 0xb) against byte 6, halved for a decent showing and
     /// quartered for a poor one, then zeroes it. Byte 6 is the difficulty. Those are exactly
     /// <c>SaveGameContainerShopData.BardingDifficulty</c> and <c>BardingReward</c>, which
     /// <c>Scene.Barding</c> and <c>LocationScreen.RunBardingAsync</c> have read and spent all
-    /// along. canassa's <c>bPopup_retry_counter</c> and <c>b_pad06</c> are the wrong names, and
+    /// along. The old names <c>bPopup_retry_counter</c> and <c>b_pad06</c> are wrong, and
     /// "ledger" was a third wrong one invented to replace them.</para>
     ///
     /// <para>So the coherent reading is a POT the house holds for the party: barding earns it,
     /// <see cref="GambleRoll" /> moves it either way, and this subtype puts a floor under it. A
-    /// dialog CONDITION reads it as <c>&gt; 0</c> (GSTATE.C:110) — "is there anything waiting for
+    /// dialog CONDITION reads it as <c>&gt; 0</c> (GetGlobalValue @0x42250) — "is there anything waiting for
     /// you here".</para>
     ///
     /// <para>Name frozen by JSON serialisation, as with <see cref="CountArmorState" />.</para>
@@ -246,11 +246,11 @@ public enum SubActionType {
     /// </summary>
     /// <remarks>
     /// <b>Settled 2026-09-03 by reading the global's READERS, not its name.</b> It is written <c>= 1</c>
-    /// here and read in exactly two places — the world loop (WORLDLP.C:185) and the map loop
-    /// (MAP.C:208) — which do the same thing:
+    /// here and read in exactly two places — the world loop (MainGameLoop @0x6c1da) and the map loop
+    /// (map_runFullMapLoop @0x6d49f) — which do the same thing:
     /// <code>
     /// if (nothing_moved &amp;&amp; flag != 0) {
-    ///     hotspotevt_activate_at_player();   // run the hotspot pass where the party stands
+    ///     dispatchTriggers_phase1();   // run the hotspot pass where the party stands
     ///     flag = 0;                          // one-shot: consumed by whichever loop is running
     ///     moved = 1;                         // then finish the iteration as if the party HAD moved
     /// }
@@ -263,7 +263,7 @@ public enum SubActionType {
     ///
     /// <para>The <c>moved = 1</c> matters as much as the activation: the rest of that iteration —
     /// pending events, the time advance, the redraw — then runs as a normal world step. Both loops
-    /// also clear the flag on ENTRY (WORLDLP.C:86, MAP.C:115), so a request never survives into a
+    /// also clear the flag on ENTRY (MainGameLoop @0x6c1da, the original's map_runFullMapLoop @0x6d49f), so a request never survives into a
     /// new loop.</para>
     ///
     /// <para><c>DialogExecutor</c> sets <c>GameSession.HotspotPassRequested</c>; <c>PartyMovement</c>
@@ -278,12 +278,12 @@ public enum SubActionType {
     /// </summary>
     /// <remarks>
     /// <b>The key is the light SOURCE, not an object id.</b> The body matches
-    /// <c>bKind == 1 &amp;&amp; wSub_id == 0</c> (EVTCOND.C case 13), and source 0 is the lit item
+    /// <c>bKind == 1 &amp;&amp; wSub_id == 0</c> (the original game case 13), and source 0 is the lit item
     /// in the party's hands — <c>World.LightSourceDecay.Source.Item</c>. Sources 1..3 are dragon's
     /// breath, candle glow and stardusk, and this leaves them burning; a port that read "torches"
     /// as "all light" would blow out the spell that lights caves.
     ///
-    /// <para><b>The <c>timerpool_tick(0)</c> that follows is half the effect.</b> Zeroing the
+    /// <para><b>The <c>TickExpiryTimers(0)</c> that follows is half the effect.</b> Zeroing the
     /// entries only marks them; the tick is what runs the per-tick hooks and removes them, so
     /// without it the light stays on until the clock next moves.</para>
     /// </remarks>
@@ -291,7 +291,7 @@ public enum SubActionType {
 
     /// <summary>Clears the container at (zone 3, 1308000, 1002400).</summary>
     /// <remarks>
-    /// <c>itemCount = 0</c> then <c>actorspawn_destroy_and_persist</c>: the items go, the record is
+    /// <c>itemCount = 0</c> then <c>disposeContainer</c>: the items go, the record is
     /// written back and the container stays where it is. Checked against the body — this summary
     /// was right.
     /// </remarks>
@@ -301,9 +301,9 @@ public enum SubActionType {
     /// Raises one of the primary speaker's stats — the stat named by global 30015 — by two points.
     /// </summary>
     /// <remarks>
-    /// <b>512 is 2.0, not 512.</b> <c>stat_combatant_modify(&amp;characters[nEvtArgActor0],
+    /// <b>512 is 2.0, not 512.</b> <c>ChangeAttributeValue(&amp;characters[nEvtArgActor0],
     /// lEvtArgValue, 0x200, 0)</c>: the delta is in 256ths, added to the slot's own fractional
-    /// accumulator, and only the whole part carries into <c>base</c> (STAT.C:185). So this is two
+    /// accumulator, and only the whole part carries into <c>base</c> (ChangeAttributeValue @0x431fc). So this is two
     /// points of skill, awarded through the same machinery every other skill gain uses.
     ///
     /// <para>Executed by <c>DialogExecutor.BoostEventActorSkill</c>. The routine is more than an add: it applies the SKILL_SELECTED training multiplier
@@ -322,7 +322,7 @@ public enum SubActionType {
     /// OR Owyn's and Pug's knownSpells1..3 together; both end up with the union.
     /// </summary>
     /// <remarks>
-    /// <b>The one summary in this enum that survived being checked against its body.</b> EVTCOND.C
+    /// <b>The one summary in this enum that survived being checked against its body.</b> the original game
     /// case 16 is exactly this, and the member name says what it does.
     ///
     /// <para>Two things worth keeping anyway: it addresses <c>characters[CHR_OWYN]</c> and

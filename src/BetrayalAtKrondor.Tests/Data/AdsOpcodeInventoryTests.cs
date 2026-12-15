@@ -21,7 +21,7 @@ using Xunit;
 /// <para><b>Measuring it inverted the conclusion.</b> The 13 named opcodes are *exactly* the 13 that
 /// occur in shipped data. The other 31 the engine can dispatch are never reached by any shipped ADS
 /// file, <c>0x3010</c> among them — and its handler
-/// (<c>ads_selectWeightedRandomBranch</c>, IDA 0x50F23) has exactly one xref, the dispatcher itself,
+/// (<c>ads_selectWeightedRandomBranch</c>, the original at 0x50F23) has exactly one xref, the dispatcher itself,
 /// so no other path reaches it either. There is no lost branch and no fixed-sequence bug.</para>
 ///
 /// <para><b>What a count of the engine's opcodes measures is the ENGINE, not the data.</b> That is

@@ -1,7 +1,7 @@
 namespace GameData.Resources.World;
 
 /// <summary>
-/// What the lighting blend is asked to do — IDA <c>ApplyDynamicLighting</c> (seg031 @0x2cdd9).
+/// What the lighting blend is asked to do — the original's <c>ApplyDynamicLighting</c> (seg031 @0x2cdd9).
 ///
 /// <para>The decisions only: which tint (if any), how strongly to apply it, how far to darken, and
 /// which palette entries are in scope. The blending itself belongs to whatever draws.</para>

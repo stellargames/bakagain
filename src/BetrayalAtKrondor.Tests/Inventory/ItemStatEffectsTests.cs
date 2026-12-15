@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// The permanent stat gain reading a book confers (ITEMUSE.C). The case that matters is the
+/// The permanent stat gain reading a book confers. The case that matters is the
 /// asymmetry: the first read pays out in full with no roll, and every later read is a gated,
 /// tapering consolation.
 /// </summary>
@@ -79,7 +79,7 @@ public class ItemStatEffectsTests {
 
     [Fact]
     public void ASkillMarkedForStudyRisesFasterFromABook() {
-        // stat_combatant_modify adds the study bonus in every mode (STAT.C:270-273; TASK-1225):
+        // ChangeAttributeValue adds the study bonus in every mode (@0x431fc; TASK-1225):
         // +3 with Scouting the only marked rating is 3 * 1.5 = 4.5, so 24 and a half point kept.
         ActorStat[] stats = Stats(scouting: 20);
         var flags = new Flags();
@@ -92,7 +92,7 @@ public class ItemStatEffectsTests {
 
     [Fact]
     public void ARiseFromABookRaisesThePartyNotice() {
-        // bPartyDirtyFlags |= 1 when a rating rises (STAT.C:304-306), so the travel screen
+        // bPartyDirtyFlags |= 1 when a rating rises (ChangeAttributeValue @0x431fc), so the travel screen
         // announces it (TASK-1225); a read that raises nothing does not.
         var flags = new Flags();
         int raised = 0;
@@ -336,7 +336,7 @@ public class ItemStatEffectsTests {
 
     [Fact]
     public void AntiVenomCuresAPoisonedMember_AndSaysSo() {
-        // ITEMUSE.C:190-197: 'q', no target, poison rank != 0 -> apply -100, play 0x1b776f, spend.
+        // The original's Use_Item @0x58cbd: 'q', no target, poison rank != 0 -> apply -100, play 0x1b776f, spend.
         var conditions = new ActorConditions();
         conditions[ActorCondition.Poisoned] = 40;
         RuntimeContainer pack = Pack(Item(objectId: 113, condition: 2));
@@ -351,7 +351,7 @@ public class ItemStatEffectsTests {
     }
 
     /// <summary>
-    /// ITEMUSE.C:195-197: in a fight it also clears CAF_POISON on the acting combatant, which is what
+    /// The original's Use_Item @0x58cbd: in a fight it also clears CAF_POISON on the acting combatant, which is what
     /// the arena's poison tick reads — clearing only the condition left the poison ticking.
     /// </summary>
     [Fact]
@@ -452,7 +452,7 @@ public class ItemStatEffectsTests {
             BookSet(Potion(healBase: 6, spread: 0)),
             ContextWith(stats, conditions, new Flags()));
 
-        // The dose loop returns before the tail: no gulp (ITEMUSE.C:351-355, TASK-1097).
+        // The dose loop returns before the tail: no gulp (Use_Item @0x58cbd, TASK-1097).
         Assert.Equal(ItemUseOutcome.Returned, result.Outcome);
         Assert.Equal(15, conditions[ActorCondition.Poisoned]);   // -5
         Assert.Equal(3, conditions[ActorCondition.Starving]);    // -5

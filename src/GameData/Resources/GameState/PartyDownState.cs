@@ -45,14 +45,14 @@ public static class PartyDownState {
     /// <b>Asserted</b> — something put the party down and has already said its piece.
     /// </summary>
     /// <remarks>
-    /// The pit fall (<c>WORLDCRS.C:82</c>) writes this rather than 1, having already shown its
+    /// The pit fall (<c>worldCross_pitDescent</c> @0x79ae0) writes this rather than 1, having already shown its
     /// landing dialog.
     ///
-    /// <para><b>The arena's <c>CACTOR.C:2099</c> is NOT an ordinary defeat.</b> It sits in
-    /// <c>combat_actor_kill_remaining_enc</c>, reached only from COMBAT.C case 16 behind
+    /// <para><b>The arena's the original's <c>combat_actor_kill_remaining_enc</c> @0x5f22d is NOT an ordinary defeat.</b> It sits in
+    /// <c>combat_actor_kill_remaining_enc</c>, reached only from the original game case 16 behind
     /// <c>key_is_down(0x1d)</c> and a confirmation dialog — a give-up command. A party wiped by
     /// damage goes through <see cref="Recompute"/> and yields <see cref="Noticed"/> instead, because
-    /// <c>combat_arena_actor_die</c> applies Near-death and the sweep re-derives from that.</para>
+    /// <c>handleActorDeath</c> applies Near-death and the sweep re-derives from that.</para>
     /// </remarks>
     public const int Asserted = 2;
 
@@ -63,7 +63,7 @@ public static class PartyDownState {
     /// Whether the world loop and the map screen should stop.
     /// </summary>
     /// <remarks>
-    /// <b>Any non-zero value, not just 1.</b> <c>WORLDLP.C:399</c> and <c>MAP.C:447</c> both test
+    /// <b>Any non-zero value, not just 1.</b> the original's <c>MainGameLoop</c> @0x6c1da and the original's <c>map_runFullMapLoop</c> @0x6d49f both test
     /// <c>!= 0</c>; only the dialog distinguishes the two values.
     /// </remarks>
     public static bool EndsTheLoop(int state) => state != Standing;
@@ -72,7 +72,7 @@ public static class PartyDownState {
     /// Whether dialog <see cref="NoticedDialogId"/> plays as the loop ends.
     /// </summary>
     /// <remarks>
-    /// <b>Exactly 1, not "non-zero".</b> <c>WORLDLP.C:413</c> and <c>MAP.C:455</c> both test
+    /// <b>Exactly 1, not "non-zero".</b> the original's <c>MainGameLoop</c> @0x6c1da and the original's <c>map_runFullMapLoop</c> @0x6d49f both test
     /// <c>== 1</c>. Widening it to non-zero makes the pit fall play its landing dialog and then this
     /// one, which is the double message the 1/2 split exists to avoid.
     /// </remarks>
@@ -82,9 +82,9 @@ public static class PartyDownState {
     /// Whether hotspots still fire underfoot.
     /// </summary>
     /// <remarks>
-    /// <b>They stop, but the PIT does not.</b> <c>WORLDLP.C</c> calls
-    /// <c>worldcross_dungeon_descent_anim</c> <i>before</i> the guard and gates
-    /// <c>hotspotevt_activate_at_player</c> behind it, so a downed party still falls into a pit it
+    /// <b>They stop, but the PIT does not.</b> the original game calls
+    /// <c>worldCross_pitDescent</c> <i>before</i> the guard and gates
+    /// <c>dispatchTriggers_phase1</c> behind it, so a downed party still falls into a pit it
     /// walks onto while every other trigger goes quiet. Guarding the whole block would change that.
     /// </remarks>
     public static bool HotspotsStillFire(int state) => state == Standing;
@@ -93,7 +93,7 @@ public static class PartyDownState {
     /// Whether the dialog layer's condition/skill event sweep runs.
     /// </summary>
     /// <remarks>
-    /// <c>EVTCOND.C:332</c> returns immediately when the byte is set — so a downed party raises no
+    /// The original's <c>notifyPartyStatChanges</c> @0x412e1 returns immediately when the byte is set — so a downed party raises no
     /// "skill improved" or condition notices. Worth having: a port that keeps sweeping would pop
     /// advancement dialogs over a party that has just been wiped out.
     /// <para><b>Deliberately callerless.</b> PartyUpkeepService.QueueAnnouncements returns when EveryoneIsNearDeath, the same byte recomputed.</para>
@@ -101,7 +101,7 @@ public static class PartyDownState {
     public static bool ConditionEventsSweep(int state) => state == Standing;
 
     /// <summary>
-    /// The value the stat sweep computes — <c>STAT.C:383</c>.
+    /// The value the stat sweep computes — the original's <c>UpdateActorCondition</c> @0x43600.
     /// </summary>
     /// <param name="nearDeathRanks">Each ACTIVE member's Near-death rank (condition 6).</param>
     /// <remarks>

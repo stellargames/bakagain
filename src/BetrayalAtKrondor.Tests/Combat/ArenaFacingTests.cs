@@ -133,8 +133,8 @@ public class ArenaFacingTests {
 
     [Fact]
     public void OctantTowardIsFourDeeperIntoTheArena() {
-        // The ORIGINAL's numbering (combat_actor_heading_from_dxdy, CACTOR.C:1751): a target further
-        // in (+row) is 4 -- the facing a freshly deployed party has (COMBAT.C:135, 0x4000 / 0x1000).
+        // The ORIGINAL's numbering (CalculateDirection, @0x5eaa1): a target further
+        // in (+row) is 4 -- the facing a freshly deployed party has (combat_arena_mode_enter @0x5f2c0x4000 / 0x1000).
         Assert.Equal(4, ArenaFacing.OctantToward(0, 1));
         Assert.Equal(4, ArenaFacing.OctantToward(0, 5));   // distance does not change the direction
     }

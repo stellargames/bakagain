@@ -6,7 +6,7 @@ using System.Collections.Generic;
 /// <c>OBJFIXED.DAT</c> — the shipped placement of every fixed world object, and the <b>second</b> of
 /// the engine's two sources for them.
 ///
-/// <para><c>actorspawn_objfixed</c> looks a placement up in two passes: the save's own copy in
+/// <para><c>GetContainerAtLocation</c> looks a placement up in two passes: the save's own copy in
 /// <c>TEMP.GAM</c> first, then this file. The save shadows it, so this is the pristine fallback for
 /// every object the player has never touched — which is most of them. A lookup that consults only
 /// the save finds almost nothing.</para>

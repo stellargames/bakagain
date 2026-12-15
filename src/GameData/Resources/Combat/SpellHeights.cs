@@ -6,7 +6,7 @@ namespace GameData.Resources.Combat;
 /// each comment.
 /// </summary>
 public static class SpellHeights {
-    /// <summary>Chest height a ranged spell flies at: z=200 (WORLDHIT.C:641-645).</summary>
+    /// <summary>Chest height a ranged spell flies at: z=200 (Combat_AnimateProjectileToTarget @0x2236d).</summary>
     public const int Flight = 240;
 
     /// <summary>The crystal chain's beam: z=235.</summary>

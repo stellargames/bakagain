@@ -5,12 +5,12 @@ using System.Collections.Generic;
 
 /// <summary>
 /// The parchment panel the SHOOT menu aims under —
-/// <c>combat_arena_draw_tgt_info_panel</c> (canassa COMBAT.C:1152).
+/// <c>combat_arena_draw_tgt_info_panel</c> (@0x60c23).
 /// </summary>
 /// <remarks>
 /// <b>It is the shoot menu's own panel, not the arena's.</b> The turn loop raises it from
-/// COMBAT.C:2543 only while <c>menu == g_shoot_menu</c>, and redraws it whenever the cursor moves
-/// to another tile (<c>hudState = 2</c>, COMBAT.C:2536) — so it is a live readout, and the
+/// The original's runCombatEncounter @0x62aaa only while <c>menu == g_shoot_menu</c>, and redraws it whenever the cursor moves
+/// to another tile (<c>hudState = 2</c>, the original's runCombatEncounter @0x62aaa) — so it is a live readout, and the
 /// accuracy on it is the accuracy of the shot you are about to take.
 ///
 /// <para><b>It always says something.</b> With a valid target under the cursor it shows Accuracy
@@ -88,8 +88,8 @@ public static class ShootTargetPanel {
     /// </summary>
     /// <remarks>
     /// <b>Three gates, and a party member fails the third.</b> The routine clears its target unless
-    /// it is alive, its tile passes <c>combatgrid_tile_has_terr_bit2</c>, and
-    /// <c>combatenc_is_encounter_actor</c> answers yes — the same three
+    /// it is alive, its tile passes <c>combatGrid_hasLineOfFireToActor</c>, and
+    /// <c>IsActorInActorTable</c> answers yes — the same three
     /// <see cref="InspectAction"/> uses. So hovering a companion shows the quarrel count, not an
     /// accuracy, and a port that only checks "alive" quotes a hit chance against your own party.
     /// </remarks>

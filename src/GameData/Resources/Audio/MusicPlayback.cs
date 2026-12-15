@@ -1,8 +1,8 @@
 namespace GameData.Resources.Audio;
 
 /// <summary>
-/// What changing the background music actually does — <c>audio_music_play</c>
-/// (<c>SRC/AUDIO/ENGINE/AUDIO.C</c>).
+/// What changing the background music actually does — <c>audio_song_sub_1505A</c>
+///.
 ///
 /// <para>The function looks like "play this track" and is really "swap to this track and tell me
 /// what was playing". That return value is the whole save-and-restore idiom the game uses around
@@ -24,13 +24,13 @@ public static class MusicPlayback {
     /// The first MUSIC id. Anything at or above this is a track; below it is a sound effect.
     /// </summary>
     /// <remarks>
-    /// <b>One id space, split by a threshold — not two.</b> <c>audio_play</c> (AUDIO.C) is the
+    /// <b>One id space, split by a threshold — not two.</b> <c>audio_PlaySound</c> is the
     /// single entry point every caller uses, and its whole dispatch is
-    /// <c>if (sound_id &gt;= 0x3e9) { audio_music_play(sound_id); return; }</c> before falling
-    /// through to <c>audio_start_by_id</c>. So a TTM script's <c>PlaySound</c>, a combat item's cue
+    /// <c>if (sound_id &gt;= 0x3e9) { audio_song_sub_1505A(sound_id); return; }</c> before falling
+    /// through to <c>audio_playSound_sub_seg067_D</c>. So a TTM script's <c>PlaySound</c>, a combat item's cue
     /// and a spell's cue all go to the same routine and are sorted by value alone.
     ///
-    /// <para><b>You do not LOAD a song.</b> <c>audio_sfx_register</c> and <c>audio_sfx_stop</c> both
+    /// <para><b>You do not LOAD a song.</b> <c>audio_load_sound</c> and <c>audio_unload_soundEffect</c> both
     /// refuse ids at or above this, so the SFX archive holds only the range below it. That is why 19
     /// of the 42 shipped TTM scripts play an id nothing in the file loads — every chapter cutscene
     /// plays its track without a load, because loading one would be a no-op.</para>

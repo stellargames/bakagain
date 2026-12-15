@@ -15,7 +15,7 @@ using Xunit;
 /// </summary>
 /// <remarks>
 /// <b>The context is only a Var 0 value, so its NAME is the whole claim.</b> Until 2026-09-27 the
-/// values were named from canassa — 0 Person, 2 Container — and a locked chest was prompted with
+/// values were named from a guess — 0 Person, 2 Container — and a locked chest was prompted with
 /// the abandoned-building line. Asserting the numbers could not catch that; walking the shipped
 /// record to the text each value reaches does.
 /// </remarks>

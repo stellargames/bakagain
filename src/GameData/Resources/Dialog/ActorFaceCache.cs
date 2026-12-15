@@ -1,7 +1,7 @@
 namespace GameData.Resources.Dialog;
 
 /// <summary>
-/// The portrait cache behind a dialog's speaker face — IDA <c>LoadActorFace</c> (ovr144 @0x4aa15)
+/// The portrait cache behind a dialog's speaker face — the original's <c>LoadActorFace</c> (ovr144 @0x4aa15)
 /// and <c>disposeActorFaces</c> (@0x4a9a2).
 /// </summary>
 public static class ActorFaceCache {
@@ -17,8 +17,8 @@ public static class ActorFaceCache {
     /// </summary>
     /// <remarks>
     /// <b>An actor palette is PARTIAL, and the surrounding pixels are not black — they are the host
-    /// screen's colours.</b> <c>askabout_actor_spr_blit_pal_swap</c> (canassa
-    /// <c>SRC/DIALOG/ASKABOUT.C:155-167</c>) merges the two palettes before it blits: for
+    /// screen's colours.</b> <c>ShowDialogWithFace</c>
+    /// (@0x4ab29) merges the two palettes before it blits: for
     /// <c>i &lt; FaceRangeFirst || i &gt;= FaceRangeEnd</c> the SCREEN palette overwrites the actor's
     /// entry, and only in between does the actor's own palette win (and get written back into the
     /// screen palette so the face keeps its colours).

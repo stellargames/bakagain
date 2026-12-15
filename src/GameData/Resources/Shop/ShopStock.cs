@@ -4,7 +4,7 @@ using GameData.Resources.Inventory;
 using GameData.Resources.Object;
 
 /// <summary>
-/// Moving goods in and out of a shop's stock — the transfer half of <c>shop_sell_item</c> and
+/// Moving goods in and out of a shop's stock — the transfer half of <c>SellItem</c> and
 /// <c>BuyItem</c>, which <see cref="ShopPricing"/> deliberately leaves alone (it only answers what
 /// something costs).
 /// </summary>
@@ -22,7 +22,7 @@ public static class ShopStock {
     /// <remarks>
     /// <b>A shop's shelf is gated per item, and the container is not the shelf.</b> The grid
     /// builder skips any slot whose item record fails
-    /// <c>wDamage_class_threshold &lt;= g_gameState.nChapter</c> (INVENTOR.C, the shop arm), so a
+    /// <c>wDamage_class_threshold &lt;= g_gameState.nChapter</c> (the original, the shop arm), so a
     /// container can hold seventeen items and show six. Without this the port sells things the
     /// story has not introduced: Fletcher's Post in LaMut offers a Medium Crossbow, which is
     /// chapter 3 stock, on a chapter-1 visit.
@@ -32,7 +32,7 @@ public static class ShopStock {
     /// gated item leaves a hole and the following ones do not slide up. Compacting would put a
     /// different six on the page than the original shows.</para>
     ///
-    /// <para>The field is <see cref="ObjectInfo.ChapterNumber"/> — canassa calls it
+    /// <para>The field is <see cref="ObjectInfo.ChapterNumber"/> — it was once called
     /// <c>wDamage_class_threshold</c>, and that name is wrong: it is compared against the chapter
     /// and nothing else. It was parsed and unread until this.</para>
     /// </remarks>
@@ -117,7 +117,7 @@ public static class ShopStock {
 
         ObjectInfo? info = objects?.GetById(item.ObjectId);
         bool stocked = InventoryQuery.CountByKind(shop, item.ObjectId) != 0;
-        // ObjectInfo.ShopType is the item's own category bitmask (canassa's wSub_flags), matched
+        // ObjectInfo.ShopType is the item's own category bitmask, matched
         // against what the shop trades in — not the shop's type.
         if (!ShopPricing.WillBuy(info?.Price ?? 0, (ShopItemCategories)(info?.ShopType ?? 0),
                 shopCategories, stocked)) {
@@ -146,8 +146,8 @@ public static class ShopStock {
 
     /// <summary>
     /// Whether the buyer can take the purchase: an item they would wear on arrival needs no room in
-    /// the pack, only a free count slot. The original's buy asks cmbinv_actor_classify_pickup
-    /// (SHOP.C:128), which answers "auto-equip" before any space test (CMBINV.C:719-721), and the
+    /// the pack, only a free count slot. The original's buy asks classifyItemPickup
+    /// (BuyItem @0x5b6d2), which answers "auto-equip" before any space test (classifyItemPickup @0x55482), and the
     /// pickup then sets the equipped bit (TASK-1200). <see cref="InventoryTransfer.Plan"/> does the same.
     /// </summary>
     public static bool BuyerCanTake(RuntimeContainer buyer, RuntimeItem delivered, ObjectInfoSet? objects,
@@ -164,9 +164,9 @@ public static class ShopStock {
     ///
     /// <para><b>Nothing on a shelf runs out.</b> A slot without <see cref="ForSaleFlag"/> is a
     /// bottomless supply: the original zeroes the shop's item count around the pickup so its removal
-    /// finds nothing (SHOP.C:159-162). A slot the shop bought in (the flag set) has the flag CLEARED
-    /// first (SHOP.C:156-157) and then the pickup's removal looks for a slot byte-equal to the copy
-    /// taken BEFORE that, flag and all (<c>cmbinv_actor_inv_remove_item</c>, a 4-byte memcmp) — which
+    /// finds nothing (BuyItem @0x5b6d2). A slot the shop bought in (the flag set) has the flag CLEARED
+    /// first (BuyItem @0x5b6d2) and then the pickup's removal looks for a slot byte-equal to the copy
+    /// taken BEFORE that, flag and all (<c>RemoveItemFromContainer</c>, a 4-byte memcmp) — which
     /// the cleared slot no longer is. So a sold item becomes permanent stock once bought back, as
     /// players know it ("sell one and it is in stock for good"), and only a SECOND identical
     /// bought-in copy, if the shelf has one, is what disappears (forum p85, TASK-1139).</para>
@@ -204,8 +204,8 @@ public static class ShopStock {
         }
 
         bool boughtIn = (item.ItemFlags & ForSaleFlag) != 0;
-        // The buyer's copy keeps 0x2: it is taken before the shelf slot's flag is cleared (SHOP.C:126
-        // then :156-157). Only a shop's own slots are ever sorted by it (CMBINV.C:509-531; TASK-1152).
+        // The buyer's copy keeps 0x2: it is taken before the shelf slot's flag is cleared (BuyItem @0x5b6d2
+        //). Only a shop's own slots are ever sorted by it (CompareInventoryItems @0x54e8a; TASK-1152).
         RuntimeItem given = handedOver.Clone();
 
         if (boughtIn && !restoreBuybackBug) {
@@ -214,7 +214,7 @@ public static class ShopStock {
         } else if (boughtIn) {
             RuntimeItem before = item.Clone();
             item.ItemFlags &= unchecked((ushort)~ForSaleFlag);   // now permanent stock
-            // The pickup clears the equipped bit on its copy before it removes (CMBINV.C pickup).
+            // The pickup clears the equipped bit on its copy before it removes (the original game pickup).
             ushort match = (ushort)(before.ItemFlags & 0xffbf);
             int twin = shop.Items.FindIndex(o => !ReferenceEquals(o, item)
                 && o.ObjectId == before.ObjectId && o.Variable == before.Variable && o.ItemFlags == match);

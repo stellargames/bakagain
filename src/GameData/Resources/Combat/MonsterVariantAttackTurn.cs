@@ -1,7 +1,7 @@
 namespace GameData.Resources.Combat;
 
 /// <summary>
-/// <c>combataiact_melee_random_attack</c> (canassa CBTAIACT.C:194) — sixth of the nine AI action
+/// <c>monster_randomRangedVariantBeyondTwoTiles</c> (@0x6abdc) — sixth of the nine AI action
 /// routines.
 ///
 /// <para><b>Another "melee" name on a ranged routine</b>, and this one needs even more room than its
@@ -53,7 +53,7 @@ public static class MonsterVariantAttackTurn {
 
     /// <summary>
     /// <b>The rolled damage is scaled by a percentage of the actor's stat</b> —
-    /// <c>cbstat_scale_base_stat_pct</c>.
+    /// <c>scaleAmountByHealthPercent</c>.
     /// </summary>
     /// <remarks>
     /// Unlike the flat damage in <see cref="MonsterTurnRoutines.ChooseRangedTurn"/>, these attacks scale with the
@@ -65,8 +65,8 @@ public static class MonsterVariantAttackTurn {
     public static bool DamageIsStatScaled => true;
 
     /// <summary>
-    /// The rolled damage scaled by the attacker's health — <c>cbstat_scale_base_stat_pct</c>
-    /// (CBSTAT.C:222), <c>(damage * healthPercent + 90) / 100</c>.
+    /// The rolled damage scaled by the attacker's health — <c>scaleAmountByHealthPercent</c>
+    /// (scaleAmountByHealthPercent @0x6b7ef), <c>(damage * healthPercent + 90) / 100</c>.
     /// </summary>
     /// <param name="damage">The <c>RNDR</c> roll from the chosen <see cref="Variant"/>.</param>
     /// <param name="healthPercent">Health as a percentage of its maximum, stamina NOT included —

@@ -78,8 +78,8 @@ public static class EncounterAftermath {
     // ---------------------------------------------------------------- where the party lands
 
     /// <summary>
-    /// Which side of the encounter's box the party finished on — <c>worldmove_aabb_outcode_rotated</c>
-    /// (WORLDMOV.C:192). The answer feeds <see cref="LandingFor"/>.
+    /// Which side of the encounter's box the party finished on — <c>getApproachDirection</c>
+    /// (getApproachDirection @0x71b72). The answer feeds <see cref="LandingFor"/>.
     /// </summary>
     /// <param name="partyTileX">The party's tile, which is also the base for the box's cells.</param>
     /// <param name="partyTileY"><inheritdoc cref="ApproachDirection" path="/param[@name='partyTileX']"/></param>

@@ -1,8 +1,8 @@
 namespace GameData.Resources.Combat;
 
 /// <summary>
-/// Clicking a fallen encounter actor to loot it — <c>wcursor_loot_corpse</c>
-/// (canassa INPUT/WCURSOR.C:1290).
+/// Clicking a fallen encounter actor to loot it — <c>handle_Corpse_0</c>
+///.
 /// </summary>
 /// <remarks>
 /// <b>This is NOT the world corpse.</b> <c>handle_Corpse</c> @0x76a0a — the fixed object modelled by
@@ -63,7 +63,7 @@ public static class EncounterCorpseLoot {
     public const int ClickSoundId = 0x30;
 
     /// <summary>Played when the body is clicked with any button but the primary one.</summary>
-    /// <remarks><c>menupage_state_0e7c</c> returns <c>g_wMenuDragState</c>, the button that pressed (MENUPAGE.C:475-492); anything but 1 refuses.</remarks>
+    /// <remarks><c>menu_getButtonClicked</c> returns <c>g_wMenuDragState</c>, the button that pressed (menu_resolveHoverAndClick @0x2c97f); anything but 1 refuses.</remarks>
     public const int RefusedDialog = 0x5f;
 
     /// <summary>Played when the slot yields no lootable body.</summary>

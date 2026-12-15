@@ -1,8 +1,8 @@
 namespace GameData.Resources.Book;
 
 /// <summary>
-/// The Roman numeral the original prints under a book page — <c>booktext_int_to_roman</c>
-/// (canassa SCREENS/BOOKTEXT.C:364), fed the page's <see cref="Page.PageDisplayNumber"/>.
+/// The Roman numeral the original prints under a book page — <c>makeRoman</c>
+/// (makeRoman @0x4d370), fed the page's <see cref="Page.PageDisplayNumber"/>.
 /// </summary>
 /// <remarks>
 /// <b>Not textbook numerals, on purpose.</b> The subtractive arm takes the largest smaller digit that

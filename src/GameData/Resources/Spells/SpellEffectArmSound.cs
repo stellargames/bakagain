@@ -3,7 +3,7 @@ namespace GameData.Resources.Spells;
 using System;
 
 /// <summary>
-/// The CUES a spell's effect arm makes — <c>cspell_invoke_effect</c> (CSPELL.C:786) switched on
+/// The CUES a spell's effect arm makes — <c>Spell_RunAnimationEffect</c> (@0x6782f) switched on
 /// <c>nEffect_kind</c>, which the port calls <see cref="Spell.AnimationEffectType"/>.
 /// </summary>
 /// <remarks>
@@ -16,23 +16,23 @@ using System;
 /// <c>MenuSoundService</c> had no stop until this went in.</para>
 /// </remarks>
 public static class SpellEffectArmSound {
-    /// <summary>Skyfire's arm — <c>cspell_storm_flash_sequence</c> (CSPELL.C:609).</summary>
+    /// <summary>Skyfire's arm — <c>Spell_PlayStormSequence</c> (@0x6741b).</summary>
     public const int StormFlashKind = 4;
 
-    /// <summary>Mind Melt's arm — the particle-blast-and-flash case (CSPELL.C:836).</summary>
+    /// <summary>Mind Melt's arm — the particle-blast-and-flash case (Spell_RunAnimationEffect @0x6782f).</summary>
     public const int ParticleBlastKind = 13;
 
     /// <summary>
-    /// Touch of Lims-Kragma's arm — <c>cspell_actor_walk_with_sound</c> (CSPELL.C:776).
+    /// Touch of Lims-Kragma's arm — <c>Spell_TouchSlayActor</c> (@0x677d2).
     /// </summary>
     /// <remarks>
     /// <b>ITS KILL IS DEAD CODE IN THE SHIPPED GAME, AND PORTING IT WOULD BE A NEW SPELL.</b> The
     /// routine ends
-    /// <code>if (!(signed char)actor-&gt;inner-&gt;flags &amp; CAF_DEAD) combat_arena_actor_die(...)</code>
+    /// <code>if (!(signed char)actor-&gt;inner-&gt;flags &amp; CAF_DEAD) handleActorDeath(...)</code>
     /// which C parses as <c>(!flags) &amp; CAF_DEAD</c>. <c>!flags</c> is 0 or 1 and
     /// <c>CAF_DEAD</c> is <c>0x02</c>, so the test is <b>always zero</b> and the death never fires —
     /// the same precedence class as the unreachable routine behind
-    /// <c>MonsterSpellcasting.SlotAction.SpecialLast</c>. canassa byte-matches, so this is what the
+    /// <c>MonsterSpellcasting.SlotAction.SpecialLast</c>. the original does this, so this is what the
     /// binary does, not a transcription slip.
     ///
     /// <para>So the whole of this arm that a port should reproduce is the cue and the walk. Reading

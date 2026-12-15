@@ -2,8 +2,8 @@ namespace GameData.Resources.Menu;
 
 /// <summary>
 /// Which button a menu or world click was made with —
-/// <c>screen_input_poll_confirm_cancel</c> (SCREEN.C:114), held in the drag state that
-/// <c>menupage_state_0e7c</c> returns.
+/// <c>getMouseOrKeyBoardClick</c> (@0x2ac56), held in the drag state that
+/// <c>menu_getButtonClicked</c> returns.
 /// </summary>
 /// <remarks>
 /// <b>This is the "unestablished menu-page state" several handlers were blocked on, and it is

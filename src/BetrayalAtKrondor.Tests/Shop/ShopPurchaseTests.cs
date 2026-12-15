@@ -79,12 +79,12 @@ public class ShopPurchaseTests {
 
     [Fact]
     public void ADrinkCannotLiftANearDeathDrinkerPastTheirCeiling() {
-        // SHOP.C:153 is stat_combatant_modify(&characters[partySlot], 0x10, 0x300, 0x3c) -- a real
-        // party character, so charSlot != 0 and STAT.C:206-211 REPLACES the 60% target with
+        // The original's BuyItem @0x5b6d2 is ChangeAttributeValue(&characters[partySlot], 0x10, 0x300, 0x3c) -- a real
+        // party character, so charSlot != 0 and the original's ChangeAttributeValue @0x431fc REPLACES the 60% target with
         // ((100 - rank) * 0x1e) / 100 + 1. At rank 90 that is 4, so a 3-point drink on a pool of 4
         // may add nothing at all.
         //
-        // The ceiling lives inside stat_combatant_modify, so the original cannot opt out of it.
+        // The ceiling lives inside ChangeAttributeValue, so the original cannot opt out of it.
         // Here it is a defaulted argument -- the same shape that let a whole camp rest skip it
         // (TASK-605).
         var health = new ActorStat { Base = 4, Effective = 4, Max = 60 };

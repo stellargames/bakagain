@@ -4,10 +4,10 @@ namespace GameData.Resources.Combat;
 /// The clock combat creature animation runs on: the original's ARENA FRAME, not its timer tick.
 /// </summary>
 /// <remarks>
-/// <b>One animation step per drawn arena frame.</b> <c>combat_actor_anim_step</c> (CACTOR.C:835)
+/// <b>One animation step per drawn arena frame.</b> <c>advanceCreatureAnimationFrame</c> (@0x5d37a)
 /// increments each actor's tick counter and advances on <c>tick_counter % loop_period</c>, and it is
-/// called from <c>world_render_actor_at_tile</c> (WORLDHIT.C:450) — once per actor per render of the
-/// arena. The attack and death runs wait in <c>combat_actor_anim_wait_rndr_loop</c> (CACTOR.C:1821),
+/// called from <c>worldRender_actorAtTile</c> (@0x21f05) — once per actor per render of the
+/// arena. The attack and death runs wait in <c>playCreatureAnimationToCompletion</c> (@0x5ebfe),
 /// which renders the arena until the run is done, so they step on the same clock. The loop has no
 /// timer wait: it is as fast as the machine draws.
 ///

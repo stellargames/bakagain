@@ -1,7 +1,7 @@
 namespace GameData.Resources.Dialog;
 
 /// <summary>
-/// The "asked about:" topic menu — IDA <c>BuildKeywordMenu</c> (ovr144 @0x4ae91).
+/// The "asked about:" topic menu — the original's <c>BuildKeywordMenu</c> (ovr144 @0x4ae91).
 ///
 /// <para>Builds the grid of keywords an NPC will currently talk about, from the dialog entry's
 /// branches. Coordinates here are the original's <b>VGA 320×200</b> values, not canonical ones —

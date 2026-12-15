@@ -3,8 +3,8 @@ namespace GameData.Resources.Combat;
 using System;
 
 /// <summary>
-/// A poisoned blow poisoning its target — <c>cbstat_apply_drain_tick</c> (CBSTAT.C:163), which
-/// <c>combat_arena_apply_damage</c> calls whenever a landed blow's damage mask carries bit 1.
+/// A poisoned blow poisoning its target — <c>applyWeaponPoisonOnHit</c> (@0x6b691), which
+/// <c>applyDamageToActor</c> calls whenever a landed blow's damage mask carries bit 1.
 /// </summary>
 /// <remarks>
 /// <b>This is what a poisoned weapon is FOR.</b> Its +10 damage is the small half; the point is the
@@ -17,10 +17,10 @@ using System;
 ///   <item>the blow's mask carries <see cref="PoisonBit"/> — <c>CombatDamageMask.ForSwing</c> sets
 ///     it from the sword slot's 0x80;</item>
 ///   <item>the target's class does not RESIST poison —
-///     <c>g_aClassWeaknessMask[creatureType] &amp; 1</c>, which is IDA's
+///     <c>g_aClassWeaknessMask[creatureType] &amp; 1</c>, which is the original's
 ///     <c>creatureResistanceFlags</c> and our <see cref="CreatureAffinity.ResistanceFlags"/>;</item>
 ///   <item>the target's worn armour does not protect against poison — the original passes a damage
-///     of 1 and a type of 0x80 through <c>cbstat_damage_apply_protection</c> and asks whether
+///     of 1 and a type of 0x80 through <c>SubtractOpponentItemEffect</c> and asks whether
 ///     anything survived, so this reuses the very same function.</item>
 /// </list>
 /// </remarks>

@@ -5,7 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 
 /// <summary>
 /// Turning a live <see cref="Combatant"/> into the 22-byte <c>CombatantState</c> record a save
-/// holds — <c>combatenc_persist_actors_to_temp</c> (canassa CBENC.C:115).
+/// holds — <c>SaveEncounterNpcsToTempGam</c> (@0x63265).
 /// </summary>
 /// <remarks>
 /// <b>PATCH, DO NOT BUILD.</b> The record has nineteen fields and a fight knows about four of them.
@@ -35,7 +35,7 @@ public static class CombatStatePersistence {
 
     /// <summary>Combat status the save migration forces on every roster actor.</summary>
     /// <remarks>
-    /// <c>combatenc_saves_migr_all_slots</c> writes <c>innerBuf[8] = 1</c>, and byte 8 of the record
+    /// <c>combatenc_migrate_encounter_saves</c> writes <c>innerBuf[8] = 1</c>, and byte 8 of the record
     /// is <see cref="SaveGameCombatData.CombatStatus"/>. So an actor arriving through a migrated save
     /// is normalised to this whatever it was doing when the fight was saved.
     /// </remarks>
@@ -61,9 +61,9 @@ public static class CombatStatePersistence {
             (byte)combatant.Y,
             target != null ? (byte)target.X : existing.TargetXOnGrid,
             target != null ? (byte)target.Y : existing.TargetYOnGrid,
-            // The whole flags byte, as combatenc_persist_actors_to_temp writes the whole record
-            // (CBENC.C:115): a routed enemy keeps running and a poisoned one keeps losing health in the
-            // next fight (CBENC.C:75-78 reads it back; TASK-1221).
+            // The whole flags byte, as SaveEncounterNpcsToTempGam writes the whole record
+            // (SaveEncounterNpcsToTempGam @0x63265): a routed enemy keeps running and a poisoned one keeps losing health in the
+            // next fight (combatenc_load_encounter_actors @0x6306d reads it back; TASK-1221).
             (byte)combatant.Flags,
             existing.AnimEffectType,
             existing.ActiveSpellEffectSlot,
@@ -81,14 +81,14 @@ public static class CombatStatePersistence {
 
     /// <summary>
     /// The combat status byte with CAF_DEAD as the fight left it. The original's arena sets it at death
-    /// (COMBAT.C:278) and writes the combatant back, and the zone-entry re-seed reads it (RGNENC.C:199-207): a
+    /// (handleActorDeath @0x5f5f6) and writes the combatant back, and the zone-entry re-seed reads it (placeEncounterActors @0x75359): a
     /// beaten group is never placed again. Copying the stored byte unchanged lost every kill, so after a
     /// zone change a defeated roamer walked again (owner, 2026-11-01).
     /// </summary>
     public static byte WithDead(byte status, bool dead) =>
         (byte)(dead ? status | (int)CombatantFlags.Dead : status & ~(int)CombatantFlags.Dead);
 
-    /// <summary>A copy of <paramref name="existing"/> marked dead (CAF_DEAD), as rgnenc_mark_defended does.</summary>
+    /// <summary>A copy of <paramref name="existing"/> marked dead (CAF_DEAD), as rgnEnc_roamingSlotsToPlaced does.</summary>
     public static Data.SaveGameCombatData MarkedDead(Data.SaveGameCombatData existing) => new(
         existing.TargetActorPointer, existing.CreatureType,
         existing.XOnGrid, existing.YOnGrid, existing.TargetXOnGrid, existing.TargetYOnGrid,

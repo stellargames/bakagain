@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// The daily meal — <c>gstate_member_consume_rations</c> — and the consume-by-kind primitive
+/// The daily meal — <c>party_memberEatOrStarve</c> — and the consume-by-kind primitive
 /// underneath it.
 /// </summary>
 public class RationTests {

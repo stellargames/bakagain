@@ -26,7 +26,7 @@ public class CombatShortestPathTests {
         List<(int X, int Y)>? shortest = CombatWalk.ShortestApproach(grid, 2, 1, 1, 3, attacker.Speed + 1);
         Assert.Equal(new List<(int, int)> { (2, 2), (2, 3) }, shortest);
 
-        // Classic keeps the original's route: the -x side, four steps round (CACTOR.C:1666-1706).
+        // Classic keeps the original's route: the -x side, four steps round (combat_actor_step_to_tgt_adj @0x5e7b7).
         var trace = new List<(int X, int Y)>();
         CombatWalk.MeleeApproach(grid, attacker, 1, 3, attacker.Speed, probe: true, trace: trace);
         Assert.Equal(new List<(int, int)> { (2, 1), (2, 2), (2, 3), (1, 4), (0, 3) }, trace);

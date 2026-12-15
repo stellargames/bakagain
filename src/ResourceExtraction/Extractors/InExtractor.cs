@@ -8,7 +8,7 @@ using System.Text;
 
 /// <summary>
 /// Parses an IN_*.DAT "input form": a u16 string-pool length + pool, a u16 field count, then
-/// that many 21-byte field records. See <see cref="InputForm"/> for the layout and the IDA
+/// that many 21-byte field records. See <see cref="InputForm"/> for the layout and the references
 /// references (Load_in_file @ ovr140:0x469f0).
 ///
 /// Coordinates (box X/Y/Width and caption X/Y) are mode-13h pixels on disk; they are scaled

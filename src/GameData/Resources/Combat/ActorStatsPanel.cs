@@ -3,11 +3,11 @@ namespace GameData.Resources.Combat;
 using System.Collections.Generic;
 
 /// <summary>
-/// The acting character's stats — <c>combat_actor_draw_stats_panel</c> (canassa CACTOR.C:1608).
+/// The acting character's stats — <c>UI_show_healthStaminaSpeedStrength</c> (@0x5e640).
 /// </summary>
 /// <remarks>
 /// <b>This is the arena's DEFAULT panel, not a screen the player opens.</b> The turn loop draws it
-/// whenever a command is armed and nothing more specific applies (COMBAT.C:2555) — which, since the
+/// whenever a command is armed and nothing more specific applies (runCombatEncounter @0x62aaa) — which, since the
 /// loop opens at <c>stateA = 1</c>, is most of a character's turn. Its absence is why the HUD strip
 /// sat empty between actions.
 ///

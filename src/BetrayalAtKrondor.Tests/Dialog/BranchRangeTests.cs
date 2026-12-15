@@ -72,7 +72,7 @@ public class BranchRangeTests {
 
     [Fact]
     public void AnItemGateIsAReadOfGlobal50000PlusTheObjectId() {
-        // GSTATE.C:45 answers 0xc350+id with itemtbl_partySize_by_kind. Returning false for these
+        // The original's GetGlobalValue @0x42250 answers 0xc350+id with CountItemInWholeParty. Returning false for these
         // made every "do you have X" branch unreachable — the seal that opens Romney's bridge
         // among them.
         var condition = new HasItemCondition { Item = GlazersGuildSeal, AtLeast = 1, AtMost = null };
@@ -93,7 +93,7 @@ public class BranchRangeTests {
 
     [Fact]
     public void AllOfNeedsEveryBitToMatch() {
-        // DIALOG.C:1400-1409, the selector-set arm: ((bits ^ xor) & match) == match.
+        // The original's ExecuteDialog @0x494bb, the selector-set arm: ((bits ^ xor) & match) == match.
         var condition = new AllOf {
             Conditions = new List<Condition> {
                 new FlagCondition { Flag = StoryFlagA, Set = true },
@@ -133,7 +133,7 @@ public class BranchRangeTests {
 
     [Fact]
     public void EveryChapterPastTheEighthSharesTheEighthsBit() {
-        // `chapter < 9 ? 1 << (chapter - 1) : 0x80` (DIALOG.C:1402), which is why the extractor's
+        // `chapter < 9 ? 1 << (chapter - 1) : 0x80` (ExecuteDialog @0x494bb), which is why the extractor's
         // chapter list only ever runs 1..8.
         var condition = new InChapters { Chapters = new List<int> { 8 } };
 

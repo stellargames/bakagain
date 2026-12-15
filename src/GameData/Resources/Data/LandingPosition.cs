@@ -22,7 +22,7 @@ namespace GameData.Resources.Data;
 // share one landing. Executable form + tests: EncounterAftermath.LandingFor.
 //
 // CONFIRMED 2026-08-25 what the four values MEAN, from the selector itself
-// (worldmove_aabb_outcode_rotated, WORLDMOV.C:192 — EncounterAftermath.ApproachDirection):
+// (getApproachDirection, @0x71b72 — EncounterAftermath.ApproachDirection):
 //   1 → the party is past the hotspot box's max-Y edge
 //   2 → short of its min-X edge
 //   4 → short of its min-Y edge

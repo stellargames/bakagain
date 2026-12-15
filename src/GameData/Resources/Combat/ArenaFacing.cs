@@ -4,8 +4,8 @@ using System;
 
 /// <summary>
 /// Turning the party to face an encounter before an underground fight —
-/// <c>hotspotevt_type1_encounter_run</c>'s <c>g_game_mode == 2</c> arm (canassa HOTSPOT.C:493-506)
-/// and the rect centre it aims at (HOTSPOT.C:1109).
+/// <c>combTrigger_phase2</c>'s <c>g_game_mode == 2</c> arm (@0x7409d)
+/// and the rect centre it aims at (hotspot_tileRectCentreToWorld @0x74fa1).
 ///
 /// <para>Underground only. Above ground the party fights facing wherever they were walking; below
 /// it they are turned toward the middle of the hotspot's box first, so the arena is laid out along
@@ -20,7 +20,7 @@ using System;
 public static class ArenaFacing {
     /// <summary>
     /// The facing octant that points from a combatant toward another cell, or -1 for no direction —
-    /// <c>combat_actor_heading_from_dxdy</c> (canassa CACTOR.C:1751).
+    /// <c>CalculateDirection</c> (@0x5eaa1).
     /// </summary>
     /// <param name="deltaColumn">Target column minus the actor's, in grid cells.</param>
     /// <param name="deltaRow">Target row minus the actor's.</param>
@@ -89,7 +89,7 @@ public static class ArenaFacing {
         unchecked((ushort)((heading + SnapBias) & 0xc000));
 
     /// <summary>
-    /// The world centre of a hotspot's box — <c>hotspotevt_tile_rect_world_ctr</c>.
+    /// The world centre of a hotspot's box — <c>hotspot_tileRectCentreToWorld</c>.
     /// </summary>
     /// <param name="partyTileX">
     /// The party's tile. <b>The box's cells are offsets inside it</b>, not world coordinates, so the

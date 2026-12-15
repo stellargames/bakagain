@@ -7,7 +7,7 @@ using System;
 /// <summary>
 /// The permanent stat gain an item confers when a character uses it — what reading a book does.
 ///
-/// <para>Ported from <c>itemuse_apply_stat_effects</c> (<c>SRC/SCREENS/ITEMUSE.C</c>), reached from
+/// <para>Ported from <c>itemUse_applyStatEffects</c>, reached from
 /// the item-use dispatch for category 17 (<see cref="ObjectType.Book"/>).</para>
 ///
 /// <para><b>The first read is the real one.</b> The first time a given character uses a given item
@@ -57,7 +57,7 @@ public static class ItemStatEffects {
     /// <see cref="ObjectInfo.EffectArgB"/> is the first-read amount, and then
     /// <see cref="ObjectInfo.UseEffectAmount"/> (+0x42) is the <i>chance percentage</i> for later
     /// reads while <see cref="ObjectInfo.EffectDurationHours"/> (+0x44) is their <i>magnitude</i> —
-    /// canassa's <c>wEffect_chance_pct</c> and <c>wEffect_stat_value</c>. Both fields are
+    /// these two fields. Both are
     /// polymorphic across categories; the duration reading is right for timed effects and wrong
     /// here.
     /// </param>
@@ -116,12 +116,12 @@ public static class ItemStatEffects {
                 continue;
             }
             if (i < stats.Length && stats[i] != null) {
-                // The sheet mark rides with the change, as stat_combatant_modify does it
-                // (STAT.C:300-307); partySlot is already gated to a party member above.
+                // The sheet mark rides with the change, as ChangeAttributeValue does it
+                // (ChangeAttributeValue @0x431fc); partySlot is already gated to a party member above.
                 Character.CharacterSheetRow.MarkChanged(writeFlag, partySlot, (ActorAttribute)i,
                     StatEngine.Modify(stats[i], (ActorAttribute)i, delta, mode,
-                        // A skill marked for study rises faster here too: stat_combatant_modify adds
-                        // the bonus in every mode (STAT.C:270-273; TASK-1225).
+                        // A skill marked for study rises faster here too: ChangeAttributeValue adds
+                        // the bonus in every mode (ChangeAttributeValue @0x431fc; TASK-1225).
                         Character.SkillEmphasis.BonusFor(readFlag, partySlot - 1, i, isPartyMember: true)), improved);
             }
         }

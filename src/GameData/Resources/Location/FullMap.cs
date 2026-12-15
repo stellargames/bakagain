@@ -41,8 +41,8 @@ public class FullMapTowns : IResource {
     public List<FullMapTown> Towns { get; set; } = new();
 
     /// <summary>
-    /// The town whose icon is under the canonical point, or -1 — <c>fmap_hit_test_cursor</c>
-    /// (SCREENS/FMAP.C:285): a box from <c>X - (IconWidth - IconAnchorX) / 2</c>, IconWidth wide and
+    /// The town whose icon is under the canonical point, or -1 — <c>fmap_getTownIconAtMouse</c>
+    /// (fmap_getTownIconAtMouse @0x715b2): a box from <c>X - (IconWidth - IconAnchorX) / 2</c>, IconWidth wide and
     /// IconHeight tall, inclusive at both ends; the first town in file order wins.
     /// </summary>
     public int TownAt(int x, int y) {
@@ -73,9 +73,9 @@ public class FullMapTowns : IResource {
     }
 
     /// <summary>
-    /// Where a town's name is drawn (<c>fmap_screen_run</c>, SCREENS/FMAP.C): centred on
+    /// Where a town's name is drawn (<c>UI_full_map</c>): centred on
     /// <c>X + IconAnchorX / 2</c>, its top one label height above the town's Y. The label height is
-    /// the game font's cell plus one row (<c>fmap_twn_load</c>), which the caller knows in its own
+    /// the game font's cell plus one row (<c>Load_fmap_twn.dat</c>), which the caller knows in its own
     /// units.
     /// </summary>
     public (int CentreX, int Top) LabelPlacement(int town, int labelHeight) =>
@@ -131,7 +131,7 @@ public class FullMapPositions : IResource {
     /// <summary>
     /// The party marker for a party at (worldX, worldY) in <paramref name="zone"/> facing
     /// <paramref name="yaw"/>: the entry for the party's tile, numbered in Z##REF.DAT order
-    /// (<c>fmap_xy_lookup_for_chapter</c>, FMAP.C:309-343). Hidden when the zone is not 1..12, the
+    /// (<c>Load_fmap_xy.dat</c>, @0x71634). Hidden when the zone is not 1..12, the
     /// tile is not in the zone's ref list or past its FMAP_XY list, or the entry is a no-marker tile.
     /// </summary>
     public FullMapIcon MarkerFor(int zone, ZoneRef zoneRef, long worldX, long worldY, int yaw) {
@@ -148,7 +148,7 @@ public class FullMapPositions : IResource {
 
     /// <summary>
     /// The first of the marker's four frames for a heading: the yaw rounded to the nearest eighth
-    /// of a turn, a half rounding up (<c>fmap_farptr_normalize</c>), times four (FMAP.C:89-94).
+    /// of a turn, a half rounding up (<c>fmap_normalizeHeading</c>), times four (UI_full_map @0x70f60).
     /// </summary>
     public static int IconBaseFor(int yaw) => ((((yaw & 0xFFFF) + 0x1000) >> 13) & 7) << 2;
 }

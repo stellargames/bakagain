@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 /// <summary>
 /// Rolling a creature's live stats from its MONSTXX.DAT template —
-/// <c>monstat_roll_stats_from_file</c> (MONSTAT.C:24).
+/// <c>resource_load_monstXX_dat</c> (@0x6a3b2).
 /// </summary>
 /// <remarks>
 /// <b>This is what a summon was missing.</b> <c>CombatRuntime.EnterRoster</c> builds enemies from
@@ -48,7 +48,7 @@ public static class MonsterStatRoll {
     /// </summary>
     /// <param name="creatureType">The creature's own type.</param>
     /// <param name="hasIntactCategoryTwoEquipment">
-    /// <c>cbstat_find_intact_equip_cat(actor, 2) != NULL</c>.
+    /// <c>getObjectInfoFromActor(actor, 2) != NULL</c>.
     /// </param>
     /// <remarks>
     /// The very first thing the routine does, before it builds the filename. It is a genuine
@@ -78,9 +78,9 @@ public static class MonsterStatRoll {
     public const int SubstitutedTemplate = 10;
 
     /// <summary>
-    /// The equipment category the substitution tests — <c>cbstat_find_intact_equip_cat(actor, 2)</c>.
+    /// The equipment category the substitution tests — <c>getObjectInfoFromActor(actor, 2)</c>.
     /// </summary>
-    /// <remarks><b>Deliberately callerless.</b> The roll's only caller is cspell_summon_monster (CSPELL.C:737), and no shipped summon conjures creature 0x12 (spells: 44, 56, 57; items: 0x2e, 0x38). The original's test would also read a stale slot record, since combat_actor_party_add assigns no actor record. CombatRuntime.Summon passes hasIntactCrossbow false.</remarks>
+    /// <remarks><b>Deliberately callerless.</b> The roll's only caller is combat_summon_creature (@0x67655), and no shipped summon conjures creature 0x12 (spells: 44, 56, 57; items: 0x2e, 0x38). The original's test would also read a stale slot record, since combat_actor_slot_append assigns no actor record. CombatRuntime.Summon passes hasIntactCrossbow false.</remarks>
     public const ObjectType SubstitutionCategory = ObjectType.Crossbow;
 
     /// <summary>

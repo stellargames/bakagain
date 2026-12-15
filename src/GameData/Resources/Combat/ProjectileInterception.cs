@@ -8,19 +8,19 @@ using System.Collections.Generic;
 /// </summary>
 /// <remarks>
 /// <b>The original runs a cell's effect as the projectile is drawn into it.</b> The flight loop
-/// (<c>WORLDHIT.C:686-715</c>) renders the projectile each step, and the grid renderer calls
+/// (<c>Combat_AnimateProjectileToTarget</c> @0x2236d) renders the projectile each step, and the grid renderer calls
 /// <c>combat_actor_tile_entry_effect(col, row, projectile, 1, 0)</c> for the cell it is in
-/// (<c>CACTOR.C:1354-1357</c>). On crystal ground (terrain 3) that effect always ends by writing -1
-/// over the projectile's shape (<c>CACTOR.C:1114-1130</c>); the loop then breaks and clears the hit
-/// (<c>WORLDHIT.C:714-718</c>), so nothing behind the ground is struck. Forum p=60 (TASK-1115): a
+/// (<c>renderCombatGridScene</c> @0x5dea8). On crystal ground (terrain 3) that effect always ends by writing -1
+/// over the projectile's shape (<c>combat_actor_tile_entry_effect</c> @0x5d933); the loop then breaks and clears the hit
+/// (<c>Combat_AnimateProjectileToTarget</c> @0x2236d), so nothing behind the ground is struck. Forum p=60 (TASK-1115): a
 /// trap's blaster shot crossed the run between two poles and took 60 from the party member behind it;
 /// in the original the run flares and swallows the shot.
 ///
 /// <para>Three outcomes on crystal ground, in the original's order: a trap element standing there
-/// stops the shot, and a shot of shape 2 (Flamecast's, <c>CSPELL.C:410-412</c>) first collapses the
-/// run it holds (<c>combatgrid_shove_until_unblocked</c>, the same collapse as
+/// stops the shot, and a shot of shape 2 (Flamecast's, the original's <c>Spell_ApplyHitWithProjectile</c> @0x66ec9) first collapses the
+/// run it holds (<c>crystalChain_collapseUntilIsolated</c>, the same collapse as
 /// <see cref="TrapPuzzle.CollapseUntilIsolated"/>); bare ground lights its run for the short cine
-/// (<c>combatgrid_spread_tile_fx_line</c> .. <c>combatgrid_line_effect_propagate</c>), which nets the
+/// (<c>crystalRun_markFiring</c> .. <c>crystalRun_clearFiring</c>), which nets the
 /// ground back to what it was.</para>
 /// </remarks>
 public static class ProjectileInterception {
@@ -45,13 +45,13 @@ public static class ProjectileInterception {
     /// <summary>Where and how a flight ended.</summary>
     public readonly record struct Outcome(Fate Fate, int X, int Y, IReadOnlyList<(int X, int Y)> LitRun);
 
-    /// <summary>A spell's flight speed in world units a step (<c>cspell_apply_hit_at</c>, CSPELL.C:427).</summary>
+    /// <summary>A spell's flight speed in world units a step (<c>Spell_ApplyHitWithProjectile</c>, @0x66ec9).</summary>
     public const int SpellSpeed = 0xfa;
 
-    /// <summary>A weapon shot's flight speed (CBTAITRN.C:139); a quarrel of kind 8 flies at 0x5a.</summary>
+    /// <summary>A weapon shot's flight speed (resolveRangedAttack @0x66114); a quarrel of kind 8 flies at 0x5a.</summary>
     public const int ShotSpeed = 300;
 
-    /// <summary>The shape of an ordinary weapon shot (CBTAITRN.C:128): it never collapses a run.</summary>
+    /// <summary>The shape of an ordinary weapon shot (resolveRangedAttack @0x66114): it never collapses a run.</summary>
     public const int ShotShape = 1;
 
     /// <summary>
@@ -75,7 +75,7 @@ public static class ProjectileInterception {
 
     /// <summary>
     /// What one cell does to a projectile drawn into it (<c>combat_actor_tile_entry_effect</c> with
-    /// <c>do_apply = 1</c>, CACTOR.C:1110-1158), or null when it flies on.
+    /// <c>do_apply = 1</c>, the original's combat_actor_tile_entry_effect @0x5d933), or null when it flies on.
     /// </summary>
     /// <remarks>
     /// Crystal ground is handled as above. A diamond of element 9 or a wrecked pole (0x28) stops it
@@ -100,7 +100,7 @@ public static class ProjectileInterception {
             case CombatTerrain.Pushable:
             case (CombatTerrain)CrystalChain.WreckTerrain:
                 // ponytail: the original also lets the shot pass when a combatant stands on the tile
-                // (CACTOR.C:1149); an element's tile never holds one here.
+                // (combat_actor_tile_entry_effect @0x5d933); an element's tile never holds one here.
                 int id = puzzle?.ElementAt(x, y)?.ElementId ?? 0;
                 return id == 9 || id == CrystalChain.WreckElementId
                     ? new Outcome(Fate.Stopped, x, y, Array.Empty<(int, int)>())
@@ -118,10 +118,10 @@ public static class ProjectileInterception {
     /// leaves the grid (trap audit #8).
     /// </summary>
     /// <remarks>
-    /// <c>combatgrid_pathfind_from_tile</c> stands a class -1 stub on the landed cell (CMBTGRID.C:1465);
-    /// <c>cspell_resolve_cast</c> takes the hit from <c>combatgrid_tile_blockd_kind10</c>, 0 for element
-    /// 10 (CSPELL.C:1294, CMBTGRID.C:1483); a class -1 target gets no deflection, the flight runs
-    /// 10000 steps and the first living combatant other than the stub is struck (WORLDHIT.C:616-731).
+    /// <c>cannon_fireAtCellViaPhantomActor?</c> stands a class -1 stub on the landed cell (@0x2fbac);
+    /// <c>Cast_Spell</c> takes the hit from <c>IsActorOnPassthroughDiamond</c>, 0 for element
+    /// 10 (Cast_Spell @0x6850c, the original's IsActorOnPassthroughDiamond @0x2fc0f); a class -1 target gets no deflection, the flight runs
+    /// 10000 steps and the first living combatant other than the stub is struck (Combat_AnimateProjectileToTarget @0x2236d).
     /// ponytail: the flight ends at the grid's edge, where the original's ends at the view's edge.
     /// </remarks>
     /// <param name="strikes">Whether a living combatant stands on a cell.</param>
@@ -143,13 +143,13 @@ public static class ProjectileInterception {
     }
 
     /// <summary>
-    /// Whether a cell ends the line-of-fire trace (<c>combat_actor_trace_proj_path</c>, CACTOR.C:1161),
+    /// Whether a cell ends the line-of-fire trace (<c>combat_actor_trace_proj_path</c>, @0x5da59),
     /// which runs the same cell effect with <c>do_apply = 0</c>: the current's arm returns at once, so
     /// only an opaque diamond, a wreck and out-of-bounds ground block the line.
     /// </summary>
     /// <remarks>
     /// Terrain 7 (the reflecting wall) is not in it, as in the original: the trace passes
-    /// do_apply = 0 and case 7 returns before anything else when that is 0 (CACTOR.C:1131-1134), so a
+    /// do_apply = 0 and case 7 returns before anything else when that is 0 (combat_actor_tile_entry_effect @0x5d933), so a
     /// Mirrorwall never blocks the line of fire; it only acts on a real flight.
     /// </remarks>
     public static bool BlocksSight(CombatGrid grid, TrapPuzzle? puzzle, int x, int y) =>
@@ -158,7 +158,7 @@ public static class ProjectileInterception {
 
     /// <summary>
     /// The cells a projectile that HITS is drawn in, from the shooter's cell to the target's
-    /// (<c>world_rndr_ranged_attack_anim</c>, WORLDHIT.C:633-699).
+    /// (<c>Combat_AnimateProjectileToTarget</c>, @0x2236d).
     /// </summary>
     /// <remarks>
     /// Both ends are cell centres; the heading is shooter to target; each step moves

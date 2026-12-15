@@ -116,7 +116,7 @@ public class TtmOpcodeArityTests {
     [InlineData((ushort)0x1301, (ushort)0xC051)] // play sound
     [InlineData((ushort)0x1311, (ushort)0xC061)] // stop sound
     public void TheTwoAliasedSoundOpcodesProduceTheSameCommand(ushort alias, ushort canonical) {
-        // ttmscript_run_block rewrites the opcode before dispatch (TTM.C:352), so these are not two
+        // ttmscript_run_block rewrites the opcode before dispatch (anim_executeFrameFunctions @0x52c9f), so these are not two
         // commands that happen to look alike — they are one command with two spellings.
         using var aliasStream = new MemoryStream(new byte[16]);
         using var canonicalStream = new MemoryStream(new byte[16]);

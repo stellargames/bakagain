@@ -1,8 +1,8 @@
 namespace GameData.Resources.Combat;
 
 /// <summary>
-/// What the auto-resolve button actually does — <c>combat_arena_turn_loop</c> (canassa
-/// COMBAT.C:1588).
+/// What the auto-resolve button actually does — <c>combat_arena_turn_loop</c>
+/// (@0x61767).
 /// </summary>
 /// <remarks>
 /// <b>IT IS NOT "hand the fight to the AI and let it play out".</b> That is what
@@ -19,7 +19,7 @@ public static class AutoResolveLoop {
     /// <b>The party's turns are played by the same AI, with the sides SWAPPED.</b>
     /// </summary>
     /// <remarks>
-    /// The loop calls <c>combat_arena_swap_tgt_state()</c>, then <c>combatenc_ai_run_turn()</c>, then
+    /// The loop calls <c>switchActorTablesAandB()</c>, then <c>combatenc_ai_run_turn()</c>, then
     /// swaps back — so the monster AI runs with the party as its own side and the enemies as its
     /// targets. There is no separate "player AI": the same routine plays both, which is why an
     /// auto-resolved party fights exactly like a monster would.
@@ -37,11 +37,11 @@ public static class AutoResolveLoop {
     ///
     /// <para><b>IT DRAWS THE MENU AND POLLS — IT DOES NOT WAIT.</b> An earlier wording here said
     /// "draw the menu and wait", which describes a different feature: a turn-by-turn prompt the
-    /// player answers. <c>menupage_run</c> returns whatever is pending and the loop runs the party
+    /// player answers. <c>menu_pollInput</c> returns whatever is pending and the loop runs the party
     /// member's AI turn immediately afterwards either way; the menu result is only read to see
     /// whether the player has asked to <see cref="Bails"/>. So the fight keeps playing at full
     /// speed and a press interrupts it — which is what the type summary says and what the wording
-    /// contradicted. Corrected 2026-08-29 against COMBAT.C:1620.</para>
+    /// contradicted. Corrected 2026-08-29 against the original's combat_arena_turn_loop @0x61767.</para>
     /// <para><b>Deliberately callerless.</b> CombatRuntime.AdvanceToPartyTurn runs enemy turns back to back and returns on the first party member.</para>
     /// </remarks>
     public static bool StopsOnlyOnAPartyTurn => true;

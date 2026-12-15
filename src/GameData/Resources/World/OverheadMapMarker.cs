@@ -1,7 +1,7 @@
 namespace GameData.Resources.World;
 
 /// <summary>
-/// The party's own marker on the overhead map — the tail of <c>drawMap</c> (IDA 0x21711).
+/// The party's own marker on the overhead map — the tail of <c>drawMap</c> (@0x21711).
 /// </summary>
 /// <remarks>
 /// <b>The party is DRAWN, not implied by the camera.</b> After the world pass, <c>drawMap</c> puts an

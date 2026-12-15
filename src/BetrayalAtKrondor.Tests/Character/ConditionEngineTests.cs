@@ -261,7 +261,7 @@ public class ConditionEngineTests {
 
     [Fact]
     public void EveryNearDeathWriteAsksForThePartyDownRecompute_AndNothingElseDoes() {
-        // TASK-505: STAT.C:382 recomputes the party-down byte on every condition-6 write.
+        // TASK-505: the original's UpdateActorCondition @0x43600 recomputes the party-down byte on every condition-6 write.
         var asked = 0;
         var conditions = new ActorConditions { NearDeathChanged = () => asked++ };
 

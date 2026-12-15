@@ -7,7 +7,7 @@ using Xunit;
 
 /// <summary>
 /// The three creature-specific passes an AI caster runs before anything else on its turn —
-/// <c>combat_ai_pick_action</c>.
+/// <c>caster_castKindredSupportSpell</c>.
 /// </summary>
 public class OpportunisticCastsTests {
     private static OpportunisticCasts.Candidate Enemy(int type, bool dead = false,

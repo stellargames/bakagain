@@ -24,8 +24,8 @@ public enum RoadSweep {
 /// Road following ("travel" mode): the rules that let the party walk a road a cell at a time and
 /// take its bends automatically.
 ///
-/// <para>Ported from <c>worldmove_probe_adjacent_cell</c>, <c>worldmove_crossing_apply_offset</c>
-/// and <c>worldmove_sweep_adjacent_cells</c> (<c>SRC/GAME/WORLD/WORLDMOV.C</c>), against
+/// <para>Ported from <c>checkOffsetMoveCollision</c>, <c>advancePositionByHeading</c>
+/// and <c>worldMove_sweepAdjacentCells</c>, against
 /// <c>docs/specs/collision-system.md</c> §3.5.</para>
 ///
 /// <para>Pure and stateless: every world query goes through an <c>isRoadAt</c> delegate, so the
@@ -51,7 +51,7 @@ public static class RoadTravel {
 
     /// <summary>
     /// Terrain kinds that count as travellable road. 1 and 2 are road and bridge; the original
-    /// tests exactly this pair in <c>worldmove_prox_query_at_cell</c> and nothing else qualifies.
+    /// tests exactly this pair in <c>checkWorldItemCollision</c> and nothing else qualifies.
     /// </summary>
     public static bool IsRoadKind(int kind) => kind == 1 || kind == 2;
 
@@ -92,7 +92,7 @@ public static class RoadTravel {
     /// <remarks>
     /// <b>These are axis offsets, not trigonometry.</b> A diagonal moves the full delta on
     /// <i>both</i> axes, so it covers about 1.41× the ground an orthogonal step does. That is the
-    /// original's <c>worldmove_crossing_apply_offset</c> exactly, and it is what keeps travel on
+    /// original's <c>advancePositionByHeading</c> exactly, and it is what keeps travel on
     /// an exact integer lattice — resolving the diagonals with sin/cos would drift off it.
     /// </remarks>
     public static (int Dx, int Dy) AxisOffset(ushort heading, int delta) {
@@ -225,8 +225,8 @@ public static class RoadTravel {
 
     // REMOVED 2026-09-21: `CanEngage(alreadyTravelling, currentKind)` — "standing on road or
     // bridge", tested against the party's RAW position. The original has no such test. It engages
-    // by attempting the step (`worldmove_step_once_along_axis`, WORLDMOV.C:745-753), which goes to
-    // `worldmove_prox_find_near_pos` (:634) and queries CELL CENTRES only. Keeping a second,
+    // by attempting the step (`worldMove_stepOnceAlongAxis`, @0x72935), which goes to
+    // `worldMove_findFreePositionNear`  and queries CELL CENTRES only. Keeping a second,
     // coarser predicate beside TryEngage let the two disagree and refuse a road the snap could
     // reach (TASK-554). The `!alreadyTravelling` half lives at the one call site that needs it,
     // PartyMovement.CanEngageTravel.
@@ -303,13 +303,13 @@ public static class RoadTravel {
 
     /// <summary>Centre of the cell a coordinate falls in.</summary>
     /// <summary>
-    /// Where the cell-ahead probe is taken FROM — <c>worldmove_crossing_check_8dir</c>'s snap
-    /// (WORLDMOV.C:404) and the same one its sweep does.
+    /// Where the cell-ahead probe is taken FROM — <c>TryAutoTravelStep</c>'s snap
+    /// (TryAutoTravelStep @0x71fbc) and the same one its sweep does.
     /// </summary>
     /// <remarks>
     /// <b>A party between cell centres probes from the centre BEHIND it, not from where it
     /// stands.</b> The original backs up half a cell along the reversed heading and then re-centres
-    /// on that sub-cell (<c>czone_world_pos_tile_sub_ctr</c>), so every probe of a run of steps
+    /// on that sub-cell (<c>ToCenteredGamePosition</c>), so every probe of a run of steps
     /// along one cell asks about the SAME cell ahead and gets the same answer.
     ///
     /// <para>Skipping it looks harmless and is not: with the step at 400 and the cell at 1600, three

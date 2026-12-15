@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// Marking an encounter defeated — <c>rgnenc_mark_defended</c> (canassa RGNENC.C:478).
+/// Marking an encounter defeated — <c>rgnEnc_roamingSlotsToPlaced</c>.
 ///
 /// <para>It does three separable things, and a port that does only the obvious one leaves the
 /// encounter re-fightable:</para>

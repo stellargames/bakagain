@@ -203,7 +203,7 @@ public class MonsterSpellcastingTests {
 
     [Fact]
     public void AHealthyAiCasterAlwaysCastsAtTheSpellsFullStrength() {
-        // No roll and no choice — cspell_actor_stat_get_comb_dflt takes the maximum whenever the
+        // No roll and no choice — monster_spellPowerToInvest takes the maximum whenever the
         // pool allows it. A port that rolled a power here would make monster casters erratic.
         Assert.Equal(15, MonsterSpellcasting.AiCastPower(maximumCost: 15, healthStaminaCombined: 99));
     }
@@ -212,7 +212,7 @@ public class MonsterSpellcastingTests {
     public void SlotEightIsDeadInTheShippedGameAndTheAttemptIsStillSpent() {
         // *** A GUARD AGAINST A WELL-MEANING FIX. *** Slot 8's routine is unreachable past its
         // first test — `!victim->combatStatus & 2` where `!(victim->combatStatus & 2)` was meant,
-        // confirmed at 0x65db1 and in the byte-matched C. Every pattern row contains slot 8, so
+        // confirmed at 0x65db1 and in the original. Every pattern row contains slot 8, so
         // one of a caster's eight attempts reliably does nothing. Implementing the intended
         // behaviour would hand every monster caster an extra action and a free heal per turn.
         Assert.Equal(MonsterSpellcasting.SlotAction.SpecialLast, MonsterSpellcasting.ActionOf(8));

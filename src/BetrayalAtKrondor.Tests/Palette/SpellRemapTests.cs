@@ -5,7 +5,7 @@ using GameData.Resources.Palette;
 using Xunit;
 
 /// <summary>
-/// A spell's remap tint is taken from its RMP table (COMBAT.C:174-189), not a hard-coded colour:
+/// A spell's remap tint is taken from its RMP table (LoadColorRMPs @0x5f4d7), not a hard-coded colour:
 /// the pens the table maps the sprite onto, averaged through the active palette (TASK-805).
 /// </summary>
 public class SpellRemapTests {

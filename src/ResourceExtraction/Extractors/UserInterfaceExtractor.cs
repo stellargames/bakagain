@@ -118,8 +118,8 @@ public class UserInterfaceExtractor : ExtractorBase<UserInterface> {
     // frame's bottom strip (VGA y=121 and y=142), which the casting screen shares — REQ_CAST ships
     // its own portrait ClickAreas 128..130 at REQ_MAIN's positions for exactly that reason, and the
     // compass is the same furniture minus a shipped element to hang it on. The overhead map is the
-    // same frame again: its loop redraws the compass on every pass (uiwidget_compass_draw, canassa
-    // map_main_loop) — the party still turns while the map is up, so it still needs telling which
+    // same frame again: its loop redraws the compass on every pass (drawCompass, from the
+    // map loop) — the party still turns while the map is up, so it still needs telling which
     // way it is facing.
     private static readonly string[] CompassWindowScreens = { "REQ_MAIN", "REQ_CAST", "REQ_MAP" };
 

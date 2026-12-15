@@ -2,16 +2,16 @@ namespace GameData.Resources.Spells;
 
 /// <summary>
 /// Which overworld spell palette-effects are currently running, as the original's
-/// <c>wPalEventMask</c> — one bit per effect, maintained by <c>spellfx_pal_event_mask_upd</c>.
+/// <c>wPalEventMask</c> — one bit per effect, maintained by <c>ApplyActiveSpellTimerFlag</c>.
 ///
 /// <para>This is what a <c>timerType_Spell</c> entry in the timer pool actually does. It is
-/// <b>not</b> an expiry action: <c>timerpool_tick</c> calls the hook on <i>every</i> tick, and the
+/// <b>not</b> an expiry action: <c>TickExpiryTimers</c> calls the hook on <i>every</i> tick, and the
 /// bit is set for as long as the timer has time left and cleared on the tick it reaches zero —
 /// which is the tick immediately before the entry is removed. A port that only runs a hook when a
 /// timer fires never clears the bit at all, leaving the effect permanently "on".</para>
 ///
 /// <para>Cast from the overworld, the palette spells (Dragon's Breath, Stardusk, Candle Glow and
-/// the rest of <c>spellfx_cast_and_dispatch</c>'s cases) schedule a timer whose duration is
+/// the rest of <c>Cast_field_spell</c>'s cases) schedule a timer whose duration is
 /// <c>effectParam * power * 30</c>, so the effect lasts in proportion to the power invested.</para>
 /// </summary>
 public static class SpellPaletteEvents {

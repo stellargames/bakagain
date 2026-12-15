@@ -114,7 +114,7 @@ public class InventoryLayout {
     // art's divider showing in the gap between them.
 
     /// <summary>The paperdoll fill in member mode — and, by construction, the equip drop target:
-    /// <c>invui_handle_item_drag</c> (INVENTOR.C:609, compares at 0x57307-0x5731e) accepts a drop
+    /// <c>invui_handleItemDrag</c> (@0x57063, compares at 0x57307-0x5731e) accepts a drop
     /// strictly inside this same rect, so the visible box <i>is</i> the target and the two cannot
     /// drift apart. VGA (13,11,82,121) -> canonical (65,66,410,726).</summary>
     public LayoutHint PaperdollBox { get; set; } = new LayoutHint {
@@ -136,7 +136,7 @@ public class InventoryLayout {
     /// <summary>The single continuous fill used in loot mode and in the item-inspect view — the
     /// paperdoll and general boxes merged, divider and all. VGA (13,11,294,121) -> canonical
     /// (65,66,1470,726). This is also the rect the original re-clears on every frame of the
-    /// icon-flight animation (<c>invinspect_animate_item_move</c>).</summary>
+    /// icon-flight animation (<c>invInspect_animateItemMove</c>).</summary>
     public LayoutHint FullItemsBox { get; set; } = new LayoutHint {
         Left = LayoutLength.Px(65f),
         Top = LayoutLength.Px(66f),
@@ -146,7 +146,7 @@ public class InventoryLayout {
 
     /// <summary>Optional override for the top-left of the empty-crossbow silhouette
     /// (<c>INVSHP2.BMX#10</c>), drawn in member mode when the slot is unoccupied — skipped for
-    /// casters, who cannot carry one (<c>invui_grid_render</c> INVENTOR.C:402-406 /
+    /// casters, who cannot carry one (<c>UI_DrawInventory</c> @0x5674d /
     /// <c>UI_DrawInventory</c> @0x56990). The sprite keeps its native size, so only a position is
     /// needed.
     ///
@@ -178,10 +178,10 @@ public class InventoryLayout {
     /// <summary>
     /// The party-money readout, drawn on every render of this screen in ALL its modes — a member's
     /// own inventory, a loot container, the combat inventory and a shop (<c>UI_DrawInventory</c>
-    /// @0x56dd0, INVENTOR.C:530-543). VGA (259,183) -> canonical (1295,1098).
+    /// @0x56dd0, the original's UI_DrawInventory @0x5674d). VGA (259,183) -> canonical (1295,1098).
     ///
     /// <para>Authored as a <b>Right</b> inset because the original draws it with
-    /// <c>alignment == 2</c>, which <c>invui_draw_text_aligned_shadow</c> implements as
+    /// <c>alignment == 2</c>, which <c>DisplayText</c> implements as
     /// <c>x -= textWidth</c>: 259 is the text's RIGHT edge, not its left, and the text grows
     /// leftward as the party gets richer. 1600 - 1295 = 305 from the frame's right edge.</para>
     ///
@@ -204,7 +204,7 @@ public class InventoryLayout {
 
     // ---- item-inspect view (UI_showItem @0x5A778) ------------------------------------------
     // Four text lines and an icon, each at a named point rather than in a grid. All four lines
-    // are drawn with align == 1, which invui_draw_text_aligned_shadow implements as
+    // are drawn with align == 1, which DisplayText implements as
     // "x -= width/2" — so Left is the line's CENTRE, not its left edge.
 
     /// <summary>Centre of the inspected item's icon, which is drawn at its native size. Also the
@@ -333,7 +333,7 @@ public class InventoryLayout {
     // type and drop the unit on the floor.
 
     /// <summary>How far right the drop shadow under game-font text is offset, in design-frame px.
-    /// One original pixel (<c>invui_draw_text_aligned_shadow</c> draws the same string twice, the
+    /// One original pixel (<c>DisplayText</c> draws the same string twice, the
     /// shadow at +1,+1 in pen 0) -> canonical 5.</summary>
     public float TextShadowOffsetX { get; set; } = 5f;
 
@@ -343,7 +343,7 @@ public class InventoryLayout {
     public float TextShadowOffsetY { get; set; } = 6f;
 
     /// <summary>Horizontal granularity of the inspect icon's flight, in design-frame px
-    /// (<c>invinspect_animate_item_move</c> @0x5A0CB). The animation is a position <i>lattice</i>,
+    /// (<c>invInspect_animateItemMove</c> @0x5A0CB). The animation is a position <i>lattice</i>,
     /// not a smooth interpolation: each frame advances a twelfth of the remaining distance plus
     /// one step, and the "+1 step" is what puts a floor on the speed and guarantees the icon
     /// arrives. The original's step was one of its own pixels, so a step of canonical 5 reproduces
@@ -385,15 +385,15 @@ public class InventoryLayout {
     public float ContainerBorderWidthX { get; set; } = 5f;
 
     /// <summary>Where an item cell's first enchantment icon sits, in design-frame px from the
-    /// cell's top-left: <c>invui_status_icons_render(flags, rect.x + 1, rect.y + 1)</c>
-    /// (INVENTOR.C:443-444) — one original px each way.</summary>
+    /// cell's top-left: <c>DrawEffectIcons(flags, rect.x + 1, rect.y + 1)</c>
+    /// (UI_DrawInventory @0x5674d) — one original px each way.</summary>
     public float StatusIconInsetX { get; set; } = 5f;
 
     /// <inheritdoc cref="StatusIconInsetX"/>
     public float StatusIconInsetY { get; set; } = 6f;
 
     /// <summary>The step between enchantment icons, in design-frame px: <c>x += 10</c>
-    /// (INVENTOR.C:323), ten original px.</summary>
+    /// (DrawEffectIcons @0x566f9), ten original px.</summary>
     public float StatusIconStepX { get; set; } = 50f;
 
     /// <summary>Top/bottom border width, in design-frame px, of the container window's drag-time

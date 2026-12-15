@@ -1,7 +1,7 @@
 namespace GameData.Resources.Dialog;
 
 /// <summary>
-/// Building the buttons for an ordinary choice menu — IDA
+/// Building the buttons for an ordinary choice menu — the original's
 /// <c>CreateMenuEntriesFromDialogData</c> (ovr144 @0x4b1e7). The non-keyword half of
 /// <see cref="DialogChoiceMenu"/>; its geometry is <see cref="DialogButtonRow"/>'s.
 /// </summary>

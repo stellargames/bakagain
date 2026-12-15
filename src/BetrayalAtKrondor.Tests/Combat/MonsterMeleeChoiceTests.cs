@@ -4,7 +4,7 @@ using GameData.Resources.Combat;
 using Xunit;
 
 /// <summary>
-/// Which melee attack a monster makes — <c>combatenc_ai_melee_pick</c> (CBENC.C:829).
+/// Which melee attack a monster makes — <c>combatenc_ai_melee_pick</c> (combatenc_ai_attempt_melee @0x64324).
 /// </summary>
 public class MonsterMeleeChoiceTests {
     [Fact]
@@ -36,7 +36,7 @@ public class MonsterMeleeChoiceTests {
 }
 
 /// <summary>
-/// Which weapon fields each melee attack reads — the pairing a swapped pair of canassa function
+/// Which weapon fields each melee attack reads — the pairing a swapped pair of function
 /// names made look crossed.
 /// </summary>
 public class MeleeAttackFieldPairingTests {
@@ -47,7 +47,7 @@ public class MeleeAttackFieldPairingTests {
 
     [Fact]
     public void EachAttackReadsItsOwnAccuracyAndItsOwnDamage() {
-        // combat_arena_melee_attack (the SWING) rolls nDefense_or_range_close and does
+        // resolveSwingAttack (the SWING) rolls nDefense_or_range_close and does
         // nSwing_damage; resolve_melee_swing (the THRUST) rolls nAttack_or_range_long and does
         // nThrust_damage. Taking the to-hit from one body and the damage from the other -- which is
         // what our port did -- produces an attack that does not exist.

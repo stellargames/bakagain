@@ -1,6 +1,6 @@
 namespace GameData.Resources.Data;
 
-// One DEF_BLOC.DAT payload entry. Layout mirrors IDA's `def_bloc` struct
+// One DEF_BLOC.DAT payload entry. Layout mirrors the original's `def_bloc` struct
 // (size 8). Consumer: blocTrigger_phase1 (ovr187:0x74c64) — BLOC is phase-1
 // only (excluded from the phase-2 main-fire dispatcher). On entering a
 // Bloc-trigger tile it shows DialogId via dialog_Show(DialogId, 1).

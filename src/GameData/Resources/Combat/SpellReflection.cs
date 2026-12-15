@@ -2,8 +2,8 @@ namespace GameData.Resources.Combat;
 
 /// <summary>
 /// A Mirrorwall standing in a spell's flight path takes the cast and throws it back at whoever
-/// cast it — <c>combat_actor_tile_entry_effect</c> case 7 (CACTOR.C:1093) feeding
-/// <c>cspell_resolve_cast</c>'s pending-tile branch (CSPELL.C:1523).
+/// cast it — <c>combat_actor_tile_entry_effect</c> case 7 (@0x5d933) feeding
+/// <c>Cast_Spell</c>'s pending-tile branch (@0x6850c).
 /// </summary>
 /// <remarks>
 /// <b>This is what Mirrorwall is FOR.</b> The spell's own arm only paints a terrain kind on a cell
@@ -11,7 +11,7 @@ namespace GameData.Resources.Combat;
 /// here, in code that never names the spell.
 ///
 /// <para><b>The original arms it from the RENDER loop, and this computes it from the line
-/// instead.</b> <c>combat_actor_grid_render</c> calls the tile-entry routine for whatever
+/// instead.</b> <c>renderCombatGridScene</c> calls the tile-entry routine for whatever
 /// non-combatant object is being drawn on a cell, so it is the effect sprite passing over the wall
 /// that trips the flag. Reproducing that would mean stepping a sprite frame by frame to answer a
 /// yes/no question; walking the same line the shot takes gives the same answer, and it is the same
@@ -37,7 +37,7 @@ public static class SpellReflection {
     /// The one spell a wall will not throw back — Strength Drain (0x2a).
     /// </summary>
     /// <remarks>
-    /// <c>cspell_apply_step_tile_spell</c>'s only guard is <c>if (spell_id != 0x2a)</c>, and it
+    /// <c>castCombatSpell</c>'s only guard is <c>if (spell_id != 0x2a)</c>, and it
     /// wraps the whole body: an intercepted Strength Drain makes no sound, resolves nothing, and
     /// does not reach its target either. It is swallowed.
     /// </remarks>

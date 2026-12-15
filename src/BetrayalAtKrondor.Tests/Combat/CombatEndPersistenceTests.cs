@@ -7,8 +7,8 @@ using Xunit;
 /// How a fight writes its survivors back onto the world (TASK-239).
 /// </summary>
 /// <remarks>
-/// Both rules here come from <c>combat_actor_deploy_encounter</c> (CACTOR.C:343) — which despite its
-/// name runs at fight END, from <c>combat_arena_finalize_round</c>. The position half is already
+/// Both rules here come from <c>combat_actor_deploy_encounter</c> (@0x5c845) — which despite its
+/// name runs at fight END, from <c>combat_arena_finalize_round?</c>. The position half is already
 /// <see cref="CombatArenaPlacement.CellOffset"/>; these are the two rules that had no other home.
 /// </remarks>
 public class CombatEndPersistenceTests {

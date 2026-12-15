@@ -4,7 +4,7 @@ using GameData.Resources.Scene;
 using Xunit;
 
 /// <summary>
-/// Where the letter wheels sit — <c>cipher_puzzle_layout_letters</c>.
+/// Where the letter wheels sit — <c>menu_sub_79269</c>.
 /// </summary>
 public class CipherPuzzleRowLayoutTests {
     [Fact]
@@ -68,7 +68,7 @@ public class CipherPuzzleRowLayoutTests {
 public class CipherCellSizeTests {
     [Fact]
     public void EveryCellIsTheFontsNominalWidthWhateverLetterItShows() {
-        // CIPHER.C:260-261: nCellW = the font header's width byte + 6 (FONTLOAD.C:38 reads it into
+        // The original's menu_sub_79269 @0x79269: nCellW = the font header's width byte + 6 (ResourceLoadFont @0x1b264 reads it into
         // pFont_glyph_width_bits[slot]), nCellH = font height + 6, the same for every column.
         var font = new GameData.Resources.Font.FontResource("PUZZLE") {
             PixelWidth = 5, PixelHeight = 6, Height = 9, FirstCharacter = ' ', NominalWidth = 8,

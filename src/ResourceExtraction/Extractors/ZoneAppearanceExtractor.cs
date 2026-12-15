@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 
 /// <summary>
-/// Reads <c>Z##.DAT</c> — <c>ResourceLoad_Z__.DAT</c> (IDA 0x6d3a0).
+/// Reads <c>Z##.DAT</c> — <c>ResourceLoad_Z__.DAT</c> (@0x6d3a0).
 /// </summary>
 /// <remarks>
 /// Three 16-bit pens, a 16-bit count, then that many (pen, replacement) byte pairs. Only the

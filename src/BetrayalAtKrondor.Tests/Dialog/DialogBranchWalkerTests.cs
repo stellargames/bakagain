@@ -50,7 +50,7 @@ public class DialogBranchWalkerTests {
     [Fact]
     public void AWalkPushesOnlyForARecordThatHasANextRecord() {
         // DIAL_Z30 @133248's shape: a text-less router pushes its farewell (@133277) and defaults on to
-        // the next record. Op 0x10 is stacked only while record_key != 0 (DIALOG.C:1441), so the router
+        // the next record. Op 0x10 is stacked only while record_key != 0 (ExecuteDialog @0x494bb), so the router
         // pushes and the leaf it lands on - which has no branch - pushes nothing.
         var router = EA(100, new DialogActionBase[] { new PushDialogEntryAction { Offset = 300 } },
             new DefaultBranch { TargetOffset = 200 });
@@ -215,7 +215,7 @@ public class DialogBranchWalkerTests {
 
     // Mirrors the chapter-setup dialog DIAL_Z20 #2000023: the entry pushes the Var-7 chapter node (223)
     // and its default branch targets id 2000026, an entry in the SAME file that clears story flags.
-    // DIALOG.C:1441-1475 follows the branch first and pops the push when that tree ends.
+    // The original's ExecuteDialog @0x494bb follows the branch first and pops the push when that tree ends.
     private static (Dialog dialog, DialogEntry root) ChapterSetupDialog() {
         var leaf = EA(671, new DialogActionBase[] { new ChangePartyAction { PartySize = 3, Member1 = 0, Member2 = 2, Member3 = 1 } });
         var branchNode = E(223,

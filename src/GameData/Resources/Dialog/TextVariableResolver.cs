@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Text;
 
 /// <summary>
-/// Faithful port of <c>dialog_render_text_with_tokens</c>'s <c>@</c> substitution (DIALOG.C:598-632,
+/// Faithful port of <c>RenderDialogText</c>'s <c>@</c> substitution (@0x48d7b,
 /// <c>RenderDialogText</c> @0x48d7b).
 ///
 /// <list type="bullet">

@@ -4,7 +4,7 @@ using GameData.Resources.Combat;
 using Xunit;
 
 /// <summary>
-/// TASK-1150: <c>combataiturn_pick_tile_or_attack</c> (CBTAITRN.C:32-87) scores every free cell on
+/// TASK-1150: <c>monster_disengageBeforeCasting</c> (@0x65f70) scores every free cell on
 /// the board whose trial walk goes through, by the nearest foe's distance AT that cell, and the
 /// creature then walks its speed toward the winner. It does not limit itself to cells it can reach.
 /// </summary>

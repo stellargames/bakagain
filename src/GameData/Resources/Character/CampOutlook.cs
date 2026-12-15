@@ -7,7 +7,7 @@ public enum CampOutlook {
     /// <summary>Health and stamina are both full.</summary>
     FullyRested,
 
-    /// <summary>Near-death caps any heal to a pool of 1-2 until the rank decays, a point a day (STAT.C:206-211).</summary>
+    /// <summary>Near-death caps any heal to a pool of 1-2 until the rank decays, a point a day (ChangeAttributeValue @0x431fc).</summary>
     NearDeath,
 
     /// <summary>The hour's afflictions outweigh the rest: the pool drains while camping.</summary>
@@ -19,7 +19,7 @@ public enum CampOutlook {
     /// <summary>Already at the 80% a camp rest fills to; only an inn fills further.</summary>
     BeyondCamp,
 
-    /// <summary>The pool refills health to its maximum before any stamina (STAT.C:196-232).</summary>
+    /// <summary>The pool refills health to its maximum before any stamina (ChangeAttributeValue @0x431fc).</summary>
     HealthFirst,
 
     /// <summary>Health is full, so the rest goes into stamina.</summary>
@@ -44,7 +44,7 @@ public static class CampOutlookRule {
         if (net == 0) {
             return CampOutlook.NoGain;
         }
-        // "Camp until Healed" stops on the base pool against 80% of max (STAT.C:451-470).
+        // "Camp until Healed" stops on the base pool against 80% of max (party_allMembersAboveStatPercent @0x437c6).
         if (!CampPartyStats.IsWounded(pool, max)) {
             return CampOutlook.BeyondCamp;
         }

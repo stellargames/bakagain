@@ -4,7 +4,7 @@ using GameData.Resources.Character;
 using Xunit;
 
 /// <summary>
-/// The character sheet's layout (<c>charscreen_info_draw</c> @0x580fe). Canonical 1600x1200.
+/// The character sheet's layout (<c>UI_attributes_screen</c> @0x580fe). Canonical 1600x1200.
 /// </summary>
 public class CharacterSheetLayoutTests {
     [Fact]
@@ -72,7 +72,7 @@ public class CharacterSheetLayoutTests {
 
     [Fact]
     public void TheHealerDrawsTheCompactSheet() {
-        // charscreen_temple_heal_menu passes 0 — portrait, ratings and conditions, no lower half.
+        // charScreen_runTempleHealMenu passes 0 — portrait, ratings and conditions, no lower half.
         Assert.False(CharacterSheetLayout.IsFullSheet(0));
         Assert.True(CharacterSheetLayout.IsFullSheet(1));
     }
@@ -142,7 +142,7 @@ public class CharacterSheetLayoutTests {
 
     [Fact]
     public void TheSheetFadesInAndNeverFadesOut() {
-        // charscreen_info_loop fades on entry only: the loop ends, the saved palette goes back and
+        // charScreen_runInfoLoop fades on entry only: the loop ends, the saved palette goes back and
         // the caller redraws. Pairing the fade-in with a fade-out on close shows black the original
         // never shows.
         Assert.True(CharacterSheetLayout.FadesInOnEntryOnly);

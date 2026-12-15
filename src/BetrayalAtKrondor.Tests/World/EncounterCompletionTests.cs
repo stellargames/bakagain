@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// What runs when a fight is won — <c>evtcond_dispatch_key_to_handler</c>'s table.
+/// What runs when a fight is won — <c>runEncounterCompletionScript</c>'s table.
 /// </summary>
 public class EncounterCompletionTests {
     private static System.Func<long, bool> Fought(params long[] beaten) {

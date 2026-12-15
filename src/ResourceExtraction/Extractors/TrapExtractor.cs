@@ -12,7 +12,7 @@ using System.IO;
 ///
 /// <para><b>An over-long encounter deliberately reads past its own block.</b> Four encounters
 /// declare more records than the 15 slots hold — 217 and 349 declare 16, 379 declares 18, 463
-/// declares 19 — and <c>combatgrid_load_traps_dat</c> caps nothing: it seeks once and reads
+/// declares 19 — and <c>Load_traps.dat</c> caps nothing: it seeks once and reads
 /// <c>count</c> records straight on into the following block. We do the same, because the surplus
 /// is not always junk: encounter 463's 16th record is the <c>-18</c> clear-combat-flag marker that
 /// makes it a pure puzzle rather than a fight, and clamping to 15 silently dropped it.</para>
@@ -21,7 +21,7 @@ using System.IO;
 /// 463's tail, so what looks like a count is really 463's record. The engine reads it as a count,
 /// loops zero times and gets an empty encounter — which is what we emit too.</para>
 ///
-/// <para>See <see cref="TrapData"/> for the semantics and the IDA references
+/// <para>See <see cref="TrapData"/> for the semantics and the references into the original
 /// (Load_traps.dat @ seg033:0x2e2ce).</para>
 /// </summary>
 public class TrapExtractor : ExtractorBase<TrapData> {

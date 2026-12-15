@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 /// <summary>
 /// The party's eight timed stat modifiers per member — <c>g_gameState.aActorStatModifiers</c>
-/// (gstate.inc:41, 672 bytes) and <c>stat_apply_modifier</c> (canassa CHAR/STAT.C:33).
+/// (gstate.inc:41, 672 bytes) and <c>stat_applyModifierToValue</c> (@0x42ea0).
 ///
 /// <para>The hook <see cref="StatEngine.Get"/> has always taken and nothing has ever filled: its
 /// doc says "the eight timed modifiers still have no owner". This is them.</para>
@@ -118,7 +118,7 @@ public static class ActorStatModifiers {
         /// Present in the original's switch with an <b>empty body</b>.
         /// </summary>
         /// <remarks>
-        /// <c>if ((*mod &amp; 0x400) == 0) { }</c> — the branch does nothing in the reconstruction.
+        /// <c>if ((*mod &amp; 0x400) == 0) { }</c> — the branch does nothing in the original.
         /// Modelled as a named bit with its meaning UNESTABLISHED rather than dropped, so a slot
         /// carrying it is not silently reinterpreted as something else.
         /// </remarks>
@@ -214,7 +214,7 @@ public static class ActorStatModifiers {
     }
 
     /// <summary>
-    /// Which slot a new modifier goes in — <c>stat_actor_add_mod</c> (STAT.C:408).
+    /// Which slot a new modifier goes in — <c>stat_actor_add_mod</c> (stat_insertModifierEvictingWeakest @0x4371c).
     /// </summary>
     /// <returns>The index to write.</returns>
     /// <remarks>
@@ -245,7 +245,7 @@ public static class ActorStatModifiers {
     }
 
     /// <summary>
-    /// Whether <c>stat_actor_clear_mods_mask</c> clears this slot.
+    /// Whether <c>stat_clearModifiersMatchingMask</c> clears this slot.
     /// </summary>
     /// <remarks>
     /// <b>The test is on the FLAGS word, not the stat mask.</b> The routine ANDs the caller's mask
@@ -256,17 +256,17 @@ public static class ActorStatModifiers {
     // ------------------------------------------------------------------ inserting a modifier
 
     /// <summary>
-    /// The flags word a SPELL status effect writes — <c>cspell_try_add_status_effect</c>
-    /// (CSPELL.C:1053).
+    /// The flags word a SPELL status effect writes — <c>Character_AddTimedAttributeModifier</c>
+    /// (Character_AddTimedAttributeModifier @0x68016).
     /// </summary>
     /// <remarks>
     /// <b>Exactly <see cref="ModifierFlags.CombatOnly"/> and nothing else — and that one constant
     /// decides three separate things.</b>
     ///
     /// <para><b>It only applies in combat</b>, which is what these effects are: the three call
-    /// sites are an accuracy debuff on all three accuracies (CSPELL.C:1391-1393, stats 5/6/7 at
+    /// sites are an accuracy debuff on all three accuracies (Cast_Spell @0x6850c, stats 5/6/7 at
     /// -0x14 — Despair Thy Eyes) and a strength drain that moves half the damage to the attacker
-    /// (CSPELL.C:1242/1248). Outside combat the slot is skipped entirely, expiry included.</para>
+    /// (Cast_Drain_Strength @0x6841d). Outside combat the slot is skipped entirely, expiry included.</para>
     ///
     /// <para><b>It is permanent</b>, because <see cref="ModifierFlags.Expires"/> is absent and
     /// <see cref="Apply"/> only consults <see cref="Slot.ExpiresAt"/> when that bit is set. The
@@ -286,10 +286,10 @@ public static class ActorStatModifiers {
     /// stat they carry.
     /// </summary>
     /// <remarks>
-    /// <c>cspell_try_add_status_effect</c> walks the whole table calling <c>stat_apply_modifier</c>
-    /// on each slot before it decides anything (CSPELL.C:1071-1078). It throws the computed value
-    /// away — the call is there for the SIDE EFFECT: <c>stat_apply_modifier</c> zeroes a lapsed slot
-    /// in place (<c>*mod = 0</c>, STAT.C:36).
+    /// <c>Character_AddTimedAttributeModifier</c> walks the whole table calling <c>stat_applyModifierToValue</c>
+    /// on each slot before it decides anything (Character_AddTimedAttributeModifier @0x68016). It throws the computed value
+    /// away — the call is there for the SIDE EFFECT: <c>stat_applyModifierToValue</c> zeroes a lapsed slot
+    /// in place (<c>*mod = 0</c>, the original's stat_applyModifierToValue @0x42ea0).
     ///
     /// <para><b>This is the opposite of the read path and the contrast matters.</b>
     /// <see cref="Affects"/>'s remark is right that a READ only ever expires the slot it matched, so
@@ -342,7 +342,7 @@ public static class ActorStatModifiers {
     }
 
     /// <summary>
-    /// Whether an ITEM's modifier is refused — <c>ITEMUSE.C:326</c>, effect category 0x12.
+    /// Whether an ITEM's modifier is refused — the original's <c>Use_Item</c> @0x58cbd, effect category 0x12.
     /// </summary>
     /// <remarks>
     /// <b>Stricter than the spell rule, and it tells the player.</b> ANY non-empty slot on the same

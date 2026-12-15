@@ -13,7 +13,7 @@ public class SkillImprovedNoticeTests {
 
     [Fact]
     public void BardingAloneIsTheWholePartysEvenForOneMember() {
-        // EVTCOND.C:352-354: a lone improvement in slot 0xb counts as three members. Measured after a
+        // The original's notifyPartyStatChanges @0x412e1: a lone improvement in slot 0xb counts as three members. Measured after a
         // failed barding at the Black Sheep: "The party's Barding ability has increased."
         SkillImprovedNotice.Notice? n = SkillImprovedNotice.For(new[] { 0, 1, 2 }, Set((0, 0xb)));
         Assert.Equal(new SkillImprovedNotice.Notice(0x200b30, 0, 0xb), n);

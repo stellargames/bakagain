@@ -96,8 +96,8 @@ public class InnStayTests {
         }
     }
 
-    // TASK-1111 row 13: the accept-time advance (MODALSCR.C:774) has no Sick check; only the
-    // loop's advances do (:790-794), measured from the first night's arrival.
+    // TASK-1111 row 13: the accept-time advance (UI_RestUntilTime @0x4ff5c) has no Sick check; only the
+    // loop's advances do, measured from the first night's arrival.
     [Fact]
     public void TheNightsFirstHourNeverCures() {
         long thirteen = 13 * InnStay.TicksPerHour;
@@ -108,7 +108,7 @@ public class InnStayTests {
 
     [Fact]
     public void TheNightDrawsTheHandTwiceAnHour_OnTheHourAndAtHalfPast() {
-        // MODALSCR.C:777-789: done = (time % day) / hour * hour + i * hour / 2, for i = 0 and 1.
+        // The original's UI_RestUntilTime @0x4ff5c: done = (time % day) / hour * hour + i * hour / 2, for i = 0 and 1.
         long ticks = 3L * InnStay.TicksPerDay + 22 * InnStay.TicksPerHour + 700;
         Assert.Equal(new[] { 22 * InnStay.TicksPerHour, 22 * InnStay.TicksPerHour + InnStay.TicksPerHour / 2 },
             InnStay.HandPositions(ticks));

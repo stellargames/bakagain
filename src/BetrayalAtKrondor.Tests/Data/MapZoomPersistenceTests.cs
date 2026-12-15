@@ -6,8 +6,7 @@ using System.Text;
 using Xunit;
 
 /// <summary>
-/// The overhead map's camera height survives a save — body offset 55, canassa
-/// <c>lInsetCameraPosZ</c>.
+/// The overhead map's camera height survives a save — body offset 55.
 /// </summary>
 /// <remarks>
 /// <b>It was READ and never WRITTEN.</b> The extractor has always parsed it (as

@@ -1,8 +1,8 @@
 namespace GameData.Resources.GameState;
 
 /// <summary>
-/// The event ids that are <b>game-state FIELDS, not flags</b> — <c>gstate_event_write</c>
-/// (canassa GAME/STATE/GSTATE.C:118).
+/// The event ids that are <b>game-state FIELDS, not flags</b> — <c>SetValue</c>
+/// (SetValue @0x424c2).
 /// </summary>
 /// <remarks>
 /// <b>The "flag" space has three regions and only two of them are bitmaps.</b> Below

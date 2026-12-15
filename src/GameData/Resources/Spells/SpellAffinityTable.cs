@@ -12,8 +12,8 @@ using System.Collections.Generic;
 /// <c>check_spell_weakness</c> (0x6b5db) / <c>check_spell_resistance</c> (0x6b595) compute
 /// <c>array[arg1*3 + arg2/16] &amp; (1 &lt;&lt; (arg2%16))</c>, and every caller passes the creature
 /// type as <c>arg1</c> — <c>Cast_Evil_Seek</c> @0x673bc pushes the spell number, then
-/// <c>combatData.creatureType</c>; canassa's byte-matched CSPELL.C does the same at every site.
-/// IDA's parameter NAMES on the two lookups are swapped, and this model once followed them: it read
+/// <c>combatData.creatureType</c>; the original does the same at every site.
+/// Our parameter NAMES on the two lookups are swapped, and this model once followed them: it read
 /// rows as spells, so "spell 58" appeared to affect all 48 creatures. Row 58 is the Nethermander,
 /// which resists every spell; rows 15-17 (Gorath, Owyn, Locklear) and the rogues resist Evil Seek.
 /// Confirmed live 2026-09-15: the original's Evil Seek on an entry-306 rogue paid its cost and dealt

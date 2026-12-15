@@ -36,7 +36,7 @@ public class CombatStatePersistenceTests {
     }
 
     // Owner, 2026-11-01: a beaten roaming moredhel walked again after a zone change. The fight must write
-    // CAF_DEAD back (COMBAT.C:278), which the zone-entry re-seed reads (RGNENC.C:199-207).
+    // CAF_DEAD back (handleActorDeath @0x5f5f6), which the zone-entry re-seed reads (placeEncounterActors @0x75359).
     [Fact]
     public void AKilledFoesRecordIsMarkedDead_ALivingOnesIsNot() {
         SaveGameCombatData before = Existing();   // status 5: bit 0x02 clear
@@ -48,8 +48,8 @@ public class CombatStatePersistenceTests {
         Assert.Equal(5 | (int)CombatantFlags.Dead, CombatStatePersistence.MarkedDead(before).CombatStatus);
     }
 
-    // TASK-1221: the original writes the whole CombatantState (CBENC.C:115) and reads it back on the next
-    // fight (CBENC.C:75-78), so a routed or poisoned enemy stays so after the party flees.
+    // TASK-1221: the original writes the whole CombatantState (SaveEncounterNpcsToTempGam @0x63265) and reads it back on the next
+    // fight (combatenc_load_encounter_actors @0x6306d), so a routed or poisoned enemy stays so after the party flees.
     [Fact]
     public void TheWholeFlagsByteIsWritten_FleeingAndPoisonedIncluded() {
         SaveGameCombatData after = CombatStatePersistence.WithLiveState(

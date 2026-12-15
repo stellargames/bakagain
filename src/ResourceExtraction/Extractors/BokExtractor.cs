@@ -96,7 +96,7 @@ public class BokExtractor : ExtractorBase<BookResource> {
     }
 
     /// <summary>
-    /// The CP437 text up to the next control code, which BOOKTEXT.C:119 knows by a high nibble of F.
+    /// The CP437 text up to the next control code, which the original's bookText_computeJustifySpacing @0x4cd12 knows by a high nibble of F.
     /// </summary>
     public static string ReadTextRun(BinaryReader resourceReader) {
         Stream stream = resourceReader.BaseStream;
@@ -114,7 +114,7 @@ public class BokExtractor : ExtractorBase<BookResource> {
     /// The text as the book renderer lays it out: a newline is never a line break.
     /// </summary>
     /// <remarks>
-    /// <c>booktext_layout_line</c> (BOOKTEXT.C:270-363) ends a line only on overflow or a control
+    /// <c>booktext_layout_line</c> (bookText_layoutAndRenderLine @0x4d09f) ends a line only on overflow or a control
     /// code; '\n' is merely a break opportunity that switches justification off for its line. The
     /// one shipped newline is C21's trailing "Gorath!\n", which kept as a break became a justified
     /// line plus an empty one.

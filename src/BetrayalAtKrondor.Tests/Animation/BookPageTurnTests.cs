@@ -8,8 +8,7 @@ using Xunit;
 /// </summary>
 /// <remarks>
 /// <b>These pin the SHAPE and deliberately not the magnitude.</b> The step count is RE-derived but
-/// the skew curve is our own approximation — <c>skew</c> appears nowhere in the reconstructed
-/// source. A test asserting the 0.1 peak would pin a guess and make correcting it a test failure
+/// the skew curve is our own approximation — <c>skew</c> appears nowhere in the original. A test asserting the 0.1 peak would pin a guess and make correcting it a test failure
 /// rather than a one-line change.
 /// </remarks>
 public class BookPageTurnTests {

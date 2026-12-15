@@ -2,7 +2,7 @@ namespace GameData.Resources.Dialog.Actions;
 
 /// <summary>
 /// Write one of the six dialog text-variable slots — the engine's op 1, dispatched to
-/// <c>dialog_cmbt_name_assign_kind(nA1, nA2, nA3, speaker)</c> (DIALOG.C:861).
+/// <c>PopulateDialogSlotText(nA1, nA2, nA3, speaker)</c> (ExecuteDialog @0x494bb).
 /// </summary>
 public class SetTextVariableAction : DialogActionBase {
     /// <summary>Which slot (0-5) this writes — the <c>@N</c> the text will read back.</summary>

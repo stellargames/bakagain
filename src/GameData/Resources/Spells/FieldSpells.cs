@@ -211,7 +211,7 @@ public static class FieldSpells {
     public static bool IsLocatorRoll(int spellId) => IsInstantaneous(spellId);
 
     /// <summary>
-    /// The line a failed locator shows: each has its own record (SPELLFX.C:168-191 — Eyes of
+    /// The line a failed locator shows: each has its own record (Cast_Eyes_of_Ishap @0x6cdbf and Cast_Nacre_Cicatrix @0x6ce5f — Eyes of
     /// Ishap 0xd1, The Unseen 0xd4, Nacre Cicatrix 0xd7), though the shipped three read the same.
     /// </summary>
     public static int LocatorFailureDialogFor(int spellId) => spellId switch {
@@ -261,7 +261,7 @@ public static class FieldSpells {
     /// <b>The field cost function is confirmed against the disassembly.</b>
     /// </summary>
     /// <remarks>
-    /// <c>SpellCasting.ApplyCost</c> was modelled from the canassa reconstruction. Reading
+    /// <c>SpellCasting.ApplyCost</c> was modelled first. Reading
     /// <c>ApplySpellCost</c> (ovr179 @0x6d2c7) confirms every part of it: the pool change is
     /// <c>ChangeAttributeValue(actor, HealthStaminaCombo, −cost × 256, 100)</c>, the chapter-8 drain
     /// scans for the Crystal Staff <b>and does require the equipped flag</b>, and it floors the
@@ -327,11 +327,11 @@ public static class FieldSpells {
     /// </summary>
     public static (int X, int Y, int Width, int Height) LocatorViewport => (134 * 5, 16 * 6, 167 * 5, 89 * 6);
 
-    /// <summary>The Brass Spyglass's view: the main world viewport, 20 rows taller (ITEMUSE.C:47-50);
+    /// <summary>The Brass Spyglass's view: the main world viewport, 20 rows taller (itemUse_showWideMapFacingSouth @0x58b90);
     /// canonical, the original's VGA (13, 11, 294, 121) at 5 x 6.</summary>
     public static (int X, int Y, int Width, int Height) SpyglassViewport => (13 * 5, 11 * 6, 294 * 5, 121 * 6);
 
-    /// <summary>The Spyglass's camera height, in percent of the zone's maximum (ITEMUSE.C:52, 0x62).</summary>
+    /// <summary>The Spyglass's camera height, in percent of the zone's maximum (itemUse_showWideMapFacingSouth @0x58b90x62).</summary>
     public const int SpyglassHeightPercent = 98;
 
     // ---------------------------------------------------------------- which effect, which text
@@ -377,11 +377,11 @@ public static class FieldSpells {
     }
 
     /// <summary>The sound the three lighting spells play.</summary>
-    /// <remarks>IDA calls it <c>sound_mcreate</c>.</remarks>
+    /// <remarks>our name for it in the original is <c>sound_mcreate</c>.</remarks>
     public const int CreationSound = 0x3a;
 
     /// <summary>The sound And the Light Shall Lie and Union play.</summary>
-    /// <remarks>IDA calls it <c>sound_mgeneral</c>.</remarks>
+    /// <remarks>our name for it in the original is <c>sound_mgeneral</c>.</remarks>
     public const int GeneralSound = 0x51;
 
     /// <summary>The sound Scent of Sarig plays.</summary>

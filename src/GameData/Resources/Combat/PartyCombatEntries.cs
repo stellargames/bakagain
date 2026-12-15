@@ -7,7 +7,7 @@ using GameData.Resources.Data;
 /// <summary>
 /// Where each party slot starts a fight — the contents of <c>P1.DAT</c>.
 ///
-/// <para><c>combat_actor_init_pool</c> (canassa CACTOR.C ~62) builds the party side of an encounter
+/// <para><c>combat_actors_build_from_party</c> (@0x5c160) builds the party side of an encounter
 /// and then reads each member's <c>CombatantState</c> straight out of this file, seeking to
 /// <c>(charSlot - 1) * sizeof(CombatantState)</c>. So a party member's combat entry tile is shipped
 /// data, not something the arena computes.</para>

@@ -12,7 +12,7 @@ public static class ItemIconResolver {
 
     /// <summary>A lit torch's own icon — the Hi table's entry 8, so INVSHP2.BMX#8.</summary>
     /// <remarks>
-    /// <c>invui_item_sprite_select</c> (canassa INVENTOR.C:117) replaces the sprite outright:
+    /// <c>getIconImageData</c> (@0x56185) replaces the sprite outright:
     /// <c>if (slot-&gt;item_id == 0x54 &amp;&amp; (slot-&gt;flags &amp; 1)) pSprite =
     /// g_pInvSpriteHiAssetTable[8];</c>. The Hi table IS INVSHP2, so this is index 8 of that sheet
     /// and NOT 120 + 8.
@@ -26,7 +26,7 @@ public static class ItemIconResolver {
     /// The item's icon, including the overrides a LIT item gets.
     /// </summary>
     /// <remarks>
-    /// <b>Only the torch changes sprite.</b> <c>invui_item_sprite_select</c> has three runtime
+    /// <b>Only the torch changes sprite.</b> <c>getIconImageData</c> has three runtime
     /// arms and they are not the same kind of thing:
     /// <list type="bullet">
     /// <item>a lit <b>torch</b> (0x54) is given a different bitmap — this one;</item>

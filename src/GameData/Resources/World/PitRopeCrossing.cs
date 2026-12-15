@@ -232,7 +232,7 @@ public static class PitRopeCrossing {
     /// </param>
     /// <remarks>
     /// <b>The party is turned to face the crossing before it starts</b>, and the original animates
-    /// that turn (<c>worldmove_animate_hdg_tgt</c>) rather than snapping it. The heading itself is
+    /// that turn (<c>HandleMoveEvent</c>) rather than snapping it. The heading itself is
     /// not a choice: it is the direction from <paramref name="startAcross"/> to
     /// <paramref name="landingAcross"/>, which <see cref="LandingPosition"/> has already put on the
     /// far side.

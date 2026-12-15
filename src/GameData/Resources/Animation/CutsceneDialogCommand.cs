@@ -34,7 +34,7 @@ public static class CutsceneDialogCommand {
         OpenBook,
 
         /// <summary>Draw the image in slot 1, the person a location's scene loads, standing centred on
-        /// the floor line — see <see cref="ActorOrigin"/> (TTMDLG.C:28-33).</summary>
+        /// the floor line — see <see cref="ActorOrigin"/> (anim_show_dialog @0x53df0).</summary>
         DrawActor,
     }
 
@@ -44,7 +44,7 @@ public static class CutsceneDialogCommand {
     /// <summary>
     /// Where <see cref="Kind.DrawActor"/> puts an image of <paramref name="width"/> x
     /// <paramref name="height"/> canonical pixels: <c>0xa0 - w/2</c>, <c>0x70 - h</c> in 320x200
-    /// (TTMDLG.C:30-31), scaled x5 / x6.
+    /// (anim_show_dialog @0x53df0), scaled x5 / x6.
     /// </summary>
     public static (int X, int Y) ActorOrigin(int width, int height) =>
         (0xa0 * 5 - width / 2, 0x70 * 6 - height);
@@ -64,7 +64,7 @@ public static class CutsceneDialogCommand {
     // Arg2 values for a Display command. Named because three of the six wait for input and three do
     // not, and the split is not a range — see WaitsForInput.
     private const int NarrativeWaitInput = 0;
-    private const int ShowByKey = 1;   // dialog_show_by_key with the cursor on; was misread as "select font"
+    private const int ShowByKey = 1;   // dialog_Show2 with the cursor on; was misread as "select font"
     private const int OpenBook = 2;
     private const int NarrativeAutoAdvance = 3;
     private const int Interactive = 4;
@@ -98,8 +98,8 @@ public static class CutsceneDialogCommand {
 
     /// <summary>The book an <see cref="Kind.OpenBook"/> command shows.</summary>
     /// <remarks>
-    /// <c>ttmscript_show_dialog_action</c> case 2 (TTMDLG.C:110) is
-    /// <c>gmain_play_chapter_intro(arg / 10, arg % 10)</c>, which builds <c>C00.BOK</c> and adds the
+    /// <c>anim_show_dialog</c> case 2 (@0x53df0) is
+    /// <c>playChapterBook(arg / 10, arg % 10)</c>, which builds <c>C00.BOK</c> and adds the
     /// chapter to the first digit and the part to the second: id 94 is C94.BOK. It is NOT a dialog —
     /// read as one it looked up entry 1600094 and showed nothing, so the eight books the scenes open
     /// this way (C23, C44-C46, C53, C63, C83 and the epilogue C94) never appeared. The music step of
@@ -133,8 +133,8 @@ public static class CutsceneDialogCommand {
     /// The record as a waiting cutscene line shows it: a copy with the record's own wait bits cleared.
     /// </summary>
     /// <remarks>
-    /// <c>ttmscript_show_dialog_action</c>'s narrative case draws the record and then calls
-    /// <c>dialog_wait_for_acknowledge(100, 0, 1, 0)</c> (TTMDLG.C) — the FLAGS argument is 0, so
+    /// <c>anim_show_dialog</c>'s narrative case draws the record and then calls
+    /// <c>WaitForDialogInput(100, 0, 1, 0)</c> — the FLAGS argument is 0, so
     /// SkipWait (0x4000), the auto-advance timer (0x40), keep-accepting-keyboard (0x20) and the
     /// chapter-scaled timer (0x08) never apply: the line waits for a click or the text-speed timeout.
     /// C31's lines all carry SkipWait; honouring it flashed five past in a frame. A copy, so the
@@ -149,8 +149,8 @@ public static class CutsceneDialogCommand {
 
     /// <summary>The record as a waiting Display command shows it.</summary>
     /// <remarks>
-    /// Mode 0 waits with flags 0 (TTMDLG.C:99), so its record's wait bits are cleared — see
-    /// <see cref="NarrativeWaitEntry"/>. Modes 1 and 4 wait with the RECORD's flags (DIALOG.C:685),
+    /// Mode 0 waits with flags 0 (anim_show_dialog @0x53df0), so its record's wait bits are cleared — see
+    /// <see cref="NarrativeWaitEntry"/>. Modes 1 and 4 wait with the RECORD's flags (dialog_Show2 @0x4912e),
     /// whose 0x20 is what keeps the line up until the click; stripping it timed C42's lines out.
     /// </remarks>
     public static Dialog.DialogEntry WaitingEntry(int arg2, Dialog.DialogEntry record) =>
@@ -158,8 +158,8 @@ public static class CutsceneDialogCommand {
 
     /// <summary>Whether a Display command stops for the player.</summary>
     /// <remarks>
-    /// Modes 1 and 4 are both <c>dialog_show_by_key(key, 0)</c> (TTMDLG.C:104-117), which waits only
-    /// when the RECORD carries 0x20 and not 0x40 (DIALOG.C:673-686) — the port's names for those
+    /// Modes 1 and 4 are both <c>dialog_Show2(key, 0)</c> (anim_show_dialog @0x53df0), which waits only
+    /// when the RECORD carries 0x20 and not 0x40 (dialog_Show2 @0x4912e) — the port's names for those
     /// bits are <see cref="Dialog.DialogEntryFlags.KeepAcceptingKeyboard"/> and
     /// <see cref="Dialog.DialogEntryFlags.AutoAdvanceTimer"/>. Mode 1 was read as "select font" and
     /// never waited, so C42's conversation ran fifteen lines past in a few seconds.

@@ -58,14 +58,14 @@ public class RestActionTests {
 
     [Fact]
     public void TheRecoveryTargetsTheCombinedAttribute() {
-        // stat_combatant_modify(actor, 0x10, ...) - attribute 16, not Health or Stamina alone.
+        // ChangeAttributeValue(actor, 0x10, ...) - attribute 16, not Health or Stamina alone.
         Assert.Equal(ActorAttribute.HealthStaminaCombo, RestAction.HealedAttribute);
         Assert.Equal(16, (int)RestAction.HealedAttribute);
     }
 
     [Fact]
     public void TheRecoveryIsCappedAtEightyPercent() {
-        // stat_combatant_modify's fourth argument is a CAP, not a duration - so defending
+        // ChangeAttributeValue's fourth argument is a CAP, not a duration - so defending
         // repeatedly never reaches full health by that route alone.
         Assert.Equal(80, RestAction.HealCapPercent);
     }

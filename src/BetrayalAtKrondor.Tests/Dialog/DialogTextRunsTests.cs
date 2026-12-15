@@ -43,7 +43,7 @@ public class DialogTextRunsTests {
         Assert.Equal("abc", string.Concat(runs.Select(r => Slice(text, r))));
     }
 
-    // The Seven Pillars' voice (DIAL_Z19) puts 0xE3 before every letter. FONT.C:217-218 reads a
+    // The Seven Pillars' voice (DIAL_Z19) puts 0xE3 before every letter. The original's drawCharacter @0x15e9f reads a
     // 0xE_ byte exactly like its 0xF_ twin, so it is italic and never a glyph.
     [Fact]
     public void TheE0RowIsTheSameControlCodesAsTheF0Row() {

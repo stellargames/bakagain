@@ -4,7 +4,7 @@ using GameData.Resources.Combat;
 using Xunit;
 
 /// <summary>
-/// Combat-grid bounds, blocking and movement (CMBTGRID.C / CMBTAI.C). The cases below pin the things
+/// Combat-grid bounds, blocking and movement. The cases below pin the things
 /// that make this feel like the original: no path search, a single tile of wall-sliding whose
 /// fallback differs for diagonal and orthogonal steps, and crystals you may walk onto but not squeeze
 /// between.

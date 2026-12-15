@@ -51,7 +51,7 @@ public class InventoryLayoutTests {
     /// <summary>Faithfulness gate for the named coordinates that used to be private VGA constants
     /// in <c>ItemInspectPanel</c>, <c>MemberEquip</c> and <c>InventoryMenu</c>. Every number is the
     /// original's own value scaled x5 horizontally / x6 vertically; the VGA source is spelled out
-    /// beside each so a drift is visible without opening IDA.</summary>
+    /// beside each so a drift is visible without opening the disassembly.</summary>
     [Fact]
     public void Defaults_MatchTheOriginalNamedCoordinates() {
         var layout = new InventoryLayout();
@@ -67,13 +67,13 @@ public class InventoryLayoutTests {
         // status line VGA (59,101) -> (295,606) — one original px right of the other three
         AssertPoint(layout.InspectStatusLine, 295f, 606f);
 
-        // One original pixel, down-right (invui_draw_text_aligned_shadow). A design-frame px
+        // One original pixel, down-right (DisplayText). A design-frame px
         // scalar, not a LayoutLength — see the comment above the property.
         Assert.Equal(5f, layout.TextShadowOffsetX);
         Assert.Equal(6f, layout.TextShadowOffsetY);
 
         // One original pixel per axis: the icon flight's position lattice
-        // (invinspect_animate_item_move @0x5A0CB steps in whole original pixels).
+        // (invInspect_animateItemMove @0x5A0CB steps in whole original pixels).
         Assert.Equal(5f, layout.IconFlightStepX);
         Assert.Equal(6f, layout.IconFlightStepY);
 

@@ -1,7 +1,7 @@
 namespace GameData.Resources.World;
 
 /// <summary>
-/// How a light source's level changes as its timer runs down — IDA <c>updateLightSources</c>
+/// How a light source's level changes as its timer runs down — the original's <c>updateLightSources</c>
 /// (seg031 @0x2d221).
 ///
 /// <para><b>Every level is the square of the minutes left.</b> Not a linear burn. Said carefully,

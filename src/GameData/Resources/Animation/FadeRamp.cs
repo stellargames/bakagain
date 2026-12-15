@@ -43,7 +43,7 @@ public static class FadeRamp {
     public const int MaxIntensity = 0x3F;
 
     /// <summary>
-    /// Palette writes in the WORLD's screen fade — <c>palette_fade_out</c> (PALETTE.C:83).
+    /// Palette writes in the WORLD's screen fade — <c>fadeOut</c> (@0x2cd3c).
     /// </summary>
     /// <remarks>
     /// <b>A different mechanism from the speed table above, and worth keeping apart.</b> The
@@ -52,14 +52,14 @@ public static class FadeRamp {
     /// <code>
     /// if (step == -1) step = 2;                                  // every shipped caller passes -1
     /// for (intensity = 0x3f; 0 &lt; intensity; intensity -= step)   // 63, 61, ... 1  -> 32 writes
-    ///     palette_set_scaled(off, seg, 0, intensity);
-    /// palette_set_scaled(off, seg, 0, 0);                        // + the final black -> 33
+    ///     color_blend(off, seg, 0, intensity);
+    /// color_blend(off, seg, 0, 0);                        // + the final black -> 33
     /// </code>
     ///
     /// <para><b>The count is recoverable; the DURATION is not.</b> The loop's
     /// <c>wait_each_step</c> is 0 at every shipped call site, so no frame is presented per step and
     /// the pace is whatever the DAC writes cost on the hardware — and
-    /// <c>palette_set_scaled</c> is assembly, so it is not in the reconstructed C to read. Feed this
+    /// <c>color_blend</c> is assembly, so it is not in the original to read. Feed this
     /// to <c>CutsceneTiming.FadeDurationSeconds</c>, whose factor is the project's one tuned knob for
     /// exactly this gap, rather than inventing a second timing.</para>
     /// </remarks>
@@ -67,8 +67,8 @@ public static class FadeRamp {
     public const int WorldFadePaletteWrites = (MaxIntensity + WorldFadeStep - 1) / WorldFadeStep + 1;
 
     /// <summary>
-    /// The town scene's fade: <c>palette_fade_out(...,4,0)</c> and <c>palette_fade_in(...,4,1)</c>
-    /// (TOWNSCN.C:377, :404), 63 down in steps of 4 plus the final black — 17 writes, about half the
+    /// The town scene's fade: <c>fadeOut(...,4,0)</c> and <c>fadeIn(...,4,1)</c>
+    /// (GDS_RunScene @0x4de9d), 63 down in steps of 4 plus the final black — 17 writes, about half the
     /// world's (TASK-1110).
     /// </summary>
     public const int LocationFadePaletteWrites = (MaxIntensity + LocationFadeStep - 1) / LocationFadeStep + 1;
@@ -76,7 +76,7 @@ public static class FadeRamp {
     /// <summary>The town scene fade's intensity step.</summary>
     public const int LocationFadeStep = 4;
 
-    /// <summary>The world fade's intensity step — the default <c>palette_fade_out</c> substitutes
+    /// <summary>The world fade's intensity step — the default <c>fadeOut</c> substitutes
     /// for the -1 every shipped caller passes.</summary>
     public const int WorldFadeStep = 2;
 
@@ -104,7 +104,7 @@ public static class FadeRamp {
     /// <remarks>
     /// <see cref="RampTop"/> divided by the step: 8, 32, 64, 128, 320 and 640 for speeds 1 to 6.
     /// <b>This is a count of writes, not of frames.</b> The loop has no wait in it — it does not
-    /// present a frame per iteration the way <c>palette_fade_out</c> does elsewhere — so on the
+    /// present a frame per iteration the way <c>fadeOut</c> does elsewhere — so on the
     /// original the wall-clock duration fell out of how fast the machine could write the DAC. Any
     /// mapping onto a fixed frame clock is therefore a CALIBRATION, not a fact recoverable from the
     /// data, and belongs with the other tuned UI constants rather than here.

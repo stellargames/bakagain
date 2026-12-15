@@ -3,8 +3,8 @@ namespace GameData.Resources.Combat;
 using System.Collections.Generic;
 
 /// <summary>
-/// When a trap puzzle is over — <c>combatgrid_actor_past_terr6_row</c> and its two companions
-/// (<c>SRC/COMBAT/GRID/CMBTGRID.C</c>).
+/// When a trap puzzle is over — <c>HasAnyoneReachedTheExit</c> and its two companions
+///.
 /// </summary>
 public static class TrapPuzzleGoal {
     /// <summary>Grid columns the scan walks.</summary>

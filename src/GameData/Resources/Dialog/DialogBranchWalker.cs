@@ -22,7 +22,7 @@ public static class DialogBranchWalker {
 
     /// <param name="onEntryVisited">Runs for every entry the walk touches, in order, INCLUDING the
     /// leaf it stops on. The engine's op loop runs per record it reaches, not only on the one it
-    /// ends up displaying (DIALOG.C:855-870) — and that matters: 57 shipped entries are text-less
+    /// ends up displaying (ExecuteDialog @0x494bb) — and that matters: 57 shipped entries are text-less
     /// routers whose only job is to fill a text variable before branching to the leaf that uses it.
     /// Skipping them leaves those tokens showing the seeded default instead of what the dialog
     /// meant.</param>
@@ -57,7 +57,7 @@ public static class DialogBranchWalker {
 
     /// <summary>
     /// Push an entry's <see cref="PushDialogEntryAction"/> targets — call it only for an entry that has
-    /// a next record, because op 0x10 is stacked only while <c>record_key != 0</c> (DIALOG.C:1441).
+    /// a next record, because op 0x10 is stacked only while <c>record_key != 0</c> (ExecuteDialog @0x494bb).
     /// </summary>
     public static void PushTargets(DialogEntry entry, Stack<string> pushed) {
         if (entry == null || pushed == null) {
@@ -128,10 +128,10 @@ public static class DialogBranchWalker {
     /// <summary>
     /// Execute a side-effect dialog: walk from <paramref name="start"/>, handing every action on
     /// each visited entry to <paramref name="apply"/>, then following the chosen continuation.
-    /// Faithful to <c>ExecuteDialog</c> (KRONDOR.EXE 0x494bb; canassa DIALOG.C:1441-1475): an entry's
+    /// Faithful to <c>ExecuteDialog</c> (KRONDOR.EXE 0x494bb; @0x494bb): an entry's
     /// <see cref="PushDialogEntryAction"/> targets go on a LIFO stack only when the entry HAS a chosen
     /// branch, the branch is followed first, and the stack is popped when a tree ends.
-    /// Used for the chapter-setup dialog <c>savegame_chapter_start_dispatch → dialog_play_record(0x1e8497)</c>:
+    /// Used for the chapter-setup dialog <c>go_to_chapter_impl → ExecuteDialog(0x1e8497)</c>:
     /// entry 2000023 pushes the Var-7 (chapter) node and branches to <b>2000026</b>, so the 34 story
     /// flags 2000026 clears are applied BEFORE the popped chapter leaf's <see cref="ChangePartyAction"/>
     /// (DIAL_Z20.DDX). An id target is loaded by id in the original even inside the same file.
@@ -146,7 +146,7 @@ public static class DialogBranchWalker {
         Dictionary<string, DialogEntry> byKey = BuildKeyIndex(dialog);
         foreach (DialogEntry e in dialog.Entries) {
             if (e.Id is uint id) {
-                // dialog_load_record_by_key takes an id key (bit 0x80000000) by id, same file or not.
+                // resourceLoadDialog takes an id key (bit 0x80000000) by id, same file or not.
                 byKey[ContentKey.ForBase("dialog", (int)id)] = e;
             }
         }
@@ -273,7 +273,7 @@ public static class DialogBranchWalker {
     /// A branch's condition, asked the way the engine asks it.
     /// </summary>
     /// <remarks>
-    /// <b>Every one of these is a RANGE TEST ON ONE GLOBAL KEY</b> — `gstate_event_read(id)` with a
+    /// <b>Every one of these is a RANGE TEST ON ONE GLOBAL KEY</b> — `GetGlobalValue(id)` with a
     /// min and a max — and the vocabulary of condition types is only the extractor naming the key's
     /// range. So each arm resolves back to its key and asks <paramref name="getGlobal"/>; adding a
     /// range is a matter of teaching the reader that key, not of teaching this method a new idea.
@@ -286,14 +286,14 @@ public static class DialogBranchWalker {
     /// refused as "a few coins short", because 123 is not 100.</para>
     ///
     /// <para><b>And an item gate is a real read, not an unknown.</b> `HasItemCondition` is key
-    /// 50000+id, which `gstate_event_read` answers with `itemtbl_partySize_by_kind` (GSTATE.C:45).
+    /// 50000+id, which `GetGlobalValue` answers with `CountItemInWholeParty` (@0x42250).
     /// Returning false for it made every "do you have X" branch in the game unreachable — including
     /// the seal that opens Romney's bridge.</para>
     ///
     /// <para><b>The 56000-stride keys are not a range test at all</b> — they are a masked bitfield
     /// test over one byte of <c>event_bitmap_hi</c>, ANDed or ORed with a chapter mask, and the
     /// extractor already splits them into an <see cref="AllOf"/> / <see cref="AnyOf"/> of per-bit
-    /// <see cref="FlagCondition"/>s plus an <see cref="InChapters"/>. DIALOG.C:1399-1420 is the
+    /// <see cref="FlagCondition"/>s plus an <see cref="InChapters"/>. The original's ExecuteDialog @0x494bb is the
     /// original: with the selector byte set it takes the branch only when every selected bit matches
     /// AND the chapter bit is in the mask; with the selector clear, when any selected bit matches OR
     /// the chapter bit is. <b>141 shipped branches</b> are one of those two — seven times everything
@@ -343,8 +343,8 @@ public static class DialogBranchWalker {
             return (getGlobal(SpellTimerGlobalBase + t.Timer) ?? 0) != 0;
         }
         if (condition is RandomCondition r) {
-            // *** THE ROLL BELONGS TO THE READER, NOT TO A PARAMETER HERE. *** `gstate_event_read`
-            // answers 53000+n with `RND(n)` (GSTATE.C:57) — a read WITH A SIDE EFFECT, a fresh roll
+            // *** THE ROLL BELONGS TO THE READER, NOT TO A PARAMETER HERE. *** `GetGlobalValue`
+            // answers 53000+n with `RND(n)` (GetGlobalValue @0x42250) — a read WITH A SIDE EFFECT, a fresh roll
             // every time it is asked. Giving Holds its own `roll` argument would make the walker
             // decide when a die is thrown, which is the one thing this method has never done: every
             // arm resolves to a key and asks. So the reader rolls, and asking twice rolls twice,
@@ -360,7 +360,7 @@ public static class DialogBranchWalker {
     /// <summary>Global 30007, with everything past chapter 8 folded onto 8.</summary>
     /// <remarks>
     /// The original builds a one-bit mask, <c>chapter &lt; 9 ? 1 &lt;&lt; (chapter - 1) : 0x80</c>
-    /// (DIALOG.C:1402), so chapter 9 and beyond share chapter 8's bit — and the extractor's chapter
+    /// (ExecuteDialog @0x494bb), so chapter 9 and beyond share chapter 8's bit — and the extractor's chapter
     /// list, which only ever runs 1..8, is the other half of the same rule.
     /// </remarks>
     private static int ChapterOf(Func<int, int?> getGlobal) {
@@ -399,8 +399,8 @@ public static class DialogBranchWalker {
     /// Base of the party-check range — <c>PartyCondition.Check</c> is key <c>40000 + Check</c>.
     /// </summary>
     /// <remarks>
-    /// <b>These are NOT one rule.</b> <c>gstate_event_read</c> sends the whole range to its
-    /// <c>default:</c> arm and <c>evtcond_range_d_read_handler</c> (EVTCOND.C:80-170) answers each
+    /// <b>These are NOT one rule.</b> <c>GetGlobalValue</c> sends the whole range to its
+    /// <c>default:</c> arm and <c>dialog_evaluatePartyCondition</c> (@0x40b39) answers each
     /// check with its own query — some read the party's affliction ranks, two share an inventory
     /// repair scan that also writes the repair price, and three read a container at hard-coded world
     /// coordinates. See TASK-410 for the table; this class only resolves the key.

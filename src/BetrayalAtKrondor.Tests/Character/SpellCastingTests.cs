@@ -42,7 +42,7 @@ public class SpellCastingTests {
 
     [Fact]
     public void CastingSkillIsReadFromTheMaximumSoADrainedCasterIsStillACaster() {
-        // gstate_actor_is_caster reads max, not the current value.
+        // actorIsSpellCaster reads max, not the current value.
         var drained = new ActorStat { Base = 0, Max = 30 };
 
         Assert.True(SpellCasting.IsCaster(drained.Max));
@@ -105,7 +105,7 @@ public class SpellCastingTests {
 
     [Fact]
     public void TheHourMatchesTheOriginalsRawUnitFormula() {
-        // cspell_check_castable computes (time % 0xa8c0) / 0x708 directly; SaveGameSection0 goes via
+        // CanSpellBeCast computes (time % 0xa8c0) / 0x708 directly; SaveGameSection0 goes via
         // seconds. They must agree or one of the two derivations is wrong about the unit.
         for (var t = 0; t < GameTime.UnitsPerDay * 2; t += 97) {
             Assert.Equal((t % 0xa8c0) / 0x708, GameTime.HourOfDay(t));
@@ -165,7 +165,7 @@ public class SpellCastingTests {
     public void DannonsDelusionsIsGatedTOO_ThoughItIsNotASummonKind() {
         // *** THE RULE HAS TWO ARMS AND ONLY ONE IS THE KIND. ***
         // `if ((nSpell_kind == 6 || spell_id == 1) && g_combat_count_A == 7)` — spell 1 is named
-        // outright alongside the kind test (CSPELL.C:1624). Dannon's Delusions is targeting type 5,
+        // outright alongside the kind test (CanSpellBeCast @0x68c46). Dannon's Delusions is targeting type 5,
         // not 6, so a port that gated on the kind alone would keep offering it on a full field.
         SpellCastContext context = ContextKnowing(SpellIds.DannonsDelusions);
         Spell delusions = SpellWith(targetingType: 5);
@@ -184,8 +184,8 @@ public class SpellCastingTests {
 
     [Fact]
     public void TheCapIsSEVEN_TheSameNumberTheROSTERAddEnforces() {
-        // Two guards, one number: cspell_check_castable compares g_combat_count_A to a literal 7,
-        // and combat_actor_party_add refuses past `#define MAX_COMBAT_ACTORS 7` (CACTOR.C:55).
+        // Two guards, one number: CanSpellBeCast compares g_combat_count_A to a literal 7,
+        // and combat_actor_slot_append refuses past `#define MAX_COMBAT_ACTORS 7`.
         // Pinned together so the castability side cannot drift from the add's own bound.
         Assert.Equal(7, GameData.Resources.Combat.MonsterSummon.FightActorCapacity);
         Assert.False(GameData.Resources.Combat.MonsterSummon.HasRoom(7));

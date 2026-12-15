@@ -1,6 +1,6 @@
 namespace GameData.Resources.Data;
 
-// One DEF_BKGR.DAT payload entry. Layout mirrors IDA's `def_bkgr` struct
+// One DEF_BKGR.DAT payload entry. Layout mirrors the original's `def_bkgr` struct
 // (size 21), identical to def_town. Two-phase handler (reversed 2026-06-20):
 //
 //   phase1 bkgrTrigger_phase1 (ovr187:0x73ecf):
@@ -14,14 +14,14 @@ namespace GameData.Resources.Data;
 // auto-walks the party up to a spot (facing a heading) and runs a GDS scene.
 // See docs/FileFormats/DEF_DAT family.md.
 public class DefBkgrEntry {
-    public ushort Gap0 { get; set; }            // offset 0  — IDA-marked gap, 2 bytes (unread)
+    public ushort Gap0 { get; set; }            // offset 0  — a gap in the original, 2 bytes (unread)
 
     /// <summary>+0x02. GDS scene number — the trigger runs <c>GDS&lt;n&gt;A.DAT</c> via
     /// GDS_RunScene(number=this, letter=1). For DEF_TOWN this is 1..12 (the 12 town-gate
     /// scenes); for DEF_BKGR it is the backdrop scene number. (Was Field2.)</summary>
     public ushort GdsSceneNumber { get; set; }
 
-    public ushort Gap4 { get; set; }            // offset 4  — IDA-marked gap, 2 bytes (unread)
+    public ushort Gap4 { get; set; }            // offset 4  — a gap in the original, 2 bytes (unread)
     public uint DialogId { get; set; }          // offset 6  — shown on entry by bkgrTrigger_phase1 (0x73ecf) via dialog_Show(DialogId, 0); the narration text
     public uint GapA { get; set; }              // offset A  — consistently DialogId+1 in shipped data; not read by either handler (editor sibling ref)
 

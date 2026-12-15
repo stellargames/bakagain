@@ -1,7 +1,7 @@
 namespace GameData.Resources.World;
 
 /// <summary>
-/// The palette lerp every lighting step goes through — IDA <c>BlendPaletteColors</c>
+/// The palette lerp every lighting step goes through — the original's <c>BlendPaletteColors</c>
 /// (seg031 @0x2cf68) and the table it precomputes in <c>initializeInterpolationTables</c>
 /// (@0x2d05f).
 /// </summary>

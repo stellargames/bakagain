@@ -4,8 +4,8 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// The heal a dialog or chapter transition hands out — <c>stat_combatant_heal</c>
-/// (<c>SRC/CHAR/STAT.C</c>) and its party-wide wrapper <c>stat_party_heal_all</c>.
+/// The heal a dialog or chapter transition hands out — <c>healActor</c>
+/// and its party-wide wrapper <c>healEntireParty</c>.
 ///
 /// <para><b>The amount is not a magnitude.</b> It reads like "heal this much" and is nothing of the
 /// sort. The pool is always filled outright; the amount only picks which of two extras apply, and
@@ -73,7 +73,7 @@ public static class CharacterHeal {
     }
 
     /// <summary>
-    /// Heals everyone in the active party — <c>stat_party_heal_all</c>.
+    /// Heals everyone in the active party — <c>healEntireParty</c>.
     ///
     /// <para>It walks the <b>active roster</b>, not every character record, so a member sitting out
     /// is not healed. Each member gets the identical amount, with all the amount's quirks above.</para>

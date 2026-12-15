@@ -2,13 +2,13 @@ namespace GameData.Resources.World;
 
 /// <summary>
 /// The engine's distance approximation — <c>distdir_octagonal_distance_dxdy</c>
-/// (<c>SRC/R3D/CORE/DISTDIR.ASM</c>).
+///.
 ///
 /// <para><b>It is an R3D core routine, not a fare calculator.</b> It lives here rather than beside
 /// the teleport prices because the original's callers are spread across the engine: the combat grid
-/// (<c>CMBTGRID.C</c>:450), actor spawning (<c>ACTSPAWN.C</c>:324), the proximity scan
-/// (<c>PROXSCAN.C</c>:93), projectile hit testing (<c>WORLDHIT.C</c>:663) and world sprite
-/// rendering (<c>WORLDRND.C</c>). <see cref="Location.TeleportCost"/> is one caller among many and
+/// (grid_buildFromTileWorldItems? @0x2de2a), actor spawning (@0x5b148), the proximity scan
+/// (cullTileItemsByDrawDistance @0x4402b), projectile hit testing (Combat_AnimateProjectileToTarget @0x2236d) and world sprite
+/// rendering. <see cref="Location.TeleportCost"/> is one caller among many and
 /// used to be the only one that had it.</para>
 /// </summary>
 public static class WorldDistance {

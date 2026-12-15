@@ -84,7 +84,7 @@ public static class MonsterSpellcasting {
         healthStaminaCombined >= MinimumPoolToAct;
 
     /// <summary>
-    /// Whether an AI caster can pay for a spell at all — <c>cspell_check_castable</c>'s cost arm.
+    /// Whether an AI caster can pay for a spell at all — <c>CanSpellBeCast</c>'s cost arm.
     /// </summary>
     /// <remarks>
     /// <b>Strictly greater, so a caster whose pool exactly equals the base cost cannot cast.</b>
@@ -100,8 +100,8 @@ public static class MonsterSpellcasting {
         minimumCost < healthStaminaCombined;
 
     /// <summary>
-    /// The power an AI caster puts behind a spell — <c>cspell_actor_stat_get_comb_dflt</c>
-    /// (CSPELL.C:260).
+    /// The power an AI caster puts behind a spell — <c>monster_spellPowerToInvest</c>
+    /// (monster_spellPowerToInvest @0x66bd4).
     /// </summary>
     /// <remarks>
     /// <b>The AI always casts as hard as it can.</b> There is no choice and no roll: it takes the
@@ -149,8 +149,8 @@ public static class MonsterSpellcasting {
         /// </summary>
         /// <remarks>
         /// <b>C OPERATOR PRECEDENCE KILLS THE WHOLE SLOT.</b> The routine
-        /// (<c>monster_healTargetedAlly_DEAD</c> @0x65d58, canassa
-        /// <c>combat_ai_try_aoe_cast_spell_7</c>) guards its body with what was meant to be
+        /// (<c>monster_healTargetedAlly_DEAD</c> @0x65d58)
+        /// guards its body with what was meant to be
         /// <c>!(victim-&gt;combatStatus &amp; 2)</c> and was written as
         /// <c>!victim-&gt;combatStatus &amp; 2</c>. <c>!</c> binds tighter than <c>&amp;</c>, so the
         /// mask is applied to the negation: a 0-or-1 value tested against bit 1 is always zero, the
@@ -158,7 +158,7 @@ public static class MonsterSpellcasting {
         ///
         /// <para>Confirmed twice at the byte level. In the disassembly at 0x65db1,
         /// <c>neg ax / sbb ax,ax / inc ax</c> is Borland's logical NOT followed by
-        /// <c>test ax, 2</c> and an always-taken <c>jz</c>; and the byte-matched C reproduces the
+        /// <c>test ax, 2</c> and an always-taken <c>jz</c>; and the original reproduces the
         /// precedence verbatim.</para>
         ///
         /// <para><b>The attempt is still spent, and that IS the behaviour to reproduce.</b> Every
@@ -459,18 +459,17 @@ public static class MonsterSpellcasting {
     public static bool NearestWinsAndTiesGoToTheLater => true;
 
     // ---------------------------------------------------------------- the pre-check: disengage
-    // combataiturn_pick_tile_or_attack (CBTAITRN.C:32) = monster_disengageBeforeCasting @0x65f70.
+    // monster_disengageBeforeCasting (@0x65f70) = monster_disengageBeforeCasting @0x65f70.
     //
-    // *** IT IS NOT A SPELLCAST PRE-CHECK, AND ITS IDA NAME (WHICH IS OURS) SAYS OTHERWISE. ***
+    // *** IT IS NOT A SPELLCAST PRE-CHECK, AND OUR NAME FOR IT SAYS OTHERWISE. ***
     // The routine is shared and takes its threshold and an "may I attack instead" flag as arguments:
-    // pick_tile_or_attack(actor, minScore, mayAttack). IDA gives it four callers, matching canassa's
-    // four exactly -- monster_chooseSpellcastAction @0x65e3e and monster_chooseCrossbowAction
+    // pick_tile_or_attack(actor, minScore, mayAttack). The original gives it four callers -- monster_chooseSpellcastAction @0x65e3e and monster_chooseCrossbowAction
     // @0x6660c call it FIRST THING (+0x19 and +0x1b into the function), and
     // monster_chooseMeleeMoveAction @0x65652 and monster_rangedKnockbackElseCloseIn @0x6aa74 call it
     // late, from a fallback. All four pass minScore 1; the first three pass mayAttack 1.
     //
-    // And the two "first thing" callers are not action choosers at all: @0x65e3e is canassa's
-    // combat_ai_take_turn (CBTAI.C:346) -- the whole cascade turn, keyed on spellcastPattern, with
+    // And the two "first thing" callers are not action choosers at all: @0x65e3e is
+    // monster_chooseSpellcastAction -- the whole cascade turn, keyed on spellcastPattern, with
     // the 91%-commit loop over the pattern table. So this sits at the HEAD of the cascade turn and
     // gates everything the pattern table could have yielded, not the cast alone.
     //
@@ -499,19 +498,19 @@ public static class MonsterSpellcasting {
     public const int EngagementRange = 1;
 
     /// <summary>
-    /// The cell an engaged actor backs off toward — <c>combataiturn_pick_tile_or_attack</c>'s search
-    /// (CBTAITRN.C:42-72). It stays put when nothing beats where it stands.
+    /// The cell an engaged actor backs off toward — <c>monster_disengageBeforeCasting</c>'s search
+    /// (monster_disengageBeforeCasting @0x65f70). It stays put when nothing beats where it stands.
     /// </summary>
     /// <remarks>
     /// <b>The whole board, not the cells in reach (TASK-1150).</b> Every free cell, scanned x 7..0
-    /// then y 12..0, whose trial walk (<c>combataipath_actor_walk_path(actor, 1)</c>, a
+    /// then y 12..0, whose trial walk (<c>combat_actor_walkToTargetCell(actor, 1)</c>, a
     /// <see cref="CombatWalk.Walk"/> probe) does not end on a refused step is scored by the nearest
     /// foe's distance AT it; the caller then walks its speed toward the winner and may stop short.
     /// The tie roll is taken only on a tie, as the original's <c>||</c> does: an equal cell takes over
     /// on <c>RND(100) &lt; 0x33</c>, so the scan order decides between equally safe cells.
     ///
     /// <para><b>The trial walk does not mean "reachable this turn".</b> It takes the actor's speed in
-    /// steps toward the cell and returns the LAST step's result (CMBTAI.C:186-245), so a cell beyond
+    /// steps toward the cell and returns the LAST step's result (combat_actor_walkToTargetCell @0x64e9f), so a cell beyond
     /// the speed passes as long as the way toward it is open. An earlier remark here read the budget
     /// as the search's limit, and the port's retreat stopped at the best nearby cell; the original
     /// heads for the best cell on the board.</para>
@@ -558,14 +557,14 @@ public static class MonsterSpellcasting {
     /// <para><b>But the handover is conditional on <paramref name="mayAttack"/>, and the earlier
     /// model left that term out entirely.</b> The source is
     /// <c>if (((atBestCell) || rand &lt; 0xf) &amp;&amp; may_attack) select_action(); else walk();</c>
-    /// (CBTAITRN.C:73-83) — with <c>may_attack</c> zero the actor walks to the best cell even when
+    /// (monster_disengageBeforeCasting @0x65f70) — with <c>may_attack</c> zero the actor walks to the best cell even when
     /// that cell is the one it already stands on, which is how the one caller that passes zero
-    /// (<c>combataipath_select_action</c>'s own low-stamina fallback, CMBTAI.C:511) avoids recursing
+    /// (<c>monster_chooseMeleeMoveAction</c>'s own low-stamina fallback, the original's monster_chooseMeleeMoveAction @0x65652) avoids recursing
     /// into itself. The caster path passes one.</para>
     ///
     /// <para><b>And what it hands over to is an ACTION table, not a movement AI.</b>
-    /// <c>combataipath_select_action</c> (CMBTAI.C:496) runs the actor's <c>aiPathProfile</c> row of
-    /// the action-function table and only falls back to <c>combataipath_follow_tgt_check</c> — the
+    /// <c>monster_chooseMeleeMoveAction</c> (@0x65652) runs the actor's <c>aiPathProfile</c> row of
+    /// the action-function table and only falls back to <c>monster_meleeEngageOrApproachTarget</c> — the
     /// approach — when none of the eight entries commits. So a caster that gives up on retreating
     /// most often ends up attacking, which is the opposite of what this method's old name implies.
     /// The name is left alone rather than churned; the behaviour is stated here.</para>

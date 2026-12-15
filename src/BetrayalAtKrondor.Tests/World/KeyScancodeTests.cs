@@ -4,7 +4,7 @@ using GameData.Resources.World;
 using Xunit;
 
 /// <summary>
-/// A REQ entry's action id is the DOS scancode of the key that presses it (MENUPAGE.C:346-366),
+/// A REQ entry's action id is the DOS scancode of the key that presses it (menu_pollInput @0x2c704),
 /// so a key is turned into its set-1 scancode before it is matched — TASK-796.
 /// </summary>
 public class KeyScancodeTests {

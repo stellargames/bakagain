@@ -4,7 +4,7 @@ using System;
 
 /// <summary>
 /// Whether a shooter has a clear projectile path to a target across the combat grid —
-/// <c>combat_actor_trace_proj_path</c> (CACTOR.C:1161).
+/// <c>combat_actor_trace_proj_path</c> (@0x5da59).
 /// </summary>
 /// <remarks>
 /// <b>This is the gate every bespoke AI routine asks about and nothing could answer.</b>
@@ -15,7 +15,7 @@ using System;
 /// <para><b>A DDA walk, not the original's physics.</b> The original launches a
 /// <c>WorldEntity</c> from the shooter's tile centre — the same <c>-0x4b0</c> / <c>+0xc80</c> offsets
 /// <see cref="CombatArenaPlacement.CellOffset"/> uses — aims it with
-/// <c>world_rndr_actor_angle_actor</c>, and integrates at <c>forwardVelocity = 300</c>, converting
+/// <c>Combat_GetHeadingBetweenActors</c>, and integrates at <c>forwardVelocity = 300</c>, converting
 /// back to tile coordinates each step. Reproducing that would mean porting the motion integrator to
 /// answer a yes/no question. Stepping the line finely enough to visit the same tiles is the same
 /// behaviour by a shorter route — the project's rule is to port the behaviour, not the

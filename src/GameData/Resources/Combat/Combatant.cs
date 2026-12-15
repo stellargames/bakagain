@@ -40,7 +40,7 @@ public enum CombatantFlags {
     /// </summary>
     /// <remarks>
     /// Was <c>ClearedEachRound</c>, with "what it means is not established". It is established now:
-    /// every value here comes from <c>INCLUDE/defines.h</c>.
+    /// every value here comes from the original's constants.
     /// </remarks>
     DefendCommand = 0x04,
 
@@ -70,7 +70,7 @@ public enum CombatantFlags {
     /// <remarks>
     /// No longer "here for the bit": <c>markActorHit</c> @0x6157d sets it together with a 2-tick
     /// timer and a direction, and <c>tickHitReactionTimers</c> @0x61598 clears it when the timer
-    /// runs out. See <see cref="HitReaction"/> for the rule and for why IDA's comments naming this
+    /// runs out. See <see cref="HitReaction"/> for the rule and for why our earlier notes naming this
     /// bit <c>0x64</c> are wrong.
     /// </remarks>
     Knockback = 0x40,
@@ -121,13 +121,13 @@ public sealed class Combatant {
     public int RememberedQuarrelKind { get; set; }
 
     /// <summary>When this combatant died in the fight, counting from 1; 0 while alive. Falls play in
-    /// this order, each after the last (COMBAT.C:226; TASK-1125 #2).</summary>
+    /// this order, each after the last (handleActorDeath @0x5f5f6; TASK-1125 #2).</summary>
     public int DeathOrder { get; set; }
 
     /// <summary>Which spell school this combatant's cast screen opens on — <c>spellSchool</c>.</summary>
     /// <remarks>
-    /// <b>The combatant remembers, not the party.</b> <c>cspell_cast_menu_loop</c> reads it on open
-    /// and writes it back on close (CSPELL.C:2175, 2414), and takes that branch precisely because
+    /// <b>The combatant remembers, not the party.</b> <c>UI_Cast_Spell</c> reads it on open
+    /// and writes it back on close (UI_Cast_Spell @0x69a97), and takes that branch precisely because
     /// the caster has combat data — the overworld's own sticky pair
     /// (<c>CastMenuSelection.OpeningSchool</c>) is left untouched, so browsing schools mid-fight
     /// cannot change what the travel screen opens on, or the reverse.
@@ -150,7 +150,7 @@ public sealed class Combatant {
     /// <summary>Which remap table the recoil redraws this combatant through — <c>hitReactionDir</c>.</summary>
     /// <remarks>
     /// <b>Not a direction, despite the original's parameter name.</b> It selects a 256-byte remap
-    /// table, <c>(value &lt;&lt; 8) + 0xA66</c>: 1..4 are RED, GREEN, WHITE and BLUE.RMP (COMBAT.C:174-187),
+    /// table, <c>(value &lt;&lt; 8) + 0xA66</c>: 1..4 are RED, GREEN, WHITE and BLUE.RMP (LoadColorRMPs @0x5f4d7),
     /// so the flash is the creature briefly redrawn in that colour. An ordinary blow passes
     /// <see cref="HitReaction.BlowRemap"/>; a self-billed cost passes 0 and does not flinch at all.
     /// </remarks>
@@ -166,38 +166,38 @@ public sealed class Combatant {
     public bool SwingPending { get; set; }
 
     /// <summary>The anim slot the pending run plays: 3 the swing (four frames), 4 the thrust (two),
-    /// 8 a cast's wind-up, 9 a cast's swing — CACTOR.C:1947-1977 (TASK-1095, TASK-1107 D3).</summary>
+    /// 8 a cast's wind-up, 9 a cast's swing — the original's combat_actor_play_anim_sprite4 @0x5eeca and combat_actor_play_slot9_gesture? @0x5ef93 (TASK-1095, TASK-1107 D3).</summary>
     public int PendingAttackSlot { get; set; } = CombatAnimSlot.Swing;
 
     /// <summary>How many times the pending run plays back to back: 2 for creature 0x1a's shot, which
-    /// poses twice and then stands for the flight (CBTAITRN.C:121-126), else 1.</summary>
+    /// poses twice and then stands for the flight (resolveRangedAttack @0x66114), else 1.</summary>
     public int PendingAttackRuns { get; set; } = 1;
 
     /// <summary>The swing's sound, held until the arena has drawn the swing; null for none.</summary>
-    /// <remarks>The original sounds it after the blocking swing animation (COMBAT.C:487-525), so it
+    /// <remarks>The original sounds it after the blocking swing animation (resolveSwingAttack @0x5fc69), so it
     /// crosses the same resolve-then-redraw gap as <see cref="SwingPending"/> (TASK-1073).</remarks>
     public int? SwingCue { get; set; }
 
     /// <summary>
     /// A spell's impact cue held for the moment its bolt lands on this combatant: the original
-    /// plays 0x1d after the blocking flight (CSPELL.C:402-438; TASK-1107).
+    /// plays 0x1d after the blocking flight (Spell_ApplyHitWithProjectile @0x66ec9; TASK-1107).
     /// </summary>
     public System.Collections.Generic.List<int> LandingCues { get; } = new();
 
     /// <summary>Visuals held for the moment a shot lands on this combatant: a flaming quarrel's fire,
-    /// a heavy shot's sparks (CBTAITRN.C:163-172, CBTAIACT.C:115-131; TASK-1124 #5, #8).</summary>
+    /// a heavy shot's sparks (resolveRangedAttack @0x66114, the original's monster_heavyOrLightRangedShot @0x6a899; TASK-1124 #5, #8).</summary>
     public System.Collections.Generic.List<SpellVisual> LandingVisuals { get; } = new();
 
     /// <summary>Visuals held for the end of the swing that struck this combatant: a coated blade's burst
-    /// and flashes (COMBAT.C:392-406), which follow the swing's cue as the original's do.</summary>
+    /// and flashes (applyDamageToActor @0x5f852), which follow the swing's cue as the original's do.</summary>
     public System.Collections.Generic.List<SpellVisual> BlowVisuals { get; } = new();
 
     /// <summary>The number to float over this combatant at the next redraw — the damage dealt, 0 for
     /// a blow that landed and did nothing ("miss"), a NEGATIVE value for a type-2 heal's gain
-    /// (CSPELL.C:1217, drawn as its magnitude in pens <c>0xEF - frames</c>, CACTOR.C:992-995),
+    /// (Spell_HealTarget @0x682f3, drawn as its magnitude in pens <c>0xEF - frames</c>, the original's drawFloatingCombatNumber @0x5d6dd),
     /// null for none.</summary>
     /// <remarks>
-    /// <c>combat_arena_apply_damage</c> (COMBAT.C:376-390) sets <c>dmgFloatValue</c>/<c>dmgFloatFrames</c>
+    /// <c>applyDamageToActor</c> (@0x5f852) sets <c>dmgFloatValue</c>/<c>dmgFloatFrames</c>
     /// on any blow with knockback: the damage for 8 frames when it is 1..999, "miss" when it is 0.
     /// Carried across the resolve-then-redraw gap like <see cref="SwingPending"/>.
     /// </remarks>
@@ -210,7 +210,7 @@ public sealed class Combatant {
     /// <summary>What kind of action caused <see cref="DamageFloat"/>.</summary>
     public FloatCause DamageFloatCause { get; set; }
 
-    /// <summary>Frames a floating number stays up — <c>dmgFloatFrames = 8</c> (COMBAT.C:384).</summary>
+    /// <summary>Frames a floating number stays up — <c>dmgFloatFrames = 8</c> (applyDamageToActor @0x5f852).</summary>
     public const int DamageFloatFrames = 8;
 
     /// <summary>The <see cref="CombatEffectSprite"/> id flying from this combatant to
@@ -228,7 +228,7 @@ public sealed class Combatant {
     public (float X, float Y)? FlightMissEnd { get; set; }
 
     /// <summary>The bystander a missed projectile struck instead, set by the rules for the arena to
-    /// aim the flight at — the original's <c>*target_ptr</c> rewrite (CSPELL.C:430).</summary>
+    /// aim the flight at — the original's <c>*target_ptr</c> rewrite (Spell_ApplyHitWithProjectile @0x66ec9).</summary>
     public Combatant? FlightInterceptedBy { get; set; }
 
     /// <summary>Roster slot of the combatant the pending flight is aimed at.</summary>
@@ -276,8 +276,8 @@ public sealed class Combatant {
 
     /// <summary>A routed monster that reached the edge and has still to be seen running off.</summary>
     /// <remarks>
-    /// <c>combatenc_ai_suicide_on_arrival</c> (CBENC.C:768-786) flies the creature's own sprite out
-    /// of view (<c>world_rndr_ranged_attack_anim</c>, speed 0x96) before removing it with no death
+    /// <c>combatenc_flee_walk_and_exit_field</c> (@0x64175) flies the creature's own sprite out
+    /// of view (<c>Combat_AnimateProjectileToTarget</c>, speed 0x96) before removing it with no death
     /// run. The arena keeps it standing until it plays that, then clears this (TASK-1159).
     /// </remarks>
     public bool RunOffPending { get; set; }
@@ -303,7 +303,7 @@ public sealed class Combatant {
     /// <summary>
     /// The cells this combatant's walks have stepped through since the arena last drew it, start
     /// cell first — <see cref="CombatWalk.Walk"/> records them and the arena slides the sprite along
-    /// them, one cell at a time, as the original draws a walk (CMBTAI.C:36-60). Empty when it has
+    /// them, one cell at a time, as the original draws a walk (animateCombatActorMove @0x64a90). Empty when it has
     /// not walked. View state, like <see cref="GaitFrame"/>: the drawing consumes and clears it.
     /// </summary>
     public List<(int X, int Y)> WalkedCells { get; } = new List<(int X, int Y)>();
@@ -351,7 +351,7 @@ public sealed class Combatant {
     /// <c>aiEncounterProfile</c> (crossbow) and <c>aiPathProfile</c> (melee/move), CombatantState +15..+17.
     /// </summary>
     /// <remarks>
-    /// Rolled per actor inside the MONST range (MONSTAT.C:72-80), so three rogues of one kind can walk
+    /// Rolled per actor inside the MONST range (resource_load_monstXX_dat @0x6a3b2), so three rogues of one kind can walk
     /// three different rows — measured live on entry 306: (0,6,5), (0,2,2), (0,4,5). Null when nothing
     /// supplied them; the resolver's profile then falls back to the template's minimum (TASK-528).
     /// </remarks>

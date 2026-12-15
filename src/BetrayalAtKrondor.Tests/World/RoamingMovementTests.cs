@@ -109,7 +109,7 @@ public class RoamingMovementTests {
         Assert.False(RoamingMovement.AdoptsRoadHeading(4));
     }
 
-    // ---- from the C the earlier note said did not exist (RGNENC.C:677) --------------------------
+    // ---- from the C the earlier note said did not exist (updateRoamingEncounterActors @0x7600b) --------------------------
 
     [Fact]
     public void TheStepIsExactlyAQuarterCell_whichIsWhyArrivalCanBeExactEquality() {
@@ -168,7 +168,7 @@ public class RoamingMovementTests {
 
     [Fact]
     public void AForkReadsAsNoRoadAtAll() {
-        // worldmove_sweep_adjacent_cells returns 0 for "nothing" AND for "a second continuation".
+        // worldMove_sweepAdjacentCells returns 0 for "nothing" AND for "a second continuation".
         // For a roaming actor both mean: keep the heading and walk on.
         Assert.Equal(0, (int)RoamingMovement.RoadOutcome.NoneOrForked);
         Assert.False(RoamingMovement.AdoptsRoadHeading((int)RoamingMovement.RoadOutcome.NoneOrForked));

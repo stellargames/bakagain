@@ -4,8 +4,8 @@ using System.Collections.Generic;
 using System.Text;
 
 /// <summary>
-/// What a character's spellbook page actually shows — <c>charscreen_draw_spell_book_actor</c>
-/// (<c>SRC/CHAR/CHARSCRN.C</c>).
+/// What a character's spellbook page actually shows — <c>charScreen_drawSpellBookForActor</c>
+///.
 ///
 /// <para>The page is <b>six category rows</b>, in <c>INVSPELL.DAT</c>'s own order, each with its
 /// icon and a comma-separated list of the spells <i>this character</i> knows from that category.

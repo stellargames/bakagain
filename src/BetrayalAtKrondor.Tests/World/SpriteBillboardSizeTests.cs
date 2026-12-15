@@ -41,7 +41,7 @@ public class SpriteBillboardSizeTests {
 
     /// <summary>
     /// The original fits the larger side IN VGA PIXELS to the extent and scales both by the same
-    /// factor (WORLDRND.C:171-180). The texture arrives 5x6 per VGA pixel, so a tall sprite's
+    /// factor (renderSprite2 @0x23031). The texture arrives 5x6 per VGA pixel, so a tall sprite's
     /// larger canonical side over-counts its height by 1.2 (TASK-764).
     /// </summary>
     [Fact]

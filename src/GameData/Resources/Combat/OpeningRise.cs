@@ -4,11 +4,11 @@ namespace GameData.Resources.Combat;
 /// Makala's fight opens with his Dreads rising out of the ground (TASK-1243).
 /// </summary>
 /// <remarks>
-/// <c>combat_arena_round_trans_show(1)</c> (COMBAT.C:887-888), for encounter 0x221 only, calls the
-/// misnamed <c>combat_arena_burn_type31_cutsc</c> (COMBAT.C:816-867): every class-0x31 combatant's tile
+/// <c>combat_arena_round_trans_show(1)</c> (@0x605ec), for encounter 0x221 only, calls the
+/// misnamed <c>combat_arena_burn_type31_cutsc?</c> (@0x6048a): every class-0x31 combatant's tile
 /// gets effect 9 with timer 500, then the arena redraws with 15 effect ticks a frame until no tile reads
 /// 9, and the tiles are cleared. Effect 9 draws the actor at Z = -timer, clipped at the ground
-/// (CACTOR.C:1359-1372), the same draw a trap prop rises by (<see cref="TrapPropEmergence"/>). One timer
+/// (renderCombatGridScene @0x5dea8), the same draw a trap prop rises by (<see cref="TrapPropEmergence"/>). One timer
 /// for all of them, so they rise together. Encounter 0x221's roster in a chapter-9 save is the Great One
 /// and two Dreads (class 49 = 0x31).
 /// </remarks>

@@ -9,8 +9,8 @@ using Xunit;
 public class DialogWagerTests {
     [Fact]
     public void ADrawSettlesNOTHING() {
-        // *** The one that had to come from the disassembly. *** canassa tests the same condition
-        // twice, so its third arm cannot run; the binary really does compare a third time with jl
+        // *** The one that had to come from the disassembly. *** A reading of the source
+        // tests the same condition twice, so its third arm cannot run; the binary really does compare a third time with jl
         // after the second arm's jge (0x410c8 vs 0x4109b), reaches only equality, and falls to the
         // return. So a draw leaves the outcome global holding the LAST wager's value — which is
         // why this reports "not settled" rather than a third outcome.

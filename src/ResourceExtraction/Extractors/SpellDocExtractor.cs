@@ -10,7 +10,7 @@ using System.Text;
 /// Parses SPELLDOC.DAT — the indexed spell-description string table: u16 count, count × u32
 /// blob offsets, a u16 declared size (= file size in shipped data), then a NUL-terminated
 /// string blob running to EOF. See <see cref="SpellDescriptions"/> for the semantics and
-/// the IDA references (Load_spells @ ovr173:0x66700).
+/// the references into the original (Load_spells @ ovr173:0x66700).
 /// </summary>
 public class SpellDocExtractor : ExtractorBase<SpellDescriptions> {
     public override SpellDescriptions Extract(string id, Stream resourceStream) {

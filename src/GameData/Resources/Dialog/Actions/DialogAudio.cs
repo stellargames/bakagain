@@ -5,8 +5,8 @@ namespace GameData.Resources.Dialog.Actions;
 /// </summary>
 /// <remarks>
 /// The dialog handler branches on the id alone: below <see cref="FirstSongId"/> it is a sound
-/// effect (<c>audio_sfx_play_n_times(id, 0, 1)</c> — once, non-blocking), at or above it a music
-/// track (<c>audio_music_play(id)</c>). The same two-way test appears at all three of the
+/// effect (<c>audio_sound_play(id, 0, 1)</c> — once, non-blocking), at or above it a music
+/// track (<c>audio_song_sub_1505A(id)</c>). The same two-way test appears at all three of the
 /// function's <see cref="PlayAudioTiming"/> passes.
 /// </remarks>
 public static class DialogAudio {
@@ -14,7 +14,7 @@ public static class DialogAudio {
     /// Ids below this play NOTHING, and that is specific to the build this port targets.
     /// </summary>
     /// <remarks>
-    /// <b>The guard exists only in the CD release.</b> <c>audio_sfx_play_n_times</c> (AUDIO.C:409)
+    /// <b>The guard exists only in the CD release.</b> <c>audio_sound_play</c> (@0x157ff)
     /// opens with <c>#ifdef V102CD / if (sfx_id &lt; 1) return 0;</c> — the floppy build has no such
     /// test and would fall through to a table lookup. We target 1.02 CD, so the guard is ours.
     ///

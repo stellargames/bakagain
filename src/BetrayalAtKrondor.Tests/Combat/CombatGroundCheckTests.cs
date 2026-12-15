@@ -5,7 +5,7 @@ using GameData.Resources.World;
 using Xunit;
 
 /// <summary>
-/// Whether there is enough open ground to hold a fight — <c>combatgrid_tiles_over_thresh</c>.
+/// Whether there is enough open ground to hold a fight — <c>grid_countAtLeast24?</c>.
 /// </summary>
 public class CombatGroundCheckTests {
     private const int CellSize = 300;   // StartData.CombatGridCellSize as shipped

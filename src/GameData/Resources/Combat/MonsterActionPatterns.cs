@@ -91,15 +91,15 @@ public static class MonsterActionPatterns {
     /// <summary>What a row slot does once its number is looked up.</summary>
     public enum SlotKind {
         None,
-        /// <summary><c>combataipath_follow_tgt_check(actor, Radius, Role)</c>: keep an orthogonally
+        /// <summary><c>monster_meleeEngageOrApproachTarget(actor, Radius, Role)</c>: keep an orthogonally
         /// adjacent target, else choose one by role and close on it.</summary>
         Follow,
-        /// <summary><c>combataiturn_action_disp_base(actor, Radius, Role)</c>: choose by role, shoot down a
+        /// <summary><c>monster_crossbowShotByTargetMode(actor, Radius, Role)</c>: choose by role, shoot down a
         /// clear line of fire.</summary>
         Shot,
-        /// <summary><c>combataiturn_select_and_engage</c>: raise a guard, else the (Radius, Role) shot.</summary>
+        /// <summary><c>monster_parryAgainstReachOrCaster</c>: raise a guard, else the (Radius, Role) shot.</summary>
         Engage,
-        /// <summary><c>combataipath_low_health_action</c>: rest when worn and nobody is close.</summary>
+        /// <summary><c>monster_restIfWindedAndSafe</c>: rest when worn and nobody is close.</summary>
         RestWhenWorn,
     }
 
@@ -116,11 +116,11 @@ public static class MonsterActionPatterns {
         }
     }
 
-    /// <summary><c>g_encounter_ai_action_table</c> (CBTAITRN.C:18), slots 1-8.</summary>
+    /// <summary><c>g_encounter_ai_action_table</c>, slots 1-8.</summary>
     /// <remarks>Six of the eight are one shot routine with a different (radius, mode) pair; mode is the
     /// <see cref="TargetRole"/> number. Note the 4000a/5000a/3000a names are not in mode order.</remarks>
     private static readonly Slot[] CrossbowSlots = {
-        new Slot(SlotKind.Follow, 6, TargetRole.Anyone),              // 1 combataipath_action_6
+        new Slot(SlotKind.Follow, 6, TargetRole.Anyone),              // 1 monster_engageAnyoneWithinSix
         new Slot(SlotKind.Shot, 6, TargetRole.Anyone),                // 2 action_kind6
         new Slot(SlotKind.Shot, 10, TargetRole.Spellcaster),          // 3 action_1000a
         new Slot(SlotKind.Shot, 10, TargetRole.Wounded),              // 4 action_2000a
@@ -130,7 +130,7 @@ public static class MonsterActionPatterns {
         new Slot(SlotKind.Engage, 10, TargetRole.Engaged),            // 8 select_and_engage → action_4000a
     };
 
-    /// <summary><c>g_combat_ai_action_table</c> (CMBTAI.C), slots 1-8.</summary>
+    /// <summary><c>g_combat_ai_action_table</c>, slots 1-8.</summary>
     private static readonly Slot[] MeleeMoveSlots = {
         new Slot(SlotKind.RestWhenWorn),                              // 1 low_health_action
         new Slot(SlotKind.Follow, 6, TargetRole.Anyone),              // 2 action_6
@@ -150,15 +150,15 @@ public static class MonsterActionPatterns {
     public static Slot MeleeMoveSlot(int slot) =>
         slot >= 1 && slot <= SlotCount ? MeleeMoveSlots[slot - 1] : default;
 
-    /// <summary><c>combataiturn_take_actor_turn</c>: under this much health no crossbow attempt is tried.</summary>
+    /// <summary><c>monster_chooseCrossbowAction</c>: under this much health no crossbow attempt is tried.</summary>
     public const int CrossbowAttemptsMinHealth = 5;
 
     /// <summary>The crossbow turn's fallback when nothing acted: advance on a roll under 75, or always at
-    /// full stamina; otherwise rest (CBTAITRN.C:361-367).</summary>
+    /// full stamina; otherwise rest (monster_chooseCrossbowAction @0x6660c).</summary>
     public static bool CrossbowFallbackAdvances(int roll100, int staminaPercent) =>
         roll100 < 75 || staminaPercent == 100;
 
-    /// <summary>The caster turn's fallback when no slot acted (<c>combat_ai_take_turn</c>, CBTAI.C:373-381):
+    /// <summary>The caster turn's fallback when no slot acted (<c>monster_chooseSpellcastAction</c>, @0x65e3e):
     /// a creature above this share of its pool advances, on a roll over <see cref="CasterAdvanceRollAbove"/>;
     /// anything else, and every party member, raises its guard.</summary>
     public const int CasterAdvancePoolPercent = 40;
@@ -167,11 +167,11 @@ public static class MonsterActionPatterns {
     public const int CasterAdvanceRollAbove = 10;
 
     /// <summary>The caster's advance is capped at its nearest opponent's distance less six, never under
-    /// one step (CBTAI.C:376-379): a caster closes slowly and stays at range.</summary>
+    /// one step (monster_chooseSpellcastAction @0x65e3e): a caster closes slowly and stays at range.</summary>
     public static int CasterAdvanceSteps(int speed, int nearestDistance) =>
         System.Math.Min(speed, System.Math.Max(nearestDistance, 7) - 6);
 
-    /// <summary><c>combataipath_low_health_action</c> (CMBTAI.C:437): under 75% stamina, nobody within
+    /// <summary><c>monster_restIfWindedAndSafe</c> (@0x6553e): under 75% stamina, nobody within
     /// two, and a roll under 80.</summary>
     public static bool LowHealthRests(int staminaPercent, int nearestDistance, int roll100) =>
         staminaPercent < 75 && nearestDistance > 2 && roll100 < 80;
@@ -182,7 +182,7 @@ public static class MonsterActionPatterns {
     /// <summary>…a roll under this rests…</summary>
     public const int ExhaustedRestPercent = 25;
 
-    /// <summary>…and a second roll at or under this backs off first when engaged (CMBTAI.C:507-514).</summary>
+    /// <summary>…and a second roll at or under this backs off first when engaged (monster_chooseMeleeMoveAction @0x65652).</summary>
     public const int ExhaustedBackOffPercent = 20;
 
     /// <summary><c>select_and_engage</c>: anyone within (speed − this) is in reach.</summary>

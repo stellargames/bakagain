@@ -4,7 +4,7 @@ using GameData.Resources.GameState;
 using Xunit;
 
 /// <summary>
-/// The event ids that are game-state FIELDS rather than flags — <c>gstate_event_write</c>.
+/// The event ids that are game-state FIELDS rather than flags — <c>SetValue</c>.
 /// </summary>
 public class GameStateEventFieldsTests {
     [Fact]

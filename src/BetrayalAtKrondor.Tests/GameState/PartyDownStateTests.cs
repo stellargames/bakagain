@@ -38,7 +38,7 @@ public class PartyDownStateTests {
 
     [Fact]
     public void THEPITStillFiresWhenTheRestOfTheWorldHasGoneQuiet() {
-        // *** The asymmetry a single guard would lose. *** WORLDLP.C calls the descent BEFORE the
+        // *** The asymmetry a single guard would lose. *** The original game calls the descent BEFORE the
         // flag test and gates ordinary hotspot activation behind it, so a downed party still falls
         // into a pit it walks onto while nothing else triggers.
         Assert.False(PartyDownState.HotspotsStillFire(PartyDownState.Asserted));
@@ -47,7 +47,7 @@ public class PartyDownStateTests {
 
     [Fact]
     public void ADownedPartyRaisesNoAdvancementNotices() {
-        // EVTCOND.C returns immediately when the byte is set. A port that keeps sweeping pops
+        // the original game returns immediately when the byte is set. A port that keeps sweeping pops
         // "skill improved" dialogs over a party that has just been wiped out.
         Assert.False(PartyDownState.ConditionEventsSweep(PartyDownState.Noticed));
         Assert.False(PartyDownState.ConditionEventsSweep(PartyDownState.Asserted));
@@ -56,7 +56,7 @@ public class PartyDownStateTests {
 
     [Fact]
     public void TheSweepTestsNONZERONearDeath_notFULLNearDeath() {
-        // *** The reading that would stop this ever firing from ordinary play. *** STAT.C clears to
+        // *** The reading that would stop this ever firing from ordinary play. *** The original game clears to
         // 0 on the first active member whose rank is zero; it never compares against MaxRank. So a
         // party all slightly near death is down.
         Assert.Equal(PartyDownState.Noticed, PartyDownState.Recompute(new[] { 1, 1, 1 }));

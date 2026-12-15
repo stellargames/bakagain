@@ -14,7 +14,7 @@ using Xunit;
 /// <summary>
 /// ORACLE: story flags survive a save. Owns the flag blocks <see cref="SaveGameWriter"/> writes and the
 /// flag reads of <see cref="SaveGameStateData.TryGetGlobalValue"/>, checked against a model built from the
-/// original's own arithmetic (canassa GSTATE.C:40-62 read, :116-128 write).
+/// original's own arithmetic (GetGlobalValue @0x42250 read write).
 /// </summary>
 /// <remarks>
 /// Laws approved by the owner 2026-12-10:
@@ -36,7 +36,7 @@ public class StoryFlagSaveOracle {
 
     private static readonly Config Runs = Config.QuickThrowOnFailure.WithMaxTest(300);
 
-    // ---- the model: GSTATE.C, in 16-bit unsigned arithmetic ----
+    // ---- the model: the original game, in 16-bit unsigned arithmetic ----
 
     /// <summary>Byte offset in the body and bit of <paramref name="id"/>, or null if no bit holds it.</summary>
     internal static (int offset, int bit)? Model(int id) {
@@ -161,7 +161,7 @@ public class StoryFlagSaveOracle {
             Assert.True(!claimed.Any(r => r.Offset <= Lo && Lo < r.Offset + r.Length),
                 $"id {id}={value} wrote nothing but the save claims the flag blocks as authored");
             int? read = Load(written).TryGetGlobalValue(id);
-            Assert.True(read == 0, $"id {id} has no bit in the original (GSTATE.C:112 -> EVTCOND.C:80) but read {read}");
+            Assert.True(read == 0, $"id {id} has no bit in the original (GetGlobalValue @0x42250 -> the original's dialog_evaluatePartyCondition @0x40b39) but read {read}");
         }).Check(Runs);
     }
 

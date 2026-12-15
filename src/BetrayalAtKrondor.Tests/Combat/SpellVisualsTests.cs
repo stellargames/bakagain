@@ -6,7 +6,7 @@ using GameData.Resources.Combat;
 using GameData.Resources.Spells;
 using Xunit;
 
-/// <summary>TASK-117: which visual a cast plays, and the WORLDFX.C particle rules.</summary>
+/// <summary>TASK-117: which visual a cast plays, and the original game particle rules.</summary>
 public class SpellVisualsTests {
     private static Spell Kind(int kind, int subject = 0) =>
         new("t") { AnimationEffectType = kind, EffectSubject = subject };
@@ -159,7 +159,7 @@ public class SpellVisualsTests {
 
     [Fact]
     public void FluxDamageFollowsTheVortexsZaps() {
-        // TASK-659: the magnitude IS the zap total. Transcribed from WORLDFX.C and simulated
+        // TASK-659: the magnitude IS the zap total. Transcribed from the original game and simulated
         // 20,000 times this averages 72.5 (sd 16.6); in the running original twenty-odd casts
         // on the SAVE91 Shades gave numbers in that range (see the task notes).
         var rng = new Random(659);

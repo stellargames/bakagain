@@ -6,7 +6,7 @@ using System.IO;
 /// <summary>
 /// Parses GRID.DAT — the per-zone combat-grid border colour table (one u16 pen index per
 /// zone, indexed by <c>zoneNumber - 1</c>). The entry count is derived from the stream
-/// length. See <see cref="GridData"/> for the semantics and the IDA references
+/// length. See <see cref="GridData"/> for the semantics and the references into the original
 /// (Load_grid @ seg033:0x2e7ee).
 /// </summary>
 public class GridExtractor : ExtractorBase<GridData> {

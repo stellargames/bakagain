@@ -94,7 +94,7 @@ public class FieldSpellNarrativeTests {
     [InlineData(FieldSpells.TheUnseen, 0xd4)]
     [InlineData(FieldSpells.NacreCicatrix, 0xd7)]
     public void EachLocatorFailsWithItsOwnLine(int spell, int dialog) {
-        // SPELLFX.C:168-191: Cast_Eyes_of_Ishap -> 0xd1, Cast_The_Unseen -> 0xd4,
+        // The original's Cast_Eyes_of_Ishap @0x6cdbf and Cast_Nacre_Cicatrix @0x6ce5f: Cast_Eyes_of_Ishap -> 0xd1, Cast_The_Unseen -> 0xd4,
         // Cast_Nacre_Cicatrix -> 0xd7 (TASK-1128 row 8; the three records read the same today).
         Assert.Equal(dialog, FieldSpells.LocatorFailureDialogFor(spell));
     }

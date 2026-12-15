@@ -1,8 +1,8 @@
 namespace GameData.Resources.GameState;
 
 /// <summary>
-/// Where a global event flag lives in the save's two bitmaps — <c>gstate_event_read</c> /
-/// <c>gstate_event_write</c> (canassa GAME/STATE/GSTATE.C:40 and :116).
+/// Where a global event flag lives in the save's two bitmaps — <c>GetGlobalValue</c> /
+/// <c>SetValue</c> (GetGlobalValue @0x42250).
 /// </summary>
 /// <remarks>
 /// <b>The two bitmaps are packed DIFFERENTLY, and only one of them is linear.</b> The low map is the
@@ -27,7 +27,7 @@ public static class GlobalFlagLayout {
 
     /// <summary>Flags the original packs into each high-map byte.</summary>
     /// <remarks>
-    /// <b>Ten, into eight bits.</b> That is not a typo in the reconstruction: the arithmetic yields
+    /// <b>Ten, into eight bits.</b> That is not a typo in the original: the arithmetic yields
     /// bit values -1 through 8, and only 0..7 are addressable. See <see cref="TryHighPosition"/>.
     /// </remarks>
     public const int HighFlagsPerByte = 10;
@@ -131,7 +131,7 @@ public static class GlobalFlagLayout {
     /// </summary>
     /// <remarks>
     /// Two kinds: 8500-8503, past <see cref="LowLimit"/> but still inside the low block's last byte, which
-    /// the original routes to <c>evtcond_range_d_read_handler</c> (GSTATE.C:112, no case there: 0); and the
+    /// the original routes to <c>dialog_evaluatePartyCondition</c> (GetGlobalValue @0x42250, no case there: 0); and the
     /// high ids <see cref="TryHighPosition"/> refuses (bit 8 or -1, which the original drops, and rows past
     /// 49, which it writes outside its block; refused by the owner's decision, 2026-12-10).
     /// </remarks>

@@ -6,7 +6,7 @@ using Xunit;
 
 /// <summary>
 /// INVSPELL.DAT: six groups of <c>{ u16 icon; u16 count; count * { char name[0x18]; u16 id } }</c>,
-/// per <c>charscreen_draw_spell_book_actor</c>.
+/// per <c>charScreen_drawSpellBookForActor</c>.
 /// </summary>
 public class SpellBookPageExtractorTests {
     private static void WriteName(BinaryWriter w, string name) {

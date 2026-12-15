@@ -8,8 +8,8 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// The item-on-item half of <c>Use_Item</c> — <c>itemuse_dispatch_on_target</c> @0x58cbd
-/// (ITEMUSE.C:169-260, 428-440) plus the common tail at ITEMUSE.C:485-505. Spec:
+/// The item-on-item half of <c>Use_Item</c> — <c>Use_Item</c> @0x58cbd
+/// (Use_Item @0x58cbd) plus the common tail at the original's Use_Item @0x58cbd. Spec:
 /// docs/specs/inventory-item-handling.md §17.
 ///
 /// <para>Every branch is keyed on <b>real object ids</b> (Coltari Poison 105, Quarrels 36-38,
@@ -108,7 +108,7 @@ public class InventoryUseTests {
     private static ItemUseContext Ctx(ActorStat[] stats) =>
         new ItemUseContext(stats, 1, _ => 0, (_, __) => { }, _ => 0);
 
-    // --- category 9, poisons (ITEMUSE.C:169-186) ---
+    // --- category 9, poisons (Use_Item @0x58cbd) ---
 
     [Fact]
     public void ColtariPoison_OnRations_RewritesThemToThePoisonedRations() {
@@ -170,7 +170,7 @@ public class InventoryUseTests {
         Assert.Equal(ItemUseOutcome.NoEffect, Use(c, 0, 1).Outcome);
     }
 
-    // --- category 10 antidotes / enhancers, target half (ITEMUSE.C:188-206) ---
+    // --- category 10 antidotes / enhancers, target half (Use_Item @0x58cbd) ---
 
     [Fact]
     public void AnEnhancer_CoatsArmorButNotABlade() {
@@ -180,7 +180,7 @@ public class InventoryUseTests {
         Assert.Equal(ItemUseOutcome.NoEffect, Use(c, 0, 2).Outcome);
     }
 
-    // --- category 11 clerical enhancers (ITEMUSE.C:208-217) ---
+    // --- category 11 clerical enhancers (Use_Item @0x58cbd) ---
 
     [Theory]
     [InlineData(Broadsword)]
@@ -198,7 +198,7 @@ public class InventoryUseTests {
         Assert.Equal(ItemUseOutcome.NoEffect, Use(c, 0, 1).Outcome);
     }
 
-    // --- category 12 bowstrings (ITEMUSE.C:255-272) ---
+    // --- category 12 bowstrings (Use_Item @0x58cbd) ---
 
     [Fact]
     public void ALightBowstring_RestringsALightCrossbowAndClearsItsWear() {
@@ -229,7 +229,7 @@ public class InventoryUseTests {
         Assert.Equal(ItemUseOutcome.NoEffect, Use(c, 0, 1).Outcome);
     }
 
-    // --- category 8 repair kits (ITEMUSE.C:219-241) ---
+    // --- category 8 repair kits (Use_Item @0x58cbd) ---
 
     [Fact]
     public void AWhetstoneOnASwordThatNeedsNoRepair_SaysSo() {
@@ -254,9 +254,9 @@ public class InventoryUseTests {
     }
 
     /// <summary>
-    /// The repair itself — <c>condition += (100 - condition) * skill / 100</c> (ITEMUSE.C:219-241),
+    /// The repair itself — <c>condition += (100 - condition) * skill / 100</c> (Use_Item @0x58cbd),
     /// skill = WeaponCraft for a blade and ArmorCraft for armour, read EFFECTIVE (the original asks
-    /// <c>stat_actor_get(member, stat_idx, 0)</c>).
+    /// <c>GetAttributeFromActor(member, stat_idx, 0)</c>).
     /// </summary>
     [Fact]
     public void TheRepairRaisesConditionByTheCraftSkill() {
@@ -278,7 +278,7 @@ public class InventoryUseTests {
     /// what the repair is worth.
     /// </summary>
     /// <remarks>
-    /// ITEMUSE.C:223 is <c>stat_actor_get(member, stat_idx, <b>0</b>)</c>, and STAT.C:126-153 runs
+    /// The original's Use_Item @0x58cbd is <c>GetAttributeFromActor(member, stat_idx, <b>0</b>)</c>, and @0x42fca runs
     /// the eight timed modifiers and the seven condition penalties inside the
     /// <c>charSlot != 0</c> block. The repair read the raw skill, so a modifier did nothing here —
     /// invisible for the usual reason, since an unmodified stat looks like a perfectly ordinary
@@ -341,7 +341,7 @@ public class InventoryUseTests {
         Assert.Equal(ItemUseOutcome.NoEffect, Use(c, 0, 1).Outcome);
     }
 
-    // --- category 25, the two target-directed specials (ITEMUSE.C:428-459) ---
+    // --- category 25, the two target-directed specials (Use_Item @0x58cbd) ---
 
     [Fact]
     public void RawManna_TopsUpTheCrystalStaff_AndIsSpentWhole() {
@@ -420,7 +420,7 @@ public class InventoryUseTests {
         Assert.Equal(ItemUseOutcome.NoEffect, Use(c, 0, 0).Outcome);
     }
 
-    // --- the common tail's consumption rules (ITEMUSE.C:490-503) ---
+    // --- the common tail's consumption rules (Use_Item @0x58cbd) ---
 
     [Fact]
     public void AChargeBearingItemSpendsOneChargePerUse() {
@@ -457,7 +457,7 @@ public class InventoryUseTests {
         Assert.False(c.Dirty);
     }
 
-    // --- the drag gesture's source filter (INVENTOR.C:797-806) ---
+    // --- the drag gesture's source filter (invui_handleItemDrag @0x57063) ---
 
     [Theory]
     [InlineData(ObjectType.Repair, true)]

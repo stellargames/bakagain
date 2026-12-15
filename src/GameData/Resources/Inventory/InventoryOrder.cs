@@ -4,10 +4,10 @@ using GameData.Resources.Object;
 
 /// <summary>
 /// Faithful port of the inventory ordering pass the original runs on screen entry and after every
-/// item operation: <c>cmbinv_consolidate_stacks</c> (CMBINV.C:570) — a fixpoint loop of
-/// <c>cmbinv_combat_sort_initiative</c> (CMBINV.C:545, bubble sort via the
-/// <c>cmbinv_item_compare</c> keys — canassa's name is wrong, it sorts inventory slots and has
-/// nothing to do with combat initiative; IDA has it as <c>inventory_Sort</c> @0x54fc3) followed by
+/// item operation: <c>inventory_CombineStackables</c> (@0x5507e) — a fixpoint loop of
+/// <c>inventory_Sort</c> (@0x54fc3, bubble sort via the
+/// <c>CompareInventoryItems</c> keys — the old name is wrong, it sorts inventory slots and has
+/// nothing to do with combat initiative; it is <c>inventory_Sort</c> @0x54fc3) followed by
 /// an adjacent-pair stack merge. Mutates the
 /// container's item order/stacks exactly like the DOS engine mutates the actor's item array
 /// (the new order is save-visible there too).
@@ -62,11 +62,11 @@ public static class InventoryOrder {
     }
 
     /// <summary>
-    /// One full bubble sort (<c>cmbinv_combat_sort_initiative</c>). Returns true if anything moved.
+    /// One full bubble sort (<c>inventory_Sort</c>). Returns true if anything moved.
     /// </summary>
     /// <param name="shopChapter">
     /// The visiting chapter when this container is a SHOP's shelf, else null. The original picks
-    /// its mode the same way — <c>sort_mode = actorrec_get_subrecord(actor, SUBREC_EVENT_STATE)
+    /// its mode the same way — <c>sort_mode = container_GetOffsetToData(actor, SUBREC_EVENT_STATE)
     /// != 0</c>, i.e. "does this container carry a shop block", the very test that also makes a
     /// transfer out of it a purchase.
     /// </param>
@@ -88,7 +88,7 @@ public static class InventoryOrder {
         return changed;
     }
 
-    // cmbinv_item_compare (CMBINV.C:484). Sort keys for a PACK (sort_mode 0), in order: equipped
+    // CompareInventoryItems (@0x54e8a). Sort keys for a PACK (sort_mode 0), in order: equipped
     // category descending (party only), footprint (InventorySlots) descending, item id ascending,
     // then stack count ascending — except percent-condition items, whose condition is not a key.
     //

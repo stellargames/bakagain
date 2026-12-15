@@ -2,7 +2,7 @@ namespace GameData.Resources.Combat;
 
 /// <summary>
 /// The Inspect command's follow-up click — <c>combat_arena_resolve_menu_action</c>'s
-/// <c>case 3</c> (canassa COMBAT.C ~2296).
+/// <c>case 3</c> (combat_arena_resolve_menu_action @0x626ca).
 ///
 /// <para>Pressing Inspect only arms
 /// <see cref="CombatCommandOutcome.PendingMode.InspectTarget"/>; this is what happens when the player
@@ -14,9 +14,9 @@ namespace GameData.Resources.Combat;
 /// "switches the active actor, after which the HUD's default branch draws the stats panel for
 /// whoever is now current". <b>Neither is what happens.</b>
 ///
-/// <para><c>combat_arena_switch_active_actor</c> (COMBAT.C:1476) <b>never assigns
+/// <para><c>combat_arena_switch_active_actor?</c> (@0x61500) <b>never assigns
 /// <c>g_current_actor</c></b>. Its whole body is: unload the spell subsystem and its tables to free
-/// heap, call <c>combatenc_anim_actor_stat_rolls(target)</c>, reload them, and wait for the button
+/// heap, call <c>UI_assessOpponent(target)</c>, reload them, and wait for the button
 /// to be released. The name describes nothing the routine does — reading it as a switch is what
 /// produced the wrong note, twice.</para>
 ///
@@ -62,7 +62,7 @@ public static class InspectAction {
     /// <param name="confirmed">Whether the click was a confirm rather than a cancel.</param>
     /// <param name="targetIsEncounterActor">
     /// Whether something under the cursor is an <b>encounter</b> actor. Party members do not qualify:
-    /// the original gates on <c>combatenc_is_encounter_actor</c>, so you cannot inspect your own.
+    /// the original gates on <c>IsActorInActorTable</c>, so you cannot inspect your own.
     /// </param>
     /// <remarks>
     /// <b>Inspecting COSTS THE ACTING CHARACTER THEIR TURN.</b> The successful branch clears

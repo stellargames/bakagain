@@ -3,7 +3,7 @@ namespace BetrayalAtKrondor.Tests.Combat;
 using GameData.Resources.Combat;
 using Xunit;
 
-/// <summary>combat_arena_draw_tgt_info_hud, COMBAT.C:1092-1149 (TASK-821).</summary>
+/// <summary>combat_arena_draw_tgt_info_hud, @0x60a71 (TASK-821).</summary>
 public class SpellTargetPanelTests {
     [Fact]
     public void ThePromptAndTheSpellNameAlwaysShow() {

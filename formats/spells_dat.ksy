@@ -29,7 +29,7 @@ types:
           Polymorphic — its meaning depends on spell_kind (the field named targeting_type here):
           kind 5 = combat-grid tile effect id, kind 6 = the creature id to summon
           (44 spider, 56 Rusalki, 57 Shade), and for the visual kinds a sprite / VGA colour
-          index used by the palette-flash, fade and particle-blast paths (CSPELL.C:795-840,
+          index used by the palette-flash, fade and particle-blast paths (Spell_RunAnimationEffect @0x6782f,
           1305-1330). Was documented as "color", which holds only for that last group.
       - id: animation_effect_type
         type: s2

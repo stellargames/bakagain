@@ -2,19 +2,19 @@ namespace GameData.Resources.World;
 
 /// <summary>
 /// How a roaming encounter actor wanders the overworld before you engage it —
-/// <c>updateRoamingEncounterActors</c> (IDA ovr188 @0x7600b), which is
-/// <c>rgnenc_corpse_tbl_iterate_22byte</c> in the reconstructed C (RGNENC.C:677).
+/// <c>updateRoamingEncounterActors</c> (ovr188 @0x7600b), which is
+/// <c>updateRoamingEncounterActors</c> in the original (@0x7600b).
 ///
-/// <para><b>CORRECTION: this DOES exist in canassa, under a name that describes nothing it does.</b>
+/// <para><b>CORRECTION: this DOES exist in the original, under a name that describes nothing it does.</b>
 /// An earlier note here said no counterpart existed and sent readers to the disassembly. The
 /// routine iterates fixed-object entries and steps every roaming actor; there is no corpse table
 /// and no 22-byte anything in it. It was missed by grepping for the behaviour rather than reading
-/// the module — the same way <c>combatenc_corpse_tbl_spawn_actor</c> (which spawns a roster actor
+/// the module — the same way <c>combatenc_spawn_roster_actor</c> (which spawns a roster actor
 /// and is not about corpses either) was misfiled. The disassembly-derived model below was checked
 /// against the C line by line and needed no correction; what the C added is recorded here.</para>
 ///
 /// <para><b>One more misname in the same module, worth knowing before trusting a gate:</b>
-/// <c>rgnenc_slot_actor_kind_eq_placed</c> returns <c>kind == 3</c>, which is
+/// <c>worldItemIsHostileActor</c> returns <c>kind == 3</c>, which is
 /// <see cref="RoamingKind"/> — <b>not</b> placed/standing, which is 4. A renderer or updater that
 /// took the name at face value would gate on exactly the wrong half of the actors.</para>
 ///
@@ -107,7 +107,7 @@ public static class RoamingMovement {
     /// </summary>
     /// <remarks>
     /// Both the actor updater and the party's travel call
-    /// <c>worldmove_crossing_apply_offset</c>, so a roaming actor moves on exactly the same integer
+    /// <c>advancePositionByHeading</c>, so a roaming actor moves on exactly the same integer
     /// lattice the party does. Diagonals move the full delta on <b>both</b> axes rather than being
     /// resolved with trigonometry — see <see cref="RoadTravel.AxisOffset"/>, where that is spelled
     /// out; restating it here would be the second copy.
@@ -163,7 +163,7 @@ public static class RoamingMovement {
     /// What the road sweep reported after a <see cref="Pattern.RoadFollowing"/> step.
     /// </summary>
     /// <remarks>
-    /// The raw values are <c>worldmove_sweep_adjacent_cells</c>'s return codes, kept rather than
+    /// The raw values are <c>worldMove_sweepAdjacentCells</c>'s return codes, kept rather than
     /// renumbered because <see cref="AdoptsRoadHeading"/> is written against them.
     /// </remarks>
     public enum RoadOutcome {
@@ -212,7 +212,7 @@ public static class RoamingMovement {
     /// <b>The road is only ever consulted at a cell CENTRE.</b>
     /// </summary>
     /// <remarks>
-    /// <c>worldmove_crossing_check_8dir</c> runs the sweep only when the position it just stepped to
+    /// <c>TryAutoTravelStep</c> runs the sweep only when the position it just stepped to
     /// has both coordinates exactly half a cell into their cell; anywhere else it reports
     /// <see cref="RoadOutcome.NoneOrForked"/> without probing. So a road-follower ignores bends for
     /// three ticks out of four (<see cref="StepDistance"/> being a quarter cell) and takes them on
@@ -226,9 +226,9 @@ public static class RoamingMovement {
     /// How many roaming ticks one party step event earns: one per <paramref name="parts"/> events
     /// (1 in Classic; an Enhanced glide part is a fraction of the preference step), the rest carried.
     /// </summary>
-    /// <remarks>The original steps every roamer once per <c>worldmove_party_attempt_move</c> that returns
+    /// <remarks>The original steps every roamer once per <c>MoveParty_impl</c> that returns
     /// 1, whatever the step's length: a step that stands, one a hotspot rolled back, and a refused step
-    /// that pivots (WORLDLP.C:157, 264). Metering by distance missed the last two (TASK-1018).</remarks>
+    /// that pivots (MainGameLoop @0x6c1da). Metering by distance missed the last two (TASK-1018).</remarks>
     public static (int Ticks, int Carry) TicksForStep(int carry, int parts) {
         parts = System.Math.Max(1, parts);
         carry++;
@@ -278,7 +278,7 @@ public static class RoamingMovement {
 
     /// <summary>
     /// Advances one roaming actor by a tick — the body of
-    /// <c>rgnenc_corpse_tbl_iterate_22byte</c> (RGNENC.C:677-760).
+    /// <c>updateRoamingEncounterActors</c> (@0x7600b).
     /// </summary>
     /// <param name="pose">Where the actor is now.</param>
     /// <param name="pattern">Its route.</param>
@@ -335,7 +335,7 @@ public static class RoamingMovement {
 
     /// <summary>
     /// Takes one <see cref="Pattern.RoadFollowing"/> step, or reports that the road refused it —
-    /// <c>worldmove_crossing_check_8dir(pos, yaw, 0x190, mode 1, …)</c> as RGNENC.C:740 calls it.
+    /// <c>TryAutoTravelStep(pos, yaw, 0x190, mode 1, …)</c> as the original's updateRoamingEncounterActors @0x7600b calls it.
     /// </summary>
     /// <param name="isRoadAt">
     /// Reports whether a world position stands on road or bridge — the same predicate the party's

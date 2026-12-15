@@ -8,7 +8,7 @@ using Xunit;
 /// </summary>
 /// <remarks>
 /// REQ_MAIN's action ids ARE DOS scancodes, so the original dispatches the scancode the keyboard
-/// produced straight into menupage_run. These pin the pairs against the ids the REQ actually carries
+/// produced straight into menu_pollInput. These pin the pairs against the ids the REQ actually carries
 /// — if one drifts, the letter silently starts pressing a different button (TASK-584).
 /// </remarks>
 public class TravelHotkeysTests {
@@ -39,10 +39,10 @@ public class TravelHotkeysTests {
         Assert.Equal(TravelHotkeys.NoAction, TravelHotkeys.ActionFor(letter));
     }
 
-    // F is no button on either page, yet both loops act on it: menupage_run hands back every
-    // scancode, and WORLDLP.C:324 and MAP.C:383 both run fmap_screen_run on 0x21 (TASK-797).
+    // F is no button on either page, yet both loops act on it: menu_pollInput hands back every
+    // scancode, and the original's MainGameLoop @0x6c1da and the original's map_runFullMapLoop @0x6d49f both run UI_full_map on 0x21 (TASK-797).
     // '1'..'3' are scancodes 2..4, the portraits' ids: the member's inventory, or with Shift the
-    // character sheet (WORLDLP.C:355-371, MAP.C:405-419) — TASK-798.
+    // character sheet (MainGameLoop @0x6c1da, the original's map_runFullMapLoop @0x6d49f) — TASK-798.
     [Theory]
     [InlineData('1', 2)]
     [InlineData('2', 3)]
@@ -61,7 +61,7 @@ public class TravelHotkeysTests {
     [Fact]
     public void TheMapLetterIsTheONEActionTheMapScreenAlsoCloses_On() {
         // The toggle only works because both pages carry an entry for the same id: the travel loop
-        // opens on 0x32 (WORLDLP.C:316) and the map screen closes on 0x32 (MAP.C:398).
+        // opens on 0x32 (MainGameLoop @0x6c1da) and the map screen closes on 0x32 (map_runFullMapLoop @0x6d49f).
         Assert.Equal(GameData.Resources.World.LocalMapScreen.MapAction.Close,
             GameData.Resources.World.LocalMapScreen.ActionFor(TravelHotkeys.ActionFor('M')));
     }

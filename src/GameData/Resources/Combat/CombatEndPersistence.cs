@@ -4,12 +4,12 @@ using System;
 
 /// <summary>
 /// How a fight writes its survivors back onto the world — <c>combat_actor_deploy_encounter</c>
-/// (CACTOR.C:343), called from <c>combat_arena_finalize_round</c>.
+/// (combat_actor_deploy_encounter @0x5c845), called from <c>combat_arena_finalize_round?</c>.
 /// </summary>
 /// <remarks>
 /// <b>The name in the original source is a misname: it deploys nothing.</b> It runs at the END of a
 /// fight, walking the combat actor array and writing each still-visible combatant's pose into the
-/// encounter block via <c>rgnenc_persist_actor_placed</c>. Without it a fight the party walks away
+/// encounter block via <c>rgnEnc_writeSlotObject</c>. Without it a fight the party walks away
 /// from leaves the enemies where they were before it started, not where it ended.
 ///
 /// <para><b>Position is not modelled here</b> — it is

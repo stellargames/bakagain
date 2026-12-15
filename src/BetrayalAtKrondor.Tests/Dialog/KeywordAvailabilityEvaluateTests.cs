@@ -112,7 +112,7 @@ public class KeywordAvailabilityEvaluateTests {
 
     [Fact]
     public void TheItemGatesAreResolvedAndTwoTopicsSHARETheirItem() {
-        // Ids come from the literal operands of itemtbl_partySize_by_kind, not from matching the
+        // Ids come from the literal operands of CountItemInWholeParty, not from matching the
         // symbol names: "Rations" is ambiguous in the object table (72 plain, 73 poisoned,
         // 74 spoiled, 134 "Days Rations") and only the disassembly says it is 72.
         Assert.Equal(0x48, KeywordAvailability.RationsObjectId);
@@ -133,7 +133,7 @@ public class KeywordAvailabilityEvaluateTests {
 
     [Fact]
     public void TwoFlagsAndItem_REPLACESTheGeneralRuleRatherThanNarrowingIt() {
-        // *** THE THIRD REPLACER, and it was classified as a narrower. *** ASKABOUT.C:233 reads
+        // *** THE THIRD REPLACER, and it was classified as a narrower. *** The original's EvaluateDialogCondition @0x4acc1 reads
         //   avail = flag(0x8e) && flag(0xaa) && carries(0x7c)
         // with NO `avail &&` in front, unlike the twelve that narrow. So the topic's OWN flag is not
         // consulted — and with own flag CLEAR the topic must still be offered when the three
@@ -170,7 +170,7 @@ public class KeywordAvailabilityEvaluateTests {
     [Fact]
     public void TheLastTwoGatesAskWhetherThePartyCarriesDAMAGEDARMOUR() {
         // Was "Unmodelled / stub128 query" until 2026-08-25. It is
-        // evtcond_range_d_read_handler(0x9c44) -> evtcond_pty_inv_repair_cnt(&i,&j,0); return j > 0,
+        // dialog_evaluatePartyCondition(0x9c44) -> party_surveyArmourAndOptionallyRepair(&i,&j,0); return j > 0,
         // and j counts category-4 (Armor) items with condition < 100 across the ACTIVE party.
         // Which is why an armourer has something to say about it.
         foreach (int key in new[] { 17, 103 }) {

@@ -5,7 +5,7 @@ using GameData.Resources.Combat;
 using Xunit;
 
 /// <summary>
-/// Which quarrel a shot uses, and whether it is spent — <c>combataiturn_sel_consum_qrl</c>.
+/// Which quarrel a shot uses, and whether it is spent — <c>combat_actor_pickQuarrelKind</c>.
 /// </summary>
 /// <remarks>
 /// <b>TASK-252 landed the shot and recorded this as a known gap:</b> "the quarrel is not CONSUMED on

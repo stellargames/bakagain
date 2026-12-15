@@ -76,13 +76,13 @@ public sealed class RuntimeContainer {
     /// <summary>
     /// Raised whenever <see cref="Dirty"/> is set, i.e. on every content change. The session attaches
     /// it to party packs to rebuild the owner's carried-item modifiers, which the original does in
-    /// <c>cmbinv_actor_pickup_item</c> for every item that reaches a party member (TASK-510).
+    /// <c>pickupItem</c> for every item that reaches a party member (TASK-510).
     /// </summary>
     public System.Action? ContentChanged;
 
     /// <summary>
     /// The record's placement, mutable because claiming a ground bag rewrites it in place —
-    /// <c>actorspawn_enc_location</c> stamps zone/x/y/world-item-id/chapter-band over a
+    /// <c>actor_allocEncounterSlotEvictingLru</c> stamps zone/x/y/world-item-id/chapter-band over a
     /// <see cref="SaveGameContainerType.Free"/> slot rather than allocating a new record. For
     /// every other container these keep their authored values for the record's whole life.
     /// </summary>

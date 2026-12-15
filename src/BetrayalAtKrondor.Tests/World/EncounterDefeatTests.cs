@@ -8,7 +8,7 @@ using System.Linq;
 using Xunit;
 
 /// <summary>
-/// Marking an encounter defeated — <c>rgnenc_mark_defended</c>.
+/// Marking an encounter defeated — <c>rgnEnc_roamingSlotsToPlaced</c>.
 /// </summary>
 public class EncounterDefeatTests {
     [Fact]

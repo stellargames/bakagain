@@ -59,7 +59,7 @@ public class MonsterVariantAndHeavyTurnTests {
 
     [Fact]
     public void TwoRoutinesWithNearlyTheSameNameAreVeryDifferentAttacks() {
-        // combataiact_ranged_attack vs combataiact_ranged_attack_TURN. 45-73 against 20-28, and
+        // monster_rangedPoisonAttack vs combataiact_ranged_attack_TURN. 45-73 against 20-28, and
         // different range rules - so the names cannot be relied on to tell them apart.
         MonsterTurnRoutines.RangedTurn spit = MonsterTurnRoutines.HeavyShotFor(0x29)!.Value;
         Assert.NotEqual(MonsterHeavyRangedTurn.Damage, (spit.MinDamage, spit.MaxDamage));

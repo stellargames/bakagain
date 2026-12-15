@@ -5,7 +5,7 @@ using GameData.Resources.Character;
 using Xunit;
 
 /// <summary>
-/// picklock_screen_run's shared rules. The band edges and what "mode" actually is are the two
+/// picklock_openScreenWithBestPicker's shared rules. The band edges and what "mode" actually is are the two
 /// things worth pinning.
 /// </summary>
 public class LockPickingTests {

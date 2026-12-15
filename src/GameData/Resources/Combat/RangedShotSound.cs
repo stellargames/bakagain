@@ -81,7 +81,7 @@ public static class RangedShotSound {
     /// <summary>The quarrel kind that is a magic bolt.</summary>
     /// <remarks>
     /// Kind 3 bursts into fire on the target it hits: the original adds status effect 4 and removes
-    /// it again straight after a colour-200 particle burst (CBTAITRN.C:163-172), so the effect is a
+    /// it again straight after a colour-200 particle burst (resolveRangedAttack @0x66114), so the effect is a
     /// transient around the burst, not a lasting Flamecast. The port plays the burst
     /// (<c>CombatRuntime.FlamingQuarrelBurstColour</c>) with <see cref="MagicBoltCue"/> on landing.
     /// </remarks>

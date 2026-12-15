@@ -23,7 +23,7 @@ public sealed class CombatPanelLayout {
     /// <summary>The columns in effect: the shipped ones, or a pack's, installed with the UI strings.</summary>
     public static CombatPanelLayout Current { get; set; } = new();
 
-    /// <summary>Left edge of the stats panel's labels (<c>combat_actor_draw_stats_panel</c>, x 0x4e).</summary>
+    /// <summary>Left edge of the stats panel's labels (<c>UI_show_healthStaminaSpeedStrength</c>, x 0x4e).</summary>
     public LayoutLength StatsLabelX { get; set; } = Column(0x4e);
 
     /// <summary>Left edge of the stats panel's values, x 0x85.</summary>
@@ -56,10 +56,10 @@ public sealed class CombatPanelLayout {
     /// <inheritdoc cref="MeleeSwingDamageCentreX"/>
     public LayoutLength MeleeSwingAccuracyCentreX { get; set; } = Column(0xbc - 0x17);
 
-    /// <summary>Distance from an assessment label to its number (CBENC.C, 50 original px).</summary>
+    /// <summary>Distance from an assessment label to its number (the original, 50 original px).</summary>
     public LayoutLength AssessmentValueOffsetX { get; set; } = Column(50);
 
-    /// <summary>A trap puzzle's push prompt and "Path is blocked!" (CACTOR.C:1575, :1585).</summary>
+    /// <summary>A trap puzzle's push prompt and "Path is blocked!" (UI_DisplayObjectWillBePushed @0x5e58d).</summary>
     public LayoutLength TrapPromptX { get; set; } = Column(0x50);
 
     private static LayoutLength Column(int originalX) => LayoutLength.Px(originalX * OriginalPixel.Width);

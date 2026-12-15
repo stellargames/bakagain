@@ -227,8 +227,8 @@ public static class SpellCastRoutines {
     public static bool InvitationRerollsAFleeingTargetsDestination => true;
 
     // ---------------------------------------------------------------- Flamecast
-    // combat_arena_splash_dmg_near (COMBAT.C:417), called from cspell_resolve_cast's post-effect
-    // switch, case 4 (CSPELL.C:1487).
+    // Flamecast_DamageActorsInRange (@0x5faf6), called from Cast_Spell's post-effect
+    // switch, case 4 (Cast_Spell @0x6850c).
 
     /// <summary>How far Flamecast's splash reaches from the target, in Chebyshev cells.</summary>
     /// <remarks>
@@ -272,8 +272,8 @@ public static class SpellCastRoutines {
     /// target at the reduced power. A resistant creature standing in the middle shields nobody.
     ///
     /// <para><b>This is true of LATER hops only, and the distinction is not a detail.</b> The
-    /// per-spell switch that starts the chain lives inside CSPELL.C:1370's
-    /// `cbstat_char_bitmap_3w_test(...) == 0` — "the aimed target does not resist" — so a resistant
+    /// per-spell switch that starts the chain lives inside the original's Cast_Spell @0x6850c's
+    /// `check_spell_resistance(...) == 0` — "the aimed target does not resist" — so a resistant
     /// FIRST target starts no chain at all and the cost is paid for nothing. Verified live in the
     /// original on an entry-306 rogue (TASK-541).</para>
     ///
@@ -373,7 +373,7 @@ public static class SpellCastRoutines {
 
     /// <summary>
     /// The direction a caster-to-victim grid offset names, 0-7, or -1 for the same cell —
-    /// <c>combat_actor_heading_from_dxdy</c>, whose result <c>cspell_actor_walk_steps</c> divides back
+    /// <c>CalculateDirection</c>, whose result <c>Spell_KnockbackAlongDirection</c> divides back
     /// down by 0x1000.
     /// </summary>
     /// <remarks>
@@ -502,7 +502,7 @@ public static class SpellCastRoutines {
     /// combat.
     ///
     /// <para>It is also computed on the affliction-blocked path, where the delta is zero — and
-    /// <c>combat_actor_draw_float_damage</c> (CACTOR.C:982) draws nothing for a zero value, so a
+    /// <c>drawFloatingCombatNumber</c> (@0x5d6dd) draws nothing for a zero value, so a
     /// refused heal, or one at the 80% ceiling, shows no number at all. The port stores it in
     /// <c>Combatant.DamageFloat</c> (CombatRuntime.ApplyPoolHeal); a negative value floats as its
     /// magnitude in pens <c>0xEF - frames</c>, for the same 8 frames as damage.</para>
@@ -601,7 +601,7 @@ public static class SpellCastRoutines {
     /// Whether the storm goes round again: <b>somebody is still eligible, and the caster is not spent</b>.
     /// </summary>
     /// <remarks>
-    /// The test sits at the top of each round (CSPELL.C:941), so a round in progress always finishes,
+    /// The test sits at the top of each round (Cast_Mad_Gods_Rage @0x67acc), so a round in progress always finishes,
     /// and the caster keeps paying for every strike in it even after the pool has run dry. "Spent" is
     /// <c>combat_actor_stat_percent(caster, 1)</c>: health plus stamina as an integer percentage of both
     /// maxima. A caster with points left but under one percent has already stopped.

@@ -85,7 +85,7 @@ public class SpellRecordLayoutTests {
             .Where(kv => kv.Value.TargetingType == 5).Select(kv => kv.Key).OrderBy(i => i).ToList();
 
         // nEffect_kind == 5 — what the original's combat renderer switches on for the actor's
-        // wireframe box (combat_actor_rndr_stat_vfx_pre, CACTOR.C:909).
+        // wireframe box (combat_actor_rndr_stat_vfx_pre?, @0x5d5ad).
         List<int> effectKindFive = spells.Spells
             .Where(kv => kv.Value.AnimationEffectType == 5).Select(kv => kv.Key).OrderBy(i => i)
             .ToList();

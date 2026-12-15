@@ -4,7 +4,7 @@ using GameData.Resources.Object;
 
 /// <summary>
 /// Putting an item into a container that did not come from another container — what a dialog does
-/// when it hands the party something (<c>cmbinv_actor_acquire_item</c>).
+/// when it hands the party something (<c>acquireItemIntoParty</c>).
 ///
 /// <para><see cref="InventoryTransfer"/> deliberately only moves between containers, because every
 /// other path in the game is a move. This is the one that creates.</para>
@@ -19,8 +19,8 @@ public static class InventoryAcquire {
     /// </returns>
     /// <param name="sharedKeys">
     /// The party's one shared keys inventory. A KEY never reaches the member's pack:
-    /// <c>cmbinv_actor_acquire_item</c> (CMBINV.C:1008) opens with
-    /// <c>if (rec-&gt;wCategory == 7) { cmbinv_actor_pickup_item(...); return 1; }</c>, before the
+    /// <c>acquireItemIntoParty</c> (@0x55d15) opens with
+    /// <c>if (rec-&gt;wCategory == 7) { pickupItem(...); return 1; }</c>, before the
     /// space test. Null disables the diversion, which is what a save with no such container gets.
     ///
     /// <para><b>This is not cosmetic.</b> The picklock screen builds its working set from the ring,
@@ -36,7 +36,7 @@ public static class InventoryAcquire {
     /// The rest of the active party in roster order with their own conditions, and the ground pile
     /// LAST with a null for conditions.
     /// <b>The original does not give up when the named member is full.</b>
-    /// <c>cmbinv_actor_acquire_item</c> (CMBINV.C:1022) falls out of the space test into a loop over
+    /// <c>acquireItemIntoParty</c> (@0x55d15) falls out of the space test into a loop over
     /// <c>g_gameState.activeParty</c> and then a single attempt at <c>g_gameState.ground_pile</c>,
     /// returning 0 only when none of them had room. Passing nothing keeps the old single-container
     /// behaviour, which is what a caller with no party to hand should get.
@@ -100,15 +100,15 @@ public static class InventoryAcquire {
     }
 
     /// <summary>
-    /// Being handed food while starving eats one immediately — CMBINV.C:1015-1019, and the same
-    /// rule on every other way food reaches a member: a give or take (CMBINV.C:799-805), Share
-    /// (CMBINV.C:858-861) and a purchase (SHOP.C:165-169).
+    /// Being handed food while starving eats one immediately — the original's acquireItemIntoParty @0x55d15, and the same
+    /// rule on every other way food reaches a member: a give or take (transferItem @0x5555e), Share
+    /// (distributeStackToParty @0x5579e) and a purchase (BuyItem @0x5b6d2).
     /// </summary>
     /// <remarks>
     /// <b>This is the only recovery from Starving the game offers you in the field.</b> The original
     /// tests <c>rec-&gt;wCategory == 0x17</c> — category 23, <see cref="ObjectType.Food"/> — and then
     /// <c>abActorStatusRanks[partySlot][5]</c>, which is the <see cref="ActorCondition.Starving"/>
-    /// rank, before calling <c>gstate_member_consume_rations(partySlot, 1)</c>. Measured in the
+    /// rank, before calling <c>party_memberEatOrStarve(partySlot, 1)</c>. Measured in the
     /// Krondor sewers on 2026-09-10: with all three members at Starving 5, resting and camping heal
     /// nothing — which is faithful — so a party that runs out of food has no way back without this.
     ///

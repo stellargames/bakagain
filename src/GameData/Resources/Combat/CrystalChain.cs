@@ -1,8 +1,8 @@
 namespace GameData.Resources.Combat;
 
 /// <summary>
-/// What holds a trap puzzle's crystals together, and what breaks them — <c>CMBTGRID.C</c>'s
-/// <c>combatgrid_push_back_actor</c> and the probes it leans on.
+/// What holds a trap puzzle's crystals together, and what breaks them — the original game's
+/// <c>crystalChain_collapseRun</c> and the probes it leans on.
 ///
 /// <para><b>A crystal survives by having a neighbour.</b> After a push, any crystal with no
 /// continuing run beside it is destroyed. That is the puzzle: you are not pushing crystals to a
@@ -95,7 +95,7 @@ public static class CrystalChain {
     ///
     /// <para><b>CORRECTED — the wildcard arm was INVERTED, and a test defended it.</b> It read
     /// <c>!IsCrystalElement(...)</c>, documented as "anything that is not a crystal".
-    /// <c>combatgrid_tile_walkable_kind</c> computes
+    /// <c>checkTrapCrystalAtCell</c> computes
     /// <c>!(cmbt &amp;&amp; paged_id != 7 &amp;&amp; paged_id != 8)</c>, which is true for an empty
     /// tile OR one holding element 7 or 8 — so a crystal PASSES and a foreign element FAILS, the
     /// other way round. The named constant exists so the next reader does not have to re-derive a
@@ -119,10 +119,10 @@ public static class CrystalChain {
     /// by the same routine.</b>
     /// </summary>
     /// <remarks>
-    /// <c>combatgrid_tile_walkable_kind</c> serves both, chosen by its <c>kind</c> argument, and
+    /// <c>checkTrapCrystalAtCell</c> serves both, chosen by its <c>kind</c> argument, and
     /// <b>nothing in the crystal-push path ever passes the wildcard</b>: the push probes with the
     /// pushed element's own <c>paged_id</c>. The wildcard's only callers are the combat cursor
-    /// (COMBAT.C:2221) and the AI's step check (CMBTAI.C:70) — so it means "can I move here", not
+    /// (combat_arena_disp_spell_action @0x62360) and the AI's step check (adjustStepForTrapCrystals @0x64b5a) — so it means "can I move here", not
     /// "does the run continue here".
     ///
     /// <para>The answer is consistent with <see cref="SummonPlacement.Accepts"/>: crystal ground is
@@ -184,7 +184,7 @@ public static class CrystalChain {
     /// then and no longer matches the kind, so it cannot pick itself twice.</para>
     ///
     /// <para><b>AND THE SHIPPED GAME NEVER REACHES IT.</b> Established 2026-09-01 by reading the
-    /// binary, not canassa. <c>crystalChain_wreckOneNeighbour</c> @0x2f0e2 has exactly one caller,
+    /// binary. <c>crystalChain_wreckOneNeighbour</c> @0x2f0e2 has exactly one caller,
     /// inside <c>crystalChain_collapseRun</c>'s <c>dx == 0 &amp;&amp; dy == 0</c> arm — and
     /// <c>grid_findRunAxis</c> @0x2ec96 cannot return (0,0). Its two accept paths take the deltas
     /// from a scan that skips the (0,0) offset and its two fallbacks write (1,0) or (0,1); those

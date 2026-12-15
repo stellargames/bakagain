@@ -100,8 +100,8 @@ public class SaveGameStateData {
     /// <b>Not a movement setting.</b> It is a CHANGE DETECTOR, and it is easy to mistake for
     /// <see cref="Config.Preferences.StepSize"/>, which is the actual preference. On a region or
     /// chapter transition the game compares the live step speed against this saved copy
-    /// (<c>worldmove_rgn_chap_trans_apply</c>) and, <b>only if the live value has INCREASED</b>,
-    /// resets the step tick, resolves a pending step, and calls <c>rgnenc_reset_and_save</c> —
+    /// (<c>worldMove_applyRegionChapterTransition</c>) and, <b>only if the live value has INCREASED</b>,
+    /// resets the step tick, resolves a pending step, and calls <c>rgnEnc_roamingSlotsToUnplaced</c> —
     /// which puts defeated encounter groups back on the field.
     ///
     /// <para>So a port that writes a stale or zero value here does not merely lose a setting: the
@@ -116,7 +116,7 @@ public class SaveGameStateData {
     /// </summary>
     /// <remarks>
     /// Same shape as <see cref="LastSeenStepSpeed"/> and compared in the same routine; an increase
-    /// re-aligns the player's heading to the grid (<c>worldmove_plr_hdg_align_grid</c>) rather than
+    /// re-aligns the player's heading to the grid (<c>worldMove_alignHeadingToGrid</c>) rather than
     /// resetting encounters.
     /// </remarks>
     public short LastSeenGridStride { get; }
@@ -175,7 +175,7 @@ public class SaveGameStateData {
 
     public int? TryGetGlobalValue(int key) {
         // Through the writer's own layout: the block's last byte has room for 8500-8503, but the
-        // original reads those through evtcond_range_d_read_handler (GSTATE.C:40, :112), not the bitmap.
+        // original reads those through dialog_evaluatePartyCondition (GetGlobalValue @0x42250), not the bitmap.
         if (GameState.GlobalFlagLayout.TryLowPosition(key, out int index, out int bit)
             && index < GlobalFlags.Length) {
             return (GlobalFlags[index] >> bit) & 1;
@@ -189,7 +189,7 @@ public class SaveGameStateData {
             return extendedFlagValue;
         }
 
-        // A flag id no bit holds reads 0, as the original's fallback does (EVTCOND.C:80), not "unknown".
+        // A flag id no bit holds reads 0, as the original's fallback does (dialog_evaluatePartyCondition @0x40b39), not "unknown".
         if (GameState.GlobalFlagLayout.KeepsNoBit(key)) {
             return 0;
         }

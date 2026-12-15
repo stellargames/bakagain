@@ -14,7 +14,7 @@ public class GraveDiggingTests {
     /// </summary>
     /// <remarks>
     /// The push at <c>handle_Grave</c> +0x14B assembles as <c>6A 53</c>: a <c>push byte</c> of
-    /// <c>0x53</c>. IDA renders that through an enum member named <c>Shovel</c>, so the listing reads
+    /// <c>0x53</c>. our listing shows that as an enum member named <c>Shovel</c>, so the listing reads
     /// correctly whichever number is written down here — which is exactly how the wrong one survived.
     /// Object 83 in the shipped OBJINFO.DAT is named "Shovel"; object 30 is "Light Crossbow".
     /// </remarks>

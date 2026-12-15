@@ -3,7 +3,7 @@ namespace GameData.Resources.Combat;
 using System.Collections.Generic;
 
 /// <summary>
-/// Which cue a melee swing plays — <c>combat_arena_resolve_melee_swing</c> (canassa COMBAT.C:596).
+/// Which cue a melee swing plays — <c>resolveThrustAttack</c> (@0x5ff37).
 /// </summary>
 /// <remarks>
 /// <b>The cues encode the weapon's MATERIAL, not the attack.</b> The branch everything falls through

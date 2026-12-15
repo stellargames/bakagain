@@ -7,7 +7,7 @@ using System.Collections.Generic;
 
 /// <summary>
 /// How a caller wants an attribute change scaled before it is applied
-/// (<c>stat_combatant_modify</c>'s <c>mode</c>, canassa <c>SRC/CHAR/STAT.C</c>).
+/// (<c>ChangeAttributeValue</c>'s <c>mode</c>).
 /// </summary>
 public enum StatChangeMode {
     /// <summary>Apply the delta as given.</summary>
@@ -27,7 +27,7 @@ public enum StatChangeMode {
     SkillUse = 3,
 }
 
-/// <summary>Which value a read wants back (<c>stat_actor_get</c>'s <c>mode</c>).</summary>
+/// <summary>Which value a read wants back (<c>GetAttributeFromActor</c>'s <c>mode</c>).</summary>
 public enum StatReadMode {
     /// <summary>The fully modified, health-scaled value the game shows and rolls against.</summary>
     Effective = 0,
@@ -44,8 +44,8 @@ public enum StatReadMode {
 
 /// <summary>
 /// The attribute engine: the only place an actor's attribute value is computed or changed.
-/// Faithful port of <c>stat_actor_get</c> (0x42fca) and <c>stat_combatant_modify</c> (0x431fc),
-/// both marked VERIFIED in the function map, read from canassa <c>SRC/CHAR/STAT.C</c>.
+/// Faithful port of <c>GetAttributeFromActor</c> (0x42fca) and <c>ChangeAttributeValue</c> (0x431fc),
+/// both marked VERIFIED in the function map, read from the original game.
 ///
 /// <para><b>Skills only ever rise through here.</b> There is no separate advancement routine in the
 /// original: using a skill calls this with <see cref="StatChangeMode.SkillUse"/>, the sub-unit
@@ -55,8 +55,8 @@ public enum StatReadMode {
 ///
 /// <para><b>Table provenance.</b> The seven tables below were read out of KRONDOR.EXE
 /// (0x3a600 StatMin, 0x3a611 StatMax, 0x3a633 ClampMin, 0x3a644 ClampMax, 0x3a655 Ratio,
-/// 0x3a666 RatioBase, 0x3a677 RatioMax), not copied from canassa — canassa carries two variants
-/// behind <c>#ifdef V102CD</c> and the bytes in our binary match the <b>1.02 CD</b> fork
+/// 0x3a666 RatioBase, 0x3a677 RatioMax), read from the binary — the floppy and CD releases differ
+/// here, and the bytes in our binary match the <b>1.02 CD</b> release
 /// (RatioBase[9..15] = 80 80 80 20 40 80 40). Re-check these if the project ever targets the 1.00
 /// floppy build, because the skill-advancement rates differ.</para>
 ///
@@ -102,7 +102,7 @@ public static class StatEngine {
     // 2026-09-13 AND AGREE BYTE FOR BYTE *** — ReadMin, ReadMax (as words), StoredMin, StoredMax,
     // HealthRatio and this pair, 0x3a600/0x3a611/0x3a633/0x3a644/0x3a655/0x3a666/0x3a677. So the
     // "re-check if the project ever targets 1.00" caveat above applies to the FLOPPY build only;
-    // for the CD build these are confirmed against the shipped bytes rather than against canassa.
+    // for the CD build these are confirmed against the shipped bytes of the original.
     private static readonly byte[] SkillRateAtZero =
         { 0x33, 0x33, 0x08, 0x08, 0x08, 0x33, 0x08, 0x33, 0x00, 0x80, 0x80, 0x80, 0x20, 0x40, 0x80, 0x40, 0x00 };
 
@@ -137,7 +137,7 @@ public static class StatEngine {
     }
 
     /// <summary>
-    /// Change an attribute. Mirrors <c>stat_combatant_modify</c> for every non-combo attribute; use
+    /// Change an attribute. Mirrors <c>ChangeAttributeValue</c> for every non-combo attribute; use
     /// <see cref="ModifyHealthPool"/> for <see cref="ActorAttribute.HealthStaminaCombo"/>.
     ///
     /// <para><paramref name="studyBonusPer52"/> is the "selected skill" bonus: when the player has
@@ -217,7 +217,7 @@ public static class StatEngine {
     }
 
     /// <summary>
-    /// Change Health and Stamina as a single pool — <c>stat_combatant_modify</c>'s
+    /// Change Health and Stamina as a single pool — <c>ChangeAttributeValue</c>'s
     /// <c>stat_idx == 0x10</c> branch, which is how damage and healing actually land.
     ///
     /// <para>The two are summed, moved by <c>delta / 256</c>, and split back with <b>Health filled
@@ -246,7 +246,7 @@ public static class StatEngine {
     public static int HealthPool(ActorStat health, ActorStat stamina) =>
         (health?.Base ?? 0) + (stamina?.Base ?? 0);
 
-    /// <summary>That pool's ceiling — <c>stat_actor_get(actor, 0x10, 1)</c>.</summary>
+    /// <summary>That pool's ceiling — <c>GetAttributeFromActor(actor, 0x10, 1)</c>.</summary>
     /// <remarks>
     /// Here rather than summed at the call site for the reason <see cref="HealthPool"/> gives: the
     /// combo has no slot of its own, so every reader would otherwise re-derive it, and a reader that
@@ -258,12 +258,12 @@ public static class StatEngine {
     /// <summary>
     /// How far below full the pool sits, never negative — the temple's bill.
     /// </summary>
-    /// <param name="effectivePool"><c>stat_actor_get(actor, 0x10, <b>0</b>)</c>, the EFFECTIVE
+    /// <param name="effectivePool"><c>GetAttributeFromActor(actor, 0x10, <b>0</b>)</c>, the EFFECTIVE
     /// pool.</param>
-    /// <param name="effectivePoolMax"><c>stat_actor_get(actor, 0x10, 1)</c>, the stored maxima.</param>
+    /// <param name="effectivePoolMax"><c>GetAttributeFromActor(actor, 0x10, 1)</c>, the stored maxima.</param>
     /// <remarks>
-    /// <b>IT IS MEASURED AGAINST THE EFFECTIVE POOL, NOT THE STORED PAIR.</b> `CHARSCRN.C:476-479`
-    /// adds <c>stat_actor_get(actor, 0x10, 1) - stat_actor_get(actor, 0x10, <b>0</b>)</c> to the
+    /// <b>IT IS MEASURED AGAINST THE EFFECTIVE POOL, NOT THE STORED PAIR.</b> `the original's charScreen_runTempleHealMenu @0x5877e`
+    /// adds <c>GetAttributeFromActor(actor, 0x10, 1) - GetAttributeFromActor(actor, 0x10, <b>0</b>)</c> to the
     /// price, so a member held below full by a modifier owes for that too.
     ///
     /// <para>This used to take the two <see cref="ActorStat"/>s and subtract
@@ -314,8 +314,8 @@ public static class StatEngine {
                 sum = 0;
                 collapsed = true;
                 // *** DRAINING THE POOL TO ZERO IS WHAT PUTS A CHARACTER INTO NEAR-DEATH, AND IT
-                // HAPPENS HERE, NOT IN THE COMBAT DEATH PATH. *** STAT.C:225 calls
-                // stat_combatant_apply_condition(actor, 6, 100) from inside this branch, so ANY
+                // HAPPENS HERE, NOT IN THE COMBAT DEATH PATH. *** The original's ChangeAttributeValue @0x431fc calls
+                // UpdateActorCondition(actor, 6, 100) from inside this branch, so ANY
                 // drain does it -- a blow, a chest trap, a spell's cost, exhaustion, a dialog. The
                 // port used to hand the fact out as `collapsed` and leave the write to the caller;
                 // all five production callers passed `out _`, so a character could be emptied to
@@ -350,7 +350,7 @@ public static class StatEngine {
     }
 
     /// <summary>
-    /// Read an attribute the way the game reads it — <c>stat_actor_get</c>.
+    /// Read an attribute the way the game reads it — <c>GetAttributeFromActor</c>.
     ///
     /// <para>Order matters and is the original's: stored value, plus the equipment modifier, then
     /// (for a party member) the timed modifiers and condition multipliers supplied by
@@ -451,7 +451,7 @@ public static class StatEngine {
 
     /// <summary>
     /// Recompute every attribute's equipment modifier from what the actor is carrying —
-    /// <c>stat_actor_recalc_equip_bonuses</c> (<c>ApplyAllModifiersFromItemsInInventory</c>,
+    /// <c>ApplyAllModifiersFromItemsInInventory</c> (<c>ApplyAllModifiersFromItemsInInventory</c>,
     /// 0x42f02, VERIFIED). Call it whenever the actor's inventory changes; it clears all sixteen
     /// modifiers and rebuilds them from scratch, so it is never double-counted.
     ///

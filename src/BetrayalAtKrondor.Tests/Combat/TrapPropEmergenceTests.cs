@@ -38,7 +38,7 @@ public class TrapPropEmergenceTests {
         Assert.True(TrapPropEmergence.PlaysFor(Puzzle().Grid));
 
         // The same encounter without its exit is an ordinary fight, and ordinary fights do not
-        // play this. The original asks exactly this question (combatgrid_any_terrain_6).
+        // play this. The original asks exactly this question (CombatGridHasExit).
         TrapPuzzle noExit = TrapPuzzleBuilder.Build(new List<(int, int, int)> { (7, 0, 1) });
         Assert.False(TrapPropEmergence.PlaysFor(noExit.Grid));
     }
@@ -62,8 +62,8 @@ public class TrapPropEmergenceTests {
 
     /// <summary>
     /// A rising cannon keeps its facing: the original draws a rising prop through
-    /// combat_arena_anim_tbl_lookup_2d, the saved kind, not the cell's rising kind (CACTOR.C:1283-1286),
-    /// and the facing is a function of that kind (:1229-1240). The port read the live terrain, so a
+    /// combat_arena_anim_tbl_lookup_2d, the saved kind, not the cell's rising kind (combat_actor_grid_rndr_tile_feat? @0x5dc7a),
+    /// and the facing is a function of that kind. The port read the live terrain, so a
     /// trap's cannons all pointed north until the next redraw (TASK-1120).
     /// </summary>
     [Fact]
@@ -79,7 +79,7 @@ public class TrapPropEmergenceTests {
 
     [Fact]
     public void APropThatHasRisenGetsItsGroundBackAtOnce_NotWhenTheLastOneHas() {
-        // COMBAT.C:756-772: every frame, each prop tile no longer reading 9 gets its backup terrain
+        // The original's combat_arena_burn_terr_cutsc? @0x601fd: every frame, each prop tile no longer reading 9 gets its backup terrain
         // back. The short roll's cannon at (2,2) is up and facing north while (6,2) still rises.
         TrapPuzzle puzzle = Puzzle();
         var emergence = new TrapPropEmergence();
@@ -166,7 +166,7 @@ public class TrapPropEmergenceTests {
 
     [Fact]
     public void OnlyPropsRise() {
-        // The original's predicate is named combatgrid_is_combatant_type and selects props; the set
+        // The original's predicate is named IsValidTrapElementType and selects props; the set
         // is what carries over, not the word.
         Assert.True(TrapPropEmergence.Rises((int)TrapElementType.RedCrystal));
         Assert.True(TrapPropEmergence.Rises((int)TrapElementType.GreenCrystal));

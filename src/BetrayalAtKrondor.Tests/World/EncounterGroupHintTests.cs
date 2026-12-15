@@ -5,8 +5,8 @@ using Xunit;
 using static GameData.Resources.World.EncounterGroupHint;
 
 /// <summary>
-/// Clicking a live encounter group in the world — <c>wcursor_encounter_hint</c>
-/// (canassa INPUT/WCURSOR.C:1332-1370), TASK-795.
+/// Clicking a live encounter group in the world — <c>handle_Enemy</c>
+/// (handle_Enemy @0x78a1d), TASK-795.
 /// </summary>
 public class EncounterGroupHintTests {
     private const uint Now = 100_000;

@@ -1,6 +1,6 @@
 namespace GameData.Resources.Data;
 
-// One DEF_DIAL.DAT payload entry. IDA's `def_dial` struct is 7 bytes;
+// One DEF_DIAL.DAT payload entry. the original's `def_dial` struct is 7 bytes;
 // the on-disk payload is 8 bytes (the 8th byte is always 0 in shipping
 // data — included here for round-trip completeness).
 //
@@ -19,5 +19,5 @@ public class DefDialEntry {
     public byte Field1 { get; set; }    // offset 1 — unread by engine (editor metadata)
     public uint DialogId { get; set; }  // offset 2 — passed to dialog_Show with talkType=1
     public byte Field6 { get; set; }    // offset 6 — unread by engine (editor metadata)
-    public byte Pad7 { get; set; }      // offset 7 — always 0 in shipping data; not modeled by IDA's struct
+    public byte Pad7 { get; set; }      // offset 7 — always 0 in shipping data; not modeled by the original's struct
 }

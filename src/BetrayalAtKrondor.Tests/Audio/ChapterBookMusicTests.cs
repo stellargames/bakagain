@@ -4,7 +4,7 @@ using GameData.Resources.Audio;
 using Xunit;
 
 /// <summary>
-/// The track a chapter's intro book opens with — <c>gmain_play_chapter_intro</c> (GMAIN.C:292).
+/// The track a chapter's intro book opens with — <c>playChapterBook</c> (@0x20d21).
 /// </summary>
 /// <remarks>
 /// <b>Not the same table or the same key as <c>ForBookPage</c>.</b> That one is the two pages in the

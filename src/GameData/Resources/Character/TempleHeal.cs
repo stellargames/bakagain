@@ -1,8 +1,8 @@
 namespace GameData.Resources.Character;
 
 /// <summary>
-/// What a temple charges to cure a character — <c>charscreen_temple_heal_price</c>
-/// (<c>SRC/CHAR/CHARSCRN.C</c>).
+/// What a temple charges to cure a character — <c>charScreen_templeHealPrice</c>
+///.
 ///
 /// <para>The price is built from the afflictions the character is actually carrying: each one
 /// charged contributes its rank at its own rate plus a flat fee, and the total is then scaled by

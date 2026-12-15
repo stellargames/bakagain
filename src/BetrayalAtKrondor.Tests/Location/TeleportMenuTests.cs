@@ -199,7 +199,7 @@ public class TeleportMenuTests {
 
     [Fact]
     public void TheMapIsAWindowOntoC42ShiftedTwentySixRightAndFourDown() {
-        // MODALSCR.C:204-207: rows 10..169 of C42.SCX, columns 100..271, pasted at x 126, y+4. The
+        // The original's UI_teleportation @0x4ee7e: rows 10..169 of C42.SCX, columns 100..271, pasted at x 126, y+4. The
         // pins are in SCREEN space, so showing C42 at 0,0 put every pin 26 px east of its temple.
         Assert.Equal("C42.SCX", TeleportMenu.MapPicture);
         Assert.Equal("DIALOG.SCX", TeleportMenu.Backdrop);
@@ -223,7 +223,7 @@ public class TeleportMenuTests {
     [InlineData(300, 176, 0x0f)]
     [InlineData(300, 100, -1)]     // outside every rect
     public void TheFrameIsTheOriginalsFourRectsAndItsLine(int x, int y, int pen) {
-        // MODALSCR.C:196-206, outlines only (fill disabled), drawn in order; pens sampled off the
+        // The original's UI_teleportation @0x4ee7e, outlines only (fill disabled), drawn in order; pens sampled off the
         // original's screen match (left/bottom light, top/right dark).
         int[,] frame = TeleportMenu.FramePens();
         (int left, int top) = TeleportMenu.FrameOrigin;

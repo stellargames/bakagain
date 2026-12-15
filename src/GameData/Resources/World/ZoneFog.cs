@@ -2,7 +2,7 @@ namespace GameData.Resources.World;
 
 /// <summary>
 /// Where a zone's distance haze starts and where it is full, in BaK units: the range the original's
-/// sprite fog remap covers (<c>worldrender_sprite_billboard</c>, WORLDRND.C:238-247). The port uses it
+/// sprite fog remap covers (<c>renderSprite2</c>, @0x23031). The port uses it
 /// for Unity fog rather than reproducing the per-pen remap (TASK-434, JvE 2026-09-12: Unity standards,
 /// not pixel-perfect).
 /// </summary>

@@ -69,8 +69,8 @@ public class RangedExchangeTests {
     [Fact]
     public void THEWEAPONChangesTheShootersAccuracy_notWhatTheyAreWEARING() {
         // *** CORRECTED 2026-08-31. *** This asserted `armourModifier: -3` — a negative,
-        // armour-derived PENALTY — from the helper's name, combataiturn_armor_eff_stat. The body
-        // has no armour in it: cbstat_find_intact_equip_cat(actor, 2) is the CROSSBOW, and the
+        // armour-derived PENALTY — from the helper's name, getCrossbowAccuracyBonus. The body
+        // has no armour in it: getObjectInfoFromActor(actor, 2) is the CROSSBOW, and the
         // return is that bow's accuracy scaled by its condition. It is a bonus, and it applies to
         // every shooter holding one.
         //

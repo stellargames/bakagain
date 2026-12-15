@@ -4,10 +4,10 @@ using System.Collections.Generic;
 
 /// <summary>
 /// The six AI turn entry points and the target filter each one asks for —
-/// <c>combat_ai_turn_kind6</c> and its five <c>combat_ai_turn_packet_*</c> siblings
-/// (canassa CBTAI.C:259-300).
+/// <c>monster_castSpell_targetMode0</c> and its five <c>combat_ai_turn_packet_*</c> siblings
+/// (monster_castSpell_targetMode0 @0x65cb9).
 ///
-/// <para>Each is a one-line wrapper around <c>combat_ai_execute_turn(actor, 6, N)</c>. That makes
+/// <para>Each is a one-line wrapper around <c>monster_castSpellAtSelectedTarget(actor, 6, N)</c>. That makes
 /// two things concrete which were previously guesses.</para>
 /// </summary>
 public static class AiTurnPackets {
@@ -15,8 +15,8 @@ public static class AiTurnPackets {
     /// <b>THIS WRAPPER FAMILY's target search radius — not the AI's.</b>
     /// </summary>
     /// <remarks>
-    /// Every one of the six <c>combat_ai_execute_turn</c> wrappers passes 6 as
-    /// <c>combatenc_ai_pick_target_by_role</c>'s <c>max_distance</c>, and this is that value.
+    /// Every one of the six <c>monster_castSpellAtSelectedTarget</c> wrappers passes 6 as
+    /// <c>combat_selectTargetByMode</c>'s <c>max_distance</c>, and this is that value.
     ///
     /// <para><b>It was documented here as "the AI's target search radius is a constant 6", which is
     /// true of these six wrappers and of nothing else.</b> Two other families were named later and
@@ -41,12 +41,12 @@ public static class AiTurnPackets {
     /// just died; that filter must be reached some other way, if at all.
     /// </remarks>
     public static readonly IReadOnlyList<TargetRole> RoleByPacket = new[] {
-        TargetRole.Anyone,               // combat_ai_turn_kind6          -> 0
-        TargetRole.Spellcaster,          // combat_ai_turn_packet_10006   -> 1
-        TargetRole.Wounded,              // combat_ai_turn_packet_20006   -> 2
-        TargetRole.MissileCapable,       // combat_ai_turn_packet_30006   -> 3
-        TargetRole.Engaged,              // combat_ai_turn_packet_40006   -> 4
-        TargetRole.TargetingTheLeader,   // combat_ai_turn_packet_50006   -> 5
+        TargetRole.Anyone,               // monster_castSpell_targetMode0          -> 0
+        TargetRole.Spellcaster,          // monster_castSpell_targetMode1   -> 1
+        TargetRole.Wounded,              // monster_castSpell_targetMode2   -> 2
+        TargetRole.MissileCapable,       // monster_castSpell_targetMode3   -> 3
+        TargetRole.Engaged,              // monster_castSpell_targetMode4   -> 4
+        TargetRole.TargetingTheLeader,   // monster_castSpell_targetMode5   -> 5
     };
 
     /// <summary>How many distinct turn packets exist.</summary>

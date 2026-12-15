@@ -1,8 +1,8 @@
 namespace GameData.Resources.World;
 
 /// <summary>
-/// Placing a zone's roaming encounter actors — <c>rgnenc_load_encounter_actors</c>
-/// (<c>SRC/GAME/ENC/RGNENC.C</c>), the spawn the rest of RGNENC animates.
+/// Placing a zone's roaming encounter actors — <c>placeEncounterActors</c>
+/// (@0x75359), the spawn the rest of the encounter code animates.
 /// </summary>
 /// <remarks>
 /// <b>The actor's KIND and its saved STATE are the same field.</b> Everything reads the high byte of
@@ -22,10 +22,10 @@ public static class EncounterActorSpawn {
     public const int Roaming = 0x300;
 
     /// <summary>A BODY: what a fight leaves on the map. Misnamed; kept for its ~70 references.</summary>
-    /// <remarks>The original writes 0x400 only for the dead (<c>rgnenc_mark_defended</c> RGNENC.C:496-498,
-    /// <c>combat_actor_deploy_encounter</c> via <c>rgnenc_persist_actor_placed</c> :427) and draws it with the
-    /// static four-direction pose (:642-660). A living actor is never placed as 0x400: a pending one
-    /// becomes <see cref="Roaming"/> (:244-251). TASK-534.</remarks>
+    /// <remarks>The original writes 0x400 only for the dead (<c>rgnEnc_roamingSlotsToPlaced</c> @0x75c1b,
+    /// <c>combat_actor_deploy_encounter</c> via <c>rgnEnc_writeSlotObject</c>) and draws it with the
+    /// static four-direction pose. A living actor is never placed as 0x400: a pending one
+    /// becomes <see cref="Roaming"/>. TASK-534.</remarks>
     public const int Standing = 0x400;
 
     /// <summary>The kind carried by a state word.</summary>
@@ -70,7 +70,7 @@ public static class EncounterActorSpawn {
     /// </summary>
     /// <param name="standingOnly">
     /// The record's flag bit 0. When set, <b>only this record's BODIES appear</b> (kind 4,
-    /// <c>if (uKind == 4 || nFlags == 0)</c>, RGNENC.C:242) — its living actors are never drawn on the map.
+    /// <c>if (uKind == 4 || nFlags == 0)</c>, the original's placeEncounterActors @0x75359) — its living actors are never drawn on the map.
     ///
     /// <para><b>It is the same bit as <see cref="Data.DefCombEntry.Avoidable"/>.</b> The placement
     /// loop reads <c>type1_rec.flags &amp; 1</c>, and that word sits at <c>0x3A + 0x153 = 0x18D</c> —

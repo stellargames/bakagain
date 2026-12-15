@@ -2,7 +2,7 @@ namespace GameData.Resources.Inventory;
 
 /// <summary>
 /// When a press on an inventory item becomes a DRAG, and what the screen does when it does —
-/// <c>invui_handle_item_drag</c> (INVENTOR.C:609).
+/// <c>invui_handleItemDrag</c> (@0x57063).
 /// </summary>
 /// <remarks>
 /// <b>These were on TASK-30's "still guessed, wants a side-by-side capture" list.</b> They are not
@@ -72,7 +72,7 @@ public static class InventoryDragGesture {
     /// The dragged item follows the cursor at its own size, CENTRED on the hotspot.
     /// </summary>
     /// <remarks>
-    /// <c>invui_cur_spr_paint_ctrd(invui_item_sprite_select(item_ptr), 0)</c> — the item's own
+    /// <c>invUi_paintSpriteAtCursor(getIconImageData(item_ptr), 0)</c> — the item's own
     /// sprite, no scale argument, centred. So "ghost sizing" is not a choice: it is the icon at 1:1
     /// with its centre under the pointer.
     /// <para><b>Deliberately callerless.</b> InventoryMenu.PositionGhost centres the icon-sized ghost on the pointer.</para>
@@ -93,7 +93,7 @@ public static class InventoryDragGesture {
     ///
     /// <para><b>CORRECTION to an earlier reading of mine.</b> I first recorded this outline as a pen
     /// that CYCLES, from <c>(m &gt; 3) ? ('q' - m) : (m + 'k')</c>. Those lines are real but belong
-    /// to <c>invui_portr_panel_fill_pulsing</c> and <c>invui_portrait_panel_draw</c> — the PORTRAIT
+    /// to <c>invui_pulseEquipPanelBorder</c> and <c>invUi_drawPortraitPanel</c> — the PORTRAIT
     /// panel, which does pulse while a drag hovers it. The item cell's own highlight does not: 0x8b
     /// is a constant. Two highlights, two rules, and the pen-cycling lines are nowhere near the
     /// cell-drawing loop.</para>

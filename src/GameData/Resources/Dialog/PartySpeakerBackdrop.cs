@@ -1,7 +1,7 @@
 namespace GameData.Resources.Dialog;
 
 /// <summary>
-/// What a party member's portrait is drawn on inside a location — DIALOG.C:978-987.
+/// What a party member's portrait is drawn on inside a location — the original's ExecuteDialog @0x494bb.
 /// </summary>
 /// <remarks>
 /// In a location (<c>g_dialog_in_scene</c>) a speaker from the character pool gets the scene
@@ -15,7 +15,7 @@ public static class PartySpeakerBackdrop {
     /// <summary>The script's image and palette slot holding the backdrop.</summary>
     public const int Slot = 5;
 
-    /// <summary><c>CHARACTER_POOL_SIZE</c>: speaker ids 1..6 are the party (GMAIN.H:7).</summary>
+    /// <summary><c>CHARACTER_POOL_SIZE</c>: speaker ids 1..6 are the party.</summary>
     public const int CharacterPoolSize = 6;
 
     /// <summary>Whether this speaker is drawn on the backdrop (<c>wSpeaker_id &lt;= CHARACTER_POOL_SIZE</c>).</summary>

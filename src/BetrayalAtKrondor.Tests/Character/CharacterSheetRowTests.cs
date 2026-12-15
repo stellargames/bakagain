@@ -5,7 +5,7 @@ using GameData.Resources.Character;
 using Xunit;
 
 /// <summary>
-/// A rating row on the character sheet (<c>charscreen_draw_sheet_stat_row</c> @0x57dec).
+/// A rating row on the character sheet (<c>UI_show_attribute</c> @0x57dec).
 /// </summary>
 [Collection(BetrayalAtKrondor.Tests.Text.UiStringsCollection.Name)]
 public class CharacterSheetRowTests {
@@ -159,7 +159,7 @@ public class CharacterSheetRowTests {
     /// </summary>
     /// <remarks>
     /// <b>partySlot is the original's charSlot: 1-based, and 0 means nobody.</b> That zero is the
-    /// <c>charSlot != 0</c> gate at STAT.C:300, which is why a monster never gets a sheet row —
+    /// <c>charSlot != 0</c> gate at the original's ChangeAttributeValue @0x431fc, which is why a monster never gets a sheet row —
     /// and why an off-by-one here would write every mark onto the wrong character.
     /// </remarks>
     [Fact]
@@ -170,7 +170,7 @@ public class CharacterSheetRowTests {
             signalsImprovement: true);
 
         CharacterSheetRow.MarkChanged(Write, partySlot: 2, ActorAttribute.Stealth, shows);
-        // Slot 2 is character 1 — the row is partySlot - 1 (STAT.C:107, :196).
+        // Slot 2 is character 1 — the row is partySlot - 1 (GetAttributeFromActor @0x42fca).
         Assert.Equal(new[] { CharacterSheetRow.ChangedFlagFor(1, (int)ActorAttribute.Stealth) },
             written);
 

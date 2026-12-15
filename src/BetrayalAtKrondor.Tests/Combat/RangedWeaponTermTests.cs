@@ -5,10 +5,10 @@ using GameData.Resources.Combat;
 using Xunit;
 
 /// <summary>
-/// The shot's weapon term — <c>combataiturn_armor_eff_stat</c>, which is not about armour.
+/// The shot's weapon term — <c>getCrossbowAccuracyBonus</c>, which is not about armour.
 /// </summary>
 /// <remarks>
-/// <b>TASK-252 recorded this as "combataiturn_armor_eff_stat is not ported; shots are slightly less
+/// <b>TASK-252 recorded this as "getCrossbowAccuracyBonus is not ported; shots are slightly less
 /// accurate than the original for armoured characters".</b> The direction was right and the reason
 /// was not: the helper looks up the intact CROSSBOW and returns its accuracy scaled by condition, so
 /// the term applies to every shooter holding a bow rather than to armoured ones.
@@ -16,7 +16,7 @@ using Xunit;
 public class RangedWeaponTermTests {
     [Fact]
     public void ItIsTheWEAPONSTerm_notTheShootersArmour() {
-        // cbstat_find_intact_equip_cat(actor, 2) — and category 2 is Crossbow, the same constant
+        // getObjectInfoFromActor(actor, 2) — and category 2 is Crossbow, the same constant
         // the shot already uses to decide what wears out.
         Assert.Equal((int)ObjectType.Crossbow, RangedExchange.ShooterWearCategory);
         Assert.NotEqual((int)ObjectType.Armor, RangedExchange.ShooterWearCategory);

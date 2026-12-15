@@ -6,11 +6,11 @@ namespace GameData.Resources.World;
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
-///   <item><b>Knock-knock</b>, <c>townscene_cheat_menu_screen</c> (TOWNSCN.C:684-750), REQ_KNOC:
+///   <item><b>Knock-knock</b>, <c>cheatMenu_run</c> (@0x4e7d5), REQ_KNOC:
 ///   raised from the travel screen by Right Shift + Alt + key 0x29 (the ` key), only when RESOURCE.CFG
-///   carries the knockknock switch (WORLDLP.C:379-384).</item>
-///   <item><b>Chest</b>, <c>townscene_chest_open_with_cipher</c> (TOWNSCN.C:752-820), REQ_CHET:
-///   raised from the map screen by Right Shift + Alt and HOLDING ` (MAP.C:423-433), behind the
+///   carries the knockknock switch (MainGameLoop @0x6c1da).</item>
+///   <item><b>Chest</b>, <c>townScene_openPuzzleChest</c> (@0x4e996), REQ_CHET:
+///   raised from the map screen by Right Shift + Alt and HOLDING ` (map_runFullMapLoop @0x6d49f), behind the
 ///   chapter's cipher puzzle.</item>
 /// </list>
 /// Both draw "-> CHEAT CENTRAL &lt;-" and "Enjoy with caution..." over DIALOG.SCX and leave on action 1.
@@ -65,12 +65,12 @@ public static class CheatCentral {
     public const int ChestFailed = 0x249f1e;
     public const int ChestSkipConfirm = 0x249f1f;
 
-    /// <summary>TOWN_VISITED(i), i &lt; 15 (GSTATE.H:79): the flags the teleport list reads ("All: Teleports").</summary>
+    /// <summary>TOWN_VISITED(i), i &lt; 15: the flags the teleport list reads ("All: Teleports").</summary>
     public const int TownVisitedBase = 6480;
     public const int TownCount = 15;
 
     /// <summary>
-    /// How long the map screen wants ` held. The original spins 500,000 polls (MAP.C:426), a time
+    /// How long the map screen wants ` held. The original spins 500,000 polls (map_runFullMapLoop @0x6d49f), a time
     /// that depends on the CPU; ponytail: one second stands in, measure a 486 if it matters.
     /// </summary>
     public const float ChestHoldSeconds = 1f;
@@ -92,7 +92,7 @@ public static class CheatCentral {
 
     /// <summary>
     /// The cipher chest's menu. Its chapter skip (0x31) acts only with Right Shift and Alt held and
-    /// neither Left Shift nor Ctrl (TOWNSCN.C:794-801), and asks first (0x249f1f).
+    /// neither Left Shift nor Ctrl (townScene_openPuzzleChest @0x4e996), and asks first (0x249f1f).
     /// </summary>
     public static Effect ChestEffect(int actionId, bool rightShift, bool alt, bool leftShift, bool ctrl) =>
         actionId switch {
@@ -107,6 +107,6 @@ public static class CheatCentral {
     public static bool ModifiersMatch(bool rightShift, bool alt, bool leftShift, bool ctrl) =>
         rightShift && alt && !leftShift && !ctrl;
 
-    /// <summary>"All spells" sets each of the three 16-bit masks to 0xffff (TOWNSCN.C:735-739).</summary>
+    /// <summary>"All spells" sets each of the three 16-bit masks to 0xffff (cheatMenu_run @0x4e7d5).</summary>
     public const ushort AllSpellsMask = 0xffff;
 }

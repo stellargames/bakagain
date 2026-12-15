@@ -4,7 +4,7 @@ using GameData.Resources.World;
 using Xunit;
 
 /// <summary>
-/// Clicking a ladder, tunnel or tunnel exit — <c>wcursor_click_fixedobj_picklock</c>.
+/// Clicking a ladder, tunnel or tunnel exit — <c>handle_Ladder</c>.
 /// </summary>
 public class TraversalClickTests {
     [Fact]
@@ -17,7 +17,7 @@ public class TraversalClickTests {
 
     [Fact]
     public void THELOCKFlowRunsWhateverTheLockValue() {
-        // The building click tests lookupKey != 0 first; this one does not. picklock_screen_run is
+        // The building click tests lookupKey != 0 first; this one does not. picklock_openScreenWithBestPicker is
         // called unconditionally and opens its prompt even for a key of zero, so there is no
         // "unlocked ladders work now" half to ship ahead of the screen.
         Assert.True(TraversalClick.LockFlowAlwaysRuns);

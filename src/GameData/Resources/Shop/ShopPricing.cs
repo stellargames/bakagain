@@ -8,10 +8,10 @@ using System.Collections.Generic;
 /// <summary>
 /// Shop money: list prices, what an item is worth, what a shop pays for it, and haggling.
 ///
-/// <para>Ported from the original's <c>SRC/SCREENS/SHOP.C</c> and <c>SRC/GAME/ACTOR/ITEMTBL.C</c>
-/// (<c>shop_items_compute_actor_prices</c>, <c>itemtbl_compute_value</c>,
-/// <c>itemtbl_slot_value_modifier</c>, <c>shop_sell_item</c>, <c>shop_haggle_attempt_purchase</c>,
-/// <c>shop_rand_max_of_3</c>), cross-read against <c>docs/shop-pricing.md</c>. These are gameplay
+/// <para>Ported from the original's shop and item-value routines
+/// (<c>calculateObjectPrices</c>, <c>computeItemValue</c>,
+/// <c>getItemConditionPercent</c>, <c>SellItem</c>, <c>HaggleOverItemPrice</c>,
+/// <c>bestOf3Roll</c>), cross-read against <c>docs/shop-pricing.md</c>. These are gameplay
 /// numbers, so the integer truncation is deliberate and load-bearing: the original divides at each
 /// step in 16/32-bit integer maths and the rounding is visible in the prices the player sees. Do not
 /// "simplify" the arithmetic into one expression.</para>
@@ -30,10 +30,10 @@ public static class ShopPricing {
     /// <summary>The zone-3 story shop's 6x exchange rate. Everywhere else the rate is 100.</summary>
     public const int InflatedExchangeRate = 600;
 
-    /// <summary>The guild war near Romney has started (set by DIAL_Z20; SHOP.C:40).</summary>
+    /// <summary>The guild war near Romney has started (set by DIAL_Z20; the original's calculateObjectPrices @0x5b417).</summary>
     public const int InflationFlag = 56361;
 
-    /// <summary>...and is over (set by DIAL_Z19/Z20; SHOP.C:41).</summary>
+    /// <summary>...and is over (set by DIAL_Z19/Z20; the original's calculateObjectPrices @0x5b417).</summary>
     public const int InflationEndedFlag = 56362;
 
     private const int NormalExchangeRate = 100;
@@ -168,7 +168,7 @@ public static class ShopPricing {
     /// </summary>
     /// <remarks>
     /// docs/shop-pricing.md described the zero-price check as an unconditional first gate. It is not:
-    /// in <c>shop_sell_item</c> the already-in-stock escape covers the price test and the category
+    /// in <c>SellItem</c> the already-in-stock escape covers the price test and the category
     /// test together, so a 0-price item is still accepted when the shop stocks that type.
     /// </remarks>
     public static bool WillBuy(int basePrice, ShopItemCategories itemCategories,

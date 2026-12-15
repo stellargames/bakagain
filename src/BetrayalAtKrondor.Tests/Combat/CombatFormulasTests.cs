@@ -6,10 +6,10 @@ using System;
 using Xunit;
 
 /// <summary>
-/// Combat arithmetic (CBSTAT.C / CBENC.C / CACTOR.C / COMBAT.C). The cases below pin the parts a
+/// Combat arithmetic. The cases below pin the parts a
 /// port gets wrong by tidying: tiers that overwrite instead of stacking, the parry penalty applied to
 /// the roll rather than the chance, armour that reads only the first equipped piece, and the
-/// weakness/resistance pair that canassa names backwards.
+/// weakness/resistance pair that the old names have backwards.
 /// </summary>
 public class CombatFormulasTests {
     private static Func<int, int> Rolls(params int[] results) {
@@ -321,7 +321,7 @@ public class CombatFormulasTests {
 
     [Fact]
     public void WeaknessAndResistanceAreNotTheSameWayRound() {
-        // canassa names these backwards (apply_proficiency_bonus is the x1.5 weakness path and
+        // the old names have these backwards (apply_proficiency_bonus is the x1.5 weakness path and
         // apply_weakness_penalty is the /2 resistance path), so this guards against the swap.
         Assert.True(Apply(20, weak: true).DamageDealt > Apply(20, resistant: true).DamageDealt);
     }

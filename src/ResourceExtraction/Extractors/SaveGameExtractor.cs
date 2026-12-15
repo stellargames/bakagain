@@ -120,7 +120,7 @@ public class SaveGameExtractor : ExtractorBase<SaveGame> {
     /// <summary>
     /// The inverse of <see cref="BuildFullMapMarker"/>: the header's FULLMAP pixel position and
     /// stored icon for a marker, or (-1, -1, 0) for none — what the original writes at save
-    /// (MAINMENU.C:963-970).
+    /// (dialog_SaveGame @0x6e7e8).
     /// </summary>
     public static (short X, short Y, short Icon) HeaderFieldsFor(FullMapIcon marker) =>
         marker.Visible
@@ -523,7 +523,7 @@ public class SaveGameExtractor : ExtractorBase<SaveGame> {
     /// Entries in the <c>aSkillTrainRate</c> array — <c>dw 6 dup</c>, one per party character.
     /// </summary>
     /// <remarks>
-    /// <b>Its purpose is NOT established.</b> The name is ours and canassa's is <c>aSkillTrainRate</c>;
+    /// <b>Its purpose is NOT established.</b> The name is ours;
     /// the one routine that appeared to read it — the combat rest gate — turned out to be a
     /// base+displacement into the NEXT array (<c>abActorStatusRanks</c>), so nothing known reads this
     /// at all. What is established is its SIZE, which is what the surrounding fields depend on.

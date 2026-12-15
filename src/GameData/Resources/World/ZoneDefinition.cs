@@ -5,10 +5,10 @@ public class ZoneDefinition : IResource
     public ZoneDefinition(string id) { Id = id; }
     /// <summary>
     /// What kind of place this zone is — the first field of <c>Z##DEF.DAT</c>, read into the
-    /// original's <c>g_game_mode</c> / IDA's <c>zoneLocation</c> by <c>zone_load</c>.
+    /// original's <c>g_game_mode</c> / our <c>zoneLocation</c> by <c>resource_loadZoneDataFiles</c>.
     /// <list type="bullet">
     ///   <item><b>0</b> — ordinary outdoor zone (1, 3–8).</item>
-    ///   <item><b>1</b> — zones 2 and 9. Distinguished only in <c>sky_draw_ground_band</c>, which
+    ///   <item><b>1</b> — zones 2 and 9. Distinguished only in <c>drawGroundStripFill</c>, which
     ///   picks a different horizon strip for it. What the category actually means is not established,
     ///   so it is deliberately left unnamed rather than guessed at.</item>
     ///   <item><b>2</b> — underground (zones 10, 11, 12). Every test in the engine is against this
@@ -32,14 +32,14 @@ public class ZoneDefinition : IResource
     /// The view zoom — the projection shift this zone's world is rendered through.
     /// </summary>
     /// <remarks>
-    /// <b>It is per-zone, and the shipped data is not uniform.</b> <c>zone_load</c> (canassa
-    /// <c>SRC/R3D/SCENE/ZONE.C:67-89</c>) reads it out of <c>Z##DEF.DAT</c> straight after
+    /// <b>It is per-zone, and the shipped data is not uniform.</b> <c>resource_loadZoneDataFiles</c>
+    /// (@0x7313b) reads it out of <c>Z##DEF.DAT</c> straight after
     /// <see cref="ZoneLocation"/>, into the first two bytes of <c>g_world_widget</c>, on every zone
     /// change. Zones 1-9 ship <b>9</b>; the three dungeons, 10-12, ship <b>8</b> — one bit of shift,
     /// so the original's dungeon camera sees twice as much ground at the same height.
     ///
     /// <para><see cref="ZonePointer"/> is that field, and the name is a leftover from a layout pass
-    /// that did not have <c>zone_load</c> to read against. Renaming the serialized property means
+    /// that did not have <c>resource_loadZoneDataFiles</c> to read against. Renaming the serialized property means
     /// regenerating <c>generated/</c>, so it is TASK-441's job; this is the name to USE meanwhile.
     /// The camera reads <see cref="FocalLength"/>, which the extractor derives from it.</para>
     /// </remarks>

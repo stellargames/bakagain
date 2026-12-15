@@ -6,11 +6,11 @@ namespace GameData.Resources.Combat;
 /// </summary>
 /// <remarks>
 /// <b>The flag is <see cref="CombatantFlags.Knockback"/>, and the two names describe the same
-/// state.</b> <c>defines.h</c> calls the bit <c>CAF_KNOCKBACK</c>; IDA's comments call the state
+/// state.</b> <c>defines.h</c> calls the bit <c>CAF_KNOCKBACK</c>; our earlier notes call the state
 /// "hit-reaction". An actor knocked back and an actor recoiling from a blow are one thing, and
 /// this is what finally answers that member's "here for the bit; nothing reads it yet".
 ///
-/// <para><b>The bit is 0x40, and IDA's own comments on BOTH functions say <c>0x64</c>.</b> The
+/// <para><b>The bit is 0x40, and our earlier notes on BOTH functions say <c>0x64</c>.</b> The
 /// encodings settle it — <c>80 4f 08 <b>40</b></c> for the OR in <c>markActorHit</c> and
 /// <c>f6 47 08 <b>40</b></c> for the test in the sweep. The symbol is named
 /// <c>unknown_combatStatus_64</c> for DECIMAL 64, and the prose wrote that back with an 0x prefix.
@@ -30,8 +30,8 @@ public static class HitReaction {
     /// <c>applyDamageToActor</c> twice: once to bill the ATTACKER for swinging
     /// (<c>hitDir = 0, shieldFlag = 1</c>) and once to damage the TARGET
     /// (<c>hitDir = 1, applyArmor = 1</c>). Only the second flinches, so a blow is remap <b>1</b>:
-    /// <c>RED.RMP</c>, the first of the four colour tables combat loads (COMBAT.C:174-187: red, green,
-    /// white, blue; drawn through at WORLDRND.C:208-211).
+    /// <c>RED.RMP</c>, the first of the four colour tables combat loads (LoadColorRMPs @0x5f4d7: red, green,
+    /// white, blue; drawn through at the original's renderSprite2 @0x23031).
     ///
     /// <para><b>Most spell effects use 1 as well</b>, swept 2026-09-01:
     /// <c>Spell_PlayHitPaletteFlash</c> @0x66d33, <c>Spell_TouchSlayActor</c> @0x677d2 and
@@ -87,7 +87,7 @@ public static class HitReaction {
     /// the recoil ends two steps after the hit whatever that animation costs. Recorded here rather
     /// than decided, because it is a rendering decision and the renderer does not exist yet.</para>
     /// <para><b>Deliberately callerless.</b> WorldRuntime calls CombatRuntime.TickHitReactions after each arena redraw.
-    /// While the arena is idle no redraw comes, and the original's input loop redraws on every pass (COMBAT.C:2504-2534),
+    /// While the arena is idle no redraw comes, and the original's input loop redraws on every pass (runCombatEncounter @0x62aaa),
     /// so ArenaIdleAnimator stands in: it ends a shown tint two arena frames after it was put on (TASK-1173).</para>
     /// </remarks>
     public static bool TicksPerCombatViewRedraw => true;

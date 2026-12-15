@@ -1,7 +1,7 @@
 namespace GameData.Resources.Data;
 
-// One DEF_COMB.DAT payload entry. Layout mirrors IDA's `def_comb`
-// struct (size 399). The original IDA struct models the four
+// One DEF_COMB.DAT payload entry. Layout mirrors the original's `def_comb`
+// struct (size 399). The original's struct models the four
 // directional landings as `field_<X>:int + gap<X+2>[8]`; the C# model
 // collapses each into a `LandingPosition` (10 bytes: FineX:i32 +
 // FineY:i32 + RotationZ:u16).
@@ -18,7 +18,7 @@ namespace GameData.Resources.Data;
 // EnemySetup (offset 0x3A) is the 339-byte encounter actor-placement
 // block — see EncounterActorSetup. placeEncounterActors (ovr188 @0x75359)
 // SCOPYs it into p5times339bytes and the combat engine positions/animates
-// each enemy from it. (IDA models the same bytes as field_3A:slotCount +
+// each enemy from it. (Our model of the original reads the same bytes as field_3A:slotCount +
 // the leading creatureNumber + a 336-byte tail.)
 // See docs/FileFormats/DEF_DAT family.md.
 public class DefCombEntry {
@@ -31,7 +31,7 @@ public class DefCombEntry {
     public uint DialogId1 { get; set; }                     // 6   — multi-trigger dispatcher AND main-fire dialog
     public uint DialogId2 { get; set; }                     // A   — pre-fire dialog (sub_ovr187_648 → dialog_Show)
     public byte GapE { get; set; }                          // E   — no readers (dead)
-    public ushort GlobalKey { get; set; }                   // F   — IDA-named int; no readers (dead)
+    public ushort GlobalKey { get; set; }                   // F   — an int in the original; no readers (dead)
     public byte Gap11 { get; set; }                         // 11  — no readers (dead)
     public LandingPosition LandingDir1 { get; set; } = new(); // 12 — default landing (dir 1/3/5/6/7)
     public LandingPosition LandingDir2 { get; set; } = new(); // 1C — landing for dir 2
@@ -43,7 +43,7 @@ public class DefCombEntry {
     // Scouting to detect); when false it fires unconditionally (only Dragon's Breath can still
     // stealth past it). combTrigger_phase2 @0x7409d. Higher bits are always 0 in shipping data.
     //
-    // THE SAME BIT ALSO GATES PLACEMENT. rgnenc_load_encounter_actors reads it as
+    // THE SAME BIT ALSO GATES PLACEMENT. placeEncounterActors reads it as
     // EncounterActorSpawn.IsPlaced's standingOnly: when set, only STATIONARY actors of this record
     // appear in the world. The two readings are one property — an encounter you can slip past is one
     // whose members stand still, because a roaming group comes to you. Do not model them as two

@@ -54,7 +54,7 @@ public static class SpellSymbolDisplay {
 
     /// <summary>The line box the vertical centring halves, in original pixels.</summary>
     /// <remarks>
-    /// <b>A HARD-CODED 10, not the glyph's own height.</b> <c>cspell_menu_animate_hilite</c> sets
+    /// <b>A HARD-CODED 10, not the glyph's own height.</b> <c>UI_drawSpellSymbols</c> sets
     /// <c>iHeight = 10</c> once and subtracts <c>iHeight &gt;&gt; 1</c> from every symbol's Y, so
     /// every glyph is lifted by the SAME five pixels whatever its size — while the X offset really
     /// is half the measured width. The two axes are centred differently and it looks like an

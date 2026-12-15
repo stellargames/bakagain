@@ -54,12 +54,12 @@ public static class CombatActionDispatch {
     /// <param name="thrustAccuracy"><c>nAttack_or_range_long</c> — <c>ObjectInfo.ThrustAccuracy</c>.</param>
     /// <remarks>
     /// <b>The fields pair EXACTLY as their names say, and a note here used to claim otherwise.</b>
-    /// The swing (<c>combat_arena_melee_attack</c>, COMBAT.C:463) rolls
+    /// The swing (<c>resolveSwingAttack</c>, @0x5fc69) rolls
     /// <c>nDefense_or_range_close</c> and does <c>nSwing_damage</c>; the thrust
-    /// (<c>combat_arena_resolve_melee_swing</c>, COMBAT.C:596) rolls <c>nAttack_or_range_long</c>
+    /// (<c>resolveThrustAttack</c>, @0x5ff37) rolls <c>nAttack_or_range_long</c>
     /// and does <c>nThrust_damage</c>. Nothing is crossed.
     ///
-    /// <para><b>The reason a crossed reading was believable is that CANASSA'S TWO FUNCTION NAMES ARE
+    /// <para><b>The reason a crossed reading was believable is that THE TWO OLD FUNCTION NAMES ARE
     /// SWAPPED.</b> <c>resolve_melee_swing</c> is the THRUST — it is the left-click arm, it
     /// approaches first, and it reads the thrust fields. <c>melee_attack</c>, whose name says
     /// nothing, is the SWING. Take the to-hit from one body and the damage from the other and you
@@ -77,16 +77,16 @@ public static class CombatActionDispatch {
     /// Whether this attack charges the attacker a point of its own pool.
     /// </summary>
     /// <remarks>
-    /// <b>Only the swing is billed.</b> <c>combat_arena_apply_damage(attacker, 1, 0, 0, 0, 1)</c>
-    /// appears exactly once in COMBAT.C — at :473, inside the SWING
-    /// (<c>combat_arena_melee_attack</c>). The thrust
-    /// (<c>combat_arena_resolve_melee_swing</c>, :596) never touches the attacker, and the same
+    /// <b>Only the swing is billed.</b> <c>applyDamageToActor(attacker, 1, 0, 0, 0, 1)</c>
+    /// appears exactly once in the original game —, inside the SWING
+    /// (<c>resolveSwingAttack</c>). The thrust
+    /// (<c>resolveThrustAttack</c>) never touches the attacker, and the same
     /// asymmetry shows in the callers: the swing arm is gated on
-    /// <c>stat_actor_get(attacker, 0x10, 4) &gt; 1</c> at the call site (COMBAT.C:2366) while the
+    /// <c>GetAttributeFromActor(attacker, 0x10, 4) &gt; 1</c> at the call site (combat_arena_resolve_menu_action @0x626ca) while the
     /// thrust arm has no such test, and the AI falls back to the thrust
-    /// (<c>CBENC.C:836-845</c>) precisely when it cannot afford or land the swing.
+    /// (<c>combatenc_ai_attempt_melee</c> @0x64324) precisely when it cannot afford or land the swing.
     ///
-    /// <para>Read the routines rather than their names — canassa's two are swapped, as
+    /// <para>Read the routines rather than their names — the two old names are swapped, as
     /// <see cref="AccuracyOf"/> records at length. Billing both is what a single melee path does,
     /// and it makes every thrust cost a point it should not.</para>
     /// </remarks>
@@ -96,7 +96,7 @@ public static class CombatActionDispatch {
     /// The weapon's damage base this attack adds.
     /// </summary>
     /// <remarks>
-    /// <c>cbstat_compute_attack_damage(weapon, attacker, defender, attack_type)</c> reads
+    /// <c>CalculateMeleeAttackDamage(weapon, attacker, defender, attack_type)</c> reads
     /// <c>nThrust_damage</c> for <c>attack_type == 1</c> and <c>nSwing_damage</c> for 0; the thrust
     /// arm passes 1 and the swing arm passes 0. See <see cref="AccuracyOf"/> for why that is easy to
     /// pair up wrongly.
@@ -108,7 +108,7 @@ public static class CombatActionDispatch {
     /// How hard this attack wears the attacker's weapon.
     /// </summary>
     /// <remarks>
-    /// <c>cbstat_damage_equipped_items(attacker, 1, 0x100)</c> in the swing against <c>0x80</c> in
+    /// <c>ApplyItemDegradation(attacker, 1, 0x100)</c> in the swing against <c>0x80</c> in
     /// the thrust — <b>the heavier attack is twice as hard on the weapon</b>, which is the other
     /// half of the trade the stamina gate makes.
     /// </remarks>
@@ -195,7 +195,7 @@ public static class CombatActionDispatch {
     /// <b>A right-click previews and changes nothing; a left-click only STORES the choice.</b>
     /// </summary>
     /// <remarks>
-    /// Every command branch has the same two sides: right-click (<c>menupage_state_0e7c() == 2</c>)
+    /// Every command branch has the same two sides: right-click (<c>menu_getButtonClicked() == 2</c>)
     /// plays the help record and returns, and left-click writes <c>selectedMenuCmd</c> and returns.
     /// The choice is acted on after the dispatcher, not inside it — so a port that performs the
     /// action in the click handler runs it a step too early.
@@ -207,10 +207,10 @@ public static class CombatActionDispatch {
     /// <b>Corrected 2026-09-14: this is the Inspect arm, and it does NOT hand the turn to anyone.</b>
     /// </summary>
     /// <remarks>
-    /// The only call of <c>combat_arena_switch_active_actor</c> is menu state 3 (COMBAT.C:2311), and it
-    /// fires only when the clicked combatant passes <c>combatenc_is_encounter_actor</c>: it clears the
+    /// The only call of <c>combat_arena_switch_active_actor?</c> is menu state 3 (combat_arena_resolve_menu_action @0x626ca), and it
+    /// fires only when the clicked combatant passes <c>IsActorInActorTable</c>: it clears the
     /// current actor's ready bit and animates the clicked combatant's stat rolls. The routine itself
-    /// (COMBAT.C:1476) never assigns the current actor. This remark used to say that clicking a party
+    /// (combat_arena_switch_active_actor? @0x61500) never assigns the current actor. This remark used to say that clicking a party
     /// member passes control — there is no such arm.
     ///
     /// <para><b>Deliberately callerless.</b> HotspotService.ResolveInspectClick clears Ready and shows
@@ -219,7 +219,7 @@ public static class CombatActionDispatch {
     public static bool SwitchingActorSpendsTheCurrentTurn => true;
 
     // ---------------------------------------------------------------- round and turn transitions
-    // combatenc_begin_round_reset_flags @0x640ff, combat_arena_advance_turn @0x6141c.
+    // combatenc_begin_round_reset_flags @0x640ff, combat_arena_advance_turn? @0x6141c.
 
     /// <summary>
     /// What a new round does to every combatant.

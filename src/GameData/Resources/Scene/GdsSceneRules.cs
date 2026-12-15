@@ -8,7 +8,7 @@ using System;
 
 /// <summary>
 /// Which parts of an interactive location are live, and which scene you actually get —
-/// <c>townscene_load</c> (<c>SRC/SCREENS/TOWNSCN.C</c>), the front half of the GDS scene loop.
+/// <c>gds_loadSceneFile</c>, the front half of the GDS scene loop.
 ///
 /// <para>Drawing, animation and the action-code dispatch are the runtime's; what is here is the
 /// gating the runtime must not get wrong, because a mis-gated hotspot is either an interaction the
@@ -53,7 +53,7 @@ public static class GdsSceneRules {
     /// <see cref="GdsHotspot.CanBeDefaultTarget"/> that this chapter does not hide. Null for none.
     /// </summary>
     /// <remarks>
-    /// TOWNSCN.C:384-392: on every scene load the loop picks it as the action and skips both the
+    /// The original's GDS_RunScene @0x4de9d: on every scene load the loop picks it as the action and skips both the
     /// description and the menu, so the scene opens on that hotspot's dialog (Queen's Row opens on
     /// Ivan's conversation). The flag gate is not consulted there, only the chapter mask.
     /// </remarks>
@@ -76,7 +76,7 @@ public static class GdsSceneRules {
     /// </summary>
     /// <param name="chapter">The current chapter, 1-based.</param>
     /// <param name="preserve">
-    /// The original's third <c>townscene_load</c> argument, set when a scene is re-entered rather
+    /// The original's third <c>gds_loadSceneFile</c> argument, set when a scene is re-entered rather
     /// than freshly loaded. <b>It bypasses the chapter test entirely</b> — on a preserved load every
     /// hotspot is created regardless of the chapter mask, and only the flag gate still applies.
     /// </param>
@@ -110,7 +110,7 @@ public static class GdsSceneRules {
     ///
     /// <para>Two locations swap themselves for a different sub-scene once a story flag is set, and
     /// the redirect happens <b>before</b> the file is even named — so the scene you load is not
-    /// always the one you asked for. Both are hard-coded in <c>townscene_load</c> against specific
+    /// always the one you asked for. Both are hard-coded in <c>gds_loadSceneFile</c> against specific
     /// chapter/sub pairs rather than being data, which is why they cannot be read out of the GDS
     /// files and have to live here.</para>
     /// </summary>
@@ -132,10 +132,10 @@ public static class GdsSceneRules {
     /// <summary>
     /// <b>The tavern's BARDING FUND restock, not an inn's price</b> (this was <c>InnNightlyRate</c>
     /// until 2026-09-15).
-    /// <c>townscene_load</c>'s tail (TOWNSCN.C:146-161): once per chapter the fund is set to the base
+    /// <c>gds_loadSceneFile</c>'s tail (@0x4d878): once per chapter the fund is set to the base
     /// unit scaled by <c>(chapter + 19) / 20</c>, capped at 250.
     ///
-    /// <para>canassa calls the bytes <c>bRest_gold_unit</c> and <c>bPopup_retry_counter</c>, which is what
+    /// <para>the bytes was once called <c>bRest_gold_unit</c> and <c>bPopup_retry_counter</c>, which is what
     /// sent this model to the inn. By offset they are <c>SaveGameContainerShopData.BaseBardingReward</c>
     /// (+8) into <c>BardingReward</c> (+7), gated on <c>LastRestockChapter</c> (+9). The inn's own price
     /// (+11, <c>InnCostPerNight</c>) is untouched. The floppy build scales by <c>(chapter + 9) / 10</c>;

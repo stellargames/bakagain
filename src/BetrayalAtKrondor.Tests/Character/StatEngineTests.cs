@@ -5,7 +5,7 @@ using GameData.Resources.Character;
 using Xunit;
 
 /// <summary>
-/// The attribute engine (<c>stat_combatant_modify</c> / <c>stat_actor_get</c>). The cases below
+/// The attribute engine (<c>ChangeAttributeValue</c> / <c>GetAttributeFromActor</c>). The cases below
 /// pin the behaviours the rest of the character systems will lean on: the experience accumulator
 /// that makes skill use add up, the clamps, and the health scaling that quietly drags every skill
 /// down when an actor is hurt.
@@ -28,7 +28,7 @@ public class StatEngineTests {
         Assert.Equal(0xEE, melee.Effective);
         Assert.Equal(0xEE, health.Effective);
         Assert.Equal(StatEngine.Get(melee, ActorAttribute.AccuracyMelee, health), peeked);
-        Assert.Equal(peeked, melee.Effective);   // Get still writes, as stat_actor_get does
+        Assert.Equal(peeked, melee.Effective);   // Get still writes, as GetAttributeFromActor does
     }
 
     // ---- changing a value -------------------------------------------------
@@ -286,7 +286,7 @@ public class StatEngineTests {
     }
 
     /// <summary>
-    /// <c>STAT.C:225</c> — the pool routine applies Near-death itself, so every route that can
+    /// The original's <c>ChangeAttributeValue</c> @0x431fc — the pool routine applies Near-death itself, so every route that can
     /// empty a character (a blow, a chest trap, a spell's cost, exhaustion, a dialog) does it the
     /// same way. Five production callers used to pass <c>out _</c> and the rank was never written.
     /// </summary>
@@ -303,7 +303,7 @@ public class StatEngineTests {
         Assert.True(collapsed);
         Assert.Equal(ActorConditions.MaxRank, conditions[ActorCondition.NearDeath]);
         // Near-death wipes the rest, and the collapse leaves the pool EMPTY: the original writes
-        // sum (0) back over the sliver stat_combatant_apply_condition refilled.
+        // sum (0) back over the sliver UpdateActorCondition refilled.
         Assert.Equal(0, conditions[ActorCondition.Poisoned]);
         Assert.Equal(0, health.Base);
         Assert.Equal(0, stamina.Base);
@@ -392,7 +392,7 @@ public class StatEngineTests {
 
     [Fact]
     public void TheDeficitIsMeasuredAgainstTheEFFECTIVEPool() {
-        // CHARSCRN.C:476-479 adds stat_actor_get(actor, 0x10, 1) - stat_actor_get(actor, 0x10, 0)
+        // The original's charScreen_runTempleHealMenu @0x5877e adds GetAttributeFromActor(actor, 0x10, 1) - GetAttributeFromActor(actor, 0x10, 0)
         // -- the maxima against the EFFECTIVE pool. A member whose stored pair is full but who is
         // held down by a modifier still owes the difference.
         //

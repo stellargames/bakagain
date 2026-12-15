@@ -161,7 +161,7 @@ public class ActorStatModifiersTests {
     [Fact]
     public void InsertionSweepsEVERYSlot_NotOnlyTheMatchingOne() {
         // *** THE OPPOSITE OF THE READ PATH, AND THAT CONTRAST IS THE POINT. ***
-        // cspell_try_add_status_effect walks all eight slots calling stat_apply_modifier before it
+        // Character_AddTimedAttributeModifier walks all eight slots calling stat_applyModifierToValue before it
         // decides anything, throwing the value away and keeping the side effect: a lapsed slot is
         // zeroed in place. A read only ever expires the slot it MATCHED, so without this sweep dead
         // modifiers on unread stats pile up until they start evicting live ones.
@@ -182,7 +182,7 @@ public class ActorStatModifiersTests {
 
     [Fact]
     public void TheSweepFreesNOTHINGOutOfCombat_BecauseTheGateWrapsTheExpiry() {
-        // stat_apply_modifier's combat-only test is the OUTER condition: a CombatOnly slot outside
+        // stat_applyModifierToValue's combat-only test is the OUTER condition: a CombatOnly slot outside
         // combat is skipped whole, expiry included. So a spell status cast in a fight does not lapse
         // while the party walks around — it lapses the next time something reads it in combat.
         var slots = new ActorStatModifiers.Slot[ActorStatModifiers.SlotsPerCharacter];

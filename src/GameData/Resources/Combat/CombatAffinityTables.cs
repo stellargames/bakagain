@@ -78,7 +78,7 @@ public class CombatAffinityTables : IResource {
     public ResourceType Type => ResourceType.DAT;
 
     /// <summary>
-    /// <c>g_aClassGroupModifier[classGroup][itemGroup]</c> (IDA <c>racialMods?</c> @0x3B646), a
+    /// <c>g_aClassGroupModifier[classGroup][itemGroup]</c> (<c>racialMods?</c> @0x3B646), a
     /// <b>percentage delta</b>: the caller computes <c>value * (modifier + 100) / 100</c>.
     ///
     /// <para>Shipping data is a clean diagonal — 0 where the class group matches the item group,
@@ -90,7 +90,7 @@ public class CombatAffinityTables : IResource {
     public int[][] ClassGroupModifier { get; set; } = new int[0][];
 
     /// <summary>
-    /// <c>g_aClassCombatGroup</c> (IDA <c>creatures_word_dseg_188E</c> @0x3B65E), indexed by the
+    /// <c>g_aClassCombatGroup</c> (<c>creatures_word_dseg_188E</c> @0x3B65E), indexed by the
     /// combatant's creature class — the ROW selector for <see cref="ClassGroupModifier"/>.
     /// </summary>
     /// <remarks>
@@ -212,7 +212,7 @@ public class CreatureAffinity {
     /// (<c>value + value&gt;&gt;1</c>). Matched against the attack's effect mask.
     /// </summary>
     /// <remarks>
-    /// From <c>g_aClassProficiencyMask</c> — canassa's name for it, which is misleading: IDA calls it
+    /// From <c>g_aClassProficiencyMask</c> — the old name for it, which is misleading: our name for it in the original is
     /// <c>creatureWeaknessFlags</c> and that is what the body does. The bits are the same effect-mask
     /// space <c>applyDamageToActor</c> uses (1 = poison, 2 = Skin of the Dragon, 4 = Flamecast,
     /// 0x10 = Candle Glow, 0x20 = Grief of 1000 Nights); the rest are not yet identified, so they are
@@ -221,8 +221,8 @@ public class CreatureAffinity {
     public int WeaknessFlags { get; set; }
 
     /// <summary>Damage types this class takes <b>half</b> from (<c>value &gt;&gt; 1</c>).</summary>
-    /// <remarks>From <c>g_aClassWeaknessMask</c> — again inverted in canassa's naming; IDA's
-    /// <c>creatureResistanceFlags</c> is correct.</remarks>
+    /// <remarks>From <c>g_aClassWeaknessMask</c> — a misleading name; it holds
+    /// <c>creatureResistanceFlags</c>.</remarks>
     public int ResistanceFlags { get; set; }
 
     /// <summary>Whether this class has any affinity at all. Most classes have none.</summary>

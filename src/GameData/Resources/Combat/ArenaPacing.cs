@@ -4,7 +4,7 @@ namespace GameData.Resources.Combat;
 /// How long a monster's turn takes to WATCH.
 /// </summary>
 /// <remarks>
-/// <b>The original has no delay in its turn loop.</b> <c>combat_arena_turn_loop</c> (COMBAT.C:1588)
+/// <b>The original has no delay in its turn loop.</b> <c>combat_arena_turn_loop</c> (@0x61767)
 /// runs <c>combatenc_ai_run_turn</c> for each encounter actor in a tight <c>while</c>, one after the
 /// other, with nothing between them. The time is spent INSIDE the turn: a move is animated cell by
 /// cell by <c>animateCombatActorMove</c>, which draws the creature mid-stride as it slides, and a

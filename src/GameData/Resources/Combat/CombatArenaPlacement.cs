@@ -41,7 +41,7 @@ public static class CombatArenaPlacement {
     /// <remarks>
     /// <b>For a caller that has to clear the ground the fight is drawn on.</b> A port rendering the
     /// live world during a fight has to stop zone scenery coming between the camera and a
-    /// combatant; the original does not, because <c>zone_teardown(1)</c> has already removed it.
+    /// combatant; the original does not, because <c>UnloadZone(1)</c> has already removed it.
     /// Derived from <see cref="CellOffset"/> rather than stated, so it follows
     /// <c>StartData.CombatGridCellSize</c> and cannot drift from where the actors are actually put.
     /// </remarks>

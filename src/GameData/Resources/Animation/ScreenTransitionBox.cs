@@ -81,7 +81,7 @@ public static class ScreenTransitionBox {
     /// VGA steps per second — MEASURED, because the original does not pace the wipe at all.
     /// </summary>
     /// <remarks>
-    /// The 0xA034/0xA094 loop (TTM.C:930-965) blits a growing box per step with no wait between
+    /// The 0xA034/0xA094 loop (anim_screenTransitionEffect @0x53ab5) blits a growing box per step with no wait between
     /// steps, so it runs as fast as the blits do. Measured in Spice86 on C31's box-out (VGA 290x101,
     /// 145 steps): the old picture was still up 0.76 s after the click and the new one complete by
     /// 0.95 s, so about 0.2 s. Pacing one 1/60 s tick per CANONICAL step took the port 18.7 s.

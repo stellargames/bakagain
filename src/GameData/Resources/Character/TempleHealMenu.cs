@@ -2,7 +2,7 @@ namespace GameData.Resources.Character;
 
 /// <summary>
 /// Driving the temple healing screen — what a cure costs, what it does, and where "next" goes.
-/// Faithful port of the loop in <c>charscreen_temple_heal_menu</c> @0x5877e (ovr160), from 0x58846.
+/// Faithful port of the loop in <c>charScreen_runTempleHealMenu</c> @0x5877e (ovr160), from 0x58846.
 /// The gate in front of it is <see cref="TempleHealEntry"/>; the affliction pricing is
 /// <see cref="TempleHeal"/>.
 /// </summary>
@@ -119,7 +119,7 @@ public static class TempleHealMenu {
     public static bool ClosesAfter(int slot, int partyCount) => slot >= partyCount;
 
     /// <summary>
-    /// The member the screen opens on (CHARSCRN.C:437-451): the first afflicted, by the condition
+    /// The member the screen opens on (charScreen_runTempleHealMenu @0x5877e): the first afflicted, by the condition
     /// price alone; with nobody afflicted, mode 4's first wounded member; else the first.
     /// </summary>
     public static int OpeningSlot(int partyCount, System.Func<int, bool> afflicted,

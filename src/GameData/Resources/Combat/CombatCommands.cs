@@ -2,7 +2,7 @@ namespace GameData.Resources.Combat;
 
 /// <summary>
 /// What each button on the combat HUD does — <c>combat_arena_show_message_by_id</c>'s left-click
-/// branches (canassa COMBAT.C ~2011).
+/// branches (combat_arena_show_message_by_id @0x61f79).
 ///
 /// <para><b>These ids are per-screen and collide with the travel HUD's.</b> 19 is Defend here and
 /// FollowRoad on REQ_MAIN; 46 is Cast here and CastSpell there. Combat needs its own handler —
@@ -15,13 +15,13 @@ public static class CombatCommands {
         None,
 
         /// <summary>
-        /// <b>REST for one round</b> — <c>combatenc_actor_enter_defense</c>, despite that name.
+        /// <b>REST for one round</b> — <c>combatenc_enter_defend_stance</c>, despite that name.
         /// </summary>
         /// <remarks>
         /// <b>This is not Defend.</b> The game's own describe record for id 19 (DDX 263) reads
         /// "causes the current character to rest for one round", and the behaviour agrees: the
         /// routine heals and spends the turn (see <c>RestAction</c>), which is resting, not
-        /// guarding. Defending is <see cref="Defend"/>, id 32. canassa's function name is the
+        /// guarding. Defending is <see cref="Defend"/>, id 32. The old function name is the
         /// misleading one here.
         /// </remarks>
         Rest,
@@ -52,18 +52,18 @@ public static class CombatCommands {
 
         /// <summary>
         /// Ctrl+Q: ask DDX 331 whether to abort the game, and on Yes leave the fight for the main
-        /// menu (COMBAT.C:2128-2137). Q alone does nothing. No button carries it.
+        /// menu (combat_arena_show_message_by_id @0x61f79). Q alone does nothing. No button carries it.
         /// </summary>
         AbortGame,
 
         /// <summary>
         /// Suspend the fight and open a screen — the <b>inventory</b> unless a modifier is held.
-        /// See <see cref="SuspendScreenFor"/>; the routine's canassa name is misleading.
+        /// See <see cref="SuspendScreenFor"/>; the routine's old name is misleading.
         /// </summary>
         CharacterScreen,
 
         /// <summary>
-        /// <b>Raise a guard</b> — <c>combatenc_set_flag8_clear_flag1</c>, id 32.
+        /// <b>Raise a guard</b> — <c>combat_defend</c>, id 32.
         /// </summary>
         /// <remarks>
         /// Identified 2026-08-22 from the describe record (DDX 266): "allows the current character to
@@ -85,8 +85,8 @@ public static class CombatCommands {
 
         /// <summary>
         /// Escape, scancode 1 — no button carries it. It drops an armed spell and the turn goes on
-        /// (case 1, COMBAT.C:2140-2146), and it is the one input an item's target pick keeps
-        /// (menuResult == 1, COMBAT.C:1752-1756). With nothing armed it does nothing.
+        /// (case 1, the original's combat_arena_show_message_by_id @0x61f79), and it is the one input an item's target pick keeps
+        /// (menuResult == 1, the original's combatTargetingLoop @0x61a67). With nothing armed it does nothing.
         /// </summary>
         Escape,
     }
@@ -153,7 +153,7 @@ public static class CombatCommands {
     /// <b>Auto-resolve is refused while the grid still carries a terrain-6 objective.</b>
     /// </summary>
     /// <remarks>
-    /// <c>combatgrid_any_terrain_6()</c> is the same test <see cref="CombatEncounter.HasObjective"/>
+    /// <c>CombatGridHasExit()</c> is the same test <see cref="CombatEncounter.HasObjective"/>
     /// models: a trap puzzle with an exit still to reach. You cannot hand a puzzle to the AI and
     /// have it walk out for you — the button simply does nothing, with no message.
     /// </remarks>
@@ -180,7 +180,7 @@ public static class CombatCommands {
     /// other side's count.
     ///
     /// <para><b>Do not read this as "fleeing costs you a trap".</b> My first reading of the branch
-    /// did, because canassa calls the roll <c>combat_arena_maybe_random_trap</c> and the success path
+    /// did, because the roll was once called <c>combat_arena_maybe_random_trap?</c> and the success path
     /// plays a dialog that looks like a penalty. The control flow says otherwise: the roll IS the
     /// escape test, and the failure path is the one that keeps you in the fight. The name describes
     /// a side effect and hides the function's actual role, which is the usual hazard with these
@@ -194,7 +194,7 @@ public static class CombatCommands {
     public const int EscapeChancePercent = 50;
 
     /// <summary>
-    /// The escape roll itself — <c>combat_arena_maybe_random_trap</c> (canassa COMBAT.C:1545).
+    /// The escape roll itself — <c>combat_arena_maybe_random_trap?</c> (@0x6169d).
     /// </summary>
     /// <param name="anyPartyMemberDead">
     /// Whether any actor on the party's side is dead. A combatant counts only if it is a real party
@@ -251,7 +251,7 @@ public static class CombatCommands {
     /// <remarks>
     /// <b>The two refusals are not interchangeable flavour — they answer different failures.</b> The
     /// original compares <c>combatenc_alive_actor_count()</c> against <c>g_nCombatOtherCount</c>
-    /// while the target state is SWAPPED (<c>combat_arena_swap_tgt_state</c> exchanges the active and
+    /// while the target state is SWAPPED (<c>switchActorTablesAandB</c> exchanges the active and
     /// other lists around the test), so both sides of that comparison are the PARTY: living members
     /// against total slots. Unequal means someone is down.
     ///
@@ -290,10 +290,10 @@ public static class CombatCommands {
     /// in its state-2 mode.
     /// </param>
     /// <remarks>
-    /// <b>canassa calls this routine <c>combat_arena_suspend_char_screen</c>, and the name describes
+    /// <b>this was once called routine <c>combat_arena_suspend_char_screen</c>, and the name describes
     /// the branch it does NOT usually take.</b> The body is an if/else: with a modifier held it runs
-    /// <c>charscreen_info_loop</c>, and otherwise — the ordinary press — it runs
-    /// <c>cmbinv_inventory_screen_run</c>. A port that trusted the name would put the wrong screen on
+    /// <c>charScreen_runInfoLoop</c>, and otherwise — the ordinary press — it runs
+    /// <c>inventoryScreen_run</c>. A port that trusted the name would put the wrong screen on
     /// the most common path in combat, and the right one behind a modifier nobody would think to try.
     ///
     /// <para><b>The party is copied OUT to the save's character records before the screen and back
@@ -310,7 +310,7 @@ public static class CombatCommands {
     /// Whether leaving the combat pack or sheet spends the acting member's turn.
     /// </summary>
     /// <remarks>
-    /// <b>It does, unless the screen left something to aim.</b> Case 22 (COMBAT.C:2111-2127) clears
+    /// <b>It does, unless the screen left something to aim.</b> Case 22 (combat_arena_show_message_by_id @0x61f79) clears
     /// <c>CAF_READY</c> and ends the turn after <c>combat_arena_suspend_char_screen</c> returns, with
     /// one exception: <c>combat_arena_resume_dispatch</c> opened the cast menu (a scroll) and set the
     /// spell result, which goes on to target selection instead. The port arms its targeted items the

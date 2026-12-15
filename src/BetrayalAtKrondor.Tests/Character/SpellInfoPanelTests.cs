@@ -61,7 +61,7 @@ public class SpellInfoPanelTests {
 
     /// <summary>The pool it prints is the sum of both pairs, current against maximum.</summary>
     /// <remarks>
-    /// <c>stat_actor_get(actor, 0x10, ...)</c> with mode 0 and 1. Owyn on the shipped dungeon save
+    /// <c>GetAttributeFromActor(actor, 0x10, ...)</c> with mode 0 and 1. Owyn on the shipped dungeon save
     /// reads 40/40 health and 36/45 stamina, and the original's panel says "76 of 85" — so the two
     /// halves come from different fields of the same pair, and summing the wrong one gives 80 or 85
     /// twice over without ever throwing.
@@ -78,7 +78,7 @@ public class SpellInfoPanelTests {
     /// <summary>The footer's nine are the nine FIELD spells — the same set, different order.</summary>
     /// <remarks>
     /// The two lists come from different places in the original: this one from the info panel's jump
-    /// table (CSPELL.C:1964), <see cref="FieldSpells.All"/> from the field dispatcher. They agree
+    /// table (UI_show_spell_info @0x6950f), <see cref="FieldSpells.All"/> from the field dispatcher. They agree
     /// because the footer exists for the cast made outside a fight, where nothing else on screen
     /// shows the caster's pool — in combat the HUD panel already does.
     ///

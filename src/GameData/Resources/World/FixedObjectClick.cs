@@ -2,7 +2,7 @@ namespace GameData.Resources.World;
 
 /// <summary>
 /// Clicking a building, gate or other fixed object in the world —
-/// <c>wcursor_click_fixedobj_full</c> (WCURSOR.C:259).
+/// <c>handle_Building</c> (@0x76b39).
 /// </summary>
 /// <remarks>
 /// <b>One click, six ways out.</b> The object can be out of reach, refuse the moment, hand off to a
@@ -21,7 +21,7 @@ public static class FixedObjectClick {
 
         /// <summary>
         /// The object's message played and there is nowhere further to go: no warp, no inventory.
-        /// WCURSOR.C plays the message first on every unlocked object that has one, and only then
+        /// The original game plays the message first on every unlocked object that has one, and only then
         /// looks for a warp or the inventory bit (TASK-550).
         /// </summary>
         MessageOnly,
@@ -50,7 +50,7 @@ public static class FixedObjectClick {
     /// </summary>
     /// <remarks>
     /// <b>Established 2026-08-19: the gate it sits behind is the BUTTON, not a mode.</b> The
-    /// original tests <c>menupage_state_0e7c() != 1</c>, and that state is
+    /// original tests <c>menu_getButtonClicked() != 1</c>, and that state is
     /// <see cref="Menu.MenuClickButton"/> — which button the poll found down. So this is not "not
     /// just now"; it is what a right-click on a building says, with the object's own kind published
     /// for the message to name.
@@ -105,10 +105,10 @@ public static class FixedObjectClick {
     /// used to be <c>hasHotspot</c> and callers passed "the encounter subrecord exists", which
     /// wrongly pinned 28 of the 96 encounter-bearing containers to the party's own tile. The
     /// original is
-    /// <c>pSub8 != 0 &amp;&amp; pSub8-&gt;hotspot_action.bHas_hotspot != 0</c> (WCURSOR.C:285) — the
-    /// subrecord AND a non-zero byte inside it, which IDA names
+    /// <c>pSub8 != 0 &amp;&amp; pSub8-&gt;hotspot_action.bHas_hotspot != 0</c> (handle_Building @0x76b39) — the
+    /// subrecord AND a non-zero byte inside it, which we name
     /// <c>containerData_encounter.hasHotspot</c> and <c>handle_Grave</c> @0x77d5b tests the
-    /// same way. canassa's <c>bHas_hotspot</c> is the misleading half: it reads as "there is a
+    /// same way. The old name <c>bHas_hotspot</c> is the misleading half: it reads as "there is a
     /// hotspot" when it is a field within one.</para>
     ///
     /// <para>An object that fires no trap has no such restriction.</para>
@@ -152,8 +152,8 @@ public static class FixedObjectClick {
     /// </summary>
     /// <remarks>
     /// <b>A dialog can call the whole interaction off, and it does it with its return value.</b>
-    /// <c>wcursor_click_fixedobj_full</c> plays the interact message and then
-    /// <c>if (... == -1) goto cleanup;</c> (WCURSOR.C:355) — past that point there is no town
+    /// <c>handle_Building</c> plays the interact message and then
+    /// <c>if (... == -1) goto cleanup;</c> (handle_Building @0x76b39) — past that point there is no town
     /// scene, no lock, no inventory. The earlier <c>bFlags &amp; 0x20</c> site does the same with
     /// <c>&lt; 0</c> and additionally drops the hotspot; no shipped record carries that bit
     /// (counted: 0 of 478 with a dialog), so the two sites agree in practice.

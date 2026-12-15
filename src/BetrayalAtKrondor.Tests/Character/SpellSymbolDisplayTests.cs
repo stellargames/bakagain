@@ -33,7 +33,7 @@ public class SpellSymbolDisplayTests {
     [Fact]
     public void TheVerticalLiftIsFIXED_NotHalfTheGlyph() {
         // *** THE TWO AXES ARE CENTRED DIFFERENTLY AND THAT IS THE ORIGINAL. ***
-        // cspell_menu_animate_hilite subtracts half the MEASURED width from X but a hard-coded
+        // UI_drawSpellSymbols subtracts half the MEASURED width from X but a hard-coded
         // `iHeight = 10` >> 1 from Y, so a tall glyph and a short one are lifted the same five
         // pixels. CastScreen used a -50%/-50% translate, which centres on the glyph's own box —
         // and SPELL.FNT's height is 9, so that lifted every symbol 27 canonical px where the

@@ -6,7 +6,7 @@ using Xunit;
 public class ChapterFinishingGoldTests {
     [Fact]
     public void TheRecordSitsWhereBothReadsLook() {
-        // SAVEGAME.C:155 writes (chapter - 1) * 4 + 0x12f7; :231 reads (chapter - 2) * 4 + 0x12f7.
+        // The original's go_to_chapter_impl @0x41f0a writes (chapter - 1) * 4 + 0x12f7 reads (chapter - 2) * 4 + 0x12f7.
         Assert.Equal(0x12f7, ChapterFinishingGold.BodyOffset);
         Assert.Equal(36, ChapterFinishingGold.SaveSize);
     }

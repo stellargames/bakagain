@@ -9,7 +9,7 @@ using Xunit;
 /// unfinishable until the rank decays (TASK-605).
 /// </summary>
 /// <remarks>
-/// <c>STAT.C:206-211</c>, inside <c>stat_combatant_modify</c>'s stat-<c>0x10</c> branch, REPLACES
+/// The original's <c>ChangeAttributeValue</c> @0x431fc, inside <c>ChangeAttributeValue</c>'s stat-<c>0x10</c> branch, REPLACES
 /// the heal target rather than scaling it:
 /// <code>
 ///     target = (mode * uMaxSum) / 100;

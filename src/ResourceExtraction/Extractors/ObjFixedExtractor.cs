@@ -7,7 +7,7 @@ using System.IO;
 /// <c>OBJFIXED.DAT</c> — the shipped fixed-object placements.
 ///
 /// <para>Lives here rather than in the extractor CLI because the game needs it <b>at runtime</b>:
-/// it is the second source <c>actorspawn_objfixed</c> consults, and it carries the per-placement
+/// it is the second source <c>GetContainerAtLocation</c> consults, and it carries the per-placement
 /// dialog id and lock that doors, ladders and containers are driven by.</para>
 ///
 /// <para>The file is a sequence of count-prefixed blocks whose records are byte-for-byte the ones

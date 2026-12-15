@@ -6,15 +6,15 @@ using GameData.Resources.World;
 /// Which track each context asks for. The counterpart to <see cref="MusicPlayback"/>, which is only
 /// what a request <i>does</i>.
 ///
-/// <para><b>There is no central music dispatcher.</b> Every context calls <c>audio_music_play</c>
+/// <para><b>There is no central music dispatcher.</b> Every context calls <c>audio_song_sub_1505A</c>
 /// with its own track id at the point it changes screen or zone, so "background music" is not a
 /// system with a policy — it is a handful of independent decisions. They are collected here so the
 /// remake has one place to look, not because the original had one.</para>
 ///
-/// <para>Sources: <c>zone_load_definition</c> (<c>R3D/SCENE/ZONE.C</c>),
-/// <c>combat_arena_run</c> (<c>COMBAT/ARENA/COMBAT.C</c>), <c>itemuse_dispatch</c> case 0x51
-/// (<c>SCREENS/ITEMUSE.C</c>), <c>bookview_show</c> (<c>SCREENS/BOOKVIEW.C</c>) and the fixed tracks
-/// in <c>MAINMENU.C</c> / <c>CIPHER.C</c> / <c>GMAIN.C</c>.</para>
+/// <para>Sources: <c>zone_load_definition</c>,
+/// <c>combat_arena_run</c>, <c>itemuse_dispatch</c> case 0x51
+///, <c>displayBook</c> and the fixed tracks
+/// in the original game.</para>
 /// </summary>
 public static class MusicSelection {
     /// <summary>Underground zones.</summary>
@@ -94,7 +94,7 @@ public static class MusicSelection {
     }
 
     /// <summary>
-    /// The tune heard when a party member practises on the lute — <c>ITEMUSE.C</c>'s item-81 arm.
+    /// The tune heard when a party member practises on the lute — the original game's item-81 arm.
     /// </summary>
     /// <param name="barding">The player's Barding skill, read before the practice improves it.</param>
     /// <remarks>
@@ -114,7 +114,7 @@ public static class MusicSelection {
         : 0x3f0;
 
     /// <summary>
-    /// The tune heard when the party performs in a tavern — <c>TOWNSCN.C</c>'s barding arm.
+    /// The tune heard when the party performs in a tavern — the original game's barding arm.
     /// </summary>
     /// <param name="barding">The party's best Barding, read before the performance improves it.</param>
     /// <remarks>
@@ -165,7 +165,7 @@ public static class MusicSelection {
     public const int BookPageTrackA = 0x425;
 
     /// <summary>
-    /// The track a chapter's intro BOOK starts — <c>gmain_play_chapter_intro</c> (GMAIN.C:292).
+    /// The track a chapter's intro BOOK starts — <c>playChapterBook</c> (@0x20d21).
     /// </summary>
     /// <param name="songs">CHAPSONG.DAT, one entry per chapter.</param>
     /// <param name="chapter">1-based chapter number.</param>
@@ -244,7 +244,7 @@ public static class MusicSelection {
     /// comes up. Restoring on those would put the previous track back for the moment it takes the
     /// destination to load, which is a stutter the original does not have.
     ///
-    /// <para>The saved value comes from the menu's opening call: <c>audio_music_play</c> returns
+    /// <para>The saved value comes from the menu's opening call: <c>audio_song_sub_1505A</c> returns
     /// what was playing, which is the whole reason it has a return value.</para>
     /// </remarks>
     public static bool RestoresPreviousTrack(MenuExit exit) => exit == MenuExit.Resume;

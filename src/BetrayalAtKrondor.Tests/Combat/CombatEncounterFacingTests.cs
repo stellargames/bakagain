@@ -5,13 +5,13 @@ using Xunit;
 
 /// <summary>
 /// Which way a combatant faces — set when the arena is laid out, changed by the turn and melee rules
-/// (canassa COMBAT.C:135-146, CBENC.C:993 combatenc_actor_face_target, COMBAT.C:480-490).
+/// (combat_arena_mode_enter @0x5f2c0, the original's combatenc_face_target_or_nearest @0x64673 combatenc_face_target_or_nearest, the original's resolveSwingAttack @0x5fc69).
 /// </summary>
 public class CombatEncounterFacingTests {
     [Fact]
     public void TheArenaDeploysThePartyFacingInAndTheEnemiesFacingThem() {
-        // COMBAT.C:135 gives the party R3D_DEG(90) = 0x4000 -> octant 4 (their backs to the camera),
-        // and COMBAT.C:146 gives every enemy 0 -> octant 0 (facing the camera, i.e. the party).
+        // The original's combat_arena_mode_enter @0x5f2c0 gives the party R3D_DEG(90) = 0x4000 -> octant 4 (their backs to the camera),
+        // and the original's combat_arena_mode_enter @0x5f2c0 gives every enemy 0 -> octant 0 (facing the camera, i.e. the party).
         var encounter = new CombatEncounter();
         encounter.Party.Add(new Combatant { PartySlot = 1, FacingOctant = 2 });
         encounter.Enemies.Add(new Combatant { FacingOctant = 5 });
@@ -70,7 +70,7 @@ public class CombatEncounterFacingTests {
 
     [Fact]
     public void AnEvenOnlyTurnRoundsADiagonalDown() {
-        // dir_mode 3 in combat_actor_anim_play (CACTOR.C:1865): facing - facing % 2. The parry
+        // dir_mode 3 in startCreatureBitmapAnimation (@0x5ec23): facing - facing % 2. The parry
         // sprites are played that way, so a parrying defender squares up to the octant below.
         var actor = new Combatant { X = 0, Y = 0 };
         var other = new Combatant { X = 1, Y = 1 };          // diagonal -> 3

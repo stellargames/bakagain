@@ -8,11 +8,11 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// The tinker (<c>modalscreen_inventory_request</c>, MODALSCR.C:503) — who he will work on, what he
+/// The tinker (<c>modalScreen_runRepairService</c>, the original's modalScreen_runRepairService @0x4f9c0) — who he will work on, what he
 /// charges, and how long the party loses to it.
 /// </summary>
 public class ShopRepairTests {
-    // A paid repair sounds by what was mended (MODALSCR.C:614-643, played at :655): a sword 0x12
+    // A paid repair sounds by what was mended (modalScreen_runRepairService @0x4f9c0): a sword 0x12
     // three times, armour 0x14 twice, a crossbow 0x16 once. The port mended in silence (TASK-1111).
     [Theory]
     [InlineData(ObjectType.Sword, 0x12, 2)]

@@ -137,7 +137,7 @@ public class CastRingLayoutTests {
 
     [Fact]
     public void TheBandIsTheWholeAffordableRange_NotUpToTheCursor() {
-        // CSPELL.C:2051-2054: every pass of the loop redraws positions baseCost-1 .. maxPower (end
+        // The original's UI_SelectSpellCost @0x69718: every pass of the loop redraws positions baseCost-1 .. maxPower (end
         // exclusive) with the band icon; the cursor only adds the one hover icon on top (TASK-755).
         // Powers 5..15: positions 4..14.
         Assert.False(CastRingLayout.IsInAffordableBand(3, minimumPower: 5, maximumPower: 15));
@@ -148,7 +148,7 @@ public class CastRingLayoutTests {
 
     [Fact]
     public void TheBandMarksItsFifths() {
-        // The band pass is cspell_draw_spr_path_5th_off(1, ..., 1): anchor flag 1, so a fifth
+        // The band pass is UI_drawCastRingIcons(1, ..., 1): anchor flag 1, so a fifth
         // position inside the band draws icon 3, not 1.
         Assert.True(CastRingLayout.BandMarksAnchors);
         Assert.Equal(3, CastRingLayout.IconFor(CastRingLayout.SliderFilledIcon, position: 9,

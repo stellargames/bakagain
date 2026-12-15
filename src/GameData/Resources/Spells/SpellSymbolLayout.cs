@@ -3,7 +3,7 @@ namespace GameData.Resources.Spells;
 /// <summary>
 /// The spell-selection layout for one spell category (SYMBOL1.DAT .. SYMBOL6.DAT).
 /// Each file lists the castable spells of that category as positioned, clickable
-/// glyph nodes shown on the casting screen. Reversed from IDA ovr173
+/// glyph nodes shown on the casting screen. Reversed from the original (ovr173)
 /// (ReadSymbolsAndRingDat @0x6900c, UI_drawSpellSymbols @0x69252,
 /// UI_GetSymbolAtMouse @0x69192). See docs/FileFormats/SYMBOLx.DAT.md.
 /// </summary>

@@ -60,8 +60,8 @@ public class ZoneTableEntry
 ///   +0x08 u16                    Capacity         (always == NumItems in shipped data)
 ///   +0x0A u16                    NumItems
 ///   +0x0C u16[NumItems]          offsets[]        (byte offsets into the string pool)
-///   +0x0C+2*NumItems  u16        StringPoolSize   (= offsets[NumItems] sentinel)
-///   +0x0E+2*NumItems  byte[StringPoolSize] strings (NUL-terminated, packed)
+///   +0x0C+2*NumItems u16        StringPoolSize   (= offsets[NumItems] sentinel)
+///   +0x0E+2*NumItems byte[StringPoolSize] strings (NUL-terminated, packed)
 /// </code>
 /// </summary>
 public record MapSection
@@ -99,7 +99,7 @@ public class TableDatInfo
     ///   0x20 EF_UNBOUNDED — when SET, the 12-byte bbox is OMITTED (header is 14 bytes,
     ///        LOD records follow immediately). When CLEAR, the 12-byte bbox is present at
     ///        +0x0E..+0x18 and computeEntityViewExtent (0x238d7) uses it for view-extent
-    ///        culling. Read at IDA 0x238e3 (`and al, 20h`).
+    ///        culling. Read at the original at 0x238e3 (`and al, 20h`).
     ///   0x40 EF_DEPTH_SORTED — when SET, cullEntityForRender (0x2a3bb) takes the
     ///        depth-sort path: per mesh it computes `dot(rotation1, rotation2)` where
     ///        rotation2 = pVertexArray[<see cref="MeshRecord.SortNormalVertex"/>] and
@@ -107,7 +107,7 @@ public class TableDatInfo
     ///        (or just global_anchor when SortAnchorVertex == 0xFF), then SORTS the mesh
     ///        list by dot product descending (painter's algorithm). When CLEAR, the
     ///        simpler cull-only path is taken and the +1/+2 bytes are unread (always
-    ///        0xFF in shipped data on non-flagged entities). Read at IDA 0x2a425.
+    ///        0xFF in shipped data on non-flagged entities). Read at the original at 0x2a425.
     /// Other bits (0x01, 0x02, 0x04, 0x08, 0x10, 0x80) — no readers found; never set in
     /// shipped data (only observed values: 0x00, 0x40, 0x60).</summary>
     public byte EntityFlags { get; set; }
@@ -126,7 +126,7 @@ public class TableDatInfo
 
     /// <summary>+0x02. Painter's-sort draw priority — the original's ONLY reader is the world-item
     /// depth sort (<c>depthSortVisibleItems</c>), not any movement/collision/terrain-surface logic
-    /// (verified in IDA 2026-06-29). 8=ground/base, 7=road/path, 6=river, 0=non-terrain object;
+    /// (verified in the original 2026-06-29). 8=ground/base, 7=road/path, 6=river, 0=non-terrain object;
     /// higher = painted first/under. Renamed from the misnomer <c>TerrainType</c>.</summary>
     public byte DrawPriority { get; set; }
 
@@ -399,8 +399,8 @@ public class SpriteBMeshFace : MeshFaceRecord
     /// <paramref name="worldExtent"/> (<see cref="WorldExtentFor"/>), from its canonical texture.
     /// </summary>
     /// <remarks>
-    /// <b>The extent is the larger side in the ORIGINAL's pixels.</b> <c>worldrender_sprite_billboard</c>
-    /// (WORLDRND.C:171-180) scales both sides by one factor chosen so that the larger VGA-pixel side
+    /// <b>The extent is the larger side in the ORIGINAL's pixels.</b> <c>renderSprite2</c>
+    /// (renderSprite2 @0x23031) scales both sides by one factor chosen so that the larger VGA-pixel side
     /// spans the projected extent. The texture is 5x6 per VGA pixel, so its larger CANONICAL side is
     /// the height for anything less than 1.2x wider than tall — fitting that to the extent drew tall
     /// sprites 1/1.2 too small. Height comes out 1.2x its VGA proportion, the same world-up stretch
@@ -466,7 +466,7 @@ public class SpriteBMeshFace : MeshFaceRecord
 
 /// <summary>
 /// Polygon face record (8 bytes) — referenced by <see cref="PolygonMeshFace.PFaceArray"/>.
-/// Verified against IDA: processEntityFaces (0x23a48), calculateFaceShading (0x248f4),
+/// Verified against the original: processEntityFaces (0x23a48), calculateFaceShading (0x248f4),
 /// backfaceCullDotProduct (0x239d4). Bytes are palette indices; the engine's per-zone
 /// Z##L.SCX strip system can substitute strip samples for selected pen colors at draw time
 /// (see ZoneTable-DAT.md §4.5).
@@ -577,15 +577,15 @@ public class PolygonFace
 ///   +0x02 i16 YRadius   — half-extent on local Y
 ///   +0x04 u8  Flags     — bit 0x01 = "shortcut" hit-test (never set in shipped data)
 ///                          bit 0x02 = sloped regions (region stride 10 vs 6)
-///   +0x05 u8  regionCount (= <c>Regions.Count</c>)
+///   +0x05 u8 regionCount (= <c>Regions.Count</c>)
 ///   +0x06 u16 pRegions   — segment-relative pointer; in shipped data always (segOfs+8)
 /// </summary>
 public class TableGidInfo
 {
-    /// <summary>+0x00. Half-extent on local X. Bbox-rejects the rotated query point. Read at IDA 0x29d7e.</summary>
+    /// <summary>+0x00. Half-extent on local X. Bbox-rejects the rotated query point. Read at the original at 0x29d7e.</summary>
     public short XRadius { get; set; }
 
-    /// <summary>+0x02. Half-extent on local Y. Read at IDA 0x29d8a.</summary>
+    /// <summary>+0x02. Half-extent on local Y. Read at the original at 0x29d8a.</summary>
     public short YRadius { get; set; }
 
     /// <summary>+0x04. Flag bits: <c>0x01</c> = shortcut hit-test (skip per-region polygon walk
@@ -611,23 +611,23 @@ public class TableGidInfo
 ///
 /// Flat region (6 bytes):
 ///   +0x00 u16 pSubedges
-///   +0x02 u8  subedgeCount
+///   +0x02 u8 subedgeCount
 ///   +0x03 u8  _pad        (always 0 in shipped data)
 ///   +0x04 i16 BaseElevation
 ///
 /// Sloped region (10 bytes):
 ///   +0x00 u16 pSubedges
-///   +0x02 u8  subedgeCount
+///   +0x02 u8 subedgeCount
 ///   +0x03 u8  SlopeShift
 ///   +0x04 i16 BaseElevation
 ///   +0x06 u16 pSlopePlane
 ///   +0x08 u8  SlopeMagnitude (editor-computed slope-steepness summary)
-///   +0x09 u8  SlopeBearing  (binary compass angle of downhill direction, 0..255)
+///   +0x09 u8  SlopeBearing (binary compass angle of downhill direction, 0..255)
 /// </summary>
 public class GidRegion
 {
     /// <summary>+0x04 (i16). Z value at the slope's anchor when the query point lies inside
-    /// this region. Read at IDA 0x29eaa (flat) and 0x2a100 (sloped). The runtime then
+    /// this region. Read at the original at 0x29eaa (flat) and 0x2a100 (sloped). The runtime then
     /// shifts by <c>worldItem.shiftScale</c> and adds <c>worldItem.z</c>.
     /// Extracted value carries the ×1.2 world-up aspect bake applied to DAT vertices and bboxes
     /// (see ZoneTableExtractor.WorldUpAspectScale) — this is a world-up Z, so it must stretch with
@@ -637,7 +637,7 @@ public class GidRegion
 
     /// <summary>+0x03 (u8). Slope-correction scale exponent. 0 = no slope contribution.
     /// Only meaningful when the parent's <c>Flags &amp; 0x02</c>; on flat regions this byte is
-    /// padding (always 0). Read at IDA 0x2a0e5 (<c>movzx eax, byte ptr es:[bx+3]</c>).
+    /// padding (always 0). Read at the original at 0x2a0e5 (<c>movzx eax, byte ptr es:[bx+3]</c>).
     /// Observed range 0..0x24.</summary>
     public byte SlopeShift { get; set; }
 

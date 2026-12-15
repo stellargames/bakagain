@@ -9,7 +9,7 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// The two arms of <c>cmbinv_actor_acquire_item</c> (CMBINV.C:1002) either side of the space test:
+/// The two arms of <c>acquireItemIntoParty</c> (@0x55d15) either side of the space test:
 /// a full pack cascades to the rest of the party and then to the ground, and food handed to a
 /// starving receiver is eaten on the spot.
 /// </summary>
@@ -150,7 +150,7 @@ public class AcquireCascadeAndFoodTests {
 
     [Fact]
     public void THEMEMBERWHOENDSUPHOLDINGTHEFOODISTHEONEWHOEATSIT() {
-        // CMBINV.C:1027 re-reads the slot inside the loop, so hunger follows the item, not the
+        // The original's acquireItemIntoParty @0x55d15 re-reads the slot inside the loop, so hunger follows the item, not the
         // addressee. Feeding the named receiver here would feed somebody holding nothing.
         RuntimeContainer named = FullPack(), other = Pack();
         ActorConditions namedIsStarving = Starving(), otherIsStarving = Starving();
@@ -177,7 +177,7 @@ public class AcquireCascadeAndFoodTests {
         Assert.True(conditions.Has(ActorCondition.Starving));
     }
 
-    // --- Share with party (CMBINV.C:858-861): a starving recipient eats from what he got ---
+    // --- Share with party (distributeStackToParty @0x5579e): a starving recipient eats from what he got ---
 
     [Fact]
     public void ShareFeedsAStarvingRecipientOneMeal() {
@@ -216,7 +216,7 @@ public class AcquireCascadeAndFoodTests {
 
     [Fact]
     public void UsingRationsChangesNothingAndSaysTheTailsNoEffectRecord() {
-        // ITEMUSE.C has no category-23 branch: Use leaves the stack alone and plays 0x1B7743,
+        // the original game has no category-23 branch: Use leaves the stack alone and plays 0x1B7743,
         // whose item switch has no case for rations. Measured in the original 2026-10-14: the
         // Use button on 10 rations left 10 and showed nothing.
         RuntimeContainer pack = Pack();

@@ -3,7 +3,7 @@ using Xunit;
 
 namespace BetrayalAtKrondor.Tests.Data;
 
-// ENCAMP.C:74-77, 150-158: the cure is once per camp-screen visit, due once 13 whole hours have passed
+// The original's UI_Encamp @0x703d0: the cure is once per camp-screen visit, due once 13 whole hours have passed
 // since the screen OPENED (game_time / 0x708 against the opening's), however many rests that took.
 public class CampSickCureTests {
     private const long H = 1800;

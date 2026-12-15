@@ -42,7 +42,7 @@ public class CombatEncounterAvoidanceTests {
 
     [Fact]
     public void TheWhitelistIsTheOriginalsThirteenIdsAndNotTheReArmingEleven() {
-        // HOTSPOT.C:1121-1143. EncounterCompletion.ReArmingEncounters holds eleven of these and is
+        // The original's isEncounterIdWhitelisted @0x7502f. EncounterCompletion.ReArmingEncounters holds eleven of these and is
         // read for a different question; 0x97 and 0x98 appear only here, and they are the two the
         // shipped tile triggers actually reach.
         Assert.Equal(13, CombatEncounterAvoidance.AvoidanceWhitelist.Count);

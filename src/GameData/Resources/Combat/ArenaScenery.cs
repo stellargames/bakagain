@@ -4,21 +4,21 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// Walls the arena cells that scenery stands on — <c>combatgrid_build_combatant_list</c>
-/// (CMBTGRID.C:390), the part after the ground sweep.
+/// Walls the arena cells that scenery stands on — <c>grid_buildFromTileWorldItems?</c>
+/// (grid_buildFromTileWorldItems? @0x2de2a), the part after the ground sweep.
 /// </summary>
 /// <remarks>
 /// <b>Runs AFTER the prune, so a tree never changes which pockets are walled off.</b> The original's
-/// sweep and prune both live inside <c>combatgrid_tile_fx_init_pass</c> (CMBTGRID.C:679-713), which
+/// sweep and prune both live inside <c>arena_buildAndPruneGrid</c> (@0x2e749), which
 /// this routine calls first; the scenery walls land on a grid that is already pruned.
 ///
 /// <para><b>Only the party's own map tile.</b> The first list is
-/// <c>g_apCombat_zone_actor_lists[0]</c>, the tile the party stands on (WCURSOR.C:287 compares it
+/// <c>g_apCombat_zone_actor_lists[0]</c>, the tile the party stands on (handle_Building @0x76b39 compares it
 /// to <c>pos / 64000</c>). A tree across the tile edge neither walls its cell nor is drawn in the
 /// fight (<see cref="HiddenInFight"/>).</para>
 ///
 /// <para>Not ported: the second list, <c>g_pVisible_entry_pool</c>, which holds the time-of-day
-/// spawns (ACTSPAWN.C) rather than scenery.</para>
+/// spawns rather than scenery.</para>
 /// </remarks>
 public static class ArenaScenery {
     /// <summary>A placed world object: its shape kind and world position.</summary>
@@ -55,8 +55,8 @@ public static class ArenaScenery {
     }
 
     /// <summary>
-    /// Whether a placed object is missing from the fight — <c>proxscan_region_bucket</c> /
-    /// <c>proxscan_world_objects</c> (PROXSCAN.C:326-331, :377-381) and the table walk together.
+    /// Whether a placed object is missing from the fight — <c>proxScan_bucketRegionForGrid</c> /
+    /// <c>cullCombatGridItems?</c> (proxScan_bucketRegionForGrid @0x44637) and the table walk together.
     /// </summary>
     /// <remarks>
     /// <b>The fight's backdrop is drawn without arena scenery.</b> Every listed kind on the grid,
@@ -76,11 +76,11 @@ public static class ArenaScenery {
             || World.WorldDistance.Octagonal(unchecked((int)dx), unchecked((int)dy)) < FightBackdropRadius;
     }
 
-    /// <summary>The radius inside which listed scenery leaves the fight's backdrop (PROXSCAN.C:330).</summary>
+    /// <summary>The radius inside which listed scenery leaves the fight's backdrop (proxScan_bucketRegionForGrid @0x44637).</summary>
     public const int FightBackdropRadius = 4000;
 
     /// <summary>
-    /// The table walk itself (CMBTGRID.C:409-430): listed objects on the grid, in file order, a
+    /// The table walk itself (grid_buildFromTileWorldItems? @0x2de2a): listed objects on the grid, in file order, a
     /// near-wedge blocker skipped (bar a StoneSlab), one per cell, at most fifteen.
     /// </summary>
     private static IEnumerable<(Placement P, (int X, int Y) Cell)> Table(IEnumerable<Placement> tileObjects,
@@ -112,7 +112,7 @@ public static class ArenaScenery {
     }
 
     /// <summary>
-    /// <c>combatgrid_world_to_view_2d</c>: a world offset from the party to an arena cell, or null.
+    /// <c>arena_worldPointToCell</c>: a world offset from the party to an arena cell, or null.
     /// </summary>
     /// <remarks>
     /// <b>The offset is cut to 16 bits before the multiply</b> — <c>r3d_imul_full32</c> takes
@@ -136,20 +136,20 @@ public static class ArenaScenery {
         return (x, y);
     }
 
-    /// <summary><c>combatgrid_obj_kind_prox_actv</c>: kinds that take a table slot.</summary>
+    /// <summary><c>worldItem_participatesInGridCull?</c>: kinds that take a table slot.</summary>
     public static bool Listed(int kind) => kind switch {
         5 or 6 or 12 or 13 or 16 or 17 or 18 or 19 or 21 or 22 or 24 or 25 or 26 or 27 or 28
             or 29 or 30 or 31 or 34 or 35 or 37 or 41 => true,
         _ => false,
     };
 
-    /// <summary><c>combatgrid_cmbt_block_kind</c>: kinds that wall their cell.</summary>
+    /// <summary><c>worldItem_occupiesGridCells?</c>: kinds that wall their cell.</summary>
     public static bool Blocks(int kind) => kind switch {
         5 or 18 or 21 or 22 or 26 or 27 or 28 or 29 or 30 or 31 or 37 => true,
         _ => false,
     };
 
-    /// <summary><c>combatgrid_tile_cam_near_wedge</c>.</summary>
+    /// <summary><c>grid_isWithinWedge?</c>.</summary>
     public static bool InNearWedge(int x, int y) {
         y -= 6;
         return 8 - x > y && y < x;

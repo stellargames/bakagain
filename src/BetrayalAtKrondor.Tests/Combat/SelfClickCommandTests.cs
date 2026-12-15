@@ -4,7 +4,7 @@ using GameData.Resources.Combat;
 using Xunit;
 
 /// <summary>
-/// Clicking your own body during a fight — <c>check_defend</c> (COMBAT.C:2380).
+/// Clicking your own body during a fight — <c>check_defend</c> (combat_arena_resolve_menu_action @0x626ca).
 /// </summary>
 public class SelfClickCommandTests {
     [Fact]
@@ -34,7 +34,7 @@ public class SelfClickCommandTests {
 }
 
 /// <summary>
-/// Which neighbours count as adjacent for melee — <c>combatgrid_actors_ortho_adj</c>.
+/// Which neighbours count as adjacent for melee — <c>combatGrid_orthogonallyAdjacent</c>.
 /// </summary>
 public class OrthogonalAdjacencyTests {
     [Fact]

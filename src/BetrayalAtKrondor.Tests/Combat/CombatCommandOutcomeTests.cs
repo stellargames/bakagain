@@ -44,7 +44,7 @@ public class CombatCommandOutcomeTests {
     [Fact]
     public void CastArmsTargetingONLYIfASpellWasActuallyChosen() {
         // *** Corrected 2026-08-22, and it was backwards. *** Cast opens a MODAL spell picker
-        // (cspell_cast_menu_loop) over the arena; only when it returns a real spell does targeting
+        // (UI_Cast_Spell) over the arena; only when it returns a real spell does targeting
         // begin. Backing out arms mode 1 and clears the pending selection instead.
         Assert.Equal(CombatCommandOutcome.PendingMode.TargetSelection,
             CombatCommandOutcome.ModeAfterCast(spellChosen: true));

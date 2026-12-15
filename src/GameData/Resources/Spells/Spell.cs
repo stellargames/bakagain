@@ -33,12 +33,12 @@ public class Spell : IResource {
     /// The polymorphic +10 field (<c>nEffect_sprite_id</c>). <b>Its meaning depends on
     /// <see cref="TargetingType"/></b>, so it must never be rendered as one thing:
     /// <list type="bullet">
-    /// <item>kind 5 — a combat-grid tile effect id (<c>combatgrid_place_tile_fx_at_cur</c>);
+    /// <item>kind 5 — a combat-grid tile effect id (<c>ApplyElementToGridOnMouseClick</c>);
     /// see <see cref="TileEffectId"/>.</item>
-    /// <item>kind 6 — the <b>creature</b> to summon (<c>cspell_summon_monster</c>); see
+    /// <item>kind 6 — the <b>creature</b> to summon (<c>combat_summon_creature</c>); see
     /// <see cref="SummonedCreatureId"/>.</item>
     /// <item>the visual kinds — a sprite / VGA colour index, used by the palette flash, fade and
-    /// particle-blast paths (CSPELL.C:795-840).</item>
+    /// particle-blast paths (Spell_RunAnimationEffect @0x6782f).</item>
     /// </list>
     /// <para>Was called <c>Color</c>, which is right only for that last group: a consumer reading
     /// Arachnos's 44 as a colour would render nonsense, when it means <c>spider</c>.</para>
@@ -76,7 +76,7 @@ public class Spell : IResource {
     /// AnimationEffectType</c>. So <c>nSpell_kind</c> is <see cref="TargetingType"/> and
     /// <c>nEffect_kind</c> is this.
     ///
-    /// <para>Concretely: <c>combat_actor_rndr_stat_vfx_pre</c> (CACTOR.C:909) switches on
+    /// <para>Concretely: <c>combat_actor_rndr_stat_vfx_pre?</c> (@0x5d5ad) switches on
     /// <c>nEffect_kind - 3</c>, and case 2 draws the actor's wireframe box. Read as this field it
     /// means Hocho's Haven (6) and Mirrorwall (14); read as <see cref="TargetingType"/> it wrongly
     /// gives Mirrorwall, Gambit of the Eight (29) and Asphyxiation (40). Map a rule from the

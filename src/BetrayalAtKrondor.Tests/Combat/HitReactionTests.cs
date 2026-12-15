@@ -13,7 +13,7 @@ public class HitReactionTests {
             HitReaction.Begin(CombatantFlags.Ready | CombatantFlags.Poisoned, remapIndex: 3);
 
         Assert.True(flags.HasFlag(CombatantFlags.Knockback));
-        // *** THE BIT IS 0x40, NOT 0x64. *** IDA's comments on both functions say 0x64; the
+        // *** THE BIT IS 0x40, NOT 0x64. *** our earlier notes on both functions say 0x64; the
         // encodings say 40 (80 4f 08 40). 0x64 would also set Poisoned and DefendCommand, so this
         // asserts the untouched neighbours rather than only the intended bit.
         Assert.True(flags.HasFlag(CombatantFlags.Ready), "Ready must survive");

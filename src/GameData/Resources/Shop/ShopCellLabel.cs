@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using GameData.Resources.Object;
 
 /// <summary>
-/// The name line of one shelf cell — <c>invui_grid_render</c> (<c>SRC/SCREENS/INVENTOR.C</c>).
+/// The name line of one shelf cell — <c>UI_DrawInventory</c>.
 /// </summary>
 /// <remarks>
 /// <b>A shop cell carries the condition or count INSIDE the name, not as a corner label.</b> The
@@ -14,7 +14,7 @@ using GameData.Resources.Object;
 /// the port did — loses the only indication of a weapon's condition or a stack's size at the point
 /// where the player is deciding whether to pay for it.
 ///
-/// <para><b>The flag test is not the grid's.</b> INVENTOR.C:465-468 is
+/// <para><b>The flag test is not the grid's.</b> the original's UI_DrawInventory @0x5674d is
 /// <c>if (wFlags &amp; 0xa000) " (%d)"; else if (wFlags &amp; 0x1000) " (%d%%)"</c> — one mask,
 /// two arms, and neither is the corner label's rule (which additionally wants <c>0x8</c> for the
 /// percentage and treats <c>0x3000</c> as select-only). Reusing the corner rule here gets Quarrels
@@ -35,7 +35,7 @@ public static class ShopCellLabel {
     /// </summary>
     /// <remarks>
     /// <b><see cref="ObjectInfo.WordWrap"/> is the split point, and it is authored per object.</b>
-    /// INVENTOR.C:453-463 nul-terminates the name at that index, draws the head one font-height
+    /// The original's UI_DrawInventory @0x5674d nul-terminates the name at that index, draws the head one font-height
     /// higher, and starts the second line at <c>split + 1</c> — so "Standard Kingdom Armor"
     /// (WordWrap 16) is "Standard Kingdom" over "Armor", and "Tsurani Light Crossbow" (13) is
     /// "Tsurani Light" over "Crossbow". Zero means the name is short enough for one line.
@@ -75,7 +75,7 @@ public static class ShopCellLabel {
     /// </summary>
     /// <remarks>
     /// <b>The test is the item's bulk, and the original spells it <c>== 4</c>.</b>
-    /// <c>invui_grid_render</c> guards each of the three text draws with
+    /// <c>UI_DrawInventory</c> guards each of the three text draws with
     /// <c>if (wDefault_qty_or_1 == 4)</c> and, when it holds, draws the same string first at
     /// (x-1, y-1) in colour 0. The eleven items carrying a 4 are exactly the bulky ones — four
     /// staves, six armours and the bag of grain — whose sprites are tall enough to reach down into

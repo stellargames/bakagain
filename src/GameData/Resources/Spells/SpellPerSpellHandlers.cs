@@ -3,7 +3,7 @@ namespace GameData.Resources.Spells;
 using GameData;
 
 /// <summary>
-/// The per-spell arm of IDA <c>Cast_Spell</c> — <c>switch (spellNumber - 3)</c> @0x687a5, forty-two
+/// The per-spell arm of the original's <c>Cast_Spell</c> — <c>switch (spellNumber - 3)</c> @0x687a5, forty-two
 /// cases of which <b>only sixteen do anything</b>.
 ///
 /// <para>This is the layer where a spell stops being data and becomes itself. Nothing here is
@@ -121,7 +121,7 @@ public static class SpellPerSpellHandlers {
     /// hints at it: it carries a NonCostRelated calculation, no damage and no duration.
     ///
     /// <para><b>Feed it the EFFECTIVE cost, not the power the player picked.</b>
-    /// <c>cspell_resolve_cast</c> passes its <c>intensity</c> to the handler, and by the time arm 37
+    /// <c>Cast_Spell</c> passes its <c>intensity</c> to the handler, and by the time arm 37
     /// runs that value has been amplified by the Infinity Pool surcharge and doubled against a weak
     /// target. The two coincide on an ordinary cast, which is exactly why passing the raw power
     /// would look correct almost always and quietly deny a weak target its doubled chance.</para>

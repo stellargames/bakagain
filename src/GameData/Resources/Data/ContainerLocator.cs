@@ -12,7 +12,7 @@ namespace GameData.Resources.Data;
 public static class ContainerLocator {
     /// <summary>
     /// The placement at a location, checking the save first and the shipped file second — the full
-    /// two-pass lookup <c>actorspawn_objfixed</c> performs.
+    /// two-pass lookup <c>GetContainerAtLocation</c> performs.
     /// </summary>
     /// <param name="shipped">
     /// OBJFIXED.DAT. Null falls back to save-only behaviour, which is what every caller got before

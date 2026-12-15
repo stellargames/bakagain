@@ -10,7 +10,7 @@ using System.IO;
 /// indexed by entity-type tag. The block count is derived from the stream length so the
 /// whole file is extracted, even though the running game loads only the block matching the
 /// current detail-level preference. See <see cref="FilterData"/> for the semantics and the
-/// IDA references (Load_filter_dat @ ovr136:0x43f60).
+/// references into the original (Load_filter_dat @ ovr136:0x43f60).
 /// </summary>
 public class FilterExtractor : ExtractorBase<FilterData> {
     private const int BlockBytes = FilterData.EntityTypeCount * sizeof(int); // 172

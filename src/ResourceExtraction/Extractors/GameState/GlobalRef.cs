@@ -76,7 +76,7 @@ public static class GlobalRef {
     /// </summary>
     /// <remarks>
     /// <b>The bit-group form is THREE masks applied in order, not a "which bits" mask plus its
-    /// data.</b> The setter (canassa DIALOG.C, dialog op 4) does, for a key that is
+    /// data.</b> The setter (the original, dialog op 4) does, for a key that is
     /// <c>&gt;= 56000</c> and a multiple of 10:
     /// <code>
     /// group &amp;= andMask;   group |= orMask;   group ^= xorMask;
@@ -94,7 +94,7 @@ public static class GlobalRef {
     ///
     /// <para>Which key selects this form is the setter's own test, not a range guess: the reader and
     /// writer both compute <c>row = (key - 56000) / 10</c> and <c>bit = (key - 56000) % 10 - 1</c>
-    /// (GSTATE.C), which is exactly the absolute-flag arithmetic used below.</para>
+    ///, which is exactly the absolute-flag arithmetic used below.</para>
     /// </remarks>
     public static Effect DecodeEffect(int key, int andMask, int orMask, int xorMask, int value) {
         if (key >= Flags2Base && key % Flags2Stride == 0) {

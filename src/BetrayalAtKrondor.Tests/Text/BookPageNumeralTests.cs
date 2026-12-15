@@ -5,7 +5,7 @@ using GameData.Resources.Book;
 using Xunit;
 
 /// <summary>
-/// <c>booktext_int_to_roman</c> (BOOKTEXT.C:364), quirks included.
+/// <c>makeRoman</c> (@0x4d370), quirks included.
 /// </summary>
 public class BookPageNumeralTests {
     [Theory]

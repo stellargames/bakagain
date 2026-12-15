@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// The temple healing screen's loop (<c>charscreen_temple_heal_menu</c> @0x5877e, from 0x58846).
+/// The temple healing screen's loop (<c>charScreen_runTempleHealMenu</c> @0x5877e, from 0x58846).
 /// </summary>
 public class TempleHealMenuTests {
     private const int WoundMode = TempleHealEntry.ModeThatTreatsWounds;
@@ -143,7 +143,7 @@ public class TempleHealMenuTests {
         Assert.Equal(-1, ActiveParty.SlotForAction(2 + ActiveParty.Slots, firstActionId: 2));
     }
 
-    // TASK-1111 row 5: CHARSCRN.C:437-451 opens on the first AFFLICTED member (condition price
+    // TASK-1111 row 5: the original's charScreen_runTempleHealMenu @0x5877e opens on the first AFFLICTED member (condition price
     // alone); only with nobody afflicted does mode 4 fall back to the first wounded one.
     [Fact]
     public void ItOpensOnTheFirstAfflictedEvenPastAWoundedOne() {

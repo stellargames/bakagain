@@ -6,7 +6,7 @@ using System.Collections.Generic;
 /// INVSPELL.DAT — how the character sheet's spellbook page is laid out: six rows, each an icon and
 /// the spells that belong under it.
 ///
-/// <para>Read by <c>charscreen_draw_spell_book_actor</c> (canassa <c>SRC/CHAR/CHARSCRN.C</c>), and
+/// <para>Read by <c>charScreen_drawSpellBookForActor</c>, and
 /// only for a character who can cast. For each of the six rows the engine draws the row's icon and
 /// then a comma-separated list of just those spells the character actually knows, tested as
 /// <c>pSpellsKnown[id / 16] &amp; (1 &lt;&lt; (id % 16))</c>. So this file supplies the page's

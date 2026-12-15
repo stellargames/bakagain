@@ -7,7 +7,7 @@ using System;
 /// every "what hour is it" question routes through here rather than re-deriving the constants.
 ///
 /// <para>The original writes the same derivation two ways. <c>SaveGameSection0</c>'s flag readers
-/// go via seconds (<c>time * 2 / 3600 % 24</c>); <c>cspell_check_castable</c> does it in raw units
+/// go via seconds (<c>time * 2 / 3600 % 24</c>); <c>CanSpellBeCast</c> does it in raw units
 /// as <c>(time % 0xa8c0) / 0x708</c>. Those agree exactly — 0xa8c0 is 43200 two-second units (a
 /// 24-hour day) and 0x708 is 1800 of them (one hour) — which is the cross-check that the units are
 /// really two seconds and not one.</para>

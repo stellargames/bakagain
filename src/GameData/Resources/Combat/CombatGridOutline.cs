@@ -3,8 +3,8 @@ namespace GameData.Resources.Combat;
 using System.Collections.Generic;
 
 /// <summary>
-/// The lines the arena draws over its playable tiles — <c>combatgrid_draw_terrain_walls</c>
-/// (canassa CMBTGRID.C:741), coloured from <see cref="GridData.ZoneBorderPens"/>.
+/// The lines the arena draws over its playable tiles — <c>drawCombatGridOutline</c>
+/// (drawCombatGridOutline @0x2e8a4), coloured from <see cref="GridData.ZoneBorderPens"/>.
 /// </summary>
 /// <remarks>
 /// <b>It is a GRID, not a perimeter</b>, despite what "terrain walls" suggests. Each pass emits BOTH

@@ -17,7 +17,7 @@ public class KeyLockScoreTests {
 
     [Fact]
     public void TheTableIsTheShippedOne() {
-        // g_abInvQuizAnswerTable, PICKLOCK.C:29. Thirteen entries, only 1..11 are keys.
+        // g_abInvQuizAnswerTable, the original game. Thirteen entries, only 1..11 are keys.
         Assert.Equal(
             new[] { 0, 0x32, 0x5a, 0x65, 0x66, 0x67, 0x68, 0x46, 0x3c, 0x50, 0x69, 0x6a, 0 },
             PicklockAttempt.KeyLockScores);
@@ -56,7 +56,7 @@ public class KeyLockScoreTests {
 
     [Fact]
     public void BreakOddsComeFromTheScoreToo_SoAHighScoringKeyIsSafer() {
-        // PICKLOCK.C:130 reads the same table entry it compares with. Kind 11 scores 106, so its
+        // The original's picklock_tryItemOnLock @0x5beb0 reads the same table entry it compares with. Kind 11 scores 106, so its
         // threshold is negative and it cannot snap; kind 1 scores 50 and can.
         Assert.True(PicklockAttempt.KeyBreakThreshold(11, skill: 26) < 0);
         Assert.True(PicklockAttempt.KeyBreakThreshold(1, skill: 26) > 0);

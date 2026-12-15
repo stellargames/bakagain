@@ -5,7 +5,7 @@ using System.Linq;
 using Xunit;
 
 /// <summary>
-/// The Wooden Chest's lift — <c>itemuse_cam_vert_raise_anim(0x1194, 0x23)</c> (ITEMUSE.C).
+/// The Wooden Chest's lift — <c>itemUse_cameraRaiseAnim(0x1194, 0x23)</c>.
 /// </summary>
 /// <remarks>
 /// <c>angle</c> starts at 0x400 and steps 0x400 a frame until it wraps to 0; the height above the

@@ -6,7 +6,7 @@ namespace GameData.Resources.Palette;
 /// <remarks>
 /// <b>This is a remap of palette INDICES, not a palette.</b> The original applies it to a loaded
 /// creature's image data and then colours the result with the ordinary zone palette
-/// (<c>combat_actor_bnames_load_cached</c>, CACTOR.C:508-533) — so the same artwork serves several
+/// (<c>PrepareCreatureBitmap</c>, @0x5cb2d) — so the same artwork serves several
 /// creatures in different colours. Ten of the sixty-four BNAMES entries carry one, and they come in
 /// pairs sharing a bitmap: mordel at CS2 and CS1, gnome at CS4/5/6, ogre at CS7 twice, wyvern at CS0
 /// and CS9.

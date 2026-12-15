@@ -9,17 +9,17 @@ doc: |
 
   The last 4 fields control combat AI behaviour. They are NOT an
   attack/defense/movement split — that was a guess, and the code contradicts it.
-  monstat_load (MONSTAT.C) reads them straight into pad_e[1], pad_e[2], pad_e[3]
+  monstat_load reads them straight into pad_e[1], pad_e[2], pad_e[3]
   and pad_e[0], in that order, and monster_combatTurn (ovr169 0x64501) picks
   between the first three by the creature's CAPABILITY, in this cascade:
 
   - spellcast_pattern: pad_e[1], used when the creature can cast — indexes
-    AI_TURN_INDEX in the spell-attempt loop (CBTAI.C:363)
+    AI_TURN_INDEX in the spell-attempt loop (monster_chooseSpellcastAction @0x65e3e)
   - crossbow_pattern:  pad_e[2], the next tier down — indexes the encounter AI
-    action table in combataiturn_take_actor_turn (CBTAITRN.C:351)
+    action table in monster_chooseCrossbowAction (@0x6660c)
   - melee_move_pattern: pad_e[3], the fallback — indexes AI_ACTION_INDEX
-    (CMBTAI.C:501)
-  - flee_threshold: pad_e[0], morale (CBENC.C: morale_adj = 8 - pad_e[0],
+    (monster_chooseMeleeMoveAction @0x65652)
+  - flee_threshold: pad_e[0], morale (the original game: morale_adj = 8 - pad_e[0],
     0xff = never flees)
 
   MonsterStatsExtractor.cs has always used these names; this spec was the one
@@ -53,7 +53,7 @@ seq:
       spells nor a crossbow uses.
   - id: flee_threshold
     type: min_max
-    doc: pad_e[0]. Morale — CBENC.C computes morale_adj = 8 - value, and 0xff means the
+    doc: pad_e[0]. Morale — the original game computes morale_adj = 8 - value, and 0xff means the
       creature never flees. Only rolled at load time when the field is already non-zero,
       so a creature shipped with 0 here stays fearless.
 types:

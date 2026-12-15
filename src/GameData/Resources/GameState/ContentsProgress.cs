@@ -3,14 +3,14 @@ namespace GameData.Resources.GameState;
 using System.Collections.Generic;
 
 /// <summary>
-/// How far the Contents screen lets the player replay: <c>mainmenu_save_scan_highest_slot</c>
-/// (MAINMENU.C:1542), read by the Contents screen at GMAIN.C:433.
+/// How far the Contents screen lets the player replay: <c>saveMenu_scanHighestSlot</c>
+/// (saveMenu_scanHighestSlot @0x6fe2e), read by the Contents screen at the original's showTableOfContents @0x210aa.
 /// </summary>
 /// <remarks>
 /// The furthest chapter of any save in the current save directory, at least 1. A file named
-/// <c>SAVE21.GAM</c> there (MAINMENU.C:1575) unlocks all of them: the original writes it, empty, when
-/// chapter 9's ending has played (GMAIN.C:749, MAINMENU.C:1589). In a game the chapter being played
-/// raises it too (MAINMENU.C:1567).
+/// <c>SAVE21.GAM</c> there (saveMenu_slotIsAtCap @0x6fed9) unlocks all of them: the original writes it, empty, when
+/// chapter 9's ending has played (_main @0x21645, the original's saveMenu_slotFileExists @0x6ff2c). In a game the chapter being played
+/// raises it too (saveMenu_scanHighestSlot @0x6fe2e).
 /// </remarks>
 public static class ContentsProgress {
     /// <summary>The slot whose file marks a finished game.</summary>

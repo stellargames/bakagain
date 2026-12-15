@@ -3,8 +3,8 @@ namespace GameData.Resources.Combat;
 using System;
 
 /// <summary>
-/// Where a routed monster runs to — <c>combatenc_actor_flee_tile_east</c>
-/// (canassa CBENC.C:617).
+/// Where a routed monster runs to — <c>combatenc_pick_flee_destination</c>
+/// (combatenc_pick_flee_destination @0x63ea1).
 ///
 /// <para><see cref="MonsterMorale"/> decides WHETHER a monster routs; this decides where it goes
 /// afterwards.</para>
@@ -19,7 +19,7 @@ public static class MonsterFleeDestination {
     /// creature never decides to flee. This routine returns early on morale <b>0</b>, and does so
     /// <i>before</i> setting the flee flag.
     ///
-    /// <para><b>CORRECTED 2026-08-29 against IDA — this used to say a morale-0 creature "can be
+    /// <para><b>CORRECTED 2026-08-29 against the original — this used to say a morale-0 creature "can be
     /// routed but will not move", and that is wrong.</b> <c>combatenc_pick_flee_destination</c>
     /// (@0x63ea1) sets <c>CAF_FLEE</c> and clears the target only <i>after</i> the morale-0 test,
     /// so a morale-0 creature never carries the flag at all: it does not rout, it fights on

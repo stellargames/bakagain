@@ -5,7 +5,7 @@ using GameData.Resources.Character;
 using Xunit;
 
 /// <summary>
-/// The dialog/chapter heal (stat_combatant_heal). The case worth pinning is that its "amount" is not
+/// The dialog/chapter heal (healActor). The case worth pinning is that its "amount" is not
 /// an amount: 100 is a full restore that also cures everything, and every other value lands in the
 /// same place.
 /// </summary>

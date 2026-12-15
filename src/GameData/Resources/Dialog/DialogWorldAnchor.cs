@@ -4,7 +4,7 @@ namespace GameData.Resources.Dialog;
 
 /// <summary>
 /// Where a speakerless message raised by a world click sits: centred on the clicked object and kept
-/// inside the original's margins (dialog_animate_open, DIALOG.C:731-760; TASK-1113 row 2).
+/// inside the original's margins (dialog_AnimateGrowFromOrigin, @0x492f4; TASK-1113 row 2).
 /// </summary>
 /// <remarks>
 /// The original moves every op-6 rect of the record to <c>anchor - size / 2</c>, then clamps:

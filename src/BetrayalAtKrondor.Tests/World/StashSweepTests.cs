@@ -5,7 +5,7 @@ using Xunit;
 
 /// <summary>
 /// The cover/traffic sweep over loaded scenery — <c>actor_maybeEmptyStashByExposure</c>
-/// (ACTSPAWN.C:317).
+/// (actor_maybeEmptyStashByExposure @0x5b148).
 /// </summary>
 public class StashSweepTests {
     private const int TreeStump = 0x1e;   // cover

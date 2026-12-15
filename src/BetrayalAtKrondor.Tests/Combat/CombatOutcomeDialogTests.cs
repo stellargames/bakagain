@@ -4,7 +4,7 @@ using GameData.Resources.Combat;
 using Xunit;
 
 /// <summary>
-/// The line a fight ends on (COMBAT.C:2587-2672), one case per branch.
+/// The line a fight ends on (runCombatEncounter @0x62aaa), one case per branch.
 /// </summary>
 public class CombatOutcomeDialogTests {
     private static Combatant Member(int slot, bool down = false) =>
@@ -71,8 +71,8 @@ public class CombatOutcomeDialogTests {
 
     [Fact]
     public void AWipeNamesTheLastMemberToFall() {
-        // handleActorDeath@0x5f5f6 makes each falling party member the acting actor (COMBAT.C:229-235),
-        // and the defeat line names it (COMBAT.C:2588-2599); a monster's blow leaves no party member
+        // handleActorDeath@0x5f5f6 makes each falling party member the acting actor (@0x5f5f6),
+        // and the defeat line names it (runCombatEncounter @0x62aaa); a monster's blow leaves no party member
         // acting or standing, which left the port's name stale (TASK-1125 #1).
         Combatant[] party = { Member(1), Member(2), Member(3) };
         CombatEncounter fight = Fight(party, Enemy(false));
@@ -87,7 +87,7 @@ public class CombatOutcomeDialogTests {
     [Fact]
     public void DeathsAreNumberedInTheOrderTheyHappen() {
         // Each fall blocks until it has played, so a spell that kills several plays them one after
-        // another in the order apply_damage reaches them (COMBAT.C:226, 417-455; TASK-1125 #2).
+        // another in the order apply_damage reaches them (handleActorDeath @0x5f5f6 and Flamecast_DamageActorsInRange @0x5faf6; TASK-1125 #2).
         Combatant[] party = { Member(1), Member(2) };
         Combatant foe = Enemy(false);
         CombatEncounter fight = Fight(party, foe);

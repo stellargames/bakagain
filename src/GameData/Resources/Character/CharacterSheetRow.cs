@@ -6,7 +6,7 @@ using GameData.Resources;
 
 /// <summary>
 /// One line of the character sheet's rating list — where it sits, how it reads, and whether it
-/// carries a bar. Faithful port of <c>charscreen_draw_sheet_stat_row</c> @0x57dec (ovr160).
+/// carries a bar. Faithful port of <c>UI_show_attribute</c> @0x57dec (ovr160).
 /// </summary>
 /// <remarks>
 /// <b>The sheet has two columns and they are not the same kind of thing.</b> The left column is
@@ -88,7 +88,7 @@ public static class CharacterSheetRow {
     public const int ChangedFlagBase = 6350;
 
     /// <summary>
-    /// The <c>bPartyDirtyFlags</c> bit an attribute GAIN sets — <c>STAT.C:305</c>,
+    /// The <c>bPartyDirtyFlags</c> bit an attribute GAIN sets — the original's <c>ChangeAttributeValue</c> @0x431fc,
     /// <c>if (origBase &lt; slot->base) g_gameState.bPartyDirtyFlags |= 1;</c>.
     /// </summary>
     /// <remarks>
@@ -120,8 +120,8 @@ public static class CharacterSheetRow {
     /// two copies of a three-line rule is how rules drift.
     ///
     /// <para><paramref name="partySlot"/> is the original's <c>charSlot</c>: <b>1-based, and 0
-    /// means nobody</b>, which is the <c>charSlot != 0</c> gate at STAT.C:300 for free. The flag row
-    /// is <c>partySlot - 1</c> (STAT.C:107, :196).</para>
+    /// means nobody</b>, which is the <c>charSlot != 0</c> gate at the original's ChangeAttributeValue @0x431fc for free. The flag row
+    /// is <c>partySlot - 1</c> (GetAttributeFromActor @0x42fca).</para>
     /// </remarks>
     public static void MarkChanged(Action<int, int>? writeFlag, int partySlot,
         ActorAttribute attribute, StatEngine.StatChange change, Action? improved = null) {
@@ -130,7 +130,7 @@ public static class CharacterSheetRow {
         }
         writeFlag(ChangedFlagFor(partySlot - 1, (int)attribute), 1);
         if (change.Increased) {
-            improved?.Invoke();   // bPartyDirtyFlags |= 1 (STAT.C:304-306)
+            improved?.Invoke();   // bPartyDirtyFlags |= 1 (ChangeAttributeValue @0x431fc)
         }
     }
 

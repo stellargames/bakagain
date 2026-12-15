@@ -58,8 +58,8 @@ public enum CombatTerrain : byte {
 /// <summary>
 /// The combat grid — terrain and occupancy for one encounter.
 ///
-/// <para>Ported from <c>SRC/COMBAT/GRID/CMBTGRID.C</c> (<c>combatgrid_coord_valid</c>,
-/// <c>combatgrid_tile_is_blocked</c>, <c>combatgrid_tile_walkable_kind</c>). The buffer is always
+/// <para>Ported from the original game (<c>IsWithinCombatGridBounds</c>,
+/// <c>GridCellIsBlocked</c>, <c>checkTrapCrystalAtCell</c>). The buffer is always
 /// 8×13; the smaller underground arena is produced by marking rows 7..12 out of bounds rather than
 /// by using a different array, exactly as <c>Load_grid</c> does.</para>
 /// </summary>
@@ -85,7 +85,7 @@ public sealed class CombatGrid {
         Underground = underground;
         // *** -1, NOT 0. *** A timer of -1 is what marks a cell as carrying no spell effect, and it
         // is the whole reason the decay sweep can run over every cell without eating the authored
-        // trap-puzzle terrain: combatgrid_tick_tile_effect touches a cell only when its timer is
+        // trap-puzzle terrain: ReduceGridCellValue touches a cell only when its timer is
         // >= 0. Leaving these at the default zero would expire every crystal, cannon and wall on
         // the arena one tick into the first fight.
         for (var y = 0; y < Height; y++) {
@@ -148,7 +148,7 @@ public sealed class CombatGrid {
     public const int RevertsToCrystalKind = 9;
 
     /// <summary>
-    /// Paints a spell field on a cell — <c>combatgrid_set_tile_effect</c> (CMBTGRID.C:174).
+    /// Paints a spell field on a cell — <c>apply_to_combat_grid_cell</c> (@0x2d971).
     /// </summary>
     /// <remarks>
     /// <b>THE EFFECT IS THE TERRAIN.</b> The original writes the effect kind straight into the
@@ -169,7 +169,7 @@ public sealed class CombatGrid {
     public int EffectTimerAt(int x, int y) => InBounds(x, y) ? _effectTimer[x, y] : NoEffect;
 
     /// <summary>
-    /// Ages one cell's effect — <c>combatgrid_tick_tile_effect</c> (CMBTGRID.C:159).
+    /// Ages one cell's effect — <c>ReduceGridCellValue</c> (@0x2d8c4).
     /// </summary>
     /// <returns>Whether the effect lapsed on this tick.</returns>
     /// <remarks>
@@ -200,7 +200,7 @@ public sealed class CombatGrid {
 
     /// <summary>
     /// Ages every cell that carries an effect — the sweep half of
-    /// <c>cspell_tick_damage_terrain</c> (CSPELL.C:2427).
+    /// <c>tickTerrainEffectsAndDamageOccupants</c> (@0x6a1a5).
     /// </summary>
     /// <returns>How many effects lapsed.</returns>
     /// <remarks>
@@ -253,7 +253,7 @@ public sealed class CombatGrid {
 
     /// <summary>
     /// Whether this tile is a crystal for the purpose of the diagonal-squeeze rule
-    /// (<c>combatgrid_tile_walkable_kind(x, y, -1)</c>).
+    /// (<c>checkTrapCrystalAtCell(x, y, -1)</c>).
     /// </summary>
     public bool IsCrystal(int x, int y) => TerrainAt(x, y) == CombatTerrain.Crystal;
 
@@ -265,7 +265,7 @@ public sealed class CombatGrid {
         Math.Max(Math.Abs(x1 - x2), Math.Abs(y1 - y2));
 
     /// <summary>
-    /// Whether two tiles share an edge — <c>combatgrid_actors_ortho_adj</c>.
+    /// Whether two tiles share an edge — <c>combatGrid_orthogonallyAdjacent</c>.
     /// </summary>
     /// <remarks>
     /// <b>A DIAGONAL NEIGHBOUR IS NOT ADJACENT for melee</b>, even though it is one

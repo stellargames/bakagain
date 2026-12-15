@@ -4,7 +4,7 @@ using GameData.Resources.Data;
 using Xunit;
 
 /// <summary>
-/// <c>SUBREC_PARAMS</c> is a three-way union (ACTOR.H:200), and our model names only one arm.
+/// <c>SUBREC_PARAMS</c> is a three-way union, and our model names only one arm.
 /// </summary>
 public class ContainerParamsUnionTests {
     [Fact]

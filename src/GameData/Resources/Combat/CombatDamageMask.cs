@@ -1,12 +1,12 @@
 namespace GameData.Resources.Combat;
 
 /// <summary>
-/// The damage-TYPE mask a blow carries — <c>cbstat_armor_coverage_mask</c> (canassa
-/// <c>CBSTAT.C:172</c>), which <c>combat_arena_apply_damage</c> matches against the target's class
+/// The damage-TYPE mask a blow carries — <c>getEquippedSwordAttributeMask</c>
+/// (@0x6b6e3), which <c>applyDamageToActor</c> matches against the target's class
 /// affinity rows.
 /// </summary>
 /// <remarks>
-/// <b>Not armour, despite canassa's name for it.</b> The bits are the effect-mask space
+/// <b>Not armour, despite the old name for it.</b> The bits are the effect-mask space
 /// <see cref="CreatureAffinity"/> documents (1 = poison, 2 = Skin of the Dragon, 4 = Flamecast,
 /// 0x10 = Candle Glow, 0x20 = Grief of 1000 Nights): what the routine answers is <i>which damage
 /// types this swing is made of</i>, so a poison-resistant creature can halve a poisoned blade and a
@@ -25,10 +25,10 @@ public static class CombatDamageMask {
     /// <summary>What every swing carries before any coating is read.</summary>
     public const int BaseSwing = 0x580;
 
-    /// <summary>What a SPELL's damage carries — <c>cspell_resolve_cast</c>'s kind-0 arm.</summary>
+    /// <summary>What a SPELL's damage carries — <c>Cast_Spell</c>'s kind-0 arm.</summary>
     /// <remarks>
     /// The caster's own bill is a different call with a mask of <b>0</b>
-    /// (<c>cspell_apply_damage_armor_wear</c>), so no affinity touches it.
+    /// (<c>Spell_ChargeCasterForCast</c>), so no affinity touches it.
     /// </remarks>
     public const int Spell = 0x200;
 
@@ -63,12 +63,12 @@ public static class CombatDamageMask {
         return mask;
     }
 
-    /// <summary>What every landed quarrel, bolt or rock carries (CBTAITRN.C:143).</summary>
+    /// <summary>What every landed quarrel, bolt or rock carries (resolveRangedAttack @0x66114).</summary>
     public const int BaseShot = 0x540;
 
     /// <summary>
     /// The mask a landed shot of <paramref name="quarrelKind"/> carries —
-    /// <c>combataiturn_ranged_attack</c> (CBTAITRN.C:143-167): the three poisoned kinds (4..6) add
+    /// <c>resolveRangedAttack</c> (@0x66114): the three poisoned kinds (4..6) add
     /// poison, a flaming one (3) adds 8. No equipped sword is read.
     /// </summary>
     public static int ForShot(int quarrelKind) => quarrelKind switch {

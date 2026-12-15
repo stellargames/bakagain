@@ -3,11 +3,11 @@ namespace GameData.Resources.Spells;
 using System.Collections.Generic;
 
 /// <summary>
-/// What the cast screen opens on — <c>cspell_cast_menu_loop</c> (<c>SRC/COMBAT/SPELL/CSPELL.C</c>).
+/// What the cast screen opens on — <c>UI_Cast_Spell</c>.
 ///
 /// <para><b>The screen is sticky.</b> Two values live in the save — which party slot is casting and
 /// which of the six schools is showing — and the screen reopens where you left it. Both start
-/// <see cref="None"/> on a new game (<c>SAVEGAME.C</c> resets them), and both are written back
+/// <see cref="None"/> on a new game (the original game resets them), and both are written back
 /// <b>when the screen closes, whether or not a spell was cast</b>: browsing the schools and backing
 /// out still changes what you see next time.</para>
 ///
@@ -66,8 +66,8 @@ public static class CastMenuSelection {
     /// </summary>
     /// <remarks>
     /// <b>Read from the original, after a screenshot argued the other way and lost.</b>
-    /// <c>cspell_cast_menu_loop</c> (CSPELL.C:2181) assigns <c>school = 5</c> when the sticky value
-    /// is unset, and <c>cspell_symbol_resources_load</c> (CSPELL.C:1745) turns that into a filename
+    /// <c>UI_Cast_Spell</c> (@0x69a97) assigns <c>school = 5</c> when the sticky value
+    /// is unset, and <c>ReadSymbolsAndRingDat</c> (@0x6900c) turns that into a filename
     /// with <c>szFile[6] = chapter + '1'</c> — so school 5 is <c>SYMBOL6.DAT</c>, matching this
     /// index and <c>CastScreen.LoadSchoolAsync</c>'s <c>SYMBOL{school + 1}.DAT</c>.
     ///
@@ -75,13 +75,13 @@ public static class CastMenuSelection {
     /// measurement: opening the screen with Owyn above ground draws an EMPTY ring on SYMBOL6,
     /// because the only spell he knows there is Candle Glow and Candle Glow is refused above
     /// ground. That looked like proof of an off-by-one. It is not — <b>the original's ring draws
-    /// only castable spells</b> (<c>cspell_menu_animate_hilite</c> gates every glyph on
-    /// <c>cspell_check_castable</c>, CSPELL.C:1840), so the original opens on the same empty ring
+    /// only castable spells</b> (<c>UI_drawSpellSymbols</c> gates every glyph on
+    /// <c>CanSpellBeCast</c>, the original's UI_drawSpellSymbols @0x69252), so the original opens on the same empty ring
     /// from the same save. An empty ring is the correct rendering of that state, not a symptom.</para>
     ///
     /// <para>The "the original names Scent of Sarig on open" observation that supported the change
     /// is a SYMBOL5 reading, and the screen is sticky
-    /// (<c>g_gameState.nSpellMenuPreselect</c>, SPELLFX.C:38) — a save that last browsed SYMBOL5
+    /// (<c>g_gameState.nSpellMenuPreselect</c>, the original's Cast_field_spell @0x6ca30) — a save that last browsed SYMBOL5
     /// reopens there. It says nothing about the value used when nothing is remembered.</para>
     ///
     /// <para><b>Confirmed live in both games, 2026-09-12, and this paragraph is why it did not become

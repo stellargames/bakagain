@@ -29,7 +29,7 @@ public class ObjectInfo : IResource {
     public int ThrustAccuracy { get; set; }
 
     /// <summary>+0x30. Inventory-icon override. <b>0 is a valid sentinel, not missing data</b>:
-    /// getIconImageData (IDA 0x56185) computes the INVSHP image index as
+    /// getIconImageData (@0x56185) computes the INVSHP image index as
     /// <c>icon != 0 ? icon : objectNumber</c> — so 0 means "use this object's own number as the
     /// icon index" (the identity default, which is why ~121/138 objects ship 0). Indices &lt; 120
     /// select from INVSHP1.BMX, &gt;= 120 from INVSHP2.BMX (index-120). A few items override at
@@ -54,7 +54,7 @@ public class ObjectInfo : IResource {
 
     /// <summary>+0x3E. <b>The first word of the four-word effect-parameter block, and it means a
     /// different thing per <see cref="ObjectType"/></b> — <c>Use_Item</c> @0x58cbd reads it seven
-    /// ways (canassa's <c>wEffect_arg_a</c>, ITEMUSE.C):
+    /// ways:
     /// <list type="table">
     /// <item><term>8 repair kit</term><description>the target <b>category number</b> (1 Sword,
     /// 2 Crossbow, 4 Armor), which also picks the skill: 4 → ArmorCraft, else WeaponCraft.</description></item>
@@ -62,7 +62,7 @@ public class ObjectInfo : IResource {
     /// mask, applied with <see cref="EffectArgB"/> as the keep mask.</description></item>
     /// <item><term>17 stat effect</term><description>an <b>actor-attribute</b> mask — the one
     /// reading the old <c>ActorAttributeFlag</c> typing was right about
-    /// (<c>itemuse_apply_stat_effects</c>).</description></item>
+    /// (<c>itemUse_applyStatEffects</c>).</description></item>
     /// <item><term>18 timed modifier</term><description>the modifier record's <b>flags word</b>:
     /// 0x100 combat-only, 0x200 timed (expires after <see cref="EffectDurationHours"/>),
     /// 0x400/0x800 the amount is a percentage rather than a flat add (<c>sub_ovr132_0</c>
@@ -79,7 +79,7 @@ public class ObjectInfo : IResource {
     public int EffectArgA { get; set; }
 
     /// <summary>+0x40. The second word of the effect-parameter block, equally per-category
-    /// (canassa's <c>wEffect_arg_b</c>): the <see cref="ItemFlags"/> <b>keep</b> mask for the
+    ///: the <see cref="ItemFlags"/> <b>keep</b> mask for the
     /// coating categories (0xE07F = "keep everything but the other coatings"; Coltari Poison's 0
     /// wipes the lot), the <b>affected-attribute mask</b> of a timed modifier (category 18, the
     /// reading its old name <c>UseEffectAttributeMask</c> described), the effect <b>amount</b>
@@ -87,7 +87,7 @@ public class ObjectInfo : IResource {
     /// category 20. Unused by repair kits and torches.</summary>
     public int EffectArgB { get; set; }
 
-    /// <summary>+0x42. <b>Use/timed-effect magnitude</b> (canassa's <c>wEffect_chance_pct</c>):
+    /// <summary>+0x42. <b>Use/timed-effect magnitude</b>:
     /// the modifier's value for category 18 — a flat add, or a percentage when
     /// <see cref="EffectArgA"/> carries 0x400/0x800 — and the re-use chance percent for
     /// category 17. Non-zero on potions/books that grant a graded buff.</summary>

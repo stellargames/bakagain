@@ -9,7 +9,7 @@ using Xunit;
 /// The scroll price table that follows OBJINFO.DAT's 138 item records.
 /// </summary>
 /// <remarks>
-/// <c>itemtbl_compute_value</c> (ITEMTBL.C:66) prices a Magical Scroll as
+/// <c>computeItemValue</c> (@0x578a9) prices a Magical Scroll as
 /// <c>((int far *)(g_pItemDefTable + 0x2b20))[slot->condition]</c>, and a scroll's condition byte
 /// is the spell number. 138 records x 80 bytes = 11040 = 0x2b20, so the table starts immediately
 /// after them. See docs/shop-pricing.md line 60.

@@ -1,7 +1,7 @@
 namespace GameData.Resources.Spells;
 
 /// <summary>
-/// Whether a cast connects — the hit-determination step of IDA <c>Cast_Spell</c> (ovr173, around
+/// Whether a cast connects — the hit-determination step of the original's <c>Cast_Spell</c> (ovr173, around
 /// 0x685c0).
 /// </summary>
 public static class SpellHitResolution {

@@ -143,7 +143,7 @@ public class InventoryEquipTests {
     }
 
     [Fact] public void EquippedSword_ToMemberWithoutEquippedSword_Refused() {
-        // A caster holds a staff, not a sword — no same-category swap partner (CMBINV.C:762).
+        // A caster holds a staff, not a sword — no same-category swap partner (transferItem @0x5555e).
         var a = Member(new RuntimeItem(SwordA, 100, Equipped));
         var caster = Member(new RuntimeItem(Staff, 100, Equipped));
         int gold = 0;

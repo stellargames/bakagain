@@ -3,7 +3,7 @@ namespace GameData.Resources.World;
 using System.Collections.Generic;
 
 /// <summary>
-/// Putting a defeated encounter back — <c>rgnenc_complete_consume</c> (canassa RGNENC.C:522).
+/// Putting a defeated encounter back — <c>rgnEnc_clearEncounterAndRoster</c> (@0x75d3d).
 ///
 /// <para>The inverse of <see cref="EncounterDefeat"/>: it clears the encounter's "fought" flag and
 /// the hotspot's <b>done</b>, <b>scout tried</b> and <b>scouted</b> flags, then reloads the
@@ -49,7 +49,7 @@ public static class EncounterReset {
     /// A port that looked the trigger up by encounter id would clear the wrong hotspot whenever two
     /// records share an id, and would clear none at all for a record whose id is repeated.
     ///
-    /// <para><b>Note the subsystem uses BOTH schemes.</b> <c>rgnenc_mark_defended</c> filters by
+    /// <para><b>Note the subsystem uses BOTH schemes.</b> <c>rgnEnc_roamingSlotsToPlaced</c> filters by
     /// encounter id while this counts by position, so neither one can be assumed from the other.</para>
     ///
     /// <para>Non-encounter triggers between them are skipped, so the returned index is generally
@@ -85,7 +85,7 @@ public static class EncounterReset {
     /// </param>
     /// <remarks>
     /// <b>The list stops at <see cref="MaxRecordsPerZone"/> and that is not a formality.</b>
-    /// <c>rgnenc_load_encounter_actors</c> appends only while
+    /// <c>placeEncounterActors</c> appends only while
     /// <c>g_nEncounter_record_count &lt; 5</c>, so a sixth encounter in one chunk gets no entry —
     /// and therefore <b>no state slot</b>. Everything addressed through this list (placement,
     /// defeat, reset, the removal a death persists) simply does not apply to it. A port that let the
@@ -114,7 +114,7 @@ public static class EncounterReset {
     /// </summary>
     /// <remarks>
     /// <b>This is the lookup every write to the encounter-state block starts with.</b> Both
-    /// <c>rgnenc_persist_actor_removed</c> and <c>rgnenc_persist_actor_placed</c> open by scanning
+    /// <c>rgnEnc_clearSlotObject</c> and <c>rgnEnc_writeSlotObject</c> open by scanning
     /// <c>g_anEncounterRecordIds</c> for the id and <b>return 0 without writing</b> when it is not
     /// there — so an encounter that never made the list is silently not persisted rather than
     /// persisted somewhere wrong. -1 carries that same "do not write" answer.

@@ -4,7 +4,7 @@ using GameData.Resources.World;
 using Xunit;
 
 /// <summary>
-/// The movement-cell counter — <c>worldmove_step_tick_advance</c> / <c>_reset</c>.
+/// The movement-cell counter — <c>worldMove_advanceStepTick</c> / <c>_reset</c>.
 /// </summary>
 public class WorldStepTickTests {
     [Theory]

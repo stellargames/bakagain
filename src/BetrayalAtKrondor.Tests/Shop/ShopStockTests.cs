@@ -47,8 +47,8 @@ public class ShopStockTests {
     private static RuntimeItem Owned(int objectId) => new RuntimeItem((byte)objectId, 1, 0);
 
     // TASK-1200: armour the buyer would wear on arrival needs no room in the pack. The original's buy
-    // asks classify_pickup (SHOP.C:128), which answers auto-equip before any space test
-    // (CMBINV.C:719-721), and the pickup sets the equipped bit. The port asked only HasRoomFor.
+    // asks classify_pickup (BuyItem @0x5b6d2), which answers auto-equip before any space test
+    // (classifyItemPickup @0x55482), and the pickup sets the equipped bit. The port asked only HasRoomFor.
     private static ObjectInfoSet WithArmour(out int armourId) {
         armourId = OtherId + 1;
         var items = new List<ObjectInfo>(Objects().Items) {
@@ -220,11 +220,11 @@ public class ShopStockTests {
         Assert.Single(buyer.Items);
         Assert.Equal(60, gold);
         // TASK-1152 row 8: the buyer's copy is taken before the shelf slot's flag is cleared
-        // (SHOP.C:126 then :156-157), so it keeps 0x2; pickupItem clears only 0x40 (CMBINV.C:906).
+        // (BuyItem @0x5b6d2), so it keeps 0x2; pickupItem clears only 0x40 (@0x558c2).
         Assert.NotEqual(0, buyer.Items[0].ItemFlags & ShopStock.ForSaleFlag);
     }
 
-    // With the bug restored: SHOP.C:156-157 clears the flag on the shelf slot, then the pickup's
+    // With the bug restored: the original's BuyItem @0x5b6d2 clears the flag on the shelf slot, then the pickup's
     // removal memcmps the copy taken before that (flag set) and finds no match, so a sold item becomes
     // permanent stock once bought back (forum p85, TASK-1139).
     [Fact]
@@ -240,7 +240,7 @@ public class ShopStockTests {
         Assert.Single(buyer.Items);
         Assert.Equal(60, gold);
         // TASK-1152 row 8: the buyer's copy is taken before the shelf slot's flag is cleared
-        // (SHOP.C:126 then :156-157), so it keeps 0x2; pickupItem clears only 0x40 (CMBINV.C:906).
+        // (BuyItem @0x5b6d2), so it keeps 0x2; pickupItem clears only 0x40 (@0x558c2).
         Assert.NotEqual(0, buyer.Items[0].ItemFlags & ShopStock.ForSaleFlag);
     }
 

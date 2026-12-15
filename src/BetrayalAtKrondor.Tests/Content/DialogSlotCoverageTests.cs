@@ -14,8 +14,8 @@ using Xunit;
 /// shipped DIAL_Z*.DDX, each <c>@N</c> its text contains must land on a slot that <b>every</b> route
 /// reaching that entry has written.
 ///
-/// <para>Why routes matter: <c>dialog_play_record</c> seeds the six slots once per play
-/// (DIALOG.C:849) and then applies each walked record's ops on the way down (DIALOG.C:861), so a
+/// <para>Why routes matter: <c>ExecuteDialog</c> seeds the six slots once per play
+/// (ExecuteDialog @0x494bb) and then applies each walked record's ops on the way down (ExecuteDialog @0x494bb), so a
 /// leaf's <c>@1</c> is legitimately supplied by a text-less router above it — 26 entries in the
 /// shipped corpus are filled that way and by nothing else. This walks the branch graph to a
 /// fixpoint and takes the <i>intersection</i> over incoming routes, so a token filled on only some

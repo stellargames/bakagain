@@ -64,10 +64,10 @@ public class WorldItemExtractor : ExtractorBase<WorldTile>
             // high-entropy junk spliced into the middle of the file, with valid data resuming at
             // record 256 still on the 20-byte grid. It is the only affected file of 351.
             //
-            // The 1993 engine reads them too — czone_load_actors uses this same
-            // filelength/0x14 count — and gets away with it because ts_get_shape returns NULL for
+            // The 1993 engine reads them too — LoadTzzxxyy.WLD uses this same
+            // filelength/0x14 count — and gets away with it because worldItemIndexToPtr returns NULL for
             // their out-of-range ids and the caller dereferences it without checking
-            // (CZONE.C:138, SHAPETBL.C:153). Whatever kind byte that read produces, the entries end
+            // (LoadTzzxxyy.WLD @0x72b86, the original's worldItemIndexToPtr @0x3165c). Whatever kind byte that read produces, the entries end
             // up millions of units from the tile and are never drawn.
             //
             // We drop them instead of passing junk to consumers. The test is position, not id:

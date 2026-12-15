@@ -59,7 +59,7 @@ public sealed class DialogSlotContext {
     public int Global30018 { get; set; }
 
     /// <summary>Whether the NPC being spoken to runs an inn rather than a shop — the engine's
-    /// <c>shopOrTavern</c> (canassa <c>g_bIsRestEncounter</c>). Kind 28 says "tavernkeeper" when
+    /// <c>shopOrTavern</c>. Kind 28 says "tavernkeeper" when
     /// true and "shopkeeper" when false.</summary>
     /// <remarks>Set it with <see cref="RunsAnInn"/> rather than by hand, so the two-part rule
     /// stays in one place.</remarks>

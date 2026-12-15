@@ -26,7 +26,7 @@ public class EncounterRecordListTests {
 
     [Fact]
     public void TheListStopsAtFive_andASixthEncounterHasNoSlotAtAll() {
-        // *** NOT A FORMALITY. *** rgnenc_load_encounter_actors appends only while the count is
+        // *** NOT A FORMALITY. *** placeEncounterActors appends only while the count is
         // below five. A port that let the list grow would compute a slot inside the NEXT ref pair's
         // block and stamp state onto a different zone's encounters.
         var triggers = new List<(TileEventType, long?)>();

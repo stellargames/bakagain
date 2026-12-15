@@ -114,7 +114,7 @@ public class NoteMapViewTests {
         ItemUseResult result = InventoryUse.Use(container, 0, -1, Notes(), Context(flags));
 
         Assert.Equal(NoteMapView.WrongNoteDialogId, result.DialogId);
-        // Var 0 is the item (ITEMUSE.C:133): 0x1b7742's arms are keyed on it, the Abbot's Journal's
+        // Var 0 is the item (Use_Item @0x58cbd): 0x1b7742's arms are keyed on it, the Abbot's Journal's
         // text among them. A 0 here reads nothing.
         Assert.Equal(NoteMapView.MapNoteItemId + 1, result.DialogVar0);
         Assert.Empty(flags);
@@ -181,7 +181,7 @@ public class NoteMapViewTests {
 
     [Fact]
     public void TheBackgroundIsAnScxDespiteWhatTheSourceAsksFor() {
-        // resblit_load_pal_or_stream rewrites the last character to 'x', so every ".scr" call site
+        // resourceLoadSCX rewrites the last character to 'x', so every ".scr" call site
         // reads a .SCX.
         Assert.EndsWith(".SCX", NoteMapView.MapBackground);
     }

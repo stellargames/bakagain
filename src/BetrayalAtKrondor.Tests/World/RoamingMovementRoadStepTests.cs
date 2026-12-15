@@ -6,7 +6,7 @@ using Xunit;
 
 /// <summary>
 /// The road step a <see cref="RoamingMovement.Pattern.RoadFollowing"/> actor takes —
-/// <c>worldmove_crossing_check_8dir</c> as RGNENC.C:740 calls it.
+/// <c>TryAutoTravelStep</c> as the original's updateRoamingEncounterActors @0x7600b calls it.
 /// </summary>
 /// <remarks>
 /// <b>Nothing supplied this until now, so all 149 shipped pattern-4 actors turned on the spot.</b>

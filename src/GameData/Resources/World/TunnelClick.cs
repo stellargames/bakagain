@@ -1,7 +1,7 @@
 namespace GameData.Resources.World;
 
 /// <summary>
-/// Clicking a tunnel or a tunnel exit — <c>wcursor_click_npc_or_trap</c> (WCURSOR.C:857), the
+/// Clicking a tunnel or a tunnel exit — <c>handle_Tunnel</c> (@0x77b19), the
 /// handler for entity kinds <b>20</b> and <b>39</b>.
 /// </summary>
 /// <remarks>
@@ -14,7 +14,7 @@ namespace GameData.Resources.World;
 ///
 /// <para><b>The traversal here is a HOTSPOT DISPATCH, not a dialog.</b> A tunnel's
 /// <c>SUBREC_HOTSPOT</c> carries a grid coordinate naming which of the tile's hotspots to run, and
-/// the routine calls <c>hotspotevt_dispatch_at_point(8, x, y)</c> with it. The interact message is
+/// the routine calls <c>hotspot_dispatchTypeAtPoint(8, x, y)</c> with it. The interact message is
 /// only the fallback for an object that has no hotspot — the reverse of the ladder, where the
 /// message's own Teleport is the mechanism.</para>
 /// </remarks>

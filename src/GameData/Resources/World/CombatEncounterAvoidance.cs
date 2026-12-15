@@ -110,8 +110,8 @@ public static class CombatEncounterAvoidance {
     /// Stealth, scouting or fog gets past.
     /// </summary>
     /// <remarks>
-    /// A literal thirteen-case switch, HOTSPOT.C:1121-1143 in the byte-matched tree (canassa calls
-    /// it <c>hotspotevt_monst_dispatch_by_tag</c>, which dispatches nothing — it returns 1 or 0).
+    /// A literal thirteen-case switch, the original's isEncounterIdWhitelisted @0x7502f
+    /// (it dispatches nothing — it returns 1 or 0).
     /// It is tested at the very top of the Comb handler, before the avoidable flag, before scouting
     /// and before the fog, so a hit goes straight to the fight.
     ///

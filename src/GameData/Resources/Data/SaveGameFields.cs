@@ -29,18 +29,18 @@ public readonly record struct SaveGameFields(
     short Rotation,
 
     /// <summary>
-    /// The overhead map's camera height — <b>the player's map zoom</b>, canassa
-    /// <c>lInsetCameraPosZ</c> at body offset 55.
+    /// The overhead map's camera height — <b>the player's map zoom</b>, at
+    /// body offset 55.
     /// </summary>
     /// <remarks>
     /// <b>Not the same field as <see cref="PositionZ"/>, which is offset 29.</b> Both are a camera
     /// Z and TASK-5 conflated them, which nearly closed this as already authored. This one is used
-    /// only by the map view: <c>MAP.C:474</c> takes the world camera down to it with a pitch of
-    /// -90 degrees, and <c>ZONE.C:105</c> reseeds it from the zone default ONLY when the zone
+    /// only by the map view: the original's <c>map_snapCameraFaceSouth</c> @0x6dbf7 takes the world camera down to it with a pitch of
+    /// -90 degrees, and the original's <c>resource_loadZoneDataFiles</c> @0x7313b reseeds it from the zone default ONLY when the zone
     /// changes — the same condition our <c>WorldRuntime</c> arrived at independently for
     /// <c>GameSession.MapCameraZ</c>.
     ///
-    /// <para>It is state rather than scratch: <c>SPELLFX.C</c> saves and restores it around an
+    /// <para>It is state rather than scratch: the original game saves and restores it around an
     /// effect. Without it in the save the player's map zoom resets to the zone default on every
     /// load.</para>
     ///
@@ -120,7 +120,7 @@ public readonly record struct SaveGameFields(
     /// </summary>
     /// <remarks>
     /// The screen reopens on whoever cast last, and a chapter start resets it to -1
-    /// (SAVEGAME.C:175-177). Unwritten, a save kept the LOADED save's pair whatever the player had
+    /// (go_to_chapter_impl @0x41f0a). Unwritten, a save kept the LOADED save's pair whatever the player had
     /// picked since, and a reset never persisted. Nullable and appended for the same reasons as the
     /// fields above. TASK-531.
     /// </remarks>
@@ -136,7 +136,7 @@ public readonly record struct SaveGameFields(
     /// <remarks>
     /// <see cref="ActiveParty"/> is the party (its length is the size); this is the slot image
     /// behind it. The original's ChangeParty writes all three slots from the action unconditionally
-    /// (DIALOG.C:1216-1218), so a party shrinking to two stores the action's 0 in slot three, while
+    /// (ExecuteDialog @0x494bb), so a party shrinking to two stores the action's 0 in slot three, while
     /// a save that never changed party keeps whatever the loaded file held. TASK-532.
     /// </remarks>
     byte[]? ActivePartySlots = null);

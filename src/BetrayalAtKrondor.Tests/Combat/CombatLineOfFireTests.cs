@@ -6,7 +6,7 @@ using Xunit;
 
 /// <summary>
 /// The projectile-path trace the bespoke AI routines all gate on
-/// (<c>combat_actor_trace_proj_path</c>, CACTOR.C:1161).
+/// (<c>combat_actor_trace_proj_path</c>, @0x5da59).
 /// </summary>
 public class CombatLineOfFireTests {
     private static System.Func<int, int, bool> Blocking(params (int X, int Y)[] tiles) {

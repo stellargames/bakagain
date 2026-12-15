@@ -1,7 +1,7 @@
 namespace GameData.Resources.Config;
 
 /// <summary>
-/// The camp dial's stone choice, frame by frame (ENCAMP.C:173-195; UI_Encamp@0x703d0).
+/// The camp dial's stone choice, frame by frame (UI_Encamp @0x703d0; UI_Encamp@0x703d0).
 /// </summary>
 public sealed class EncampStoneLatch {
     private int _latched = EncampData.NoEntry;
@@ -24,6 +24,6 @@ public sealed class EncampStoneLatch {
         return hoverStone;
     }
 
-    /// <summary>The cursor left the dial: ENCAMP.C:192 clears the latch.</summary>
+    /// <summary>The cursor left the dial: the original's UI_Encamp @0x703d0 clears the latch.</summary>
     public void Clear() => _latched = EncampData.NoEntry;
 }

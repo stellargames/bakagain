@@ -3,7 +3,7 @@ namespace BetrayalAtKrondor.Tests.GameState;
 using GameData.Resources.GameState;
 using Xunit;
 
-/// <summary>The Contents screen's furthest chapter, <c>mainmenu_save_scan_highest_slot</c> (MAINMENU.C:1542).</summary>
+/// <summary>The Contents screen's furthest chapter, <c>saveMenu_scanHighestSlot</c> (@0x6fe2e).</summary>
 public class ContentsProgressTests {
     [Fact]
     public void TheFurthestSaveUnlocksWithNoGameLoaded() =>

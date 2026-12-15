@@ -4,7 +4,7 @@ using GameData.Resources.Location;
 using Xunit;
 
 /// <summary>
-/// The rift-map fare (MODALSCR.C:236-242). Two things carry it: the distance is measured between
+/// The rift-map fare (UI_teleportation @0x4ee7e). Two things carry it: the distance is measured between
 /// BUTTONS ON THE MAP PICTURE, and the approximation is octagonal rather than Euclidean.
 /// </summary>
 public class TeleportCostTests {

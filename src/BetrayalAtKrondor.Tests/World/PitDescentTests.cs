@@ -9,7 +9,7 @@ using System.Linq;
 using Xunit;
 
 /// <summary>
-/// Falling into a pit (worldcross_dungeon_descent_anim). The headline is that it is not damage —
+/// Falling into a pit (worldCross_pitDescent). The headline is that it is not damage —
 /// the whole party is put at full Near-death.
 /// </summary>
 public class PitDescentTests {
@@ -136,7 +136,7 @@ public class PitDescentTests {
         }
     }
 
-    // ---- where the party lands (proxscan_paged_find_next_type0f) -------------------------------
+    // ---- where the party lands (proxScan_visibleListReverseIter) -------------------------------
 
     [Fact]
     public void TheTargetIsTheLASTPitInTheList_notTheFirst() {

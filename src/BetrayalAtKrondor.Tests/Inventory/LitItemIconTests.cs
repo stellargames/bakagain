@@ -9,7 +9,7 @@ using Xunit;
 /// A lit item's icon — and which lit items actually change picture.
 /// </summary>
 /// <remarks>
-/// <c>invui_item_sprite_select</c> (canassa INVENTOR.C:100) has three runtime arms and only ONE of
+/// <c>getIconImageData</c> (@0x56185) has three runtime arms and only ONE of
 /// them swaps the bitmap. Treating "lit" as a single rule would give the Ring of Prandur a torch's
 /// treatment; it glows by palette instead (TASK-583).
 /// </remarks>

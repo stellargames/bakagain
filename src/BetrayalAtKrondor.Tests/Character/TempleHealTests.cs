@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// Temple pricing (charscreen_temple_heal_price) and the heal amount's three behaviours.
+/// Temple pricing (charScreen_templeHealPrice) and the heal amount's three behaviours.
 /// </summary>
 public class TempleHealTests {
     private static ActorConditions With(params (ActorCondition Condition, int Rank)[] set) {

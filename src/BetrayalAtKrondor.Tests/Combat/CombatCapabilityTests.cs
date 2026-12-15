@@ -63,7 +63,7 @@ public class CombatCapabilityTests {
     [Fact]
     public void CastingIsGatedOnHealth_NotOnKnowingSpells() {
         // *** The finding that names this wrongly. *** The original's nine
-        // combatenc_actor_stat_above_table calls all compare stat 0 - HEALTH - against different
+        // enoughHealthCheck calls all compare stat 0 - HEALTH - against different
         // entries of one table, and only "not zero" is used. So it reduces to clearing the LOWEST
         // threshold. Nothing here consults a spell list at all.
         Assert.True(Cast(health: 11), "just above the lowest threshold of 10");
@@ -154,10 +154,10 @@ public class CombatCapabilityTests {
     [Fact]
     public void TheDenyingTerrainIsTheWrathOfKilliansFire_notScenery() {
         // *** SETTLED 2026-08-30 — this kind is written at RUNTIME by a spell, not loaded. ***
-        // combatgrid_set_tile_effect writes the effect kind into the cell's terrain field, the
-        // grid arm of cspell_resolve_cast calls it with the record's damage word as that kind, and
+        // apply_to_combat_grid_cell writes the effect kind into the cell's terrain field, the
+        // grid arm of Cast_Spell calls it with the record's damage word as that kind, and
         // spell 19 (Wrath of Killian) is the one CombatGridElement record whose damage word is 1.
-        // cspell_tick_damage_terrain then damages whoever stands on kind 1, gated on resistance to
+        // tickTerrainEffectsAndDamageOccupants then damages whoever stands on kind 1, gated on resistance to
         // spell 0x13 — Wrath of Killian itself.
         //
         // The point of pinning it here is that the note this replaces guessed "water" or "under

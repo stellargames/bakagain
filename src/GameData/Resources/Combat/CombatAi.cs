@@ -47,7 +47,7 @@ public sealed class TargetCandidate {
 
     /// <summary>
     /// The health+stamina POOL as a percentage of its maximum — <c>combat_actor_stat_percent(actor, 1)</c>
-    /// (CACTOR.C:721), which is what the Wounded role tests. Named for stamina before that was read;
+    /// (combat_actor_stat_percent @0x5d0fc), which is what the Wounded role tests. Named for stamina before that was read;
     /// a stamina-only value made a fresh-but-winded member "wounded" (TASK-528).
     /// </summary>
     public int StaminaPercent { get; set; }
@@ -104,7 +104,7 @@ public enum AiAction {
     MeleeOrMove,
 
     /// <summary>
-    /// Raise a guard and end the turn — <c>combatenc_set_flag8_clear_flag1</c> (CBENC.C:789), which
+    /// Raise a guard and end the turn — <c>combat_defend</c> (@0x64201), which
     /// sets <c>CAF_PARRY</c> and clears <c>CAF_READY</c>.
     /// </summary>
     /// <remarks>
@@ -116,7 +116,7 @@ public enum AiAction {
     Defend,
 
     /// <summary>
-    /// Back away instead of acting — <c>combataiturn_pick_tile_or_attack</c> (CBTAITRN.C:32), which
+    /// Back away instead of acting — <c>monster_disengageBeforeCasting</c> (@0x65f70), which
     /// every cascade turn function calls before it looks at its pattern table.
     /// </summary>
     /// <remarks>
@@ -125,18 +125,18 @@ public enum AiAction {
     /// pattern cascade is skipped — see <see cref="MonsterSpellcasting.MustDisengageBeforeCasting"/>.
     ///
     /// <para><b>Only the caster branch produces this</b>, and the asymmetry is deliberate rather than
-    /// an oversight in the original. <c>combatenc_ai_sel_execute_action</c> (CBENC.C:958) enters the
-    /// caster branch through <c>combatenc_actor_can_cast_spells(actor, <b>0</b>)</c> — the zero says
+    /// an oversight in the original. <c>monster_combatTurn</c> (@0x64501) enters the
+    /// caster branch through <c>canCastSpells(actor, <b>0</b>)</c> — the zero says
     /// "do not look for the nearest actor", so adjacency is deliberately left out of the branch
     /// choice and decided one level down, as a retreat. The shooter branch's test
-    /// (<c>combatenc_show_missile_stat_row</c>, CBENC.C:507) has no such flag and demands
+    /// (<c>combat_canShootCrossbow</c>, @0x63bc9) has no such flag and demands
     /// <c>1 &lt; nearestDist</c> outright, so an engaged shooter never enters its branch at all and
     /// falls through to ordinary melee. Same fact, opposite handling.</para>
     /// </remarks>
     Retreat,
 
     /// <summary>
-    /// Rest a round — <c>combatenc_actor_enter_defense</c>, the party's REST command, which the
+    /// Rest a round — <c>combatenc_enter_defend_stance</c>, the party's REST command, which the
     /// melee/move and crossbow row walks take as an outcome of their own (TASK-528).
     /// </summary>
     Rest,
@@ -145,19 +145,19 @@ public enum AiAction {
 /// <summary>
 /// Monster combat AI: what a creature does on its turn, and who it does it to.
 ///
-/// <para>Ported from <c>combatenc_ai_sel_execute_action</c> and
-/// <c>combatenc_ai_pick_target_by_role</c> (<c>SRC/COMBAT/ENC/CBENC.C</c>).</para>
+/// <para>Ported from <c>monster_combatTurn</c> and
+/// <c>combat_selectTargetByMode</c>.</para>
 /// </summary>
 public static class CombatAi {
     /// <summary>
     /// Which bespoke routine a species-specific class runs — the seven branches of
-    /// <c>combatenc_ai_sel_execute_action</c>'s switch (CBENC.C:925).
+    /// <c>monster_combatTurn</c>'s switch (@0x64501).
     /// </summary>
     /// <remarks>
     /// <b>NAMED FROM THE BODIES, AFTER AN EARLIER VERSION OF THIS ENUM WAS NAMED FROM THE ORIGINAL'S
-    /// FUNCTION NAMES AND GOT THREE OF THEM BACKWARDS.</b> <c>combataiact_actor_melee_attack</c>
-    /// opens with a ranged knockback, <c>combataiact_melee_random_attack</c> is three ranged variants
-    /// (one of which plays a melee *animation*), and <c>combataiact_action_charge_near</c> shoots and
+    /// FUNCTION NAMES AND GOT THREE OF THEM BACKWARDS.</b> <c>monster_rangedKnockbackElseCloseIn</c>
+    /// opens with a ranged knockback, <c>monster_randomRangedVariantBeyondTwoTiles</c> is three ranged variants
+    /// (one of which plays a melee *animation*), and <c>monster_shootAtRangeElseSelectAction</c> shoots and
     /// charges nothing. Every name here describes what the code does.
     ///
     /// <para><b>This enum is a LABEL, not a rule.</b> The rules — thresholds, roll bounds, damage
@@ -171,53 +171,53 @@ public static class CombatAi {
     public enum SpeciesRoutine {
         /// <summary>
         /// Adjacent: melee. Beyond that a roll picks a spell or a shot —
-        /// <c>combataiact_pick_melee_or_missl</c> (CBTAIACT.C:23).
+        /// <c>monster_meleeAdjacentElseCastOrShoot</c> (@0x6a700).
         /// </summary>
         MeleeAdjacentElseCastOrShoot,
 
         /// <summary>
         /// Walk to a RANDOM tile first, then melee if that landed adjacent, otherwise cast — and
-        /// otherwise brace. <c>combataiact_random_move_attack</c> (CBTAIACT.C:39).
+        /// otherwise brace. <c>monster_walkRandomTileThenAttackOrBrace</c> (@0x6a76b).
         /// </summary>
         WalkRandomTileThenAttackOrBrace,
 
         /// <summary>
         /// Ranged with a per-creature animation and knockback, gated on line of fire and a coin
-        /// flip and <b>no minimum distance</b> — <c>combataiact_ranged_attack_turn</c>
-        /// (CBTAIACT.C:85).
+        /// flip and <b>no minimum distance</b> — <c>monster_heavyOrLightRangedShot</c>
+        /// (monster_heavyOrLightRangedShot @0x6a899).
         /// </summary>
         RangedAttackTurn,
 
         /// <summary>
         /// Ranged knockback beyond one tile; melee only as the fallback —
-        /// <c>combataiact_actor_melee_attack</c> (CBTAIACT.C:142), whose name is the opposite of its
+        /// <c>monster_rangedKnockbackElseCloseIn</c> (@0x6aa74), whose name is the opposite of its
         /// first branch.
         /// </summary>
         RangedKnockbackElseCloseIn,
 
         /// <summary>
         /// Shoots from three tiles out on a 95% roll, delegates when closer —
-        /// <c>combataiact_action_charge_near</c> (CBTAIACT.C:177). It charges nothing.
+        /// <c>monster_shootAtRangeElseSelectAction</c> (@0x6ab78). It charges nothing.
         /// </summary>
         ShootAtRangeElseDelegate,
 
         /// <summary>
         /// One of three ranged variants beyond two tiles —
-        /// <c>combataiact_melee_random_attack</c> (CBTAIACT.C:194). The RANDOM part is the variant,
+        /// <c>monster_randomRangedVariantBeyondTwoTiles</c> (@0x6abdc). The RANDOM part is the variant,
         /// not the target, and none of the three is melee.
         /// </summary>
         RandomRangedVariantBeyondTwoTiles,
 
         /// <summary>
-        /// Ranged with a poison status effect beyond one tile — <c>combataiact_ranged_attack</c>
-        /// (CBTAIACT.C:235).
+        /// Ranged with a poison status effect beyond one tile — <c>monster_rangedPoisonAttack</c>
+        /// (monster_rangedPoisonAttack @0x6ad76).
         /// </summary>
         RangedPoisonAttack,
     }
 
     /// <summary>
-    /// The class-id → routine table, transcribed from <c>combatenc_ai_sel_execute_action</c>'s
-    /// switch (CBENC.C:925). <b>Order of the cases is not meaningful; the grouping is.</b>
+    /// The class-id → routine table, transcribed from <c>monster_combatTurn</c>'s
+    /// switch (monster_combatTurn @0x64501). <b>Order of the cases is not meaningful; the grouping is.</b>
     /// </summary>
     private static readonly Dictionary<int, SpeciesRoutine> SpeciesRoutines =
         new Dictionary<int, SpeciesRoutine> {
@@ -244,13 +244,13 @@ public static class CombatAi {
     public static bool HasSpeciesRoutine(int classId) => SpeciesRoutines.ContainsKey(classId);
 
     /// <summary>
-    /// Whether the routine's "close in" is <c>combataipath_select_action</c>, the creature's own melee
-    /// row (CMBTAI.C:496-518), rather than a swing at the nearest foe.
+    /// Whether the routine's "close in" is <c>monster_chooseMeleeMoveAction</c>, the creature's own melee
+    /// row (monster_chooseMeleeMoveAction @0x65652), rather than a swing at the nearest foe.
     /// </summary>
     /// <remarks>
-    /// CBTAIACT.C: the ranged turn on a reconsider (:96), the knockback routine's else (:172), the
-    /// charge (:185), the random-attack and poison routines' else (:230, :255) all call it. 0x13
-    /// (<c>pick_melee_or_missl</c>, :23) and 0x31 (<c>random_move_attack</c>, :39) never do: they
+    /// The original game: the ranged turn on a reconsider, the knockback routine's else, the
+    /// charge, the random-attack and poison routines' else all call it. 0x13
+    /// (<c>monster_meleeAdjacentElseCastOrShoot</c>) and 0x31 (<c>monster_walkRandomTileThenAttackOrBrace</c>) never do: they
     /// melee the nearest themselves.
     /// </remarks>
     public static bool HandsOffToMeleeRow(SpeciesRoutine routine) =>
@@ -297,8 +297,8 @@ public static class CombatAi {
     /// one.
     ///
     /// <para><b>It is the MONSTERS' positions that disqualify a target, not the party's.</b>
-    /// <c>combatenc_party_within_cheby</c> scans the B array, which is the encounter roster; its
-    /// canassa name says "party" and is wrong, in the usual way. An earlier version of this remark
+    /// <c>combatenc_count_bside_within_range</c> scans the B array, which is the encounter roster; its
+    /// old name says "party" and is wrong, in the usual way. An earlier version of this remark
     /// said monsters "prefer stragglers to someone standing in the line", which reads as the party's
     /// own clustering mattering and would have had a caller fill
     /// <see cref="TargetCandidate.AlliesNearby"/> from the wrong side. That field's own doc had it
@@ -319,10 +319,10 @@ public static class CombatAi {
     /// </summary>
     /// <remarks>
     /// There is no single search radius, which is the thing that is easy to get wrong because one
-    /// family really does use a constant. Three families are named in IDA and they pass three
+    /// family really does use a constant. Three families are named in the original and they pass three
     /// different numbers:
     /// <list type="table">
-    ///   <item><term><c>combat_ai_execute_turn</c> wrappers</term><description>6 — see
+    ///   <item><term><c>monster_castSpellAtSelectedTarget</c> wrappers</term><description>6 — see
     ///     <see cref="AiTurnPackets.TargetSearchRadius"/></description></item>
     ///   <item><term>ovr170 melee <c>monster_engage*</c> (6 of 7)</term><description>100</description></item>
     ///   <item><term>ovr172 ranged <c>monster_shoot*</c> (5 of 6)</term><description>10</description></item>
@@ -338,10 +338,10 @@ public static class CombatAi {
     /// fight in the game from starting.</b> This used to answer <see cref="AnyoneSearchRadius"/>
     /// whenever <paramref name="role"/> was <see cref="TargetRole.Anyone"/>, on the strength of
     /// <c>monster_engageAnyoneWithinSix</c>. But the two are INDEPENDENT PARAMETERS in the original:
-    /// <c>combatenc_ai_pick_target_by_role(actor, max_distance, mode, clearance)</c> takes the
+    /// <c>combat_selectTargetByMode(actor, max_distance, mode, clearance)</c> takes the
     /// distance from its caller and the mode separately, and <b>mode 0 appears with both</b> —
-    /// <c>combat_ai_execute_turn(actor, 6, 0)</c> against
-    /// <c>combataipath_follow_tgt_check(actor, 100, 0)</c> (CMBTAI.C:518), which is the default
+    /// <c>monster_castSpellAtSelectedTarget(actor, 6, 0)</c> against
+    /// <c>monster_meleeEngageOrApproachTarget(actor, 100, 0)</c> (monster_chooseMeleeMoveAction @0x65652), which is the default
     /// melee path. So "anyone" says nothing about how far to look.
     ///
     /// <para><b>Measured consequence, 2026-08-29.</b> The resolver's only call site passes
@@ -355,21 +355,21 @@ public static class CombatAi {
     /// it.</para>
     ///
     /// <para><b>The RANGED family keeps its role arm, and that is not an inconsistency.</b>
-    /// <c>combataiturn_action_disp_base(actor, 6, 0)</c> against <c>(actor, 10, &lt;mode&gt;)</c> —
+    /// <c>monster_crossbowShotByTargetMode(actor, 6, 0)</c> against <c>(actor, 10, &lt;mode&gt;)</c> —
     /// a shooter really does halve its reach when it will take anyone. Melee's default path has no
     /// such arm: mode 0 there is 100.</para>
     ///
-    /// <para><b>Where the melee radius-6 sweep lives.</b> <c>combataipath_action_6</c> is a SLOT in
-    /// the melee pattern rows (<c>g_combat_ai_action_table</c>, CMBTAI.C:16), which
+    /// <para><b>Where the melee radius-6 sweep lives.</b> <c>monster_engageAnyoneWithinSix</c> is a SLOT in
+    /// the melee pattern rows (<c>g_combat_ai_action_table</c>), which
     /// <see cref="MonsterActionPatterns"/> carries with its own radius; no species routine calls it
     /// directly. A species routine that closes in walks that same row through
-    /// <c>combataipath_select_action</c> (<see cref="HandsOffToMeleeRow"/>, TASK-1137), so the
-    /// 100 here is only the row's own fallback, CMBTAI.C:518.</para>
+    /// <c>monster_chooseMeleeMoveAction</c> (<see cref="HandsOffToMeleeRow"/>, TASK-1137), so the
+    /// 100 here is only the row's own fallback, the original's monster_chooseMeleeMoveAction @0x65652.</para>
     /// </remarks>
     public static int SearchRadiusFor(AiAction action, TargetRole role) =>
         action == AiAction.Cast ? AnyoneSearchRadius
         // The RANGED family really does halve its reach for "anyone":
-        // combataiturn_action_disp_base(actor, 6, 0) against (actor, 10, <specific mode>).
+        // monster_crossbowShotByTargetMode(actor, 6, 0) against (actor, 10, <specific mode>).
         // Melee has no such arm on its default path — see the remarks.
         : action == AiAction.Shoot
             ? (role == TargetRole.Anyone ? AnyoneSearchRadius : RangedSearchRadius)
@@ -384,11 +384,11 @@ public static class CombatAi {
     /// <c>combat_selectTargetByMode</c> as the clearance that rejects a candidate with anyone
     /// standing too close:
     /// <code>
-    /// 663f0  add ax, 24
-    /// 663f3  mov bx, 25
-    /// 663f7  idiv bx          ; (accuracy + 24) / 25
-    /// 663f9  mov dx, 4
-    /// 663fc  sub dx, ax       ; clearance = 4 - that
+    /// 663f0 add ax, 24
+    /// 663f3 mov bx, 25
+    /// 663f7 idiv bx          ; (accuracy + 24) / 25
+    /// 663f9 mov dx, 4
+    /// 663fc sub dx, ax       ; clearance = 4 - that
     /// </code>
     /// A poor shot refuses a target with anyone within four cells; a perfect shot fires regardless.
     /// Leaving it at 0 makes every monster a perfect shot.
@@ -456,8 +456,8 @@ public static class CombatAi {
 
         // *** THE TWO SELECTORS BREAK A TIE OPPOSITE WAYS. *** Each keeps one variable that is
         // both the radius and the nearest-so-far bound. The ranged one skips `dist > max` and so
-        // lets a later candidate at the same distance replace the earlier (CBENC.C:564,610); the
-        // melee one accepts only `iDist < max_dist` (CMBTAI.C:329,357), so the FIRST of two equals
+        // lets a later candidate at the same distance replace the earlier (combat_selectTargetByMode @0x63ce6); the
+        // melee one accepts only `iDist < max_dist` (combat_selectTargetByCriterion @0x64ff6), so the FIRST of two equals
         // in party order keeps it. Taking the last one in melee sent E#1 in the dir.G01 SAVE04
         // fight to Gorath's side, onto a fresh body's cell, where the original went for Locklear
         // (TASK-937). The bounds are kept apart only so a caller's radius stays readable.
@@ -473,7 +473,7 @@ public static class CombatAi {
                 continue;
             }
             // The clearance test uses the caller-supplied count; a 0 clearance disables it, matching
-            // the original's early-out inside combatenc_party_within_cheby.
+            // the original's early-out inside combatenc_count_bside_within_range.
             if (minAllyClearance != 0 && candidate.AlliesNearby != 0) {
                 continue;
             }
@@ -484,7 +484,7 @@ public static class CombatAi {
                 continue;
             }
             // *** AND WHETHER THERE IS ANYWHERE TO STAND. *** The original's gate sits immediately
-            // before the attacker count (CMBTAI.C:344-348), so a target boxed in on both approach
+            // before the attacker count (combat_selectTargetByCriterion @0x64ff6), so a target boxed in on both approach
             // cells is skipped rather than chosen and shuffled at. Filled by the caller that owns
             // the grid; see CombatAi.ApproachIsBlocked and TargetCandidate.ApproachBlocked.
             if (candidate.ApproachBlocked) {
@@ -505,7 +505,7 @@ public static class CombatAi {
     /// </summary>
     /// <remarks>
     /// <b>The original never walks at the target.</b> <c>combatai_*</c> target selection
-    /// (canassa <c>SRC/COMBAT/AI/CMBTAI.C:330-366</c>) computes an approach cell and stores it in
+    /// (<c>combat_selectTargetByCriterion</c> @0x64ff6) computes an approach cell and stores it in
     /// <c>inner-&gt;dest</c>:
     /// <code>
     /// approachX = target.gridX + (target.gridX &lt; actor.gridX ?  1 : -1);
@@ -540,15 +540,15 @@ public static class CombatAi {
     }
 
     /// <summary>
-    /// What a monster standing next to its target actually does — <c>combataipath_followup_action</c>
-    /// (canassa <c>SRC/COMBAT/AI/CMBTAI.C:381-388</c>).
+    /// What a monster standing next to its target actually does — <c>monster_meleeStrikeOrDefend</c>
+    /// (<c>monster_meleeStrikeOrDefend</c> @0x653ea).
     /// </summary>
     /// <remarks>
     /// <b>Being in contact is not the same as attacking.</b> The routine is two lines:
     /// <code>
     /// r = RND(100);
     /// if (r > 0x19) { combatenc_ai_attempt_melee(actor); return; }
-    /// combatenc_set_flag8_clear_flag1(actor);      /* set CAF_PARRY, clear CAF_READY */
+    /// combat_defend(actor);      /* set CAF_PARRY, clear CAF_READY */
     /// </code>
     /// so **a quarter of the time it raises its guard instead**, spending the turn without swinging.
     /// A port that attacks on every adjacent turn makes every melee enemy a third again as
@@ -565,13 +565,13 @@ public static class CombatAi {
     public const int ParryRollBound = 0x19;
 
     /// <summary>
-    /// Whether a monster could not reach a spot beside this target — <c>combataipath_select_target</c>
-    /// (canassa <c>SRC/COMBAT/AI/CMBTAI.C:344-348</c>).
+    /// Whether a monster could not reach a spot beside this target — <c>combat_selectTargetByCriterion</c>
+    /// (<c>combat_selectTargetByCriterion</c> @0x64ff6).
     /// </summary>
     /// <remarks>
     /// <code>
-    /// if (combatgrid_tile_is_blocked(approachX, tile_y) == 0 ||
-    ///     combatgrid_tile_is_blocked(tile_x, approachY) == 0 ||
+    /// if (GridCellIsBlocked(approachX, tile_y) == 0 ||
+    ///     GridCellIsBlocked(tile_x, approachY) == 0 ||
     ///     (actor-&gt;inner-&gt;gridX == approachX &amp;&amp; actor-&gt;inner-&gt;gridY == tile_y) ||
     ///     (actor-&gt;inner-&gt;gridX == tile_x   &amp;&amp; actor-&gt;inner-&gt;gridY == approachY)) {
     ///     ... consider this candidate ...

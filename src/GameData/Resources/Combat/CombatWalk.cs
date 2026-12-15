@@ -8,7 +8,7 @@ using System.Collections.Generic;
 /// movement and fires whatever the actor walks onto.
 /// </summary>
 /// <remarks>
-/// Ported from <c>combataipath_actor_walk_path</c> (<c>SRC/COMBAT/AI/CMBTAI.C</c>). This is the
+/// Ported from <c>combat_actor_walkToTargetCell</c>. This is the
 /// caller <see cref="CombatMovement.Step"/>'s documentation has always referred to and nobody had
 /// written: <c>Step</c> answers "where does one step land", and this answers "what happens over a
 /// whole move".
@@ -85,7 +85,7 @@ public static class CombatWalk {
         /// How many cannons had line on the tile the crystal landed on, and so fired.
         /// </summary>
         /// <remarks>
-        /// <c>combatgrid_pathfind_from_tile</c> (CMBTGRID.C:1465) stands a THROWAWAY combatant on
+        /// <c>cannon_fireAtCellViaPhantomActor?</c> (@0x2fbac) stands a THROWAWAY combatant on
         /// the landed cell — <c>creatureType = -1</c>, built on the stack — runs the four-direction
         /// cannon scan against it, and takes it away again. Every cannon that sees the cell casts
         /// Flamecast at that stub; see <see cref="CannonShots"/> for where each one flies.
@@ -164,13 +164,13 @@ public static class CombatWalk {
 
     /// <summary>Walking onto crystal ground costs a flat 100, whatever else is true of the actor.</summary>
     /// <summary>World units the walker's sprite crosses per combat frame: the walk is drawn as a
-    /// shape flown at speed 100 (<c>world_rndr_ranged_attack_anim(..., 100, ...)</c>, CMBTAI.C:60).</summary>
+    /// shape flown at speed 100 (<c>Combat_AnimateProjectileToTarget(..., 100, ...)</c>, the original's animateCombatActorMove @0x64a90).</summary>
     public const int DrawnSpeed = 100;
 
     /// <summary>
     /// Combat frames the original spends drawing one step of (dx, dy) cells: the octagonal
     /// distance between the cell centres over <see cref="DrawnSpeed"/>, rounded down
-    /// (WORLDHIT.C:660-665). 3 for a straight step on the 300-unit grid, 4 for a diagonal.
+    /// (Combat_AnimateProjectileToTarget @0x2236d). 3 for a straight step on the 300-unit grid, 4 for a diagonal.
     /// </summary>
     public static int StepFrames(int dx, int dy, int cellSize) =>
         Math.Max(1, (int)(World.WorldDistance.Octagonal(dx * cellSize, dy * cellSize) / DrawnSpeed));
@@ -182,9 +182,9 @@ public static class CombatWalk {
     /// </summary>
     /// <remarks>
     /// <b>It belongs to a short cine, not to the damage.</b> The terrain-3 arm
-    /// (<c>CMBTAI.C:222</c>) runs <c>combat_actor_play_short_cine</c> BEFORE
-    /// <c>combat_arena_apply_damage(actor, 100, ...)</c>, and that routine is ten frames of
-    /// pose-3 + overlay, each playing <c>audio_play(0x45)</c> — so in the original the zap
+    /// (<c>combat_actor_walkToTargetCell</c> @0x64e9f) runs <c>combat_actor_play_short_cine</c> BEFORE
+    /// <c>applyDamageToActor(actor, 100, ...)</c>, and that routine is ten frames of
+    /// pose-3 + overlay, each playing <c>audio_PlaySound(0x45)</c> — so in the original the zap
     /// repeats across the cine rather than sounding once.
     ///
     /// <para>The rules play it once; the other nine ride on the cine's frames, which
@@ -194,7 +194,7 @@ public static class CombatWalk {
 
     /// <summary>
     /// <c>sound_arrowexp</c> (0x1d) — a tile trap going off, the first line of
-    /// <c>cspell_tile_trap_trigger</c>.
+    /// <c>triggerTileHazardOnActor</c>.
     /// </summary>
     /// <remarks>
     /// The same id a fired crystal plays (<see cref="TrapPuzzle.FiredSoundId"/>), which is
@@ -286,9 +286,9 @@ public static class CombatWalk {
             // *** A PUSH IS A STEP, AND THE WALK GOES ON AFTER IT. *** The original's step returns 1
             // whether the push moved the diamond (LAB_0408) or was refused and put the actor back
             // (LAB_038e), and walk_path then runs the terrain switch and the blaster scan on wherever
-            // the pusher stands (CMBTAI.C:133-143, 217-233). So a pusher that steps into the cell the
+            // the pusher stands (moveCombatActorTowardTarget @0x64bc1 and combat_actor_walkToTargetCell @0x64e9f). So a pusher that steps into the cell the
             // diamond was shielding is shot, and a refused push is scanned on every remaining step.
-            // The diamond's own scan (CMBTAI.C:141) runs inside the step, so it is announced first.
+            // The diamond's own scan (moveCombatActorTowardTarget @0x64bc1) runs inside the step, so it is announced first.
             if (step.Status == StepStatus.BlockedByPushable) {
                 Shove? pushed = Shoves(actor, step, puzzle, probe, occupiedByLiveCombatant);
                 if (pushed == null) {
@@ -332,8 +332,8 @@ public static class CombatWalk {
 
         if (probe) {
             // *** A PROBE REPORTS WHETHER IT GOT THERE. *** That is the whole question a dry run is
-            // asked — the original's own is `combataipath_actor_walk_path(actor, 1)`, whose non-zero
-            // return IS "reachable" (CMBTGRID.C:1401, the bit-1 arm of the move/attack map). This
+            // asked — the original's own is `combat_actor_walkToTargetCell(actor, 1)`, whose non-zero
+            // return IS "reachable" (combatGrid_actorCanReachCell @0x2fa36, the bit-1 arm of the move/attack map). This
             // returned a hard-coded false until 2026-09-21, which made `Arrived` unreadable after a
             // probe and left callers to infer reachability from `PathClear` — a different question,
             // true as well for a walk whose every step succeeded and still ran out of movement.
@@ -477,7 +477,7 @@ public static class CombatWalk {
     }
 
     /// <summary>The target's four orthogonal neighbours in <c>combat_actor_step_to_tgt_adj</c>'s try order
-    /// (CACTOR.C:1666-1706): the side nearest the attacker first, ties to +x, -x, +y, -y.</summary>
+    /// (combat_actor_step_to_tgt_adj @0x5e7b7): the side nearest the attacker first, ties to +x, -x, +y, -y.</summary>
     private static IEnumerable<(int X, int Y)> ApproachOrder(int fromX, int fromY, int targetX, int targetY) {
         (int X, int Y)[] neighbours = {
             (targetX + 1, targetY), (targetX - 1, targetY), (targetX, targetY + 1), (targetX, targetY - 1),
@@ -540,12 +540,12 @@ public static class CombatWalk {
     }
 
     /// <summary>
-    /// A thrust's walk into contact: <c>combat_actor_melee_approach</c> (CACTOR.C:1727-1749) and
-    /// <c>combat_actor_step_to_tgt_adj</c> (CACTOR.C:1642-1725).
+    /// A thrust's walk into contact: <c>combat_actor_melee_approach</c> (@0x5ea16) and
+    /// <c>combat_actor_step_to_tgt_adj</c> (@0x5e7b7).
     /// </summary>
     /// <remarks>
     /// <b>The walk aims at one of the target's four orthogonal neighbours, never at the target's own
-    /// cell.</b> Aimed at the occupied cell, the greedy step's slide fallback (CMBTAI.C:144-170)
+    /// cell.</b> Aimed at the occupied cell, the greedy step's slide fallback (moveCombatActorTowardTarget @0x64bc1)
     /// steps round the target and back for the rest of the movement — the "strange path" of
     /// TASK-970.
     /// <list type="number">
@@ -553,9 +553,9 @@ public static class CombatWalk {
     /// +x, -x, +y, -y.</item>
     /// <item>The first neighbour in that order that is free and whose dry-run walk with
     /// <paramref name="speed"/> answers non-zero is the destination. The dry run's answer is its
-    /// last step's (CMBTAI.C:211), so a route that merely runs out of movement still counts.</item>
+    /// last step's (combat_actor_walkToTargetCell @0x64e9f), so a route that merely runs out of movement still counts.</item>
     /// <item>The real walk gets one step more than the probe (<c>g_acting_actor_speed++</c>,
-    /// CACTOR.C:1744).</item>
+    /// the original's combat_actor_melee_approach @0x5ea16).</item>
     /// </list>
     /// </remarks>
     /// <returns>The walk, or null when no neighbour has a route (the turn is not spent).</returns>
@@ -582,7 +582,7 @@ public static class CombatWalk {
             }
         }
 
-        // CACTOR.C:1666-1706: the try order for each nearest side, as indexes into `neighbours`.
+        // The original's combat_actor_step_to_tgt_adj @0x5e7b7: the try order for each nearest side, as indexes into `neighbours`.
         int[] order = best switch {
             0 => new[] { 0, 2, 3, 1 },
             1 => new[] { 1, 3, 2, 0 },
@@ -677,20 +677,20 @@ public static class CombatWalk {
     /// Every cannon that can now see the crystal fires. Returns the ones that did.
     /// </summary>
     /// <remarks>
-    /// <b>This is <c>combatgrid_pathfind_from_tile(landedX, landedY, -1)</c></b> — CMBTAI.C:141,
-    /// run immediately after <c>combatgrid_place_actor_on_tile</c> shoves the element. The name is
-    /// canassa's and it is wrong: nothing about it is pathfinding. It stands a throwaway combatant
+    /// <b>This is <c>cannon_fireAtCellViaPhantomActor?(landedX, landedY, -1)</c></b> — the original's moveCombatActorTowardTarget @0x64bc1,
+    /// run immediately after <c>PushTrapElement</c> shoves the element. The name is
+    /// an old one and it is wrong: nothing about it is pathfinding. It stands a throwaway combatant
     /// on the cell the crystal landed on, scans all four cannon directions
-    /// (<c>combatgrid_step_search</c> with <c>dest = -1</c>), and fires every cannon that sees it.
+    /// (<c>cannon_fireAtActorInLine?</c> with <c>dest = -1</c>), and fires every cannon that sees it.
     ///
     /// <para><b>The stub takes nothing, but the shot can go on.</b> The shot is
-    /// <c>cspell_apply_step_tile_spell(stub, 4, 0x14, -2)</c> resolved against that throwaway. At an
+    /// <c>castCombatSpell(stub, 4, 0x14, -2)</c> resolved against that throwaway. At an
     /// opaque diamond (9) it is a hit on the stub, which takes no damage. At the see-through one (10)
     /// it is a miss that flies straight on and strikes the first combatant beyond, unless the ground
     /// stops it (<see cref="ProjectileInterception.FlyOnPast"/>, trap audit #8). The runtime flies it.</para>
     ///
     /// <para><b>The crystal survives the shot</b> and can be pushed again. What destroys it is
-    /// landing on crystal GROUND, where <c>combatgrid_place_actor_on_tile</c> sets its tile to
+    /// landing on crystal GROUND, where <c>PushTrapElement</c> sets its tile to
     /// 0xff — the "disintegrates any crystal pushed between them" rule, and a different one.</para>
     /// </remarks>
     private static IReadOnlyList<CannonLine.Shot> FireCannonsAtPushedCrystal(TrapPuzzle? puzzle, int x, int y,
@@ -720,16 +720,16 @@ public static class CombatWalk {
                 // *** ONE-SHOT, unlike the crystal. *** The trigger clears the tile's effect, so the
                 // tile is spent. Opposite persistence to crystal ground, on the same switch.
                 //
-                // *** THE DAMAGE IS THE CELL'S OWN TIMER. *** cspell_tile_trap_trigger reads
-                // combatgrid_tile_field4 at the actor's cell and hands that number straight to
-                // combat_arena_apply_damage — the countdown IS the charge. So a Gambit of the Eight
+                // *** THE DAMAGE IS THE CELL'S OWN TIMER. *** triggerTileHazardOnActor reads
+                // GetGridCellValue at the actor's cell and hands that number straight to
+                // applyDamageToActor — the countdown IS the charge. So a Gambit of the Eight
                 // cast at 18 lays a 180-point mine and one cast at 2 lays a 20-point one, which is
                 // what SPELLDOC means by "Damage: Variable". Nothing extracted it before, so every
                 // trap dealt 0; the caller override stays for tests that want a fixed number.
                 int damage = tileTrapDamage?.Invoke(actor.X, actor.Y)
                     ?? grid.EffectTimerAt(actor.X, actor.Y);
                 hazard = new Hazard(HazardKind.TileTrap, actor.X, actor.Y, damage, actor.X, actor.Y);
-                // Both halves, as the original does: combatgrid_set_tile_effect(x, y, 0, -1) clears
+                // Both halves, as the original does: apply_to_combat_grid_cell(x, y, 0, -1) clears
                 // the kind AND the countdown. Clearing only the terrain leaves a live timer on an
                 // Open cell, which the decay tick would then age for nothing.
                 grid.SetTileEffect(actor.X, actor.Y, CombatTerrain.Open, CombatGrid.NoEffect);

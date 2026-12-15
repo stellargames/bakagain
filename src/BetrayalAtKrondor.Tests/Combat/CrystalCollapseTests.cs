@@ -49,7 +49,7 @@ public class CrystalCollapseTests {
     /// The crystal at the FAR end of the run goes too — the defect the original found.
     /// </summary>
     /// <remarks>
-    /// <c>combatgrid_push_back_actor</c> increments inside its own loop condition (CMBTGRID.C:1066),
+    /// <c>crystalChain_collapseRun</c> increments inside its own loop condition (@0x2f142),
     /// so the walk stops ON the blocking cell and it is that element the isolation probe kills.
     /// Transcribed the other way round, the walk stopped one cell short and the far end was never
     /// tested: one Black Nimbus wrecked both type-7 crystals in the original and only the aimed one

@@ -4,13 +4,13 @@ using GameData.Resources.Combat;
 using Xunit;
 
 /// <summary>
-/// Two AI routines whose canassa names describe the wrong action. Both are pinned here precisely
+/// Two AI routines whose the old names have describe the wrong action. Both are pinned here precisely
 /// because the names would mislead a reader who did not open the bodies.
 /// </summary>
 public class MonsterNamedTurnsTests {
     [Fact]
     public void TheMELEERoutineActuallyShootsWhenTheTargetIsNotAdjacent() {
-        // *** combataiact_actor_melee_attack's main branch is RANGED. *** Trusting the name would
+        // *** monster_rangedKnockbackElseCloseIn's main branch is RANGED. *** Trusting the name would
         // have a port swinging at a target three tiles away.
         Assert.Equal(MonsterMeleeTurn.Outcome.RangedAttack,
             MonsterMeleeTurn.Choose(hasTarget: true, hasLineOfSight: true, distance: 3));

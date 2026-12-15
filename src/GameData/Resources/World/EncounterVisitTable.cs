@@ -1,8 +1,8 @@
 namespace GameData.Resources.World;
 
 /// <summary>
-/// Which roaming-encounter spots the party has already come near — <c>worldframe_enc_rec_prox</c>
-/// and <c>worldframe_enc_check_visited</c> (<c>SRC/R3D/SCENE/WORLDFRM.C</c>).
+/// Which roaming-encounter spots the party has already come near — <c>markDungeonTileSeen</c>
+/// and <c>isDungeonTileSeen</c>.
 ///
 /// <para>Despite the name of the function that writes it, this <b>spawns nothing</b>. It is a
 /// remembered "seen" bitmap: forty world tiles, each with a bit per entity in that tile, set when
@@ -10,12 +10,12 @@ namespace GameData.Resources.World;
 ///
 /// <para><b>Corrected 2026-08-20: it is the DUNGEON AUTOMAP's record, and nothing to do with
 /// encounters firing.</b> This used to say the marks are "what stops the same roaming encounter
-/// firing again". They are not: <c>worldframe_enc_check_visited</c> has exactly ONE caller in the
+/// firing again". They are not: <c>isDungeonTileSeen</c> has exactly ONE caller in the
 /// whole program — <c>renderDungeonAutomap</c> (0x456AB) — which draws only the entities whose bit
 /// is set. Nothing else ever reads a mark. So what this table decides is what the overhead map shows
 /// underground, which is why the map fills in as you explore.</para>
 ///
-/// <para>The recorder living inside the proximity scan, and canassa naming the buffer an "encounter
+/// <para>The recorder living inside the proximity scan, and an old name calling the buffer an "encounter
 /// table", is where the encounter reading comes from — the same trap that had
 /// <see cref="ProximityScan.RecordsOnAutomap"/> called "TriggersEncounter" until the same day. The
 /// class keeps its name only because renaming ripples; read it as "the automap's visit record".</para>

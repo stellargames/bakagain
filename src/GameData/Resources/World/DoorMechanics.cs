@@ -1,8 +1,8 @@
 namespace GameData.Resources.World;
 
 /// <summary>
-/// Opening and closing a world door — <c>wcursor_object_toggle_open_close</c>
-/// (<c>SRC/INPUT/WCURSOR.C</c>), the handler behind <see cref="WorldEntityType.Door"/>.
+/// Opening and closing a world door — <c>handle_Door</c>
+///, the handler behind <see cref="WorldEntityType.Door"/>.
 ///
 /// <para>The decision only; the swing animation, the lockpicking screen and the sounds belong to
 /// the caller. What is here is everything that decides <i>whether</i> the door moves.</para>
@@ -86,7 +86,7 @@ public static class DoorMechanics {
     /// </summary>
     /// <remarks>
     /// <b>Asking is the SECONDARY click, and the answer depends on the door.</b>
-    /// <c>wcursor_object_toggle_open_close</c> tests the held button inside each arm — after it has
+    /// <c>handle_Door</c> tests the held button inside each arm — after it has
     /// already branched on open versus shut — so this is not one "a door" line but two, and a port
     /// that showed a single description would tell the player their open door was shut half the
     /// time.
@@ -108,7 +108,7 @@ public static class DoorMechanics {
     /// The click a door makes when touched at all.
     /// </summary>
     /// <remarks>
-    /// <b>Played before anything is decided</b> — <c>audio_play(0x30)</c> sits ahead of the
+    /// <b>Played before anything is decided</b> — <c>audio_PlaySound(0x30)</c> sits ahead of the
     /// state-word guard and both branches — so a door answers a question with the same click it
     /// answers a shove with, and even a door with no state clicks.
     /// </remarks>
@@ -135,16 +135,16 @@ public static class DoorMechanics {
     /// <para><b>These two constants were the wrong way round until 2026-08-21</b>, on the reasoning
     /// that "0x5d has a region, so 0x5d is the solid one" — which reads a GID as a collider and is
     /// backwards for this engine. Three independent places in the original say otherwise, and they
-    /// agree with each other: <c>worlddoor_load_door_records</c> sets shapeId 0x5d when the door's
-    /// open flag is set and 0x5c when it is clear; <c>worlddoor_rndr_enc_mark_actor</c> re-derives
-    /// the shape from the same <see cref="OpenBit"/>; and the click handler in WCURSOR.C treats a
+    /// agree with each other: <c>worldDoor_loadDoorRecords</c> sets shapeId 0x5d when the door's
+    /// open flag is set and 0x5c when it is clear; <c>worldDoor_renderEncounterMarkActor</c> re-derives
+    /// the shape from the same <see cref="OpenBit"/>; and the click handler in the original game treats a
     /// set flag as open (it plays <see cref="OpenDoorDescriptionDialog"/>, refuses to close from
     /// inside <see cref="CloseBlockedRange"/>, and animates the swing frames 7→0 while CLEARING the
     /// flag). The 800 in that refusal is the open shape's own YRadius: you cannot pull a door shut
     /// while standing in the doorway it gives you.</para>
     ///
     /// <para>Corroborated by the shipped data: every authored door placement in Z10/Z11/Z12 is
-    /// 0x5c (22 + 5 + 52, and zero of 0x5d), and <c>worlddoor_pref_slots_clear_all</c> zeroes every
+    /// 0x5c (22 + 5 + 52, and zero of 0x5d), and <c>ClearGlobalFlag7000_7256</c> zeroes every
     /// door flag — so a dungeon's doors all start SHUT, which is only true if 0x5c is the shut one.
     /// </para>
     /// </remarks>
@@ -155,17 +155,17 @@ public static class DoorMechanics {
     public const int OpenShapeId = 0x5d;
 
     /// <summary>
-    /// Highest door id. <c>worlddoor_pref_slots_clear_all</c> clears flags for 0..255, which is
+    /// Highest door id. <c>ClearGlobalFlag7000_7256</c> clears flags for 0..255, which is
     /// exactly what the eight id bits in the state word can hold.
     /// </summary>
-    /// <remarks><b>Deliberately callerless.</b> worlddoor_pref_slots_clear_all has no caller in canassa, and the port never clears door flags wholesale.</remarks>
+    /// <remarks><b>Deliberately callerless.</b> ClearGlobalFlag7000_7256 has no caller in the original, and the port never clears door flags wholesale.</remarks>
     public const int MaxDoorId = 0xff;
 
     /// <summary>Which shape a door of a given state should be drawn as.</summary>
     public static int ShapeFor(bool isOpen) => isOpen ? OpenShapeId : ClosedShapeId;
 
     /// <summary>
-    /// The state word a door starts a zone with — <c>worlddoor_load_door_records</c>.
+    /// The state word a door starts a zone with — <c>worldDoor_loadDoorRecords</c>.
     ///
     /// <para>Built at zone load from the door's saved open flag, so a door left open stays open.
     /// An open door is seeded at the <i>end</i> of its swing (frame 7) and a shut one at the start

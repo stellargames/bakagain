@@ -92,9 +92,9 @@ public static class Barding {
     /// </summary>
     /// <remarks>
     /// <b>A trap worth stating.</b> The call is
-    /// <c>ChangeAttributeValueForWholeParty(Barding, amount, CurrentBase)</c>, and IDA types that
+    /// <c>ChangeAttributeValueForWholeParty(Barding, amount, CurrentBase)</c>, and the original types that
     /// third parameter as a <c>WhichValue</c> whose member 3 is named <c>CurrentBase</c> — but the
-    /// routine it forwards to is <c>stat_combatant_modify</c>, which reads the same argument as its
+    /// routine it forwards to is <c>ChangeAttributeValue</c>, which reads the same argument as its
     /// change MODE, and mode 3 there is skill-use advancement.
     ///
     /// <para>So the amount is a number of uses put through the per-skill rate, not points added to

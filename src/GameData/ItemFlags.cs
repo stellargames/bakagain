@@ -23,8 +23,8 @@ public enum ItemFlags {
     /// </summary>
     /// <remarks>
     /// <b>THIS IS A STATE, NOT A CAPABILITY, and the polarity is the opposite of how the name
-    /// reads.</b> It is SET when an item takes wear (<c>cbstat_damage_equipped_items</c>,
-    /// CBSTAT.C:476) and CLEARED when the item is repaired (EVTCOND.C:40, via
+    /// reads.</b> It is SET when an item takes wear (<c>ApplyItemDegradation</c>,
+    /// @0x6bceb) and CLEARED when the item is repaired (party_surveyArmourAndOptionallyRepair @0x40a60, via
     /// <c>party_surveyArmourAndOptionallyRepair</c>). A pristine item does NOT carry it. Read as
     /// "this item can be repaired in principle" it looks like a static property of the item type,
     /// and code that filtered on it that way would show every undamaged weapon as needing work.

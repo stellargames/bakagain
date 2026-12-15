@@ -7,8 +7,8 @@ namespace GameData.Resources.World;
 // Note: Comm and Heal never appear in shipping data and have no runtime
 // handler. Soun has a handler but no data. The other ten types are actively
 // used — Bloc included: it ships 81 records and IS handled, by the activate
-// pass only (canassa hotspotevt_dlg_run_msg_event, case 11 of
-// hotspotevt_activate_at_player). It is the game's data-driven invisible
+// pass only (case 11 of
+// dispatchTriggers_phase1). It is the game's data-driven invisible
 // wall: when its gates pass it plays a dialog and reports "interacted",
 // which reverts the step that entered the tile. See
 // docs/specs/collision-system.md §3.4.1.

@@ -4,7 +4,7 @@ using GameData.Resources.World;
 using Xunit;
 
 /// <summary>
-/// proxscan_encounter_records — the per-move scan that builds the visible list and fires the
+/// scanNearbyDynamicItems? — the per-move scan that builds the visible list and fires the
 /// roaming-encounter check. The two tests it runs side by side use DIFFERENT distances, which is
 /// the thing to get right.
 /// </summary>
@@ -70,7 +70,7 @@ public class ProximityScanTests {
 
     [Fact]
     public void TheTwoScansDoNotAdmitTheSameKinds() {
-        // *** THE ONE LINE THAT DIFFERS BETWEEN proxscan_run AND proxscan_encounter_records. ***
+        // *** THE ONE LINE THAT DIFFERS BETWEEN cullTileItemsByDrawDistance AND scanNearbyDynamicItems?. ***
         // The visible list drops kind 7 and takes everything else the filter table allows; the
         // encounter scan keeps 7 and takes only its whitelist. Reading them the wrong way round
         // hides kinds 5, 6, 8, 9, 11-13, 16-19, 21, 22 and 24-42 -- most of the world's furniture --

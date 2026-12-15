@@ -30,13 +30,13 @@ public static class CombatEffectSprite {
     /// <summary>No shadow.</summary>
     public const int NoShadow = -1;
 
-    /// <summary>What a flying shape casts on the ground — <c>world_render_combat_grid_sprite</c>
-    /// (WORLDHIT.C:743-760): <c>ashadow</c> under the arrow, <c>flat</c> under the rest, nothing under
+    /// <summary>What a flying shape casts on the ground — <c>worldRender_combatGridSprite</c>
+    /// (worldRender_combatGridSprite @0x2271e): <c>ashadow</c> under the arrow, <c>flat</c> under the rest, nothing under
     /// shape 4, whose growing whirl already sits on the ground.</summary>
     public static int ShadowFor(int shape) => shape == 4 ? NoShadow : shape == Arrow ? ArrowShadow : FlatShadow;
 
-    /// <summary>What a shot flies — <c>combataiturn_ranged_attack</c> (CBTAITRN.C:121-139), the party's
-    /// Shoot (COMBAT.C:1493) and every monster shooter alike: the rock for quarrel kind 8, else creature
+    /// <summary>What a shot flies — <c>resolveRangedAttack</c> (@0x66114), the party's
+    /// Shoot (combat_arena_wait_confirm_canc_2? @0x61538) and every monster shooter alike: the rock for quarrel kind 8, else creature
     /// 0x1a's sling, else the arrow.</summary>
     public static int ForShot(int quarrelKind, int creatureType) =>
         quarrelKind == RangedShotSound.ThrownRockKind ? Rock

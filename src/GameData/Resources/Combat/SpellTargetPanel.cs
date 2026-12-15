@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 /// <summary>
 /// The parchment while a combat spell waits for its target — <c>combat_arena_draw_tgt_info_hud</c>
-/// (COMBAT.C:1092-1149): "Choose a target", the spell's name, and for a damage spell over a living
+/// (combat_arena_draw_tgt_info_hud @0x60a71): "Choose a target", the spell's name, and for a damage spell over a living
 /// enemy its accuracy and damage. Same plaque and pens as <see cref="ShootTargetPanel"/>.
 /// </summary>
 public static class SpellTargetPanel {

@@ -2,7 +2,7 @@ namespace GameData.Resources.Data;
 
 using GameData.Resources.GameState;
 
-// One DEF_DISA.DAT payload entry. Layout mirrors IDA's `def_disa` struct
+// One DEF_DISA.DAT payload entry. Layout mirrors the original's `def_disa` struct
 // (size 7). Consumer: disaTrigger_phase2 (ovr187:0x74b80). No phase-1 handler.
 //
 // Handler rolls (random%4096) % 100 and compares against Chance. If the

@@ -3,14 +3,14 @@ namespace GameData.Resources.Inventory;
 using System.Collections.Generic;
 
 /// <summary>
-/// The small enchantment icons an item cell carries at its top-left — <c>invui_status_icons_render</c>
-/// (INVENTOR.C:315-327).
+/// The small enchantment icons an item cell carries at its top-left — <c>DrawEffectIcons</c>
+/// (DrawEffectIcons @0x566f9).
 /// </summary>
 /// <remarks>
 /// Bits 7..15 of the slot's flags (poisoned, flaming, steel-fired, frosted, the enhancements and the
 /// blessings), in bit order, each showing <c>INVSHP2.BMX</c> sprite <c>bit + 5</c>, laid left to
-/// right. The grid draws them on every cell (INVENTOR.C:443-444) and the inspect panel on its icon
-/// (INVINSP.C:190).
+/// right. The grid draws them on every cell (UI_DrawInventory @0x5674d) and the inspect panel on its icon
+/// (invInspect_animateItemMove @0x5a0cb).
 /// </remarks>
 public static class ItemStatusIcons {
     private const int FirstBit = 7;

@@ -4,7 +4,7 @@ using GameData.Resources.World;
 using Xunit;
 
 /// <summary>
-/// The third writer to the encounter-actor block — <c>rgnenc_persist_actor_placed</c>.
+/// The third writer to the encounter-actor block — <c>rgnEnc_writeSlotObject</c>.
 /// </summary>
 public class EncounterObjectStatesPlacedTests {
     private const int RefPair = 3;
@@ -103,7 +103,7 @@ public class EncounterObjectStatesPlacedTests {
     /// <c>MarkPlaced(underground: true)</c> keeps the STORED pose rather than taking the arena's,
     /// faithfully. The stored pose is seeded here by an above-ground placement, which is how
     /// production writes one — these used to seed it with a <c>SnapshotPose</c> helper modelling
-    /// <c>rgnenc_persist_zone_snapshot</c>, but TASK-558 concluded in so many words that *"the fix
+    /// <c>rgnEnc_saveActiveObjectsTileRelative</c>, but TASK-558 concluded in so many words that *"the fix
     /// is not the zone snapshot this task was named for"*: the real defect was
     /// <see cref="EncounterObjectStates.StopRoaming"/> blanking the pose. The helper had no
     /// production caller and only these tests kept it looking alive, so it is gone and the seeding
@@ -143,7 +143,7 @@ public class EncounterObjectStatesPlacedTests {
     /// <remarks>
     /// <b>The bug this pins put every dungeon body at its tile's origin.</b> The original assigns
     /// the kind word alone — <c>g_pEncounterObjectState[base + j].wKind_state = 0x400;</c>
-    /// (<c>rgnenc_mark_defended</c>, RGNENC.C:496-498) — and leaves the pose beside it untouched.
+    /// (<c>rgnEnc_roamingSlotsToPlaced</c>, @0x75c1b) — and leaves the pose beside it untouched.
     /// <see cref="EncounterObjectStates.StopRoaming"/> used to go through the private Write helper,
     /// which replaces the WHOLE entry, so the offsets and facing were blanked. An offset of (0,0)
     /// from the party's tile IS the tile origin, which is how five corpses in the upper Mac Mordain

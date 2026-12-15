@@ -1,8 +1,8 @@
 namespace GameData.Resources.Combat;
 
 /// <summary>
-/// The combat HUD's DEFEND button (action id 32) — <c>combatenc_set_flag8_clear_flag1</c>
-/// (canassa CBENC.C:789).
+/// The combat HUD's DEFEND button (action id 32) — <c>combat_defend</c>
+/// (combat_defend @0x64201).
 ///
 /// <para><b>Defend and Rest are different buttons and were transposed here until 2026-08-22.</b>
 /// Defend raises a guard and nothing else; <see cref="RestAction"/> (id 19) is the one that heals.
@@ -31,7 +31,7 @@ public static class DefendAction {
     /// The pool percentage at or above which a LEFT click on yourself defends rather than rests.
     /// </summary>
     /// <remarks>
-    /// <b>Clicking your own body is a command, not a miss</b> — <c>check_defend</c>, COMBAT.C:2380.
+    /// <b>Clicking your own body is a command, not a miss</b> — <c>check_defend</c>, the original's combat_arena_resolve_menu_action @0x626ca.
     /// A right click always defends. A left click defends too <i>unless</i>
     /// <c>combat_actor_stat_percent(actor, 1)</c> is under <c>0x50</c>, in which case it runs
     /// <see cref="RestAction"/> instead. So the same button that attacks an enemy recovers you when

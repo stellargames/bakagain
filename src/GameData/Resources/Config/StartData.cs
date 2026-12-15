@@ -19,7 +19,7 @@ namespace GameData.Resources.Config;
 ///       <see cref="World.ZoneDefinition.DefaultCameraPitch"/> and its height is
 ///       <see cref="World.ZoneDefinition.DefaultCameraZ"/> (230 outdoors) <b>plus the ground under
 ///       the party</b> — every completed step writes the scanned ground z and then adds the zone
-///       default (<c>worldmove_party_attempt_move</c>, WORLDMOV.C:87-123). Its viewport rect comes
+///       default (<c>MoveParty_impl</c>, @0x71902). Its viewport rect comes
 ///       from ZONE.DAT.</description>
 ///   </item>
 ///   <item>
@@ -64,9 +64,9 @@ public class StartData : IResource {
     /// Lower than <see cref="CombatCameraHeightAboveGround"/> — a dungeon is a tighter space.
     ///
     /// <para><b>The discriminator is the zone KIND, not the chapter.</b> The engine branches on the
-    /// zone's location field being 2, which is what the three dungeon zones ship. canassa reads the
-    /// same branch as chapter-dependent and calls the pair a field of view; both halves of that
-    /// name are wrong.</para>
+    /// zone's location field being 2, which is what the three dungeon zones ship. It was once read as
+    /// chapter-dependent and the pair called a field of view; both halves of that reading are
+    /// wrong.</para>
     /// </remarks>
     public int CombatCameraHeightUnderground { get; set; }
 

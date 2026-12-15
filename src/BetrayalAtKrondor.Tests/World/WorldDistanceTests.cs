@@ -5,7 +5,7 @@ using GameData.Resources.World;
 using Xunit;
 
 /// <summary>
-/// <c>distdir_octagonal_distance_dxdy</c> (SRC/R3D/CORE/DISTDIR.ASM) — the engine's one distance
+/// <c>distdir_octagonal_distance_dxdy</c> — the engine's one distance
 /// approximation, shared by the combat grid, actor spawning, the proximity scan, projectile hit
 /// testing and world sprite rendering.
 /// </summary>

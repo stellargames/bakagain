@@ -135,7 +135,7 @@ public class DialogLayout {
     /// inset and pushed a long full-screen narrative out of the bottom of its own panel.</para>
     ///
     /// <para>It is the body's top inset under a speaker too: the original does not move the body
-    /// for one (DIALOG.C:576-641, TASK-720).</para>
+    /// for one (RenderDialogText @0x48d7b, TASK-720).</para>
     /// </remarks>
     public LayoutLength NarrativeBodyTop { get; set; } = LayoutLength.Auto;
 

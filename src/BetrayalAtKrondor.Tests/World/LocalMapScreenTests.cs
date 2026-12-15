@@ -20,7 +20,7 @@ public class LocalMapScreenTests {
 
     [Fact]
     public void EntryTipsTheCameraStraightDownAndLeavesTheYawALONE() {
-        // canassa names the entry function map_camera_snap_face_south; IDA 0x6dbf7 writes 0xC000
+        // the old names have the entry function map_snapCameraFaceSouth; the original at 0x6dbf7 writes 0xC000
         // into camera.rotation3d.x — a pitch, not a heading. Believing the name would leave the map
         // pointing south instead of down, and would explain away the north-up option below.
         Assert.Equal(unchecked((short)0xC000), LocalMapScreen.TopDownPitch);
@@ -155,7 +155,7 @@ public class LocalMapScreenTests {
 
     [Fact]
     public void TheAutomapIsTheThreeDRendererRestricted_NotATwoDMap() {
-        // renderDungeonAutomap sets up the same camera and calls the same actorrender_entity as the
+        // renderDungeonAutomap sets up the same camera and calls the same RenderWorldItem as the
         // world does; the difference is the filter and the background. An earlier version of the
         // model said it "never runs the 3D pass", which sent the port the wrong way.
         Assert.True(LocalMapScreen.DrawsDungeonAutomap(isUnderground: true));

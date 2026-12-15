@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// The arc a thrown rock follows — <c>world_rndr_ranged_attack_anim</c> (WORLDHIT.C:585), the
+/// The arc a thrown rock follows — <c>Combat_AnimateProjectileToTarget</c> (@0x2236d), the
 /// <c>action_id == 0x14</c> branch.
 /// </summary>
 /// <remarks>
@@ -30,7 +30,7 @@ public static class ThrownRockFlight {
     /// <summary>The shape/action id a thrown rock flies as.</summary>
     public const int ActionId = 0x14;
 
-    /// <summary>World units advanced per step, from the AI's call site (CBTAITRN.C:131).</summary>
+    /// <summary>World units advanced per step, from the AI's call site (resolveRangedAttack @0x66114).</summary>
     public const int Speed = 0x5a;
 
     /// <summary>
@@ -50,7 +50,7 @@ public static class ThrownRockFlight {
     /// <summary>Height the rock is clamped to when it reaches the ground.</summary>
     public const int GroundClamp = 1;
 
-    /// <summary><c>audio_play(0x48)</c> — the skip, played on every ground contact.</summary>
+    /// <summary><c>audio_PlaySound(0x48)</c> — the skip, played on every ground contact.</summary>
     public const int SkipCue = 0x48;
 
     /// <summary>The step count a MISS uses: it flies until it leaves the screen.</summary>

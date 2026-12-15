@@ -4,7 +4,7 @@ using GameData.Resources.Character;
 using Xunit;
 
 /// <summary>
-/// The per-member half of <c>stat_party_all_above_pct</c>, pinned against the running original.
+/// The per-member half of <c>party_allMembersAboveStatPercent</c>, pinned against the running original.
 /// </summary>
 public class UpkeepEngineRestTests {
     // Measured 2026-09-13 by calling party_allMembersAboveStatPercent inside the running game with

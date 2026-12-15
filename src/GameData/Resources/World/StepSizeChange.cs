@@ -2,13 +2,13 @@ namespace GameData.Resources.World;
 
 /// <summary>
 /// Whether a change in the player's step-size setting triggers the roaming-encounter reset —
-/// <c>worldmove_rgn_chap_trans_apply</c> (WORLDMOV.C:65).
+/// <c>worldMove_applyRegionChapterTransition</c>.
 /// </summary>
 /// <remarks>
 /// <b>The function's name says chapter transition and it has nothing to do with chapters.</b> The two
 /// values it compares are resolved step distances, read from <c>movement.dat</c> by
-/// <c>engine_prefs-&gt;step_speed</c> (WORLDMOV.C:30) — the player's Preferences step-size. The name
-/// fits nothing in the body and is treated as unreliable, like other canassa names here.
+/// <c>engine_prefs-&gt;step_speed</c> — the player's Preferences step-size. The name
+/// fits nothing in the body and is treated as unreliable, like other the old names have here.
 ///
 /// <para><b>The asymmetry is the whole rule and it is easy to miss:</b> the stored baseline is
 /// updated on <i>any</i> change, but the sweep runs only on an <i>increase</i>. So lowering the
@@ -16,7 +16,7 @@ namespace GameData.Resources.World;
 /// A port that only stored the baseline when it acted would suppress that second reset.</para>
 ///
 /// <para>The grid-stride half of the same routine follows the identical shape, calling
-/// <c>worldmove_plr_hdg_align_grid()</c> instead — see <see cref="AlignsHeading"/>.</para>
+/// <c>worldMove_alignHeadingToGrid()</c> instead — see <see cref="AlignsHeading"/>.</para>
 /// </remarks>
 public static class StepSizeChange {
     /// <summary>Whether the roaming-encounter reset runs for this change.</summary>
@@ -41,8 +41,8 @@ public static class StepSizeChange {
 
     /// <summary>
     /// The heading snapped to the nearest multiple of the turn angle, a half rounding up —
-    /// <c>worldmove_align_to_grid_stride</c> (WORLDMOV.C:438-460), which
-    /// <c>worldmove_plr_hdg_align_grid</c> runs on the party's yaw when the turn angle grows.
+    /// <c>worldMove_alignToGridStride</c> (@0x721cb), which
+    /// <c>worldMove_alignHeadingToGrid</c> runs on the party's yaw when the turn angle grows.
     /// </summary>
     /// <remarks>A heading of 0xF800 at stride 0x1000 rounds up to 0x10000, which wraps to north.</remarks>
     public static ushort AlignedHeading(ushort yaw, int stride) {

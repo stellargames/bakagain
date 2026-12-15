@@ -9,7 +9,7 @@ using System.Text;
 /// Parses INVSPELL.DAT — the character sheet's spellbook page.
 ///
 /// On-disk: six groups, each <c>{ u16 icon; u16 count; count * { char name[0x18]; u16 spellId } }</c>.
-/// Verified against <c>charscreen_draw_spell_book_actor</c> (canassa <c>SRC/CHAR/CHARSCRN.C</c>),
+/// Verified against <c>charScreen_drawSpellBookForActor</c>,
 /// which reads exactly this shape — two u16s then <c>count</c> reads of 0x1a bytes — and against
 /// the shipped bytes (first group: icon 0x25, 6 spells, "Bane of Black Slayers" then id 9).
 ///

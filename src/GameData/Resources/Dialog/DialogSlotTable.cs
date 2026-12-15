@@ -2,10 +2,9 @@ namespace GameData.Resources.Dialog;
 
 /// <summary>
 /// The six text-variable slots a dialog's <c>@N</c> tokens read — the engine's
-/// <c>g_speaker_names[6][32]</c> / <c>g_speaker_kinds[6]</c> pair (DIALOG.C:69,
-/// <c>six32byteStrings</c> @0x3ebb4 / <c>dialogActorSlots</c> @0x3ec74).
+/// <c>g_speaker_names[6][32]</c> / <c>g_speaker_kinds[6]</c> pair (the original, /// <c>six32byteStrings</c> @0x3ebb4 / <c>dialogActorSlots</c> @0x3ec74).
 ///
-/// <para><b>Lifetime is one dialog play, not one entry.</b> <c>dialog_play_record</c> (DIALOG.C:849)
+/// <para><b>Lifetime is one dialog play, not one entry.</b> <c>ExecuteDialog</c> (@0x494bb)
 /// resets and seeds the table once, before it starts walking records; each record it then displays
 /// may overwrite individual slots through its own ops. A table rebuilt per entry loses the seeded
 /// defaults, which is what left <c>@4</c> unresolved.</para>
@@ -34,8 +33,8 @@ public sealed class DialogSlotTable {
     /// <c>mnames:&lt;id&gt;</c> for a creature, <c>objinfo:&lt;id&gt;</c> for an item, empty otherwise.</summary>
     public string[] Nouns { get; } = { "", "", "", "", "", "" };
 
-    /// <summary>Clear every slot — <c>dialog_combatant_name_table_init</c>'s first loop
-    /// (DIALOG.C:783-787). The seeding that follows it lives in
+    /// <summary>Clear every slot — <c>InitDialogActorSlots</c>'s first loop
+    /// (InitDialogActorSlots @0x49430). The seeding that follows it lives in
     /// <see cref="DialogSlotPopulator.CreateForPlay"/>.</summary>
     public void Clear() {
         for (int i = 0; i < SlotCount; i++) {

@@ -4,7 +4,7 @@ using GameData.Resources.Scene;
 using Xunit;
 
 /// <summary>
-/// Reading the riddle at all — <c>CIPHER.C</c>'s legibility branch.
+/// Reading the riddle at all — the original game's legibility branch.
 /// </summary>
 public class CipherLegibilityTests {
     [Fact]

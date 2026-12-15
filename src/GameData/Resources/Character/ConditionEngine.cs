@@ -4,7 +4,7 @@ using System;
 
 /// <summary>
 /// The per-affliction constants the engine drives everything from — the DOS
-/// <c>g_aConditionInfo[7]</c> table (canassa <c>SRC/CHAR/STAT.C</c>).
+/// <c>g_aConditionInfo[7]</c> table.
 /// </summary>
 public readonly struct ConditionInfo {
     public ConditionInfo(string name, int hourlyDelta, int regenDelta,
@@ -47,7 +47,7 @@ public readonly struct ConditionInfo {
 /// Afflictions: what they do to an actor's attributes, how they change on their own, and what
 /// happens when one is applied. Faithful port of <c>stat_combatant_apply_delta</c>
 /// (<c>UpdateActorCondition</c>, 0x43600, VERIFIED) and the <c>g_aConditionInfo</c> table, with the
-/// read-time penalty step lifted out of <c>stat_actor_get</c>.
+/// read-time penalty step lifted out of <c>GetAttributeFromActor</c>.
 ///
 /// <para>Afflictions are ranks (0..100), not switches — see <see cref="ActorConditions"/>. They
 /// only exist for party members; the original indexes them by party slot, so an actor outside the
@@ -152,7 +152,7 @@ public static class ConditionEngine {
         if (raisesEvent) {
             conditions.EventRaised?.Invoke(condition, appeared);
         }
-        // *** EVERY Near-death write, not only the edge. *** stat_combatant_apply_condition
+        // *** EVERY Near-death write, not only the edge. *** UpdateActorCondition
         // recomputes bCombatExitRequest whenever condition 6 changes by a non-zero amount, in or out
         // of combat, before the collapse below clears the others (which it does not read).
         if (condition == ActorCondition.NearDeath) {
@@ -182,7 +182,7 @@ public static class ConditionEngine {
 
     /// <summary>
     /// The read-time penalty an actor's afflictions impose on one attribute — the step
-    /// <c>stat_actor_get</c> runs between the equipment modifier and the health scaling. Pass this
+    /// <c>GetAttributeFromActor</c> runs between the equipment modifier and the health scaling. Pass this
     /// as <see cref="StatEngine.Get"/>'s effects hook.
     ///
     /// <para>Only Drunk actually penalises anything today, and it hits Stamina, Defence, all three

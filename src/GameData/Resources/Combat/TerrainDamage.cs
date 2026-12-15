@@ -4,7 +4,7 @@ using System;
 
 /// <summary>
 /// The damage a spell field on the floor deals to whoever stands in it —
-/// <c>cspell_tick_damage_terrain</c> (canassa CSPELL.C:2427).
+/// <c>tickTerrainEffectsAndDamageOccupants</c> (@0x6a1a5).
 /// </summary>
 /// <remarks>
 /// <b>ONE KIND BURNS, AND IT IS THE WRATH OF KILLIAN'S.</b> The sweep visits all 8x13 cells and

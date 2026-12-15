@@ -23,7 +23,7 @@ public class AiApproachCellTests {
 
     [Fact]
     public void ItIsTheXAdjacentCellOnTheACTORsSide() {
-        // CMBTAI.C:331-334 — approachX = target.gridX + (target.gridX < actor.gridX ? 1 : -1).
+        // The original's combat_selectTargetByCriterion @0x64ff6 — approachX = target.gridX + (target.gridX < actor.gridX ? 1 : -1).
         // The monster is to the RIGHT of its target, so it approaches from the right.
         Assert.Equal((5, 1), CombatAi.ApproachCell(MonsterX, MonsterY, TargetX, TargetY));
 
@@ -48,7 +48,7 @@ public class AiApproachCellTests {
 
     [Fact]
     public void ABlockedXCellFallsBackToTheYAdjacentOne() {
-        // CMBTAI.C:361-366. The fallback keeps the TARGET's x and moves in y, so it is the cell
+        // The original's combat_selectTargetByCriterion @0x64ff6. The fallback keeps the TARGET's x and moves in y, so it is the cell
         // above or below the target, not a diagonal.
         var blocked = new HashSet<(int, int)> { (5, 1) };
         Assert.Equal((4, 2),

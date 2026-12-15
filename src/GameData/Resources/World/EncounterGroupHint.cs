@@ -1,13 +1,13 @@
 namespace GameData.Resources.World;
 
 /// <summary>
-/// What clicking a live encounter group in the world does — <c>wcursor_encounter_hint</c>
-/// (WCURSOR.C:1332-1370), reached from the viewport hit-test for any encounter actor that is not a
-/// corpse (WCURSOR.C:83-90).
+/// What clicking a live encounter group in the world does — <c>handle_Enemy</c>
+/// (handle_Enemy @0x78a1d), reached from the viewport hit-test for any encounter actor that is not a
+/// corpse (HandleEnvironmentInteraction_impl @0x76573).
 /// </summary>
 /// <remarks>
 /// A primary click "picks the group out": it stamps <see cref="EncounterVisitedTimes"/>, and that
-/// stamp is what the surprise roll reads when the fight starts (HOTSPOT.C:513, :763 —
+/// stamp is what the surprise roll reads when the fight starts (combTrigger_phase2 @0x7409d —
 /// <see cref="CombatEncounterOpening.WasRecentlyVisited"/>). Planning an attack is how the party
 /// gets the drop.
 /// </remarks>
@@ -27,7 +27,7 @@ public static class EncounterGroupHint {
         AlreadyPicked,
     }
 
-    /// <summary>The click sound, before anything else (WCURSOR.C:1336).</summary>
+    /// <summary>The click sound, before anything else (handle_Enemy @0x78a1d).</summary>
     public const int ClickSound = 0x30;
 
     /// <summary>A day in two-second ticks — the <c>/ 0xa8c0 &gt;= 1</c> test.</summary>
@@ -66,7 +66,7 @@ public static class EncounterGroupHint {
 
 /// <summary>
 /// When each encounter group was last picked out — <c>GAM_ENC_VISITED_TIME</c>, the 700-entry table
-/// right after <see cref="EncounterFoughtTimes"/> (GSTATE.H:100-102). Written by
+/// right after <see cref="EncounterFoughtTimes"/>. Written by
 /// <see cref="EncounterGroupHint"/>, read by the surprise roll.
 /// </summary>
 public sealed class EncounterVisitedTimes {

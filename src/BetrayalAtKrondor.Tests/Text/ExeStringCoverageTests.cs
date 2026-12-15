@@ -10,7 +10,7 @@ using System.Text.RegularExpressions;
 using Xunit;
 
 /// <summary>
-/// The completeness gate. The candidate list is IDA-derived (a C# test cannot disassemble), so it is
+/// The completeness gate. The candidate list is taken from the original (a C# test cannot disassemble), so it is
 /// committed as a reviewed baseline and this test enforces the manifest against it — the same shape
 /// as the reference-integrity tests over docs/re-notes/reference-inventory.md.
 /// Skips when the docs tree is absent, matching the corpus tests' skip-if-absent contract.

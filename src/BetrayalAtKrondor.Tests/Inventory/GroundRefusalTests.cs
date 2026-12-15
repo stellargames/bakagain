@@ -7,7 +7,7 @@ using Xunit;
 
 /// <summary>
 /// What a discard refuses BEFORE it looks for a ground bag: dropItemToGround@0x55eb8 makes these
-/// refusals first (CMBINV.C:1052-1063). The port claimed (or recycled and emptied) a bag first, so
+/// refusals first (dropItemToGround @0x55eb8). The port claimed (or recycled and emptied) a bag first, so
 /// a refused drop could wipe another pile (TASK-1129 row 1).
 /// </summary>
 public class GroundRefusalTests {

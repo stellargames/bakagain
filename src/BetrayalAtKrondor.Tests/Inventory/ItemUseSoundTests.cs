@@ -3,7 +3,7 @@ namespace BetrayalAtKrondor.Tests.Inventory;
 using GameData.Resources.Inventory;
 using Xunit;
 
-/// <summary>The item's own use cue — <c>itemuse_dispatch_on_target</c>'s tail.</summary>
+/// <summary>The item's own use cue — <c>Use_Item</c>'s tail.</summary>
 public class ItemUseSoundTests {
     /// <summary>
     /// THE FENCE. The stored value is EXTRA repeats, so 0 plays once — reading it as a count

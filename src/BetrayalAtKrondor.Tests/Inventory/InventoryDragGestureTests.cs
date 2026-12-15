@@ -4,7 +4,7 @@ using GameData.Resources.Inventory;
 using Xunit;
 
 /// <summary>
-/// The inventory drag gesture — <c>invui_handle_item_drag</c>.
+/// The inventory drag gesture — <c>invui_handleItemDrag</c>.
 /// </summary>
 /// <remarks>
 /// <b>These constants were on TASK-30's "cosmetic tuning, wants a side-by-side capture" list.</b>
@@ -73,7 +73,7 @@ public class InventoryDragGestureTests {
     [Fact]
     public void THECELLDoesNotPulse_butTHEPORTRAITDoes() {
         // *** A correction to my own first reading, pinned so it cannot come back. *** The cycling
-        // pens are real but belong to invui_portr_panel_fill_pulsing / invui_portrait_panel_draw.
+        // pens are real but belong to invui_pulseEquipPanelBorder / invUi_drawPortraitPanel.
         // The item cell's highlight uses a CONSTANT outline pen over a constant fill.
         Assert.Equal(0x8b, InventoryDragGesture.SelectedCellOutlinePen);
         Assert.Equal(0x8f, InventoryDragGesture.SelectedCellFillPen);
@@ -94,7 +94,7 @@ public class InventoryDragGestureTests {
 
     [Fact]
     public void TheGhostIsNotSizedByUs() {
-        // invui_cur_spr_paint_ctrd(sprite, 0) — the icon, no scale argument, centred on the cursor.
+        // invUi_paintSpriteAtCursor(sprite, 0) — the icon, no scale argument, centred on the cursor.
         Assert.True(InventoryDragGesture.GhostIsTheIconAtNaturalSizeCentredOnTheCursor);
     }
 }

@@ -2,8 +2,8 @@ namespace GameData.Resources.World;
 
 /// <summary>
 /// Turning a zone/tile/sub-tile placement into world coordinates —
-/// <c>czone_world_pos_from_tile</c> and <c>czone_world_pos_tile_sub_ctr</c>
-/// (<c>SRC/R3D/SCENE/CZONE.C</c>).
+/// <c>ToGamePosition</c> and <c>ToCenteredGamePosition</c>
+///.
 ///
 /// <para>The arithmetic was already described in prose on <c>ChapterStartData.PositionX</c> and
 /// <c>LandingPosition</c> but implemented nowhere, so every consumer was going to re-derive it.

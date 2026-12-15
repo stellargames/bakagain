@@ -20,7 +20,7 @@ using System.IO;
 /// carries were never supplied to <c>MonsterTurnResolver</c> — monsters have been fleeing on
 /// whatever the null path does instead of on the shipped table.</para>
 ///
-/// <para>A thin wrapper by design: the reading, the IDA-address arithmetic and the placement check
+/// <para>A thin wrapper by design: the reading, the address arithmetic and the placement check
 /// that refuses to emit a guess all stay in <see cref="CombatAffinityReader"/>, which is also
 /// callable directly by the dump tooling.</para>
 /// </remarks>

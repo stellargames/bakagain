@@ -20,12 +20,12 @@ using GameData.Resources.Character;
 public static class MeleeExchange {
     /// <summary>What a swing costs the ATTACKER, before any of it reaches the defender.</summary>
     /// <remarks>
-    /// <b>Swinging is not free.</b> <c>resolveSwingAttack</c> (COMBAT.C:466) bills the attacker one
+    /// <b>Swinging is not free.</b> <c>resolveSwingAttack</c> (@0x5fc69) bills the attacker one
     /// point and only then rolls to hit — so a fight drains the swinger as well as the swung-at, and
     /// a port that skips it lets a party grind indefinitely.
     ///
     /// <para><b>It bypasses the shield.</b> The call is
-    /// <c>combat_arena_apply_damage(attacker, 1, 0, 0, 0, 1)</c>, and that last argument is the flag
+    /// <c>applyDamageToActor(attacker, 1, 0, 0, 0, 1)</c>, and that last argument is the flag
     /// that skips the Hocho's Haven absorb. It is 1 at exactly three call sites, all of them damage
     /// an actor does to itself — this, the cast's own bill, and the attacker's share of a resolved
     /// hit. No armour either: the third argument is 0.</para>
@@ -33,12 +33,12 @@ public static class MeleeExchange {
     public const int SwingCost = 1;
 
     /// <summary>
-    /// Whether the attacker is billed for this swing — <c>stat_actor_get(attacker, 0x10, 4) &gt; 1</c>.
+    /// Whether the attacker is billed for this swing — <c>GetAttributeFromActor(attacker, 0x10, 4) &gt; 1</c>.
     /// </summary>
     /// <param name="attackerPool">The attacker's current health plus stamina.</param>
     /// <remarks>
-    /// <b>The pool, and it really is the plain sum.</b> <c>stat_actor_get</c> answers index
-    /// <c>0x10</c> by returning <c>stat 0 + stat 1</c> for the same mode (STAT.C:110), and mode 4
+    /// <b>The pool, and it really is the plain sum.</b> <c>GetAttributeFromActor</c> answers index
+    /// <c>0x10</c> by returning <c>stat 0 + stat 1</c> for the same mode (GetAttributeFromActor @0x42fca), and mode 4
     /// differs from mode 0 only in skipping the <c>g_abStatRatio</c> health-scaling — which is
     /// <c>0x00</c> for both health and stamina and <c>0x01</c> for every other stat. So for this
     /// index the two modes are identical and the value is simply the current pool.
@@ -81,7 +81,7 @@ public static class MeleeExchange {
         /// <remarks>
         /// <b>The caller has to write this back.</b> The original decrements
         /// <c>nDuration_or_hp</c> in the pool slot in place and removes the slot when it goes
-        /// negative (COMBAT.C:341); a port that absorbs without persisting gives an endless shield.
+        /// negative (applyDamageToActor @0x5f852); a port that absorbs without persisting gives an endless shield.
         /// </remarks>
         public int? AbsorbPool { get; }
 
@@ -117,9 +117,9 @@ public static class MeleeExchange {
         /// The blow's damage when the caller supplies it, or 0 to roll the weapon's.
         /// </summary>
         /// <remarks>
-        /// <c>combat_arena_melee_attack(attacker, defender, damage)</c> rolls weapon damage only
-        /// <c>if (damage == 0)</c> (COMBAT.C:534-535). The to-hit roll and the weapon's wear still use the
-        /// held weapon. Creatures 0x13 and 0x31 pass <c>RNDR(0x19, 0x31)</c> (CBTAIACT.C:29, :62).
+        /// <c>resolveSwingAttack(attacker, defender, damage)</c> rolls weapon damage only
+        /// <c>if (damage == 0)</c> (resolveSwingAttack @0x5fc69). The to-hit roll and the weapon's wear still use the
+        /// held weapon. Creatures 0x13 and 0x31 pass <c>RNDR(0x19, 0x31)</c> (monster_meleeAdjacentElseCastOrShoot @0x6a700).
         /// </remarks>
         public int FixedDamage { get; }
     }
@@ -177,9 +177,9 @@ public static class MeleeExchange {
     /// The stats a swing trains, or default to train nothing.
     /// </summary>
     /// <remarks>
-    /// <b>There is no kill XP in this game</b> — <c>combat_arena_actor_die</c> awards nothing, and
+    /// <b>There is no kill XP in this game</b> — <c>handleActorDeath</c> awards nothing, and
     /// "experience" does not appear anywhere in the combat sources. All combat advancement is
-    /// use-based and paid during the exchange itself (COMBAT.C:463), which is why it belongs here
+    /// use-based and paid during the exchange itself (resolveSwingAttack @0x5fc69), which is why it belongs here
     /// and not in a post-fight tally. A port that adds a kill-XP system is adding a mechanic the
     /// game does not have.
     ///
@@ -218,8 +218,8 @@ public static class MeleeExchange {
         public Func<ActorAttribute, int>? DefenderStudy { get; }
 
         /// <summary>
-        /// Records the attacker's changed rating on their character sheet — STAT.C:300-307, which
-        /// the original does inside <c>stat_combatant_modify</c> so no caller can forget it.
+        /// Records the attacker's changed rating on their character sheet — the original's ChangeAttributeValue @0x431fc, which
+        /// the original does inside <c>ChangeAttributeValue</c> so no caller can forget it.
         /// </summary>
         /// <remarks>
         /// <b>Per actor, for the same reason the study bonuses are.</b> One exchange advances three
@@ -289,8 +289,8 @@ public static class MeleeExchange {
             advancement.AttackerStudy, advancement.AttackerMark);
 
         // *** THE DEFENDER'S ARMOUR CAN CANCEL THE ENCHANTMENT OUTRIGHT. ***
-        // cbstat_armor_absorption_by_class ends by running the bonus through
-        // cbstat_damage_apply_protection against the defender's equipped armour, which zeroes it on
+        // CalculateEffectDamage ends by running the bonus through
+        // SubtractOpponentItemEffect against the defender's equipped armour, which zeroes it on
         // a match. Only the bonus — Strength and the weapon base are never protected.
         int enchantment = attackerStats.HasWeapon
             ? CombatFormulas.EnchantmentAfterProtection(

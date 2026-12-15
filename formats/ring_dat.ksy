@@ -12,7 +12,7 @@ doc: |
   Coordinates are in the original 320x200 VGA casting screen; the extractor scales
   them to the canonical 1600x1200 display space (x*5, y*6).
 
-  Reversed from IDA ovr173: ReadSymbolsAndRingDat @0x6900c (parser),
+  Reversed from the original (ovr173): ReadSymbolsAndRingDat @0x6900c (parser),
   UI_drawCastRingIcons @0x6910e (renderer), UI_GetRingPositionAtMouse @0x69690
   (hit-test). See docs/FileFormats/RING.DAT.md.
 seq:

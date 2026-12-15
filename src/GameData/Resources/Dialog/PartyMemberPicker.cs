@@ -1,7 +1,7 @@
 namespace GameData.Resources.Dialog;
 
 /// <summary>
-/// The "which of you?" row of buttons a dialog puts along the bottom of its panel — IDA
+/// The "which of you?" row of buttons a dialog puts along the bottom of its panel — the original's
 /// <c>ProcessKeywordSelection</c> (ovr144 @0x4b3ab).
 ///
 /// <para><b>The name is wrong and so is one line of the spec.</b> This builds a party-member

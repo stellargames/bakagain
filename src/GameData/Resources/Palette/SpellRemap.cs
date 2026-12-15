@@ -5,7 +5,7 @@ using System.Linq;
 
 /// <summary>
 /// The four remap tables a spell's glow and struck-target flash go through —
-/// <c>combat_arena_load_remap_pals</c> (COMBAT.C:174-189): 1 red, 2 green, 3 white, 4 blue.
+/// <c>LoadColorRMPs</c> (@0x5f4d7): 1 red, 2 green, 3 white, 4 blue.
 /// </summary>
 /// <remarks>
 /// Each table maps the sprite's pens 112-255 onto a ramp of shades, so the original recolours the

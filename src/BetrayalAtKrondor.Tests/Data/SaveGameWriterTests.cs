@@ -162,7 +162,7 @@ public class SaveGameWriterTests {
 
         // lastSeenStepSpeed (0x2E) and lastSeenGridStride (0x30) are NOT settings — they are the
         // world scalars as the game last saw them. A region or chapter transition acts on an
-        // INCREASE against these, and for step speed that action is rgnenc_reset_and_save, which
+        // INCREASE against these, and for step speed that action is rgnEnc_roamingSlotsToUnplaced, which
         // puts defeated encounter groups back. Authoring a stale or zero value here would respawn
         // encounters the party had already cleared, so they must keep coming through from the body
         // we were handed until something owns them.
@@ -393,7 +393,7 @@ public class SaveGameWriterTests {
 
     [Fact]
     public void TheMinusOneSentinelSurvivesTheRoundTrip() {
-        // savegame_chapter_start_dispatch writes -1/-1 at the start of EVERY chapter, not only on a
+        // go_to_chapter_impl writes -1/-1 at the start of EVERY chapter, not only on a
         // new game, so this is the value the screen sees most often. It has to arrive as -1 rather
         // than 65535, or ResolveSchool takes it for a real school and skips the default.
         byte[] body = PatternBody();

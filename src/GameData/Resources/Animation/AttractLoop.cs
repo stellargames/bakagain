@@ -1,7 +1,7 @@
 namespace GameData.Resources.Animation;
 
 /// <summary>
-/// The title-screen attract sequence — <c>gmain_play_intro_animation</c>, reached from the boot path
+/// The title-screen attract sequence — <c>PlayIntro</c>, reached from the boot path
 /// before the main menu.
 /// </summary>
 /// <remarks>

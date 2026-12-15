@@ -10,7 +10,7 @@ using System;
 /// <remarks>
 /// <b>THE STEP COUNT IS RE-DERIVED; THE CURVE IS NOT.</b> The turn running 0..<see
 /// cref="CutsceneDialogCommand.MaxBookStep"/> comes from the command's own data. The narrowing-plus-
-/// skew that renders it does not: <c>skew</c> appears nowhere in the reconstructed source, so the
+/// skew that renders it does not: <c>skew</c> appears nowhere in the original, so the
 /// arch below and especially <see cref="MaxSkewFraction"/> are <b>our approximation of a page
 /// turning</b>, not a port of one. Extracted here so that is visible and calibratable in one place
 /// rather than buried in a draw call (see TASK-30, which owns the general calibration problem).
@@ -28,7 +28,7 @@ public static class BookPageTurn {
     /// Peak skew as a fraction of the drawn page's height.
     /// </summary>
     /// <remarks>
-    /// <b>Not RE-derived — a chosen value.</b> Nothing in the reconstructed source skews this
+    /// <b>Not RE-derived — a chosen value.</b> Nothing in the original skews this
     /// bitmap, so there is no original number to match. Kept named and public so recalibrating it is
     /// a one-line change with an obvious blast radius.
     /// </remarks>

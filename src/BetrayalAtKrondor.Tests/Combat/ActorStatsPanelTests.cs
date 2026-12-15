@@ -7,7 +7,7 @@ using GameData.Resources.Combat;
 using Xunit;
 
 /// <summary>
-/// The arena's default panel — <c>combat_actor_draw_stats_panel</c> (CACTOR.C:1608).
+/// The arena's default panel — <c>UI_show_healthStaminaSpeedStrength</c> (@0x5e640).
 /// </summary>
 public class ActorStatsPanelTests {
     private static readonly int[] Values = { 41, 33, 7, 25 };

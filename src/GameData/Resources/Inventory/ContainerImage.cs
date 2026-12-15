@@ -23,7 +23,7 @@ public static class ContainerImage {
     public const int DeadBodyIndex = 4;
 
     /// <summary>INVMISC.BMX#11 — a ring of keys. Two cases return it
-    /// (<c>invui_actor_inventory_kind</c> @0x565EE, INVENTOR.C:269): the member inventory while
+    /// (<c>invUi_actorInventoryKind</c> @0x565EE, @0x565ee): the member inventory while
     /// NOTHING is selected (the selector returns 0xB only when its caller passes <c>flag == 0</c>,
     /// computed as <c>highlight_slot != -1</c>), and — unconditionally, selection or not — the
     /// party's shared keys inventory itself (<see cref="Data.SaveGameContainerType.SharedKeys"/>,

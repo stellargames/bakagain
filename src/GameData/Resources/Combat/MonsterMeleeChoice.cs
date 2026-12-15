@@ -1,7 +1,7 @@
 namespace GameData.Resources.Combat;
 
 /// <summary>
-/// Which melee attack a monster makes — <c>combatenc_ai_melee_pick</c> (canassa CBENC.C:829).
+/// Which melee attack a monster makes — <c>combatenc_ai_melee_pick</c> (combatenc_ai_attempt_melee @0x64324).
 /// </summary>
 /// <remarks>
 /// <b>The AI picks between the same two attacks the player has on the two mouse buttons</b>, and it
@@ -29,7 +29,7 @@ public static class MonsterMeleeChoice {
     /// The attack to make.
     /// </summary>
     /// <param name="roll">A roll in <c>[0, 100)</c>.</param>
-    /// <param name="accuracyMelee">The attacker's melee accuracy — <c>stat_actor_get(actor, 6, 0)</c>.</param>
+    /// <param name="accuracyMelee">The attacker's melee accuracy — <c>GetAttributeFromActor(actor, 6, 0)</c>.</param>
     /// <param name="swingAccuracy">The weapon's swing accuracy field.</param>
     /// <param name="speedLeft">Movement allowance remaining this turn.</param>
     /// <remarks>

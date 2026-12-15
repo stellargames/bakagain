@@ -38,10 +38,10 @@ public sealed class ItemUseContext {
     public int Chapter { get; set; }
 
     /// <summary>A rating rose: <c>bPartyDirtyFlags |= 1</c>, so the travel screen announces it once the
-    /// pack closes (STAT.C:304-306, EVTCOND.C:335-360; TASK-1225).</summary>
+    /// pack closes (ChangeAttributeValue @0x431fc, the original's notifyPartyStatChanges @0x412e1; TASK-1225).</summary>
     public Action? SkillImproved { get; set; }
 
-    /// <summary>In a fight: clear <c>CAF_POISON</c> on the acting combatant (ITEMUSE.C:195-197) —
+    /// <summary>In a fight: clear <c>CAF_POISON</c> on the acting combatant (Use_Item @0x58cbd) —
     /// the flag the arena's poison tick reads, which the condition alone does not reach.</summary>
     public Action? ClearCombatPoison { get; set; }
 
@@ -52,7 +52,7 @@ public sealed class ItemUseContext {
     public bool InLocationScene { get; set; }
 
     /// <summary>Whether a character (character-table index) travels in the active party —
-    /// <c>gstate_is_party_member</c>.</summary>
+    /// <c>characterIsInActiveParty</c>.</summary>
     public Func<int, bool>? IsPartyMember { get; set; }
 
     /// <summary>A character's known-spell bitmap by character-table index, whether or not they are
@@ -101,7 +101,7 @@ public sealed class ItemUseContext {
     /// <summary>Returns a value in <c>[0, n)</c>.</summary>
     public Func<int, int> Random { get; }
 
-    /// <summary>Whether a carried item's light timer is already running — <c>timerpool_contains(1, 0)</c>.</summary>
+    /// <summary>Whether a carried item's light timer is already running — <c>timerPool_contains(1, 0)</c>.</summary>
     public Func<bool>? ItemLightBurning { get; }
 
     /// <summary>Starts the carried item's light timer for this many ticks.</summary>
@@ -116,7 +116,7 @@ public sealed class ItemUseContext {
 }
 
 /// <summary>
-/// The <c>outcome</c> local of <c>itemuse_dispatch_on_target</c> (ITEMUSE.C:91), which decides
+/// The <c>outcome</c> local of <c>Use_Item</c> (@0x58cbd), which decides
 /// what the common tail says and whether the item is spent. <see cref="NotPorted"/> is ours: it
 /// marks a category the original dispatches but the remake cannot yet, and is deliberately
 /// distinct from <see cref="NoEffect"/> — telling the player "nothing happens" when the original
@@ -126,7 +126,7 @@ public enum ItemUseOutcome {
     /// <summary>
     /// Ours: the branch left Use_Item with its own <c>return -1</c> BEFORE the common tail, so no
     /// tail line, no use sound and no tail spend (the restorative dose loop, putting out a lit
-    /// light, a repair kit on an item that needs none — ITEMUSE.C:351-367, :217-234). Distinct from
+    /// light, a repair kit on an item that needs none — the original's Use_Item @0x58cbd). Distinct from
     /// <see cref="Handled"/>, the tail's -1, which does sound (TASK-1097).
     /// </summary>
     Returned = -4,
@@ -155,13 +155,13 @@ public readonly struct ItemUseResult {
 
     /// <summary>
     /// The Wooden Chest's result 0x66: when the inventory screen closes, the camera rises and falls
-    /// (<c>itemuse_cam_vert_raise_anim(0x1194, 0x23)</c>, CMBINV.C:463-466).
+    /// (<c>itemUse_cameraRaiseAnim(0x1194, 0x23)</c>, the original's inventoryScreen_run @0x546f3).
     /// </summary>
     public bool RaisesCameraOnClose { get; }
 
     /// <summary>
     /// After <see cref="DialogId"/>, show the Brass Spyglass's look-down view
-    /// (<c>itemuse_view_look_south_modal</c>, ITEMUSE.C:33-78) until a key or button.
+    /// (<c>itemUse_showWideMapFacingSouth</c>, @0x58b90) until a key or button.
     /// </summary>
     public bool OpensSpyglassView { get; }
 
@@ -196,7 +196,7 @@ public readonly struct ItemUseResult {
     /// <see cref="DialogVar0"/>.
     /// </summary>
     /// <remarks>
-    /// One use sets it: the first look at a map note. <c>ITEMUSE.C</c>'s category-16 arm plays
+    /// One use sets it: the first look at a map note. The original game's category-16 arm plays
     /// 0x1b7753 while the inventory is still on screen, and only then blits RIFTMAP and holds
     /// 0x1b7772 over it — so this is a separate line before the picture, not the picture's own
     /// caption, and it plays once ever.
@@ -205,7 +205,7 @@ public readonly struct ItemUseResult {
 }
 
 /// <summary>
-/// Using an item — <c>Use_Item</c> @0x58cbd / <c>itemuse_dispatch_on_target</c> (ITEMUSE.C:83-511),
+/// Using an item — <c>Use_Item</c> @0x58cbd / <c>Use_Item</c> (@0x58cbd),
 /// minus the equip branch, which is <see cref="InventoryEquip.Equip"/>. Spec:
 /// docs/specs/inventory-item-handling.md §17.
 ///
@@ -235,7 +235,7 @@ public static class InventoryUse {
     private const int NoEffectRecord = 1800003;  // 0x1B7743, the tail's outcome-0 record
     private const int NoRepairRecord = 1800030;  // 0x1B775E, "this needs no repair", Var 0 = target
 
-    // Object ids the dispatch keys on directly (ITEMUSE.C reads them as characters).
+    // Object ids the dispatch keys on directly (the original game reads them as characters).
     private const byte CrystalStaffId = 1;         // the Raw Manna target
     private const byte RawMannaId = 14;            // 0x0e
     private const byte ShellId = 16;               // 0x10
@@ -249,12 +249,12 @@ public static class InventoryUse {
     private const byte LastQuarrelId = 38;         // 0x26
     private const byte PoisonedQuarrelOffset = 3;  // 0x24..0x26 -> 0x27..0x29
     private const byte PoisonedRationsId = 73;     // 'I'
-    /// <summary>"@1 rushed to stop him... A deafening explosion" (ITEMUSE.C:375).</summary>
+    /// <summary>"@1 rushed to stop him... A deafening explosion" (Use_Item @0x58cbd).</summary>
     private const int NaphthaExplosionRecord = 0x1b776e;
-    /// <summary>"@ put the object away... neither the time nor the place" (ITEMUSE.C:372).</summary>
+    /// <summary>"@ put the object away... neither the time nor the place" (Use_Item @0x58cbd).</summary>
     private const int NotNowRecord = 0x1b7770;
     private const byte AntiVenomId = 113;          // 'q', Silverthorn Anti-Venom
-    /// <summary>"Breaking open the bulb of anti-venom, @ greedily drank..." (ITEMUSE.C:197).</summary>
+    /// <summary>"Breaking open the bulb of anti-venom, @ greedily drank..." (Use_Item @0x58cbd).</summary>
     private const int AntiVenomCuredRecord = 0x1b776f;
     private const byte RationPoisonId = 105;       // 'i', Coltari Poison
     private const byte LightBowstringId = 77;      // 'M'
@@ -262,7 +262,7 @@ public static class InventoryUse {
     private const byte TsuraniHeavyCrossbowId = 34; // '"', the other heavy crossbow
     private const byte FullCondition = 100;        // 'd'
 
-    // ObjectInfo.Flags bits the common tail reads (ITEMUSE.C:490-503).
+    // ObjectInfo.Flags bits the common tail reads (Use_Item @0x58cbd).
     private const ushort ConsumedOnUse = (ushort)ObjectFlags.ConsumedOnUse;
     private const ushort DiscardWhenEmpty = (ushort)ObjectFlags.DiscardWhenEmpty;
     private const ushort ChargeBearing = (ushort)(ObjectFlags.LimitedUses | ObjectFlags.B8000);
@@ -274,7 +274,7 @@ public static class InventoryUse {
     private const ushort WearBits = Broken | Repairable; // ~0x30, cleared by a new bowstring
 
     /// <summary>
-    /// The drag gesture's source filter (INVENTOR.C:797-806): dragging an item onto <i>another
+    /// The drag gesture's source filter (invui_handleItemDrag @0x57063): dragging an item onto <i>another
     /// item</i> in the same inventory dispatches a use only for categories 8-12 and 25. Any other
     /// category snaps back — dragging a sword onto a potion is not a move and not a use.
     /// </summary>
@@ -292,7 +292,7 @@ public static class InventoryUse {
     /// Mutates the container in place, exactly as the original mutates the actor's item array, and
     /// reports what the caller should say and redraw.
     ///
-    /// <para>The use-gate chain (ITEMUSE.C:104-131) is <b>not</b> run here: it needs the member
+    /// <para>The use-gate chain (Use_Item @0x58cbd) is <b>not</b> run here: it needs the member
     /// (caster or not) and the combat flag, neither of which a container knows. Callers run it
     /// first — see <c>InventoryMenu.RefuseUse</c>.</para>
     /// </summary>
@@ -321,13 +321,13 @@ public static class InventoryUse {
         ItemUseOutcome outcome;
 
         switch (rec.ObjectType) {
-            case ObjectType.Poison:            // 9 — ITEMUSE.C:169-186
+            case ObjectType.Poison:            // 9 — the original's Use_Item @0x58cbd
                 outcome = UsePoison(source, target, trec, argA, argB);
                 break;
-            case ObjectType.Enhancer:          // 10 — ITEMUSE.C:188-206
+            case ObjectType.Enhancer:          // 10 — the original's Use_Item @0x58cbd
                 if (target == null) {
                     // The no-target half is the antidote: 'q' on a poisoned member clears the
-                    // poison and says so (ITEMUSE.C:190-197). Anything else, or an unpoisoned
+                    // poison and says so (Use_Item @0x58cbd). Anything else, or an unpoisoned
                     // member, falls to "nothing happens" -- the outcome keeps its starting 0.
                     if (context?.Conditions == null) {
                         return new ItemUseResult(ItemUseOutcome.NotPorted, 0, 0, false);
@@ -338,7 +338,7 @@ public static class InventoryUse {
                     }
                     ConditionEngine.Apply(context.Conditions, ActorCondition.Poisoned, -100);
                     if (context.InCombat) {
-                        context.ClearCombatPoison?.Invoke();   // ITEMUSE.C:195-197
+                        context.ClearCombatPoison?.Invoke();   // The original's Use_Item @0x58cbd
                     }
                     container.Dirty = true;
                     ItemUseResult spent = Tail(container, sourceIndex, rec, ItemUseOutcome.Handled);
@@ -347,17 +347,17 @@ public static class InventoryUse {
                 }
                 outcome = Coat(target, trec, ObjectType.Armor, argA, argB);
                 break;
-            case ObjectType.ClericalEnhancer:  // 11 — ITEMUSE.C:208-217
+            case ObjectType.ClericalEnhancer:  // 11 — the original's Use_Item @0x58cbd
                 outcome = Coat(target, trec, ObjectType.Sword, ObjectType.Armor, argA, argB);
                 break;
-            case ObjectType.Repair:            // 8 — ITEMUSE.C:219-241
+            case ObjectType.Repair:            // 8 — the original's Use_Item @0x58cbd
                 return Repair(container, sourceIndex, source, target, trec, rec, argA, context);
-            case ObjectType.BowString:         // 12 — ITEMUSE.C:243-259
+            case ObjectType.BowString:         // 12 — the original's Use_Item @0x58cbd
                 outcome = Restring(source, target, trec);
                 break;
-            case ObjectType.Usable:            // 25 — ITEMUSE.C:386-459, two target-directed cases
+            case ObjectType.Usable:            // 25 — the original's Use_Item @0x58cbd, two target-directed cases
                 return UsableSpecial(container, sourceIndex, source, target, rec, context);
-            case ObjectType.MagicalScroll:     // 13 — ITEMUSE.C:262, combat_actor_bitmap_set_bit
+            case ObjectType.MagicalScroll:     // 13 — the original's Use_Item @0x58cbd, LearnSpell
                 if (context == null || !context.IsUsable || context.KnownSpells == null) {
                     return new ItemUseResult(ItemUseOutcome.NotPorted, 0, 0, false);
                 }
@@ -369,12 +369,12 @@ public static class InventoryUse {
                     ? ItemUseOutcome.Applied
                     : ItemUseOutcome.NoEffect;
                 break;
-            case ObjectType.Restorative:       // 19 — ITEMUSE.C:330
+            case ObjectType.Restorative:       // 19 — the original's Use_Item @0x58cbd
                 if (context == null || !context.IsUsable || context.Conditions == null) {
                     return new ItemUseResult(ItemUseOutcome.NotPorted, 0, 0, false);
                 }
                 return ApplyRestorative(container, sourceIndex, source, rec, context);
-            case ObjectType.MassRestorative:   // 20 — ITEMUSE.C:258, stat_combatant_apply_condition
+            case ObjectType.MassRestorative:   // 20 — the original's Use_Item @0x58cbd, UpdateActorCondition
                 if (context == null || !context.IsUsable || context.Conditions == null) {
                     return new ItemUseResult(ItemUseOutcome.NotPorted, 0, 0, false);
                 }
@@ -386,12 +386,12 @@ public static class InventoryUse {
                     rec.EffectArgB, HealthOf(context), StaminaOf(context), inCombat: false);
                 outcome = ItemUseOutcome.Applied;
                 break;
-            case ObjectType.Potion:            // 18 — ITEMUSE.C:302-329
+            case ObjectType.Potion:            // 18 — the original's Use_Item @0x58cbd
                 if (context?.StatModifiers == null) {
                     return new ItemUseResult(ItemUseOutcome.NotPorted, 0, 0, false);
                 }
                 return DrinkPotion(container, sourceIndex, rec, context);
-            case ObjectType.Book:              // 17 — ITEMUSE.C:265, itemuse_apply_stat_effects
+            case ObjectType.Book:              // 17 — the original's Use_Item @0x58cbd, itemUse_applyStatEffects
                 if (context == null || !context.IsUsable) {
                     // No character to apply it to; say nothing rather than claim no effect.
                     return new ItemUseResult(ItemUseOutcome.NotPorted, 0, 0, false);
@@ -404,7 +404,7 @@ public static class InventoryUse {
                 // even when the repeat-read roll fails. You pay for the reading, not the learning.
                 outcome = ItemUseOutcome.Applied;
                 break;
-            case ObjectType.LightSource:       // 21 — ITEMUSE.C:356
+            case ObjectType.LightSource:       // 21 — the original's Use_Item @0x58cbd
                 if (context?.ItemLightBurning == null || context.LightItem == null
                     || context.ExtinguishItemLight == null) {
                     return new ItemUseResult(ItemUseOutcome.NotPorted, 0, 0, false);
@@ -423,7 +423,7 @@ public static class InventoryUse {
                 }
                 // *** A TORCH IN THE NAPHTHA CAVERNS. *** Chapter 4, zone 11: out of a fight the
                 // record plays the explosion and itself ends the party (it sets Var 16 = 2); in one
-                // the torch is simply put away. Neither lights it or spends it (ITEMUSE.C:370-376).
+                // the torch is simply put away. Neither lights it or spends it (Use_Item @0x58cbd).
                 // Both arms return before the tail, so no use sound (TASK-1226 D7).
                 if (source.ObjectId == InventoryConsume.TorchObjectId && context.Chapter == 4 && context.Zone == 11) {
                     return new ItemUseResult(ItemUseOutcome.Returned,
@@ -433,12 +433,12 @@ public static class InventoryUse {
                 context.LightItem(ItemLight.DurationTicks(rec));
                 outcome = ItemUseOutcome.Silent;
                 break;
-            case ObjectType.Note:              // 16 — ITEMUSE.C:267-299
+            case ObjectType.Note:              // 16 — the original's Use_Item @0x58cbd
                 if (context == null) {
                     return new ItemUseResult(ItemUseOutcome.NotPorted, 0, 0, false);
                 }
                 return UseNote(source, context);
-            case ObjectType.Food:              // 23 — no branch in ITEMUSE.C: eating is the
+            case ObjectType.Food:              // 23 — no branch in the original game: eating is the
                 // upkeep's and the arrival's business (UpkeepEngine.ConsumeRations), never Use's,
                 // so the outcome stays 0 and the tail plays 0x1B7743, which has no line for food.
                 outcome = ItemUseOutcome.NoEffect;
@@ -454,7 +454,7 @@ public static class InventoryUse {
     }
 
     /// <summary>
-    /// Category 9 (ITEMUSE.C:169-186). Three mutually exclusive leaves, in the original's order —
+    /// Category 9 (Use_Item @0x58cbd). Three mutually exclusive leaves, in the original's order —
     /// the first that matches the <i>item</i> wins, so Coltari Poison on a blade does nothing at
     /// all rather than falling through to the coating leaf.
     /// </summary>
@@ -499,14 +499,14 @@ public static class InventoryUse {
     }
 
     /// <summary>
-    /// Category 8, repair kits (ITEMUSE.C:219-241). <c>arg_a</c> is the category the kit works on.
+    /// Category 8, repair kits (Use_Item @0x58cbd). <c>arg_a</c> is the category the kit works on.
     /// An item that carries no <see cref="ItemFlags.Repairable"/> refuses with its own record and
     /// returns before the tail, so the kit keeps its charge.
     ///
     /// <para>The repair itself is <c>condition += (100 - condition) * skill / 100</c> with skill =
     /// the member's ArmorCraft (<c>arg_a == 4</c>) or WeaponCraft, read EFFECTIVE — the original
-    /// asks <c>stat_actor_get(member, stat_idx, 0)</c>, mode 0 — followed by a one-point skill-up,
-    /// exactly as <c>stat_combatant_modify(member, stat_idx, 1, 3)</c> does.</para>
+    /// asks <c>GetAttributeFromActor(member, stat_idx, 0)</c>, mode 0 — followed by a one-point skill-up,
+    /// exactly as <c>ChangeAttributeValue(member, stat_idx, 1, 3)</c> does.</para>
     ///
     /// <para><b>This was reported as NotPorted for years on a blocker that had been solved.</b> The
     /// old comment said the formula "reads the stat runtime the remake has no model for"; that model
@@ -564,7 +564,7 @@ public static class InventoryUse {
     }
 
     /// <summary>
-    /// Category 12, bowstrings (ITEMUSE.C:243-259). Weight has to match: the light string fits
+    /// Category 12, bowstrings (Use_Item @0x58cbd). Weight has to match: the light string fits
     /// every crossbow <i>except</i> the two heavy ones, and the heavy string fits only those two.
     /// A fitted string sets the crossbow back to full condition and clears its wear bits.
     /// </summary>
@@ -582,7 +582,7 @@ public static class InventoryUse {
     }
 
     /// <summary>
-    /// Category 25 is a switch on the object id, not a category effect (ITEMUSE.C:386-479). All six
+    /// Category 25 is a switch on the object id, not a category effect (Use_Item @0x58cbd). All six
     /// arms are ported: raw manna, the shell, the practice lute, the Cup of Rlnn Skr, the Brass
     /// Spyglass (its look-down view) and the Wooden Chest (its camera lift after the screen closes).
     /// </summary>
@@ -598,7 +598,7 @@ public static class InventoryUse {
             case CupOfRlnnSkrId:
                 return DrinkFromTheCup(container, sourceIndex, source, rec, context);
             case WoodenChestId: {
-                // ITEMUSE.C:389-397: outcome 1 (the tail's text and a charge) and result 0x66,
+                // The original's Use_Item @0x58cbd: outcome 1 (the tail's text and a charge) and result 0x66,
                 // which raises the camera once the inventory closes. Not in a scene, a fight or
                 // underground (g_game_mode 2).
                 if (context == null || context.InCombat || context.InLocationScene
@@ -610,7 +610,7 @@ public static class InventoryUse {
                     raisesCameraOnClose: true);
             }
             case BrassSpyglassId:
-                // ITEMUSE.C:398-405: the item-7 text, then the look-down view, and -1 so the tail
+                // The original's Use_Item @0x58cbd: the item-7 text, then the look-down view, and -1 so the tail
                 // adds nothing. A scene or a fight gets "not the time nor the place" instead.
                 if (context == null || context.InCombat || context.InLocationScene) {
                     return new ItemUseResult(ItemUseOutcome.Handled, NotNowRecord, source.ObjectId, false);
@@ -623,7 +623,7 @@ public static class InventoryUse {
     }
 
     /// <summary>
-    /// Playing the practice lute — <c>ITEMUSE.C</c>'s <c>case 0x51</c>, the item-81 arm of the
+    /// Playing the practice lute — the original game's <c>case 0x51</c>, the item-81 arm of the
     /// category-25 switch.
     /// </summary>
     /// <remarks>
@@ -682,9 +682,9 @@ public static class InventoryUse {
         // *** THE PRACTICE LUTE IS THE WALKTHROUGH'S OWN EXAMPLE OF THE STUDY BONUS. ***
         // "Before using the Practice Lutes make sure that Owyn's Barding Skill is the only one
         // Selected - this will make it rise 50% faster." The bonus applies to EVERY change mode, not
-        // only SkillUse: STAT.C:264-273 puts it after the mode switch and before the frac banking,
+        // only SkillUse: the original's ChangeAttributeValue @0x431fc puts it after the mode switch and before the frac banking,
         // so this Absolute gain is boosted too. charSlot is 1-based, and the flag rows are
-        // charSlot - 1 (STAT.C:107, :196) — which also gives the "party members only" gate for free.
+        // charSlot - 1 (GetAttributeFromActor @0x42fca) — which also gives the "party members only" gate for free.
         MarkOnTheSheet(context, ActorAttribute.Barding,
             StatEngine.Modify(barding, ActorAttribute.Barding, gain, StatChangeMode.Absolute,
                 Character.SkillEmphasis.BonusFor(context.ReadFlag, context.PartySlot - 1,
@@ -697,7 +697,7 @@ public static class InventoryUse {
     }
 
     /// <summary>
-    /// Raw Manna poured into the Crystal Staff (ITEMUSE.C:434-452). Tops the staff up to full and
+    /// Raw Manna poured into the Crystal Staff (Use_Item @0x58cbd). Tops the staff up to full and
     /// spends only what fitted; a manna that is used up whole is removed. Both arms return before
     /// the common tail, so the charge bookkeeping here is the whole of it.
     /// </summary>
@@ -732,7 +732,7 @@ public static class InventoryUse {
     private const int EvtArgGoldCostGlobal = 30014;
 
     /// <summary>
-    /// The Cup of Rlnn Skr (ITEMUSE.C:460-479): with Pug in the party, Pug learns a random spell —
+    /// The Cup of Rlnn Skr (Use_Item @0x58cbd): with Pug in the party, Pug learns a random spell —
     /// rolled once more if the first is already known — and then Owyn's and Pug's books become their
     /// union. Without Pug the outcome stays 0: "nothing happens", and the cup is kept.
     /// </summary>
@@ -764,7 +764,7 @@ public static class InventoryUse {
     }
 
     /// <summary>
-    /// The Shell (ITEMUSE.C:446-459): every Exotic sword the member carries becomes a Guarda
+    /// The Shell (Use_Item @0x58cbd): every Exotic sword the member carries becomes a Guarda
     /// Revanche. Unless the Shell is used <i>on</i> an exotic sword, the party must already hold one
     /// for anything to happen.
     ///
@@ -793,7 +793,7 @@ public static class InventoryUse {
     }
 
     /// <summary>
-    /// The common tail (ITEMUSE.C:485-503): the outcome's record, then the item's own cost.
+    /// The common tail (Use_Item @0x58cbd): the outcome's record, then the item's own cost.
     /// A single-use item goes entirely; a charge-bearing one loses a charge and, on its last,
     /// is either discarded or left empty depending on its record.
     /// </summary>
@@ -804,7 +804,7 @@ public static class InventoryUse {
     private const int RestorativeHealTarget = 100;
 
     /// <summary>
-    /// One dose of a restorative (ITEMUSE.C:330). Heals the pool and eases <b>every</b> affliction
+    /// One dose of a restorative (Use_Item @0x58cbd). Heals the pool and eases <b>every</b> affliction
     /// except Healing itself.
     /// </summary>
     /// <remarks>
@@ -821,7 +821,7 @@ public static class InventoryUse {
     /// again?") and keeps dosing until the player declines or the item runs out. That loop is driven
     /// by a modal answer, so InventoryMenu.DoseAgainAsync runs it; one invocation here is one dose.</para>
     /// </remarks>
-    /// <summary>Shown when a potion is refused — <c>dialog_play_record(0x1b7760)</c>.</summary>
+    /// <summary>Shown when a potion is refused — <c>ExecuteDialog(0x1b7760)</c>.</summary>
     /// <remarks>
     /// <b>An item's refusal SPEAKS, and a spell status' does not.</b> The two insertion paths
     /// diverge here as well as on the dedupe test: a potion that does nothing says so, which is why
@@ -830,14 +830,14 @@ public static class InventoryUse {
     public const int PotionRefusedRecord = 0x1b7760;
 
     /// <summary>
-    /// Drinking a stat potion — <c>ITEMUSE.C:302-329</c>, effect category 0x12.
+    /// Drinking a stat potion — the original's <c>Use_Item</c> @0x58cbd, effect category 0x12.
     /// </summary>
     /// <remarks>
     /// <b>THE FIELD NAMES MISLEAD AND THREE OF THE FOUR ARE READ FOR SOMETHING ELSE HERE.</b> The
     /// record's words are named for what they hold in other categories:
     /// <see cref="ObjectInfo.EffectArgA"/> is the modifier's FLAGS word,
     /// <see cref="ObjectInfo.EffectArgB"/> is the STAT MASK,
-    /// <see cref="ObjectInfo.UseEffectAmount"/> (canassa's <c>wEffect_chance_pct</c>) is the VALUE
+    /// <see cref="ObjectInfo.UseEffectAmount"/> is the VALUE
     /// and not a percentage, and <see cref="ObjectInfo.EffectDurationHours"/> (its
     /// <c>wEffect_stat_value</c>) is the DURATION and not a stat. Reading them by the names gives a
     /// chance where the value belongs.
@@ -855,7 +855,7 @@ public static class InventoryUse {
         ObjectInfo rec, ItemUseContext context) {
         // Use() returns NotPorted before calling here when StatModifiers is null.
         Character.ActorStatModifiers.Slot[] slots = context.StatModifiers!;
-        Character.ActorStatModifiers.SweepExpired(slots, context.InCombat, context.GameTime);   // STAT.C:33-36 (TASK-1226 D10)
+        Character.ActorStatModifiers.SweepExpired(slots, context.InCombat, context.GameTime);   // The original's stat_applyModifierToValue @0x42ea0 (TASK-1226 D10)
 
         int statMask = rec.EffectArgB;
         if (Character.ActorStatModifiers.ItemModifierIsBlocked(slots, statMask)) {
@@ -929,8 +929,8 @@ public static class InventoryUse {
     /// already holds.
     /// </summary>
     /// <remarks>
-    /// <b>Item use reads skills at mode 0, so it gets the whole pipeline.</b> `ITEMUSE.C:223` is
-    /// <c>stat_actor_get(member, stat_idx, 0)</c> on a party member, and `STAT.C:126-153` runs the
+    /// <b>Item use reads skills at mode 0, so it gets the whole pipeline.</b> `the original's Use_Item @0x58cbd` is
+    /// <c>GetAttributeFromActor(member, stat_idx, 0)</c> on a party member, and `@0x42fca` runs the
     /// eight timed modifiers and then the seven condition penalties inside the
     /// <c>charSlot != 0</c> block. Reading without them returned the raw skill, so a repair made
     /// while drunk or plagued — or under a skill-boosting potion — used the wrong number.
@@ -945,7 +945,7 @@ public static class InventoryUse {
     /// </remarks>
 
     /// <summary>
-    /// Light the changed attribute up on the user's character sheet — <c>STAT.C:300-307</c>.
+    /// Light the changed attribute up on the user's character sheet — the original's <c>ChangeAttributeValue</c> @0x431fc.
     /// </summary>
     /// <remarks>
     /// The Unity side has <c>GameSession.ModifyStatOf</c>, which does this with the change. Here
@@ -1021,7 +1021,7 @@ public static class InventoryUse {
     }
 
     /// <summary>
-    /// Reading a note — <c>ITEMUSE.C</c>'s category-16 branch. See <see cref="NoteMapView"/> for why
+    /// Reading a note — the original game's category-16 branch. See <see cref="NoteMapView"/> for why
     /// almost none of this category is about maps.
     /// </summary>
     /// <returns>
@@ -1038,7 +1038,7 @@ public static class InventoryUse {
     private static ItemUseResult UseNote(RuntimeItem source, ItemUseContext context) {
         if (!NoteMapView.ShowsAMap(source.ObjectId)) {
             // *** VAR 0 IS THE ITEM, AND THE ITEM IS WHAT THIS DIALOG IS ABOUT. *** Use_Item sets
-            // nEvtArgCount = item_id before it dispatches (ITEMUSE.C:133), and 0x1b7742 branches on
+            // nEvtArgCount = item_id before it dispatches (Use_Item @0x58cbd), and 0x1b7742 branches on
             // it: the Abbot's Journal (124) and the dwarf's journal (125) are READ here, 124 setting
             // flag 8138. Passing 0 matched no arm, so reading the journal showed nothing at all.
             return new ItemUseResult(ItemUseOutcome.Silent, NoteMapView.WrongNoteDialogId,

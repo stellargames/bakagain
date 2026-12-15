@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// townscene_load's gating. The chapter list is a HIDE list and the flag gate is a RANGE — both are
+/// gds_loadSceneFile's gating. The chapter list is a HIDE list and the flag gate is a RANGE — both are
 /// easy to invert, and inverting either makes interactions appear in the wrong chapter or vanish.
 /// </summary>
 public class GdsSceneRulesTests {

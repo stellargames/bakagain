@@ -155,7 +155,7 @@ public static class TeleportMenu {
 
     /// <summary>
     /// The screen's backdrop: the parchment the priest's intro was drawn on, left on screen under the
-    /// panel (MODALSCR.C:177, the dialog before the map).
+    /// panel (UI_teleportation @0x4ee7e, the dialog before the map).
     /// </summary>
     public const string Backdrop = "DIALOG.SCX";
 
@@ -164,7 +164,7 @@ public static class TeleportMenu {
 
     /// <summary>
     /// The part of <see cref="MapPicture"/> the screen shows, in VGA pixels: columns 100..271, rows
-    /// 10..169 (MODALSCR.C:204-207).
+    /// 10..169 (UI_teleportation @0x4ee7e).
     /// </summary>
     public static readonly (int X, int Y, int Width, int Height) MapSource = (100, 10, 172, 160);
 
@@ -182,7 +182,7 @@ public static class TeleportMenu {
     /// the palette pen, or -1 where nothing is drawn.
     /// </summary>
     /// <remarks>
-    /// MODALSCR.C:196-206 with filling disabled: four outlined rects, each over the last, then a
+    /// The original's UI_teleportation @0x4ee7e with filling disabled: four outlined rects, each over the last, then a
     /// diagonal line corner to corner. The map is pasted over all of it afterwards, so only the rim
     /// and the line's two ends survive; the window's area is left to the caller to cover.
     /// </remarks>

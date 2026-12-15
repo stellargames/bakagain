@@ -9,7 +9,7 @@ using System.Text;
 /// On-disk: u16 x[30] then u16 y[30] (two parallel arrays).
 /// Coordinates are scaled from 320x200 VGA to the canonical 1600x1200 space (x*5, y*6),
 /// and every 5th position is flagged as a spell-category anchor.
-/// Verified against IDA ovr173 ReadSymbolsAndRingDat @0x6900c.
+/// Verified against the original ovr173 ReadSymbolsAndRingDat @0x6900c.
 /// </summary>
 public class CastRingExtractor : ExtractorBase<CastRing> {
     private const int PositionCount = 30;

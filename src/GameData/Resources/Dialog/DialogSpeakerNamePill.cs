@@ -1,8 +1,8 @@
 namespace GameData.Resources.Dialog;
 
 /// <summary>
-/// The rounded name plate under the speaker's portrait — <c>dialog_draw_speech_bubble</c>
-/// (canassa DIALOG.C:364).
+/// The rounded name plate under the speaker's portrait — <c>dialog_DrawNameBubble</c>
+/// (dialog_DrawNameBubble @0x488a5).
 /// </summary>
 /// <remarks>
 /// <b>Three separate conditions gate it, and dropping any one of them shows it too often.</b> The
@@ -43,7 +43,7 @@ public static class DialogSpeakerNamePill {
 
     /// <summary>Highest speaker id resolved from the party rather than the keyword table.</summary>
     /// <remarks>
-    /// <c>askabout_name_or_keyword_lookup</c> splits at <c>id &lt; 7</c>: below it the name is read
+    /// <c>askabout_partyNameOrKeywordString</c> splits at <c>id &lt; 7</c>: below it the name is read
     /// out of the character record, at or above it from the keyword table. Both halves are real —
     /// a port that only implements the table silently captions every companion with a topic word.
     /// </remarks>
@@ -79,7 +79,7 @@ public static class DialogSpeakerNamePill {
     /// </summary>
     /// <remarks>
     /// <b>Established from the shipped KEYWORD.DAT 2026-08-30, and it is not a guess.</b> The file
-    /// carries 346 entries, and <c>askabout_name_or_keyword_lookup</c> reads word
+    /// carries 346 entries, and <c>askabout_partyNameOrKeywordString</c> reads word
     /// <c>id + 0x124</c> of them — so the last id it can reach is <c>345 - 292 = 53</c>. That is
     /// not an accident of sizing: entries 295-298 are EMPTY and the name block starts exactly at
     /// 299, which is <c>FirstKeywordSpeakerId + KeywordTableOffset</c> — "Navon du Sandau" at 299
@@ -97,7 +97,7 @@ public static class DialogSpeakerNamePill {
     /// Whether this speaker id names anybody at all.
     /// </summary>
     /// <remarks>
-    /// The three arms of <c>askabout_name_or_keyword_lookup</c>: 0 answers null, 1..6 a party
+    /// The three arms of <c>askabout_partyNameOrKeywordString</c>: 0 answers null, 1..6 a party
     /// member, 7..53 a keyword-table name. <b>Everything above 53 answers nothing.</b>
     ///
     /// <para><b>That does NOT make 255 nameless.</b> 255 is a sentinel and never reaches this
@@ -107,7 +107,7 @@ public static class DialogSpeakerNamePill {
     /// 19 of the 21 shipped grids.</para>
     ///
     /// <para>The name is thrown away again unless the entry sets <see cref="RequiredFlag"/>
-    /// (DIALOG.C:968), which is what keeps most records uncaptioned.</para>
+    /// (ExecuteDialog @0x494bb), which is what keeps most records uncaptioned.</para>
     ///
     /// <para><b>Deliberately callerless.</b> ShowsFor admits speakers up to 69, but no shipped DDX entry uses one from 54 to 69 (counted 2026-09-14), so the name lookup never meets an id this would refuse.</para>
     /// </remarks>

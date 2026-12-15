@@ -59,7 +59,7 @@ public static class TownApproach {
     /// </summary>
     /// <remarks>
     /// <c>approachWalkToScenePosition</c> @0x6ddc2 puts the camera back at the destination and
-    /// writes <c>heading + 0x8000</c> into its yaw before the scene runs (canassa MAP.C:556), so
+    /// writes <c>heading + 0x8000</c> into its yaw before the scene runs (approachWalkToScenePosition @0x6dc6a), so
     /// leaving the location the party looks back the way it came. Measured in the original
     /// (2026-10-02): LaMut's <c>def_town:0</c>, heading 0x4000 (west), leaves it facing east, 0xC000.
     /// </remarks>
@@ -78,10 +78,10 @@ public static class TownApproach {
     /// The cells the approach walk passes, from the record's cell to where the road ends.
     /// </summary>
     /// <remarks>
-    /// <c>map_animate_camera_to_tile</c> (MAP.C:503-561) puts the camera on the record's cell with
-    /// the record's heading, then loops <c>worldmove_crossing_check_8dir</c> — the follow-road step
-    /// (WORLDMOV.C:357-424) — until it refuses, turning at each cell centre the way
-    /// <c>worldmove_sweep_adjacent_cells</c> says. So the walk is road travel, and it is built from
+    /// <c>approachWalkToScenePosition</c> (@0x6dc6a) puts the camera on the record's cell with
+    /// the record's heading, then loops <c>TryAutoTravelStep</c> — the follow-road step
+    /// (TryAutoTravelStep @0x71fbc) — until it refuses, turning at each cell centre the way
+    /// <c>worldMove_sweepAdjacentCells</c> says. So the walk is road travel, and it is built from
     /// <see cref="RoadTravel"/>'s own rules. Every step from a centre lands on the next centre, so the
     /// cell list is the path at any step size; the step only sets the pace (<see cref="SecondsFor"/>).
     /// <para>Each point carries the heading the walk LEAVES it on. A fork keeps the heading (the
@@ -118,7 +118,7 @@ public static class TownApproach {
     /// </summary>
     /// <remarks>
     /// The original renders one overhead frame per step and per turn increment and has no clock in
-    /// the loop (MAP.C:537-549, WORLDMOV.C:161-170), so its pace is the machine's. What does not
+    /// the loop (approachWalkToScenePosition @0x6dc6a, the original's HandleMoveEvent @0x71aae), so its pace is the machine's. What does not
     /// depend on the machine is what a frame costs against a held step in the world loop, which the
     /// port already paces at 8.84 steps a second (<c>ClassicMovementDriver.RepeatStepsPerSecond</c>,
     /// TASK-431). Measured on one Spice86 run (t926 SAVE01, TASK-965): an approach frame cost 0.664M
@@ -127,8 +127,8 @@ public static class TownApproach {
     /// </remarks>
     public const double SecondsPerFrame = 0.0645;
 
-    /// <summary>The walk's frames: the first and last (MAP.C:534-536, :550-553), one per world step,
-    /// and one per <paramref name="turnStride"/> of each bend (<c>worldmove_animate_hdg_tgt</c>).</summary>
+    /// <summary>The walk's frames: the first and last (approachWalkToScenePosition @0x6dc6a), one per world step,
+    /// and one per <paramref name="turnStride"/> of each bend (<c>HandleMoveEvent</c>).</summary>
     /// <param name="step">The world step, already through <see cref="StepFor"/>.</param>
     /// <param name="turnStride">The Preferences turn angle (<c>g_nWorldGridStride</c>); 0 turns at once.</param>
     public static int FramesFor(List<(int X, int Y, ushort Heading)> path, int step, int turnStride) {

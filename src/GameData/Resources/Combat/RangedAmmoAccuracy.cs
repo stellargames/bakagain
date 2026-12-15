@@ -5,7 +5,7 @@ using System.Collections.Generic;
 /// <summary>
 /// Which ammunition record supplies the accuracy bonus in
 /// <see cref="CombatFormulas.RangedHitChance"/> — the switch inside
-/// <c>combatenc_compute_hit_chance</c> (canassa CBENC.C:452).
+/// <c>calculateRangedHitChance</c> (@0x63ab8).
 ///
 /// <para><b>This is NOT <see cref="QuarrelInventory.ObjectIdByKind"/>.</b> That table maps each of
 /// the eight carryable kinds to its own distinct object; this one is many-to-one, covers kinds the

@@ -4,7 +4,7 @@ using GameData.Resources.World;
 using Xunit;
 
 /// <summary>
-/// czone_world_pos_from_tile and its centred variant. The centring is the part that is easy to drop
+/// ToGamePosition and its centred variant. The centring is the part that is easy to drop
 /// and hard to notice.
 /// </summary>
 public class WorldPlacementTests {

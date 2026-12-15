@@ -10,7 +10,7 @@ using System;
 /// on. Instead the file offset is <b>computed</b> from the MZ header:</para>
 /// <code>fileOffset = idaLinearAddress - IdaLoadBias + headerParagraphs * 16</code>
 /// <para>which is the same <c>+0x10000</c> load bias <c>docs/2026-07-26-full-function-map.md</c>
-/// documents for every other address in the IDA database. Nothing is hardcoded to one build: the
+/// documents for every other address in the original. Nothing is hardcoded to one build: the
 /// header supplies its own size.</para>
 ///
 /// <para>Because a wrong offset would silently yield plausible-looking numbers rather than an error,
@@ -18,14 +18,14 @@ using System;
 /// does not match. A loud failure beats a table of quiet nonsense feeding combat balance.</para>
 /// </summary>
 public static class CombatAffinityReader {
-    /// <summary>IDA loads this image at a 0x10000 bias over the file's post-header bytes.</summary>
+    /// <summary>The original is addressed at a 0x10000 bias over the file's post-header bytes.</summary>
     public const int IdaLoadBias = 0x10000;
 
     /// <summary><c>racialMods?</c> / <c>g_aClassGroupModifier[3][4]</c>.</summary>
     public const int ClassGroupModifierAddress = 0x3B646;
 
     /// <summary>
-    /// <c>g_aClassCombatGroup</c> (IDA <c>creatures_word_dseg_188E</c> @0x3B65E) — the class-indexed
+    /// <c>g_aClassCombatGroup</c> (<c>creatures_word_dseg_188E</c> @0x3B65E) — the class-indexed
     /// ROW selector for <see cref="ClassGroupModifierAddress"/>.
     /// </summary>
     /// <remarks>
@@ -72,7 +72,7 @@ public static class CombatAffinityReader {
         -1, -1, 0, -2,
     };
 
-    /// <summary>Converts an IDA linear address to a file offset using the image's own MZ header.</summary>
+    /// <summary>Converts an address in the original to a file offset using the image's own MZ header.</summary>
     public static int FileOffset(byte[] exe, int idaAddress) {
         if (exe == null) {
             throw new ArgumentNullException(nameof(exe));
@@ -97,7 +97,7 @@ public static class CombatAffinityReader {
                 short value = ReadInt16(exe, modifierOffset + (index * 2));
                 if (value != ExpectedModifiers[index]) {
                     throw new InvalidOperationException(
-                        $"Class-group modifier at IDA 0x{ClassGroupModifierAddress:X} (file 0x{modifierOffset:X}) "
+                        $"Class-group modifier at 0x{ClassGroupModifierAddress:X} (file 0x{modifierOffset:X}) "
                         + $"does not match the known table at index {index}: got {value}, expected "
                         + $"{ExpectedModifiers[index]}. The address rule or the executable differs from "
                         + "the 1.02 CD build this was reversed against — refusing to emit a guess.");

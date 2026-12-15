@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// <c>cbstat_damage_equipped_items</c> — the wear the four constants on
+/// <c>ApplyItemDegradation</c> — the wear the four constants on
 /// <see cref="CombatFormulas"/> describe and that nothing had ever applied.
 /// </summary>
 public class ItemDegradationTests {

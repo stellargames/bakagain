@@ -5,8 +5,8 @@ using GameData.Resources.Object;
 using System;
 
 /// <summary>
-/// Wearing out the gear you fight with — <c>cbstat_damage_equipped_items</c>
-/// (canassa <c>COMBAT/STATS/CBSTAT.C:439</c>).
+/// Wearing out the gear you fight with — <c>ApplyItemDegradation</c>
+/// (<c>ApplyItemDegradation</c> @0x6bceb).
 ///
 /// <para>Every attack wears something: the attacker's weapon on a swing or thrust, the defender's
 /// armour when it is hit, the crossbow when it is shot. The amounts were modelled as constants on

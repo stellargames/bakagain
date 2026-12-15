@@ -2,7 +2,7 @@ namespace GameData.Resources.Combat;
 
 /// <summary>
 /// One ranged shot, from the trigger to the wear on the gear —
-/// <c>combataiturn_ranged_attack</c> (canassa CBTAITRN.C:102).
+/// <c>resolveRangedAttack</c> (@0x66114).
 ///
 /// <para>The formulas already existed (<see cref="CombatFormulas.RangedHitChance"/>,
 /// <see cref="CombatFormulas.RangedDamage"/>); this is the join, the ranged counterpart to
@@ -13,7 +13,7 @@ public static class RangedExchange {
     /// <b>The crossbow wears out on EVERY shot; armour only wears when the shot lands.</b>
     /// </summary>
     /// <remarks>
-    /// The attacker's <c>cbstat_damage_equipped_items(attacker, 2, 0x100)</c> sits <b>outside</b> the
+    /// The attacker's <c>ApplyItemDegradation(attacker, 2, 0x100)</c> sits <b>outside</b> the
     /// hit branch — the last statement of the routine — while the target's
     /// <c>(target, 4, 0x200)</c> is inside it. So missing still costs the shooter condition on their
     /// weapon, which is the kind of asymmetry a port silently drops by putting both inside
@@ -38,8 +38,8 @@ public static class RangedExchange {
     /// <summary>Wear severity applied to the target's armour per hit.</summary>
     /// <remarks>
     /// <b>The same number as <see cref="CombatFormulas.ArmorWearOnRangedHit"/>, so it is that
-    /// number.</b> Both were written from `cbstat_damage_equipped_items(actor, 4, 0x200)`
-    /// (CBTAITRN.C:175) and they sat as separate literals until `make unconsumed` raised the
+    /// number.</b> Both were written from `ApplyItemDegradation(actor, 4, 0x200)`
+    /// (resolveRangedAttack @0x66114) and they sat as separate literals until `make unconsumed` raised the
     /// CombatFormulas one as callerless — which it was, because this copy had the caller.
     /// </remarks>
     public const int TargetWearSeverity = CombatFormulas.ArmorWearOnRangedHit;
@@ -62,7 +62,7 @@ public static class RangedExchange {
     /// <remarks>
     /// Base <see cref="BaseDamageFlags"/>, plus bit 0 for the heavier kinds, plus bit 3 for
     /// <see cref="StatusEffectQuarrelKind"/>.
-    /// <para><b>Deliberately callerless.</b> The knockback term only sets the recoil flag (COMBAT.C:377), which CombatRuntime.MarkHit applies on a hit; the other flag bits are not modelled.</para>
+    /// <para><b>Deliberately callerless.</b> The knockback term only sets the recoil flag (applyDamageToActor @0x5f852), which CombatRuntime.MarkHit applies on a hit; the other flag bits are not modelled.</para>
     /// </remarks>
     public static int DamageFlagsFor(int quarrelKind) {
         int flags = BaseDamageFlags;
@@ -83,14 +83,14 @@ public static class RangedExchange {
     /// a status-effect add/remove pair.
     ///
     /// <para><b>That effect has no gameplay meaning — it is a rendering hack (identified
-    /// 2026-08-22).</b> The call is <c>cspell_status_effect_add(target, 4, 0, 0, 0)</c>, and type 4
-    /// is <b>never queried anywhere</b>: <c>cspell_stat_effect_find_type</c> is called with 1, 3, 6,
+    /// 2026-08-22).</b> The call is <c>ApplySpellToActor(target, 4, 0, 0, 0)</c>, and type 4
+    /// is <b>never queried anywhere</b>: <c>getSpellEffectSlot</c> is called with 1, 3, 6,
     /// 0xd, 0x17 and 0x1f across the whole codebase, never 4. The expiry switch handles only type 1.
     /// The pair also brackets the <i>particle burst</i>, not the damage — the remove happens before
-    /// <c>combat_arena_apply_damage</c>.</para>
+    /// <c>applyDamageToActor</c>.</para>
     ///
     /// <para>What it actually does is make <c>statusHead</c> non-empty for the duration of the
-    /// burst. That field is <b>overloaded</b>: <c>worldfx_render_particle_blast</c> temporarily
+    /// burst. That field is <b>overloaded</b>: <c>vfx_playActorPoseThenExpandingSparkSweep</c> temporarily
     /// overwrites it with <c>0x13</c> and restores it afterwards, so the renderer reads it as an
     /// effect selector rather than as a status list. <b>A port that models status effects faithfully
     /// and then implements "effect 4" is implementing nothing</b> — the value is never inspected.</para>
@@ -105,7 +105,7 @@ public static class RangedExchange {
     /// <b>Crossbow skill is paid twice, exactly as melee is.</b>
     /// </summary>
     /// <remarks>
-    /// <c>stat_combatant_modify(attacker, 5, 1, 3)</c> runs before the roll and <b>again on a hit</b>
+    /// <c>ChangeAttributeValue(attacker, 5, 1, 3)</c> runs before the roll and <b>again on a hit</b>
     /// — so a shot that connects advances the stat twice. Awarding only on a hit would halve the
     /// shooter's progression; awarding only once would halve it differently. Mirrors
     /// <see cref="CombatAdvancement.OnMeleeDeclared"/> and <see cref="CombatAdvancement.OnMeleeHit"/>.
@@ -117,11 +117,11 @@ public static class RangedExchange {
     /// The stat the hit check reads: the shooter's Crossbow skill plus their WEAPON's term.
     /// </summary>
     /// <remarks>
-    /// <c>stat_actor_get(attacker, 5, 0) + combataiturn_armor_eff_stat(attacker)</c>.
+    /// <c>GetAttributeFromActor(attacker, 5, 0) + getCrossbowAccuracyBonus(attacker)</c>.
     ///
-    /// <para><b>THE HELPER'S NAME IS WRONG AND THERE IS NO ARMOUR IN IT.</b> Both the reconstructed
-    /// source and our own earlier note read <c>armor_eff_stat</c> as an armour-derived penalty on
-    /// the shooter. The body is <c>cbstat_find_intact_equip_cat(actor, <b>2</b>)</c> — category 2 is
+    /// <para><b>THE HELPER'S NAME IS WRONG AND THERE IS NO ARMOUR IN IT.</b> Both an old
+    /// name and our own earlier note read <c>armor_eff_stat</c> as an armour-derived penalty on
+    /// the shooter. The body is <c>getObjectInfoFromActor(actor, <b>2</b>)</c> — category 2 is
     /// <see cref="ObjectType.Crossbow"/> — and it returns that bow's accuracy scaled by its
     /// condition. It is the ranged twin of the melee formula's
     /// <c>weaponAccuracy * condition / 100</c>, and it is a BONUS.</para>

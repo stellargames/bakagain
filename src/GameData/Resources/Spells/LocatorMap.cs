@@ -5,7 +5,7 @@ using System;
 
 /// <summary>
 /// What the three locator spells actually mark — the <c>REQ_CMAP</c> marker passes reached from
-/// <c>CastLocatorSpell</c> (IDA 0x6d062).
+/// <c>CastLocatorSpell</c> (@0x6d062).
 /// </summary>
 /// <remarks>
 /// <b>The display is the overhead map, borrowed.</b> The spell sets the same map-mode flag the
@@ -15,7 +15,7 @@ using System;
 /// its own art. See <see cref="FieldSpells.LocatorViewport"/> and
 /// <see cref="World.LocalMapScreen"/>.
 ///
-/// <para><b>Which spell searches for what was recorded in IDA as an unverified guess. It is not a
+/// <para><b>Which spell searches for what was recorded in the original as an unverified guess. It is not a
 /// guess any more.</b> Each pass gates on the world item's entity-type byte, then on range, and two
 /// of the three then ask the item what it holds: <c>HasFood</c> for The Unseen (0x44c2e) and
 /// <c>HasMagic</c> for Nacre Cicatrix (0x44f2c). The type sets say the same thing — the food pass is
@@ -170,7 +170,7 @@ public static class LocatorMap {
     /// </summary>
     /// <remarks>
     /// The valuables pass runs two scans — the per-zone actor lists and the visible-entry pool — and
-    /// stops. Food and magic run a third over the fixed-object list. Verified in IDA:
+    /// stops. Food and magic run a third over the fixed-object list. Verified in the original:
     /// <c>cmap_markValuablesNearby</c> (0x44918) makes exactly two calls where its two siblings make
     /// three, which is the whole of the seven-byte difference in their sizes.
     ///

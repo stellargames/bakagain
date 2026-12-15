@@ -5,10 +5,10 @@ using System.Collections.Generic;
 
 /// <summary>
 /// "The party's Barding ability has increased." — which of the four notices a raised skill earns,
-/// and whom and what it names: <c>evtcond_pty_dirty_flags_process</c>'s first half (EVTCOND.C:333-361).
+/// and whom and what it names: <c>notifyPartyStatChanges</c>'s first half (@0x412e1).
 /// </summary>
 /// <remarks>
-/// The world loop runs it whenever the party-dirty bit is set (WORLDLP.C:96-99). It reads the
+/// The world loop runs it whenever the party-dirty bit is set (MainGameLoop @0x6c1da). It reads the
 /// sheet's changed flags for attributes 2..16 of every active member (it does not clear them — the
 /// sheet does) and picks a record: several members → 0x200b30/31, one → 0x200b32/33, plural when
 /// more than one attribute moved. A lone Barding improvement counts as the whole party's, because

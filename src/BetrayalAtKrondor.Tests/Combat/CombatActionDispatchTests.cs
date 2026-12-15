@@ -130,8 +130,8 @@ public class CombatActionDispatchTests {
         Assert.True(CombatActionDispatch.LeftClickOnlyRecordsTheChoice);
     }
 
-    // Only the swing is billed. combat_arena_apply_damage(attacker, ...) appears exactly once in
-    // COMBAT.C, inside the swing; the thrust never touches the attacker. Billing both is what a
+    // Only the swing is billed. applyDamageToActor(attacker, ...) appears exactly once in
+    // the original game, inside the swing; the thrust never touches the attacker. Billing both is what a
     // single melee path does and it makes every thrust cost a point it should not.
     [Fact]
     public void OnlyTheSwingChargesTheAttacker() {

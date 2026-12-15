@@ -4,9 +4,9 @@ using System.Collections.Generic;
 
 /// <summary>
 /// The two lines a trap puzzle puts on the combat HUD's parchment in place of the stats panel, in
-/// black: "Object will be pushed." while the cursor is on a diamond the acting member can shove (<c>combat_actor_show_push_prompt</c>, CACTOR.C:1575, drawn from COMBAT.C:2547-2550), and
-/// "Path is blocked!" when a shove is refused (<c>combat_actor_path_blocked_msg</c>, CACTOR.C:1585, from
-/// CMBTAI.C:136), for up to <see cref="BlockedFrames"/> frames or until a click (CACTOR.C:1599).
+/// black: "Object will be pushed." while the cursor is on a diamond the acting member can shove (<c>UI_DisplayObjectWillBePushed</c>, @0x5e58d, drawn from the original's runCombatEncounter @0x62aaa), and
+/// "Path is blocked!" when a shove is refused (<c>UI_DisplayPathIsBlocked</c>, @0x5e5cb, from
+/// the original's moveCombatActorTowardTarget @0x64bc1), for up to <see cref="BlockedFrames"/> frames or until a click (UI_ShowPathIsBlocked @0x5e609).
 /// </summary>
 public static class TrapPushPanel {
     public static string ObjectPushed => Text.UiStrings.Get("base:uistring:world.object_pushed");
@@ -16,13 +16,13 @@ public static class TrapPushPanel {
     /// <see cref="CombatPanelLayout.TrapPromptX"/>.</summary>
     private const int TextY = 0x9a;
 
-    /// <summary>Frames "Path is blocked!" holds (CACTOR.C:1599).</summary>
+    /// <summary>Frames "Path is blocked!" holds (UI_ShowPathIsBlocked @0x5e609).</summary>
     public const int BlockedFrames = 5;
 
     public static IReadOnlyList<HudPanelLine> Lines(string text, CombatPanelLayout? layout = null) =>
         new[] { new HudPanelLine(text, (layout ?? CombatPanelLayout.Current).TrapPromptX, TextY) };
 
-    /// <summary>The prompt shows over a pushable cell the acting member could move to (COMBAT.C:2547-2548).</summary>
+    /// <summary>The prompt shows over a pushable cell the acting member could move to (runCombatEncounter @0x62aaa).</summary>
     public static bool ShowsPushPrompt(CombatTerrain cursorTerrain, bool cursorCellMovable) =>
         cursorTerrain == CombatTerrain.Pushable && cursorCellMovable;
 }

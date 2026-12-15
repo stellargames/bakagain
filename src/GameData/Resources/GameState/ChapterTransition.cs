@@ -22,7 +22,7 @@ namespace GameData.Resources.GameState;
 ///
 /// <para>The rest — <see cref="ArmFor"/>, <see cref="IsCleared"/>,
 /// <see cref="RecordsFinishingGold"/> — are consumed by <c>GameFlow</c>'s chapter-start step
-/// (<c>savegame_chapter_start_dispatch</c>, TASK-524), through <see cref="ChapterFinishingGold"/>.
+/// (<c>go_to_chapter_impl</c>, TASK-524), through <see cref="ChapterFinishingGold"/>.
 /// Note the type now reads as "consumed" to <c>scripts/audit-unconsumed-models.py</c>, which works
 /// at type level — this paragraph is the member-level truth it cannot see.</para></para>
 /// </remarks>
@@ -80,11 +80,11 @@ public static class ChapterTransition {
     /// </summary>
     /// <remarks>
     /// <b>The field is not a boolean, and the two values are different exits.</b>
-    /// <c>worldloop</c> (WORLDLP.C:402-408) branches on <c>nWorldLoopExitRequest</c>: 1 leaves with
+    /// <c>worldloop</c> (MainGameLoop @0x6c1da) branches on <c>nWorldLoopExitRequest</c>: 1 leaves with
     /// exit_mode 5, anything else with exit_mode 7. Only mode 5 advances — it plays the current
     /// chapter's closing cutscene, then the NEXT chapter's opening one, then dispatches into
-    /// <c>savegame_chapter_start_dispatch(g_nChapterAtLoopExit + 1)</c> (GMAIN.C:753, 205). Mode 7
-    /// plays one cutscene and dispatches without changing chapter at all (GMAIN.C:758).
+    /// <c>go_to_chapter_impl(g_nChapterAtLoopExit + 1)</c> (_main @0x21645 and StartGameOrLoadSave @0x20835). Mode 7
+    /// plays one cutscene and dispatches without changing chapter at all (_main @0x21645).
     ///
     /// <para>Both values ship: of the seven dialogs that write this field, six write 1 and
     /// <c>DIAL_Z30:109569</c> writes 2. Treating "non-zero" as "advance" would move the story on
@@ -100,7 +100,7 @@ public static class ChapterTransition {
     /// </summary>
     /// <remarks>
     /// <b>Nothing writes the destination; the caller adds one.</b> <c>worldloop</c> stores the
-    /// CURRENT chapter in <c>g_nChapterAtLoopExit</c> (WORLDLP.C:403) and every consumer adds 1
+    /// CURRENT chapter in <c>g_nChapterAtLoopExit</c> (MainGameLoop @0x6c1da) and every consumer adds 1
     /// itself. Verified against the shipped data rather than assumed: across all 32 DDX files the
     /// dialogs write Vars 0, 4, 14, 15, 16 and 17 — <b>never Var 7</b>, which is the chapter field.
     /// So a port that expects a dialog to have set the destination re-applies the chapter it is
@@ -113,7 +113,7 @@ public static class ChapterTransition {
     /// </summary>
     /// <remarks>
     /// <c>if (g_nChapterAtLoopExit == 9)</c> takes the main-menu arm instead of playing chapter
-    /// ten's opening (GMAIN.C:748-751) — there is no chapter 10, and CHAP10.DAT does not ship.
+    /// ten's opening (_main @0x21645) — there is no chapter 10, and CHAP10.DAT does not ship.
     /// </remarks>
     public static bool EndsTheGame(int currentChapter) => currentChapter >= LastChapter;
 
@@ -179,8 +179,8 @@ public static class ChapterTransition {
 /// <summary>The per-chapter setup arms of <c>go_to_chapter_impl</c>'s switch.</summary>
 public enum ChapterSetupArm {
     /// <summary>Chapter 3 and anything unmapped: no arm of its own.</summary>
-    /// <remarks><b>Corrected 2026-09-14:</b> the party heal (<c>stat_party_heal_all(100)</c>), the setup dialog (0x1e8497)
-    /// and the dirty-flag clear run AFTER the switch for EVERY chapter, not on this arm (SAVEGAME.C tail). The two
+    /// <remarks><b>Corrected 2026-09-14:</b> the party heal (<c>healEntireParty(100)</c>), the setup dialog (0x1e8497)
+    /// and the dirty-flag clear run AFTER the switch for EVERY chapter, not on this arm (the original game tail). The two
     /// global writes are chapter 3's 0x1fbc = 0 and chapter 7's 0x1ab1 = 1, also after the switch.</remarks>
     Default,
 
@@ -188,11 +188,11 @@ public enum ChapterSetupArm {
     LocklearInventoryToZone15,
 
     /// <summary>Chapter 4 — Owyn's and Gorath's inventories cloned into zone 12, each given ONE torch (object 0x54,
-    /// condition 6; Gorath's lit), a palette fade, party gold zeroed (SAVEGAME.C). Not a light timer.</summary>
+    /// condition 6; Gorath's lit), a palette fade, party gold zeroed. Not a light timer.</summary>
     OwynAndGorathInventoryToZone12,
 
     /// <summary>Chapter 5 — Locklear's pack becomes a copy of the zone-0 container at (10,0). The container keeps
-    /// its items: <c>actorspawn_destroy_and_persist</c> only frees the loaded copy (SAVEGAME.C, ACTSPAWN.C:163).
+    /// its items: <c>disposeContainer</c> only frees the loaded copy (the original, @0x5ae59).
     /// Falls through to the chapter 7/8 gold read-back.</summary>
     ZoneZeroContainerIntoLocklearsPack,
 

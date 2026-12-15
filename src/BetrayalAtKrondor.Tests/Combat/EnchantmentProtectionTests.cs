@@ -5,7 +5,7 @@ using GameData.Resources.Combat;
 using Xunit;
 
 /// <summary>
-/// <c>cbstat_damage_apply_protection</c> (CBSTAT.C:284) — armour that matches the blow's element
+/// <c>SubtractOpponentItemEffect</c> (@0x6b949) — armour that matches the blow's element
 /// cancels the enchantment bonus outright, and the original's own off-by-one is kept.
 /// </summary>
 public class EnchantmentProtectionTests {

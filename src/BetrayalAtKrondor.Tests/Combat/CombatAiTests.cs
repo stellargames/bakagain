@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// Monster turn decisions and target choice (CBENC.C). The cases below pin the ordering that is easy
+/// Monster turn decisions and target choice. The cases below pin the ordering that is easy
 /// to get wrong — fleeing preempts everything, species routines bypass the capability cascade — and
 /// the fact that targeting returns the nearest match rather than the last one scanned.
 /// </summary>
@@ -54,7 +54,7 @@ public class CombatAiTests {
         Assert.False(CombatAi.HasSpeciesRoutine(OrdinaryClass));
     }
 
-    // ---- which bespoke routine (CBENC.C:925) ----------------------------------------------
+    // ---- which bespoke routine (monster_combatTurn @0x64501) ----------------------------------------------
 
     [Theory]
     [InlineData(0x13, CombatAi.SpeciesRoutine.MeleeAdjacentElseCastOrShoot)]

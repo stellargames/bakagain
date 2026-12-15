@@ -4,9 +4,9 @@ using GameData.Resources.Character;
 using Xunit;
 
 /// <summary>
-/// The two ways a modifier gets INTO the table — <c>cspell_try_add_status_effect</c>
-/// (CSPELL.C:1053) and item-use effect category 0x12 (ITEMUSE.C:326). Those are the only two
-/// callers of <c>stat_modifier_table_insert</c> in the whole game.
+/// The two ways a modifier gets INTO the table — <c>Character_AddTimedAttributeModifier</c>
+/// (Character_AddTimedAttributeModifier @0x68016) and item-use effect category 0x12 (Use_Item @0x58cbd). Those are the only two
+/// callers of <c>stat_insertModifierEvictingWeakest</c> in the whole game.
 /// </summary>
 public class StatModifierInsertionTests {
     private const int StrengthMask = 1 << 3;

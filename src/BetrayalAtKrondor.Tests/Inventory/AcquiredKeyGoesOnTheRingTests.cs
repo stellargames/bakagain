@@ -11,7 +11,7 @@ using Xunit;
 /// A key a dialog hands over goes on the party's ring, never into the receiver's pack.
 /// </summary>
 /// <remarks>
-/// <c>cmbinv_actor_acquire_item</c> (CMBINV.C:1008) opens with the category-7 branch, before the
+/// <c>acquireItemIntoParty</c> (@0x55d15) opens with the category-7 branch, before the
 /// space test — the same diversion <see cref="InventoryTransfer"/> applies to a pickup. Until
 /// 2026-09-10 the dialog path skipped it, and since the picklock screen's working set is built from
 /// the ring, a key that landed in a pack could not be tried on any lock.

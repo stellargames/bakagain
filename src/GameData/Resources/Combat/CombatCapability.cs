@@ -6,8 +6,8 @@ using System.Collections.Generic;
 /// Whether the acting character may shoot or cast this turn — the two predicates behind the combat
 /// HUD's shared capability cell.
 ///
-/// <para><c>combatenc_show_missile_stat_row</c> and <c>combatenc_actor_can_cast_spells</c>
-/// (canassa CBENC.C ~507). <see cref="CombatMenuSlots"/> decides which button occupies the cell;
+/// <para><c>combat_canShootCrossbow</c> and <c>canCastSpells</c>
+/// (combat_canShootCrossbow @0x63bc9). <see cref="CombatMenuSlots"/> decides which button occupies the cell;
 /// these decide whether it is offered at all.</para>
 ///
 /// <para><b>Both are situational, not character sheet facts.</b> The same character can shoot on one
@@ -27,15 +27,15 @@ public static class CombatCapability {
     ///
     /// <para>The chain, each step read rather than inferred:</para>
     /// <list type="number">
-    ///   <item><c>combatgrid_set_tile_effect(x, y, type, timer)</c> (CMBTGRID.C:174) writes the
+    ///   <item><c>apply_to_combat_grid_cell(x, y, type, timer)</c> (@0x2d971) writes the
     ///     effect kind straight into the cell's <c>wTerrain</c> field with a countdown beside it —
     ///     so a spell field OVERWRITES the terrain rather than overlaying it.</item>
-    ///   <item><c>cspell_resolve_cast</c>'s grid arm calls it with the record's own fields:
+    ///   <item><c>Cast_Spell</c>'s grid arm calls it with the record's own fields:
     ///     kind = the spell's damage word, timer = its duration word times the invested power (see
     ///     <see cref="Spells.SpellEffectApplication.GridElementStrength"/>).</item>
     ///   <item>Spell 19, <b>Wrath of Killian</b>, is the one record with
     ///     <c>Calculation = CombatGridElement</c> and a damage word of <b>1</b>. So it paints kind 1.</item>
-    ///   <item><c>cspell_tick_damage_terrain</c> (CSPELL.C:2427) sweeps all 8x13 cells and, for
+    ///   <item><c>tickTerrainEffectsAndDamageOccupants</c> (@0x6a1a5) sweeps all 8x13 cells and, for
     ///     kind 1 alone, deals <c>RND(10..19)</c> to whoever stands there — gated on that creature's
     ///     resistance to spell <c>0x13</c>, which is Wrath of Killian itself.</item>
     /// </list>
@@ -55,7 +55,7 @@ public static class CombatCapability {
     /// </summary>
     public const int InnatelyMissileCreature = 0x1a;
 
-    /// <summary>Equipment category of a ranged weapon, as <c>cbstat_find_intact_equip_cat</c> counts.</summary>
+    /// <summary>Equipment category of a ranged weapon, as <c>getObjectInfoFromActor</c> counts.</summary>
     public const int RangedWeaponCategory = 2;
 
     /// <summary>
@@ -68,11 +68,11 @@ public static class CombatCapability {
     /// </remarks>
     /// <remarks>
     /// <b>"Nearest actor" means nearest OPPONENT, and the original's loop hides that.</b>
-    /// <c>combatenc_find_nearest_actor</c> (canassa CBENC.C) walks
+    /// <c>combatenc_find_nearest_living_enemy</c> walks
     /// <c>g_pCombatActiveActors</c> with no faction test at all, which reads as "any actor,
     /// allies included". What makes it opponents-only is the line above the loop: when the
     /// asking actor is <i>not</i> an encounter actor — i.e. is a party member — it calls
-    /// <c>combat_arena_swap_tgt_state()</c> first and swaps back afterwards, so the list it
+    /// <c>switchActorTablesAandB()</c> first and swaps back afterwards, so the list it
     /// walks is the monsters. A monster asking gets the party for the same reason, unswapped.
     ///
     /// <para>So a party member standing shoulder to shoulder with an ally can still cast, and
@@ -146,7 +146,7 @@ public static class CombatCapability {
     /// </param>
     /// <remarks>
     /// <b>Casting is gated on HEALTH, not on knowing any spells.</b> The original sums nine calls to
-    /// <c>combatenc_actor_stat_above_table</c>, and every one of them compares <b>stat 0</b> — health
+    /// <c>enoughHealthCheck</c>, and every one of them compares <b>stat 0</b> — health
     /// — against a different entry of a threshold table. The count is discarded; only "not zero"
     /// matters, so the whole loop reduces to health being above the LOWEST threshold. The helper's
     /// name suggests it walks nine different stats. It does not.
@@ -176,7 +176,7 @@ public static class CombatCapability {
     }
 
     /// <summary>
-    /// The shipped threshold ladder — <c>g_anStatCheckThreshold</c> (canassa CBENC.C:47).
+    /// The shipped threshold ladder — <c>g_anStatCheckThreshold</c>.
     /// </summary>
     /// <remarks>
     /// <b>Six of the nine entries are zero, so the whole health gate reduces to "health &gt; 0".</b>
@@ -193,7 +193,7 @@ public static class CombatCapability {
     /// <summary>Distance standing for "do not apply the adjacency rule".</summary>
     /// <remarks>
     /// The original substitutes 100 when it is told not to look for the nearest actor — and
-    /// <c>combatenc_find_nearest_actor</c> also STARTS its search at 100, so "nobody found" and
+    /// <c>combatenc_find_nearest_living_enemy</c> also STARTS its search at 100, so "nobody found" and
     /// "did not look" produce the same answer by construction. See <see cref="NearestOpponent"/>.
     /// </remarks>
     public const int DistanceUnchecked = 100;
@@ -205,7 +205,7 @@ public static class CombatCapability {
     /// <param name="fromY">Its row.</param>
     /// <param name="opponents">The other side. Dead entries are skipped, not merely ignored.</param>
     /// <remarks>
-    /// <b>Opponents, not everyone.</b> <c>combatenc_find_nearest_actor</c> swaps the target state
+    /// <b>Opponents, not everyone.</b> <c>combatenc_find_nearest_living_enemy</c> swaps the target state
     /// first when called for a non-encounter actor, so a party member measures against the enemy
     /// list and an enemy against the party's. An ally standing beside you does not take away your
     /// shot — only an opponent does. Searching "all combatants" would silently disarm a bunched-up

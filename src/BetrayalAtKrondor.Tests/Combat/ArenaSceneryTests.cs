@@ -3,7 +3,7 @@ namespace BetrayalAtKrondor.Tests.Combat;
 using GameData.Resources.Combat;
 using Xunit;
 
-/// <summary>Scenery walling its arena cell — combatgrid_build_combatant_list (CMBTGRID.C:390).</summary>
+/// <summary>Scenery walling its arena cell — grid_buildFromTileWorldItems? (@0x2de2a).</summary>
 public class ArenaSceneryTests {
     private const int Cell = 300;
     private const int Tree = 5;
@@ -75,7 +75,7 @@ public class ArenaSceneryTests {
             ArenaScenery.WorldToCell(-5000, 0, 0x4000, Cell));
     }
 
-    // --- what the fight still draws (PROXSCAN.C:326-331 + CMBTGRID.C:409-418), TASK-790 ---
+    // --- what the fight still draws (proxScan_bucketRegionForGrid @0x44637 + the original's grid_buildFromTileWorldItems? @0x2de2a), TASK-790 ---
 
     private static bool Hidden(ArenaScenery.Placement p, params ArenaScenery.Placement[] partyTile) =>
         ArenaScenery.HiddenInFight(p, ArenaScenery.Kept(partyTile, 0, 0, 0, Cell), 0, 0, 0, Cell);
@@ -112,7 +112,7 @@ public class ArenaSceneryTests {
 
     [Fact]
     public void UnlistedKindsAreNotTouched() {
-        // Only combatgrid_obj_kind_prox_actv's kinds leave the backdrop.
+        // Only worldItem_participatesInGridCull?'s kinds leave the backdrop.
         Assert.False(Hidden(At(1, 3, 8)));
     }
 }

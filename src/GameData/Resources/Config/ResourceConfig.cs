@@ -3,7 +3,7 @@ namespace GameData.Resources.Config;
 using System;
 
 /// <summary>
-/// The player's RESOURCE.CFG, read the way <c>parse_krondor_cfg</c> reads it (CFGPARSE.C:46-100).
+/// The player's RESOURCE.CFG, read the way <c>LoadConfig</c> reads it (@0x43a40).
 /// </summary>
 /// <remarks>
 /// <b>A token scanner, not a key=value parser.</b> The original reads whitespace-separated tokens;
@@ -13,7 +13,7 @@ using System;
 public sealed class ResourceConfig {
     /// <summary>
     /// The "knockknock" switch, which unlocks the travel screen's CHEAT CENTRAL menu (TASK-692).
-    /// Set only when its value is exactly 29 characters long (CFGPARSE.C:71-74).
+    /// Set only when its value is exactly 29 characters long (LoadConfig @0x43a40).
     /// </summary>
     public bool KnockKnock { get; private set; }
 
@@ -21,7 +21,7 @@ public sealed class ResourceConfig {
     public bool BookmarkVerify { get; private set; } = true;
 
     /// <summary>
-    /// "NonRotatingMap" (CD build, CFGPARSE.C:88-91): the overhead map holds north up. Null when the
+    /// "NonRotatingMap" (CD build, the original's LoadConfig @0x43a40): the overhead map holds north up. Null when the
     /// file does not set it — the caller decides the default.
     /// </summary>
     public bool? NonRotatingMap { get; private set; }

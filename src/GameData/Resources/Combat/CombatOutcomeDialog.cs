@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// The line a fight ends on — the tail of <c>combat_arena_actor_turn_loop</c> (COMBAT.C:2587-2672).
+/// The line a fight ends on — the tail of <c>runCombatEncounter</c> (@0x62aaa).
 /// </summary>
 /// <remarks>
 /// <para>Every fight the party does not run from ends with one of these, chosen by who is left
@@ -13,8 +13,8 @@ using System.Linq;
 /// (0x82), or the trap-puzzle exit line (0x1f). Makala (encounter 0x221) has his own (0x150), and
 /// a wiped party gets 0x21 (0x6b on a trap puzzle).</para>
 ///
-/// <para>"Down" is the original's <c>combatenc_count_active_enemies</c>: dead and not fled. It is
-/// asked of the party first, through <c>combat_arena_swap_tgt_state</c>, then of the enemies.</para>
+/// <para>"Down" is the original's <c>combatenc_count_dead_not_fled?</c>: dead and not fled. It is
+/// asked of the party first, through <c>switchActorTablesAandB</c>, then of the enemies.</para>
 /// </remarks>
 public static class CombatOutcomeDialog {
     /// <summary>Makala's fight — <c>g_encounter_id == 0x221</c>.</summary>
@@ -23,13 +23,13 @@ public static class CombatOutcomeDialog {
     /// <summary>A party member fell and got up again.</summary>
     public const int PartyMemberDown = 0x83;
 
-    /// <summary><c>hotspotevt_monst_dispatch_by_tag</c> (HOTSPOT.C:1121): encounters whose
+    /// <summary><c>isEncounterIdWhitelisted</c> (@0x7502f): encounters whose
     /// many-bodies line is 0x142 rather than 0x20.</summary>
     public static readonly IReadOnlyCollection<int> SetPieceEncounters = new HashSet<int> {
         0x97, 0x98, 0xeb, 0xf5, 0x123, 0x125, 0x14f, 0x151, 0x152, 0x177, 0x19a, 0x1ad, 0x1ae,
     };
 
-    /// <summary><c>combat_arena_all_targets_immune</c> (COMBAT.C:304): creatures that vanish
+    /// <summary><c>AreBodiesLeftBehind</c> (@0x5f81b): creatures that vanish
     /// rather than die.</summary>
     public static bool Vanishes(int classId) => classId is 0x31 or 0x38 or 0x39;
 
@@ -68,7 +68,7 @@ public static class CombatOutcomeDialog {
     /// <summary>
     /// Who <c>nEvtArgActor0</c> names as the fight ends: the party member acting, else the first
     /// still standing, else the last one to fall — handleActorDeath@0x5f5f6 makes each falling
-    /// member the acting actor (COMBAT.C:229-235, read at 2588-2599).
+    /// member the acting actor (handleActorDeath @0x5f5f6, read at 2588-2599).
     /// </summary>
     public static Combatant? NamedActor(CombatEncounter fight) =>
         fight.Current is { IsPartyMember: true } current ? current

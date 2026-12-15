@@ -77,7 +77,7 @@ public class GdsActionDispatchTests {
         // *** THIS EXPECTATION USED TO BE False, AND IT WAS WRONG ABOUT THE ORIGINAL. *** The note
         // it carried said the original's dialogs return only 1, 2 or 3; the shipped temple dialog
         // also returns 0, which is Talk — its first branch leads into the temple's own conversation
-        // tree. `while ((dx = dialog_play_record(...)) != 3)` loops on it.
+        // tree. `while ((dx = ExecuteDialog(...)) != 3)` loops on it.
         //
         // Driven at the Chapel of Ishap, Malac's Cross, 2026-09-13: the original plays "The
         // attendant priest looked nervous… I don't know where Abbot Graves might be" and then
@@ -92,7 +92,7 @@ public class GdsActionDispatchTests {
         Assert.False(GdsActionDispatch.ServiceMenuContinues(GdsActionDispatch.NothingResolved));
     }
 
-    // TASK-1111 row 11: `while ((dx = dialog_play_record(...)) != 3)` (TOWNSCN.C:597) loops on a
+    // TASK-1111 row 11: `while ((dx = ExecuteDialog(...)) != 3)` (GDS_RunScene @0x4de9d) loops on a
     // dialog's OWN negative result. dial_z13:24091 and :23849 return -1 ("I am only just now
     // training to be a healer"), :64908/:66034 return -4; the original prints the refusal and
     // re-shows Talk/Cure/Bless/Done.

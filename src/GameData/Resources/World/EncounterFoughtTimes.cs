@@ -5,9 +5,9 @@ namespace GameData.Resources.World;
 /// encounter — and the recovery that buys its survivors on the way back in.
 /// </summary>
 /// <remarks>
-/// <b>Stamped whatever the fight's outcome</b> (HOTSPOT.C:531 and :790, before the outcome is looked
+/// <b>Stamped whatever the fight's outcome</b> (combTrigger_phase2 @0x7409d, before the outcome is looked
 /// at — see <see cref="EncounterAftermath.FoughtTimeIsStampedRegardless"/>), and read again by
-/// <c>combatenc_pty_load_chap_state</c> (CBENC.C:79-84) for every survivor when the encounter is next
+/// <c>combatenc_load_encounter_actors</c> (@0x6306d) for every survivor when the encounter is next
 /// entered.
 /// </remarks>
 public sealed class EncounterFoughtTimes {
@@ -22,7 +22,7 @@ public sealed class EncounterFoughtTimes {
 
     /// <summary>Offset of the table <b>within the save body</b> (0x3967).</summary>
     /// <remarks>
-    /// GSTATE.H:100-102 lays this table, then the 700-entry visited-time table, immediately before the
+    /// The original game lays this table, then the 700-entry visited-time table, immediately before the
     /// encounter object states, so it starts two tables short of
     /// <see cref="EncounterObjectStates.BodyOffset"/>. Checked against shipped saves: the rosters that
     /// precede it and its only stamp (encounter 1, earlier than the save's own clock) both read true.
@@ -77,8 +77,8 @@ public sealed class EncounterFoughtTimes {
     /// <c>elapsed = (now - fought) / 0x708</c>, then <c>(long)(elapsed &lt;&lt; 8)</c> — with
     /// <c>elapsed</c> a 16-bit int. <b>The shift happens in sixteen bits, before the widening</b>, so
     /// from 128 hours the value wraps negative and the survivor is DRAINED instead, and at 256 hours it
-    /// wraps back to nothing. Reproduced rather than corrected: canassa is byte-matched, so this is
-    /// what the player meets. Zero when the encounter has never been fought.
+    /// wraps back to nothing. Reproduced rather than corrected: this is what the original does, so it
+    /// is what the player meets. Zero when the encounter has never been fought.
     /// </remarks>
     public static long RecoveryDelta(uint now, uint foughtAt) {
         if (foughtAt == 0) {

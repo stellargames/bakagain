@@ -2,13 +2,13 @@ namespace GameData.Resources.Object;
 
 /// <summary>
 /// The object record's flag word. The four use-gate bits are the guard chain every "use" runs
-/// through first — <c>itemuse_dispatch_on_target</c> (ITEMUSE.C:104-131, <c>Use_Item</c> @0x58cbd),
+/// through first — <c>Use_Item</c> (@0x58cbd, <c>Use_Item</c> @0x58cbd),
 /// which tests each one and plays a refusal record instead of dispatching.
 /// </summary>
 [Flags]
 public enum ObjectFlags {
     /// <summary>The item may never be discarded to the ground: the third gate in
-    /// <c>cmbinv_actor_drop_item_at_pos</c> (CMBINV.C:1047) refuses the drop with DDX 1800014
+    /// <c>dropItemToGround</c> (@0x55eb8) refuses the drop with DDX 1800014
     /// when <c>item_rec-&gt;wFlags &amp; 1</c>. No record in the shipped OBJINFO.DAT sets it, so
     /// the gate never fires with stock data — it is honoured for overrides.</summary>
     CannotBeDiscarded = 0x0001,
@@ -18,11 +18,11 @@ public enum ObjectFlags {
     /// ground-bag recycler destroys.
     ///
     /// <para>Two readers in the original, neither about equipping:
-    /// <c>cmbinv_recompute_has_weapon_flag</c> (CMBINV.C:819 — that name is canassa's guess and is
+    /// <c>cmbInv_recomputeHasWeaponFlag</c> (@0x55743 — that name is a guess and is
     /// wrong too) raises the container's
     /// <see cref="Data.SaveGameContainerDataType.HoldsProtectedItem"/> bit, and the recycler then
     /// ORs 0x80000000 into that bag's last-touch key so every unprotected pile is destroyed first;
-    /// and the used-up branch of the item-use gate chain (ITEMUSE.C:119) groups it with the
+    /// and the used-up branch of the item-use gate chain (Use_Item @0x58cbd) groups it with the
     /// equipped flag to pick the wording when something runs out — you are told differently about
     /// a worn or plot-critical item than about a spare.</para>
     ///
@@ -35,13 +35,13 @@ public enum ObjectFlags {
     B0004 = 0x0004,
     B0008 = 0x0008,
     /// <summary>When the last charge is spent, the item is removed rather than left sitting at
-    /// zero — <c>Use_Item</c>'s tail (ITEMUSE.C:495-499): <c>condition &gt; 1 ? condition-- :
+    /// zero — <c>Use_Item</c>'s tail (@0x58cbd): <c>condition &gt; 1 ? condition-- :
     /// (flags &amp; 0x10) ? remove : condition = 0</c>. Carried by every consumable that wears out
     /// (whetstones, poisons, oils); a staff, which stays in hand at 0 charges, does not.</summary>
     DiscardWhenEmpty = 0x0010,
 
     /// <summary>Spent whole on one use: the tail removes the item outright before touching charges
-    /// (ITEMUSE.C:491-493). Ships on exactly the two bowstrings — fitting one consumes it.</summary>
+    /// (Use_Item @0x58cbd). Ships on exactly the two bowstrings — fitting one consumes it.</summary>
     ConsumedOnUse = 0x0020,
 
     OnlyUsableInCombat = 0x0040,
@@ -65,8 +65,8 @@ public enum ObjectFlags {
     Stackable = 0x0800,
     /// <summary>The item wears out, and its <c>Variable</c> field therefore holds a 0..100 condition
     /// rather than a charge count. This is the flag that makes condition mean anything: the resale
-    /// value calc <c>itemtbl_compute_value</c> (ITEMTBL.C) prices such an item at
-    /// <c>listPrice × conditionPercent / 100</c>, and <c>itemtbl_slot_value_modifier</c> reads
+    /// value calc <c>computeItemValue</c> prices such an item at
+    /// <c>listPrice × conditionPercent / 100</c>, and <c>getItemConditionPercent</c> reads
     /// <c>Variable</c> as the percentage only when this bit is set, using a flat 100 otherwise.
     /// Was <c>B1000</c>; see <c>docs/shop-pricing.md</c>.</summary>
     Degradable = 0x1000,

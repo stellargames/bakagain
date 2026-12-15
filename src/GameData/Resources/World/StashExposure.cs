@@ -2,7 +2,7 @@ namespace GameData.Resources.World;
 
 /// <summary>
 /// Items left lying in the world get found and taken — <c>actor_maybeEmptyStashByExposure</c>
-/// (canassa ACTSPAWN.C:265, IDA 0x5B148).
+/// (actor_maybeEmptyStashByExposure @0x5b148, the original at 0x5B148).
 ///
 /// <para><b>A whole mechanic with no counterpart in the port until now.</b> A periodic check sets
 /// <c>itemCount = 0</c> on a roll weighted by how exposed the spot is and how long the cache has
@@ -29,7 +29,7 @@ public static class StashExposure {
 
     /// <summary>Game-time units in one day — the elapsed-time divisor.</summary>
     /// <remarks>
-    /// <c>0xa8c0</c> = 43200. <c>GSTATE.C</c> gates its hourly update on
+    /// <c>0xa8c0</c> = 43200. The original game gates its hourly update on
     /// <c>(game_time % 0xa8c0) / 0x708</c> changing, and 43200/1800 = 24 — so <c>0x708</c> is an
     /// hour, this is a day, and one unit is two seconds of game time.
     /// </remarks>

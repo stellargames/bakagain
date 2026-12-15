@@ -4,9 +4,9 @@ namespace GameData.Resources.World;
 /// The per-encounter-actor state block in a save body — what makes a killed roster actor stay
 /// dead, and a defeated encounter stay defeated, across a save and reload.
 ///
-/// <para>Reversed from <c>rgnenc_persist_actor_removed</c> (RGNENC.C:437) and
-/// <c>rgnenc_reset_and_save</c> (RGNENC.C:457), both of which write 12-byte records here through
-/// <c>gstate_temp_file_write_at</c>.</para>
+/// <para>Reversed from <c>rgnEnc_clearSlotObject</c> (@0x75b0d) and
+/// <c>rgnEnc_roamingSlotsToUnplaced</c> (@0x75b89), both of which write 12-byte records here through
+/// <c>WriteObjectToTempGam</c>.</para>
 ///
 /// <para><b>Where the block is, and why that is worth stating.</b> The original addresses it with a
 /// chain of macros, each based on the end of the previous region
@@ -78,7 +78,7 @@ public sealed class EncounterObjectStates {
     /// </summary>
     /// <returns>How many slots were stopped.</returns>
     /// <remarks>
-    /// <c>rgnenc_mark_defended</c> rewrites any slot whose kind is <see cref="KindRoaming"/> to
+    /// <c>rgnEnc_roamingSlotsToPlaced</c> rewrites any slot whose kind is <see cref="KindRoaming"/> to
     /// <see cref="KindStanding"/> — <b>a one-way trip</b>. Nothing in the game ever promotes a
     /// standing actor back to roaming, so once an encounter has been defeated (or merely saved
     /// while placed) its patrol never resumes.
@@ -93,8 +93,8 @@ public sealed class EncounterObjectStates {
             int at = IndexOf(refPair, recordIndex, slot);
             if (_entries[at].Kind == KindRoaming) {
                 // *** THE POSE SURVIVES. *** The original assigns the kind word and nothing else —
-                // `g_pEncounterObjectState[base + j].wKind_state = 0x400;` (rgnenc_mark_defended,
-                // RGNENC.C:496-498), leaving pose.nWorld_x_offset/nWorld_y_offset/nFacing untouched.
+                // `g_pEncounterObjectState[base + j].wKind_state = 0x400;` (rgnEnc_roamingSlotsToPlaced,
+                // @0x75c1b), leaving pose.nWorld_x_offset/nWorld_y_offset/nFacing untouched.
                 // Going through Write() here replaced the WHOLE entry and blanked all three, so a
                 // roaming actor that had a real pose became a body at offset (0,0) — and offset zero
                 // from the party's tile IS the tile origin. That is TASK-558: five corpses in the
@@ -211,7 +211,7 @@ public sealed class EncounterObjectStates {
 
     /// <summary>
     /// The once-ever seed pass for a ref pair — the opening of
-    /// <c>rgnenc_load_encounter_actors</c> (RGNENC.C:184-215).
+    /// <c>placeEncounterActors</c> (@0x75359).
     /// </summary>
     /// <param name="refPair">The chunk's ref pair.</param>
     /// <param name="recordIds">
@@ -267,7 +267,7 @@ public sealed class EncounterObjectStates {
     }
 
     /// <summary>
-    /// The encounter reset — <c>rgnenc_reset_and_save</c> (RGNENC.C:457). Puts every <b>roaming</b>
+    /// The encounter reset — <c>rgnEnc_roamingSlotsToUnplaced</c> (@0x75b89). Puts every <b>roaming</b>
     /// actor in a ref pair back to "owed a placement", at its tile origin.
     /// </summary>
     /// <returns>How many slots were reset, so a caller can skip the re-seed when nothing changed.</returns>
@@ -290,22 +290,22 @@ public sealed class EncounterObjectStates {
     /// <para><b>"Reset" means owed a placement, not cleared.</b> The value written is
     /// <c>0x200</c> — <see cref="KindReset"/>, which is the same value as
     /// <c>EncounterActorSpawn.Pending</c> — so the next seed places these actors afresh. The original
-    /// calls <c>rgnenc_load_encounter_actors()</c> immediately afterwards to do exactly that; the
+    /// calls <c>placeEncounterActors()</c> immediately afterwards to do exactly that; the
     /// re-seed is the caller's business here, which is why the count is returned.</para>
     ///
     /// <para><b>The trigger is NOT a chapter advance</b>, despite its caller being named
-    /// <c>worldmove_rgn_chap_trans_apply</c>. It fires when the player's <b>step-size preference has
+    /// <c>worldMove_applyRegionChapterTransition</c>. It fires when the player's <b>step-size preference has
     /// increased</b> — see <see cref="StepSizeChange"/>. A longer stride changes the granularity
     /// encounters are placed at, which invalidates roamers positioned for a finer one.</para>
     /// </remarks>
     /// <summary>
-    /// Wipe every ref-pair's slots back to unplaced — <c>rgnenc_savefile_init_35slot_tbl</c>
-    /// (RGNENC.C:108-127), which the original runs on a ZONE CHANGE.
+    /// Wipe every ref-pair's slots back to unplaced — <c>rgnEnc_initSlotTable35</c>
+    /// (rgnEnc_initSlotTable35 @0x752ee), which the original runs on a ZONE CHANGE.
     /// </summary>
     /// <returns>How many entries changed.</returns>
     /// <remarks>
     /// <b>NOT the roaming reset, and the differences are the whole point.</b>
-    /// <see cref="ResetRoamers"/> is <c>rgnenc_reset_and_save</c>: it touches ONE ref-pair, only the
+    /// <see cref="ResetRoamers"/> is <c>rgnEnc_roamingSlotsToUnplaced</c>: it touches ONE ref-pair, only the
     /// entries currently <see cref="KindRoaming"/>, and writes <see cref="KindReset"/>. This builds a
     /// 35-entry table and writes the SAME table to all forty ref-pairs, unconditionally, with
     /// <see cref="KindRemoved"/> in every slot but the first — which gets a bare zero.
@@ -366,8 +366,8 @@ public sealed class EncounterObjectStates {
     }
 
     /// <summary>
-    /// Records an actor as placed and standing, keeping a pose — <c>rgnenc_persist_actor_placed</c>
-    /// (RGNENC.C:414).
+    /// Records an actor as placed and standing, keeping a pose — <c>rgnEnc_writeSlotObject</c>
+    /// (rgnEnc_writeSlotObject @0x75a66).
     /// </summary>
     /// <param name="underground">Whether the zone is underground; see the remarks.</param>
     /// <remarks>
@@ -403,9 +403,9 @@ public sealed class EncounterObjectStates {
     /// </summary>
     /// <remarks>
     /// <b>The low bits are not decoration.</b> A roaming actor's word is
-    /// <c>0x300 | RND(3)</c>, with bit 2 set on a second coin-flip (RGNENC.C:250-253), and
+    /// <c>0x300 | RND(3)</c>, with bit 2 set on a second coin-flip (placeEncounterActors @0x75359), and
     /// <c>rgnenc_draw_encounter_actor</c> reads both back — <c>animFrame = state &amp; 3</c> and
-    /// <c>animToggle = state &amp; 4</c> (RGNENC.C:578-579) — to pick the walk frame and whether the
+    /// <c>animToggle = state &amp; 4</c> (renderEncounterEnemySprite @0x75ddf) — to pick the walk frame and whether the
     /// stride is rising or falling. <see cref="SetKindForTest"/> and the private writer both shift a
     /// kind into place and leave the rest zero, so persisting through either restarts every actor on
     /// frame 0 walking the same way after a load: the lockstep
@@ -423,8 +423,8 @@ public sealed class EncounterObjectStates {
     }
 
     /// <summary>
-    /// The party has left the chunk this ref pair belongs to — <c>rgnenc_zone_rectr_save_objects</c>
-    /// (RGNENC.C:338), run by <c>czone_resync_on_world_move</c> before the next chunk is loaded.
+    /// The party has left the chunk this ref pair belongs to — <c>rgnEnc_savePlacedObjectsTileRelative</c>
+    /// (rgnEnc_savePlacedObjectsTileRelative @0x7585a), run by <c>CheckAndLoadNewTile</c> before the next chunk is loaded.
     /// </summary>
     /// <remarks>
     /// <b>Three outcomes, by kind.</b> A roamer (kind 3) goes back to "owed a placement" with a zero
@@ -448,8 +448,8 @@ public sealed class EncounterObjectStates {
 
     /// <summary>
     /// Stores where a drawn actor stands, relative to the party's tile, keeping its state word —
-    /// what <c>rgnenc_persist_zone_snapshot</c> (RGNENC.C:385) and
-    /// <c>rgnenc_zone_rectr_save_objects</c> (:338) write for each world actor before anything
+    /// what <c>rgnEnc_saveActiveObjectsTileRelative</c> (@0x75993) and
+    /// <c>rgnEnc_savePlacedObjectsTileRelative</c>  write for each world actor before anything
     /// re-reads the block.
     /// </summary>
     public void SetPose(int refPair, int recordIndex, int slotIndex,

@@ -17,8 +17,7 @@ public class SaveGameMovementData {
     public byte SubTileStepCount { get; }
     public short TileBoundaryCrossed { get; }
     /// <summary>
-    /// The overhead map's camera height — <b>the player's map zoom</b>. Body offset 55, canassa
-    /// <c>lInsetCameraPosZ</c>.
+    /// The overhead map's camera height — <b>the player's map zoom</b>. Body offset 55.
     /// </summary>
     /// <remarks>
     /// <b>Called <c>SavedCameraZPosition</c> until 2026-09-01, which said where it came from rather
@@ -27,8 +26,8 @@ public class SaveGameMovementData {
     /// <c>PositionZ</c> at offset 29. One name now, matching <c>GameSession.MapCameraZ</c>, which is
     /// the runtime state it restores.
     ///
-    /// <para><c>MAP.C:474</c> drops the world camera to this height at a pitch of -90 degrees;
-    /// <c>ZONE.C:105</c> reseeds it from the zone default only when the zone changes.</para>
+    /// <para>The original's <c>map_snapCameraFaceSouth</c> @0x6dbf7 drops the world camera to this height at a pitch of -90 degrees;
+    /// The original's <c>resource_loadZoneDataFiles</c> @0x7313b reseeds it from the zone default only when the zone changes.</para>
     /// </remarks>
     public int MapCameraZ { get; }
 }

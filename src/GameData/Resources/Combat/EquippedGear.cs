@@ -4,8 +4,8 @@ using System.Collections.Generic;
 using GameData;
 
 /// <summary>
-/// Finding a usable piece of equipment on a combatant — <c>cbstat_find_intact_equip_cat</c>
-/// (canassa CBSTAT.C:415) and the condition rule behind it.
+/// Finding a usable piece of equipment on a combatant — <c>getObjectInfoFromActor</c>
+/// (getObjectInfoFromActor @0x6bc3e) and the condition rule behind it.
 ///
 /// <para>Feeds the Shoot half of the HUD's capability cell (category
 /// <see cref="CombatCapability.RangedWeaponCategory"/>) and the melee path's weapon lookup.</para>

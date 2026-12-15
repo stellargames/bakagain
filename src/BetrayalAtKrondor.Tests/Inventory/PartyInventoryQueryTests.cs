@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// The party-wide questions the dialog gates ask — <c>evtcond_pty_inv_repair_cnt</c> and the item
+/// The party-wide questions the dialog gates ask — <c>party_surveyArmourAndOptionallyRepair</c> and the item
 /// checks that share <see cref="InventoryQuery.CountByKind"/>'s reading of "carries".
 /// </summary>
 public class PartyInventoryQueryTests {
@@ -44,7 +44,7 @@ public class PartyInventoryQueryTests {
     public void ASpentStackReadsAsPRESENT_notAbsent() {
         // *** The trap. *** CountByKind's own doc claimed a run-out stack "answers 0 and reads as
         // absent" until 2026-08-25; the original increments by ONE on condition == 0
-        // (ITEMTBL.C:99-103), so it reads as present. I wrote this test the wrong way round from
+        // (countItems @0x579ad), so it reads as present. I wrote this test the wrong way round from
         // that sentence and the code failed it — which is how the doc got corrected.
         //
         // It is also why QuarrelInventory.Count exists separately: ammunition genuinely must answer
@@ -176,7 +176,7 @@ public class PartyInventoryQueryTests {
 
     [Fact]
     public void TheDeliverableCountIsPerSLOT_andHonoursTheConditionFloor() {
-        // *** The same walk as the repair count, and it must NOT agree with it. *** EVTCOND.C:42-44
+        // *** The same walk as the repair count, and it must NOT agree with it. *** The original's party_surveyArmourAndOptionallyRepair @0x40a60
         // does `(*count_out)++` per matching slot, while CountByKind next door adds the condition
         // byte — so three breastplates at condition 80 answer THREE here and 240 there. Dialog
         // check 3 is `count > 5`, which counting charges would satisfy with a single piece.

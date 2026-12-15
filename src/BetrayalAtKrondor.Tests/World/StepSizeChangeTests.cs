@@ -5,7 +5,7 @@ using Xunit;
 
 /// <summary>
 /// When a step-size change triggers the roaming-encounter reset —
-/// <c>worldmove_rgn_chap_trans_apply</c> (WORLDMOV.C:65).
+/// <c>worldMove_applyRegionChapterTransition</c>.
 /// </summary>
 public class StepSizeChangeTests {
     [Fact]
@@ -35,13 +35,13 @@ public class StepSizeChangeTests {
 
     [Fact]
     public void THEGRIDSTRIDEArmFollowsTheSameRule() {
-        // Same shape, different action (worldmove_plr_hdg_align_grid). Named separately so a reader
+        // Same shape, different action (worldMove_alignHeadingToGrid). Named separately so a reader
         // is not left deducing that the two arms agree.
         Assert.True(StepSizeChange.AlignsHeading(1024, 2048));
         Assert.False(StepSizeChange.AlignsHeading(2048, 1024));
     }
 
-    // worldmove_align_to_grid_stride (WORLDMOV.C:438-460): nearest multiple of the stride, a half up.
+    // worldMove_alignToGridStride (@0x721cb): nearest multiple of the stride, a half up.
     [Theory]
     [InlineData(2048, 4096, 4096)]   // exactly half way rounds up
     [InlineData(2047, 4096, 0)]

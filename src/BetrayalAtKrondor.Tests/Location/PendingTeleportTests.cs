@@ -117,7 +117,7 @@ public class PendingTeleportTests {
 
     [Fact]
     public void TheQueuedIdIsAPeek_AndSurvivesTheSceneHalfBeingTaken() {
-        // TOWNSCN.C:460/510 compares this id before and after a hotspot's dialog to decide whether
+        // The original's GDS_RunScene @0x4de9d compares this id before and after a hotspot's dialog to decide whether
         // the location loop exits. It has to read WITHOUT draining, and it has to still be there
         // after the scene half has gone, or a temple teleport would look like it had been cancelled.
         var slot = new PendingTeleport();

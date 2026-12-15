@@ -4,7 +4,7 @@ using GameData.Resources.Combat;
 using Xunit;
 
 /// <summary>
-/// The wander-then-act routine — <c>combataiact_random_move_attack</c> (CBTAIACT.C:39).
+/// The wander-then-act routine — <c>monster_walkRandomTileThenAttackOrBrace</c> (@0x6a76b).
 /// </summary>
 /// <remarks>
 /// <b>Written against a second model of this routine.</b> MonsterRandomMoveAttack and

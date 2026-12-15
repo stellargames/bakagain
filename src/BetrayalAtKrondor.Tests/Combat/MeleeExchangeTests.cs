@@ -25,7 +25,7 @@ public class MeleeExchangeTests {
         new MeleeExchange.Defender(defenseRating: 0, armorRating: 0, applyArmor: false);
 
     /// <summary>
-    /// The advancement marks reach the sheet through a real exchange — STAT.C:300-307.
+    /// The advancement marks reach the sheet through a real exchange — the original's ChangeAttributeValue @0x431fc.
     /// </summary>
     /// <remarks>
     /// <b>This is what stops the sink being dropped again.</b> The mark is an OPTIONAL argument all
@@ -67,7 +67,7 @@ public class MeleeExchangeTests {
 
     /// <summary>
     /// A miss pays the defender Defense again, and a third time unless they parried —
-    /// COMBAT.C:541 and :550 (swing), :663 and :669 (thrust).
+    /// The original's resolveSwingAttack @0x5fc69 (swing) (thrust).
     /// </summary>
     [Theory]
     [InlineData(false, 3)]
@@ -91,7 +91,7 @@ public class MeleeExchangeTests {
 
     [Fact]
     public void AFixedBlowReplacesTheWeaponRoll() {
-        // COMBAT.C:534-535: a non-zero damage argument IS the blow (the 0x13/0x31 RNDR(25, 49)).
+        // The original's resolveSwingAttack @0x5fc69: a non-zero damage argument IS the blow (the 0x13/0x31 RNDR(25, 49)).
         var brakNurr = new MeleeExchange.Attacker(accuracyMelee: 90, strength: 12, fixedDamage: 37);
         MeleeExchange.Result r = MeleeExchange.Resolve(Fighter(), Fighter(), brakNurr, Unarmoured, AlwaysHits);
 

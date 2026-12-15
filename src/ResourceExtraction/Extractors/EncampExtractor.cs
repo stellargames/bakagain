@@ -7,7 +7,7 @@ using System.IO;
 
 /// <summary>
 /// Parses ENCAMP.DAT — the encampment / rest-screen geometry (icon hit-box + clock and
-/// needle point arrays). See <see cref="EncampData"/> for the layout and the IDA references
+/// needle point arrays). See <see cref="EncampData"/> for the layout and the references into the original
 /// (Load_encamp @ ovr182:0x7087e).
 ///
 /// On-disk values are mode-13h pixels (X over 320, Y over 200); they are scaled into the

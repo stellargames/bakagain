@@ -1,7 +1,7 @@
 namespace GameData.Resources.Data;
 
-// One DEF_TRAP.DAT payload entry. Layout mirrors IDA's `def_trap`
-// struct (size 409). The original IDA struct represents the four
+// One DEF_TRAP.DAT payload entry. Layout mirrors the original's `def_trap`
+// struct (size 409). The original's struct represents the four
 // directional landing positions as `field_<X> + gap<X+1>[9]` pairs;
 // the C# model collapses each into a `LandingPosition` (10 bytes:
 // FineX:i32 + FineY:i32 + RotationZ:u16) reflecting the actual usage.
@@ -15,7 +15,7 @@ namespace GameData.Resources.Data;
 //
 // See docs/FileFormats/DEF_DAT family.md for the full pipeline writeup.
 public class DefTrapEntry {
-    public ushort Gap0 { get; set; }                        // 0   — IDA-marked gap; no readers (dead)
+    public ushort Gap0 { get; set; }                        // 0   — a gap in the original; no readers (dead)
     public uint EncounterNumber { get; set; }               // 2   — index into combat encounter table
 
     /// <summary>De-indexed <see cref="EncounterNumber"/>: <c>base:traps:&lt;EncounterNumber&gt;</c>,
@@ -24,7 +24,7 @@ public class DefTrapEntry {
 
     public uint DialogId1 { get; set; }                     // 6   — main-fire dialog (sub_ovr187_D74 → dialog_Show)
     public uint DialogId2 { get; set; }                     // A   — pre-fire dialog (sub_ovr187_C6F → dialog_Show)
-    public uint GapE { get; set; }                          // E   — IDA-marked gap; no readers (dead)
+    public uint GapE { get; set; }                          // E   — a gap in the original; no readers (dead)
     public LandingPosition LandingDir1 { get; set; } = new(); // 12 — default landing (dir 1/3/5/6/7)
     public LandingPosition LandingDir2 { get; set; } = new(); // 1C — landing for dir 2
     public LandingPosition LandingDir4 { get; set; } = new(); // 26 — landing for dir 4

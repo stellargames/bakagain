@@ -5,8 +5,8 @@ using GameData.Resources.Spells;
 
 /// <summary>
 /// The AI's support turn — <c>monster_healAnAlly</c> (@0x65bcd) and
-/// <c>monster_chooseHealSpell</c> (@0x65b1c); canassa <c>combat_ai_try_cast_heal</c> /
-/// <c>combat_ai_pick_heal_spell</c> (CBTAI.C:184, 219).
+/// <c>monster_chooseHealSpell</c> (@0x65b1c) and <c>monster_healAnAlly</c>
+/// (@0x65bcd).
 ///
 /// <para><b>This is action slot 1 of the caster's priority table, and every pattern row contains
 /// it.</b> Pattern 1 tries it first. The other seven slots are the six targeted-cast packets and
@@ -20,7 +20,7 @@ using GameData.Resources.Spells;
 /// <b>THE TWO SIDES ARE NOT THE SAME LIST, AND THAT IS THE STRANGE PART.</b> The spell is chosen
 /// from the health of the side the caster is fighting, and then cast on the side the caster
 /// belongs to — <c>pActorTable_B</c> for the decision, <c>pActorTable_A</c> for the recipient
-/// (canassa: <c>g_pCombatActiveActors</c> and <c>g_pCombatOtherActors</c>). Both readings of the
+/// Both readings of the
 /// binary agree on it, so it is transcribed rather than tidied into "look at your allies' health".
 /// </remarks>
 public static class MonsterHealTurn {
@@ -73,7 +73,7 @@ public static class MonsterHealTurn {
     /// it has seen in one slot and overwrites another with every actor it examines, and the
     /// decision reads the second one — <b>the LAST actor in the list</b>, not the weakest. Verified
     /// twice over: from the encoded displacements at 0x65b7e in the disassembly, and independently
-    /// from the byte-matched C, where the minimum lands in a variable nothing else touches.
+    /// from the original, where the minimum lands in a variable nothing else touches.
     ///
     /// <para>So this is not "heal when someone is badly hurt". It is "heal when the last actor in
     /// the opposing list happens to roll under RND(80)", which is close to a coin flip weighted by

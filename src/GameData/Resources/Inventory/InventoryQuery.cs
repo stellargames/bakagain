@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 /// <summary>
 /// Read-only questions about what a container holds — the original's
-/// <c>itemtbl_inv_count_by_kind</c>, which spell components, ration counts, dialog conditions and
+/// <c>countItems</c>, which spell components, ration counts, dialog conditions and
 /// the shop stock check all share.
 /// </summary>
 public static class InventoryQuery {
@@ -17,7 +17,7 @@ public static class InventoryQuery {
     ///
     /// <para><b>*** CORRECTED 2026-08-25. *** This doc used to end "a stack whose charges have run
     /// out answers 0 and reads as absent", which is exactly backwards</b> — the original increments
-    /// by one on <c>condition == 0</c> (ITEMTBL.C:99-103) and so does the code below. A spent stack
+    /// by one on <c>condition == 0</c> (countItems @0x579ad) and so does the code below. A spent stack
     /// reads as PRESENT. The wrong sentence sat directly above the right code and cost a test
     /// written against it; it is also why <see cref="Combat.QuarrelInventory.Count"/> exists
     /// separately, since ammunition genuinely must answer 0 for an empty quiver.</para>
@@ -41,7 +41,7 @@ public static class InventoryQuery {
 
     /// <summary>
     /// How many of an object the whole party holds, and which member has it —
-    /// <c>itemtbl_partySize_by_kind</c> (ITEMTBL.C:109), the answer behind global key 50000+id.
+    /// <c>CountItemInWholeParty</c> (@0x579ef), the answer behind global key 50000+id.
     /// </summary>
     /// <remarks>
     /// Every active member's pack, then the shared inventory, summed with <see cref="CountByKind"/>
@@ -78,7 +78,7 @@ public static class InventoryQuery {
     /// </remarks>
     /// <remarks>
     /// <b>The original's party-wide form returns more than a count.</b>
-    /// <c>itemtbl_partySize_by_kind</c> (ITEMTBL.C:109) also writes <c>nEvtArgActor0</c> — WHICH
+    /// <c>CountItemInWholeParty</c> (@0x579ef) also writes <c>nEvtArgActor0</c> — WHICH
     /// member has one — for the dialog to name them. Nothing consumes that yet, so only the
     /// boolean is modelled; a caller that needs the name should extend this rather than re-walk
     /// the packs.
@@ -100,8 +100,8 @@ public static class InventoryQuery {
     public const int PristineCondition = 100;
 
     /// <summary>
-    /// How many pieces of armour across the party need repair — <c>evtcond_pty_inv_repair_cnt</c>
-    /// (canassa DIALOG/EVTCOND.C:21).
+    /// How many pieces of armour across the party need repair — <c>party_surveyArmourAndOptionallyRepair</c>
+    /// (party_surveyArmourAndOptionallyRepair @0x40a60).
     /// </summary>
     /// <param name="packs">Every active member's pack.</param>
     /// <param name="objects">Item type records, for the category.</param>
@@ -128,7 +128,7 @@ public static class InventoryQuery {
     /// <summary>
     /// How many SLOTS across these packs hold <paramref name="objectId"/> at
     /// <paramref name="minCondition"/> or better — the SECOND count
-    /// <c>evtcond_pty_inv_repair_cnt</c> returns (EVTCOND.C:42-44).
+    /// <c>party_surveyArmourAndOptionallyRepair</c> returns (@0x40a60).
     /// </summary>
     /// <remarks>
     /// <b>Slots, not charges.</b> The original does <c>(*count_out)++</c> per matching slot while
@@ -163,7 +163,7 @@ public static class InventoryQuery {
     /// </summary>
     /// <remarks>
     /// <b>The same routine as <see cref="CountNeedingRepair"/> with its third argument set</b> —
-    /// <c>evtcond_pty_inv_repair_cnt(&amp;n, &amp;n, 1)</c>, EVTCOND.C:21. It walks the identical
+    /// <c>party_surveyArmourAndOptionallyRepair(&amp;n, &amp;n, 1)</c>, @0x40a60. It walks the identical
     /// set (category 4, condition below 100, <b>equipped or not</b>) and for each one writes
     /// condition 100 and clears <see cref="ItemFlags.Repairable"/>. Sharing the predicate is the
     /// point: a count that disagreed with what the repair then mended would charge for one number
@@ -216,7 +216,7 @@ public static class InventoryQuery {
     /// Mends and blesses every sword the party has EQUIPPED, and answers how many.
     /// </summary>
     /// <remarks>
-    /// <b>Equipped swords only</b> — <c>flags &amp; 0x40</c> and category 1 (EVTCOND.C case 9), the
+    /// <b>Equipped swords only</b> — <c>flags &amp; 0x40</c> and category 1 (the original game case 9), the
     /// opposite of <see cref="RepairArmour"/>'s "equipped or not". A spare blade in the pack is not
     /// touched, so the same walk cannot serve both.
     ///

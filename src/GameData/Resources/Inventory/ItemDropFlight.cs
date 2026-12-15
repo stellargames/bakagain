@@ -4,10 +4,10 @@ namespace GameData.Resources.Inventory;
 /// The sprite flight an item makes when it is dropped onto a party portrait.
 /// </summary>
 /// <remarks>
-/// <b><c>invui_animate_item_fly</c> (INVENTOR.C:553-600).</b> On a transfer that actually happened
+/// <b><c>invUi_animateItemFlight</c> (@0x56e7f).</b> On a transfer that actually happened
 /// (<c>xfer_result &gt; 0</c>) the item's own inventory icon is blitted fifteen times, shrinking,
 /// between the cursor and the portrait it was dropped on. There is no frame wait in the loop — one
-/// <c>screen_frame_present()</c> per step — so the whole thing lasts about 0.21 s at mode 13h's
+/// <c>MouseUpdateCursorImage()</c> per step — so the whole thing lasts about 0.21 s at mode 13h's
 /// ~70 Hz.
 ///
 /// <para><b>This lives here, away from the screen, because the arithmetic has already been wrong
@@ -29,8 +29,8 @@ public static class ItemDropFlight {
     public const int Steps = 15;
 
     /// <summary>
-    /// Timer ticks each step waits: invui_portrait_refresh_animated busy-waits g_nFrameTickCountdown
-    /// and re-arms it to 9 (INVENTOR.C:152-154), called once per step from the loop (:573).
+    /// Timer ticks each step waits: UI_DrawPartyHeadHighlightCircles busy-waits g_nFrameTickCountdown
+    /// and re-arms it to 9 (UI_DrawPartyHeadHighlightCircles @0x562a5), called once per step from the loop .
     /// </summary>
     public const int StepWaitTicks = 9;
 
@@ -38,7 +38,7 @@ public static class ItemDropFlight {
     public static double StepSeconds => StepWaitTicks / Config.DialogTextSpeed.TicksPerSecond;
 
     /// <summary>Cue for an item handed to a party member.</summary>
-    /// <remarks><c>audio_sfx_play_n_times(is_shop != 0 ? 0x3c : 0x3d, 0, 0)</c>.</remarks>
+    /// <remarks><c>audio_sound_play(is_shop != 0 ? 0x3c : 0x3d, 0, 0)</c>.</remarks>
     public const int SoundId = 0x3d;
 
     /// <summary>The cue when the item came off a shop's shelf instead.</summary>
@@ -63,7 +63,7 @@ public static class ItemDropFlight {
     /// <param name="portraitY">The portrait's centre.</param>
     /// <remarks>
     /// <b>The interpolation is anchored on the PORTRAIT, not on the cursor.</b> The original is
-    /// <c>x = ((dst_x - src_x) * i / 0xf + src_x) - scaled_w / 2</c>, and INVENTOR.C:754 passes
+    /// <c>x = ((dst_x - src_x) * i / 0xf + src_x) - scaled_w / 2</c>, and the original's invui_handleItemDrag @0x57063 passes
     /// <c>hovered</c>'s centre as <c>src</c> and the cursor as <c>dst</c> — the reverse of how those
     /// two names read. So the moving term is <c>cursor - portrait</c> and it decays to zero, leaving
     /// the sprite on the portrait.

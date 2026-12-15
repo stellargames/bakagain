@@ -5,8 +5,8 @@ using System.Collections.Generic;
 
 /// <summary>
 /// "Locklear's head swam…" — the dialogs that tell the player a member has caught something:
-/// <c>evtcond_pty_dirty_flags_process</c> (EVTCOND.C:362), fed by
-/// <c>stat_combatant_apply_condition</c> (STAT.C:355).
+/// <c>notifyPartyStatChanges</c> (@0x412e1), fed by
+/// <c>UpdateActorCondition</c> (@0x43600).
 /// </summary>
 /// <remarks>
 /// <b>A flag per member per affliction, not one boolean.</b> Catching something sets global
@@ -15,7 +15,7 @@ using System.Collections.Generic;
 /// each flag as it reads it. The count is what the dialogs branch on (Var 0: one member, or more).
 /// </remarks>
 public static class ConditionAnnouncements {
-    /// <summary>The first CONDITION global — <c>#define CONDITION(idx) ((idx) + 7320)</c> (GSTATE.H:84).</summary>
+    /// <summary>The first CONDITION global — <c>#define CONDITION(idx) ((idx) + 7320)</c>.</summary>
     public const int FlagBase = 7320;
 
     /// <summary>The <c>bPartyDirtyFlags</c> bit a caught affliction sets. Bit 0 is a skill improving.</summary>

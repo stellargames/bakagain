@@ -22,7 +22,7 @@ public static class DecoySummon {
     /// <summary>The spell the decoy's effect slot is stamped with.</summary>
     /// <remarks>
     /// <b>The routine writes a literal 1 into the slot's type field, and that field holds a spell
-    /// id</b> — <c>cspell_status_effect_add</c> puts spell numbers there, 0xd for Grief of a
+    /// id</b> — <c>ApplySpellToActor</c> puts spell numbers there, 0xd for Grief of a
     /// Thousand Nights among them. So the 1 IS Dannon's Delusions rather than an effect-kind that
     /// happens to be 1; worth stating, because the two readings are indistinguishable at the call
     /// site and only one of them is right.
@@ -97,7 +97,7 @@ public static class DecoySummon {
     /// from the caster to the chosen tile, with the caster's own creature type as the projectile —
     /// so the illusion visibly travels there. A port that makes it appear instantly loses the tell
     /// that says which caster it came from.
-    /// <para><b>Deliberately callerless.</b> Presentation not ported: CombatRuntime.SummonDecoy places the decoy at once (cspell_summon_actor flies it in with world_rndr_ranged_attack_anim). WorldRuntime's ProjectileFlight is where a flight would go.</para>
+    /// <para><b>Deliberately callerless.</b> Presentation not ported: CombatRuntime.SummonDecoy places the decoy at once (combat_summon_decoy flies it in with Combat_AnimateProjectileToTarget). WorldRuntime's ProjectileFlight is where a flight would go.</para>
     /// </remarks>
     public static bool ArrivesOnAProjectile => true;
 

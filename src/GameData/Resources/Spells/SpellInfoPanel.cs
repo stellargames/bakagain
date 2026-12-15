@@ -92,7 +92,7 @@ public static class SpellInfoPanel {
     /// The nine spells whose panel also shows the caster's health and stamina.
     /// </summary>
     /// <remarks>
-    /// A jump table in the original (CSPELL.C:1964), and it is not arbitrary: <b>these are exactly
+    /// A jump table in the original (UI_show_spell_info @0x6950f), and it is not arbitrary: <b>these are exactly
     /// the nine field spells</b> — the same set as <see cref="FieldSpells.All"/>, in a different
     /// order. That explains the rule rather than merely listing it. A field cast is the one the
     /// player makes at leisure with nothing else on screen showing the pool; in a fight the combat

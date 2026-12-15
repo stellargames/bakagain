@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 /// <summary>
 /// Where the camera looks while a backdrop dialog is up — <c>ExecuteDialog</c>'s
-/// <see cref="DialogEntryFlags.IsolatePalette"/> arm (IDA 0x49a10-0x49a98).
+/// <see cref="DialogEntryFlags.IsolatePalette"/> arm (@0x49a10-0x49a98).
 /// </summary>
 /// <remarks>
 /// <b>Only the YAW is special.</b> The original writes the height as

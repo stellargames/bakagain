@@ -7,7 +7,7 @@ using GameData.Resources.Monster;
 using Xunit;
 
 /// <summary>
-/// Rolling a creature's live stats from MONSTXX.DAT — <c>monstat_roll_stats_from_file</c>.
+/// Rolling a creature's live stats from MONSTXX.DAT — <c>resource_load_monstXX_dat</c>.
 /// </summary>
 /// <remarks>
 /// <b>The piece a summon was missing.</b> <c>EnterRoster</c> reads an enemy's stats off its save

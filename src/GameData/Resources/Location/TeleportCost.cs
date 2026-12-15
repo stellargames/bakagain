@@ -2,7 +2,7 @@ namespace GameData.Resources.Location;
 
 /// <summary>
 /// What a temple charges to send the party somewhere — the quote shown as you hover a destination
-/// on the rift map (<c>MODALSCR.C</c>:236-242, the panel <c>drawTeleportMenu</c> @0x4ede0 draws).
+/// on the rift map (the original's UI_teleportation @0x4ee7e, the panel <c>drawTeleportMenu</c> @0x4ede0 draws).
 /// </summary>
 public static class TeleportCost {
     /// <summary>

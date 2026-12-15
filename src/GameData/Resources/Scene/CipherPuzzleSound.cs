@@ -41,7 +41,7 @@ public static class CipherPuzzleSound {
     /// Ticks the screen holds after the second bolt, before the closing line.
     /// </summary>
     /// <remarks>
-    /// <b>CIPHER.C:200-205 waits 200 ticks between the last blit and
+    /// <b>the original's UI_RunCipherPuzzle @0x78c60 waits 200 ticks between the last blit and
     /// <see cref="CipherPuzzleLayout.SolvedDialog"/>.</b> It is the longest of the three, and it is
     /// what lets the player see both latches open before anyone speaks — running the line straight
     /// off the second bolt puts narration over a lock that is still visibly moving.
@@ -50,7 +50,7 @@ public static class CipherPuzzleSound {
 
     /// <summary>That hold, in seconds.</summary>
     /// <remarks>These waits are <c>g_nFrameTickCountdown</c>, which the IRQ0 handler itself decrements
-    /// (TIMER.ASM:294), so they count interrupts at <see cref="GameTick.Irq0Hz"/>, not the 4x slower
+    /// (int8timerInterrupt @0x198e2), so they count interrupts at <see cref="GameTick.Irq0Hz"/>, not the 4x slower
     /// animation tick. On that slower clock the chest took 6.9 s to open instead of 1.7 s (TASK-1300).</remarks>
     public static double AfterBoltsSeconds => AfterBoltsDelayTicks / GameTick.Irq0Hz;
 

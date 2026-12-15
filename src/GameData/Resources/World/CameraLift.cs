@@ -5,8 +5,8 @@ using System.Collections.Generic;
 
 /// <summary>
 /// The camera's rise and fall when the Wooden Chest is opened —
-/// <c>itemuse_cam_vert_raise_anim(amplitude_z, apex_hold_frames)</c> (ITEMUSE.C), called with
-/// (0x1194, 0x23) when the inventory closes on result 0x66 (CMBINV.C:463-466).
+/// <c>itemUse_cameraRaiseAnim(amplitude_z, apex_hold_frames)</c>, called with
+/// (0x1194, 0x23) when the inventory closes on result 0x66 (inventoryScreen_run @0x546f3).
 /// </summary>
 /// <remarks>
 /// One height per drawn frame, in world units above where the camera started:

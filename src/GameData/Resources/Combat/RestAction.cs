@@ -3,8 +3,8 @@ namespace GameData.Resources.Combat;
 using System;
 
 /// <summary>
-/// The combat HUD's REST button (action id 19) — <c>combatenc_actor_enter_defense</c>
-/// (canassa CBENC.C:796), whose name is the misleading one.
+/// The combat HUD's REST button (action id 19) — <c>combatenc_enter_defend_stance</c>
+/// (combatenc_enter_defend_stance @0x64216), whose name is the misleading one.
 ///
 /// <para><b>Resting is not a stance at all: it heals.</b> The game's own describe record for id 19
 /// (DDX 263) says "causes the current character to rest for one round". Defending is a DIFFERENT
@@ -27,7 +27,7 @@ public static class RestAction {
     public const int HealDivisor = 30;
 
     /// <summary>
-    /// The ceiling the recovery may reach, as a percentage — <c>stat_combatant_modify</c>'s fourth
+    /// The ceiling the recovery may reach, as a percentage — <c>ChangeAttributeValue</c>'s fourth
     /// argument, 0x50.
     /// </summary>
     /// <remarks>
@@ -40,7 +40,7 @@ public static class RestAction {
     /// <summary>Help text shown when the button is right-clicked instead of pressed.</summary>
     /// <remarks>
     /// Every combat button has a preview branch that plays a dialog and returns without acting
-    /// (COMBAT.C ~2010). Defend's is 0x107; Shoot's is 0x108.
+    /// (combat_arena_show_message_by_id @0x61f79). Defend's is 0x107; Shoot's is 0x108.
     /// </remarks>
     public const int HelpDialog = 0x107;
 
@@ -48,7 +48,7 @@ public static class RestAction {
     /// The attribute the recovery is applied to.
     /// </summary>
     /// <remarks>
-    /// <c>stat_combatant_modify(actor, 0x10, ...)</c> — attribute 16, the combined health/stamina
+    /// <c>ChangeAttributeValue(actor, 0x10, ...)</c> — attribute 16, the combined health/stamina
     /// entry rather than either one alone.
     ///
     /// <para><b>Deliberately callerless.</b> CombatRuntime applies the heal to that combined pool through
@@ -69,8 +69,8 @@ public static class RestAction {
     /// than an ailment. So resting restores nothing to a character who is sick, plagued, poisoned,
     /// drunk, starving or near death, while a character being healed still recovers.
     ///
-    /// <para><b>How the table was identified (2026-08-22).</b> canassa reads
-    /// <c>(char *)g_gameState.aSkillTrainRate + N + charSlot * 7</c> for N in 5, 6, 7, 8, 10, 11 —
+    /// <para><b>How the table was identified (2026-08-22).</b> The original reads
+    /// <c>skill-train-rate base + N + charSlot * 7</c> for N in 5, 6, 7, 8, 10, 11 —
     /// which cannot be that field, since <c>aSkillTrainRate</c> is an array of SHORTS and a stride of
     /// 7 does not align with it. The struct has exactly one per-character row of seven bytes right
     /// after it, <c>abActorStatusRanks[..][7]</c>, so the decompiler attributed a base+displacement

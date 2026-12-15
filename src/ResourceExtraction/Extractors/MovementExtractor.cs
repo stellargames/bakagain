@@ -6,7 +6,7 @@ using System.IO;
 /// <summary>
 /// Parses MOVEMENT.DAT — three arrays of three little-endian u16 (one entry per
 /// movement/turn speed preset). See <see cref="MovementData"/> for the full
-/// semantics and the IDA references (Load_movement.dat @ ovr184:0x71790).
+/// semantics and the references into the original (Load_movement.dat @ ovr184:0x71790).
 ///
 /// The "turn size 2" array is the per-step game-time advance; the original loader
 /// scales it by 30 (into 2-second clock ticks) before use, so this extractor

@@ -1,7 +1,7 @@
 namespace GameData.Resources.Spells;
 
 /// <summary>
-/// Applying a spell's magnitude once it has been computed — the calculation switch of IDA
+/// Applying a spell's magnitude once it has been computed — the calculation switch of the original's
 /// <c>Cast_Spell</c> (ovr173, around 0x686a7), plus the delivery animations that precede it.
 /// </summary>
 public static class SpellEffectApplication {
@@ -132,7 +132,7 @@ public static class SpellEffectApplication {
     /// Whether this delivery category swings rather than casting at range.
     /// </summary>
     /// <remarks>
-    /// <b>The swing is the switch's DEFAULT arm, not two enumerated cases.</b> CSPELL.C reads
+    /// <b>The swing is the switch's DEFAULT arm, not two enumerated cases.</b> the original game reads
     /// <c>case 1: case 4: default:</c> falling into one body, so 1 and 4 are merely the two the
     /// original bothered to name — the grid kinds 5 and 6, the field-only -1 and anything else all
     /// swing as well. Written as <c>== 1 || == 4</c> this answered <b>false</b> for 5 and 6, which
@@ -154,7 +154,7 @@ public static class SpellEffectApplication {
     /// Whether the caster is paid casting skill for this delivery category.
     /// </summary>
     /// <remarks>
-    /// Only the wind-up categories reach the award pair (CSPELL.C:1305) — see
+    /// Only the wind-up categories reach the award pair (Cast_Spell @0x6850c) — see
     /// <c>CombatAdvancement.OnSpellCast</c>. The swing arm is also the switch's <c>default</c>, so
     /// any kind outside {0, 2, 3, 7, 8} — the grid kinds 5/6 and the field-only -1 included — teaches
     /// the caster nothing.

@@ -8,7 +8,7 @@ using Xunit;
 /// The view zoom is a per-ZONE field, and the dungeons do not share the overworld's — TASK-441.
 /// </summary>
 /// <remarks>
-/// <c>zone_load</c> (canassa <c>SRC/R3D/SCENE/ZONE.C:67-89</c>) re-reads it out of
+/// <c>resource_loadZoneDataFiles</c> (@0x7313b) re-reads it out of
 /// <c>Z##DEF.DAT</c> on every zone change, into the first two bytes of <c>g_world_widget</c>. The
 /// port read START.DAT's shift everywhere, so Mac Mordain Cadal
 /// rendered at twice the original's scale — measured from the same save on both sides, the corridor

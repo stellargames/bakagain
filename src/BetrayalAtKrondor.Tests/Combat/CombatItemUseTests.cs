@@ -11,12 +11,12 @@ using Xunit;
 /// <remarks>
 /// <b>Found while chasing TASK-109's "the storm amplifier has no source on our side yet".</b> It has
 /// one, and it is not weather: <c>g_bStormAmplify</c> is set by <c>case 0x0d</c>, which is object 13,
-/// the <b>Infinity Pool</b>. canassa's name for the flag describes something the routine does not do.
+/// the <b>Infinity Pool</b>. the old name for the flag describes something the routine does not do.
 /// </remarks>
 public class CombatItemUseTests {
     [Fact]
     public void TheCommandIdIsTheOBJECTId_notAMenuAction() {
-        // The shared tail consumes itemtbl_inv_consume_one_by_kind(inv, command_id) — the switch
+        // The shared tail consumes inventory_consumeOneOfKind(inv, command_id) — the switch
         // value itself. So these ten arms are object ids, and a table keyed by anything else would
         // consume the wrong item.
         Assert.Equal(10, CombatItemUse.All.Count);
@@ -35,7 +35,7 @@ public class CombatItemUseTests {
         Assert.Equal(CombatItemUse.Effect.AmplifiedCast, pool.Effect);
         Assert.Equal(CombatItemUse.Targeting.None, pool.Targeting);
 
-        // Same shift, same rounding: intensity += intensity >> 1 in cspell_resolve_cast.
+        // Same shift, same rounding: intensity += intensity >> 1 in Cast_Spell.
         Assert.Equal(15, SpellCostModifiers.Effective(10, surcharged: true, targetIsWeak: false));
         Assert.Equal(10, SpellCostModifiers.Effective(10, surcharged: false, targetIsWeak: false));
     }
@@ -72,7 +72,7 @@ public class CombatItemUseTests {
     public void TheDoorIsTheINVENTORYScreen_notAHUDButton() {
         // *** The wiring fact worth having before anyone builds the entry point. ***
         // combat_arena_suspend_char_screen is the ONLY caller, and it passes
-        // cmbinv_inventory_screen_run's return value straight in. So the command that opens this is
+        // inventoryScreen_run's return value straight in. So the command that opens this is
         // CharacterScreen; there is no Use command in the combat menu at all.
         Assert.True(CombatItemUse.EnteredFromTheInventoryScreen);
         Assert.Equal(CombatCommands.Command.CharacterScreen,
@@ -82,7 +82,7 @@ public class CombatItemUseTests {
 
     [Fact]
     public void NoItemUsedMatchesNoArm() {
-        // The shift-key branch never assigns the command id in the reconstruction. Whatever we pass
+        // The shift-key branch never assigns the command id in the original. Whatever we pass
         // for "the screen closed without using anything" must match nothing — asserted rather than
         // assumed, because 0 being unused is a property of the table.
         Assert.Null(CombatItemUse.For(CombatItemUse.NoItemUsed));
@@ -109,7 +109,7 @@ public class CombatItemUseTests {
 
     [Fact]
     public void TWOItemsNeedTheTargetADJACENT_andTheRestDoNot() {
-        // combat_arena_pick_target_actor's argument adds combatgrid_actors_ortho_adj. Getting it
+        // combatTargetingLoop's argument adds combatGrid_orthogonallyAdjacent. Getting it
         // backwards makes a thrown Powder Bag reach across the arena.
         int[] adjacent = CombatItemUse.All
             .Where(u => u.Targeting == CombatItemUse.Targeting.AdjacentEnemy)

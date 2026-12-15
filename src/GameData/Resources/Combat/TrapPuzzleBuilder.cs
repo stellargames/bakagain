@@ -89,7 +89,7 @@ public sealed class TrapPuzzle {
     /// Shoves whatever stands on a tile one step along <paramref name="dx"/>,<paramref name="dy"/>.
     /// </summary>
     /// <remarks>
-    /// Ported from <c>combatgrid_place_actor_on_tile</c>. The source tile is cleared to open ground
+    /// Ported from <c>PushTrapElement</c>. The source tile is cleared to open ground
     /// whatever happens, and then:
     /// <list type="bullet">
     ///   <item>onto ordinary ground — the element moves and the tile becomes pushable in its turn;</item>
@@ -102,7 +102,7 @@ public sealed class TrapPuzzle {
     /// element, which is what leaves the ground armed.</para>
     /// <para>The caller runs the consequences of <see cref="PushResult.CrystalFired"/>: the run
     /// lights up for the short cine, then the tile fx plays. <c>firedRun</c> is that run, traced
-    /// with the diamond still on the cell it landed on (CMBTGRID.C:878-880), because the trace
+    /// with the diamond still on the cell it landed on (PushTrapElement @0x2ebd5), because the trace
     /// starts at the first trap element along it. Empty for any other result.</para>
     /// </remarks>
     public PushResult TryPush(int fromX, int fromY, int dx, int dy) => TryPush(fromX, fromY, dx, dy, out _);
@@ -192,7 +192,7 @@ public sealed class TrapPuzzle {
     /// <para><b>The walk stops ON the blocker, and the blocker is what gets tested.</b> The
     /// original's loop increments inside its own condition
     /// (<c>while ((tile_x += dx, ..., coord_valid(...)) &amp;&amp; find_cmbt_at_tile(...) == 0)</c>,
-    /// canassa <c>CMBTGRID.C:1066</c>), so on exit the cursor sits on the occupied — or
+    /// The original's <c>crystalChain_collapseRun</c> @0x2f142), so on exit the cursor sits on the occupied — or
     /// off-grid — cell, and it is <i>that</i> element the isolation probe then kills. It also never
     /// erases the ORIGIN: the first thing the loop does is step off it.
     ///
@@ -380,7 +380,7 @@ public sealed class TrapPuzzle {
     public const int FiredSoundId = 0x1d;
 
     /// <summary>The fired diamond's spark burst: <c>g_nVfxParticleColor = 0x6f</c>, then
-    /// <c>worldfx_combat_damage_ptcl_burst(.., 0x19)</c> (CMBTGRID.C:811-814).</summary>
+    /// <c>playParticleBurstAtActor(.., 0x19)</c> (combatGrid_playTileFx @0x2e9e3).</summary>
     public const int FiredBurstColour = 0x6f;
 
     /// <inheritdoc cref="FiredBurstColour"/>
@@ -400,8 +400,8 @@ public sealed class TrapPuzzle {
 /// <summary>
 /// Lays a <c>TRAPS.DAT</c> encounter out on the combat grid.
 ///
-/// <para>Ported from <c>combatgrid_load_traps_dat</c> and the surrounding
-/// <c>combatgrid_load_and_init</c> (<c>SRC/COMBAT/GRID/CMBTGRID.C</c>). The grid is the same 8×13
+/// <para>Ported from <c>Load_traps.dat</c> and the surrounding
+/// <c>Load_grid</c>. The grid is the same 8×13
 /// buffer combat uses — the corners and, underground, the back rows are walled off first, exactly as
 /// for a fight — and the puzzle is written on top of it.</para>
 ///

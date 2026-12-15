@@ -7,8 +7,8 @@ using Xunit;
 /// Where the camera looks while a backdrop dialog is up (TASK-223).
 /// </summary>
 /// <remarks>
-/// The numbers are read from <c>ExecuteDialog</c>'s backdrop arm (IDA 0x49a10-0x49a98), not from
-/// canassa: an XOR that a port naturally writes as an addition, and two slot offsets that are easy
+/// The numbers are read from <c>ExecuteDialog</c>'s backdrop arm (@0x49a10-0x49a98), not from
+/// the original: an XOR that a port naturally writes as an addition, and two slot offsets that are easy
 /// to apply to the wrong member.
 /// </remarks>
 public class DialogBackdropCameraTests {

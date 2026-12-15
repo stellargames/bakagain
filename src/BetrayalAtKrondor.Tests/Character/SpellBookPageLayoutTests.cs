@@ -4,7 +4,7 @@ using GameData.Resources.Spells;
 using Xunit;
 
 /// <summary>
-/// The spellbook page's geometry (<c>charscreen_draw_spell_book_actor</c>). Canonical 1600x1200.
+/// The spellbook page's geometry (<c>charScreen_drawSpellBookForActor</c>). Canonical 1600x1200.
 /// </summary>
 public class SpellBookPageLayoutTests {
     [Fact]

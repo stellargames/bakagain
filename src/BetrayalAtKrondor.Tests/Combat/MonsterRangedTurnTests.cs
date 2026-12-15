@@ -4,7 +4,7 @@ using GameData.Resources.Combat;
 using Xunit;
 
 /// <summary>
-/// The spit/breathe/hurl turn — <c>combataiact_ranged_attack_turn</c> (CBTAIACT.C:85).
+/// The spit/breathe/hurl turn — <c>monster_heavyOrLightRangedShot</c> (@0x6a899).
 /// </summary>
 /// <remarks>
 /// <b>Written against a second model of this routine.</b> MonsterRangedTurn and

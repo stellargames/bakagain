@@ -21,7 +21,7 @@ public class EncounterFoughtTimesTests {
 
     [Fact]
     public void TheSixteenBitShiftTurnsLongAbsencesIntoADrainAndBack() {
-        // CBENC.C:82 shifts a 16-bit int before widening it.
+        // The original's combatenc_load_encounter_actors @0x6306d shifts a 16-bit int before widening it.
         Assert.Equal(127L << 8, EncounterFoughtTimes.RecoveryDelta(1 + 127 * 0x708, 1));
         Assert.Equal(-32768L, EncounterFoughtTimes.RecoveryDelta(1 + 128 * 0x708, 1));
         Assert.Equal(-14336L, EncounterFoughtTimes.RecoveryDelta(1 + 200 * 0x708, 1));

@@ -2,7 +2,7 @@ namespace GameData.Resources.Spells;
 
 /// <summary>
 /// Everything a cast does <b>after</b> its magnitude has been computed and its per-spell handler has
-/// run — the shared tail of IDA <c>Cast_Spell</c> (ovr173, 0x68774 to 0x68b6b).
+/// run — the shared tail of the original's <c>Cast_Spell</c> (ovr173, 0x68774 to 0x68b6b).
 ///
 /// <para>The tail is where a spell finally becomes damage, healing or nothing at all, and it is not
 /// a formality: two spells discard the number the calculation just produced, one substitutes a
@@ -69,8 +69,8 @@ public static class SpellCastTail {
     /// compares the spell number against Skyfire and, when <c>IsUsingMetal</c> is false, jumps to
     /// the default exit with <c>di</c> still zero. It <i>returns a number</i>; it cannot end
     /// anything.</item>
-    /// <item><c>cspell_resolve_cast</c> (CSPELL.C:1258-1540) has <b>no early return</b> between the
-    /// magnitude computation at :1334 and the caster's charge at :1520/:1536, so the cast reaches
+    /// <item><c>Cast_Spell</c> (@0x6850c) has <b>no early return</b> between the
+    /// magnitude computation and the caster's charge, so the cast reaches
     /// the charge like any other.</item>
     /// </list>
     ///
@@ -79,7 +79,7 @@ public static class SpellCastTail {
     /// still says "EndsTheCast" and is wrong</b> — kept only because renaming a public member is a
     /// wider change than this correction; treat the summary above as the contract.</para>
     ///
-    /// <para>Worth noting the IDA comment on that arm records its own earlier correction — it had
+    /// <para>Worth noting the earlier note on that arm records its own earlier correction — it had
     /// the Skyfire test backwards until 2026-08-13. This part of the switch has now misled two
     /// separate readings.</para>
     /// <para><b>Deliberately callerless.</b> A restatement: SpellEffectMagnitude already yields zero for Skyfire against no metal.</para>
@@ -227,7 +227,7 @@ public static class SpellCastTail {
     /// The animation routine takes an out-parameter, and the whole six-spell lookup is skipped when
     /// it comes back zero. So Final Rest does not kill and Flamecast does not fire unless the
     /// animation says so — the visual is a gate on the mechanic, not a decoration over it.
-    /// <para><b>Deliberately callerless.</b> A shape difference: the port runs no cspell_invoke_effect, so there is no animation result to gate the hooks on (see DealsDamage).</para>
+    /// <para><b>Deliberately callerless.</b> A shape difference: the port runs no Spell_RunAnimationEffect, so there is no animation result to gate the hooks on (see DealsDamage).</para>
     /// </remarks>
     public static bool HooksRequireAnimationResult => true;
 
@@ -277,7 +277,7 @@ public static class SpellCastTail {
     /// <para><b>TWO OF THE THREE CLAUSES ARE STRUCTURAL HERE (audited 2026-09-13).</b> The
     /// resistance gate is <c>CombatRuntime.TargetResists</c>, checked before the damage arms, and the
     /// magnitude gate is <see cref="SpellEffectMagnitude"/> answering zero. The ANIMATION clause has
-    /// no counterpart, because we do not run the original's <c>cspell_invoke_effect</c> and so have
+    /// no counterpart, because we do not run the original's <c>Spell_RunAnimationEffect</c> and so have
     /// no out-parameter to report — that is a difference in shape rather than a missing rule, and
     /// wiring this predicate would need an animation seam that does not exist.</para>
     /// <para><b>Deliberately callerless.</b> Structural: TargetResists and SpellEffectMagnitude cover two clauses; the animation clause has no counterpart in the port.</para>

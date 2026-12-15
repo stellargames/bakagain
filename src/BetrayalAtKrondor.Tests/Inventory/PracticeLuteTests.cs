@@ -10,7 +10,7 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// Playing the practice lute — <c>ITEMUSE.C</c>'s <c>case 0x51</c>, the item-81 arm of the
+/// Playing the practice lute — the original game's <c>case 0x51</c>, the item-81 arm of the
 /// category-25 switch.
 /// </summary>
 /// <remarks>

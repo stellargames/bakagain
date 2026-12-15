@@ -55,7 +55,7 @@ public static class SpellCastSound {
     /// these. Neither set is a judgement call about what a spell "is".
     ///
     /// <para>The first seven are dedicated routines <c>Cast_Spell</c> calls; the last four are
-    /// pushed inline by its own switch, whose case labels are true spell numbers (IDA reports
+    /// pushed inline by its own switch, whose case labels are true spell numbers (the disassembly reports
     /// lowcase 3 against the <c>mov bx,[bp+SpellNumber]</c> at 0x68798).</para>
     ///
     /// <para><b>Flamecast is deliberately absent.</b> <c>Cast_Flamecast</c> @0x2fb80 has one caller
@@ -78,12 +78,12 @@ public static class SpellCastSound {
         { SpellIds.GriefOfAThousandNights, 77 },                       // case 13, sound_sparkly
         { SpellIds.UnfortunateFlux, 77 },                              // case 20, sound_sparkly
         { SpellIds.SkinOfTheDragon, FieldSpells.CreationSound },       // case 23
-        { SpellIds.HochosHaven, FieldSpells.CreationSound },           // case 6 (CSPELL.C:1403)
+        { SpellIds.HochosHaven, FieldSpells.CreationSound },           // case 6 (Cast_Spell @0x6850c)
     };
 
     /// <summary>
-    /// The Fetters of Rime's cue — <c>audio_play(0x4d)</c>, played in the post-animation switch on
-    /// a hit (CSPELL.C:1483), not with the other per-spell cues.
+    /// The Fetters of Rime's cue — <c>audio_PlaySound(0x4d)</c>, played in the post-animation switch on
+    /// a hit (Cast_Spell @0x6850c), not with the other per-spell cues.
     /// </summary>
     public const int FettersCue = 0x4d;
 
@@ -147,7 +147,7 @@ public static class SpellCastSound {
     //
     // *** THESE ARE NOT ALTERNATIVES TO ForCast, THEY ARE A DIFFERENT PATH. *** ForCast keys on the
     // SPELL and is what the field caster plays. Everything below keys on the spell KIND and is what
-    // cspell_resolve_cast plays inside a fight. A spell cast in the field and the same spell cast in
+    // Cast_Spell plays inside a fight. A spell cast in the field and the same spell cast in
     // combat do not make the same noise, and neither table is a fallback for the other.
 
     /// <summary>The cue a ranged-kind cast makes as the caster winds up.</summary>
@@ -179,7 +179,7 @@ public static class SpellCastSound {
     private static readonly int[] SilentKinds = { 5, 6 };
 
     /// <summary>
-    /// The cue a cast makes in COMBAT, by spell kind — <c>cspell_resolve_cast</c> (CSPELL.C:1303).
+    /// The cue a cast makes in COMBAT, by spell kind — <c>Cast_Spell</c> (@0x6850c).
     /// </summary>
     /// <param name="spellKind">The spell record's kind.</param>
     /// <param name="costWasNegated">Whether the cost arrived negative, i.e. this is a heal.</param>

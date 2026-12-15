@@ -46,7 +46,7 @@ public class CombatEffectSpriteTests {
         Assert.Equal(ids.Length, new System.Collections.Generic.HashSet<int>(ids).Count);
     }
 
-    /// <summary>combataiturn_ranged_attack (CBTAITRN.C:121-139): the rock for kind 8, creature 0x1a's sling,
+    /// <summary>resolveRangedAttack (@0x66114): the rock for kind 8, creature 0x1a's sling,
     /// else the arrow. The port flew the rock for every quarrel (TASK-1008).</summary>
     [Theory]
     [InlineData(0, 0, CombatEffectSprite.Arrow)]
@@ -58,7 +58,7 @@ public class CombatEffectSpriteTests {
         Assert.Equal(expected, CombatEffectSprite.ForShot(quarrelKind, creatureType));
     }
 
-    /// <summary>world_render_combat_grid_sprite (WORLDHIT.C:743-760): `ashadow` under the arrow, `flat`
+    /// <summary>worldRender_combatGridSprite (@0x2271e): `ashadow` under the arrow, `flat`
     /// under any other flying shape, nothing under the growing shape 4.</summary>
     [Theory]
     [InlineData(CombatEffectSprite.Arrow, CombatEffectSprite.ArrowShadow)]

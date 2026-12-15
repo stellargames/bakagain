@@ -37,8 +37,8 @@ public class FontResource : IResource {
     public double PixelHeight { get; set; } = 1;
 
     /// <summary>The font's nominal glyph width in its own pixels: the header's width byte, which the
-    /// original reads into <c>pFont_glyph_width_bits</c> (FONTLOAD.C:38) and uses to size fixed cells such
-    /// as the wordlock wheels (CIPHER.C:260). 0 when a font does not state one; glyph advances still
+    /// original reads into <c>pFont_glyph_width_bits</c> (ResourceLoadFont @0x1b264) and uses to size fixed cells such
+    /// as the wordlock wheels (menu_sub_79269 @0x79269). 0 when a font does not state one; glyph advances still
     /// come from each glyph's own <see cref="FontGlyph.Width"/>.</summary>
     public int NominalWidth { get; set; }
 

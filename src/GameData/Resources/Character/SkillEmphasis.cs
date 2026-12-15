@@ -4,7 +4,7 @@ using System;
 
 /// <summary>
 /// Marking a rating for study — the character sheet's per-skill emphasis, and what the mark on its
-/// bar means. Read from <c>charscreen_info_loop</c> @0x58378 (ovr160).
+/// bar means. Read from <c>charScreen_runInfoLoop</c> @0x58378 (ovr160).
 /// </summary>
 /// <remarks>
 /// <b>The mark at the end of a bar is not decoration.</b> The end marker
@@ -89,7 +89,7 @@ public static class SkillEmphasis {
     /// <param name="flagValue">Reads a global flag by key — the session's own lookup.</param>
     /// <remarks>
     /// <b>Sixteen, against a stride of seventeen.</b> <c>charscreen_recalc_train_rates</c>
-    /// (CHARSCRN.C:373) counts <c>i &lt; 0x10</c> while indexing <c>memberIdx * 0x11 + i</c>, so the
+    /// (charScreen_recalcStudyBonusPer52 @0x5868d) counts <c>i &lt; 0x10</c> while indexing <c>memberIdx * 0x11 + i</c>, so the
     /// seventeenth slot — the Health/Stamina combo pseudo-attribute — is addressable but never
     /// counted. Counting it would dilute every rate by one whenever it happened to be set.
     /// </remarks>
@@ -114,7 +114,7 @@ public static class SkillEmphasis {
     /// </summary>
     /// <remarks>
     /// <c>g_gameState.aSkillTrainRate[memberIdx] = count != 0 ? 0x1a / count : 0</c>
-    /// (CHARSCRN.C:379), integer division. It is the numerator of
+    /// (charScreen_recalcStudyBonusPer52 @0x5868d), integer division. It is the numerator of
     /// <see cref="StatEngine.Modify"/>'s <c>studyBonusPer52</c>, whose denominator is 52 — so one
     /// marked rating is <b>+50%</b>, two are +25%, three +15%, and thirteen or more round down to
     /// +4% or +2%. The walkthrough's "if it is the ONLY skill selected it will rise 50% faster" is
@@ -138,16 +138,16 @@ public static class SkillEmphasis {
     /// <param name="actorNumber">The actor, for both the count and the per-rating test.</param>
     /// <param name="attribute">Which rating is changing.</param>
     /// <param name="isPartyMember">
-    /// False for anyone who is not in the party. <c>STAT.C:271</c> gates the whole bonus on
+    /// False for anyone who is not in the party. The original's <c>ChangeAttributeValue</c> @0x431fc gates the whole bonus on
     /// <c>actor-&gt;charSlot != 0</c>, so a monster gets none however its flags read.
     /// </param>
     /// <remarks>
     /// <b>The rate is per ACTOR but the test is per RATING.</b> Emphasising Lockpicking does not
-    /// speed up Barding: STAT.C:271 asks for this attribute's own flag before applying the actor's
+    /// speed up Barding: the original's ChangeAttributeValue @0x431fc asks for this attribute's own flag before applying the actor's
     /// rate. Getting that wrong would turn one mark into a blanket bonus on everything.
     ///
     /// <para><b>And it applies to every change MODE, not only skill use.</b> The bonus sits after
-    /// the mode switch and before the <c>frac</c> banking (STAT.C:264-273), so an absolute award to
+    /// the mode switch and before the <c>frac</c> banking (ChangeAttributeValue @0x431fc), so an absolute award to
     /// a marked rating is boosted too.</para>
     /// </remarks>
     public static int BonusFor(Func<int, int>? flagValue, int actorNumber, int attribute,

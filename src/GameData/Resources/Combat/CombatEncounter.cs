@@ -27,8 +27,8 @@ public enum DeathOutcome {
 /// <summary>
 /// The tactical encounter's turn loop: who acts next, when a round ends, and when the fight is over.
 ///
-/// <para>Ported from <c>combat_actor_pick_next</c> (<c>SRC/COMBAT/ACTOR/CACTOR.C</c>) and
-/// <c>combatenc_refresh_actor_flags</c> (<c>SRC/COMBAT/ENC/CBENC.C</c>). This is the skeleton the
+/// <para>Ported from <c>combat_actor_pick_next</c> and
+/// <c>combatenc_begin_round_reset_flags</c>. This is the skeleton the
 /// rest of the combat port hangs off — <see cref="CombatFormulas"/>, <see cref="CombatAi"/>,
 /// <see cref="CombatGrid"/> and <see cref="CombatMovement"/> all exist to be driven from here.</para>
 ///
@@ -48,7 +48,7 @@ public sealed class CombatEncounter {
 
     /// <summary>
     /// Whether an objective keeps the encounter running with no enemies left — the original's
-    /// <c>combatgrid_any_terrain_6()</c>, i.e. a trap puzzle with an exit still to reach.
+    /// <c>CombatGridHasExit()</c>, i.e. a trap puzzle with an exit still to reach.
     /// </summary>
     public bool HasObjective { get; set; }
 
@@ -85,14 +85,14 @@ public sealed class CombatEncounter {
 
     /// <summary>
     /// The party lost with members still alive: a turn advance found nobody on its side who could act
-    /// (COMBAT.C:1434-1460), and the defeat test counts a held member as down (2576-2587). It makes
+    /// (combat_arena_advance_turn? @0x6141c), and the defeat test counts a held member as down. It makes
     /// <see cref="PartyAlive"/> read 0, which every end-of-fight reader takes as the loss.
     /// </summary>
     public bool PartyOutOfAction { get; set; }
 
     private int _deaths;
 
-    /// <summary>Whether any living party member can act, held or not (<c>combatenc_actor_can_act(a, 0)</c>).</summary>
+    /// <summary>Whether any living party member can act, held or not (<c>CanActInCombat(a, 0)</c>).</summary>
     public bool PartyCanAct() {
         foreach (Combatant c in Party) {
             if (c.IsPartyMember && !c.IsDead && c.CanAct(strict: false)) {
@@ -156,8 +156,8 @@ public sealed class CombatEncounter {
     ///
     /// <para>Retreat did not help either: an encounter with a downed member strips the living ones
     /// one at a time and never completes, so the only way out was to restart the game.</para>
-    /// <para><b>Reaching the exit ends it only once no enemy is left alive</b> (COMBAT.C:2268:
-    /// <c>combatgrid_actor_past_terr6_row() &amp;&amp; combatenc_alive_actor_count() == 0</c>). Exit rooms that
+    /// <para><b>Reaching the exit ends it only once no enemy is left alive</b> (combat_arena_turn_actor_inact @0x62636:
+    /// <c>HasAnyoneReachedTheExit() &amp;&amp; combatenc_alive_actor_count() == 0</c>). Exit rooms that
     /// field enemies ended at the row in the port with foes still standing.</para>
     /// </remarks>
     public bool IsOver() =>
@@ -167,9 +167,9 @@ public sealed class CombatEncounter {
     /// Whether a party member, alive or dead, has reached the objective's row.
     /// </summary>
     /// <remarks>
-    /// <b>The dead count.</b> <c>combatgrid_actor_past_terr6_row</c> tests only
-    /// <c>charSlot != 0 &amp;&amp; gridY &gt;= exitRow</c> (CMBTGRID.C:1305-1306), and a fallen member keeps
-    /// both (<c>combat_arena_actor_die</c>, COMBAT.C:213-283). The port skipped the dead until the
+    /// <b>The dead count.</b> <c>HasAnyoneReachedTheExit</c> tests only
+    /// <c>charSlot != 0 &amp;&amp; gridY &gt;= exitRow</c> (HasAnyoneReachedTheExit @0x2f83b), and a fallen member keeps
+    /// both (<c>handleActorDeath</c>, @0x5f5f6). The port skipped the dead until the
     /// 2026-11-19 trap audit, on reasoning with no source line behind it.
     /// </remarks>
     public bool ObjectiveIsMet() {
@@ -187,7 +187,7 @@ public sealed class CombatEncounter {
 
     /// <summary>
     /// Starts a new round: the living become ready, defend orders lapse, and an enemy whose target died
-    /// stops pointing at a corpse (<c>combatenc_refresh_actor_flags</c>; the party keeps its target).
+    /// stops pointing at a corpse (<c>combatenc_begin_round_reset_flags</c>; the party keeps its target).
     /// </summary>
     /// <summary>
     /// The fight's lingering spell effects — the original's <c>p20activeSpellEffects</c>.
@@ -208,7 +208,7 @@ public sealed class CombatEncounter {
             // hand a turn to an actor whose incapacitation is about to lapse and take it away again
             // the same round; ticking here means an effect that expires this round frees the actor
             // for it.
-            // *** AN EXPIRED DECOY LEAVES THE FIELD. *** cspell_actor_tick_status_effects (CSPELL.C:2458)
+            // *** AN EXPIRED DECOY LEAVES THE FIELD. *** tickActorStatusChain (@0x6a261)
             // fires Final Rest on an actor whose Dannon's Delusions slot runs out, clears its tile and
             // removes it with no death animation or corpse. TickActor has reported that verdict all
             // along and nothing acted on it, so a decoy would have stood for the rest of the fight.
@@ -217,9 +217,9 @@ public sealed class CombatEncounter {
                 continue;
             }
             // *** TWO LOOPS, AND ONLY THE PARTY'S SKIPS THE DEAD. *** combat_actor_refresh_all_stats
-            // readies a party-side actor only when it is neither dead nor fled (CACTOR.C:1407-1413);
-            // combatenc_refresh_actor_flags readies every enemy, corpses included (CBENC.C:751). A
-            // death only ORs CAF_DEAD (COMBAT.C:278), so a corpse keeps whatever Ready it had: a dead
+            // readies a party-side actor only when it is neither dead nor fled (combat_actor_refresh_all_stats @0x5e095);
+            // combatenc_begin_round_reset_flags readies every enemy, corpses included (@0x640ff). A
+            // death only ORs CAF_DEAD (handleActorDeath @0x5f5f6), so a corpse keeps whatever Ready it had: a dead
             // enemy reads Ready|Dead in the original too. CanAct excludes the dead either way (TASK-959).
             bool partySide = Party.Contains(c);
             if (!partySide || (c.Flags & (CombatantFlags.Dead | CombatantFlags.Fleeing)) == 0) {
@@ -229,9 +229,9 @@ public sealed class CombatEncounter {
                 // wiped every round and never left the field.
                 c.Flags &= ~CombatantFlags.DefendCommand;
             }
-            // Only the enemy loop drops a dead target (CBENC.C:752-755); a party member keeps
-            // pointing at the corpse it made, faces it after its next turn (COMBAT.C:1436) and reads
-            // as "target dead" to the AI's role 6 (CMBTAI.C:313). TASK-961.
+            // Only the enemy loop drops a dead target (combatenc_begin_round_reset_flags @0x640ff); a party member keeps
+            // pointing at the corpse it made, faces it after its next turn (combat_arena_advance_turn? @0x6141c) and reads
+            // as "target dead" to the AI's role 6 (combat_selectTargetByCriterion @0x64ff6). TASK-961.
             if (!partySide && c.Target != null && c.Target.IsDead) {
                 c.Target = null;
             }
@@ -328,7 +328,7 @@ public sealed class CombatEncounter {
         }
 
         // *** THE CHAIN GOES, NOT JUST THE DERIVED FLAG. *** This line used to clear only
-        // Incapacitated and cite cspell_status_effect_clear_actor without calling anything like it,
+        // Incapacitated and cite removeAllSpellEffectFromActor without calling anything like it,
         // which was harmless while no pool existed. Now that effects are real, leaving the chain
         // attached to a corpse holds its pool slots for the rest of the fight — twenty are shared by
         // everyone on the field — and Incapacitated would be recomputed back on by the next refresh.
@@ -341,13 +341,13 @@ public sealed class CombatEncounter {
         }
         combatant.Flags |= CombatantFlags.Dead;
         // A falling party member becomes the acting actor the defeat line names
-        // (handleActorDeath@0x5f5f6, COMBAT.C:229-235; TASK-1125 #1).
+        // (handleActorDeath@0x5f5f6, @0x5f5f6; TASK-1125 #1).
         if (combatant.IsPartyMember) {
             LastFallenMember = combatant;
         }
-        // The target is left as it stands: combat_arena_actor_die never writes inner->target
-        // (COMBAT.C:212-288). A corpse cannot act on it, and the attacker count skips it on
-        // CAF_DEAD (CMBTAI.C:351-352). TASK-962.
+        // The target is left as it stands: handleActorDeath never writes inner->target
+        //. A corpse cannot act on it, and the attacker count skips it on
+        // CAF_DEAD (combat_selectTargetByCriterion @0x64ff6). TASK-962.
 
         if (grid != null) {
             // Occupancy goes; terrain stays exactly as it was.
@@ -357,7 +357,7 @@ public sealed class CombatEncounter {
         // A quiet removal never reaches the creature-class switch at all — the actor has already
         // left the field — and is persisted as gone.
         if (!playAnimation) {
-            // No death run either (COMBAT.C:220-226): nothing is left for the arena to play, or a
+            // No death run either (handleActorDeath @0x5f5f6): nothing is left for the arena to play, or a
             // fleeing monster reaching the edge would drop dead on screen (forum p123).
             combatant.DeathShown = true;
             return DeathOutcome.RemovedFromField;
@@ -383,17 +383,17 @@ public sealed class CombatEncounter {
     }
 
     /// <summary>The facing the arena gives the party: its back to the camera.</summary>
-    /// <remarks>COMBAT.C:135 passes <c>R3D_DEG(90)</c> = 0x4000, and the animation start divides by
-    /// 0x1000 (CACTOR.C:1861).</remarks>
+    /// <remarks>The original's combat_arena_mode_enter @0x5f2c0 passes <c>R3D_DEG(90)</c> = 0x4000, and the animation start divides by
+    /// 0x1000 (startCreatureBitmapAnimation @0x5ec23).</remarks>
     public const int PartyDeployFacing = 4;
 
     /// <summary>The facing the arena gives every enemy: toward the camera, i.e. toward the party.</summary>
-    /// <remarks>COMBAT.C:144/146 pass 0, for the dead and the living alike.</remarks>
+    /// <remarks>The original's combat_arena_mode_enter @0x5f2c0 pass 0, for the dead and the living alike.</remarks>
     public const int EnemyDeployFacing = 0;
 
     /// <summary>
     /// Face both sides the way the arena lays them out — the loop at the top of the arena
-    /// (canassa COMBAT.C:131-150).
+    /// (combat_arena_mode_enter @0x5f2c0).
     /// </summary>
     public void DeployFacings() {
         foreach (Combatant c in Party) {
@@ -406,13 +406,13 @@ public sealed class CombatEncounter {
 
     /// <summary>
     /// Turn <paramref name="actor"/> toward its target, or toward its nearest living opponent when it
-    /// has none — <c>combatenc_actor_face_target</c> (canassa CBENC.C:993).
+    /// has none — <c>combatenc_face_target_or_nearest</c> (@0x64673).
     /// </summary>
     /// <remarks>
     /// <b>This is what leaves an actor looking where it does between turns.</b> The original runs it
-    /// as every turn ends: <c>combat_arena_advance_turn</c> for the party (COMBAT.C:1436) and after
-    /// the AI acts for a monster (CBENC.C:984, skipped for a fleeing one), and after a player move
-    /// whose target it clears first (COMBAT.C:2333-2335). The target is used as it stands, dead or
+    /// as every turn ends: <c>combat_arena_advance_turn?</c> for the party (@0x6141c) and after
+    /// the AI acts for a monster (combatenc_ai_run_turn @0x645ed, skipped for a fleeing one), and after a player move
+    /// whose target it clears first (combat_arena_resolve_menu_action @0x626ca). The target is used as it stands, dead or
     /// alive, as the original does.
     /// </remarks>
     public void FaceTarget(Combatant actor) {
@@ -423,14 +423,14 @@ public sealed class CombatEncounter {
     }
 
     /// <summary>
-    /// Turn <paramref name="actor"/> toward <paramref name="other"/> — <c>combat_actor_heading_from_to</c>
+    /// Turn <paramref name="actor"/> toward <paramref name="other"/> — <c>calculateDirectionTo</c>
     /// fed to an animation start. A dead actor, a missing other or a shared cell leaves it as it is.
     /// </summary>
     /// <param name="actor">The combatant that turns.</param>
     /// <param name="other">The combatant it turns toward.</param>
     /// <param name="evenOnly">
     /// The animation is played in direction mode 3, which rounds the facing down to an even octant
-    /// (<c>facing - facing % 2</c>, CACTOR.C:1865) — the attack and parry poses.
+    /// (<c>facing - facing % 2</c>, the original's startCreatureBitmapAnimation @0x5ec23) — the attack and parry poses.
     /// </param>
     public static void FaceToward(Combatant? actor, Combatant? other, bool evenOnly = false) {
         if (actor == null || other == null || actor.IsDead) {
@@ -444,7 +444,7 @@ public sealed class CombatEncounter {
     }
 
     /// <summary>
-    /// The first living opponent at the smallest Chebyshev distance — <c>combatenc_find_nearest_actor</c>.
+    /// The first living opponent at the smallest Chebyshev distance — <c>combatenc_find_nearest_living_enemy</c>.
     /// Strictly smaller, so a tie goes to the opponent listed first. The opponents are the other
     /// list, so a party-side decoy looks at the enemies.
     /// </summary>

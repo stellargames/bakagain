@@ -5,7 +5,7 @@ using Xunit;
 
 /// <summary>
 /// Which side of the encounter's box the party finished on — the selector in front of the four
-/// landings (<c>worldmove_aabb_outcode_rotated</c>).
+/// landings (<c>getApproachDirection</c>).
 /// </summary>
 public class EncounterAftermathApproachTests {
     // A box occupying cells x 10..30, y 5..20 of one tile. Deliberately NOT square and NOT centred,

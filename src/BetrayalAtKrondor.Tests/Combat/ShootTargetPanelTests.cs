@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// The SHOOT menu's target panel — <c>combat_arena_draw_tgt_info_panel</c> (COMBAT.C:1152).
+/// The SHOOT menu's target panel — <c>combat_arena_draw_tgt_info_panel</c> (@0x60c23).
 /// </summary>
 public class ShootTargetPanelTests {
     [Fact]

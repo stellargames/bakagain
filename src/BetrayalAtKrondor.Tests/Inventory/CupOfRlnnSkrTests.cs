@@ -10,8 +10,8 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// Drinking from the Cup of Rlnn Skr: <c>ITEMUSE.C</c>'s <c>case 8</c>, the item-8 arm of the
-/// category-25 switch (ITEMUSE.C:460-479).
+/// Drinking from the Cup of Rlnn Skr: the original game's <c>case 8</c>, the item-8 arm of the
+/// category-25 switch (Use_Item @0x58cbd).
 /// </summary>
 /// <remarks>
 /// With Pug in the party, Pug learns one random spell, with a second roll if the first was already

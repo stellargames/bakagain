@@ -5,7 +5,7 @@ using System;
 /// <summary>
 /// A character's known spells, held as the original's three 16-bit words.
 ///
-/// <para>Ported from <c>combat_actor_bitmap_set_bit</c> (<c>SRC/COMBAT/ACTOR/CACTOR.C</c>), which
+/// <para>Ported from <c>LearnSpell</c>, which
 /// addresses them as <c>record + 2 + (spellId / 16) * 2</c> — the same three words
 /// <c>SaveGameActorData</c> reads at offsets 2, 4 and 6, and the same test the spellbook page uses
 /// to decide which entries to print.</para>
@@ -41,7 +41,7 @@ public static class SpellBook {
     /// already learned reports "no effect" and, because the tail only spends the item on a
     /// <i>successful</i> outcome, <b>the scroll is not consumed</b>. Inverting this would quietly
     /// eat scrolls for nothing.
-    /// <para>(canassa calls the local <c>already_set</c>, which reads as the opposite of what it
+    /// <para>(the local was once called <c>already_set</c>, which reads as the opposite of what it
     /// holds — it is set when the bit was <i>not</i> previously present.)</para>
     /// </returns>
     public static bool Learn(ushort[] words, int spellId) {
@@ -78,7 +78,7 @@ public static class SpellBook {
     /// </summary>
     /// <returns>How many spells each of them gained; zero when they already matched.</returns>
     /// <remarks>
-    /// <b>Both sides end up with the same book — it is a merge, not a copy.</b> EVTCOND.C case 16
+    /// <b>Both sides end up with the same book — it is a merge, not a copy.</b> the original game case 16
     /// ORs the two masks word by word and writes the result back to BOTH, so neither magician is
     /// the source and neither loses anything they already knew.
     ///

@@ -6,7 +6,7 @@ namespace BetrayalAtKrondor.Tests.Dialog;
 
 /// <summary>
 /// A speakerless message raised by a world click is centred on the clicked object and kept inside
-/// x 14..306, y 12..111 (VGA; canonical x5/y6): dialog_animate_open, DIALOG.C:731-760 (TASK-1113 row 2).
+/// x 14..306, y 12..111 (VGA; canonical x5/y6): dialog_AnimateGrowFromOrigin, @0x492f4 (TASK-1113 row 2).
 /// </summary>
 public class DialogWorldAnchorTests {
     private static LayoutHint Box(float w, float h) => new() {

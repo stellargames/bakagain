@@ -5,7 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 
 /// <summary>
 /// Putting a defeated encounter's monsters back on their feet —
-/// <c>combatenc_rearm_roster_actors</c> (IDA <c>0x64977</c>).
+/// <c>combatenc_rearm_roster_actors</c> (@0x64977).
 /// </summary>
 /// <remarks>
 /// <b>It is a FULL HEAL, not a re-read of the shipped data.</b> The original does not consult the

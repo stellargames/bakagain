@@ -6,7 +6,7 @@ namespace GameData.Resources.Animation.FrameCommands;
 /// <remarks>
 /// *** <see cref="Width"/> AND <see cref="Height"/> ARE MAXIMUM COORDINATES, NOT EXTENTS. ***
 /// The original writes the four parameters straight into
-/// <c>clip.xmin / clip.ymin / clip.xmax / clip.ymax</c> (canassa SRC/SCRIPT/TTM.C, case 0x4004), and
+/// <c>clip.xmin / clip.ymin / clip.xmax / clip.ymax</c> (the original, case 0x4004), and
 /// the bounds are inclusive. The names are ours and they are wrong; they are kept because the
 /// extracted JSON in <c>generated/TTM/</c> carries them, and renaming would churn every one of
 /// those files for a comment's worth of clarity.

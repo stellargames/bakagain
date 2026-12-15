@@ -3,7 +3,7 @@ using Xunit;
 
 namespace BetrayalAtKrondor.Tests.Data;
 
-// ENCAMP.C:173-195: each frame over a stone, a HELD button latches that stone; the first frame not
+// The original's UI_Encamp @0x703d0: each frame over a stone, a HELD button latches that stone; the first frame not
 // held over the latched stone commits it; a frame off every stone clears the latch.
 public class EncampStoneLatchTests {
     private const int None = EncampData.NoEntry;

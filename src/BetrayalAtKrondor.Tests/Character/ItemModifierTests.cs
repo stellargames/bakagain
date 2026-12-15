@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// Equipment modifiers — <c>stat_actor_recalc_equip_bonuses</c>. The object numbers and amounts
+/// Equipment modifiers — <c>ApplyAllModifiersFromItemsInInventory</c>. The object numbers and amounts
 /// here are the shipped ones from OBJINFO.DAT; only six objects in the game carry a modifier.
 /// </summary>
 public class ItemModifierTests {

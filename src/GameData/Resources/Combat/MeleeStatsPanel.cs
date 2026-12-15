@@ -4,11 +4,11 @@ using System.Collections.Generic;
 using GameData.Resources.Layout;
 
 /// <summary>
-/// The melee attack preview — <c>combat_arena_hud_melee_panel</c> (canassa COMBAT.C:1240).
+/// The melee attack preview — <c>combat_arena_hud_melee_panel</c> (@0x60ec3).
 /// </summary>
 /// <remarks>
 /// <b>It is not the idle HUD and it is not the melee menu's panel.</b> The turn loop draws it under
-/// <c>stateA == 0</c> alone (COMBAT.C:2566), and the loop <i>opens</i> at <c>stateA = 1</c> — 0 is
+/// <c>stateA == 0</c> alone (runCombatEncounter @0x62aaa), and the loop <i>opens</i> at <c>stateA = 1</c> — 0 is
 /// written in exactly one place, the arm where the cursor is over a reachable enemy and a click
 /// would attack it. So this is the melee counterpart of
 /// <see cref="ShootTargetPanel"/>: the numbers for the attack the next click would make, against
@@ -76,7 +76,7 @@ public static class MeleeStatsPanel {
     /// attacker's combined health+stamina above 1 — so the column is absent exactly when the button
     /// would refuse. The heading, both values and the "Right" label all go; the thrust column stays.
     ///
-    /// <para>The gates read <c>stat_actor_get(actor, 0x10, <b>0</b>)</c> here against
+    /// <para>The gates read <c>GetAttributeFromActor(actor, 0x10, <b>0</b>)</c> here against
     /// <c>(actor, 0x10, <b>4</b>)</c> in the click arm. <b>They cannot disagree</b>: mode 4 only
     /// skips the health-ratio scaling, and that ratio is 0 for Health and Stamina
     /// (<c>StatEngine</c>'s <c>HealthRatio</c> table), which is what stat 0x10 sums.</para>

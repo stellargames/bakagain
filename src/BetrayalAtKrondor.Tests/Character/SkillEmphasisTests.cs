@@ -6,7 +6,7 @@ using Xunit;
 
 /// <summary>
 /// Marking a rating for study — the character sheet's per-skill emphasis
-/// (<c>charscreen_info_loop</c> @0x58378).
+/// (<c>charScreen_runInfoLoop</c> @0x58378).
 /// </summary>
 public class SkillEmphasisTests {
     [Fact]
@@ -102,7 +102,7 @@ public class SkillEmphasisTests {
 
     [Fact]
     public void TheRateIsPerActorButTheMarkIsPerRating() {
-        // Emphasising Lockpicking must not speed up Barding: STAT.C:271 asks for THIS rating's own
+        // Emphasising Lockpicking must not speed up Barding: the original's ChangeAttributeValue @0x431fc asks for THIS rating's own
         // flag before applying the actor's rate.
         System.Func<int, int> marks = Marks(2, (int)ActorAttribute.LockPicking);
 
@@ -121,7 +121,7 @@ public class SkillEmphasisTests {
 
     [Fact]
     public void ANonPartyActorGetsNothingHoweverItsFlagsRead() =>
-        // STAT.C:271 gates the whole bonus on charSlot != 0.
+        // The original's ChangeAttributeValue @0x431fc gates the whole bonus on charSlot != 0.
         Assert.Equal(0, SkillEmphasis.BonusFor(Marks(1, (int)ActorAttribute.AccuracyMelee), 1,
             (int)ActorAttribute.AccuracyMelee, isPartyMember: false));
 

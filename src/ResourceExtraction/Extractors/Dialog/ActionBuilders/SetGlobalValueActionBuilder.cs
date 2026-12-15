@@ -10,7 +10,7 @@ internal class SetGlobalValueActionBuilder : IDialogActionBuilder {
     public DialogActionBase Build(BinaryReader resourceReader) {
         ushort key = resourceReader.ReadUInt16();
         // The three bytes the setter applies IN THIS ORDER: byte &= andMask, byte |= orMask,
-        // byte ^= xorMask (DIALOG.C's op-4 handler). They are three separate masks, not a
+        // byte ^= xorMask (the original game's op-4 handler). They are three separate masks, not a
         // "which bits" mask plus its data — see GlobalRef.DecodeEffect.
         byte andMask = resourceReader.ReadByte();
         byte orMask = resourceReader.ReadByte();

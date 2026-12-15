@@ -2,7 +2,7 @@ namespace GameData.Resources.Data;
 
 using GameData.Resources.Location;
 
-// One DEF_ZONE.DAT payload entry. Layout mirrors IDA's `def_zone` struct
+// One DEF_ZONE.DAT payload entry. Layout mirrors the original's `def_zone` struct
 // (size 19). Consumers: zoneTrigger_phase1 @0x74a82 and zoneTrigger_phase2 @0x74af2.
 //
 // *** CROSSING A ZONE BOUNDARY IS CONFIRMED, NOT AUTOMATIC. *** The handler is two
@@ -26,10 +26,10 @@ using GameData.Resources.Location;
 // DialogId1 (2700xxx) and every single DialogId2 is zero.
 //
 public class DefZoneEntry {
-    public ushort Gap0 { get; set; }            // offset 0 — IDA-marked gap, 2 bytes
+    public ushort Gap0 { get; set; }            // offset 0 — a gap in the original, 2 bytes
     public Location Location { get; set; } = new(); // offset 2 — zone+tile+offset+rotation, 7 bytes
     public uint DialogId1 { get; set; }         // offset 9 — THE CONFIRM PROMPT. Zero = never crosses.
     public uint DialogId2 { get; set; }         // offset D — post-confirmation message; zero in all 39 shipped records
-    public byte Gap11 { get; set; }             // offset 11 — IDA-marked gap, 1 byte
-    public byte Field12 { get; set; }           // offset 12 — IDA-named char; usage TBD
+    public byte Gap11 { get; set; }             // offset 11 — a gap in the original, 1 byte
+    public byte Field12 { get; set; }           // offset 12 — an char in the original; usage TBD
 }

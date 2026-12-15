@@ -10,7 +10,7 @@ public class DialogAudioTests {
     [Fact]
     public void IdZeroIsSILENT_onTheBuildWeTarget() {
         // *** THE GUARD IS CD-ONLY, AND IT COVERS 157 SHIPPED INSTANCES. ***
-        // audio_sfx_play_n_times opens `#ifdef V102CD / if (sfx_id < 1) return 0;` — the floppy has
+        // audio_sound_play opens `#ifdef V102CD / if (sfx_id < 1) return 0;` — the floppy has
         // no such test. Id 0 is the most common single value in the shipped PlayAudio actions and
         // there is no sound 0 in the extracted corpus, so playing them would be 157 misses a
         // playthrough.

@@ -5,7 +5,7 @@ using System;
 using Xunit;
 
 /// <summary>
-/// picklock_screen_handle_drop. Two mechanics behind one screen: picks are a deterministic skill
+/// picklock_tryItemOnLock. Two mechanics behind one screen: picks are a deterministic skill
 /// comparison, keys are exact-match with a breakage risk.
 /// </summary>
 public class PicklockAttemptTests {
@@ -75,7 +75,7 @@ public class PicklockAttemptTests {
     // *** THESE TAKE A KEY KIND, NOT A LOCK SCORE. *** They passed raw scores until 2026-09-09,
     // which happened to pass because the rule compared the argument directly — the very bug. A
     // key's kind is objectId - 60 and PicklockAttempt.KeyLockScores turns it into the score it
-    // opens: kind 8 -> 60, kind 9 -> 80, kind 1 -> 50 (g_abInvQuizAnswerTable, PICKLOCK.C:29).
+    // opens: kind 8 -> 60, kind 9 -> 80, kind 1 -> 50 (g_abInvQuizAnswerTable).
 
     [Fact]
     public void AKeyMustMatchExactly() {

@@ -4,7 +4,7 @@ using GameData.Resources.Spells;
 using Xunit;
 
 /// <summary>
-/// The known-spell bitmask (combat_actor_bitmap_set_bit). Three 16-bit words indexed by
+/// The known-spell bitmask (LearnSpell). Three 16-bit words indexed by
 /// <c>spellId / 16</c>, which is the same test the spellbook page uses to decide what to print.
 /// </summary>
 public class SpellBookTests {

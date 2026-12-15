@@ -16,7 +16,7 @@ public enum TempleHealOpening {
 
 /// <summary>
 /// Whether a temple opens its healing screen, and what it says when it does not. Faithful port of
-/// the gate at the top of <c>charscreen_temple_heal_menu</c> @0x5877e (ovr160).
+/// the gate at the top of <c>charScreen_runTempleHealMenu</c> @0x5877e (ovr160).
 /// </summary>
 /// <remarks>
 /// <b>A temple treats afflictions, not injuries.</b> The gate asks two separate questions in order —

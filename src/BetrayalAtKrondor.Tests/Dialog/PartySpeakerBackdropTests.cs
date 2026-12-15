@@ -3,7 +3,7 @@ namespace BetrayalAtKrondor.Tests.Dialog;
 using GameData.Resources.Dialog;
 using Xunit;
 
-/// <summary>DIALOG.C:978-987 — the in-location backdrop under a party speaker (TASK-810).</summary>
+/// <summary>The original's ExecuteDialog @0x494bb — the in-location backdrop under a party speaker (TASK-810).</summary>
 public class PartySpeakerBackdropTests {
     [Theory]
     [InlineData(1, true)]   // Locklear

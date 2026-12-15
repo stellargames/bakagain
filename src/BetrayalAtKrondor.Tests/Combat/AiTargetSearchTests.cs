@@ -14,7 +14,7 @@ using Xunit;
 public class AiTargetSearchTests {
     [Fact]
     public void EachFAMILYSearchesItsOwnDistance() {
-        // The three families named in IDA. The "anyone" fallback is NOT shared: the ranged family
+        // The three families named in the original. The "anyone" fallback is NOT shared: the ranged family
         // halves its reach for mode 0 and the melee default path does not.
         Assert.Equal(100, CombatAi.SearchRadiusFor(AiAction.MeleeOrMove, TargetRole.Spellcaster));
         Assert.Equal(10, CombatAi.SearchRadiusFor(AiAction.Shoot, TargetRole.Spellcaster));
@@ -24,14 +24,14 @@ public class AiTargetSearchTests {
         // The resolver's only call site passes Anyone, so melee always searched six cells; the
         // shipped arena stands the two sides EIGHT apart, so both sides decided MeleeOrMove and
         // found no target. Auto-resolve ran 512 party turns without a step being taken.
-        // combataipath_follow_tgt_check(actor, 100, 0) — CMBTAI.C:518 — is mode 0 at ONE HUNDRED,
+        // monster_meleeEngageOrApproachTarget(actor, 100, 0) — the original's monster_chooseMeleeMoveAction @0x65652 — is mode 0 at ONE HUNDRED,
         // which is what proves distance and mode are independent parameters.
         Assert.Equal(100, CombatAi.SearchRadiusFor(AiAction.MeleeOrMove, TargetRole.Anyone));
     }
 
     [Fact]
     public void ACasterUsesTheWrapperFamilysSix_NotMelees100() {
-        // *** The arm that is easy to miss. *** Casting runs through the combat_ai_execute_turn
+        // *** The arm that is easy to miss. *** Casting runs through the monster_castSpellAtSelectedTarget
         // wrappers, which pass 6 — but a caster picks a SPECIFIC role, so a rule written as
         // "Anyone -> 6, else melee -> 100" hands it 100 and has mages engaging across the field.
         Assert.Equal(AiTurnPackets.TargetSearchRadius,
@@ -110,8 +110,8 @@ public class AiTargetSearchTests {
     [Fact]
     public void TheEQUIDISTANTTieBreak_RangedTakesTheLast_MeleeKeepsTheFirst() {
         // The ranged selector skips `dist > max` and then sets max = dist, so a later candidate at
-        // the same distance replaces the earlier (CBENC.C:564,610). The melee selector accepts only
-        // `iDist < max_dist` before the same tightening (CMBTAI.C:329,357), so the first of two
+        // the same distance replaces the earlier (combat_selectTargetByMode @0x63ce6). The melee selector accepts only
+        // `iDist < max_dist` before the same tightening (combat_selectTargetByCriterion @0x64ff6), so the first of two
         // equals keeps it. Seen live in both games in TASK-937: E#1 went for Locklear, not Gorath.
         var tied = new[] { At(2, 0), At(0, 2) };
 

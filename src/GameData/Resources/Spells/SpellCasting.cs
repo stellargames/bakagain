@@ -7,8 +7,8 @@ using GameData.Resources.World;
 /// <summary>
 /// Who may cast, what they may cast, how much power they may put behind it, and what that costs.
 ///
-/// <para>Ported from <c>gstate_actor_is_caster</c> (GSTATE.C), <c>cspell_check_castable</c> and
-/// <c>cspell_select_power</c> (CSPELL.C), and <c>spellfx_party_member_take_damage</c> (SPELLFX.C).
+/// <para>Ported from <c>actorIsSpellCaster</c>, <c>CanSpellBeCast</c> and
+/// <c>UI_SelectSpellCost</c>, and <c>ApplySpellCost_ovr179_897</c>.
 /// The interactive ring, target picking and the effect itself are not here — this is only the rule
 /// layer those screens sit on.</para>
 /// </summary>
@@ -50,7 +50,7 @@ public static class SpellCasting {
     private const int StarduskBlockedUntilHour = 0x11;
 
     /// <summary>
-    /// Whether a character is a spellcaster at all — <c>gstate_actor_is_caster</c>.
+    /// Whether a character is a spellcaster at all — <c>actorIsSpellCaster</c>.
     ///
     /// <para>It reads the casting skill's <b>maximum</b>, not its current value, so a caster who is
     /// drained to zero is still a caster. This is the gate the character sheet and the inventory
@@ -63,9 +63,9 @@ public static class SpellCasting {
     ///
     /// <para>This is the combined health-and-stamina pool, clamped in chapter 8 to the charge left
     /// in the power source. <b>The two callers disagree about the flag</b> and that disagreement is
-    /// reproduced rather than smoothed over: <c>cspell_check_castable</c> requires
+    /// reproduced rather than smoothed over: <c>CanSpellBeCast</c> requires
     /// <see cref="PowerSourceReadyFlag"/> and refuses outright when no flagged source is carried,
-    /// while <c>cspell_select_power</c> takes the first matching object regardless of flags and
+    /// while <c>UI_SelectSpellCost</c> takes the first matching object regardless of flags and
     /// applies no clamp at all when none is carried. It only shows when an actor holds an unflagged
     /// power source, which the castability gate normally prevents.</para>
     /// </summary>
@@ -98,7 +98,7 @@ public static class SpellCasting {
     }
 
     /// <summary>
-    /// Whether a specific spell can be cast right now — <c>cspell_check_castable</c>.
+    /// Whether a specific spell can be cast right now — <c>CanSpellBeCast</c>.
     ///
     /// <para>Order matters here: the knowledge check applies unconditionally, while everything else
     /// is skipped when <paramref name="knowledgeOnly"/> is set. That is how one function answers
@@ -158,7 +158,7 @@ public static class SpellCasting {
     }
 
     /// <summary>
-    /// The range of power the caster may select — <c>cspell_select_power</c>.
+    /// The range of power the caster may select — <c>UI_SelectSpellCost</c>.
     ///
     /// <para>The spell's own <see cref="Spell.MaximumCost"/> is lowered to one below the caster's
     /// budget, so the selectable band narrows as a caster tires. When it collapses onto
@@ -178,7 +178,7 @@ public static class SpellCasting {
     }
 
     /// <summary>
-    /// Spends a cast — <c>spellfx_party_member_take_damage</c>.
+    /// Spends a cast — <c>ApplySpellCost_ovr179_897</c>.
     ///
     /// <para>The power selected <b>is</b> the cost: it comes off the combined health-and-stamina
     /// pool as damage, health first. In chapter 8 the power source is drained by the same amount

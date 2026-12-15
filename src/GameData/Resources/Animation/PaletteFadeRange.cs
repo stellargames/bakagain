@@ -10,8 +10,8 @@ namespace GameData.Resources.Animation;
 /// same bugs, twice.
 ///
 /// <para><b><c>Length</c> IS A COUNT, NOT A LAST COLOUR — and that was worth checking.</b> The
-/// original's <c>palette_set_scaled(first_color, last_color, …)</c> takes a last colour, and
-/// canassa's <c>palette_fade_in(palette_off, palette_seg, …)</c> passes its first two arguments
+/// original's <c>color_blend(first_color, last_color, …)</c> takes a last colour, and
+/// The original's <c>fadeIn</c> passes its first two arguments
 /// straight into it, so its parameter names are wrong twice over. That made "our Length is really a
 /// last colour" a live hypothesis. <b>The shipped data disproves it:</b> the commands include
 /// <c>Start=228 Length=28</c>, which as a last colour would be an inverted range, and most pairs sum

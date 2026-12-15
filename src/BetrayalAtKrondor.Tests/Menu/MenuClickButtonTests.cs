@@ -4,7 +4,7 @@ using GameData.Resources.Menu;
 using Xunit;
 
 /// <summary>
-/// Which button a click was made with — <c>screen_input_poll_confirm_cancel</c> (SCREEN.C:114).
+/// Which button a click was made with — <c>getMouseOrKeyBoardClick</c> (@0x2ac56).
 /// </summary>
 public class MenuClickButtonTests {
     [Fact]

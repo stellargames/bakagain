@@ -8,7 +8,7 @@ using Xunit;
 
 /// <summary>
 /// The cat-7 diversion (spec docs/specs/inventory-item-handling.md §4; pickupItem @0x558c2,
-/// CMBINV.C:881-901): a key bound for a party member goes to the party's ONE shared keys
+/// @0x558c2): a key bound for a party member goes to the party's ONE shared keys
 /// inventory instead, one slot per key kind with the count in <c>Variable</c>.
 /// </summary>
 public class InventoryKeyringTests {

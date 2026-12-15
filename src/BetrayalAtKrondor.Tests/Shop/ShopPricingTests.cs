@@ -9,7 +9,7 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// Shop money (<c>SHOP.C</c> / <c>ITEMTBL.C</c>). The cases below pin the things a port gets wrong by
+/// Shop money. The cases below pin the things a port gets wrong by
 /// being tidy: the double truncation in the list price, blessing tiers that do not commute, the
 /// already-in-stock escape that covers both sell gates, and the haggle guard that makes the whole
 /// negotiation impossible in the inflated shop.

@@ -97,7 +97,7 @@ public class PoisonTickTests {
 
     [Fact]
     public void SkinOfTheDragonZeroesIt() {
-        // source_type 0 with effect 0x17 up: damage = 0 (COMBAT.C:349-352), before the modifiers.
+        // source_type 0 with effect 0x17 up: damage = 0 (applyDamageToActor @0x5f852), before the modifiers.
         Combatant actor = Poisoned(health: 20, stamina: 10);
 
         PoisonTick.Result result = PoisonTick.Apply(actor, Rolls(1), negated: true);

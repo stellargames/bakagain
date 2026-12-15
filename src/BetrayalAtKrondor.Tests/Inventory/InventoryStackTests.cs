@@ -182,7 +182,7 @@ public class InventoryStackTests {
 
     // TASK-1192: a container full by ITEM COUNT refuses the whole-stack merge (0x552F9), so the
     // top-up path runs even when the source holds less than the headroom. The original seeds the
-    // picker with the headroom and keeps 1 at the source (CMBINV.C:975-993), which creates items;
+    // picker with the headroom and keeps 1 at the source (pickupItem @0x558c2), which creates items;
     // the port caps the picker at what is carried and gives the whole stack away (owner, 2026-12-05).
     [Fact] public void TopUp_IntoACountFullContainer_NeverCreatesItems() {
         RuntimeContainer dst = Corpse(new RuntimeItem(Torches, 1, 0), new RuntimeItem(Rations, 1, 0));

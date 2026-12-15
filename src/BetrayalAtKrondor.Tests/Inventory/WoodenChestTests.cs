@@ -9,13 +9,13 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// Opening the Wooden Chest: <c>ITEMUSE.C</c>'s <c>case 0x66</c> (ITEMUSE.C:389-397).
+/// Opening the Wooden Chest: the original game's <c>case 0x66</c> (Use_Item @0x58cbd).
 /// </summary>
 /// <remarks>
 /// Outside a scene, outside combat and above ground (<c>g_game_mode != 2</c>): outcome 1, so the tail
 /// plays 0x1B7742 ("...shot into the air like a crossbow bolt into the blue...") and spends a charge,
 /// and the result 0x66 makes the inventory screen raise the camera when it closes
-/// (CMBINV.C:463-466). Otherwise 0x1B7770 and nothing else.
+/// (inventoryScreen_run @0x546f3). Otherwise 0x1B7770 and nothing else.
 /// </remarks>
 public class WoodenChestTests {
     private const byte ChestId = 102;

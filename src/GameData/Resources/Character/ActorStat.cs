@@ -6,7 +6,7 @@ using GameData.Resources.Data;
 /// One actor attribute as the engine holds it at runtime — the mutable counterpart of the
 /// read-only <see cref="SaveGameAttributeValuesData"/> the save game parses into.
 ///
-/// <para>Field-for-field this is the DOS <c>StatSlot</c> (canassa <c>SRC/CHAR/STAT.C</c>):</para>
+/// <para>Field-for-field this is the DOS <c>StatSlot</c>:</para>
 /// <list type="bullet">
 /// <item><see cref="Base"/> — <c>base</c>, the stored value skills advance through.</item>
 /// <item><see cref="Max"/> — <c>max</c>; a stat whose Max is 0 does not exist for this actor and

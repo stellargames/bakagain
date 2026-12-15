@@ -8,7 +8,7 @@ doc: |
   spells in that category as positioned, clickable nodes: every node is one spell,
   drawn as a magic-symbol glyph (from SPELL.FNT) at a fixed screen position.
 
-  Reversed from IDA ovr173: ReadSymbolsAndRingDat @0x6900c (parser),
+  Reversed from the original (ovr173): ReadSymbolsAndRingDat @0x6900c (parser),
   UI_drawSpellSymbols @0x69252 (renderer), UI_GetSymbolAtMouse @0x69192 (hit-test).
   See docs/FileFormats/SYMBOLx.DAT.md for full notes.
 seq:
@@ -20,7 +20,7 @@ seq:
     repeat-expr: num_symbols
 types:
   symbol_node:
-    doc: One castable spell node (7 bytes; IDA struct `spellSymbol`).
+    doc: One castable spell node (7 bytes; struct in the original `spellSymbol`).
     seq:
       - id: spell_number
         type: u2

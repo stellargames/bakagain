@@ -76,7 +76,7 @@ public static class InteractionProfileTable {
             OpensLoot = false,
             HasLock = false,
         }),
-        // byte 10 = building or town gate (wcursor_click_fixedobj_full, WCURSOR.C:259). *** NOT A
+        // byte 10 = building or town gate (handle_Building, @0x76b39). *** NOT A
         // CONTAINER EITHER, and like the door the empty profile is the point. *** A building is a
         // way IN: an unlocked one with a warp on its hotspot subrecord hands the party to a GDS
         // town scene. What it needs is FixedObjectClick, which is why it gets its own key.
@@ -106,9 +106,9 @@ public static class InteractionProfileTable {
         // profile carries is absent.
         //
         // *** BUT THEY ARE TWO HANDLERS, NOT ONE. *** wcursor_click_world_hotspot switches on
-        // `kind - 6` (WCURSOR.C:95), which sends 20 to case 14 and 39 to case 33 — both
-        // wcursor_click_npc_or_trap — while only 42 reaches case 36,
-        // wcursor_click_fixedobj_picklock. All three carried "traversal" until 2026-09-09, so the
+        // `kind - 6` (HandleEnvironmentInteraction_impl @0x76573), which sends 20 to case 14 and 39 to case 33 — both
+        // handle_Tunnel — while only 42 reaches case 36,
+        // handle_Ladder. All three carried "traversal" until 2026-09-09, so the
         // tunnels ran the ladder's routine, which knows nothing about hotspot actions; that is why
         // the Mac Mordain Cadal's stairs answered "nothing happens" and the mine had no exit. The
         // rules are TunnelClick for the first two and TraversalClick for the ladder.

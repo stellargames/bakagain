@@ -1,7 +1,7 @@
 namespace GameData.Resources.Spells;
 
 /// <summary>
-/// What happens to a spell's cost before anything is computed from it — the prologue of IDA
+/// What happens to a spell's cost before anything is computed from it — the prologue of the original's
 /// <c>Cast_Spell</c> (ovr173 @0x6850c).
 ///
 /// <para><b>The cost is the effect dial.</b> Nearly everything a spell does scales from it via
@@ -28,8 +28,8 @@ public static class SpellCostModifiers {
     /// The surcharge the <b>Infinity Pool</b> adds — half of the original cost.
     /// </summary>
     /// <remarks>
-    /// <b>IT IS AN ITEM, NOT WEATHER.</b> The flag is <c>g_bStormAmplify</c> in the reconstructed
-    /// source and the name says storm, but the only thing that raises it is
+    /// <b>IT IS AN ITEM, NOT WEATHER.</b> The flag was once named <c>g_bStormAmplify</c>
+    /// and the name says storm, but the only thing that raises it is
     /// <c>combat_arena_resume_dispatch</c>'s <c>case 0x0d</c> — object 13, the Infinity Pool —
     /// immediately after the cast menu it opened returns a spell. See
     /// <see cref="Combat.CombatItemUse"/>. The cast that follows is amplified and the flag is

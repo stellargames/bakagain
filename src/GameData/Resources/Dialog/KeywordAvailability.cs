@@ -3,7 +3,7 @@ namespace GameData.Resources.Dialog;
 using System.Collections.Generic;
 
 /// <summary>
-/// Whether a conversation topic is currently on offer — IDA <c>EvaluateDialogCondition</c>
+/// Whether a conversation topic is currently on offer — the original's <c>EvaluateDialogCondition</c>
 /// (ovr144 @0x4acc1).
 ///
 /// <para><b>Availability is not purely data-driven.</b> The general rule is two flags, but fifteen
@@ -62,9 +62,9 @@ public static class KeywordAvailability {
         /// Someone in the ACTIVE party is carrying armour that needs repair.
         /// </summary>
         /// <remarks>
-        /// <c>evtcond_range_d_read_handler(0x9c44)</c> -> <c>evtcond_pty_inv_repair_cnt(&amp;i, &amp;j, 0);
+        /// <c>dialog_evaluatePartyCondition(0x9c44)</c> -> <c>party_surveyArmourAndOptionallyRepair(&amp;i, &amp;j, 0);
         /// return j &gt; 0</c>, and <c>j</c> counts every item of <b>category 4 (Armor)</b> whose
-        /// <c>condition &lt; 100</c>, across every active party member (EVTCOND.C:21).
+        /// <c>condition &lt; 100</c>, across every active party member (party_surveyArmourAndOptionallyRepair @0x40a60).
         ///
         /// <para>Which is why an armourer has something to say. The same routine does the repairing
         /// when its third argument is set — and it writes the count to <c>lEvtArgValue</c> and
@@ -137,18 +137,18 @@ public static class KeywordAvailability {
 
     // ---------------------------------------------------------------- resolved object ids
     //
-    // Taken from the literal operands in askabout_dispatch_topic (ASKABOUT.C:193-232), NOT by
+    // Taken from the literal operands in EvaluateDialogCondition (@0x4acc1), NOT by
     // matching the symbol names against the object table. That mattered: "Rations" is ambiguous
     // there — 72 Rations, 73 Rations (Poisoned), 74 Rations (Spoiled), 134 Days Rations — and only
     // the disassembly says which. It is 72.
 
-    /// <summary>Topic 9's item — <c>itemtbl_partySize_by_kind(0x65)</c>.</summary>
+    /// <summary>Topic 9's item — <c>CountItemInWholeParty(0x65)</c>.</summary>
     public const int WaaniObjectId = 0x65;          // 101
 
-    /// <summary>Topic 11's item — <c>itemtbl_partySize_by_kind(0x3c)</c>.</summary>
+    /// <summary>Topic 11's item — <c>CountItemInWholeParty(0x3c)</c>.</summary>
     public const int BagOfGrainObjectId = 0x3c;     // 60
 
-    /// <summary>The item topics 76 and 148 SHARE — <c>itemtbl_partySize_by_kind(0x48)</c>.</summary>
+    /// <summary>The item topics 76 and 148 SHARE — <c>CountItemInWholeParty(0x48)</c>.</summary>
     /// <remarks>
     /// Plain Rations, not the poisoned, spoiled or "Days" variants that share the name in the object
     /// table. Two topics, one condition — the table is not one case per key.
@@ -156,7 +156,7 @@ public static class KeywordAvailability {
     public const int RationsObjectId = 0x48;        // 72
 
     /// <summary>
-    /// Topic 163's item — <c>itemtbl_partySize_by_kind(0x7c)</c>.
+    /// Topic 163's item — <c>CountItemInWholeParty(0x7c)</c>.
     /// </summary>
     /// <remarks>
     /// <b>Its polarity is the opposite of the other item gates.</b> They require
@@ -251,7 +251,7 @@ public static class KeywordAvailability {
                 IsAvailable(flagValue(special.First), suppressedFlagValue), null);
         }
 
-        // *** SO DOES TwoFlagsAndItem — it ASSIGNS, it does not narrow. *** ASKABOUT.C:233 reads
+        // *** SO DOES TwoFlagsAndItem — it ASSIGNS, it does not narrow. *** The original's EvaluateDialogCondition @0x4acc1 reads
         // `avail = flag(0x8e) && flag(0xaa) && carries(0x7c)`, with no `avail &&` in front of it,
         // unlike the twelve that do. The topic's own flag is therefore NOT consulted, and treating
         // this as one more "and" hides it whenever that flag happens to be clear.
@@ -290,7 +290,7 @@ public static class KeywordAvailability {
             case Requirement.AtChapter:
                 return chapter == special.First;
             case Requirement.PartyLacksItem:
-                // The id is the literal operand of itemtbl_partySize_by_kind, resolved 2026-08-25.
+                // The id is the literal operand of CountItemInWholeParty, resolved 2026-08-25.
                 return partyCarriesItem == null ? null : !partyCarriesItem(special.First);
             case Requirement.SpellNotKnown:
                 // First is the ONE-BASED spellsKnown word; the mask is Second.

@@ -57,7 +57,7 @@ public static class PaletteMapping {
 
         // And a third time on the cipher chest: REQ_PUZL's only widget is an Exit ImageButton with
         // IconBase 40, which resolves to BICONS1 #20 (normal) and BICONS2 #20 (hovered), and
-        // CIPHER.C:78 installs PUZZLE.PAL for the whole screen before menupage_draw ever runs.
+        // The original's UI_RunCipherPuzzle @0x78c60 installs PUZZLE.PAL for the whole screen before menu_sub_2C322 ever runs.
         // Under the shared OPTIONS palette the same letterforms come out rust-brown on navy with a
         // cyan bar along the bottom edge; the original is black on a grey-blue plate. Measured
         // side by side at zone-1 puzzle chest 54, 2026-09-07.
@@ -167,7 +167,7 @@ public static class PaletteMapping {
             "OPTIONS2" => "OPTIONS.PAL",
             // The combat HUD's parchment (parch.bmx), blitted at 0x49,0x81 under the melee stats
             // panel, the shoot menu's target panel and the actor stats panel. There is no PARCH.PAL
-            // in the archive — combat_arena_init loads the image with resblit_load_asset_table and
+            // in the archive — combat_arena_init loads the image with LoadBMPorBMX and
             // no palette — so it draws under whatever is installed, and the HUD strip it sits in is
             // the FRAME chrome's. Same reasoning as COMPASS/HEADS above; without an entry the
             // same-name fallback asks for a PARCH.PAL that does not exist and the panel silently

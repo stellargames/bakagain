@@ -4,8 +4,8 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// The per-encounter hook that runs when a fight is WON — <c>evtcond_dispatch_key_to_handler</c>
-/// (canassa EVTCOND.C:406).
+/// The per-encounter hook that runs when a fight is WON — <c>runEncounterCompletionScript</c>
+/// (runEncounterCompletionScript @0x414c8).
 ///
 /// <para>A flat switch over encounter numbers with four arms, which are three different mechanics
 /// rather than one: a line of dialog, a pair of "clear the whole group" gates, and eleven
@@ -14,7 +14,7 @@ using System.Collections.Generic;
 /// </summary>
 /// <remarks>
 /// <b>It runs after the fought flag is written, and the group gates depend on that.</b> The original
-/// calls <c>hotspotevt_enc_fought_set</c> immediately before dispatching here, and the gates then
+/// calls <c>SetGlobal_5220_6220</c> immediately before dispatching here, and the gates then
 /// read the fought flags of every member INCLUDING the one just defeated. Calling this first makes
 /// the last kill of a group look like the second-to-last, and the group flag is never earned at all.
 /// </remarks>
@@ -107,7 +107,7 @@ public static class EncounterCompletion {
     /// <param name="isFought">Whether a given encounter's fought flag is set.</param>
     /// <remarks>
     /// <b>The member ids and the flags they gate are the same numbers.</b> The original writes the
-    /// gate as five or six literal <c>gstate_event_read</c> calls, and every one of those keys is
+    /// gate as five or six literal <c>GetGlobalValue</c> calls, and every one of those keys is
     /// exactly <c>5220 + member</c> — the encounter's own fought flag. Reading the two lists as
     /// unrelated is what makes this look like an opaque set of magic constants.
     ///

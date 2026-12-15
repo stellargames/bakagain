@@ -19,8 +19,8 @@ using GameData.Resources.Config;
 /// relative to the party's heading — land in front of the camera.</para>
 ///
 /// <para><b>The discriminator is the zone KIND, not the chapter.</b> The engine branches on the
-/// zone's location field being 2, which is what the three dungeon zones ship; canassa reads the same
-/// branch as chapter-dependent. See <see cref="StartData.CombatCameraHeightUnderground"/>.</para>
+/// zone's location field being 2, which is what the three dungeon zones ship; it was once read as
+/// chapter-dependent. See <see cref="StartData.CombatCameraHeightUnderground"/>.</para>
 /// </remarks>
 public static class CombatArenaCamera {
     /// <summary>

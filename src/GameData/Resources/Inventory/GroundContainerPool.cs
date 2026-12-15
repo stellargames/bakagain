@@ -5,8 +5,8 @@ using GameData.Resources.Object;
 using System.Collections.Generic;
 
 /// <summary>
-/// The ground-bag slot pool — faithful port of <c>actorspawn_enc_location</c> (ACTSPAWN.C:170),
-/// the fallback half of the discard path in <c>cmbinv_actor_drop_item_at_pos</c> (CMBINV.C:1047).
+/// The ground-bag slot pool — faithful port of <c>actor_allocEncounterSlotEvictingLru</c> (disposeContainer @0x5ae59),
+/// the fallback half of the discard path in <c>dropItemToGround</c> (@0x55eb8).
 ///
 /// <para>Dropping an item never allocates a container. Every travel zone ships a fixed set of
 /// <see cref="SaveGameContainerType.Free"/> records — parked at zone 255 / (0,0) with capacity 20
@@ -29,7 +29,7 @@ public static class GroundContainerPool {
 
     /// <summary>
     /// The bag's world item for the zone it lies in: 0x89 when <c>g_game_mode == 2</c>, which is
-    /// the UNDERGROUND mode (not combat, as this note once read), else 0xA6 (ACTSPAWN.C:244-248).
+    /// the UNDERGROUND mode (not combat, as this note once read), else 0xA6 (actor_allocEncounterSlotEvictingLru @0x5aea4).
     /// 0xA6 is "null" in Z10/Z11 and a corpse in Z12, so a bag stamped with it there is invisible.
     /// </summary>
     public static short BagWorldItemIdFor(bool underground) =>
@@ -41,7 +41,7 @@ public static class GroundContainerPool {
     public const int BagMaxChapter = 10;
 
     /// <summary>The object-record flag that makes a container count as holding a protected item
-    /// (CMBINV.C:819, <c>itemtbl_record_ptr(slot)-&gt;wFlags &amp; 2</c>).</summary>
+    /// (cmbInv_recomputeHasWeaponFlag @0x55743, <c>GetObjectInfo(slot)-&gt;wFlags &amp; 2</c>).</summary>
     private const int ProtectedItemObjectFlag = (int)ObjectFlags.Protected;
 
     /// <summary>
@@ -91,7 +91,7 @@ public static class GroundContainerPool {
 
     /// <summary>
     /// Stamp a selected slot into a ground bag at (<paramref name="x"/>, <paramref name="y"/>) in
-    /// <paramref name="zone"/> — the assignment block at ACTSPAWN.C:237-254. A recycled bag's
+    /// <paramref name="zone"/> — the assignment block at the original's actor_allocEncounterSlotEvictingLru @0x5aea4. A recycled bag's
     /// previous contents are dropped here, matching <c>result-&gt;itemCount = 0</c>. The world item
     /// follows the zone (<see cref="BagWorldItemIdFor"/>), so a bag claimed underground is saved as
     /// the dungeon's bag.
@@ -118,7 +118,7 @@ public static class GroundContainerPool {
 
     /// <summary>
     /// Return an emptied self-spawning bag to the pool —
-    /// <c>actorspawn_destroy_and_persist</c>'s <c>(flags &amp; 0x80) &amp;&amp; itemCount == 0</c>
+    /// <c>disposeContainer</c>'s <c>(flags &amp; 0x80) &amp;&amp; itemCount == 0</c>
     /// branch, which sets residence back to RES_FREE and drops the bag out of the visible pool.
     /// Returns true when the record was freed, so the caller can despawn its world entity.
     /// </summary>
@@ -137,7 +137,7 @@ public static class GroundContainerPool {
 
     /// <summary>
     /// Recompute <see cref="SaveGameContainerDataType.HoldsProtectedItem"/> over the whole item
-    /// array (CMBINV.C:810). Run after any change to a bag's contents; it clears the bit first, so
+    /// array (cmbInv_recomputeHasWeaponFlag @0x55743). Run after any change to a bag's contents; it clears the bit first, so
     /// removing the last protected item drops it again.
     /// </summary>
     public static void RecomputeHoldsProtectedItem(RuntimeContainer container, ObjectInfoSet? objects) {
@@ -160,7 +160,7 @@ public static class GroundContainerPool {
     }
 
     /// <summary>Stamp the last-touch time, which the recycler orders by
-    /// (<c>actorspawn_persist_to_temp</c> writes it on every flush).</summary>
+    /// (<c>actor_flushToTempIfAllowed</c> writes it on every flush).</summary>
     public static void Touch(RuntimeContainer container, int gameTime) {
         if (container == null
             || (container.DataTypes & SaveGameContainerDataType.Timestamp) == 0) {

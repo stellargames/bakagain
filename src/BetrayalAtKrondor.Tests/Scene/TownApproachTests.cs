@@ -57,8 +57,8 @@ public class TownApproachWalkTests {
 
     [Fact]
     public void TheWalkFollowsTheRoadFromTheRecordCellUntilItEnds() {
-        // MAP.C:503-561: start on the record's cell with its heading, step along the road
-        // (worldmove_crossing_check_8dir) and stop where no road continues. West is 0x4000.
+        // The original's approachWalkToScenePosition @0x6dc6a: start on the record's cell with its heading, step along the road
+        // (TryAutoTravelStep) and stop where no road continues. West is 0x4000.
         var road = Road((16, 20), (15, 20), (14, 20), (13, 20));
 
         var path = TownApproach.WalkPath(C(16), C(20), 0x4000, road);
@@ -69,7 +69,7 @@ public class TownApproachWalkTests {
 
     [Fact]
     public void TheWalkTakesTheRoadsBends() {
-        // At a cell centre the sweep (worldmove_sweep_adjacent_cells) turns onto the one
+        // At a cell centre the sweep (worldMove_sweepAdjacentCells) turns onto the one
         // continuation: west two cells, then south (0x8000, -y) two more.
         var road = Road((16, 20), (15, 20), (15, 19), (15, 18));
 
@@ -125,7 +125,7 @@ public class TownApproachWalkTests {
     public void LaMutsApproachTakesTheOriginalsFrameCount() {
         // Measured in the original at Large step / Medium turn (KRONDOR.CFG 02 01): 26 steps, six
         // 45-degree bends turned 2048 a frame (4 frames each), plus the first and last frames
-        // (MAP.C:534-536, :550-553) = 52 frames in 33.9M cycles, 0.664M a frame. Its own held walk
+        // (approachWalkToScenePosition @0x6dc6a) = 52 frames in 33.9M cycles, 0.664M a frame. Its own held walk
         // on the same run cost 1.164M cycles a step, and the port walks 8.84 steps a second
         // (ClassicMovementDriver.RepeatStepsPerSecond), so a frame is 0.570 / 8.84 = 0.0645 s and
         // the walk 3.35 s.

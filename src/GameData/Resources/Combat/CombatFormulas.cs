@@ -5,8 +5,8 @@ using System;
 /// <summary>
 /// Combat arithmetic: to-hit, damage, and the shared damage-application pipeline.
 ///
-/// <para>Ported from <c>SRC/COMBAT/STATS/CBSTAT.C</c>, <c>SRC/COMBAT/ENC/CBENC.C</c>,
-/// <c>SRC/COMBAT/ACTOR/CACTOR.C</c> and <c>SRC/COMBAT/ARENA/COMBAT.C</c>, cross-read against
+/// <para>Ported from the original game's combat stat, encounter, actor and arena routines,
+/// cross-read against
 /// <c>docs/combat-formulas.md</c>. These decide the game's combat balance, so the integer truncation
 /// is deliberate: the original works in 16-bit integers and divides at each step. Do not fold the
 /// arithmetic together.</para>
@@ -197,7 +197,7 @@ public static class CombatFormulas {
 
     /// <summary>
     /// The damage-type flag a weapon's enchantment carries, or 0 for a plain weapon — the
-    /// <c>damage_type</c> <c>cbstat_armor_absorption_by_class</c> records beside the bonus.
+    /// <c>damage_type</c> <c>CalculateEffectDamage</c> records beside the bonus.
     /// </summary>
     /// <remarks>Tested in the same ascending order as the bonus itself, so the highest bit present
     /// wins and the pair always agree about which enchantment is in play.</remarks>
@@ -228,7 +228,7 @@ public static class CombatFormulas {
     /// What survives of an enchantment bonus after the defender's armour — all of it, or none.
     /// </summary>
     /// <remarks>
-    /// <c>cbstat_damage_apply_protection</c> (CBSTAT.C:284) walks the defender's equipped
+    /// <c>SubtractOpponentItemEffect</c> (@0x6b949) walks the defender's equipped
     /// <b>category-4 armour</b> and, when its flag matches the damage type, sets <c>pct = 100</c>,
     /// which zeroes the bonus. All-or-nothing, and it touches <b>only the enchantment term</b> — the
     /// base damage and the Strength term are never protected.
@@ -409,7 +409,7 @@ public readonly struct DamageOutcome {
 
     /// <summary>
     /// The damage reached the float stage — false when the original returns before it: an immune
-    /// target, nothing to deal, or a shield that soaked it all (COMBAT.C:330-350).
+    /// target, nothing to deal, or a shield that soaked it all (applyDamageToActor @0x5f852).
     /// </summary>
     public bool Landed { get; }
 

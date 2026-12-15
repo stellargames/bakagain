@@ -9,12 +9,12 @@ using System.Collections.Generic;
 using Xunit;
 
 /// <summary>
-/// Looking through the Brass Spyglass: <c>ITEMUSE.C</c>'s <c>case 7</c> (ITEMUSE.C:398-405).
+/// Looking through the Brass Spyglass: the original game's <c>case 7</c> (Use_Item @0x58cbd).
 /// </summary>
 /// <remarks>
 /// Outside a location scene and outside combat: record 0x1B7742 (the item-7 text, "...able to see
 /// objects that were hidden from his view..."), then the look-down view
-/// (<c>itemuse_view_look_south_modal</c>), and the use returns -1, so the tail adds nothing.
+/// (<c>itemUse_showWideMapFacingSouth</c>), and the use returns -1, so the tail adds nothing.
 /// Otherwise record 0x1B7770, "neither the time nor the place".
 /// </remarks>
 public class BrassSpyglassTests {

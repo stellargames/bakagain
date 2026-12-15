@@ -11,7 +11,7 @@ namespace GameData.Resources.Dialog.Actions;
 /// establishment's own fund: a win takes the payout OUT of it, a loss puts the stake IN.
 ///
 /// <para><b>*** A DRAW DOES NOTHING, AND THAT IS FROM THE DISASSEMBLY, NOT FROM THE C. ***</b>
-/// canassa renders the tail as <c>else if (a &lt; b)</c> after <c>else if (a &lt; b)</c> — the same
+/// A reading of the source renders the tail as <c>else if (a &lt; b)</c> after <c>else if (a &lt; b)</c> — the same
 /// condition twice, so the third arm cannot run as written, and it was not safe to assume that
 /// was a decompilation artifact. It is not one. At 0x410c8 the binary compares the two globals a
 /// third time and branches on <c>jl</c>, the same direction as the second arm's <c>jge</c> at

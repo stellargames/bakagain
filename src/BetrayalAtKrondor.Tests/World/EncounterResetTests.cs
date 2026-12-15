@@ -5,7 +5,7 @@ using GameData.Resources.World;
 using Xunit;
 
 /// <summary>
-/// Putting a defeated encounter back — <c>rgnenc_complete_consume</c>.
+/// Putting a defeated encounter back — <c>rgnEnc_clearEncounterAndRoster</c>.
 /// </summary>
 public class EncounterResetTests {
     [Fact]

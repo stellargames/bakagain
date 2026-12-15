@@ -4,10 +4,10 @@ using GameData.Resources.Config;
 using Xunit;
 
 /// <summary>
-/// The rest dial's stones (<c>encamp_run</c> @0x703d0, around 0x706d9).
+/// The rest dial's stones (<c>UI_Encamp</c> @0x703d0, around 0x706d9).
 /// </summary>
 public class EncampDialTests {
-    // TASK-1109 row 6: during a dial rest the wake hour stays red (ENCAMP.C:348-349).
+    // TASK-1109 row 6: during a dial rest the wake hour stays red (encamp_drawDialStones @0x70a4a).
     [Fact]
     public void TheWakeHourIsMarkedDuringADialRest() {
         Assert.Equal(EncampDial.StoneIconMarked, EncampDial.IconFor(7, markedHour: 22, targetHour: 7));

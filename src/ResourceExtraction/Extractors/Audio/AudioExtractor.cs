@@ -23,7 +23,7 @@ public class AudioExtractor : ExtractorBase<AudioResource> {
         }
         uint dataBlockSize = resourceReader.ReadUInt32();
         ushort soundId = resourceReader.ReadUInt16();
-        // The original's split is audio_play's `sound_id >= 0x3e9` (AUDIO.C:388); this read `>= 1000`,
+        // The original's split is audio_PlaySound's `sound_id >= 0x3e9` (@0x15789); this read `>= 1000`,
         // which differs only at id 1000, and no sound 1000 ships.
         audioResource.AudioType = MusicPlayback.IsMusic(soundId) ? AudioType.Music : AudioType.SoundEffect;
         // Log($"Sound ID: {soundId} (0x{soundId:X4})");

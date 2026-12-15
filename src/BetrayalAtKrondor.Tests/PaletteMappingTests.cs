@@ -16,7 +16,7 @@ public class PaletteMappingTests {
     [Fact]
     public void CipherExitIcon_SubImage20_UsesPuzzlePalette() {
         // REQ_PUZL's Exit is IconBase 40 -> BICONS1 #20 (normal) / BICONS2 #20 (hovered), and
-        // CIPHER.C installs PUZZLE.PAL for the whole screen. Under OPTIONS.PAL the lettering came
+        // the original game installs PUZZLE.PAL for the whole screen. Under OPTIONS.PAL the lettering came
         // out rust-brown on navy with a cyan bar; the original is black on a grey-blue plate.
         Assert.Equal("PUZZLE.PAL", PaletteMapping.GetPaletteFor("BICONS1.BMX", 20));
         Assert.Equal("PUZZLE.PAL", PaletteMapping.GetPaletteFor("BICONS2.BMX", 20));

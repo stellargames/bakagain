@@ -14,7 +14,7 @@ using GameData.Resources.Spells;
 /// </summary>
 /// <remarks>
 /// <b>WHICH HALF RUNS IS DECIDED BY THE ACTOR'S CAPABILITY, NOT BY THE BUTTON THAT WAS PRESSED.</b>
-/// The original re-asks <c>combatenc_show_missile_stat_row</c> — our
+/// The original re-asks <c>combat_canShootCrossbow</c> — our
 /// <see cref="CombatCapability.CanShoot"/> — at click time and resolves a SHOT whenever it answers
 /// yes, feeding the selected spell record to the cast only when it answers no. It gets away with that
 /// because the two commands share one HUD cell and the overlap is empty
@@ -77,15 +77,15 @@ public static class CombatTargetSelection {
     /// route.
     /// </param>
     /// <param name="hasSelectedQuarrel">
-    /// The actor still carries one of the chosen kind — <c>combataiturn_sel_consum_qrl(actor, kind, 0)</c>
+    /// The actor still carries one of the chosen kind — <c>combat_actor_pickQuarrelKind(actor, kind, 0)</c>
     /// answering something other than -1, which is <see cref="QuarrelInventory"/>'s count being
     /// non-zero. Asked <b>without</b> consuming: the shot is not taken yet.
     /// </param>
     /// <remarks>
     /// <b>The mystery flag is line of fire.</b> The original tests
-    /// <c>combatgrid_tile_has_terr_bit2</c>, which reads bit 1 of a per-tile byte map — and that map
-    /// is rebuilt for the acting character every turn by <c>combatgrid_build_move_attack_map</c>
-    /// (CMBTGRID.C:1420), which sets bit 0 when the tile can be WALKED to and bit 1 when
+    /// <c>combatGrid_hasLineOfFireToActor</c>, which reads bit 1 of a per-tile byte map — and that map
+    /// is rebuilt for the acting character every turn by <c>combatGrid_buildReachAndFireMap</c>
+    /// (combatGrid_buildReachAndFireMap @0x2fa9a), which sets bit 0 when the tile can be WALKED to and bit 1 when
     /// <c>combat_actor_trace_proj_path</c> reaches whoever is standing on it. So the shoot check is
     /// a line-of-fire check wearing a terrain-flag disguise, and this is the first consumer
     /// <see cref="CombatLineOfFire"/> has on the player's side of the fight — until now only the

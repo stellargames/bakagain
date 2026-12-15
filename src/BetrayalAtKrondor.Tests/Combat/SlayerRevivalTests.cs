@@ -109,7 +109,7 @@ public class SlayerRevivalTests {
 
     [Fact]
     public void RisingASSIGNSReadyRatherThanORingIt() {
-        // *** THE ONE LINE A PORT GETS WRONG. *** flags = CAF_READY (CBTAIACT.C:303) is a plain
+        // *** THE ONE LINE A PORT GETS WRONG. *** flags = CAF_READY (monster_riseAsBlackSlayer @0x6ae5b) is a plain
         // assignment, so Dead, Fleeing, Poison, Parry and Knockback all go together. `flags |=
         // Ready` — what "it gets up ready to act" suggests, and what the same subsystem does in four
         // OTHER places — leaves the Dead bit set: a fully-healed corpse that never acts, never
@@ -133,8 +133,8 @@ public class SlayerRevivalTests {
 
     [Fact]
     public void TheRiseSoundIsSEVENTYONE_TheIdTheRoutinePushes() {
-        // combataiact_bhood_revive_cycle plays audio_play(0x47) between removing the actor from the
-        // grid and running its VFX (CBTAIACT.C:287). Pinned as the decimal the archive keys on as
+        // monster_riseAsBlackSlayer plays audio_PlaySound(0x47) between removing the actor from the
+        // grid and running its VFX (monster_riseAsBlackSlayer @0x6ae5b). Pinned as the decimal the archive keys on as
         // well, because the resource name is the DECIMAL string while the disassembly and this
         // constant are hex — 0x47 loads as "71".
         Assert.Equal(71, SlayerRevival.RisingSound);
@@ -143,7 +143,7 @@ public class SlayerRevivalTests {
     [Fact]
     public void ABodyUnderABLOCKEDTileRisesSilently_BecauseItDoesNotRise() {
         // *** THE CUE SITS INSIDE THE TILE TEST. *** The whole cycle is wrapped in
-        // `if (combatgrid_tile_is_blocked(...) == 0)`, and the countdown has already run out by the
+        // `if (GridCellIsBlocked(...) == 0)`, and the countdown has already run out by the
         // time CanRiseOnTile is consulted — so the attempt is retried EVERY tick while somebody
         // stands on the grave. A cue on the attempt rather than the rise would tick once a round
         // for as long as that lasted.

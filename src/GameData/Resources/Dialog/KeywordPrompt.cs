@@ -1,7 +1,7 @@
 namespace GameData.Resources.Dialog;
 
 /// <summary>
-/// Putting the topic grid on screen and reading the answer — IDA <c>ShowKeywordDialog</c>
+/// Putting the topic grid on screen and reading the answer — the original's <c>ShowKeywordDialog</c>
 /// (ovr144 @0x4b0fd). The last step of the keyword flow.
 /// </summary>
 /// <remarks>

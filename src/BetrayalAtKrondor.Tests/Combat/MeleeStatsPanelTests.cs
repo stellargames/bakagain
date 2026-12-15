@@ -6,7 +6,7 @@ using GameData.Resources.Combat;
 using Xunit;
 
 /// <summary>
-/// The melee attack preview — <c>combat_arena_hud_melee_panel</c> (COMBAT.C:1240).
+/// The melee attack preview — <c>combat_arena_hud_melee_panel</c> (@0x60ec3).
 /// </summary>
 public class MeleeStatsPanelTests {
     private static IReadOnlyList<HudPanelLine> Panel(bool showSwing) =>

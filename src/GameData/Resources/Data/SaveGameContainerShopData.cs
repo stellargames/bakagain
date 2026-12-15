@@ -71,7 +71,7 @@ public class SaveGameContainerShopData {
     public byte InnRestHours { get; }
     public byte InnCostPerNight { get; }
 
-    /// <summary>This block with a different nightly rate — the rest arm's <c>bRest_gold_cost</c> write (TOWNSCN.C:553-555).</summary>
+    /// <summary>This block with a different nightly rate — the rest arm's <c>bRest_gold_cost</c> write (GDS_RunScene @0x4de9d).</summary>
     public SaveGameContainerShopData WithInnCostPerNight(byte cost) =>
         new SaveGameContainerShopData(ShopType, MarkupPercentage, MaxHagglingDiscount, MarkDownPercentage,
             ShopkeeperSkill, TeleportParam, BardingDifficulty, BardingReward, BaseBardingReward,
@@ -96,7 +96,7 @@ public class SaveGameContainerShopData {
     /// base, scaled and capped (<see cref="Scene.GdsSceneRules.RestockedBardingFund"/>).
     /// </summary>
     /// <remarks>
-    /// TOWNSCN.C:146-161 runs this for the scene's own container on every load, guarded by
+    /// The original's gds_loadSceneFile @0x4d878 runs this for the scene's own container on every load, guarded by
     /// <c>LastRestockChapter &lt; chapter</c>, so a tavern played dry pays again in the next chapter.
     /// Returns this same instance when nothing is due, so a caller can tell whether to flush.
     /// </remarks>

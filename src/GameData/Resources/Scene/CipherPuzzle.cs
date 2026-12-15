@@ -4,8 +4,8 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// The lettered dial puzzle behind <c>REQ_PUZL</c> — <c>CIPHER.C</c>'s
-/// <c>cipher_puzzle_parse_table</c> and <c>cipher_puzzle_is_solved</c>.
+/// The lettered dial puzzle behind <c>REQ_PUZL</c> — the original game's
+/// <c>puzzleParseTexts</c> and <c>cipher_puzzleIsSolved</c>.
 ///
 /// <para>It is a <b>combination lock made of letters</b>: every column is a wheel, each wheel shows
 /// one letter from each dial row, and the puzzle is solved when the row you have selected in each

@@ -63,8 +63,8 @@ public class ChapterCatalogBuilderTests {
 
     [Fact]
     public void Build_KeepsAPartWhoseAnimationShipsWithoutABook() {
-        // Chapter 6 ships C62.ADS but no C62.BOK. gmain_play_chapter_cutscene(6, 2, 1) shows the
-        // book if it opens and plays the ADS regardless (GMAIN.C:348-368), and C62.ADS is the
+        // Chapter 6 ships C62.ADS but no C62.BOK. playChapterAnimationsAndBook(6, 2, 1) shows the
+        // book if it opens and plays the ADS regardless (playChapterAnimationsAndBook @0x20dd4), and C62.ADS is the
         // whole chapter-6 close: it opens C63.BOK itself and plays the elf court. Keying the
         // part on the book dropped it, so the port closed chapters 2, 4, 6, 7 and 8 with nothing.
         var present = new HashSet<string> { "CHAPTER6.ADS", "C61.BOK", "C61.ADS", "C62.ADS" };

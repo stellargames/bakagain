@@ -12,7 +12,7 @@ using System.Text.RegularExpressions;
 /// The engine increments `character` by 1 at load time, so the emitted FontGlyph = on-disk + 1.
 /// On-disk coordinates are in the original 320x200 VGA casting screen; they are scaled to the
 /// canonical 1600x1200 display space (x*5, y*6) so no VGA pixel coords leak onto the model.
-/// Verified against IDA ovr173 ReadSymbolsAndRingDat @0x6900c.
+/// Verified against the original ovr173 ReadSymbolsAndRingDat @0x6900c.
 /// </summary>
 public class SpellSymbolExtractor : ExtractorBase<SpellSymbolLayout> {
     // 320x200 VGA -> canonical 1600x1200 display space.

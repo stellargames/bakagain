@@ -3,7 +3,7 @@ namespace GameData.Resources.Combat;
 using System;
 
 /// <summary>
-/// Where a MISSED spell projectile goes — <c>world_rndr_ranged_attack_anim</c> (WORLDHIT.C:585)
+/// Where a MISSED spell projectile goes — <c>Combat_AnimateProjectileToTarget</c> (@0x2236d)
 /// with <c>*p_hit_out == 0</c>.
 /// </summary>
 /// <remarks>
@@ -11,9 +11,9 @@ using System;
 /// ±[0x400, 0x6FF] (5.6°–9.8°), the step count becomes 10,000, and the shot flies on at 250 units a
 /// frame until it leaves the view — asking at every step who stands in the cell it has reached. The
 /// first living combatant that is neither the caster nor the aimed target is STRUCK: the routine
-/// returns it and sets the hit flag, and <c>cspell_apply_hit_at</c> (CSPELL.C:402) writes it back as
+/// returns it and sets the hit flag, and <c>Spell_ApplyHitWithProjectile</c> (@0x66ec9) writes it back as
 /// the target, so the burst, the damage and Flamecast's splash all land on the bystander
-/// (WORLDHIT.C:614-729). Seen in the original on 2026-09-26: a missed Flamecast veered off past
+/// (Combat_AnimateProjectileToTarget @0x2236d). Seen in the original on 2026-09-26: a missed Flamecast veered off past
 /// its target and flew out of view.
 ///
 /// <para><b>The flight ends at the grid edge here, where the original ends at the screen edge.</b>
@@ -22,7 +22,7 @@ using System;
 /// the drawn flight differs.</para>
 /// </remarks>
 public static class SpellProjectileMiss {
-    /// <summary>The flight speed <c>cspell_apply_hit_at</c> passes: <c>0xfa</c> world units a frame.</summary>
+    /// <summary>The flight speed <c>Spell_ApplyHitWithProjectile</c> passes: <c>0xfa</c> world units a frame.</summary>
     public const int StepUnits = 0xfa;
 
     /// <summary><c>RNDR(0x400, 0x6ff)</c>, in 16-bit heading units (0x10000 = a full turn).</summary>
@@ -40,7 +40,7 @@ public static class SpellProjectileMiss {
     /// <summary>Fly a missed shot from one cell towards another.</summary>
     /// <param name="rnd">The original's <c>RND(n)</c>: uniform in [0, n). Rolled twice — sign, then size.</param>
     /// <param name="strikes">Whether a cell holds a combatant this shot would strike — alive, and not
-    /// the caster or the aimed target (WORLDHIT.C:696-699).</param>
+    /// the caster or the aimed target (Combat_AnimateProjectileToTarget @0x2236d).</param>
     public static Result Fly(int fromX, int fromY, int toX, int toY, int cellSize, Func<int, int> rnd,
         Func<int, int, bool> strikes, Func<int, int, bool>? stops = null, int stepUnits = StepUnits) {
         if (cellSize <= 0) {
@@ -59,7 +59,7 @@ public static class SpellProjectileMiss {
             if (!CombatGrid.InBounds(cx, cy)) {
                 return new Result(null, (float)(x / cellSize), (float)(y / cellSize), step);
             }
-            // The cell's own effect comes first: a shot it ends strikes nobody (WORLDHIT.C:697-716).
+            // The cell's own effect comes first: a shot it ends strikes nobody (Combat_AnimateProjectileToTarget @0x2236d).
             if (stops != null && stops(cx, cy)) {
                 return new Result(null, cx + 0.5f, cy + 0.5f, step, (cx, cy));
             }

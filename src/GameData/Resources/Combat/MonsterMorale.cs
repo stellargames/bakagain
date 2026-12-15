@@ -1,7 +1,7 @@
 namespace GameData.Resources.Combat;
 
 /// <summary>
-/// Whether a creature routs — <c>combatenc_ai_morale_flee_check</c> (<c>SRC/COMBAT/ENC/CBENC.C</c>).
+/// Whether a creature routs — <c>combatenc_morale_flee_check</c>.
 ///
 /// <para>This runs <b>before</b> everything else on a monster's turn: a fleeing actor leaves the
 /// field and never reaches the class routine or the capability cascade
@@ -23,8 +23,8 @@ public static class MonsterMorale {
     /// </summary>
     /// <remarks>
     /// The index term is <c>8 - value</c>, and a larger index reaches the calm end of the threshold
-    /// table — so 8 lands on the 85%-rout entry and 0 lands past the far end. canassa calls the
-    /// field <c>morale</c> and our extractor calls it
+    /// table — so 8 lands on the 85%-rout entry and 0 lands past the far end. the field was
+    /// once called <c>morale</c> and our extractor calls it
     /// <see cref="Monster.MonsterStats.FleeThreshold"/>; read either as English and the sign comes
     /// out backwards, giving brave monsters that run and cowardly ones that never do.
     ///

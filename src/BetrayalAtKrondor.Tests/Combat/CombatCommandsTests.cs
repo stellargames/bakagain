@@ -33,7 +33,7 @@ public class CombatCommandsTests {
     [Fact]
     public void EscapesScancodeIsACommand_TheOnePickLoopsKeep() {
         // Escape reaches the arena as scancode 1: the command switch's case 1 drops an armed spell
-        // (COMBAT.C:2140-2146), and the item pick ends on menuResult == 1 (COMBAT.C:1752-1756).
+        // (combat_arena_show_message_by_id @0x61f79), and the item pick ends on menuResult == 1 (combatTargetingLoop @0x61a67).
         Assert.Equal(1, CombatCommands.EscapeId);
         Assert.Equal(CombatCommands.Command.Escape, CombatCommands.For(1));
     }
@@ -60,7 +60,7 @@ public class CombatCommandsTests {
 
     [Fact]
     public void TheRetreatROLLDecidesWhetherYouGetOut_ItIsNotAToll() {
-        // *** Corrected mid-session. *** canassa names the roll "maybe_random_trap" and the success
+        // *** Corrected mid-session. *** the old names have the roll "maybe_random_trap" and the success
         // path plays a dialog that reads like a penalty, which invites "fleeing costs you a trap".
         // The control flow says the roll IS the escape test: pass and combat cancels, fail and you
         // stay in the fight having lost your turn.
@@ -136,8 +136,8 @@ public class CombatCommandsTests {
 
     [Fact]
     public void TheSuspendButtonOpensTheINVENTORYUnlessAModifierIsHeld() {
-        // *** The canassa name says "char_screen" and describes the branch it does NOT usually
-        // take. *** An ordinary press runs cmbinv_inventory_screen_run; charscreen_info_loop is the
+        // *** The old name says "char_screen" and describes the branch it does NOT usually
+        // take. *** An ordinary press runs inventoryScreen_run; charScreen_runInfoLoop is the
         // Shift path. Trusting the name puts the wrong screen on the common path in combat.
         Assert.Equal(CombatCommands.SuspendScreen.Inventory,
             CombatCommands.SuspendScreenFor(modifierHeld: false));
@@ -147,12 +147,12 @@ public class CombatCommandsTests {
 
     [Fact]
     public void LeavingThePackOrSheetSpendsTheTurn_UnlessSomethingWasArmed() {
-        // COMBAT.C:2111-2127 (TASK-759).
+        // The original's combat_arena_show_message_by_id @0x61f79 (TASK-759).
         Assert.True(CombatCommands.SuspendScreenSpendsTheTurn(leftSomethingArmed: false));
         Assert.False(CombatCommands.SuspendScreenSpendsTheTurn(leftSomethingArmed: true));
     }
 
-    // COMBAT.C:2128-2137, case 16: Q's scancode is no button, but the party's menu loop gets it, and
+    // The original's combat_arena_show_message_by_id @0x61f79, case 16: Q's scancode is no button, but the party's menu loop gets it, and
     // with Ctrl held it asks DDX 331 whether to abort to the main menu (TASK-801).
     [Fact]
     public void CtrlQIsTheAbortToMainMenu() {
