@@ -443,6 +443,7 @@ namespace BakAgain.World {
                         ?.CopyFrom(model.Visual.GetComponent<WorldMeshFrames>());
                     go.transform.localPosition = position;
                     go.transform.localRotation = rotation;
+                    StandContainerOnFloor(go, entry.Dat.EntityType);
                     AttachWorldEntity(go, model.Metadata, false, spriteIdx, rotationZ);
                     var we = go.GetComponent<WorldEntity>();
                     we.Behavior = entry.Behavior;
@@ -455,6 +456,36 @@ namespace BakAgain.World {
                 default:
                     // Sprite with unavailable bitmap and empty entities (encounter markers, etc.).
                     return null;
+            }
+        }
+
+        /// <summary>
+        /// A container model authored below its own origin (the zone 10 and 11 <c>box</c>, body Z -108..+12)
+        /// is drawn on the floor, not in it (TASK-1305).
+        /// </summary>
+        /// <remarks>
+        /// The original adds the entity's position to each vertex and nothing else
+        /// (<c>worldRender_meshVertexToWorld @0x22f77</c>), and has no depth buffer: it paints an entity
+        /// over the floor, so the part of that box under the floor still shows. Here the floor hides it,
+        /// leaving the lid. The model is lifted so its lowest point rests on the entity's own height.
+        /// Other models that reach below their origin (doors, pits, bridges) are meant to, so only
+        /// containers are lifted.
+        /// </remarks>
+        private static void StandContainerOnFloor(GameObject go, GameData.Resources.World.WorldEntityType type) {
+            if (type != GameData.Resources.World.WorldEntityType.Container) {
+                return;
+            }
+            var renderers = go.GetComponentsInChildren<MeshRenderer>();
+            if (renderers.Length == 0) {
+                return;
+            }
+            float lowest = float.MaxValue;
+            foreach (var r in renderers) {
+                lowest = Mathf.Min(lowest, r.bounds.min.y);
+            }
+            float floor = go.transform.position.y;   // the entity's own height, set just before
+            if (lowest < floor - 0.01f) {
+                go.transform.position += Vector3.up * (floor - lowest);
             }
         }
 
