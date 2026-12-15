@@ -31,16 +31,17 @@ public class CipherPuzzleSoundTests {
         Assert.All(CipherPuzzleSound.BoltDelaysSeconds, d => Assert.True(d > 0));
     }
 
-    /// <summary>The whole sequence is seconds, not a frame and not a minute.</summary>
+    /// <summary>The whole opening matches the original: about 1.7 s from the solving click to the closing line.</summary>
     /// <remarks>
     /// A sanity bound on the tick conversion: reading the counts as milliseconds or as frames at
     /// 60fps would put the total an order of magnitude out in either direction, and nothing else
     /// here would notice.
     /// </remarks>
     [Fact]
-    public void TheSequenceLastsAFewSeconds() {
-        double total = CipherPuzzleSound.BoltDelaysSeconds.Sum();
-        Assert.InRange(total, 2.0, 6.0);
+    public void TheWholeOpeningTakesUnderTwoSeconds() {
+        // 150 + 60 + 200 interrupts at ~236.7 Hz (TASK-1300: it took 6.9 s on the animation tick)
+        double total = CipherPuzzleSound.BoltDelaysSeconds.Sum() + CipherPuzzleSound.AfterBoltsSeconds;
+        Assert.InRange(total, 1.7, 1.75);
     }
 
     /// <summary>Every bolt has a latch to paint, and there are no spare sprites.</summary>

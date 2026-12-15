@@ -49,13 +49,16 @@ public static class CipherPuzzleSound {
     public const int AfterBoltsDelayTicks = 0xc8;
 
     /// <summary>That hold, in seconds.</summary>
-    public static double AfterBoltsSeconds => AfterBoltsDelayTicks / GameTick.TicksPerSecond;
+    /// <remarks>These waits are <c>g_nFrameTickCountdown</c>, which the IRQ0 handler itself decrements
+    /// (TIMER.ASM:294), so they count interrupts at <see cref="GameTick.Irq0Hz"/>, not the 4x slower
+    /// animation tick. On that slower clock the chest took 6.9 s to open instead of 1.7 s (TASK-1300).</remarks>
+    public static double AfterBoltsSeconds => AfterBoltsDelayTicks / GameTick.Irq0Hz;
 
-    /// <summary>Each bolt's delay in seconds, in order, on the game clock.</summary>
+    /// <summary>Each bolt's delay in seconds, in order, on the interrupt clock.</summary>
     public static IEnumerable<double> BoltDelaysSeconds {
         get {
-            yield return FirstBoltDelayTicks / GameTick.TicksPerSecond;
-            yield return SecondBoltDelayTicks / GameTick.TicksPerSecond;
+            yield return FirstBoltDelayTicks / GameTick.Irq0Hz;
+            yield return SecondBoltDelayTicks / GameTick.Irq0Hz;
         }
     }
 }
