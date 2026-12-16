@@ -9,7 +9,7 @@ Where every committed binary asset comes from, so the public release carries not
 | Asset | Origin | License |
 |---|---|---|
 | `Assets/BuiltIn/Audio/GeneralUser-GS.bytes` (+ `-LICENSE.txt`) | GeneralUser GS 2.0.3 soundfont, S. Christian Collins | GeneralUser GS License v2.0 |
-| `Assets/Plugins/MeltySynth/MeltySynth.dll` | NuGet MeltySynth 2.4.1 | MIT |
+| `Assets/Plugins/MeltySynth/MeltySynth.dll` | MeltySynth 2.4.1 built from source (tag v2.4.1) with `docs/meltysynth-2.4.1-plain-loop.patch`: a plain loop in `ArrayMath.MultiplyAdd`, as `Vector<T>` under IL2CPP cost ~2/3 of the audio thread | MIT |
 | `Assets/Plugins/SimpleFileBrowser/**` (sprites, prefab) | yasirkula/UnitySimpleFileBrowser 1.7.8 | MIT |
 | `Assets/Resources/SimpleFileBrowserCanvas.prefab` | copy of the Simple File Browser prefab | MIT |
 | `Assets/Plugins/netstandard2.1/*` | built from `src/` (GameData, ResourceExtraction) | MIT |

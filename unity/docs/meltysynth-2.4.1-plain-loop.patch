@@ -1,0 +1,41 @@
+diff --git a/MeltySynth/src/ArrayMath.cs b/MeltySynth/src/ArrayMath.cs
+index b4032d3..29c755a 100644
+--- a/MeltySynth/src/ArrayMath.cs
++++ b/MeltySynth/src/ArrayMath.cs
+@@ -1,6 +1,4 @@
+ ﻿using System;
+-using System.Numerics;
+-using System.Runtime.InteropServices;
+ 
+ namespace MeltySynth
+ {
+@@ -8,28 +6,11 @@ namespace MeltySynth
+     {
+         public static void MultiplyAdd(float a, float[] x, float[] destination)
+         {
+-            /*
++            // Plain loop: under Unity IL2CPP Vector<T> becomes slow shared-generic code (BaK-Again TASK-1306).
+             for (var i = 0; i < destination.Length; i++)
+             {
+                 destination[i] += a * x[i];
+             }
+-            */
+-
+-            var vx = MemoryMarshal.Cast<float, Vector<float>>(x);
+-            var vd = MemoryMarshal.Cast<float, Vector<float>>(destination);
+-
+-            var count = 0;
+-
+-            for (var i = 0; i < vd.Length; i++)
+-            {
+-                vd[i] += a * vx[i];
+-                count += Vector<float>.Count;
+-            }
+-
+-            for (var i = count; i < destination.Length; i++)
+-            {
+-                destination[i] += a * x[i];
+-            }
+         }
+ 
+         public static void MultiplyAdd(float a, float step, float[] x, float[] destination)
