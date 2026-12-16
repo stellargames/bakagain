@@ -30,10 +30,22 @@ namespace BakAgain.Audio {
 
         private readonly object _gate = new();
         private MidiFileSequencer _sequencer;
+        private Synthesizer _synth;
+        // Frames rendered since the player went quiet, and how many the reverb needs to ring out.
+        private int _quietFrames, _tailFrames;
         private MidiFile _loaded;
         private bool _playing;
         private float[] _left = Array.Empty<float>();
         private float[] _right = Array.Empty<float>();
+
+        /// <summary>True once the player has been silent long enough that rendering is skipped.</summary>
+        internal bool Quiet {
+            get {
+                lock (_gate) {
+                    return _sequencer != null && _quietFrames > _tailFrames;
+                }
+            }
+        }
 
         /// <summary>The name of the loaded song, for logs.</summary>
         public string MidiName { get; set; }
@@ -129,8 +141,11 @@ namespace BakAgain.Audio {
             if (bank == null) {
                 return;
             }
-            MidiFileSequencer sequencer = _sequencer ?? new MidiFileSequencer(new Synthesizer(bank, AudioSettings.outputSampleRate));
+            Synthesizer synth = _synth ?? new Synthesizer(bank, AudioSettings.outputSampleRate);
+            MidiFileSequencer sequencer = _sequencer ?? new MidiFileSequencer(synth);
             lock (_gate) {
+                _synth = synth;
+                _tailFrames = synth.SampleRate * 3;
                 _sequencer = sequencer;
                 _loaded = midiFile;
             }
@@ -143,6 +158,7 @@ namespace BakAgain.Audio {
                 }
                 _sequencer.Play(_loaded, loop);
                 _playing = true;
+                _quietFrames = 0;
             }
         }
 
@@ -165,6 +181,14 @@ namespace BakAgain.Audio {
                 // rather than throw on every buffer (a NullReferenceException storm that filled the
                 // Editor log at ~100 a second).
                 if (_sequencer == null) {
+                    Array.Clear(data, 0, data.Length);
+                    return;
+                }
+                // An idle player (a sound effect that has finished) would otherwise run the whole synth,
+                // reverb and chorus included, on silence for the rest of the session (TASK-1306).
+                bool sounding = (_playing && !_sequencer.EndOfSequence) || _synth.ActiveVoiceCount > 0;
+                _quietFrames = sounding ? 0 : Math.Min(_quietFrames + frames, _tailFrames + 1);
+                if (_quietFrames > _tailFrames) {
                     Array.Clear(data, 0, data.Length);
                     return;
                 }
