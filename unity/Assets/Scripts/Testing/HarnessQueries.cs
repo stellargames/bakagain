@@ -160,6 +160,9 @@ namespace BakAgain.Testing {
                         ? Probe(bx, by, bh, bs) : Refuse("usage: probe <x> <y> <heading 0-65535> <step>");
                 case "reload": return Reload();
                 case "gc": return Gc();
+                case "transit":
+                    return a.Length == 7 && a.Skip(1).All(w => int.TryParse(w, out _))
+                        ? Transit(a.Skip(1).Select(int.Parse).ToArray()) : Refuse("usage: transit <zone> <x> <y> <xOffset> <yOffset> <rotation>");
                 default: return Refuse("unknown query " + a[0]);
             }
         }
@@ -187,6 +190,14 @@ namespace BakAgain.Testing {
                 ["names"] = all.Where(o => o is Material || o is Mesh || o is Texture || o is Sprite)
                     .GroupBy(o => o.GetType().Name + ":" + o.name).ToDictionary(g => g.Key, g => (object)g.Count()),
             });
+        }
+
+        // The real zone change (GameFlow.TransitionTo) without the trigger's dialog, for long-session checks.
+        private static string Transit(int[] v) {
+            var to = new GameData.Resources.Location.Location {
+                ZoneNumber = v[0], X = v[1], Y = v[2], XOffset = v[3], YOffset = v[4], ZRotation = v[5] };
+            Cysharp.Threading.Tasks.UniTaskExtensions.Forget(Resolve<Core.Services.IGameFlow>().TransitionTo(to));
+            return Ok(new Dictionary<string, object>());
         }
 
         private static string Reload() {
