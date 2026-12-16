@@ -159,6 +159,7 @@ namespace BakAgain.Testing {
                         && ushort.TryParse(a[3], out ushort bh) && int.TryParse(a[4], out int bs)
                         ? Probe(bx, by, bh, bs) : Refuse("usage: probe <x> <y> <heading 0-65535> <step>");
                 case "reload": return Reload();
+                case "gc": return Gc();
                 default: return Refuse("unknown query " + a[0]);
             }
         }
@@ -170,6 +171,24 @@ namespace BakAgain.Testing {
         }
 
         // Loads the -bak-load save again, in the same process: a long session of repeated fights (TASK-1306).
+        // Live memory after a full collection, and Unity objects by type: called after each reload, a
+        // line that keeps climbing is a leak and the type counts say what is piling up (TASK-1306).
+        private static string Gc() {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            long live = GC.GetTotalMemory(true);
+            UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll<UnityEngine.Object>();
+            return Ok(new Dictionary<string, object> {
+                ["liveMB"] = Math.Round(live / 1048576.0, 1),
+                ["nativeMB"] = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576,
+                ["objects"] = all.Length,
+                ["types"] = all.GroupBy(o => o.GetType().Name).ToDictionary(g => g.Key, g => (object)g.Count()),
+                // Hand-made assets by name, so a pile-up says where it comes from.
+                ["names"] = all.Where(o => o is Material || o is Mesh || o is Texture || o is Sprite)
+                    .GroupBy(o => o.GetType().Name + ":" + o.name).ToDictionary(g => g.Key, g => (object)g.Count()),
+            });
+        }
+
         private static string Reload() {
             if (!BootLoad.TryParse(Environment.GetCommandLineArgs(), out string dir, out int slot)) {
                 return Refuse("not started with -bak-load");
