@@ -21,8 +21,7 @@ namespace BakAgain.Core {
         internal const string Flag = "-bak-telemetry";
         private const float IntervalSeconds = 1f;
 
-        private string _path;
-        private string _last;
+        private Writer _writer;
         private float _next;
         private GameSession _session;
 
@@ -34,7 +33,7 @@ namespace BakAgain.Core {
             }
             var go = new GameObject(nameof(Telemetry));
             DontDestroyOnLoad(go);
-            go.AddComponent<Telemetry>()._path = path;
+            go.AddComponent<Telemetry>()._writer = new Writer(path);
             Debug.Log($"Telemetry: writing {path}");
         }
 
@@ -52,16 +51,31 @@ namespace BakAgain.Core {
             if (_session == null || _session.ActivePartyIndices == null || _session.ActivePartyIndices.Length == 0) {
                 return;   // no game loaded yet
             }
-            string json = Snapshot(_session);
-            if (json == _last) {
-                return;
-            }
-            try {
-                SafeFile.WriteAllText(_path, json);
-                _last = json;
-            } catch (Exception e) {
-                Debug.LogWarning($"Telemetry: cannot write {_path}: {e.Message}");
-                enabled = false;   // one warning, not one a second
+            _writer.Write(_session);
+        }
+
+        /// <summary>Writes the snapshot when it changed. A failed write (a tool holding the file open on
+        /// Windows, a folder not there yet) is tried again on the next tick, with one warning until it works.</summary>
+        internal sealed class Writer {
+            private readonly string _path;
+            private string _last;
+            private bool _warned;
+
+            internal Writer(string path) => _path = path;
+
+            internal void Write(GameSession session) {
+                string json = Snapshot(session);
+                if (json == _last) {
+                    return;
+                }
+                try {
+                    SafeFile.WriteAllText(_path, json);
+                    _last = json;
+                    _warned = false;
+                } catch (Exception e) {
+                    if (!_warned) Debug.LogWarning($"Telemetry: cannot write {_path}: {e.Message}");
+                    _warned = true;
+                }
             }
         }
 

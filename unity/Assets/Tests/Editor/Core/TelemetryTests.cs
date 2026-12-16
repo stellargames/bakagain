@@ -1,8 +1,10 @@
 namespace BakAgain.Tests.Editor.Core {
     using BakAgain.Core;
+    using BakAgain.Tests.TestSupport;
     using Newtonsoft.Json.Linq;
     using NUnit.Framework;
 
+    [CheckExpectedLog]
     public class TelemetryTests {
         [Test]
         public void PathIsTheArgumentAfterTheFlag() {
@@ -10,6 +12,23 @@ namespace BakAgain.Tests.Editor.Core {
             Assert.IsNull(Telemetry.PathFrom(new[] { "bak", "-bak-telemetry" }));
             Assert.IsNull(Telemetry.PathFrom(new[] { "bak", "-bak-telemetry", "-bak-perflog" }));
             Assert.IsNull(Telemetry.PathFrom(new[] { "bak" }));
+        }
+
+        [Test]
+        public void AFailedWriteIsTriedAgain() {
+            var session = new GameSession();
+            string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "telemetry-" + System.Guid.NewGuid());
+            string path = System.IO.Path.Combine(dir, "t.json");
+            var writer = new Telemetry.Writer(path);
+            try {
+                ExpectedLog.Expect(UnityEngine.LogType.Warning, new System.Text.RegularExpressions.Regex("Telemetry: cannot write"));
+                writer.Write(session);   // the directory does not exist yet
+                System.IO.Directory.CreateDirectory(dir);
+                writer.Write(session);
+                Assert.IsTrue(System.IO.File.Exists(path), "the next tick writes once the file can be written");
+            } finally {
+                if (System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir, true);
+            }
         }
 
         [Test]
