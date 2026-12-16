@@ -239,6 +239,12 @@ namespace BakAgain.UI.Combat.Enhanced {
         /// <summary>The HUD's root, for tests and the host.</summary>
         public VisualElement Root => _root;
 
+        /// <summary>Frees the stone frame's render texture and material; the tree goes with the panel.</summary>
+        public void Release() {
+            _frame?.Release();
+            _frame = null;
+        }
+
         public void Hide() {
             _root.style.display = DisplayStyle.None;
             HideTip();

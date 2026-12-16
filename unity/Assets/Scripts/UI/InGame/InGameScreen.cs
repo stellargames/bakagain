@@ -985,6 +985,7 @@ namespace BakAgain.UI.InGame {
                 _combatController.Changed -= _combatHud.Invalidate;
             }
             _combatController = null;   // the world drops and rebuilds it with the HUD (Minor 5)
+            _combatHud?.Release();
             _combatHud = null;
             _touchControls?.Dispose(); _touchControls = null;
             _touchTargeting = null;

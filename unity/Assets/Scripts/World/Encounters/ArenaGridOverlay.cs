@@ -195,9 +195,18 @@ namespace BakAgain.World.Encounters {
             if (segments.Count == 0) {
                 return;
             }
-            Material material = LineMaterial();
+            Material material = _lineMaterial ??= LineMaterial();
             foreach ((long x0, long y0, long x1, long y1, ArenaOverlayKind kind) in segments) {
                 _actingCellLines.Add(CreateLine(x0, y0, x1, y1, kind, material));
+            }
+        }
+
+        // One for the overlay's life, destroyed with it: a new one per ring redraw leaked ~30 materials a fight (TASK-1306).
+        private Material _lineMaterial;
+
+        private void OnDestroy() {
+            if (_lineMaterial != null) {
+                Destroy(_lineMaterial);
             }
         }
 
@@ -237,7 +246,7 @@ namespace BakAgain.World.Encounters {
             if (_segments == null) {
                 return;
             }
-            Material material = LineMaterial();
+            Material material = _lineMaterial ??= LineMaterial();
             foreach ((long x0, long y0, long x1, long y1, ArenaOverlayKind kind) in _segments()) {
                 (kind == ArenaOverlayKind.ActingCell ? _actingCellLines : _lines)
                     .Add(CreateLine(x0, y0, x1, y1, kind, material));

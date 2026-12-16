@@ -99,6 +99,13 @@ namespace BakAgain.UI.Combat.Enhanced {
             Hud.Show(model?.Invoke());
         }
 
+        /// <summary>Frees what the HUD made outside its tree, when the screen that holds it goes (one stone
+        /// frame's render texture and material leaked per save load, TASK-1306).</summary>
+        public void Release() {
+            (Hud as DesktopCombatHud)?.Release();
+            Hud = null;
+        }
+
         /// <summary>Show the model again at the next <see cref="Sync"/> rather than at the next poll.</summary>
         public void Invalidate() => _poll = 0f;
 

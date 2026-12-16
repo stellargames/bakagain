@@ -159,6 +159,21 @@ namespace BakAgain.Tests.PlayMode.UI.Combat {
 
         private Rect[] Slots() => Enumerable.Range(0, 4).Select(i => _hud.Root.Q("ec-desk-slot-" + i).worldBound).ToArray();
 
+        // TASK-1306: one stone frame's render texture and material were left behind per save load.
+        [UnityTest]
+        public IEnumerator ReleaseFreesTheStoneFramesTextureAndMaterial() {
+            static int Frames() => Resources.FindObjectsOfTypeAll<Material>().Count(m => m.name == "BakAgain/CastFrame");
+            int before = Frames();
+            _hud.Show(HudModels.Idle());
+            yield return null;
+            yield return null;
+            Assert.Greater(Frames(), before, "the HUD drew its stone frame");
+
+            _hud.Release();
+            yield return null;
+            Assert.AreEqual(before, Frames(), "and Release frees it");
+        }
+
         [UnityTest]
         public IEnumerator DesktopBandSlotsKeepTheirRectsInEveryState() {
             _hud.Show(HudModels.Idle());
