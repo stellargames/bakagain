@@ -38,6 +38,7 @@ namespace BakAgain.World.Encounters {
         private ZoneTable _combat;
         private CreatureBitmaps _bitmaps;
         private readonly Dictionary<int, List<string>> _slotImageCounts = new Dictionary<int, List<string>>();
+        private readonly Dictionary<string, int> _setImageCounts = new Dictionary<string, int>();
 
         public EncounterActorSpriteBuilder(IResourceProviderService resources, Microsoft.Extensions.Logging.ILogger logger = null) {
             _resources = resources;
@@ -227,7 +228,7 @@ namespace BakAgain.World.Encounters {
 
         /// <summary>Resolve a global bitmap index into a zone slot resource key, or null if it is
         /// past the end of the chain.</summary>
-        private async UniTask<string> SlotKeyAsync(int zone, int bitmapIndex, object owner) {
+        internal async UniTask<string> SlotKeyAsync(int zone, int bitmapIndex, object owner) {
             if (bitmapIndex < 0) {
                 return null;
             }
@@ -243,20 +244,26 @@ namespace BakAgain.World.Encounters {
 
             int rest = bitmapIndex;
             foreach (string setName in chain) {
-                GameData.Resources.Image.ImageSet set = null;
-                try {
-                    set = await _resources.LoadAssetAsync<GameData.Resources.Image.ImageSet>(
-                        setName, owner);
-                } catch (System.Exception) {
-                    set = null;
+                // Only the count is needed, and it never changes: load each set once, not once per
+                // sprite per arena redraw (FIGS.BMX was loaded 1,300 times in one player's session).
+                if (!_setImageCounts.TryGetValue(setName, out int count)) {
+                    GameData.Resources.Image.ImageSet set = null;
+                    try {
+                        set = await _resources.LoadAssetAsync<GameData.Resources.Image.ImageSet>(
+                            setName, owner);
+                    } catch (System.Exception) {
+                        set = null;
+                    }
+                    count = set?.Images?.Count ?? 0;
+                    _setImageCounts[setName] = count;
                 }
-                if (set?.Images == null || set.Images.Count == 0) {
+                if (count == 0) {
                     return null;   // the chain ends here, and the index is past it
                 }
-                if (rest < set.Images.Count) {
+                if (rest < count) {
                     return $"{setName}#{rest}";
                 }
-                rest -= set.Images.Count;
+                rest -= count;
             }
             return null;
         }
