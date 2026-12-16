@@ -97,6 +97,9 @@ namespace BakAgain.World.Encounters {
             if (sheetFrame < 0 || sheetFrame >= _package.Frames.Count) {
                 return (null, null, default);
             }
+            if (_frames.TryGetValue((sheetFrame, rung), out var cached)) {
+                return cached;
+            }
             (Texture2D sheet, SheetRect rect) = await _ctx.PackageFrameTextureAsync(_package, sheetFrame, _colorSet, gameObject, rung);
             if (sheet == null) {
                 return (null, null, default);
@@ -106,7 +109,26 @@ namespace BakAgain.World.Encounters {
                 CreatureAnimationResolver.FrameWorldPerSheetPixel(_package, sheetFrame, _worldPerSheetPixel),
                 sheet.width, sheet.height);
             _ctx.TrackMesh(mesh);
+            if (_frames.TryGetValue((sheetFrame, rung), out var raced)) {
+                Destroy(mesh);   // another call built it meanwhile
+                return raced;
+            }
+            _frames[(sheetFrame, rung)] = (sheet, mesh, scale);
             return (sheet, mesh, scale);
+        }
+
+        // Package pictures built for this actor (swings replay them), by frame and tint rung.
+        private readonly Dictionary<(int, int), (Texture2D Tex, Mesh Mesh, Vector3 Scale)> _frames = new();
+
+        // The meshes are this actor's own; the zone only frees what it tracks when it unloads, so an actor
+        // that comes and goes (a wanderer, every swing) piled them up until then (TASK-1306).
+        private void OnDestroy() {
+            var owned = new HashSet<Mesh>();
+            foreach (Built b in _built.Values) owned.Add(b.Mesh);
+            foreach (var f in _frames.Values) owned.Add(f.Mesh);
+            foreach (Mesh m in owned) {
+                if (m != null) Destroy(m);
+            }
         }
 
         /// <summary>
