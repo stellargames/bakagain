@@ -122,6 +122,9 @@ namespace BakAgain.Testing {
                 case "window": return Ok(new Dictionary<string, object> {
                     ["width"] = Screen.width, ["height"] = Screen.height, ["uiScale"] = UiScale() });
                 case "screen": return Screen_();
+                case "gfx": return Ok(new Dictionary<string, object> {
+                    ["quality"] = QualitySettings.names[QualitySettings.GetQualityLevel()], ["vSync"] = QualitySettings.vSyncCount,
+                    ["targetFps"] = Application.targetFrameRate, ["refresh"] = Screen.currentResolution.refreshRateRatio.value });
                 case "combat": return Combat();
                 case "options": return Options();
                 case "log": return Log();
@@ -155,6 +158,7 @@ namespace BakAgain.Testing {
                     return a.Length == 5 && int.TryParse(a[1], out int bx) && int.TryParse(a[2], out int by)
                         && ushort.TryParse(a[3], out ushort bh) && int.TryParse(a[4], out int bs)
                         ? Probe(bx, by, bh, bs) : Refuse("usage: probe <x> <y> <heading 0-65535> <step>");
+                case "reload": return Reload();
                 default: return Refuse("unknown query " + a[0]);
             }
         }
@@ -163,6 +167,20 @@ namespace BakAgain.Testing {
         private static float WorldPitchDown() {
             Camera world = GameObject.Find("WorldCamera")?.GetComponent<Camera>();
             return world == null ? 0f : -Mathf.Asin(Mathf.Clamp(world.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
+        }
+
+        // Loads the -bak-load save again, in the same process: a long session of repeated fights (TASK-1306).
+        private static string Reload() {
+            if (!BootLoad.TryParse(Environment.GetCommandLineArgs(), out string dir, out int slot)) {
+                return Refuse("not started with -bak-load");
+            }
+            string path = Resolve<Core.Services.ISaveGameDirectoryService>()?.SlotFullPath(dir, slot);
+            Core.Services.IGameFlow flow = Resolve<Core.Services.IGameFlow>();
+            if (path == null || flow == null) {
+                return Refuse("no game flow");
+            }
+            Cysharp.Threading.Tasks.UniTaskExtensions.Forget(flow.LoadSave(path));
+            return Ok(new Dictionary<string, object> { ["path"] = path });
         }
 
         internal static string Refuse(string error) => Json(new Dictionary<string, object> { ["ok"] = false, ["error"] = error });
