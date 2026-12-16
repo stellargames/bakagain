@@ -1,0 +1,39 @@
+# Copies the three Unity Editor images the builds and tests run in from Docker Hub to this
+# organisation's GitHub registry (ghcr.io/stellargames/unity-editor), so a release no longer depends on
+# Docker Hub: on 2026-12-16 every pull from the runners was refused ("incorrect username or password",
+# 429) for two runs in a row, and v0.11.1-beta could not build.
+#
+# Run it by hand after changing the Unity version (ProjectSettings/ProjectVersion.txt); the copy runs
+# registry to registry on GitHub's network. The package must be public, or its storage is billed.
+name: Unity images
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install crane
+        run: |
+          curl -fsSL -o crane.tar.gz https://github.com/google/go-containerregistry/releases/download/v0.22.1/go-containerregistry_Linux_x86_64.tar.gz
+          echo "0ab7a1d6932a213aed964ce97666c3077fe691c8606413674a8b3e0b9ec4cda0  crane.tar.gz" | sha256sum -c -
+          tar -xzf crane.tar.gz crane
+      - name: Copy the images
+        env:
+          TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          version=$(sed -n 's/^m_EditorVersion: //p' unity/ProjectSettings/ProjectVersion.txt)
+          echo "$TOKEN" | ./crane auth login ghcr.io -u "$ACTOR" --password-stdin
+          for tag in "ubuntu-$version-linux-il2cpp-3" "ubuntu-$version-android-3" "windows-$version-windows-il2cpp-3"; do
+            ./crane copy "docker.io/unityci/editor:$tag" "ghcr.io/stellargames/unity-editor:$tag"
+          done
