@@ -247,15 +247,14 @@ namespace BakAgain.World.Encounters {
                 // Only the count is needed, and it never changes: load each set once, not once per
                 // sprite per arena redraw (FIGS.BMX was loaded 1,300 times in one player's session).
                 if (!_setImageCounts.TryGetValue(setName, out int count)) {
-                    GameData.Resources.Image.ImageSet set = null;
                     try {
-                        set = await _resources.LoadAssetAsync<GameData.Resources.Image.ImageSet>(
-                            setName, owner);
+                        GameData.Resources.Image.ImageSet set =
+                            await _resources.LoadAssetAsync<GameData.Resources.Image.ImageSet>(setName, owner);
+                        count = set?.Images?.Count ?? 0;
+                        _setImageCounts[setName] = count;   // a missing set (null) is remembered too: it ends the chain
                     } catch (System.Exception) {
-                        set = null;
+                        return null;   // not remembered: a cancelled or failed load is tried again next time
                     }
-                    count = set?.Images?.Count ?? 0;
-                    _setImageCounts[setName] = count;
                 }
                 if (count == 0) {
                     return null;   // the chain ends here, and the index is past it

@@ -32,6 +32,22 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.AreEqual(3, resources.LoadCalls, "FIGS, SLOT1 and the missing SLOT2, each once");
         });
 
+        [UnityTest]
+        public IEnumerator AFailedLoadIsTriedAgain() => UniTask.ToCoroutine(async () => {
+            var resources = new FakeResourceProviderService();
+            resources.Register("FIGS.BMX", Set("FIGS.BMX", 16));
+            resources.RegisterFailure("FIGS.BMX", new System.OperationCanceledException());
+            var builder = new EncounterActorSpriteBuilder(resources);
+            var owner = new object();
+
+            try {
+                await builder.SlotKeyAsync(1, 2, owner);
+            } catch (System.OperationCanceledException) {
+                // a cancelled load may surface either way; what matters is the next call
+            }
+            Assert.AreEqual("FIGS.BMX#2", await builder.SlotKeyAsync(1, 2, owner), "a failed load is not remembered as an empty set");
+        });
+
         private static ImageSet Set(string id, int count) {
             var set = new ImageSet(id);
             for (int i = 0; i < count; i++) {
