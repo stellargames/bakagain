@@ -23,13 +23,10 @@ jobs:
       matrix:
         include:
           # IL2CPP builds for Windows only on Windows.
-          - { target: StandaloneWindows64, os: windows-2022, artifact: windows-x64, image: windows, module: windows-il2cpp }
-          - { target: StandaloneLinux64, os: ubuntu-latest, artifact: linux-x64, image: ubuntu, module: linux-il2cpp }
-          - { target: Android, os: ubuntu-latest, artifact: android, image: ubuntu, module: android }
+          - { target: StandaloneWindows64, os: windows-2022, artifact: windows-x64 }
+          - { target: StandaloneLinux64, os: ubuntu-latest, artifact: linux-x64 }
+          - { target: Android, os: ubuntu-latest, artifact: android }
     runs-on: ${{ matrix.os }}
-    permissions:
-      contents: read
-      packages: read # the Unity image from ghcr.io (unity-images.yml)
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -58,16 +55,6 @@ jobs:
         run: |
           Start-Service docker
           docker version --format '{{.Server.Version}}'
-      # The Unity image comes from our own copy on ghcr.io (unity-images.yml), not Docker Hub, which
-      # refused every pull from the runners on 2026-12-16.
-      - name: Log in to the GitHub registry
-        shell: bash
-        env:
-          TOKEN: ${{ github.token }}
-          ACTOR: ${{ github.actor }}
-        run: |
-          echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
-          echo "UNITY_VERSION=$(sed -n 's/^m_EditorVersion: //p' unity/ProjectSettings/ProjectVersion.txt | tr -d '\r')" >> "$GITHUB_ENV"
       # v6 (a rewrite over game-ci/cli) reported a successful build as failed: exit 1 right after
       # 'Build succeeded' (run 36324723733, 2026-09-27). v5 runs on Node 24 too.
       - uses: game-ci/unity-builder@v5.0.1
@@ -77,7 +64,6 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: unity
-          customImage: ghcr.io/stellargames/unity-editor:${{ matrix.image }}-${{ env.UNITY_VERSION }}-${{ matrix.module }}-3
           targetPlatform: ${{ matrix.target }}
           buildName: BaK-Again
           buildMethod: BakAgain.Editor.Build.ReleaseBuild.Run
@@ -106,7 +92,6 @@ jobs:
     permissions:
       contents: read
       checks: write   # unity-test-runner reports its results as a check
-      packages: read  # the Unity image from ghcr.io
 
   publish:
     needs: [build, tests]

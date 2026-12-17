@@ -89,7 +89,6 @@ jobs:
     permissions:
       contents: read
       checks: write # unity-test-runner reports its results as a check
-      packages: read # the Unity image from ghcr.io (unity-images.yml)
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -109,15 +108,6 @@ jobs:
           path: unity/Library
           key: Library-tests-${{ matrix.name }}-${{ hashFiles('unity/Packages/packages-lock.json', 'unity/ProjectSettings/ProjectVersion.txt') }}
           restore-keys: Library-tests-${{ matrix.name }}-
-      # Our own copy of the Unity image (unity-images.yml): Docker Hub refused every pull from the
-      # runners on 2026-12-16.
-      - name: Log in to the GitHub registry
-        env:
-          TOKEN: ${{ github.token }}
-          ACTOR: ${{ github.actor }}
-        run: |
-          echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
-          echo "UNITY_VERSION=$(sed -n 's/^m_EditorVersion: //p' unity/ProjectSettings/ProjectVersion.txt)" >> "$GITHUB_ENV"
       - uses: game-ci/unity-test-runner@v4.4.0
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -125,7 +115,6 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: unity
-          customImage: ghcr.io/stellargames/unity-editor:ubuntu-${{ env.UNITY_VERSION }}-linux-il2cpp-3
           testMode: playmode
           customParameters: ${{ matrix.args }}
           checkName: Test Results (${{ matrix.name }})
