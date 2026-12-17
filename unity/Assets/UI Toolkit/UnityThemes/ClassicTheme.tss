@@ -518,18 +518,10 @@
 .enhanced-compass__glow { position: absolute; left: -24px; right: -24px; top: -16px; bottom: -16px; background-size: 100% 100%; -unity-background-image-tint-color: rgb(255, 232, 160); transition-property: opacity; transition-duration: 1.4s; transition-timing-function: ease-in; }
 .enhanced-compass__glow--out { opacity: 0; }
 .enhanced-compass__scroll.enhanced-compass--still, .enhanced-compass--still .enhanced-compass__rune, .enhanced-compass--still .enhanced-compass__glow { transition-duration: 0s; }
-/* One soft shadow under every HUD piece over the 3D view: portraits, stones, compass and date pill
-   looked pasted on against sky or grass (TASK-1256). On the groups, so each piece casts its own; the stones
-   cast theirs one by one, because a disabled one has its own filter and a filter inside a filtered group makes
-   the renderer assert every frame once a button redraws (TASK-1290). */
-.enhanced-hud .enhanced-hud__portraits, .enhanced-hud .enhanced-hud__button, .enhanced-hud .enhanced-hud__top {
-    filter: drop-shadow(3px 5px 8px rgba(0, 0, 0, 0.65));
-}
 /* A stone that cannot be used right now (HUD, combat, phone tiles) fades as a whole, stone and figure: most of
    its colour goes and its contrast halves, at the same brightness. Not see-through, not darkened (owner,
    2026-12-14). Filters work in linear light: tint and contrast together are screen value x 0.5 + 0.14. */
 .req-gated-dim, .ec-stone--off .ec-stone__disc, .ec-phone-tile--off .ec-phone-tile__icon { filter: grayscale(0.75) tint(rgb(175, 175, 175)) contrast(0.936); }
-.enhanced-hud .enhanced-hud__button.req-gated-dim { filter: grayscale(0.75) tint(rgb(175, 175, 175)) contrast(0.936) drop-shadow(3px 5px 8px rgba(0, 0, 0, 0.65)); }
 .enhanced-hud__ring { position: absolute; left: -4%; top: -4%; right: -4%; bottom: -4%; color: rgba(14, 9, 6, 0.9); }
 .enhanced-hud__dot { position: absolute; width: 24%; height: 24%; background-size: contain; }
 /* Over the edge between a face and its health ring (inner edge at 44.8% of the face's box from the middle):

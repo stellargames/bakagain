@@ -14,6 +14,8 @@ Shader "BakAgain/EnhancedHorizon" {
             Cull Off
             ZWrite Off
             ZTest LEqual
+            // Marks the hills for the sky dome, drawn after the world (EnhancedSky).
+            Stencil { Ref 1 WriteMask 1 Comp Always Pass Replace }
 
             HLSLPROGRAM
             #pragma vertex vert

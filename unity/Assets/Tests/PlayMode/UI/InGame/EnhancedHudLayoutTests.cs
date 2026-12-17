@@ -456,7 +456,7 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
             yield return null;
             yield return null;
 
-            Assert.AreEqual(4, System.Linq.Enumerable.Count(stone.resolvedStyle.filter), "fade and shadow, on the stone itself");
+            Assert.AreEqual(3, System.Linq.Enumerable.Count(stone.resolvedStyle.filter), "the fade, on the stone itself (no drop shadow since TASK-1306)");
             for (VisualElement e = stone.parent; e != null; e = e.parent) {
                 Assert.IsEmpty(e.resolvedStyle.filter, $"{e.name}/{string.Join(".", e.GetClasses())}");
             }

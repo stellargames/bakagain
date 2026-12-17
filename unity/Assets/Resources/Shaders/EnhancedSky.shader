@@ -1,7 +1,9 @@
 Shader "BakAgain/EnhancedSky" {
     // The Enhanced sky dome (spec 2026-10-15-enhanced-sky-design): scattering gradient, sun disc,
-    // stars, three moons and two cloud layers, on a sphere centred on the camera. Drawn before the
-    // mountain quad (Background-1) with no depth write, so everything else lands in front of it.
+    // stars, three moons and two cloud layers, on a sphere centred on the camera. Drawn after the
+    // opaque world at the far plane, so only the pixels where the sky shows are shaded (the dome
+    // under the ground cost ~2 ms a frame, TASK-1306); the hills strip marks its pixels in the stencil
+    // (EnhancedHorizon) because it writes no depth.
     // Under Resources so Shader.Find reaches it in a build. All time and position rules are in
     // SkyClock (GameData); EnhancedSky.cs hands them over as globals.
     //
@@ -17,13 +19,14 @@ Shader "BakAgain/EnhancedSky" {
         _Moon2 ("Small Moon", 2D) = "black" {}
     }
     SubShader {
-        Tags { "RenderType"="Background" "RenderPipeline"="UniversalPipeline" "Queue"="Background-1" "PreviewType"="Skybox" }
+        Tags { "RenderType"="Background" "RenderPipeline"="UniversalPipeline" "Queue"="AlphaTest+40" "PreviewType"="Skybox" }
         Pass {
             Name "EnhancedSky"
             Tags { "LightMode"="UniversalForward" }
             Cull Front
             ZWrite Off
             ZTest LEqual
+            Stencil { Ref 1 ReadMask 1 Comp NotEqual }   // not over the hills (EnhancedHorizon)
 
             HLSLPROGRAM
             #pragma vertex vert
@@ -55,6 +58,7 @@ Shader "BakAgain/EnhancedSky" {
             Varyings vert(Attributes input) {
                 Varyings o;
                 o.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                o.positionCS.z = UNITY_RAW_FAR_CLIP_VALUE * o.positionCS.w;   // behind everything drawn
                 o.dir = input.positionOS.xyz;   // the dome is centred on the camera, unrotated
                 return o;
             }
