@@ -103,6 +103,38 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
             Assert.That(_menu.SetLock(20), Is.True);
         }
 
+        [Test]
+        public void DroppingADraggedItemLeavesTheLockPicturesLoaded() {
+            // The lock pieces are loaded with the screen as owner. Dropping a dragged item used to
+            // release everything the screen owned, so an HD Art lock went white until the verdict
+            // redrew it (TASK-1308).
+            var resources = new ReleaseRecorder();
+            _menu.Construct(_session, resources, new NoOpNavigator(),
+                new BakAgain.Core.Services.DialogExecutor(
+                    new Microsoft.Extensions.Logging.Abstractions.NullLogger<
+                        BakAgain.Core.Services.DialogExecutor>(),
+                    _session, new BakAgain.Core.Services.GameClock(_session)),
+                new NoOpDialogs());
+            const System.Reflection.BindingFlags Any =
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            typeof(InventoryMenu).GetField("_ghost", Any).SetValue(_menu, new VisualElement());
+
+            typeof(InventoryMenu).GetMethod("DestroyGhost", Any).Invoke(_menu, null);
+
+            Assert.That(resources.Released, Is.Not.Empty, "the ghost's own handle is released");
+            Assert.That(resources.Released, Has.None.SameAs(_menu));
+        }
+
+        private sealed class ReleaseRecorder : BakAgain.ResourceManagement.IResourceProviderService {
+            public readonly System.Collections.Generic.List<object> Released =
+                new System.Collections.Generic.List<object>();
+
+            public UniTask<T> LoadAssetAsync<T>(object key, object owner) where T : class =>
+                UniTask.FromResult<T>(null);
+
+            public void ReleaseAssets(object owner) => Released.Add(owner);
+        }
+
         /// <summary>SetLock refuses outright when the working set comes out empty.</summary>
         private void GivenSomethingToTryWith() {
             var pack = new RuntimeContainer {

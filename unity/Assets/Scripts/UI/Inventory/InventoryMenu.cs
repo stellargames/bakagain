@@ -825,6 +825,7 @@ namespace BakAgain.UI.Inventory {
             // Session end (invUi_freeInspectImages): drop the icon/chrome sprite caches and
             // release their owners — the only place these handles are released.
             _renderer.ReleaseAll();
+            _resources?.ReleaseAssets(this); // the lock pieces and flight icons
             RemoveHalves();
             _peer.ReleaseAll();
             _chromeSprites.Clear();
@@ -2237,7 +2238,7 @@ namespace BakAgain.UI.Inventory {
             // The grid has almost always session-cached this icon already (the drag started on a
             // rendered cell) — reuse it instead of taking another Addressables handle per drag.
             if (!_renderer.TryGetCachedSprite(key, out Sprite sprite)) {
-                sprite = await _resources.LoadAssetAsync<Sprite>(key, this);
+                sprite = await _resources.LoadAssetAsync<Sprite>(key, _ghostSprites);
             }
             if (_ghost != ghost || sprite == null) {
                 return; // superseded (new drag) or load failed
@@ -5449,11 +5450,17 @@ namespace BakAgain.UI.Inventory {
             _dragSlot = -1;
         }
 
+        /// <summary>Owns the dragged icon's handle, so dropping it releases that alone.</summary>
+        /// <remarks>Releasing the screen's own handles here destroyed the lock's pictures while they
+        /// were on screen: an HD Art lock showed as two white blocks until the verdict redrew it
+        /// (TASK-1308).</remarks>
+        private readonly object _ghostSprites = new object();
+
         private void DestroyGhost() {
             if (_ghost != null) {
                 _ghost.RemoveFromHierarchy();
                 _ghost = null;
-                _resources?.ReleaseAssets(this);
+                _resources?.ReleaseAssets(_ghostSprites);
             }
         }
 
