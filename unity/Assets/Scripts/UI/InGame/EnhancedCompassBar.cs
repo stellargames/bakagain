@@ -2,6 +2,7 @@ namespace BakAgain.UI.InGame {
     using System.Collections.Generic;
     using System.Linq;
     using UnityEngine;
+    using BakAgain.UI.InputCore;
     using UnityEngine.UIElements;
 
     /// <summary>
@@ -24,6 +25,7 @@ namespace BakAgain.UI.InGame {
         private const float AngleSpread = 1.1f;   // how fast the drum's face turns away towards the ends
         private const float PlaceRoomEm = 6.6f;   // "Questor's View"; the one longer name is drawn smaller
         private const float OpeningSeconds = 1.5f;
+        private const float InspectSlopPx = 20f;  // a finger moving this far is not holding still (Android's slop)
         private const float RunesHeldSeconds = 0.6f;   // what was last seen, before a change unrolls
         private const string StillClass = "enhanced-compass--still";
         private const long QuickMs = 350;         // the left scroll's transition in the theme
@@ -64,13 +66,9 @@ namespace BakAgain.UI.InGame {
             _divider = Box("enhanced-compass__divider", text);
             _place = Text(PlaceName, text);
             _left.visible = false;
-            // Inspect (the game's remappable action; a long press on touch) looks at time passing.
+            // Inspect (the game's remappable action; a resting finger on touch) looks at time passing.
             _right.pickingMode = PickingMode.Position;
-            _right.RegisterCallback<PointerDownEvent>(e => {
-                if (e.button != 1) return;
-                e.StopPropagation();
-                TimeInspected?.Invoke();
-            });
+            new DragGestureManipulator(_right, InspectSlopPx).SecondaryPressed += _ => TimeInspected?.Invoke();
 
             VisualElement band = Box("enhanced-compass__band", Root);
             band.style.backgroundImage = EnhancedArt.Load("compass-band");
