@@ -114,6 +114,10 @@ namespace BakAgain.Core.Services {
             }
         }
 
+        /// <summary>Set while the player lets time pass on the clock (port-only): the hourly "We need rest"
+        /// would stop the watch every hour. The tiredness itself still applies.</summary>
+        public bool RestPromptMuted { get; set; }
+
         private bool AllowEventDialog => !_oneEventDialogPerBatch || !_batchFired;
 
         private void Enqueue(ConditionAnnouncements.Announcement dialog) {
@@ -130,7 +134,7 @@ namespace BakAgain.Core.Services {
         /// the actor register last held, so it is queued with no actors and the register is left alone.
         /// </remarks>
         private void QueueRestPrompt(bool awake, bool allConscious) {
-            if (!awake || !AllowEventDialog) {
+            if (!awake || !AllowEventDialog || RestPromptMuted) {
                 return;
             }
             ExhaustionLevel level = UpkeepEngine.ExhaustionAfter(_clock.Ticks - _session.LastRestTicks);

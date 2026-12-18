@@ -877,6 +877,9 @@ namespace BakAgain.UI.InGame {
             var town = new PartyTownName(_gameSession, _resources, this);
             _hud = new EnhancedHudLayout(root, _gameSession, _clock, _enhancedLayout.StatusFontFraction,
                 EnhancedHudLayout.Travel, () => town.Current);
+            _hud.WaitingChanged += on => {
+                if (_resolver?.Resolve(typeof(BakAgain.Core.Services.PartyUpkeepService)) is BakAgain.Core.Services.PartyUpkeepService u) u.RestPromptMuted = on;
+            };
             _combatHud = new BakAgain.UI.Combat.Enhanced.EnhancedCombatHudHost(root, _combatLayout,
                 () => PhoneHudOverride ?? Application.isMobilePlatform, id => _combatStoneImage?.Invoke(id));
             _combatHud.Built += hud => {

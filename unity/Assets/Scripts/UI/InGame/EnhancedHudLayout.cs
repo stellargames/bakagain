@@ -60,7 +60,7 @@ namespace BakAgain.UI.InGame {
         private bool _waiting;
         private (int x, int y) _waitAt;
         private float _waitCarry;
-        private const float WaitTicksPerSecond = Core.Services.GameClock.TicksPerHour / 10f;   // an hour in 10 s
+        private const float WaitTicksPerSecond = Core.Services.GameClock.TicksPerHour / 8f;   // an hour in 8 s
         private bool _warned;
         private readonly MovedElements _moved = new();
 
@@ -127,8 +127,12 @@ namespace BakAgain.UI.InGame {
             }
         }
 
+        /// <summary>Time starts or stops passing on the clock.</summary>
+        public event System.Action<bool> WaitingChanged;
+
         private void SetWaiting(bool on) {
             if (on && (_clock == null || _session == null)) return;
+            if (_waiting != on) WaitingChanged?.Invoke(on);
             _waiting = on;
             _waitCarry = 0f;
             if (on) _waitAt = (_session.PositionX, _session.PositionY);

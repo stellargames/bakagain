@@ -175,6 +175,7 @@ namespace BakAgain.UI.InGame {
             var town = new PartyTownName(_session, _resources, this);
             _hud = new EnhancedHudLayout(root, _session, _clock, _travelLayout.StatusFontFraction,
                 EnhancedHudLayout.Map, () => town.Current);
+            _hud.WaitingChanged += on => { if (_upkeep != null) _upkeep.RestPromptMuted = on; };
             VisualElement viewport = root.Q(name: "WorldViewport");
             if (viewport != null) {
                 _view = new MapViewControl(_mapLayout, steps => Zoom(steps > 0
