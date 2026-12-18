@@ -511,6 +511,7 @@
 .enhanced-compass__scroll--left .enhanced-compass__rod { left: -18px; }
 .enhanced-compass__text, .enhanced-compass__runes { flex-direction: row; align-items: center; flex-shrink: 0; }
 .enhanced-compass__label { color: var(--ui-ink-soft); -unity-font-style: bold; white-space: nowrap; flex-shrink: 0; padding: 0; margin: 0; }
+.enhanced-compass__label--waiting { color: var(--ui-ink-red); }
 .enhanced-compass__divider { width: 2px; height: 36px; margin: 0 14px; flex-shrink: 0; background-color: var(--ui-shadow); }
 .enhanced-compass__rune { width: 46px; height: 62px; flex-shrink: 0; transition-property: scale, opacity; transition-duration: 350ms; transition-timing-function: ease-out-back; }
 .enhanced-compass__rune--away { scale: 0.2 0.2; opacity: 0; }

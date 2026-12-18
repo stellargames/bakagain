@@ -55,6 +55,12 @@ namespace BakAgain.UI.InGame {
         private VisualElement _hud;
         private EnhancedCompassBar _compass;
         private char _widestDigit;
+        // Letting time pass while the party stands (a double tap on the clock): where it stands, and the
+        // part of a tick carried from frame to frame.
+        private bool _waiting;
+        private (int x, int y) _waitAt;
+        private float _waitCarry;
+        private const float WaitTicksPerSecond = Core.Services.GameClock.TicksPerHour / 10f;   // an hour in 10 s
         private bool _warned;
         private readonly MovedElements _moved = new();
 
@@ -98,6 +104,7 @@ namespace BakAgain.UI.InGame {
                 return;   // a spell cast on another screen then unrolls in sight, when the HUD is back
             }
             if (_session != null) _compass.Turn(unchecked((ushort)_session.Rotation));
+            PassWaitingTime();
             _rings ??= new PortraitRingSet(_session, _elements.Portraits.Length, i => _root.Q(_elements.Portraits[i]));
             if (!was) {
                 _rings.Refresh();
@@ -118,6 +125,27 @@ namespace BakAgain.UI.InGame {
                 _compass.ShowStatus(Status(_clock.Day.ToString(), _clock.HourOfDay.ToString(), _clock.MinuteOfHour.ToString("00")),
                     Status(two + _widestDigit, two, two), _place?.Invoke());
             }
+        }
+
+        private void SetWaiting(bool on) {
+            if (on && (_clock == null || _session == null)) return;
+            _waiting = on;
+            _waitCarry = 0f;
+            if (on) _waitAt = (_session.PositionX, _session.PositionY);
+            _compass?.ShowWaiting(on);
+        }
+
+        /// <summary>The clock runs on while the party stands; a step ends it. Paused while the HUD is out of sight.</summary>
+        private void PassWaitingTime() {
+            if (!_waiting) return;
+            if ((_session.PositionX, _session.PositionY) != _waitAt) {
+                SetWaiting(false);
+                return;
+            }
+            _waitCarry += Time.deltaTime * WaitTicksPerSecond;
+            long ticks = (long)_waitCarry;
+            _waitCarry -= ticks;
+            _clock.Advance(ticks);
         }
 
         private static string Status(string day, string hour, string minute) => GameData.Resources.Text.UiTemplates.Format(
@@ -179,6 +207,7 @@ namespace BakAgain.UI.InGame {
                 _moved.Move(_root.Q(SpellRunes), classic, "enhanced-hud__unseen", clearSize: false);
             }
             _compass = new EnhancedCompassBar();
+            _compass.TimeDoubleTapped += () => SetWaiting(!_waiting);
             _widestDigit = default;
             top.Add(_compass.Root);
             foreach (string n in _elements.Arrows) _root.Q(n).style.display = DisplayStyle.None;
@@ -207,6 +236,7 @@ namespace BakAgain.UI.InGame {
                 VisualElement a = _root.Q(n);
                 if (a != null) a.style.display = StyleKeyword.Null;
             }
+            SetWaiting(false);
             _compass.Dispose();
             _compass = null;
             _hud.RemoveFromHierarchy();
