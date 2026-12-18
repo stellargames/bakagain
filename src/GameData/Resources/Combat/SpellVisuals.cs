@@ -57,6 +57,9 @@ public enum SpellVisualKind {
     /// then gone: <c>ApplyOneShotSpellEffect</c> (@0x67fce) adds the status, draws ten
     /// frames and removes it. <see cref="SpellVisual.Look"/> is what it shows.</summary>
     StatusFlash,
+    /// <summary>Mad God's Rage is over: the looping quake cue stops (Cast_Mad_Gods_Rage @0x67acc,
+    /// <c>audio_stopSound</c> @0x67edc). Queued behind the strikes so the quake sounds under them.</summary>
+    StormEnd,
 }
 
 /// <summary>What a combat actor shows every frame while a lingering spell sits on it — the per-frame

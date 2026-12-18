@@ -182,6 +182,19 @@ namespace BakAgain.Tests.Editor.Combat {
         }
 
         [Test]
+        public void MADGODSRAGEEndsTheQuakeAfterTheLastStrike() {
+            // The quake cue loops; the original stops it after the storm (audio_stopSound @0x67edc).
+            var (runtime, fight, _) = RageFight(SessionWith());
+            var kinds = new List<SpellVisualKind>();
+            runtime.PlaySpellVisual = (visual, _, _) => kinds.Add(visual.Kind);
+
+            runtime.ResolveCast(fight.Party[0], fight.Enemies[0], MadGodsRageSpell(),
+                SpellIds.MadGodsRage, 20, _ => 0);
+
+            Assert.AreEqual(SpellVisualKind.StormEnd, kinds[^1]);
+        }
+
+        [Test]
         public void MADGODSRAGEStopsAfterTheRoundThatSpendsTheCaster() {
             // The other direction: the go-again test is at the top of the round, so a caster with 3
             // points pays for both strikes of round one and the storm ends with both still standing.

@@ -147,6 +147,7 @@ namespace BakAgain.World.Encounters {
             SpellVisualKind.CasterPose => _pose?.Invoke(from, to) ?? UniTask.CompletedTask,
             SpellVisualKind.PaletteFlash => PaletteFlashAsync(to, v.Colour),
             SpellVisualKind.StormFlash => StormAsync(to),
+            SpellVisualKind.StormEnd => StormEndAsync(),
             SpellVisualKind.SparkBurst => SparkBurstAsync(to, v.Colour, v.Spread, v.Tint, v.TintFrames, v.AtLanding),
             SpellVisualKind.KnockbackSweep => KnockbackSweepAsync(to, v.Spread),
             SpellVisualKind.FluxVortex => OrbitAsync(to, SpellParticles.Orbit.Vortex(Rnd), v.Colour),
@@ -212,6 +213,15 @@ namespace BakAgain.World.Encounters {
             await PaletteFlashAsync(target, SpellVisuals.StormFlashColour);
             if (bolts != null) {
                 UnityEngine.Object.Destroy(bolts.gameObject);
+            }
+        }
+
+        /// <summary>Stops Mad God's Rage's looping quake. The wait is the original's shortest quake
+        /// phase (20 frames), so a storm everybody resists is still heard.</summary>
+        private static async UniTask StormEndAsync() {
+            await Frames(20);
+            if (SpellCastSound.ForCombatSpell(SpellIds.MadGodsRage) is { } quake) {
+                MenuSoundService.Instance?.Stop(quake);
             }
         }
 

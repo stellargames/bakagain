@@ -102,6 +102,9 @@ namespace BakAgain.CutScenes {
                 if (_owner._currentState == State) {
                     _owner._currentState = null;
                 }
+                if (State != null && State.MidiPlayer) {
+                    State.MidiPlayer.StopLoopingSfx();
+                }
                 Player?.Dispose();
                 State?.Dispose();
             }

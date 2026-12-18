@@ -3776,6 +3776,7 @@ namespace BakAgain.Combat {
                     PayFromCaster(caster, SpellCastRoutines.MadGodsRageCostPerActorPerRound, roll);
                 }
             }
+            PlaySpellVisual?.Invoke(new SpellVisual(SpellVisualKind.StormEnd), caster, target);
         }
 
         /// <summary>

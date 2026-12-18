@@ -43,6 +43,7 @@ namespace BakAgain.Audio {
         private IPreferencesService _preferences;
 
         private readonly Dictionary<string, MidiSynthPlayer> _activeSfxPlayers = new();
+        private readonly HashSet<string> _loopingSfx = new();
 
         public static MidiPlaybackManager Instance => _instance;
 
@@ -264,6 +265,7 @@ namespace BakAgain.Audio {
                 // Reset/apply the per-sound loop flag (pool players are reused, so set it every time).
                 availablePlayer.Play(loop: audioResource.IsLooping);
                 _activeSfxPlayers[audioResource.Id] = availablePlayer;
+                if (audioResource.IsLooping) _loopingSfx.Add(audioResource.Id);
                 _logger.LogDebug("Playing SFX: {SfxName} (ID: {SfxId}) on {PlayerName}", audioResource.Name, audioResource.Id, availablePlayer.name);
             } else {
                 _logger.LogWarning("No available SFX MIDI player for {SfxName} (ID: {SfxId}). Pool size {PoolSize} might be too small.", audioResource.Name, audioResource.Id, _sfxPlayers.Count);
@@ -361,6 +363,14 @@ namespace BakAgain.Audio {
                 // A sample has no player to ask; it sounds for its clip's length (forum p=50: the
                 // Armorer's Hammer is a sample, and its three strikes fired in one frame).
                 || (_sampleEnds.TryGetValue(soundId, out float end) && Time.realtimeSinceStartup < end));
+
+        /// <summary>Stops every looping effect still sounding. A cutscene's end calls it, as the original
+        /// unloads the scene's sounds then (<c>soundList_StopAll</c> @0x527dd): a skipped scene never
+        /// reaches its own stop command.</summary>
+        public void StopLoopingSfx() {
+            foreach (string id in _loopingSfx) StopSound(id);
+            _loopingSfx.Clear();
+        }
 
         public void StopSound(string soundIdToStop) {
             _logger.LogDebug("Attempting to stop sound with ID: {SoundId}", soundIdToStop);
