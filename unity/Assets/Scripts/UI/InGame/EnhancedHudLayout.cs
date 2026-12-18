@@ -55,7 +55,7 @@ namespace BakAgain.UI.InGame {
         private VisualElement _hud;
         private EnhancedCompassBar _compass;
         private char _widestDigit;
-        // Letting time pass while the party stands (a double tap on the clock): where it stands, and the
+        // Letting time pass while the party stands (inspect on the clock): where it stands, and the
         // part of a tick carried from frame to frame.
         private bool _waiting;
         private (int x, int y) _waitAt;
@@ -207,7 +207,7 @@ namespace BakAgain.UI.InGame {
                 _moved.Move(_root.Q(SpellRunes), classic, "enhanced-hud__unseen", clearSize: false);
             }
             _compass = new EnhancedCompassBar();
-            _compass.TimeDoubleTapped += () => SetWaiting(!_waiting);
+            _compass.TimeInspected += () => SetWaiting(!_waiting);
             _widestDigit = default;
             top.Add(_compass.Root);
             foreach (string n in _elements.Arrows) _root.Q(n).style.display = DisplayStyle.None;

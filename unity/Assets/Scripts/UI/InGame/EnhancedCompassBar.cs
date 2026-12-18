@@ -24,8 +24,7 @@ namespace BakAgain.UI.InGame {
         private const float AngleSpread = 1.1f;   // how fast the drum's face turns away towards the ends
         private const float PlaceRoomEm = 6.6f;   // "Questor's View"; the one longer name is drawn smaller
         private const float OpeningSeconds = 1.5f;
-        private const float RunesHeldSeconds = 0.6f;
-        private const float DoubleTapSeconds = 0.4f;   // what was last seen, before a change unrolls
+        private const float RunesHeldSeconds = 0.6f;   // what was last seen, before a change unrolls
         private const string StillClass = "enhanced-compass--still";
         private const long QuickMs = 350;         // the left scroll's transition in the theme
         // Kept from one HUD to the next: the symbols last shown, and at most nine small textures.
@@ -48,8 +47,8 @@ namespace BakAgain.UI.InGame {
 
         public VisualElement Root { get; }
 
-        /// <summary>A double click or tap on the day-and-hour scroll: the player asked to let time pass, or stop.</summary>
-        public event System.Action TimeDoubleTapped;
+        /// <summary>Inspect on the day-and-hour scroll: the player asked to watch time pass, or stop.</summary>
+        public event System.Action TimeInspected;
 
         /// <summary>Inks the clock red while time is passing with the party standing still.</summary>
         public void ShowWaiting(bool on) => _time.EnableInClassList("enhanced-compass__label--waiting", on);
@@ -65,17 +64,12 @@ namespace BakAgain.UI.InGame {
             _divider = Box("enhanced-compass__divider", text);
             _place = Text(PlaceName, text);
             _left.visible = false;
-            // Own timing: UI Toolkit's clickCount misreports (see DragGestureManipulator), and this covers touch.
+            // Inspect (the game's remappable action; a long press on touch) looks at time passing.
             _right.pickingMode = PickingMode.Position;
-            float lastDown = float.NegativeInfinity;
             _right.RegisterCallback<PointerDownEvent>(e => {
+                if (e.button != 1) return;
                 e.StopPropagation();
-                if (Time.unscaledTime - lastDown < DoubleTapSeconds) {
-                    lastDown = float.NegativeInfinity;
-                    TimeDoubleTapped?.Invoke();
-                } else {
-                    lastDown = Time.unscaledTime;
-                }
+                TimeInspected?.Invoke();
             });
 
             VisualElement band = Box("enhanced-compass__band", Root);
