@@ -2859,9 +2859,11 @@ namespace BakAgain.UI.Inventory {
         /// ordinary path fires the message and forgets it.</para>
         /// </remarks>
         private async UniTaskVoid ShowVar0MessageOverTrackAsync(int dialogId, int var0, int track) {
-            int previous = await _midi.PlayTrackAsync(track, _resources, owner: this);
+            // The music manager owns the songs: closing this screen releases its own handles, and the
+            // restored zone track is still playing then.
+            int previous = await _midi.PlayTrackAsync(track, _resources);
             await ShowVar0MessageAsync(dialogId, var0);
-            _midi.PlayTrackAsync(previous, _resources, owner: this).Forget();
+            _midi.PlayTrackAsync(previous, _resources).Forget();
         }
 
         /// <summary>
