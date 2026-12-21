@@ -28,6 +28,9 @@ namespace BakAgain.UI.InGame {
 
         public bool Dragging => _drag.Dragging || _dragLeft.Dragging;
 
+        /// <summary>Where the drag under way began, on screen.</summary>
+        public Vector2 DragStart => _dragLeft.Dragging ? _dragLeft.DragStart : _drag.DragStart;
+
         /// <summary>True for the click a drag's release would otherwise produce.</summary>
         public bool ConsumeClick() => _drag.ConsumeClick() | _dragLeft.ConsumeClick();
 

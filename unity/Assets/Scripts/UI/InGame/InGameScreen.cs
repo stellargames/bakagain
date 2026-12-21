@@ -2102,7 +2102,8 @@ namespace BakAgain.UI.InGame {
             if (look != Vector2.zero) {
                 _movement.ApplyLook(look.x, look.y, _enhancedLayout.PitchMaxDegrees);
             }
-            SetLookCursor(_look != null && _look.Dragging);
+            SetLookCursor(_look != null && _look.Dragging ? _look.DragStart
+                : _combatCamera != null && _combatCamera.Dragging ? _combatCamera.DragStart : (Vector2?)null);
             // The battle camera is level in the original, and look switched off is the faithful view.
             if ((AFightIsRunning() && !EnhancedCombatActive) || !GameOptions.IsOn(EnhancedFeature.MouseLook)) {
                 _movement?.LevelLook();
@@ -2136,29 +2137,38 @@ namespace BakAgain.UI.InGame {
                 return;
             }
             _lookCursorHidden = false;
+            UnityEngine.Cursor.lockState = CursorLockMode.None;
             (_resolver?.Resolve(typeof(BakAgain.UI.Cursor.ICursorManager)) as BakAgain.UI.Cursor.ICursorManager)?.Show();
         }
 
-        // Hide the cursor for the drag; on release put it back where the drag began.
-        private void SetLookCursor(bool dragging) {
+        private Vector2 _lookDragStart;
+
+        // Hide and lock the cursor for a look or an orbit drag, or the screen's edge ends the turn (forum
+        // p=204); on release put it back where the drag began. Null: no drag.
+        private void SetLookCursor(Vector2? dragStart) {
+            bool dragging = dragStart.HasValue;
             if (dragging == _lookCursorHidden) {
                 return;
             }
             _lookCursorHidden = dragging;
             var cursor = _resolver?.Resolve(typeof(BakAgain.UI.Cursor.ICursorManager)) as BakAgain.UI.Cursor.ICursorManager;
             if (dragging) {
+                _lookDragStart = dragStart.Value;
                 cursor?.Hide();
+                if (_pointer != null && _pointer.IsPresent) {   // a finger has nothing to lock
+                    UnityEngine.Cursor.lockState = CursorLockMode.Locked;
+                }
             } else {
+                UnityEngine.Cursor.lockState = CursorLockMode.None;
                 cursor?.Show();
                 if (_pointer == null || !_pointer.IsPresent) {
                     return;   // touch: no cursor to restore
                 }
                 // The software cursor goes back through its own warp (CursorManager.WarpTo).
-                cursor?.WarpTo(BakAgain.Graphics.CanonicalConversion.ScreenToCanonical(_look.DragStart,
+                cursor?.WarpTo(BakAgain.Graphics.CanonicalConversion.ScreenToCanonical(_lookDragStart,
                     new Vector2(Screen.width, Screen.height), BakAgain.UI.CanonicalStage.Find(_document?.rootVisualElement)));
                 // The OS pointer too, or its next move reclaims the cursor at the drag's far end.
-                // ponytail: unverified until a built player is driven.
-                _pointer.WarpOsPointer(_look.DragStart);
+                _pointer.WarpOsPointer(_lookDragStart);
             }
         }
 
