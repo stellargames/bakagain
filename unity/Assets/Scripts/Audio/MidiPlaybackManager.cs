@@ -367,6 +367,9 @@ namespace BakAgain.Audio {
         /// <summary>Stops every looping effect still sounding. A cutscene's end calls it, as the original
         /// unloads the scene's sounds then (<c>soundList_StopAll</c> @0x527dd): a skipped scene never
         /// reaches its own stop command.</summary>
+        /// <summary>How many looping effects are still sounding (the build harness reads it).</summary>
+        public int SoundingLoops => System.Linq.Enumerable.Count(_loopingSfx, IsSfxPlaying);
+
         public void StopLoopingSfx() {
             foreach (string id in _loopingSfx) StopSound(id);
             _loopingSfx.Clear();
