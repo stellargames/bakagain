@@ -24,6 +24,15 @@ namespace BakAgain.Tests.Editor.UI.InputCore {
         private RebindSlot Slot(string id) => _source.RebindSlots.Single(s => s.Id == id);
 
         [Test]
+        public void EachHeadingIsListedOnce() {
+            _source = new SystemInputSource();
+            var runs = _source.RebindSlots.Select(BakAgain.UI.EnhancedSettingsScreen.HeadingOf)
+                .Where((h, i) => i == 0 || h != BakAgain.UI.EnhancedSettingsScreen.HeadingOf(_source.RebindSlots[i - 1]))
+                .ToList();
+            CollectionAssert.AllItemsAreUnique(runs, "a slot out of its group's run repeats the heading on the Controls page");
+        }
+
+        [Test]
         public void ASavedBindingIsUsedFromTheStart_AndReplacesTheDefault() {
             Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
             PlayerPrefs.SetString(InputBindings.PrefsPrefix + "forward", "<Keyboard>/i");

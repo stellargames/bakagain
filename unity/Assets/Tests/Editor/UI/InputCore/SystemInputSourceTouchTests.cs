@@ -31,6 +31,26 @@ namespace BakAgain.Tests.Editor.UI.InputCore {
             }
         }
 
+        // Read through Enhanced Touch: every finger down, none that has lifted.
+        [Test]
+        public void FingersAreTheTouchesDown() {
+            InputSystem.AddDevice<Touchscreen>();
+            var source = new SystemInputSource();
+            try {
+                BeginTouch(1, new Vector2(100, 100));
+                BeginTouch(2, new Vector2(300, 200));
+                Assert.AreEqual(2, ((IPointer)source).Fingers.Count);
+
+                EndTouch(1, new Vector2(100, 100));
+                InputSystem.Update();
+                var fingers = ((IPointer)source).Fingers;
+                Assert.AreEqual(1, fingers.Count);
+                Assert.AreEqual(new Vector2(300, 200), fingers[0].Position);
+            } finally {
+                source.Dispose();
+            }
+        }
+
         [Test]
         public void TheMouseButtonStillPresses() {
             Mouse mouse = InputSystem.AddDevice<Mouse>();

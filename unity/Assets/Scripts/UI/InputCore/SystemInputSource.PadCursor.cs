@@ -43,7 +43,8 @@ namespace BakAgain.UI.InputCore {
             Vector2 stick = (rightStick ? pad.rightStick : pad.leftStick).ReadValue();
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             Vector2 delta = stick * stick.magnitude * (Screen.height / PadCursorSecondsPerHeight) * dt;
-            bool left = pad.buttonSouth.isPressed, right = pad.buttonWest.isPressed;
+            // Its buttons are the pad's Choose and Inspect, wherever the Controls page moved them.
+            bool left = PadButton(Activate)?.isPressed ?? false, right = PadButton(PadInspect)?.isPressed ?? false;
             // Only on a change: an idle pad must not take "current" back from a real mouse.
             if (!fresh && delta == Vector2.zero && left == _padLeft && right == _padRight) {
                 return;

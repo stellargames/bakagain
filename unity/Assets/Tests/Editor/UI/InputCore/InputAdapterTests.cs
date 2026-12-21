@@ -308,6 +308,29 @@ namespace BakAgain.Tests.Editor.UI.InputCore {
             }
         }
 
+        // The travel pad buttons are Controls-page rows: one moved there is the one that camps.
+        [Test]
+        public void APad_InTravel_AMovedButtonCampsAndTheOldOneDoesNot() {
+            Gamepad pad = InputSystem.AddDevice<Gamepad>();
+            var spy = new SpyCommands { TopLayer = new TravelLayer("travel", new List<NavWidget>(), null) };
+            InputAdapter adapter = StartedAdapter(spy);
+            try {
+                InputBindings.Set(_keys.RebindSlots, Slot("pad_camp"), "<Gamepad>/rightTrigger");
+
+                Press(pad.buttonWest);
+                adapter.Tick();
+                CollectionAssert.DoesNotContain(spy.Calls, "Accel:e", "the old button");
+                Release(pad.buttonWest);
+                adapter.Tick();
+
+                Press(pad.rightTrigger);
+                adapter.Tick();
+                CollectionAssert.AreEqual(new[] { "Accel:e" }, spy.Calls);
+            } finally {
+                adapter.Dispose();
+            }
+        }
+
         // The menu column, and with no keyboard at all (a phone with a pad).
         [Test]
         public void APad_InAMenu_TabsPagesAndSkips_WithNoKeyboardAttached() {

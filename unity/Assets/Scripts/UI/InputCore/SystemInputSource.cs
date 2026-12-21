@@ -88,12 +88,13 @@ namespace BakAgain.UI.InputCore {
             // Mouse alongside the touchscreen, and then a finger was never read as a press — the
             // cast screen saw hover but no click (TASK-789). DeviceButton ORs its controls.
             InitKeys();
+            UnityEngine.InputSystem.EnhancedTouch.EnhancedTouchSupport.Enable();   // counted: Dispose disables it
             // A mouse's own press is its left button, so it is read through the (movable) click, never here.
             _primary = new DeviceButton(new[] { _selectButton, _selectKeys },
                 () => Touchscreen.current?.press,
                 () => Pointer is Mouse ? null : Pointer?.press);
             _secondary = new DeviceButton(new[] { _inspectButton, _inspectKeys },
-                () => PadXIsSecondary ? Gamepad.current?.buttonWest : null);
+                () => PadXIsSecondary ? PadButton(PadInspect) : null);
             InitGameplay(); // Task 5
             BuildSlots();
 #if UNITY_EDITOR
@@ -115,6 +116,7 @@ namespace BakAgain.UI.InputCore {
         /// <c>InputCoreInstaller</c>, where the same distinction bit the shared action asset.</para>
         /// </remarks>
         public void Dispose() {
+            UnityEngine.InputSystem.EnhancedTouch.EnhancedTouchSupport.Disable();
             DisposeGameplay();
             DisposeKeys();
             RemovePadCursor();
@@ -141,6 +143,16 @@ namespace BakAgain.UI.InputCore {
         /// <summary>A pad's X is the right click (TASK-863), except in travel where it is camp; the adapter sets it.</summary>
         internal bool PadXIsSecondary { get; set; } = true;
 
+        /// <summary>The pad button an action is bound to (moved on the Controls page), or null.</summary>
+        internal static ButtonControl PadButton(InputAction action) {
+            foreach (InputControl control in action.controls) {
+                if (control.device is Gamepad && control is ButtonControl button) {
+                    return button;
+                }
+            }
+            return null;
+        }
+
         IPointerButton IPointer.Primary => _primary;
 
         /// <summary>Whether any pointer button is down, read past <see cref="InputGate"/>: what ends its swallow.</summary>
@@ -152,13 +164,13 @@ namespace BakAgain.UI.InputCore {
         System.Collections.Generic.IReadOnlyList<PointerFinger> IPointer.Fingers {
             get {
                 _fingers.Clear();
-                Touchscreen ts = Touchscreen.current;
-                if (ts == null || InputGate.PointerBlocked) {
+                if (InputGate.PointerBlocked) {
                     return _fingers;
                 }
-                foreach (TouchControl t in ts.touches) {
-                    if (t.press.isPressed) {
-                        _fingers.Add(new PointerFinger(t.touchId.ReadValue(), t.position.ReadValue(), t.delta.ReadValue()));
+                // Enhanced Touch: Unity's polling API for several fingers (enabled in the constructor).
+                foreach (UnityEngine.InputSystem.EnhancedTouch.Touch t in UnityEngine.InputSystem.EnhancedTouch.Touch.activeTouches) {
+                    if (t.isInProgress) {
+                        _fingers.Add(new PointerFinger(t.touchId, t.screenPosition, t.delta));
                     }
                 }
                 return _fingers;
@@ -177,7 +189,8 @@ namespace BakAgain.UI.InputCore {
             _move.AddCompositeBinding("2DVector")
                 .With("Up", "<Keyboard>/upArrow").With("Down", "<Keyboard>/downArrow")
                 .With("Left", "<Keyboard>/leftArrow").With("Right", "<Keyboard>/rightArrow");
-            _move.AddBinding("<Gamepad>/leftStick");
+            _move.AddBinding("<Gamepad>/leftStick");   // binding 10: the Controls page's walk_stick row
+            _move.expectedControlType = "Vector2";      // so that row takes a stick, never a button
             _look = new InputAction("Look", InputActionType.Value, binding: "<Mouse>/delta");
             _look.AddBinding("<Gamepad>/rightStick");
             _run = new InputAction("Run", InputActionType.Button, binding: "<Keyboard>/leftShift");

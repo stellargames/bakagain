@@ -244,6 +244,19 @@ public static class UiTemplates {
     public const string ControlsShiftRight = "port:template:controls_shift_right";
     public const string ControlsCtrl = "port:template:controls_ctrl";
     public const string ControlsGroupModifiers = "port:template:controls_group_modifiers";
+    /// <summary>The Controls page's gamepad rows: the pad's menu buttons, its travel-screen buttons and the
+    /// stick that walks.</summary>
+    public const string ControlsGroupPadMenus = "port:template:controls_group_pad_menus";
+    public const string ControlsGroupPadTravel = "port:template:controls_group_pad_travel";
+    public const string ControlsWalkStick = "port:template:controls_walk_stick";
+    public const string ControlsPadInspect = "port:template:controls_pad_inspect";
+    public const string ControlsPadCursor = "port:template:controls_pad_cursor";
+    public const string ControlsPadCamp = "port:template:controls_pad_camp";
+    public const string ControlsPadCast = "port:template:controls_pad_cast";
+    public const string ControlsPadMap = "port:template:controls_pad_map";
+    public const string ControlsPadOptions = "port:template:controls_pad_options";
+    public const string ControlsPadFirstPortrait = "port:template:controls_pad_first_portrait";
+    public const string ControlsPadThirdPortrait = "port:template:controls_pad_third_portrait";
 
     /// <summary>The Mods screen (mod system spec 4.6): a row per installed mod, "[<c>{on}</c>] <c>{name}</c>
     /// <c>{version}</c>", its buttons and a line per problem (<c>{other}</c>: the mod or game version it
@@ -654,6 +667,17 @@ public static class UiTemplates {
         (ControlsShiftRight, _ => "Shift (right)"),
         (ControlsCtrl, _ => "Ctrl"),
         (ControlsGroupModifiers, _ => "Modifiers"),
+        (ControlsGroupPadMenus, _ => "Gamepad: menus"),
+        (ControlsGroupPadTravel, _ => "Gamepad: travel"),
+        (ControlsWalkStick, _ => "Walk (stick)"),
+        (ControlsPadInspect, _ => "Inspect"),
+        (ControlsPadCursor, _ => "Pointer on/off"),
+        (ControlsPadCamp, _ => "Camp"),
+        (ControlsPadCast, _ => "Cast a spell"),
+        (ControlsPadMap, _ => "Map"),
+        (ControlsPadOptions, _ => "Options / skip"),
+        (ControlsPadFirstPortrait, _ => "First portrait"),
+        (ControlsPadThirdPortrait, _ => "Third portrait"),
         (EnhancedCancel, _ => "Cancel"),
         (ModsTitle, _ => "Mods"),
         (ModsInstalled, _ => "Installed mods"),

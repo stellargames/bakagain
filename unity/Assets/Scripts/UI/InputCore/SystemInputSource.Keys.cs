@@ -13,8 +13,8 @@ namespace BakAgain.UI.InputCore {
     /// Shifts and Ctrl by the gameplay seams, as the rest.
     /// </summary>
     /// <remarks>
-    /// Fixed: pointer motion and the wheel, typing in a text field, Alt (only the cheat chord reads it), and
-    /// the Skip — which is every key nothing else claims, so it follows the others.
+    /// Fixed: pointer motion and the wheel, the pad cursor's stick, typing in a text field, Alt (only the
+    /// cheat chord reads it), and the Skip — which is every key nothing else claims, so it follows the others.
     /// </remarks>
     public sealed partial class SystemInputSource {
         // Up, Down, Left, Right.
@@ -42,6 +42,17 @@ namespace BakAgain.UI.InputCore {
         internal InputAction[] Digits { get; } = new InputAction[10];
 
         private InputAction _selectKeys, _inspectKeys, _pan, _northUp;
+
+        /// <summary>The pad's own buttons (TASK-863), movable like the keys: the inspect and the pointer
+        /// switch in menus, and the travel screen's buttons, read by <see cref="InputAdapter"/>.</summary>
+        internal InputAction PadInspect { get; private set; }
+        internal InputAction PadCursor { get; private set; }
+        internal InputAction PadCamp { get; private set; }
+        internal InputAction PadCast { get; private set; }
+        internal InputAction PadMap { get; private set; }
+        internal InputAction PadOptions { get; private set; }
+        internal InputAction PadFirstPortrait { get; private set; }
+        internal InputAction PadThirdPortrait { get; private set; }
         private InputAction _selectButton, _inspectButton, _leftShift, _rightShift, _ctrl;
 
         /// <summary>The click's and the inspect's mouse buttons, as moved on the page.</summary>
@@ -101,6 +112,14 @@ namespace BakAgain.UI.InputCore {
             _leftShift = Key("LeftShift", "<Keyboard>/leftShift");
             _rightShift = Key("RightShift", "<Keyboard>/rightShift");
             _ctrl = Key("Ctrl", "<Keyboard>/leftCtrl", "<Keyboard>/rightCtrl");
+            PadInspect = Key("PadInspect", "<Gamepad>/buttonWest");
+            PadCursor = Key("PadCursor", "<Gamepad>/rightStickPress");
+            PadCamp = Key("PadCamp", "<Gamepad>/buttonWest");
+            PadCast = Key("PadCast", "<Gamepad>/buttonNorth");
+            PadMap = Key("PadMap", "<Gamepad>/select");
+            PadOptions = Key("PadOptions", "<Gamepad>/start");
+            PadFirstPortrait = Key("PadFirstPortrait", "<Gamepad>/leftShoulder");
+            PadThirdPortrait = Key("PadThirdPortrait", "<Gamepad>/rightShoulder");
 
             _pan = new InputAction("PanArena", InputActionType.Value);
             _pan.AddCompositeBinding("2DVector(mode=2)") // Digital: each axis -1, 0 or 1, as the keys were read
@@ -125,6 +144,8 @@ namespace BakAgain.UI.InputCore {
             // The _move composites: WASD is binding 0 with parts 1-4, the arrows binding 5 with parts 6-9.
             for (int i = 0; i < 4; i++) slots.Add(new RebindSlot(WalkIds[i], W, WalkLabels[i], _move, 1 + i));
             for (int i = 0; i < 4; i++) slots.Add(new RebindSlot(WalkIds[i] + "_2", W, WalkLabels[i], _move, 6 + i, second: true));
+            // Binding 10 is the pad stick, listed with the keys it walks beside.
+            slots.Add(new RebindSlot("walk_stick", W, T.ControlsWalkStick, _move, 10));
             slots.Add(new RebindSlot("swing", C, T.ControlsSwing, _swing, 0));
             slots.Add(new RebindSlot("combat_overlay", C, T.ControlsCombatOverlay, _toggleOverlay, 0));
             for (int i = 0; i < 4; i++) slots.Add(new RebindSlot("pan_" + Directions[i], C, PanLabels[i], _pan, 1 + i));
@@ -159,6 +180,25 @@ namespace BakAgain.UI.InputCore {
             slots.Add(new RebindSlot("right_shift", M, T.ControlsShiftRight, _rightShift, 0, section: Mod));
             slots.Add(new RebindSlot("ctrl", M, T.ControlsCtrl, _ctrl, 0, section: Mod));
             slots.Add(new RebindSlot("ctrl_2", M, T.ControlsCtrl, _ctrl, 1, second: true, section: Mod));
+            // The pad: menus and travel are separate groups, so a button moved in one does not swap with
+            // its other meaning in the other (LB is Previous in a menu and the first portrait in travel).
+            const string PM = "pad menus", PT = "pad travel";   // swap groups of their own: a pad row swaps only with a pad row
+            const string PadM = T.ControlsGroupPadMenus, PadT = T.ControlsGroupPadTravel;
+            slots.Add(new RebindSlot("pad_activate", PM, T.ControlsActivate, Activate, 2, section: PadM));
+            slots.Add(new RebindSlot("pad_cancel", PM, T.ControlsCancel, CancelKey, 1, section: PadM));
+            for (int i = 0; i < 4; i++) slots.Add(new RebindSlot("pad_nav_" + Directions[i], PM, NavLabels[i], NavArrows[i], 1, section: PadM));
+            slots.Add(new RebindSlot("pad_next", PM, T.ControlsNext, NextFocus, 1, section: PadM));
+            slots.Add(new RebindSlot("pad_previous", PM, T.ControlsPrevious, PreviousFocus, 1, section: PadM));
+            slots.Add(new RebindSlot("pad_page_up", PM, T.ControlsPageUp, PageUp, 1, section: PadM));
+            slots.Add(new RebindSlot("pad_page_down", PM, T.ControlsPageDown, PageDown, 1, section: PadM));
+            slots.Add(new RebindSlot("pad_inspect", PM, T.ControlsPadInspect, PadInspect, 0, section: PadM));
+            slots.Add(new RebindSlot("pad_cursor", PM, T.ControlsPadCursor, PadCursor, 0, section: PadM));
+            slots.Add(new RebindSlot("pad_options", PM, T.ControlsPadOptions, PadOptions, 0, section: PadM));
+            slots.Add(new RebindSlot("pad_camp", PT, T.ControlsPadCamp, PadCamp, 0, section: PadT));
+            slots.Add(new RebindSlot("pad_cast", PT, T.ControlsPadCast, PadCast, 0, section: PadT));
+            slots.Add(new RebindSlot("pad_map", PT, T.ControlsPadMap, PadMap, 0, section: PadT));
+            slots.Add(new RebindSlot("pad_first_portrait", PT, T.ControlsPadFirstPortrait, PadFirstPortrait, 0, section: PadT));
+            slots.Add(new RebindSlot("pad_third_portrait", PT, T.ControlsPadThirdPortrait, PadThirdPortrait, 0, section: PadT));
             RebindSlots = slots;
             InputBindings.Load(RebindSlots);
         }

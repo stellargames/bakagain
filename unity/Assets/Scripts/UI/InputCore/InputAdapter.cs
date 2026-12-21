@@ -379,6 +379,9 @@ namespace BakAgain.UI.InputCore {
         // in travel the HUD's buttons, by the letters the keyboard presses them with (TravelHotkeys);
         // elsewhere Start is the Skip. The rest (A, B, the d-pad, LB/RB, the triggers) are bindings on
         // the key actions, so they follow those.
+        private static bool PadPressed(InputAction action) =>
+            SystemInputSource.PadButton(action)?.wasPressedThisFrame ?? false;
+
         private bool TickPad() {
             Gamepad pad = Gamepad.current;
             IInputLayer top = _commands.TopLayer;
@@ -386,7 +389,7 @@ namespace BakAgain.UI.InputCore {
             // The pad cursor: on by itself where the screen says so; R3 flips it for that screen, which keeps
             // the flip while a picker sits above it and comes back to it.
             bool flipped = top != null && ReferenceEquals(top, _padCursorFlippedOn);
-            if ((pad != null && pad.rightStickButton.wasPressedThisFrame)
+            if ((pad != null && _keys.PadCursor.WasPressedThisFrame())
                 || (_keys.PadCursorOn && _keys.RealMouseActed)) {   // the mouse back in hand: the cursor goes
                 flipped = !flipped;
                 _padCursorFlippedOn = flipped ? top : null;
@@ -398,18 +401,19 @@ namespace BakAgain.UI.InputCore {
                 return false;
             }
             if (!travel) {
-                if (pad.startButton.wasPressedThisFrame) {
+                if (PadPressed(_keys.PadOptions)) {
                     _commands.Skip();
                     return true;
                 }
                 return false;
             }
-            char hud = !_keys.PadCursorOn && pad.buttonWest.wasPressedThisFrame ? 'e'   // camp (else the right button)
-                : pad.buttonNorth.wasPressedThisFrame ? 'c'          // cast
-                : pad.selectButton.wasPressedThisFrame ? 'm'         // map
-                : pad.startButton.wasPressedThisFrame ? 'o'          // options
-                : pad.leftShoulder.wasPressedThisFrame ? '1'         // the first portrait
-                : pad.rightShoulder.wasPressedThisFrame ? '3'        // the third
+            // Actions, so the Controls page can move them; read from the pad only (a key on one is a hotkey already).
+            char hud = !_keys.PadCursorOn && PadPressed(_keys.PadCamp) ? 'e'   // camp (else the right button)
+                : PadPressed(_keys.PadCast) ? 'c'
+                : PadPressed(_keys.PadMap) ? 'm'
+                : PadPressed(_keys.PadOptions) ? 'o'
+                : PadPressed(_keys.PadFirstPortrait) ? '1'
+                : PadPressed(_keys.PadThirdPortrait) ? '3'
                 : '\0';
             if (hud == '\0') {
                 return false;
