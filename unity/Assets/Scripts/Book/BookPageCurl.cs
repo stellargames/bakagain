@@ -500,6 +500,8 @@ namespace BakAgain.Book {
             _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             _canvas.sortingOrder = SortingOrder;
             _canvas.enabled = false;
+            // A grab held or a page turning is a screen change: no input reaches either page (InputGate).
+            UI.InputCore.InputGate.AddSource(this, () => _canvas != null && _canvas.enabled);
             var frozenHost = new GameObject("Grab", typeof(RectTransform));
             frozenHost.transform.SetParent(_canvas.transform, false);
             _frozen = frozenHost.AddComponent<RawImage>();

@@ -339,6 +339,9 @@ namespace BakAgain.UI.Navigation {
                 _document.panelSettings = borrowed;
                 _document.sortingOrder = OverlaySortingOrder;
                 host.SetActive(true);
+                // Up, the cover takes no input of any kind (InputGate); it is display:none otherwise.
+                InputCore.InputGate.AddSource(_document,
+                    () => _cover != null && _cover.style.display.value == DisplayStyle.Flex);
             }
 
             VisualElement root = _document.rootVisualElement;
@@ -387,7 +390,10 @@ namespace BakAgain.UI.Navigation {
         private static VisualElement BuildCover() =>
             new VisualElement {
                 name = "screen-fade",
-                pickingMode = PickingMode.Ignore,
+                // Takes every click while it is up (it is display:none otherwise): the original's fades
+                // are blocking palette ramps that poll no input. Click-through, Exit then Buy/Sell during
+                // a store's leave fade opened the shop over a location being torn down (issue #6).
+                pickingMode = PickingMode.Position,
                 style = {
                     position = Position.Absolute,
                     left = 0, top = 0, right = 0, bottom = 0,

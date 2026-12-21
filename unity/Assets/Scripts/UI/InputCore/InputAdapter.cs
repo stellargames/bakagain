@@ -104,7 +104,7 @@ namespace BakAgain.UI.InputCore {
             // onTextInput can surface control characters on some platforms/IMEs (e.g. \b, \r); those are
             // handled by the dedicated edit-key path below, not as typed text — forwarding them here
             // would double-drive the same key (single-owner invariant).
-            if (char.IsControl(c)) {
+            if (char.IsControl(c) || InputGate.IsBlocked) {
                 return;
             }
             _textThisFrame = true;
@@ -153,6 +153,10 @@ namespace BakAgain.UI.InputCore {
         // NavigableLayer ignores Skip and menu clicks are handled positionally by the module's own
         // Click, so this never double-fires on menus.
         private void OnClick(InputAction.CallbackContext ctx) {
+            if (InputGate.PointerBlocked) {
+                _clickArmed = false;   // neither a press under a cover nor the release of one skips
+                return;
+            }
             if (ctx.ReadValueAsButton()) {
                 _clickArmed = true;
                 _clickArmedTop = _commands.TopLayer;
@@ -214,6 +218,10 @@ namespace BakAgain.UI.InputCore {
             // pending release must not skip (belt-and-suspenders with the release-time guard in OnClick).
             if (_clickArmed && !ReferenceEquals(_commands.TopLayer, _clickArmedTop)) {
                 _clickArmed = false;
+            }
+            InputGate.Tick(_keys.AnyPointerHeldRaw);
+            if (InputGate.IsBlocked) {
+                return;
             }
             Keyboard kb = Keyboard.current;
             // A pad (TASK-863) works with no keyboard attached: a phone or a couch.

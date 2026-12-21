@@ -106,6 +106,9 @@ namespace BakAgain.UI.InputCore {
         }
 
         public bool DispatchIntent(UiIntent intent) {
+            if (InputGate.IsBlocked) {
+                return false;   // the screen is changing (issue #6)
+            }
             IInputLayer target = ResolveInputTarget();
             return target != null && target.HandleIntent(intent);
         }

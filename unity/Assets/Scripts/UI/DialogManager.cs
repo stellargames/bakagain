@@ -2301,6 +2301,8 @@ namespace BakAgain.UI {
         private async UniTask<int> ShowEntryCore(
             DialogEntry entry, DialogPlay play, bool waitForInput, bool renderChoices,
             CancellationToken cancellationToken, System.Action<VisualElement, LayoutHint> decorate = null) {
+            // Leaving Play with a dialog up destroys the overlay; a chain still running ends here, quietly.
+            if (this == null) throw new System.OperationCanceledException(cancellationToken);
             // Tear down any previous panel before showing the new one — the
             // cutscene path can fire a clear + show in the same frame, and the
             // in-game path expects modal one-at-a-time semantics.

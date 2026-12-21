@@ -37,7 +37,11 @@ namespace BakAgain.UI.InputCore {
                 return false;
             }
 
-            public bool IsDown {
+            public bool IsDown => !InputGate.PointerBlocked && RawIsDown;
+            public bool PressedThisFrame => !InputGate.PointerBlocked && RawPressedThisFrame;
+            public bool ReleasedThisFrame => !InputGate.PointerBlocked && RawReleasedThisFrame;
+
+            internal bool RawIsDown {
                 get {
                     if (AnyAction(a => a.IsPressed())) { return true; }
                     foreach (System.Func<ButtonControl> g in _get) {
@@ -47,7 +51,7 @@ namespace BakAgain.UI.InputCore {
                 }
             }
 
-            public bool PressedThisFrame {
+            private bool RawPressedThisFrame {
                 get {
                     if (AnyAction(a => a.WasPressedThisFrame())) { return true; }
                     foreach (System.Func<ButtonControl> g in _get) {
@@ -57,7 +61,7 @@ namespace BakAgain.UI.InputCore {
                 }
             }
 
-            public bool ReleasedThisFrame {
+            private bool RawReleasedThisFrame {
                 get {
                     if (AnyAction(a => a.IsPressed())) { return false; }
                     bool any = AnyAction(a => a.WasReleasedThisFrame());
@@ -125,8 +129,9 @@ namespace BakAgain.UI.InputCore {
         // there is no hover to draw a cursor at.
         public bool CanPoint => Pointer != null;
         public Vector2 ScreenPosition => Pointer?.position.ReadValue() ?? Vector2.zero;
-        public Vector2 Delta => Pointer?.delta.ReadValue() ?? Vector2.zero;
-        public Vector2 Scroll => Mouse?.scroll.ReadValue() ?? Vector2.zero;
+        // Position stays live (the cursor is drawn from it); what moves or zooms anything is gated.
+        public Vector2 Delta => InputGate.PointerBlocked ? Vector2.zero : Pointer?.delta.ReadValue() ?? Vector2.zero;
+        public Vector2 Scroll => InputGate.PointerBlocked ? Vector2.zero : Mouse?.scroll.ReadValue() ?? Vector2.zero;
 
         public void WarpOsPointer(Vector2 screenPosition) {
             if (!Application.isEditor && !PadCursorOn) {
@@ -137,6 +142,9 @@ namespace BakAgain.UI.InputCore {
         internal bool PadXIsSecondary { get; set; } = true;
 
         IPointerButton IPointer.Primary => _primary;
+
+        /// <summary>Whether any pointer button is down, read past <see cref="InputGate"/>: what ends its swallow.</summary>
+        internal bool AnyPointerHeldRaw => _primary.RawIsDown || _secondary.RawIsDown || AnyMouseButtonBusy();
         IPointerButton IPointer.Secondary => _secondary;
 
         private readonly System.Collections.Generic.List<PointerFinger> _fingers = new System.Collections.Generic.List<PointerFinger>();
@@ -145,7 +153,7 @@ namespace BakAgain.UI.InputCore {
             get {
                 _fingers.Clear();
                 Touchscreen ts = Touchscreen.current;
-                if (ts == null) {
+                if (ts == null || InputGate.PointerBlocked) {
                     return _fingers;
                 }
                 foreach (TouchControl t in ts.touches) {
@@ -212,11 +220,12 @@ namespace BakAgain.UI.InputCore {
             action.Dispose();
         }
 
-        public Vector2 Move => _move.ReadValue<Vector2>();
-        public Vector2 Look => _look.ReadValue<Vector2>();
+        // Nothing moves the party or the camera while the screen is changing (InputGate).
+        public Vector2 Move => InputGate.IsBlocked ? Vector2.zero : _move.ReadValue<Vector2>();
+        public Vector2 Look => InputGate.IsBlocked ? Vector2.zero : _look.ReadValue<Vector2>();
         public bool Run => _run.IsPressed();
-        public float Vertical => (_ascend.IsPressed() ? 1f : 0f) - (_descend.IsPressed() ? 1f : 0f);
-        public float Zoom => _zoom.ReadValue<float>();
+        public float Vertical => InputGate.IsBlocked ? 0f : (_ascend.IsPressed() ? 1f : 0f) - (_descend.IsPressed() ? 1f : 0f);
+        public float Zoom => InputGate.IsBlocked ? 0f : _zoom.ReadValue<float>();
         // A Shift let go in the same frame still counts: the world click fires on the button's release, and
         // a quick Shift+click lets Shift go with the button (owner, 2026-11-01: a Shift+click thrust).
         // The modifiers are actions too, so they can be moved (TASK-1080).
@@ -252,9 +261,9 @@ namespace BakAgain.UI.InputCore {
     public sealed partial class SystemInputSource : ICombatOverlayInput {
         private InputAction _toggleOverlay, _swing;
 
-        public bool ToggleOverlayPressed => _toggleOverlay?.WasPressedThisFrame() ?? false;
-        public bool SwingPressed => _swing?.WasPressedThisFrame() ?? false;
-        public Vector2 Pan => _pan.ReadValue<Vector2>();
+        public bool ToggleOverlayPressed => !InputGate.IsBlocked && (_toggleOverlay?.WasPressedThisFrame() ?? false);
+        public bool SwingPressed => !InputGate.IsBlocked && (_swing?.WasPressedThisFrame() ?? false);
+        public Vector2 Pan => InputGate.IsBlocked ? Vector2.zero : _pan.ReadValue<Vector2>();
 
         /// <summary>The bindings the Controls page remaps (TASK-1080).</summary>
         public System.Collections.Generic.IReadOnlyList<RebindSlot> RebindSlots { get; private set; }
@@ -267,9 +276,9 @@ namespace BakAgain.UI.InputCore {
 
         private InputAction _cheatKey;
 
-        public bool CheatKeyPressed => _cheatKey?.WasPressedThisFrame() ?? false;
+        public bool CheatKeyPressed => !InputGate.IsBlocked && (_cheatKey?.WasPressedThisFrame() ?? false);
         public bool CheatKeyHeld => _cheatKey?.IsPressed() ?? false;
-        public bool SkipChapterKeyPressed => _revealCredits?.WasPressedThisFrame() ?? false;
+        public bool SkipChapterKeyPressed => !InputGate.IsBlocked && (_revealCredits?.WasPressedThisFrame() ?? false);
 
         public bool CheatChordHeld {
             get {

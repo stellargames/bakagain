@@ -79,6 +79,22 @@ namespace BakAgain.World.Scenes {
         /// or it already put the location back itself.
         /// </summary>
         private bool _redrawHandled;
+
+        /// <summary>A transition was asked for: the scene is being left and takes no more clicks.</summary>
+        private bool _leaving;
+
+        /// <summary>
+        /// An action is running: one at a time, as in the original's scene loop (GDS_RunScene @0x4de9d).
+        /// A second click before the first action's dialog was up started a second action, whose
+        /// dialog replaced the first one's and left that wait unanswerable for good.
+        /// </summary>
+        private bool _acting;
+
+        /// <summary>An action is running (the invariant monitor watches for one that never ends).</summary>
+        internal bool IsActing => _acting;
+
+        /// <summary>Counts binds, so an action still running from a scene that is gone does not unblock the next.</summary>
+        private int _bindGeneration;
         private readonly Dictionary<int, int> _visits = new();
 
         [VContainer.Inject]
@@ -121,8 +137,12 @@ namespace BakAgain.World.Scenes {
                 ui.TouchAsksFirst = LeavesThisScene;
             }
             _sceneLetter = sceneLetter;
+            _leaving = false;
+            _acting = false;
+            _bindGeneration++;
             _onTransition = letter => {
                 _redrawHandled = true;
+                _leaving = true;
                 onTransition?.Invoke(letter);
             };
             // Visit counts are per run of a scene: gds_loadSceneFile zeroes the counter on load, so
@@ -280,10 +300,25 @@ namespace BakAgain.World.Scenes {
         /// then override which action runs — <see cref="GdsSceneRules.OutcomeFor"/>.
         /// </remarks>
         public void PrimaryAction(int menuEntryActionId) {
-            if (_describing) {
+            // The original's GDS_RunScene @0x4de9d stops polling once exitFlag is set, so the leave
+            // fade takes no clicks. Here it did: Exit, then Buy/Sell during the fade, opened the shop
+            // over a location already torn down, and closing it left a black screen (issue #6).
+            if (_describing || _leaving || _acting) {
                 return;
             }
-            _ = Act(menuEntryActionId);
+            _ = ActOnceAsync(menuEntryActionId);
+        }
+
+        private async UniTask ActOnceAsync(int menuEntryActionId) {
+            int generation = _bindGeneration;
+            _acting = true;
+            try {
+                await Act(menuEntryActionId);
+            } finally {
+                if (generation == _bindGeneration) {
+                    _acting = false;
+                }
+            }
         }
 
         /// <summary>
@@ -294,7 +329,7 @@ namespace BakAgain.World.Scenes {
         /// every description in the game.
         /// </remarks>
         public async Awaitable SecondaryAction(int menuEntryActionId) {
-            if (_describing) {
+            if (_describing || _leaving || _acting) {
                 return;
             }
             GdsHotspot hotspot = HotspotFor(menuEntryActionId);

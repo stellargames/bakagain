@@ -185,6 +185,53 @@ namespace BakAgain.Tests.PlayMode.World {
         }
 
         [Test]
+        public void ALocationBeingLeftTakesNoMoreClicks() {
+            // Issue #6: Exit, then Buy/Sell during the leave fade, opened the shop over a location
+            // already torn down. Action 1 (leave) asks for a transition; a second click must not act.
+            int transitions = 0;
+            _screen.Bind(new GdsScene("GDSTEST.DAT"), 1, 1, _ => transitions++);
+
+            _screen.PrimaryAction(GdsActionDispatch.LeaveSceneActionId);
+            _screen.PrimaryAction(GdsActionDispatch.LeaveSceneActionId);
+            Assert.That(transitions, Is.EqualTo(1));
+
+            // The next scene's Bind takes clicks again.
+            _screen.Bind(new GdsScene("GDSTEST.DAT"), 1, 2, _ => transitions++);
+            _screen.PrimaryAction(GdsActionDispatch.LeaveSceneActionId);
+            Assert.That(transitions, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void OneActionAtATime() {
+            // A second click before the first action's dialog was up started a second action, and its
+            // dialog left the first one's wait unanswerable. The original's scene loop runs one.
+            var dialogs = new NeverAnsweringDialogs();
+            _screen.Construct(dialogs, null, _session, null, null, null, null, null, null, null);
+            var scene = new GdsScene("GDSTEST.DAT") {
+                Hotspots = new[] { new GdsHotspot { ActionDialogId = 4242, ActionCode = DialogOnlyCode } },
+            };
+            _screen.Bind(scene, 1, 1, _ => { });
+            int buySell = GdsSceneRules.ActionIdFor(0);
+
+            _screen.PrimaryAction(buySell);
+            _screen.PrimaryAction(buySell);
+            Assert.That(dialogs.Shown, Is.EqualTo(1));
+
+            // A new scene is not held back by an action left running in the old one.
+            _screen.Bind(scene, 1, 2, _ => { });
+            _screen.PrimaryAction(buySell);
+            Assert.That(dialogs.Shown, Is.EqualTo(2));
+        }
+
+        private sealed class NeverAnsweringDialogs : ClearCountingDialogs {
+            public int Shown { get; private set; }
+            public override UniTask<int> ShowById(int id, System.Threading.CancellationToken cancellationToken = default) {
+                Shown++;
+                return new UniTaskCompletionSource<int>().Task;
+            }
+        }
+
+        [Test]
         public void TheChapterEndHotspotRaisesTheWorldLoopExitRequest() {
             Assert.That(_session.ChapterTransitionPending, Is.EqualTo(0), "precondition");
 

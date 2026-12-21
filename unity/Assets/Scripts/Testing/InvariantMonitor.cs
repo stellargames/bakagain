@@ -35,6 +35,8 @@ namespace BakAgain.Testing {
             public int ZoneTrack;
             public bool MusicLingering;
             public bool HotspotPassRequested;
+            public bool InputBlocked;
+            public bool LocationActingUncovered;
 
             /// <summary>Nothing open over the travel screen, no fight, no dialog.</summary>
             public bool TravelIdle => TravelIsTop && !FightInProgress && !ArenaShown && DialogsPlaying == 0;
@@ -69,6 +71,14 @@ namespace BakAgain.Testing {
             new Rule("hotspot pass request not consumed", 3f, s =>
                 s.TravelIdle && s.HotspotPassRequested
                     ? "GameSession.HotspotPassRequested stays set on the idle travel screen (MainGameLoop @0x6c1da)" : null),
+            // A fade, cut, wipe or page turn lasts under a second; a cover that stays takes every input
+            // for good (InputGate, issue #6).
+            new Rule("input gate stuck", 10f, s =>
+                s.InputBlocked ? "InputGate.IsBlocked: a fade cover or page turn is still up" : null),
+            // One location action at a time: one that never ends leaves every hotspot dead.
+            new Rule("location action never ends", 5f, s =>
+                s.LocationActingUncovered
+                    ? "LocationScreen is running an action with nothing over the location and no dialog up" : null),
         };
 
         /// <summary>The messages of the episodes that have just outlasted their grace.</summary>
@@ -142,6 +152,7 @@ namespace BakAgain.Testing {
                 }
             }
             Audio.MidiPlaybackManager midi = Audio.MidiPlaybackManager.Instance;
+            var location = FindAnyObjectByType<World.Scenes.LocationScreen>();
             return new Snapshot {
                 InWorld = _world.ZoneMusicTrack.HasValue,
                 CombatScreenUp = _combatMenu != null && _combatMenu.gameObject.activeInHierarchy,
@@ -154,6 +165,9 @@ namespace BakAgain.Testing {
                 ZoneTrack = _world.ZoneMusicTrack ?? 0,
                 MusicLingering = midi != null && midi.LingerTarget.HasValue,
                 HotspotPassRequested = _session.HotspotPassRequested,
+                InputBlocked = UI.InputCore.InputGate.IsBlocked,
+                LocationActingUncovered = location != null && location.IsActing && !dialogLayer
+                    && stack?.Top?.Id == location.name,
             };
         }
     }

@@ -187,6 +187,6 @@ namespace BakAgain.UI.InputCore {
     }
 
     public sealed partial class SystemInputSource : IMapOptionInput {
-        public bool ToggleNorthUpMap => _northUp.WasPressedThisFrame();
+        public bool ToggleNorthUpMap => !InputGate.IsBlocked && _northUp.WasPressedThisFrame();
     }
 }
