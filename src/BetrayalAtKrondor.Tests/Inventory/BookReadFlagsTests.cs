@@ -76,6 +76,18 @@ public class BookReadFlagsTests {
     }
 
     [Fact]
+    public void Repair_EveryKeyHasANewHome() {
+        // Runs on every load: a key with no character 6-9 book behind it would throw there.
+        var keys = new List<(int, int)>();
+        foreach (int key in BookReadFlags.Repairable.Keys) {
+            keys.Add((key, 1));
+        }
+        var (moves, _) = Run(keys.ToArray());
+        Assert.Equal(BookReadFlags.Repairable.Count, moves.Count);
+        Assert.All(moves, m => Assert.InRange(m.To, 6600, 6699));
+    }
+
+    [Fact]
     public void EveryRepairableKeyIsACharacter6To9BookKeyAtOrAboveTheTopicFlags() {
         foreach (int key in BookReadFlags.Repairable.Keys) {
             Assert.InRange(key, GameData.Resources.Dialog.KeywordAvailability.SuppressedFlagBase, 6799);
