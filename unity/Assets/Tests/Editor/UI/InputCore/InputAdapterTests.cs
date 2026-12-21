@@ -331,6 +331,94 @@ namespace BakAgain.Tests.Editor.UI.InputCore {
             }
         }
 
+        // Two pads attached: the one in use is read, whichever was plugged in first.
+        [Test]
+        public void TwoPads_TheOneInUseCamps() {
+            InputSystem.AddDevice<Gamepad>();
+            Gamepad used = InputSystem.AddDevice<Gamepad>();
+            var spy = new SpyCommands { TopLayer = new TravelLayer("travel", new List<NavWidget>(), null) };
+            InputAdapter adapter = StartedAdapter(spy);
+            try {
+                Press(used.buttonWest);
+                adapter.Tick();
+                CollectionAssert.AreEqual(new[] { "Accel:e" }, spy.Calls);
+            } finally {
+                adapter.Dispose();
+            }
+        }
+
+        // The pointer on in travel: only a button that clicks with it loses its travel meaning.
+        [TestCase("pad_camp", "<Gamepad>/rightTrigger", "rightTrigger", "Accel:e")]
+        [TestCase("pad_inspect", "<Gamepad>/buttonNorth", "buttonNorth", null)]
+        [TestCase("pad_inspect", "<Gamepad>/buttonNorth", "buttonWest", "Accel:e")]
+        public void UnderThePointerInTravel_OnlyItsOwnButtonsAreHeldBack(string slot, string path, string pressed, string call) {
+            Gamepad pad = InputSystem.AddDevice<Gamepad>();
+            var spy = new SpyCommands { TopLayer = new TravelLayer("travel", new List<NavWidget>(), null) };
+            InputAdapter adapter = StartedAdapter(spy);
+            try {
+                InputBindings.Set(_keys.RebindSlots, Slot(slot), path);
+                Press(pad.rightStickButton);
+                adapter.Tick();
+                Release(pad.rightStickButton);
+                adapter.Tick();
+                Assert.IsNotNull(PadCursor(), "the control: the pointer is on");
+                spy.Calls.Clear();
+
+                Press((UnityEngine.InputSystem.Controls.ButtonControl)pad[pressed]);
+                adapter.Tick();
+                CollectionAssert.AreEqual(call == null ? new string[0] : new[] { call }, spy.Calls);
+            } finally {
+                adapter.Dispose();
+            }
+        }
+
+        // 0.11.2 let a keyboard row take a pad button, and such a binding may be saved.
+        [Test]
+        public void ThePointerClicksWithEveryPadButtonBoundToActivate() {
+            Gamepad pad = InputSystem.AddDevice<Gamepad>();
+            var spy = new SpyCommands {
+                TopLayer = new NavigableLayer("arena", CaptureMode.Passive, new List<NavWidget>(), null, null) { WantsPadCursor = true },
+            };
+            InputAdapter adapter = StartedAdapter(spy);
+            try {
+                InputBindings.Set(_keys.RebindSlots, Slot("activate"), "<Gamepad>/buttonNorth");
+                adapter.Tick();
+                InputSystem.Update();
+                Press(pad.buttonSouth);
+                adapter.Tick();
+                InputSystem.Update();
+                Assert.IsTrue(PadCursor().leftButton.isPressed, "A still clicks");
+            } finally {
+                adapter.Dispose();
+            }
+        }
+
+        // A finger's or a key's release, like a mouse button's, belongs to the press the cover swallowed.
+        [Test]
+        public void AKeypadClickHeldAcrossACover_IsNotReleasedOnTheNextScreen() {
+            Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
+            var owner = new UnityEngine.GameObject("Cover");
+            bool covering = true;
+            InputAdapter adapter = StartedAdapter(new SpyCommands());
+            try {
+                InputGate.AddSource(owner, () => covering);
+                Press(keyboard.numpad5Key);
+                adapter.Tick();
+                covering = false;
+                adapter.Tick();
+                Release(keyboard.numpad5Key);
+                adapter.Tick();
+                Assert.IsFalse(((IPointer)_keys).Primary.ReleasedThisFrame, "the release is swallowed too");
+                InputSystem.Update();
+                adapter.Tick();
+                Assert.IsFalse(InputGate.PointerBlocked, "and then the pointer is back");
+            } finally {
+                adapter.Dispose();
+                UnityEngine.Object.DestroyImmediate(owner);
+                InputGate.Reset();
+            }
+        }
+
         // The menu column, and with no keyboard at all (a phone with a pad).
         [Test]
         public void APad_InAMenu_TabsPagesAndSkips_WithNoKeyboardAttached() {

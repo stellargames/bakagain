@@ -914,7 +914,8 @@ namespace BakAgain.UI {
             row.RegisterCallback<FocusInEvent>(_ => _scroll?.ScrollTo(row));
 
         // The press is read by the Input System's own rebinding: any key, a gamepad button or any mouse
-        // button; click and inspect take only a mouse button, a gamepad row only the pad. Not pointer motion. Escape keeps the old key.
+        // button; click and inspect take only a mouse button, a gamepad row only the pad, and a key with a
+        // gamepad row beside it no pad button. Not pointer motion. Escape keeps the old key.
         // A key another row holds swaps with it.
         private void StartRebind(RebindSlot slot) {
             _waiting = slot;
@@ -927,7 +928,8 @@ namespace BakAgain.UI {
                 .WithCancelingThrough("<Keyboard>/escape");
             if (slot.MouseButton) op.WithControlsHavingToMatchPath("<Mouse>");
             // A pad row takes a pad control: the travel buttons are read from the pad alone.
-            if (slot.DefaultPath.StartsWith("<Gamepad>", System.StringComparison.Ordinal)) op.WithControlsHavingToMatchPath("<Gamepad>");
+            if (slot.IsPadRow) op.WithControlsHavingToMatchPath("<Gamepad>");
+            if (InputBindings.HasPadRow(_slots, slot)) op.WithControlsExcluding("<Gamepad>");
             _rebind = op
                 .OnApplyBinding((_, path) => InputBindings.Set(_slots, slot, path))
                 .OnComplete(_ => EndRebind(slot))

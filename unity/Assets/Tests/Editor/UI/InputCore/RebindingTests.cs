@@ -32,6 +32,42 @@ namespace BakAgain.Tests.Editor.UI.InputCore {
             CollectionAssert.AllItemsAreUnique(runs, "a slot out of its group's run repeats the heading on the Controls page");
         }
 
+        // Options and the pointer switch are live in menus and in travel: no button may hold one of them
+        // and something else. Moving either way swaps, and the swap leaves no other pair sharing.
+        [TestCase("pad_cast", "<Gamepad>/start")]
+        [TestCase("pad_inspect", "<Gamepad>/rightStickPress")]
+        [TestCase("pad_options", "<Gamepad>/buttonNorth")]
+        [TestCase("pad_options", "<Gamepad>/buttonWest")]
+        public void APadButtonLiveInMenusAndTravel_IsNeverShared(string slot, string path) {
+            InputSystem.AddDevice<Gamepad>();
+            _source = new SystemInputSource();
+            // Something in the menus on cast's button, which Options may be handed.
+            InputBindings.Set(_source.RebindSlots, Slot("pad_page_up"), "<Gamepad>/buttonNorth");
+
+            InputBindings.Set(_source.RebindSlots, Slot(slot), path);
+
+            Assert.AreEqual(path, Slot(slot).Path);
+            string[] menus = _source.RebindSlots.Where(s => s.Group == "pad menus").Select(s => s.Path).ToArray();
+            string[] travel = _source.RebindSlots.Where(s => s.Group == "pad travel").Select(s => s.Path).ToArray();
+            string[] both = { Slot("pad_options").Path, Slot("pad_cursor").Path };
+            CollectionAssert.AllItemsAreUnique(menus);
+            CollectionAssert.AllItemsAreUnique(travel);
+            foreach (string p in both) {
+                Assert.AreEqual(1, _source.RebindSlots.Count(s => s.Id.StartsWith("pad_") && s.Path == p), p + " is shared");
+            }
+        }
+
+        // A key with a gamepad row beside it leaves the pad to that row; walking and the hotkeys have none.
+        [TestCase("activate", true)]
+        [TestCase("nav_up", true)]
+        [TestCase("pad_activate", false)]
+        [TestCase("forward", false)]
+        [TestCase("hotkey_r", false)]
+        public void OnlyAKeyWithAGamepadRow_RefusesThePad(string slot, bool refuses) {
+            _source = new SystemInputSource();
+            Assert.AreEqual(refuses, InputBindings.HasPadRow(_source.RebindSlots, Slot(slot)));
+        }
+
         [Test]
         public void ASavedBindingIsUsedFromTheStart_AndReplacesTheDefault() {
             Keyboard keyboard = InputSystem.AddDevice<Keyboard>();

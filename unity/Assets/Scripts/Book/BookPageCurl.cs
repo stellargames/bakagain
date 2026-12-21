@@ -397,6 +397,7 @@ namespace BakAgain.Book {
         // No turn after all, or the turn is over: take the grab down, showing the screen as it is.
         private void Abandon() {
             _generation++;
+            _skippable = false;
             _held = false;
             _turnOnCutsceneFrame = false;
             _awaitingFadeIn = false;
@@ -407,9 +408,12 @@ namespace BakAgain.Book {
             }
         }
 
+        private bool _skippable;
+
         /// <summary>Turns the grabbed page over the spine; <paramref name="skip"/> ends it at once.</summary>
         public async UniTask PlayAsync(Func<bool> skip = null) {
             int generation = _generation;
+            _skippable = skip != null;
             ReadLanding();
             _canvas.enabled = true;
             _frozen.enabled = false;
@@ -501,7 +505,8 @@ namespace BakAgain.Book {
             _canvas.sortingOrder = SortingOrder;
             _canvas.enabled = false;
             // A grab held or a page turning is a screen change: no input reaches either page (InputGate).
-            UI.InputCore.InputGate.AddSource(this, () => _canvas != null && _canvas.enabled);
+            // Not a book's own turn: the key that ends it goes to the book, as its next page command.
+            UI.InputCore.InputGate.AddSource(this, () => _canvas != null && _canvas.enabled && !_skippable);
             var frozenHost = new GameObject("Grab", typeof(RectTransform));
             frozenHost.transform.SetParent(_canvas.transform, false);
             _frozen = frozenHost.AddComponent<RawImage>();

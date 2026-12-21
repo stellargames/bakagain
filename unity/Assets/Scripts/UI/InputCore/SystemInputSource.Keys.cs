@@ -182,7 +182,7 @@ namespace BakAgain.UI.InputCore {
             slots.Add(new RebindSlot("ctrl_2", M, T.ControlsCtrl, _ctrl, 1, second: true, section: Mod));
             // The pad: menus and travel are separate groups, so a button moved in one does not swap with
             // its other meaning in the other (LB is Previous in a menu and the first portrait in travel).
-            const string PM = "pad menus", PT = "pad travel";   // swap groups of their own: a pad row swaps only with a pad row
+            const string PM = InputBindings.PadMenus, PT = InputBindings.PadTravel, PB = InputBindings.PadBoth;
             const string PadM = T.ControlsGroupPadMenus, PadT = T.ControlsGroupPadTravel;
             slots.Add(new RebindSlot("pad_activate", PM, T.ControlsActivate, Activate, 2, section: PadM));
             slots.Add(new RebindSlot("pad_cancel", PM, T.ControlsCancel, CancelKey, 1, section: PadM));
@@ -192,8 +192,8 @@ namespace BakAgain.UI.InputCore {
             slots.Add(new RebindSlot("pad_page_up", PM, T.ControlsPageUp, PageUp, 1, section: PadM));
             slots.Add(new RebindSlot("pad_page_down", PM, T.ControlsPageDown, PageDown, 1, section: PadM));
             slots.Add(new RebindSlot("pad_inspect", PM, T.ControlsPadInspect, PadInspect, 0, section: PadM));
-            slots.Add(new RebindSlot("pad_cursor", PM, T.ControlsPadCursor, PadCursor, 0, section: PadM));
-            slots.Add(new RebindSlot("pad_options", PM, T.ControlsPadOptions, PadOptions, 0, section: PadM));
+            slots.Add(new RebindSlot("pad_cursor", PB, T.ControlsPadCursor, PadCursor, 0, section: PadM));
+            slots.Add(new RebindSlot("pad_options", PB, T.ControlsPadOptions, PadOptions, 0, section: PadM));
             slots.Add(new RebindSlot("pad_camp", PT, T.ControlsPadCamp, PadCamp, 0, section: PadT));
             slots.Add(new RebindSlot("pad_cast", PT, T.ControlsPadCast, PadCast, 0, section: PadT));
             slots.Add(new RebindSlot("pad_map", PT, T.ControlsPadMap, PadMap, 0, section: PadT));

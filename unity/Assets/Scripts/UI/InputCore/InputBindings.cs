@@ -46,6 +46,9 @@ namespace BakAgain.UI.InputCore {
         public InputAction Action { get; }
         public int Index { get; }
         public string DefaultPath { get; }
+
+        /// <summary>A gamepad row: it takes only a pad control.</summary>
+        public bool IsPadRow => DefaultPath.StartsWith("<Gamepad>", System.StringComparison.Ordinal);
         public string Path => Action.bindings[Index].effectivePath;
     }
 
@@ -59,6 +62,10 @@ namespace BakAgain.UI.InputCore {
 
         /// <summary>The slot groups: travel, the fight, and every menu and hotkey.</summary>
         public const string Walk = "walk", Combat = "combat", Menus = "menus";
+
+        /// <summary>The pad's groups: a button can mean one thing in a menu and another in travel; options and
+        /// the pointer switch (<see cref="PadBoth"/>) are live in both.</summary>
+        public const string PadMenus = "pad menus", PadTravel = "pad travel", PadBoth = "pad both";
 
         /// <summary>The slot's saved binding, or null while it keeps its default.</summary>
         public static string Saved(string id) {
@@ -86,14 +93,26 @@ namespace BakAgain.UI.InputCore {
         public static void Set(IReadOnlyList<RebindSlot> slots, RebindSlot slot, string path) {
             string old = slot.Path;
             foreach (RebindSlot other in slots) {
-                if (other != slot && other.Group == slot.Group && SameKey(other.Path, path)) {
-                    Apply(other, old);
+                if (other == slot || !LiveTogether(other, slot) || !SystemInputSource.SameControl(other.Path, path)) {
+                    continue;
                 }
+                // A slot of both pad screens can be handed a button the other screen uses: that one takes the
+                // button it gave up.
+                foreach (RebindSlot third in slots) {
+                    if (third != slot && third != other && LiveTogether(third, other) && SystemInputSource.SameControl(third.Path, old)) {
+                        Apply(third, path);
+                    }
+                }
+                Apply(other, old);
             }
             Apply(slot, path);
             PlayerPrefs.Save();
             Changed?.Invoke();
         }
+
+        /// <summary>Whether the slot's action has a gamepad button row of its own, so this keyboard row takes no pad button.</summary>
+        public static bool HasPadRow(IReadOnlyList<RebindSlot> slots, RebindSlot slot) =>
+            !slot.IsPadRow && slots.Any(s => s.Action == slot.Action && s.Group == PadMenus);
 
         /// <summary>Back to the defaults; the saved bindings are forgotten.</summary>
         public static void Reset(IEnumerable<RebindSlot> slots) {
@@ -135,14 +154,10 @@ namespace BakAgain.UI.InputCore {
             }
         }
 
-        // The same key, however it is written: a hotkey's "#(m)" (the key that prints M) is "<Keyboard>/m" on
-        // a US layout, and a rebind always records the second form.
-        private static bool SameKey(string a, string b) {
-            if (string.Equals(a, b, System.StringComparison.OrdinalIgnoreCase)) {
-                return true;
-            }
-            InputControl ca = InputSystem.FindControl(a);
-            return ca != null && ca == InputSystem.FindControl(b);
-        }
+        // Live at the same time: the same group, or a pad button of both screens against either.
+        private static bool LiveTogether(RebindSlot a, RebindSlot b) =>
+            a.Group == b.Group || (a.Group == PadBoth && IsPad(b)) || (b.Group == PadBoth && IsPad(a));
+
+        private static bool IsPad(RebindSlot slot) => slot.Group is PadMenus or PadTravel;
     }
 }

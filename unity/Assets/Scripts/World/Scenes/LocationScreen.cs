@@ -91,7 +91,7 @@ namespace BakAgain.World.Scenes {
         private bool _acting;
 
         /// <summary>An action is running (the invariant monitor watches for one that never ends).</summary>
-        internal bool IsActing => _acting;
+        internal bool IsActing => _acting && !_describing;   // a description stays up as long as it is read
 
         /// <summary>Counts binds, so an action still running from a scene that is gone does not unblock the next.</summary>
         private int _bindGeneration;
@@ -306,14 +306,14 @@ namespace BakAgain.World.Scenes {
             if (_describing || _leaving || _acting) {
                 return;
             }
-            _ = ActOnceAsync(menuEntryActionId);
+            _ = OnceAsync(() => Act(menuEntryActionId));
         }
 
-        private async UniTask ActOnceAsync(int menuEntryActionId) {
+        private async UniTask OnceAsync(System.Func<UniTask> action) {
             int generation = _bindGeneration;
             _acting = true;
             try {
-                await Act(menuEntryActionId);
+                await action();
             } finally {
                 if (generation == _bindGeneration) {
                     _acting = false;
@@ -338,12 +338,16 @@ namespace BakAgain.World.Scenes {
                 return;
             }
 
-            await Examine(hotspot).AsTask();
-            // needRefresh (GDS_RunScene @0x4de9d): the location says what it is again afterwards.
-            // Not on a location torn down meanwhile: its description would outlive it.
-            if (isActiveAndEnabled) {
-                await ShowSceneDescriptionAsync();
-            }
+            // From the click, not from the text: until it has loaded a left click would start an action
+            // beside it, and one dialog would replace the other's.
+            await OnceAsync(async () => {
+                await Examine(hotspot);
+                // needRefresh (GDS_RunScene @0x4de9d): the location says what it is again afterwards.
+                // Not on a location torn down meanwhile: its description would outlive it.
+                if (isActiveAndEnabled) {
+                    await ShowSceneDescriptionAsync();
+                }
+            }).AsTask();
         }
 
         /// <summary>

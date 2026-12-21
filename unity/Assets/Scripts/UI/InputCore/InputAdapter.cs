@@ -408,12 +408,14 @@ namespace BakAgain.UI.InputCore {
                 return false;
             }
             // Actions, so the Controls page can move them; read from the pad only (a key on one is a hotkey already).
-            char hud = !_keys.PadCursorOn && PadPressed(_keys.PadCamp) ? 'e'   // camp (else the right button)
-                : PadPressed(_keys.PadCast) ? 'c'
-                : PadPressed(_keys.PadMap) ? 'm'
-                : PadPressed(_keys.PadOptions) ? 'o'
-                : PadPressed(_keys.PadFirstPortrait) ? '1'
-                : PadPressed(_keys.PadThirdPortrait) ? '3'
+            // A button the pad cursor clicks with (X, camp, by default) is that click while the cursor is on.
+            bool Hud(InputAction action) => PadPressed(action) && !_keys.PadCursorClicksWith(SystemInputSource.PadButton(action));
+            char hud = Hud(_keys.PadCamp) ? 'e'
+                : Hud(_keys.PadCast) ? 'c'
+                : Hud(_keys.PadMap) ? 'm'
+                : Hud(_keys.PadOptions) ? 'o'
+                : Hud(_keys.PadFirstPortrait) ? '1'
+                : Hud(_keys.PadThirdPortrait) ? '3'
                 : '\0';
             if (hud == '\0') {
                 return false;

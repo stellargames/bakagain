@@ -41,7 +41,9 @@ namespace BakAgain.UI.InputCore {
             public bool PressedThisFrame => !InputGate.PointerBlocked && RawPressedThisFrame;
             public bool ReleasedThisFrame => !InputGate.PointerBlocked && RawReleasedThisFrame;
 
-            internal bool RawIsDown {
+            internal bool RawBusy => RawIsDown || RawReleasedThisFrame;
+
+            private bool RawIsDown {
                 get {
                     if (AnyAction(a => a.IsPressed())) { return true; }
                     foreach (System.Func<ButtonControl> g in _get) {
@@ -143,10 +145,10 @@ namespace BakAgain.UI.InputCore {
         /// <summary>A pad's X is the right click (TASK-863), except in travel where it is camp; the adapter sets it.</summary>
         internal bool PadXIsSecondary { get; set; } = true;
 
-        /// <summary>The pad button an action is bound to (moved on the Controls page), or null.</summary>
+        /// <summary>The button of the pad in use an action is bound to (moved on the Controls page), or null.</summary>
         internal static ButtonControl PadButton(InputAction action) {
             foreach (InputControl control in action.controls) {
-                if (control.device is Gamepad && control is ButtonControl button) {
+                if (control.device is Gamepad pad && pad == Gamepad.current && control is ButtonControl button) {
                     return button;
                 }
             }
@@ -156,7 +158,8 @@ namespace BakAgain.UI.InputCore {
         IPointerButton IPointer.Primary => _primary;
 
         /// <summary>Whether any pointer button is down, read past <see cref="InputGate"/>: what ends its swallow.</summary>
-        internal bool AnyPointerHeldRaw => _primary.RawIsDown || _secondary.RawIsDown || AnyMouseButtonBusy();
+        /// The frame of the release still counts: that release belongs to the swallowed press.
+        internal bool AnyPointerHeldRaw => _primary.RawBusy || _secondary.RawBusy || AnyMouseButtonBusy();
         IPointerButton IPointer.Secondary => _secondary;
 
         private readonly System.Collections.Generic.List<PointerFinger> _fingers = new System.Collections.Generic.List<PointerFinger>();
@@ -263,6 +266,16 @@ namespace BakAgain.UI.InputCore {
                 if (b.isPressed || b.wasReleasedThisFrame) return true;
             }
             return false;
+        }
+
+        /// <summary>The same key, however it is written: a hotkey's "#(m)" (the key that prints M) is "&lt;Keyboard&gt;/m"
+        /// on a US layout, and a rebind always records the second form.</summary>
+        internal static bool SameControl(string a, string b) {
+            if (string.Equals(a, b, System.StringComparison.OrdinalIgnoreCase)) {
+                return true;
+            }
+            InputControl ca = InputSystem.FindControl(a);
+            return ca != null && ca == InputSystem.FindControl(b);
         }
 
         /// <summary>A control path's own name on this machine ("M" for "&lt;Keyboard&gt;/m"), else the path's.</summary>

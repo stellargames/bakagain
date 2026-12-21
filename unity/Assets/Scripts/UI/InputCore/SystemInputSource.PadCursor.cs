@@ -44,7 +44,7 @@ namespace BakAgain.UI.InputCore {
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             Vector2 delta = stick * stick.magnitude * (Screen.height / PadCursorSecondsPerHeight) * dt;
             // Its buttons are the pad's Choose and Inspect, wherever the Controls page moved them.
-            bool left = PadButton(Activate)?.isPressed ?? false, right = PadButton(PadInspect)?.isPressed ?? false;
+            bool left = ClicksWithPad(pad), right = PadButton(PadInspect)?.isPressed ?? false;
             // Only on a change: an idle pad must not take "current" back from a real mouse.
             if (!fresh && delta == Vector2.zero && left == _padLeft && right == _padRight) {
                 return;
@@ -56,6 +56,20 @@ namespace BakAgain.UI.InputCore {
             InputSystem.QueueStateEvent(_padMouse, new MouseState { position = _padPosition, delta = delta }
                 .WithButton(MouseButton.Left, left).WithButton(MouseButton.Right, right));
         }
+
+        // Any of them: a keyboard row bound to a pad button (possible until 0.11.2) is a second Choose.
+        private bool ClicksWithPad(Gamepad pad) {
+            foreach (InputControl control in Activate.controls) {
+                if (control.device == pad && control is UnityEngine.InputSystem.Controls.ButtonControl { isPressed: true }) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Whether the pad cursor clicks with this button: it means nothing else while the cursor is on.</summary>
+        internal bool PadCursorClicksWith(InputControl button) =>
+            PadCursorOn && (button == PadButton(PadInspect) || Binds(Activate, button));
 
         private void RemovePadCursor() {
             if (_padMouse == null) {

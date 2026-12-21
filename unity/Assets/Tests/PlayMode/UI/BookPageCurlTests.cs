@@ -3,6 +3,7 @@ namespace BakAgain.Tests.PlayMode.UI {
     using BakAgain.Core;
     using BakAgain.Tests.TestSupport;
     using BakAgain.UI;
+    using BakAgain.UI.InputCore;
     using Cysharp.Threading.Tasks;
     using NUnit.Framework;
     using System.Collections;
@@ -78,14 +79,17 @@ namespace BakAgain.Tests.PlayMode.UI {
             BookPageCurl curl = BookPageCurl.Instance;
 
             Assert.IsTrue(await curl.CaptureAsync(), "a page with the book drawn around it can be turned");
+            Assert.IsTrue(InputGate.IsBlocked, "the control: a held grab takes no input");
             int frames = 0;
-            bool shownMidTurn = false;
+            bool shownMidTurn = false, blockedMidTurn = false;
             await curl.PlayAsync(() => {
                 shownMidTurn |= curl.GetComponent<Canvas>().enabled;
+                blockedMidTurn |= InputGate.IsBlocked;
                 return ++frames > 5;
             });
 
             Assert.IsTrue(shownMidTurn, "the sheet is drawn while the page turns");
+            Assert.IsFalse(blockedMidTurn, "a key ends a book's own page turn, so it must reach the book");
             Assert.IsFalse(curl.GetComponent<Canvas>().enabled, "and gone once it has");
         });
 

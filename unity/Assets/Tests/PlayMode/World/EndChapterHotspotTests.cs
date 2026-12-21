@@ -223,8 +223,30 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.That(dialogs.Shown, Is.EqualTo(2));
         }
 
+        [Test]
+        public void AnExamineIsAnActionToo() {
+            // Right-click, then left-click before the description had loaded: both dialogs went up, one
+            // replaced the other, and its wait never ended.
+            var dialogs = new NeverAnsweringDialogs();
+            _screen.Construct(dialogs, null, _session, null, null, null, null, null, null, null);
+            _screen.Bind(new GdsScene("GDSTEST.DAT") {
+                Hotspots = new[] { new GdsHotspot { ActionDialogId = 4242, ExamineDialogId = 4243, ActionCode = DialogOnlyCode } },
+            }, 1, 1, _ => { });
+            int buySell = GdsSceneRules.ActionIdFor(0);
+
+            _ = _screen.SecondaryAction(buySell);
+            Assert.That(dialogs.Resolving, Is.EqualTo(1), "the control: the description is loading");
+            _screen.PrimaryAction(buySell);
+            Assert.That(dialogs.Shown, Is.EqualTo(0));
+        }
+
         private sealed class NeverAnsweringDialogs : ClearCountingDialogs {
             public int Shown { get; private set; }
+            public int Resolving { get; private set; }
+            public override UniTask<GameData.Resources.Dialog.DialogPlay> ResolveById(int id, System.Threading.CancellationToken cancellationToken = default) {
+                Resolving++;
+                return new UniTaskCompletionSource<GameData.Resources.Dialog.DialogPlay>().Task;
+            }
             public override UniTask<int> ShowById(int id, System.Threading.CancellationToken cancellationToken = default) {
                 Shown++;
                 return new UniTaskCompletionSource<int>().Task;
