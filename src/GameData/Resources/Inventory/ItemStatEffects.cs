@@ -36,11 +36,26 @@ public static class ItemStatEffects {
     /// lands on the same flag as character 1 reading object 20. With 138 object ids and a stride of
     /// 20 the overlap is wholesale, and the practical effect is that one character's first read can
     /// consume another character's first-read bonus for an unrelated item.
-    /// <para>Reproduced rather than fixed: widening the stride would silently change which reads
-    /// pay out, and existing saves carry flags in the original's layout. If it is ever "corrected",
-    /// it has to be a deliberate, migrated change.</para>
+    /// <para>That aliasing between characters is kept: widening the stride would silently change
+    /// which reads pay out, and existing saves carry flags in the original's layout.</para>
+    /// <para><b>Keys that run into the topic-withdrawn flags are moved (TASK-1316).</b> For characters
+    /// 6-9 the original's key reaches 6700+, which <c>EvaluateDialogCondition @0x4acc1</c> reads as
+    /// "topic withdrawn": in the original game Patrus reading Psalms of Dala withdraws "Supplies", and
+    /// Phillip's chapter-7 storehouse can never be opened. Those keys go to
+    /// <c>key(slot - 5) + 7</c>, free flags just past characters 1-4's own book keys (6609-6615,
+    /// 6629-6635, 6649-6655, 6669-6675 for books 126-132). Saves already hit are repaired on load by
+    /// <see cref="BookReadFlags"/>.</para>
     /// </remarks>
-    public static int UsedFlagKey(int partySlot, int objectId) =>
+    public static int UsedFlagKey(int partySlot, int objectId) {
+        int key = OriginalUsedFlagKey(partySlot, objectId);
+        return key < Dialog.KeywordAvailability.SuppressedFlagBase
+            ? key
+            : OriginalUsedFlagKey(partySlot - 5, objectId) + 7;
+    }
+
+    /// <summary>The original game's key, <c>itemUse_applyStatEffects @0x5991f</c>, before
+    /// <see cref="UsedFlagKey"/> moves it off the topic flags.</summary>
+    public static int OriginalUsedFlagKey(int partySlot, int objectId) =>
         UsedFlagBase + ((partySlot - 1) * SlotStride) + objectId;
 
     /// <summary>

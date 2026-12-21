@@ -63,6 +63,42 @@ public class ItemStatEffectsTests {
             ItemStatEffects.UsedFlagKey(partySlot: 2, objectId: 0));
     }
 
+    // ---- characters 6-9: keys that ran into the topic-withdrawn flags (TASK-1316) ---------
+
+    [Theory]
+    [InlineData(6, 130, 6613)]
+    [InlineData(6, 126, 6609)]
+    [InlineData(6, 132, 6615)]
+    [InlineData(7, 126, 6629)]
+    [InlineData(8, 129, 6652)]
+    [InlineData(9, 132, 6675)]
+    public void UsedFlagKey_Character6To9_Relocates(int slot, int obj, int key) {
+        Assert.Equal(key, ItemStatEffects.UsedFlagKey(slot, obj));
+        Assert.InRange(key, 6600, GameData.Resources.Dialog.KeywordAvailability.SuppressedFlagBase - 1);
+    }
+
+    [Fact]
+    public void UsedFlagKey_BelowTopicFlags_IsTheOriginal() {
+        for (int slot = 1; slot <= 9; slot++) {
+            for (int obj = 0; obj < 138; obj++) {
+                int original = ItemStatEffects.OriginalUsedFlagKey(slot, obj);
+                if (original < GameData.Resources.Dialog.KeywordAvailability.SuppressedFlagBase) {
+                    Assert.Equal(original, ItemStatEffects.UsedFlagKey(slot, obj));
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void PatrusReadingPsalms_LeavesSuppliesTopicAlone() {
+        var flags = new Flags();
+
+        ItemStatEffects.Apply(Stats(), 6, Item(objectId: 130), Book(), flags.Read, flags.Write, _ => 0);
+
+        Assert.Equal(0, flags.Read(6706));   // "Supplies" topic withdrawn
+        Assert.Equal(1, flags.Read(6613));
+    }
+
     // ---- the first read --------------------------------------------------------------
 
     [Fact]
