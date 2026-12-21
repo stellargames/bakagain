@@ -1243,6 +1243,7 @@ namespace BakAgain.Core {
             EventActor = -1;
 
             RearmStrandedEncounters();
+            RepairBookReadFlags();
 
             IsActive = true;
             PartyCompositionChanged?.Invoke();
@@ -1284,6 +1285,22 @@ namespace BakAgain.Core {
             StageCombatantEdits(combatEdits);
             UnityEngine.Debug.Log($"Save repair: {repaired.Count} encounter(s) saved dead but not fought re-armed: "
                 + string.Join(",", repaired));
+        }
+
+        /// <summary>
+        /// Moves topic-withdrawn flags a book read wrote onto the book-read flags (TASK-1316, a port-only
+        /// repair, see <see cref="GameData.Resources.Inventory.BookReadFlags"/>): in the original game
+        /// Patrus reading Psalms of Dala withdraws "Supplies", and Phillip's storehouse never opens (forum
+        /// p198). Through SetGlobalValue, so the next save keeps the moved bits.
+        /// </summary>
+        private void RepairBookReadFlags() {
+            IReadOnlyList<(int From, int To)> moves = GameData.Resources.Inventory.BookReadFlags.Repair(
+                key => GetGlobalValue(key) ?? 0, SetGlobalValue);
+            if (moves.Count == 0) {
+                return;
+            }
+            UnityEngine.Debug.Log("Save repair: book-read flag(s) moved off dialog topics: "
+                + string.Join(",", System.Linq.Enumerable.Select(moves, m => $"{m.From}->{m.To}")));
         }
 
         /// <summary>
