@@ -182,6 +182,33 @@ namespace BakAgain.Tests.Editor.Combat {
         }
 
         [Test]
+        public void MADGODSRAGESparesThePartysSummons() {
+            // TASK-1317, forum p197. The original strikes only the target's own actor table
+            // (Cast_Mad_Gods_Rage @0x67acc switches tables A/B to the target's, then walks table A), and
+            // a summon is appended to the party's table (combat_actor_slot_append). A summon has no
+            // party slot, so a side test on IsPartyMember counted it among the enemies.
+            const int horn = 46;   // the Horn of Algon Kokoon's creature
+            var (runtime, fight, _) = RageFight(SessionWith());
+            runtime.MonsterTemplates = new Dictionary<int, GameData.Resources.Monster.MonsterStats> {
+                [horn] = new GameData.Resources.Monster.MonsterStats("MONST46") {
+                    CreatureId = horn,
+                    Health = new GameData.Resources.Monster.StatRange { Min = 12, Max = 12 },
+                    Stamina = new GameData.Resources.Monster.StatRange { Min = 9, Max = 9 },
+                    Speed = new GameData.Resources.Monster.StatRange { Min = 4, Max = 4 },
+                },
+            };
+            Combatant hound = runtime.Summon(horn, x: 1, y: 1, rnd: _ => 0);
+            Assert.IsNotNull(hound);
+            int houndBefore = hound.Health + hound.Stamina;
+
+            runtime.ResolveCast(fight.Party[0], fight.Enemies[0], MadGodsRageSpell(),
+                SpellIds.MadGodsRage, 20, _ => 0);
+
+            Assert.IsTrue(fight.Enemies[0].IsDead && fight.Enemies[1].IsDead, "the enemies still fall");
+            Assert.AreEqual(houndBefore, hound.Health + hound.Stamina, "the summon is on the caster's side");
+        }
+
+        [Test]
         public void MADGODSRAGEEndsTheQuakeAfterTheLastStrike() {
             // The quake cue loops; the original stops it after the storm (audio_stopSound @0x67edc).
             var (runtime, fight, _) = RageFight(SessionWith());

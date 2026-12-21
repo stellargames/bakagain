@@ -3739,12 +3739,10 @@ namespace BakAgain.Combat {
                 _playSfx?.Invoke(quake);
             }
 
-            var side = new List<Combatant>();
-            foreach (Combatant c in Encounter.AllCombatants()) {
-                if (c.IsPartyMember == target.IsPartyMember) {
-                    side.Add(c);
-                }
-            }
+            // The target's own side, as the original walks the target's actor table (it swaps tables
+            // A/B to the target's first). A summon sits in the party's table without a party slot, so
+            // the side is which list holds the combatant, not IsPartyMember (TASK-1317, forum p197).
+            var side = new List<Combatant>(Encounter.Party.Contains(target) ? Encounter.Party : Encounter.Enemies);
 
             bool anyoneEligible = true;
             while (SpellCastRoutines.MadGodsRageGoesRoundAgain(anyoneEligible, PoolOf(caster).Pool,
