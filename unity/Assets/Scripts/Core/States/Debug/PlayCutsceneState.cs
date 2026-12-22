@@ -23,7 +23,8 @@ namespace BakAgain.Core.States.Debug {
     /// </code>
     /// </summary>
     public class PlayCutsceneState {
-        /// <summary>Cutscene to play, e.g. "C21" (chapter 2 part 1) or "CHAPTER2" (its title card).</summary>
+        /// <summary>Cutscene to play, e.g. "C21" (chapter 2 part 1) or "CHAPTER2" (its title card).
+        /// Null or empty plays nothing and holds an empty stage, for a probe that draws its own.</summary>
         public static string SceneName = "C21";
 
         /// <summary>Tags to play, in order. Null or empty plays the whole scene.</summary>
@@ -45,11 +46,14 @@ namespace BakAgain.Core.States.Debug {
                 return;
             }
 
-            string scene = string.IsNullOrEmpty(SceneName) ? "C21" : SceneName;
+            string scene = SceneName;
             IReadOnlyList<string> tags = Tags;
-            bool played;
+            bool played = true;
 
-            if (tags == null || tags.Count == 0) {
+            if (string.IsNullOrEmpty(scene)) {
+                _logger.LogInformation("PlayCutsceneState: no scene named; holding an empty stage.");
+                scene = "(none)";
+            } else if (tags == null || tags.Count == 0) {
                 _logger.LogInformation("PlayCutsceneState: playing {Scene} in full.", scene);
                 played = await _presenter.PlayCutsceneAsync(scene, _view);
             } else {
