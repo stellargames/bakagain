@@ -195,25 +195,37 @@ namespace BakAgain.Graphics {
             var pixel = new Vector2(
                 state.CurrentDirectBuffer.width * image.Scale.x * resize.x / image.Width,
                 state.CurrentDirectBuffer.height * image.Scale.y * resize.y / image.Height);
+            var picture = new Vector2(1f / image.Width, 1f / image.Height);
             for (int i = 0; i < image.Loops.Count; i++) {
                 PictureLoop loop = image.Loops[i];
-                (Rect part, Rect target) = DrawingUtils.CalculateRects(
-                    x * scale.x + loop.X * pixel.x, y * scale.y + loop.Y * pixel.y, loop.Width * pixel.x, loop.Height * pixel.y,
-                    state.ClipArea.Scale(scale), orientation);
-                // The screen pixels whose middle is inside, never one on the very edge: that reads from the next frame on the sheet.
-                Rect whole = Rect.MinMaxRect(
-                    Mathf.Ceil(target.xMin - 0.49f), Mathf.Ceil(target.yMin - 0.49f), Mathf.Floor(target.xMax + 0.49f), Mathf.Floor(target.yMax + 0.49f));
-                if (whole.width <= 0 || whole.height <= 0) {
-                    continue;
+                var sheet = new Vector2(1f / image.LoopSheet.width, 1f / image.LoopSheet.height);
+                var places = new CutsceneState.LoopPlace[loop.Frames];
+                for (int f = 0; f < places.Length; f++) {
+                    int left = loop.X + f * loop.StepX, top = loop.Y + f * loop.StepY;
+                    (Rect part, Rect target) = DrawingUtils.CalculateRects(
+                        x * scale.x + left * pixel.x, y * scale.y + top * pixel.y, loop.Width * pixel.x, loop.Height * pixel.y,
+                        state.ClipArea.Scale(scale), orientation);
+                    // The screen pixels whose middle is inside, never one on the very edge: that reads from the next frame on the sheet.
+                    Rect whole = Rect.MinMaxRect(
+                        Mathf.Ceil(target.xMin - 0.49f), Mathf.Ceil(target.yMin - 0.49f), Mathf.Floor(target.xMax + 0.49f), Mathf.Floor(target.yMax + 0.49f));
+                    if (whole.width <= 0 || whole.height <= 0) {
+                        continue;   // outside the clip area: nothing is drawn there
+                    }
+                    part = Rect.MinMaxRect(
+                        part.x + (whole.xMin - target.xMin) / target.width * part.width, part.y + (target.yMax - whole.yMax) / target.height * part.height,
+                        part.xMax - (target.xMax - whole.xMax) / target.width * part.width, part.yMax - (whole.yMin - target.yMin) / target.height * part.height);
+                    places[f] = new CutsceneState.LoopPlace {
+                        Target = whole,
+                        Sheet = PartOf(f * loop.Width, loop.SheetY, sheet),
+                        Picture = PartOf(left, top, picture),
+                    };
+
+                    // The visible part of a box at (left, top) of a texture, 0-1 from the bottom.
+                    Rect PartOf(int boxLeft, int boxTop, Vector2 texel) => new(
+                        (boxLeft + part.x * loop.Width) * texel.x, 1f - (boxTop + (1f - part.y) * loop.Height) * texel.y,
+                        part.width * loop.Width * texel.x, part.height * loop.Height * texel.y);
                 }
-                part = Rect.MinMaxRect(
-                    part.x + (whole.xMin - target.xMin) / target.width * part.width, part.y + (target.yMax - whole.yMax) / target.height * part.height,
-                    part.xMax - (target.xMax - whole.xMax) / target.width * part.width, part.yMax - (whole.yMin - target.yMin) / target.height * part.height);
-                target = whole;
-                var frame = new Vector2(loop.Width / (float)image.LoopSheet.width, loop.Height / (float)image.LoopSheet.height);
-                float bottom = 1f - (loop.SheetY + loop.Height) / (float)image.LoopSheet.height;
-                var source = new Rect(part.x * frame.x, bottom + part.y * frame.y, part.width * frame.x, part.height * frame.y);
-                state.AddPictureLoop(image.LoopSheet, loop, i, source, target);
+                state.AddPictureLoop(image, loop, i, places);
             }
         }
 

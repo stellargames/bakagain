@@ -19,6 +19,13 @@ namespace BakAgain.ResourceManagement.Models {
         public int SheetY { get; set; }
         public int Frames { get; set; }
         public float Fps { get; set; }
+
+        /// <summary>How far the box moves with every frame: a part that travels, such as a bird.</summary>
+        public int StepX { get; set; }
+        public int StepY { get; set; }
+
+        /// <summary>Seconds between two rounds, on average; the picture is still meanwhile. 0: no rest.</summary>
+        public float Pause { get; set; }
     }
 
     /// <summary>

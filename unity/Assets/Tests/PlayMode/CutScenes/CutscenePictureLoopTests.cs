@@ -166,6 +166,101 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
             }
         }
 
+        private void SetLoop(PictureLoop loop) {
+            loop.X = Box.x;
+            loop.Y = Box.y;
+            loop.Width = Box.width;
+            loop.Height = Box.height;
+            var image = new IndexedTexture(_picture, Vector2.one);
+            image.SetLoops(_sheet, new[] { loop });
+            _state.Resources.Add($"{SlotFile}#4", image);
+            Draw(4);
+        }
+
+        /// <summary>A bird: its box moves with every frame, and the picture is whole again where it was.</summary>
+        [Test]
+        public void APartThatTravelsLeavesThePictureBehindIt() {
+            SetLoop(new PictureLoop { Frames = 2, Fps = 10, StepX = 24, StepY = -8 });
+            Color32[] still = Pixels(_state.CurrentDirectBuffer);
+
+            Assert.IsTrue(_state.AdvanceLoops(0.1));
+
+            Color32[] after = Pixels(_state.CurrentDirectBuffer);
+            for (int i = 0; i < after.Length; i++) {
+                int x = i % Size - 24, y = Size - 1 - i / Size + 8;
+                Color32 expected = Box.Contains(new Vector2Int(x, y)) ? y < Box.y + 4 ? Green : Blue : still[i];
+                Assert.AreEqual(expected, after[i], $"pixel {i % Size}, {Size - 1 - i / Size}");
+            }
+
+            Assert.IsTrue(_state.AdvanceLoops(0.2));
+            CollectionAssert.AreEqual(still, Pixels(_state.CurrentDirectBuffer), "back at the start, and gone from where it was");
+        }
+
+        /// <summary>Off the pixel grid too: Northwarden's castle moved half a pixel where the bird had been.</summary>
+        [Test]
+        public void ThePictureComesBackWhereItWas([Values(0, 10, 13, 20, 35)] int at, [Values(0.5f, 0.61f, 0.84f)] float size) {
+            // A sharper picture than the screen, smoothly filtered, like every HD one.
+            const int width = 100;
+            Texture2D fine = Texture(width, width, (x, y) => new Color32((byte)(x * 37 % 256), (byte)(y * 53 % 256), (byte)((x + y) * 2), 255));
+            fine.filterMode = FilterMode.Bilinear;
+            Texture2D copy = Texture(40, 20, (x, y) => new Color32((byte)((30 + x % 20) * 37 % 256), (byte)((40 + y) * 53 % 256), (byte)((70 + x % 20 + y) * 2), 255));
+            copy.filterMode = FilterMode.Bilinear;
+            try {
+                var image = new IndexedTexture(fine, new Vector2(size, size));
+                image.SetLoops(copy, new[] { new PictureLoop { X = 30, Y = 40, Width = 20, Height = 20, Frames = 2, Fps = 10, Pause = 1 } });
+                _state.Resources.Add($"{SlotFile}#5", image);
+                Draw(5, at, at);
+                Color32[] still = Pixels(_state.CurrentDirectBuffer);
+                int steps = 0;
+                for (int tick = 0; tick < 60; tick++) {
+                    if (!_state.AdvanceLoops(tick * 0.05)) {
+                        continue;
+                    }
+                    steps++;
+                    Color32[] now = Pixels(_state.CurrentDirectBuffer);
+                    int off = 0;
+                    for (int i = 0; i < now.Length; i++) {
+                        off = Mathf.Max(off, Mathf.Abs(now[i].r - still[i].r), Mathf.Abs(now[i].g - still[i].g));
+                    }
+                    if (steps % 3 == 0) {   // at rest again; the frames themselves differ along their own edge
+                        Assert.LessOrEqual(off, 6, $"step {steps}");
+                    }
+                }
+                Assert.GreaterOrEqual(steps, 3);
+            } finally {
+                Object.DestroyImmediate(fine);
+                Object.DestroyImmediate(copy);
+            }
+        }
+
+        /// <summary>Between two rounds the picture is still, and the rests are not all as long.</summary>
+        [Test]
+        public void APartWithAPauseRestsForAWhile() {
+            SetLoop(new PictureLoop { Frames = 2, Fps = 10, StepX = 24, Pause = 3 });
+            Color32[] still = Pixels(_state.CurrentDirectBuffer);
+            var rests = new System.Collections.Generic.List<int>();
+            int rest = 0, moving = 0;
+            for (int tick = 0; tick < 3200; tick++) {   // 160 s: 50 rounds
+                _state.AdvanceLoops(1000 + tick * 0.05);
+                bool seen = Pixels(_state.CurrentDirectBuffer).Any(c => c.Equals(Green));
+                if (seen) {
+                    moving++;
+                    if (rest > 4) {
+                        rests.Add(rest);
+                    }
+                    rest = 0;
+                } else {
+                    rest++;
+                }
+                if (rest == 6) {
+                    CollectionAssert.AreEqual(still, Pixels(_state.CurrentDirectBuffer), "nothing is left of it");
+                }
+            }
+            Assert.That(moving, Is.InRange(80, 110), "the second frame of 50 rounds, two ticks each");
+            Assert.That(rests.Average() * 0.05, Is.InRange(2.5, 4.0));
+            Assert.Greater(rests.Max() - rests.Min(), 30, "over a second and a half apart");
+        }
+
         [Test]
         public void ANewFrameForgetsTheLoopsOfTheLast() {
             Draw();

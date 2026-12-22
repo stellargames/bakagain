@@ -232,13 +232,20 @@ namespace BakAgain.CutScenes {
         /// </remarks>
         internal IReadOnlyList<PaletteCycle> ActivePaletteCyclesForTest => _paletteCycles;
 
+        /// <summary>Where one frame of a loop goes. An empty target: outside the clip area.</summary>
+        internal struct LoopPlace {
+            public Rect Target;    // in the direct buffer
+            public Rect Sheet;     // the frame on the loop sheet, 0-1
+            public Rect Picture;   // what the still picture has there, 0-1
+        }
+
         private sealed class RunningLoop {
             public Texture2D Sheet;
-            public Rect Source;   // the first frame on the sheet, 0-1
-            public Rect Target;   // in the direct buffer
+            public Texture2D Picture;
+            public LoopPlace[] Places;
             public PictureLoop Loop;
-            public int Phase;
-            public int Shown;
+            public int Index;
+            public int Shown;   // -1: at rest, the picture as it is
         }
 
         private readonly List<RunningLoop> _pictureLoops = new();
@@ -249,11 +256,9 @@ namespace BakAgain.CutScenes {
         /// <summary>A new frame starts: what the last one drew may be gone.</summary>
         internal void ForgetPictureLoops() => _pictureLoops.Clear();
 
-        /// <param name="source">What is visible of the first frame, on the sheet (0-1).</param>
-        internal void AddPictureLoop(Texture2D sheet, PictureLoop loop, int index, Rect source, Rect target) =>
+        internal void AddPictureLoop(IndexedTexture image, PictureLoop loop, int index, LoopPlace[] places) =>
             _pictureLoops.Add(new RunningLoop {
-                // A third of the round apart, or all torches of a picture flicker as one.
-                Sheet = sheet, Loop = loop, Source = source, Target = target, Phase = index * loop.Frames / 3,
+                Sheet = image.LoopSheet, Picture = image.DirectTexture, Loop = loop, Places = places, Index = index, Shown = loop.Pause > 0f ? -1 : 0,
             });
 
         /// <summary>Draws the frame of every loop that is due into the picture. True if any changed: present again.</summary>
@@ -262,17 +267,34 @@ namespace BakAgain.CutScenes {
         public bool AdvanceLoops(double seconds) {
             bool changed = false;
             foreach (RunningLoop loop in _pictureLoops) {
-                int frame = (int)(((long)(seconds * loop.Loop.Fps) + loop.Phase) % loop.Loop.Frames);
-                if (frame == loop.Shown || !loop.Sheet) {   // the sheet goes with its picture
+                int frame = FrameDue(loop.Loop, loop.Index, seconds);
+                if (frame == loop.Shown || !loop.Sheet || !loop.Picture) {   // the sheet goes with its picture
                     continue;
+                }
+                bool travels = loop.Loop.StepX != 0 || loop.Loop.StepY != 0;
+                if (loop.Shown >= 0 && (travels || frame < 0)) {
+                    Drawing.DrawLoopFrame(loop.Picture, loop.Places[loop.Shown].Picture, loop.Places[loop.Shown].Target, this);
+                }
+                if (frame >= 0) {
+                    Drawing.DrawLoopFrame(loop.Sheet, loop.Places[frame].Sheet, loop.Places[frame].Target, this);
                 }
                 loop.Shown = frame;
                 changed = true;
-                Rect source = loop.Source;
-                source.x += frame * loop.Loop.Width / (float)loop.Sheet.width;
-                Drawing.DrawLoopFrame(loop.Sheet, source, loop.Target, this);
             }
             return changed;
+        }
+
+        /// <summary>The frame of a loop at a moment, or -1 while it rests. By the clock alone, so a redraw of the picture does not restart it.</summary>
+        private static int FrameDue(PictureLoop loop, int index, double seconds) {
+            if (loop.Pause <= 0f) {
+                // A third of the round apart, or all torches of a picture flicker as one.
+                return (int)(((long)(seconds * loop.Fps) + index * loop.Frames / 3) % loop.Frames);
+            }
+            // One round in every stretch of time, at a moment of its own in it.
+            double stretch = loop.Frames / (double)loop.Fps + loop.Pause, round = Math.Floor(seconds / stretch);
+            double chance = Math.Abs(Math.Sin(round * 12.9898 + index * 78.233) * 43758.5453) % 1.0;
+            double frame = Math.Floor((seconds - round * stretch - chance * loop.Pause) * loop.Fps);
+            return frame >= 0 && frame < loop.Frames ? (int)frame : -1;
         }
 
         public void Dispose() {

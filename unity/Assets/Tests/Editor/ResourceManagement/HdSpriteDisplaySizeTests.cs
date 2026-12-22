@@ -58,7 +58,7 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
 
         [Test]
         public void ALoopThatDoesNotFitLeavesThePictureStill(
-            [Values("\"X\":7", "\"Frames\":4", "\"Fps\":0", "\"SheetY\":1", "\"Width\":0")] string wrong) {
+            [Values("\"X\":7", "\"Frames\":4", "\"Fps\":0", "\"SheetY\":1", "\"Width\":0", "\"StepX\":3", "\"StepY\":-2", "\"Pause\":-1")] string wrong) {
             ExpectedLog.Expect(LogType.Warning, "loop");
             using var image = LoopPicture("{\"Loops\":[{\"X\":2,\"Y\":3,\"Width\":4,\"Height\":5,\"Frames\":3,\"Fps\":12," + wrong + "}]}", Png(12, 5));
             Assert.IsEmpty(image.Loops);

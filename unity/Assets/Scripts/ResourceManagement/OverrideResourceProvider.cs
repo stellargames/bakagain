@@ -359,14 +359,20 @@ namespace BakAgain.ResourceManagement {
             }
             string sheetPath = new[] { ".loop.png", ".loop.jpg" }.Select(e => Path.ChangeExtension(path, e)).FirstOrDefault(File.Exists);
             Texture2D sheet = sheetPath == null ? null : DecodeOverride(Path.GetFileName(sheetPath), File.ReadAllBytes(sheetPath), 0f, linear: true);
-            if (sheet && loops.All(l => l.X >= 0 && l.Y >= 0 && l.SheetY >= 0 && l.Width > 0 && l.Height > 0 && l.Frames > 0 && l.Fps > 0
-                    && (long)l.X + l.Width <= image.Width && (long)l.Y + l.Height <= image.Height
+            if (sheet && loops.All(l => l.X >= 0 && l.Y >= 0 && l.SheetY >= 0 && l.Width > 0 && l.Height > 0 && l.Frames > 0 && l.Fps > 0 && l.Pause >= 0
+                    && Fits(l.X, l.StepX, l.Width, l.Frames, image.Width) && Fits(l.Y, l.StepY, l.Height, l.Frames, image.Height)
                     && (long)l.Width * l.Frames <= sheet.width && (long)l.SheetY + l.Height <= sheet.height)) {
                 image.SetLoops(sheet, loops);
                 return;
             }
             UnityObjectUtil.Destroy(sheet);
             Logger.LogWarning("The loops of {Path} are not played: its .loop.png or .loop.jpg is missing or unreadable, or a box does not fit.", path);
+        }
+
+        /// <summary>Whether a box ends inside the picture, also where its last step has brought it.</summary>
+        private static bool Fits(int start, int step, int size, int frames, int room) {
+            long end = start + (long)step * (frames - 1);
+            return end >= 0 && Math.Max(start, end) + size <= room;
         }
 
         private static Vector2 LoadScaleInternal(ProvideHandle provideHandle) {
