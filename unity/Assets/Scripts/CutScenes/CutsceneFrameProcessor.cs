@@ -68,9 +68,33 @@ namespace BakAgain.CutScenes
             }
             cancellationToken.ThrowIfCancellationRequested();
 
+            Present(state);
+        }
+
+        // The original's pictures, then the mod pictures over them: leaving out the second hid a mod's picture
+        // under the one it replaces at the first palette step (TASK-1320).
+        private static void Present(CutsceneState state)
+        {
             state.RenderIndexed();
             state.RenderDirect();
             state.RenderOutput();
+        }
+
+        /// <summary>One tick of a held picture: the palette cycle when due, a mod picture's loops at their own rate.</summary>
+        /// <returns>When the next palette step is due.</returns>
+        private static double Animate(CutsceneState state, double elapsed, double nextStep)
+        {
+            bool changed = state.AdvanceLoops(Time.realtimeSinceStartupAsDouble);
+            if (elapsed >= nextStep)
+            {
+                changed |= state.AdvancePaletteCycles();
+                nextStep = CutsceneTiming.NextCycleStep(nextStep);
+            }
+            if (changed)
+            {
+                Present(state);
+            }
+            return nextStep;
         }
 
         public async UniTask ProcessFrameRuntimeAsync(IEnumerable<FrameCommand> commands, CutsceneState state,
@@ -100,7 +124,7 @@ namespace BakAgain.CutScenes
             {
                 if (CutsceneTiming.HoldsAtAll(waitTimeSeconds))
                 {
-                    if (state.HasActivePaletteCycles)
+                    if (state.HasActivePaletteCycles || state.HasPictureLoops)
                     {
                         await HoldWithPaletteCyclesAsync(state, waitTimeSeconds, cancellationToken);
                     }
@@ -131,15 +155,7 @@ namespace BakAgain.CutScenes
                 {
                     break;
                 }
-                if (elapsed >= nextStep)
-                {
-                    if (state.AdvancePaletteCycles())
-                    {
-                        state.RenderIndexed();
-                        state.RenderOutput();
-                    }
-                    nextStep = CutsceneTiming.NextCycleStep(nextStep);
-                }
+                nextStep = Animate(state, elapsed, nextStep);
                 await UniTask.Yield(cancellationToken);
             }
         }
@@ -154,15 +170,7 @@ namespace BakAgain.CutScenes
             while (!cancellationToken.IsCancellationRequested)
             {
                 double elapsed = Time.realtimeSinceStartupAsDouble - holdStart;
-                if (elapsed >= nextStep)
-                {
-                    if (state.AdvancePaletteCycles())
-                    {
-                        state.RenderIndexed();
-                        state.RenderOutput();
-                    }
-                    nextStep = CutsceneTiming.NextCycleStep(nextStep);
-                }
+                nextStep = Animate(state, elapsed, nextStep);
                 await UniTask.Yield(cancellationToken);
             }
         }

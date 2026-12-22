@@ -4,7 +4,22 @@ namespace BakAgain.ResourceManagement.Models {
     using GameData.Resources.Image;
     using JetBrains.Annotations;
     using System;
+    using System.Collections.Generic;
     using UnityEngine;
+
+    /// <summary>
+    /// A part of a mod picture that moves: a box in the picture's own pixels, from its top left, and a row of
+    /// frames of that size on the picture's loop sheet, left to right from its left edge.
+    /// </summary>
+    public struct PictureLoop {
+        public int X { get; set; }
+        public int Y { get; set; }
+        public int Width { get; set; }
+        public int Height { get; set; }
+        public int SheetY { get; set; }
+        public int Frames { get; set; }
+        public float Fps { get; set; }
+    }
 
     /// <summary>
     /// Represents an image that can be either an indexed color palette image or a regular RGBA texture.
@@ -33,6 +48,17 @@ namespace BakAgain.ResourceManagement.Models {
         public Texture2D IndexTexture { get; private set; }
 
         public Texture2D DirectTexture { get; private set; }
+
+        /// <summary>The moving parts of a mod picture; empty for a still one.</summary>
+        public IReadOnlyList<PictureLoop> Loops { get; private set; } = Array.Empty<PictureLoop>();
+
+        /// <summary>The frames of <see cref="Loops"/>, or null. Owned like <see cref="DirectTexture"/>.</summary>
+        public Texture2D LoopSheet { get; private set; }
+
+        public void SetLoops(Texture2D sheet, IReadOnlyList<PictureLoop> loops) {
+            LoopSheet = sheet;
+            Loops = loops;
+        }
 
         private const FilterMode FilterMode = UnityEngine.FilterMode.Point;
         private const TextureWrapMode WrapMode = TextureWrapMode.Clamp;

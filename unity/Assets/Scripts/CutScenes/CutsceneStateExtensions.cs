@@ -32,6 +32,7 @@ namespace BakAgain.CutScenes {
             //
             // With the copy gone, buffer 0 was left stale, which is why the fade first appeared to
             // blank the screen and then, once it read the current buffer instead, to be instant.
+            cutsceneState.ForgetPictureLoops();
             Graphics.CopyTexture(cutsceneState.CurrentIndexedBuffer, cutsceneState.GetIndexedBuffer(0));
             Graphics.CopyTexture(cutsceneState.CurrentDirectBuffer, cutsceneState.GetDirectBuffer(0));
             Graphics.CopyTexture(cutsceneState.BackgroundIndexedBuffer, cutsceneState.CurrentIndexedBuffer);

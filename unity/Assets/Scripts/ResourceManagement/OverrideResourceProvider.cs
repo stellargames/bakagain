@@ -309,6 +309,7 @@ namespace BakAgain.ResourceManagement {
             switch (asset) {
                 case IndexedTexture indexedTexture:
                     UnityObjectUtil.Destroy(indexedTexture.DirectTexture);
+                    UnityObjectUtil.Destroy(indexedTexture.LoopSheet);
                     indexedTexture.Dispose();
                     break;
                 case Sprite sprite:
@@ -341,8 +342,31 @@ namespace BakAgain.ResourceManagement {
             Texture2D texture = LoadTextureInternal(provideHandle, SidecarDisplayWidth(path), linear: true);
             Vector2 scale = LoadScaleInternal(provideHandle);
             var image = texture ? new IndexedTexture(texture, scale) : null;
+            if (image != null) {
+                LoadLoops(image, path);
+            }
 
             CompleteOrFallBack(provideHandle, image, "Texture");
+        }
+
+        /// <summary>
+        /// The moving parts of a picture: <c>Loops</c> in its sidecar, their frames in <c>&lt;i&gt;.loop.png|jpg</c>
+        /// beside it. All must fit, or the picture stays still.
+        /// </summary>
+        internal static void LoadLoops(IndexedTexture image, string path) {
+            if (ReadMetaData(path)?.Loops is not { Length: > 0 } loops) {
+                return;
+            }
+            string sheetPath = new[] { ".loop.png", ".loop.jpg" }.Select(e => Path.ChangeExtension(path, e)).FirstOrDefault(File.Exists);
+            Texture2D sheet = sheetPath == null ? null : DecodeOverride(Path.GetFileName(sheetPath), File.ReadAllBytes(sheetPath), 0f, linear: true);
+            if (sheet && loops.All(l => l.X >= 0 && l.Y >= 0 && l.SheetY >= 0 && l.Width > 0 && l.Height > 0 && l.Frames > 0 && l.Fps > 0
+                    && (long)l.X + l.Width <= image.Width && (long)l.Y + l.Height <= image.Height
+                    && (long)l.Width * l.Frames <= sheet.width && (long)l.SheetY + l.Height <= sheet.height)) {
+                image.SetLoops(sheet, loops);
+                return;
+            }
+            UnityObjectUtil.Destroy(sheet);
+            Logger.LogWarning("The loops of {Path} are not played: its .loop.png or .loop.jpg is missing or unreadable, or a box does not fit.", path);
         }
 
         private static Vector2 LoadScaleInternal(ProvideHandle provideHandle) {
@@ -452,6 +476,7 @@ namespace BakAgain.ResourceManagement {
             // (0.08 = up to +-8%), colour likewise.
             public double VarySize { get; set; }
             public double VaryColor { get; set; }
+            public PictureLoop[] Loops { get; set; }
         }
 
         /// <param name="displayWidth">The width a sprite or a cutscene picture is drawn at (its sidecar), 0 for a

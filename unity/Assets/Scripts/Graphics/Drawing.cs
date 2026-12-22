@@ -182,6 +182,52 @@ namespace BakAgain.Graphics {
                 GL.PopMatrix();
                 RenderTexture.active = null;
             }
+            StartLoops(image, x, y, orientation, resize, cutsceneState);
+        }
+
+        /// <summary>Starts the loops of a mod picture just drawn at (<paramref name="x"/>, <paramref name="y"/>).</summary>
+        private static void StartLoops(IndexedTexture image, int x, int y, Orientation orientation, Vector2 resize, CutsceneState state) {
+            if (orientation != Orientation.Normal) {
+                return;   // no mirrored location picture exists; it stays still
+            }
+            Vector2 scale = state.ScaleFromOriginal;
+            // The size GetRectsModded draws the picture at, per pixel of it.
+            var pixel = new Vector2(
+                state.CurrentDirectBuffer.width * image.Scale.x * resize.x / image.Width,
+                state.CurrentDirectBuffer.height * image.Scale.y * resize.y / image.Height);
+            for (int i = 0; i < image.Loops.Count; i++) {
+                PictureLoop loop = image.Loops[i];
+                (Rect part, Rect target) = DrawingUtils.CalculateRects(
+                    x * scale.x + loop.X * pixel.x, y * scale.y + loop.Y * pixel.y, loop.Width * pixel.x, loop.Height * pixel.y,
+                    state.ClipArea.Scale(scale), orientation);
+                // The screen pixels whose middle is inside, never one on the very edge: that reads from the next frame on the sheet.
+                Rect whole = Rect.MinMaxRect(
+                    Mathf.Ceil(target.xMin - 0.49f), Mathf.Ceil(target.yMin - 0.49f), Mathf.Floor(target.xMax + 0.49f), Mathf.Floor(target.yMax + 0.49f));
+                if (whole.width <= 0 || whole.height <= 0) {
+                    continue;
+                }
+                part = Rect.MinMaxRect(
+                    part.x + (whole.xMin - target.xMin) / target.width * part.width, part.y + (target.yMax - whole.yMax) / target.height * part.height,
+                    part.xMax - (target.xMax - whole.xMax) / target.width * part.width, part.yMax - (whole.yMin - target.yMin) / target.height * part.height);
+                target = whole;
+                var frame = new Vector2(loop.Width / (float)image.LoopSheet.width, loop.Height / (float)image.LoopSheet.height);
+                float bottom = 1f - (loop.SheetY + loop.Height) / (float)image.LoopSheet.height;
+                var source = new Rect(part.x * frame.x, bottom + part.y * frame.y, part.width * frame.x, part.height * frame.y);
+                state.AddPictureLoop(image.LoopSheet, loop, i, source, target);
+            }
+        }
+
+        internal static void DrawLoopFrame(Texture2D sheet, Rect source, Rect target, CutsceneState state) {
+            RenderTexture buffer = state.CurrentDirectBuffer;
+            RenderTexture.active = buffer;
+            GL.PushMatrix();
+            GL.LoadPixelMatrix(0, buffer.width, buffer.height, 0);
+            try {
+                Graphics.DrawTexture(target, sheet, source, 0, 0, 0, 0, state.LoopMaterial);
+            } finally {
+                GL.PopMatrix();
+                RenderTexture.active = null;
+            }
         }
 
         public static void DrawImageWithSkew(IndexedTexture image, int x, int y, Orientation orientation, Vector2 resize, float topSkew, float bottomSkew, CutsceneState cutsceneState) {

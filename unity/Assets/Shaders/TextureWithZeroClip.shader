@@ -5,6 +5,10 @@ Shader "Custom/TextureWithZeroClip"
         _MainTex ("Texture", 2D) = "white" {}
         // SrcAlpha for a picture; One for the direct buffer, whose colours already carry their alpha
         [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend ("Source blend", Float) = 5
+        // OneMinusSrcAlpha, One, OneMinusSrcAlpha. A picture loop goes only where its picture still shows, by the target's alpha
+        [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Target blend", Float) = 10
+        [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlendAlpha ("Source blend, alpha", Float) = 1
+        [Enum(UnityEngine.Rendering.BlendMode)] _DstBlendAlpha ("Target blend, alpha", Float) = 10
     }
     SubShader
     {
@@ -15,7 +19,7 @@ Shader "Custom/TextureWithZeroClip"
 
         Pass
         {
-            Blend [_SrcBlend] OneMinusSrcAlpha, One OneMinusSrcAlpha
+            Blend [_SrcBlend] [_DstBlend], [_SrcBlendAlpha] [_DstBlendAlpha]
 
             CGPROGRAM
             #pragma vertex vert

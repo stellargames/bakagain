@@ -65,6 +65,11 @@ namespace BakAgain.CutScenes {
             DirectMaterial = new Material(passthroughShader);
             DirectMaterial.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.One);
             CutOutMaterial = new Material(cutoutShader);
+            LoopMaterial = new Material(passthroughShader);
+            LoopMaterial.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.DstAlpha);
+            LoopMaterial.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusDstAlpha);
+            LoopMaterial.SetFloat("_SrcBlendAlpha", (float)UnityEngine.Rendering.BlendMode.Zero);
+            LoopMaterial.SetFloat("_DstBlendAlpha", (float)UnityEngine.Rendering.BlendMode.One);
             Logger.LogDebug("Constructor: Materials created.");
 
             Initialize();
@@ -74,6 +79,7 @@ namespace BakAgain.CutScenes {
         public Material IndexedMaterial { get; }
         public Material DirectMaterial { get; set; }
         public Material CutOutMaterial { get; set; }
+        internal Material LoopMaterial { get; }
         public UiImage ContainerImage { get; }
         public Color[] DefaultPalette { get; set; }
         public Texture2D Canvas { get; set; }
@@ -226,6 +232,49 @@ namespace BakAgain.CutScenes {
         /// </remarks>
         internal IReadOnlyList<PaletteCycle> ActivePaletteCyclesForTest => _paletteCycles;
 
+        private sealed class RunningLoop {
+            public Texture2D Sheet;
+            public Rect Source;   // the first frame on the sheet, 0-1
+            public Rect Target;   // in the direct buffer
+            public PictureLoop Loop;
+            public int Phase;
+            public int Shown;
+        }
+
+        private readonly List<RunningLoop> _pictureLoops = new();
+
+        /// <summary>Whether this frame drew a mod picture with moving parts (TASK-1320).</summary>
+        public bool HasPictureLoops => _pictureLoops.Count > 0;
+
+        /// <summary>A new frame starts: what the last one drew may be gone.</summary>
+        internal void ForgetPictureLoops() => _pictureLoops.Clear();
+
+        /// <param name="source">What is visible of the first frame, on the sheet (0-1).</param>
+        internal void AddPictureLoop(Texture2D sheet, PictureLoop loop, int index, Rect source, Rect target) =>
+            _pictureLoops.Add(new RunningLoop {
+                // A third of the round apart, or all torches of a picture flicker as one.
+                Sheet = sheet, Loop = loop, Source = source, Target = target, Phase = index * loop.Frames / 3,
+            });
+
+        /// <summary>Draws the frame of every loop that is due into the picture. True if any changed: present again.</summary>
+        // shortcut: the frame goes wherever the picture is still solid, so another MOD picture drawn over the loop is
+        // drawn over in turn (an original one is not). Replay the draws if a mod ever needs that.
+        public bool AdvanceLoops(double seconds) {
+            bool changed = false;
+            foreach (RunningLoop loop in _pictureLoops) {
+                int frame = (int)(((long)(seconds * loop.Loop.Fps) + loop.Phase) % loop.Loop.Frames);
+                if (frame == loop.Shown || !loop.Sheet) {   // the sheet goes with its picture
+                    continue;
+                }
+                loop.Shown = frame;
+                changed = true;
+                Rect source = loop.Source;
+                source.x += frame * loop.Loop.Width / (float)loop.Sheet.width;
+                Drawing.DrawLoopFrame(loop.Sheet, source, loop.Target, this);
+            }
+            return changed;
+        }
+
         public void Dispose() {
             Logger.LogDebug("Dispose: Releasing resources.");
             ReleaseBuffers();
@@ -234,6 +283,7 @@ namespace BakAgain.CutScenes {
             UnityObjectUtil.Destroy(PassThroughMaterial);
             UnityObjectUtil.Destroy(DirectMaterial);
             UnityObjectUtil.Destroy(CutOutMaterial);
+            UnityObjectUtil.Destroy(LoopMaterial);
             UnityObjectUtil.Destroy(_currentPaletteTexture);
             _currentPaletteTexture = null;
             Logger.LogDebug("Dispose: Finished.");
@@ -352,6 +402,7 @@ namespace BakAgain.CutScenes {
             CurrentImageSlot = 0;
             CurrentDrawBufferIndex = 1;
             _paletteCycles.Clear();
+            _pictureLoops.Clear();
             _cyclePalette = null;
             SetPalette(DefaultPalette);
             Logger.LogDebug("Initialize: Default palette set.");

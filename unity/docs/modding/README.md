@@ -19,6 +19,7 @@ hd-trees/
   BMX/<NAME>/<n>.png           picture n of a picture set
   <picture>.jpg + .mask.png    instead of any .png above: smaller (below)
   BMX/<NAME>/<n>.json          optional sidecar for that picture
+  BMX/<NAME>/<n>.loop.jpg      optional frames for its moving parts (or .png; below)
   BMX/<NAME>/<n>.front.png     optional sun-lit versions of a world billboard (Enhanced only):
   BMX/<NAME>/<n>.left.png        front, left, right and back, all four or none
   BMX/<NAME>/<n>.right.png
@@ -48,6 +49,13 @@ exactly this layout.
   billboards `VarySize`/`VaryColor`: how much each placed copy varies in
   size and colour, e.g. `{"VarySize":0.08,"VaryColor":0.07}`. Each copy keeps its variation for good.
   (`VaryColor` is drawn in Enhanced only; `VarySize` in both modes.)
+- **Moving parts** (from the next game version). A picture an animation or a town draws can have parts that
+  move, such as a flame or falling water. Put their frames in one sheet, `<n>.loop.jpg` or `<n>.loop.png`, beside the picture:
+  one row per part, the frames side by side from the left edge. The sidecar names each part:
+  `{"ScaleX":0.925,"ScaleY":0.505,"Loops":[{"X":510,"Y":40,"Width":400,"Height":520,"SheetY":0,"Frames":16,"Fps":12}]}`.
+  `X` and `Y` are the part's top left corner in the picture, `SheetY` the top of its row on the sheet, all in pixels.
+  Make the first frame equal to the picture. Keep the sheet within 8192 pixels each way. If a part does not fit, or the
+  sheet is missing, the picture stays still and the log says so.
 - **Sun-lit billboards.** With all four of `<n>.front.png`, `.left`, `.right` and `.back` beside
   `<n>.png`, the Enhanced lighting blends them by where the sun stands against the view. `<n>.png`
   is the soft, overcast picture shown at night and with a low sun. All five must have the same

@@ -157,6 +157,21 @@ public class ModArchiveTests : IDisposable {
         Assert.True(v.Ok, string.Join("; ", v.Errors));
     }
 
+    // TASK-1320: the moving parts of a picture are a sheet beside it, and not a picture of their own.
+    [Fact]
+    public void Validate_LoopSheetNeedsItsPicture() {
+        var f = Good();
+        f["BMX/G_CAVALL/0.loop.jpg"] = "jpg";
+        ModValidation v = ModArchive.ValidateZip(Zip(f));
+        Assert.Contains(v.Errors, e => e.Contains("0.loop.jpg"));
+        f["BMX/G_CAVALL/0.jpg"] = "jpg";
+        v = ModArchive.ValidateZip(Zip(f, "ok.zip"));
+        Assert.True(v.Ok, string.Join("; ", v.Errors));
+        f["aliases.json"] = "{\"BMX/G_KRONDO/0\": \"BMX/G_CAVALL/0.loop\"}";
+        v = ModArchive.ValidateZip(Zip(f, "alias.zip"));
+        Assert.Contains(v.Errors, e => e.Contains("0.loop"));
+    }
+
     [Fact]
     public void Validate_ClassicWithSunVariants_Warning() {
         var f = Good();

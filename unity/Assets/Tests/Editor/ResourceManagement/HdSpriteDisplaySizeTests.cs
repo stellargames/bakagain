@@ -5,6 +5,7 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
     using BakAgain.UI;
     using NUnit.Framework;
     using UnityEngine;
+    using BakAgain.Tests.TestSupport;
     using UnityEngine.UIElements;
 
     /// <summary>
@@ -12,6 +13,7 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
     /// size as ScaleX/ScaleY, the fractions of the 1600x1200 stage the extractor writes; the UI sizes
     /// elements from the sprite, so a 2x image drew twice as big (enhanced-icons mod).
     /// </summary>
+    [CheckExpectedLog]
     public class HdSpriteDisplaySizeTests {
         private Texture2D _texture;
         private string _dir;
@@ -42,6 +44,45 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
 
             File.WriteAllText(Path.Combine(_dir, "0.JSON"), "{\"Width\":42}");
             Assert.AreEqual(42, OverrideResourceProvider.ReadMetaData(png)?.Width, "an upper-case sidecar is found");
+        }
+
+        // TASK-1320: the moving parts of a picture, in <i>.loop.png|jpg beside it.
+        [Test]
+        public void APicturesLoopsAreReadFromItsSidecarAndSheet() {
+            using var image = LoopPicture("{\"Loops\":[{\"X\":2,\"Y\":3,\"Width\":4,\"Height\":5,\"SheetY\":0,\"Frames\":3,\"Fps\":12}]}", Png(12, 5));
+            Assert.AreEqual(1, image.Loops.Count);
+            Assert.AreEqual(3, image.Loops[0].Frames);
+            Assert.IsFalse(image.LoopSheet.isDataSRGB, "raw, like the picture");
+            Object.DestroyImmediate(image.LoopSheet);
+        }
+
+        [Test]
+        public void ALoopThatDoesNotFitLeavesThePictureStill(
+            [Values("\"X\":7", "\"Frames\":4", "\"Fps\":0", "\"SheetY\":1", "\"Width\":0")] string wrong) {
+            ExpectedLog.Expect(LogType.Warning, "loop");
+            using var image = LoopPicture("{\"Loops\":[{\"X\":2,\"Y\":3,\"Width\":4,\"Height\":5,\"Frames\":3,\"Fps\":12," + wrong + "}]}", Png(12, 5));
+            Assert.IsEmpty(image.Loops);
+        }
+
+        [Test]
+        public void LoopsWithoutASheetLeaveThePictureStill() {
+            ExpectedLog.Expect(LogType.Warning, "loop");
+            using var image = LoopPicture("{\"Loops\":[{\"Width\":4,\"Height\":5,\"Frames\":3,\"Fps\":12}]}", null);
+            Assert.IsEmpty(image.Loops);
+        }
+
+        private BakAgain.ResourceManagement.Models.IndexedTexture LoopPicture(string sidecar, byte[] sheet) {
+            _dir = Path.Combine(Path.GetTempPath(), "bak-t1320-" + System.Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(_dir);
+            string png = Path.Combine(_dir, "0.png");
+            File.WriteAllText(Path.Combine(_dir, "0.json"), sidecar);
+            if (sheet != null) {
+                File.WriteAllBytes(Path.Combine(_dir, "0.loop.png"), sheet);
+            }
+            _texture = new Texture2D(10, 10);
+            var image = new BakAgain.ResourceManagement.Models.IndexedTexture(_texture, Vector2.one);
+            OverrideResourceProvider.LoadLoops(image, png);
+            return image;
         }
 
         [Test]

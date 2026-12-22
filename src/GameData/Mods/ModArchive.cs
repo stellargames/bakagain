@@ -30,6 +30,7 @@ public static class ModArchive {
     private static readonly string[] AllowedExtensions = { ".png", ".jpg", ".json", ".po", ".ttf", ".otf", ".bdf", ".sf2" };
     private static readonly Regex SunVariant = new(@"^BMX/([^/]+)/(\d+)\.(front|left|right|back)\.png\z");
     private static readonly Regex Mask = new(@"^(.+)\.mask\.png\z");
+    private static readonly Regex LoopSheet = new(@"^(.+)\.loop\.(png|jpg)\z");
     private static readonly Regex DataFolder = new("^[A-Z0-9]+\\z");
     private static readonly Regex DriveLetter = new("^[A-Za-z]:");
 
@@ -281,6 +282,10 @@ public static class ModArchive {
             if (m.Success && !present.Contains(m.Groups[1].Value + ".jpg")) {
                 errors.Add($"mask has no .jpg next to it: {n}");
             }
+            m = LoopSheet.Match(n);
+            if (m.Success && !present.Contains(m.Groups[1].Value + ".png") && !present.Contains(m.Groups[1].Value + ".jpg")) {
+                errors.Add($"loop sheet has no picture next to it: {n}");
+            }
         }
         if (manifest != null && manifest.Modes.Contains(ModMode.Classic) && files.Any(n => SunVariant.IsMatch(n))) {
             warnings.Add("sun variants only apply in Enhanced; this mod also lists classic");
@@ -293,7 +298,7 @@ public static class ModArchive {
             } else {
                 // A target is an image under SCX/ or BMX/ (a sun variant is not one), named without its extension.
                 var withoutExt = new HashSet<string>(files
-                    .Where(f => (f.StartsWith("SCX/") || f.StartsWith("BMX/")) && !SunVariant.IsMatch(f) && !Mask.IsMatch(f) && (f.EndsWith(".png") || f.EndsWith(".jpg")))
+                    .Where(f => (f.StartsWith("SCX/") || f.StartsWith("BMX/")) && !SunVariant.IsMatch(f) && !Mask.IsMatch(f) && !LoopSheet.IsMatch(f) && (f.EndsWith(".png") || f.EndsWith(".jpg")))
                     .Select(f => f.Substring(0, f.Length - Path.GetExtension(f).Length)));
                 foreach (var a in aliases) {
                     if (UnsafePath(a.Key) || UnsafePath(a.Value)) errors.Add($"alias '{a.Key}' has an unsafe path");
