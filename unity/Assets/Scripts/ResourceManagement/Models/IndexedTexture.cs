@@ -9,7 +9,8 @@ namespace BakAgain.ResourceManagement.Models {
 
     /// <summary>
     /// A part of a mod picture that moves: a box in the picture's own pixels, from its top left, and a row of
-    /// frames of that size on the picture's loop sheet, left to right from its left edge.
+    /// frames of that size on the picture's loop sheet, left to right from its left edge. Frames that do not fit
+    /// beside each other go on in the row below.
     /// </summary>
     public struct PictureLoop {
         public int X { get; set; }
@@ -24,8 +25,27 @@ namespace BakAgain.ResourceManagement.Models {
         public int StepX { get; set; }
         public int StepY { get; set; }
 
-        /// <summary>Seconds between two rounds, on average; the picture is still meanwhile. 0: no rest.</summary>
+        /// <summary>The top left corner of the box in every frame, as x, y, x, y: a part that goes its own way. In place of the steps.</summary>
+        public int[] Path { get; set; }
+
+        /// <summary>
+        /// Seconds between two rounds, on average. The picture is as it was meanwhile, but a part with a
+        /// <see cref="Path"/> stays on its first frame. 0: no rest.
+        /// </summary>
         public float Pause { get; set; }
+
+        /// <summary>Whether the box moves at all.</summary>
+        public bool Travels => Path != null || StepX != 0 || StepY != 0;
+
+        /// <summary>The top left corner of the box in a frame, in the picture.</summary>
+        public Vector2Int PlaceOf(int frame) =>
+            Path != null ? new Vector2Int(Path[2 * frame], Path[2 * frame + 1]) : new Vector2Int(X + frame * StepX, Y + frame * StepY);
+
+        /// <summary>The top left corner of a frame on a loop sheet of this width.</summary>
+        public Vector2Int SheetPlaceOf(int frame, int sheetWidth) {
+            int across = sheetWidth / Width;
+            return new Vector2Int(frame % across * Width, SheetY + frame / across * Height);
+        }
     }
 
     /// <summary>

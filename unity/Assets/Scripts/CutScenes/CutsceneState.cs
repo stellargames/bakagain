@@ -271,8 +271,7 @@ namespace BakAgain.CutScenes {
                 if (frame == loop.Shown || !loop.Sheet || !loop.Picture) {   // the sheet goes with its picture
                     continue;
                 }
-                bool travels = loop.Loop.StepX != 0 || loop.Loop.StepY != 0;
-                if (loop.Shown >= 0 && (travels || frame < 0)) {
+                if (loop.Shown >= 0 && (loop.Loop.Travels || frame < 0)) {
                     Drawing.DrawLoopFrame(loop.Picture, loop.Places[loop.Shown].Picture, loop.Places[loop.Shown].Target, this);
                 }
                 if (frame >= 0) {
@@ -284,7 +283,7 @@ namespace BakAgain.CutScenes {
             return changed;
         }
 
-        /// <summary>The frame of a loop at a moment, or -1 while it rests. By the clock alone, so a redraw of the picture does not restart it.</summary>
+        /// <summary>The frame of a loop at a moment, or -1 while it rests as the picture is. By the clock alone, so a redraw of the picture does not restart it.</summary>
         private static int FrameDue(PictureLoop loop, int index, double seconds) {
             if (loop.Pause <= 0f) {
                 // A third of the round apart, or all torches of a picture flicker as one.
@@ -294,7 +293,7 @@ namespace BakAgain.CutScenes {
             double stretch = loop.Frames / (double)loop.Fps + loop.Pause, round = Math.Floor(seconds / stretch);
             double chance = Math.Abs(Math.Sin(round * 12.9898 + index * 78.233) * 43758.5453) % 1.0;
             double frame = Math.Floor((seconds - round * stretch - chance * loop.Pause) * loop.Fps);
-            return frame >= 0 && frame < loop.Frames ? (int)frame : -1;
+            return frame >= 0 && frame < loop.Frames ? (int)frame : loop.Path != null ? 0 : -1;
         }
 
         public void Dispose() {

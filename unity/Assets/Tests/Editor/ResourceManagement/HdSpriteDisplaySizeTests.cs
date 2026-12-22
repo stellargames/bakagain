@@ -58,10 +58,19 @@ namespace BakAgain.Tests.Editor.ResourceManagement {
 
         [Test]
         public void ALoopThatDoesNotFitLeavesThePictureStill(
-            [Values("\"X\":7", "\"Frames\":4", "\"Fps\":0", "\"SheetY\":1", "\"Width\":0", "\"StepX\":3", "\"StepY\":-2", "\"Pause\":-1")] string wrong) {
+            [Values("\"X\":7", "\"Frames\":4", "\"Fps\":0", "\"SheetY\":1", "\"Width\":0", "\"StepX\":3", "\"StepY\":-2", "\"Pause\":-1",
+                "\"Path\":[0,0,1,1]", "\"Path\":[0,0,7,0,0,0]", "\"Path\":[0,0,0,-1,0,0]", "\"Path\":[]")] string wrong) {
             ExpectedLog.Expect(LogType.Warning, "loop");
             using var image = LoopPicture("{\"Loops\":[{\"X\":2,\"Y\":3,\"Width\":4,\"Height\":5,\"Frames\":3,\"Fps\":12," + wrong + "}]}", Png(12, 5));
             Assert.IsEmpty(image.Loops);
+        }
+
+        [Test]
+        public void ALoopMayFollowAPathAndUseSeveralRows() {
+            using var image = LoopPicture("{\"Loops\":[{\"Width\":4,\"Height\":5,\"Frames\":3,\"Fps\":12,\"Path\":[6,5,0,0,3,2]}]}", Png(9, 10));
+            Assert.AreEqual(1, image.Loops.Count);
+            CollectionAssert.AreEqual(new[] { 6, 5, 0, 0, 3, 2 }, image.Loops[0].Path);
+            Object.DestroyImmediate(image.LoopSheet);
         }
 
         [Test]

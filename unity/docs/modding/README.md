@@ -51,12 +51,14 @@ exactly this layout.
   (`VaryColor` is drawn in Enhanced only; `VarySize` in both modes.)
 - **Moving parts** (from the next game version). A picture an animation or a town draws can have parts that
   move, such as a flame or falling water. Put their frames in one sheet, `<n>.loop.jpg` or `<n>.loop.png`, beside the picture:
-  one row per part, the frames side by side from the left edge. The sidecar names each part:
+  each part from a row of its own, the frames side by side from the left edge; what does not fit goes on in the row below. The sidecar names each part:
   `{"ScaleX":0.925,"ScaleY":0.505,"Loops":[{"X":510,"Y":40,"Width":400,"Height":520,"SheetY":0,"Frames":16,"Fps":12}]}`.
   `X` and `Y` are the part's top left corner in the picture, `SheetY` the top of its row on the sheet, all in pixels.
   Optional: `StepX` and `StepY` move the box that many pixels with every frame (a bird flying by), and `Pause`
   lets the part rest between two rounds, that many seconds on average, at most twice that. The picture shows
-  as it is during a rest and wherever the box has left. The box must stay inside the picture to its last frame.
+  as it is during a rest and wherever the box has left. For a part that goes its own way, give `Path` in place of
+  the steps: the top left corner of the box in every frame, `[x,y,x,y,...]`. Such a part rests on its first frame,
+  like a bird on its perch. The box must stay inside the picture in every frame.
   Without a `Pause`, make the first frame equal to the picture. Keep the sheet within 8192 pixels each way. If a part does not fit, or the
   sheet is missing, the picture stays still and the log says so.
 - **Sun-lit billboards.** With all four of `<n>.front.png`, `.left`, `.right` and `.back` beside

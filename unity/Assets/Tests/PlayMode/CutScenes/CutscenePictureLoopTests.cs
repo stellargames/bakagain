@@ -261,6 +261,56 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
             Assert.Greater(rests.Max() - rests.Min(), 30, "over a second and a half apart");
         }
 
+        /// <summary>Sarth's bird: it goes its own way, and sits on its rock until the next round.</summary>
+        [Test]
+        public void APartWithAPathFollowsItAndRestsOnItsFirstFrame() {
+            // Away from the box, so that every frame differs from the picture.
+            var path = new[] { 40, 0, 0, 40, 30, 50 };
+            Texture2D sheet = Texture(Box.width * 3, Box.height, (x, y) => x < Box.width ? Green : x < Box.width * 2 ? Blue : Yellow);
+            try {
+                var image = new IndexedTexture(_picture, Vector2.one);
+                image.SetLoops(sheet, new[] { new PictureLoop { Width = Box.width, Height = Box.height, Frames = 3, Fps = 10, Pause = 1, Path = path } });
+                _state.Resources.Add($"{SlotFile}#6", image);
+                Draw(6);
+                Color32[] still = Pixels(_state.CurrentDirectBuffer);
+                var seen = new int[3];
+                for (int tick = 0; tick < 200; tick++) {
+                    _state.AdvanceLoops(tick * 0.05);
+                    Color32[] now = Pixels(_state.CurrentDirectBuffer);
+                    int frame = now.Any(c => c.Equals(Green)) ? 0 : now.Any(c => c.Equals(Blue)) ? 1 : 2;
+                    seen[frame]++;
+                    var box = new RectInt(path[frame * 2], path[frame * 2 + 1], Box.width, Box.height);
+                    Color32 colour = new[] { Green, Blue, Yellow }[frame];
+                    for (int i = 0; i < now.Length; i++) {
+                        Color32 expected = box.Contains(new Vector2Int(i % Size, Size - 1 - i / Size)) ? colour : still[i];
+                        Assert.AreEqual(expected, now[i], $"tick {tick}, frame {frame}, pixel {i % Size}, {Size - 1 - i / Size}");
+                    }
+                }
+                Assert.Greater(seen[0], 120, "it rests on the first frame");
+                Assert.Greater(seen[1], 5);
+                Assert.Greater(seen[2], 5);
+            } finally {
+                Object.DestroyImmediate(sheet);
+            }
+        }
+
+        [Test]
+        public void FramesGoOnInTheRowBelow() {
+            Texture2D sheet = Texture(Box.width * 2 + 5, Box.height * 2, (x, y) => y < Box.height ? Red : x < Box.width ? Green : Blue);
+            try {
+                var image = new IndexedTexture(_picture, Vector2.one);
+                image.SetLoops(sheet, new[] { new PictureLoop { X = Box.x, Y = Box.y, Width = Box.width, Height = Box.height, Frames = 4, Fps = 10 } });
+                _state.Resources.Add($"{SlotFile}#7", image);
+                Draw(7);
+                _state.AdvanceLoops(0.25);
+                Assert.AreEqual(Box.width * Box.height, Pixels(_state.CurrentDirectBuffer).Count(c => c.Equals(Green)), "the third");
+                _state.AdvanceLoops(0.35);
+                Assert.AreEqual(Box.width * Box.height, Pixels(_state.CurrentDirectBuffer).Count(c => c.Equals(Blue)), "the fourth");
+            } finally {
+                Object.DestroyImmediate(sheet);
+            }
+        }
+
         [Test]
         public void ANewFrameForgetsTheLoopsOfTheLast() {
             Draw();

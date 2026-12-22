@@ -201,9 +201,9 @@ namespace BakAgain.Graphics {
                 var sheet = new Vector2(1f / image.LoopSheet.width, 1f / image.LoopSheet.height);
                 var places = new CutsceneState.LoopPlace[loop.Frames];
                 for (int f = 0; f < places.Length; f++) {
-                    int left = loop.X + f * loop.StepX, top = loop.Y + f * loop.StepY;
+                    Vector2Int place = loop.PlaceOf(f), frame = loop.SheetPlaceOf(f, image.LoopSheet.width);
                     (Rect part, Rect target) = DrawingUtils.CalculateRects(
-                        x * scale.x + left * pixel.x, y * scale.y + top * pixel.y, loop.Width * pixel.x, loop.Height * pixel.y,
+                        x * scale.x + place.x * pixel.x, y * scale.y + place.y * pixel.y, loop.Width * pixel.x, loop.Height * pixel.y,
                         state.ClipArea.Scale(scale), orientation);
                     // The screen pixels whose middle is inside, never one on the very edge: that reads from the next frame on the sheet.
                     Rect whole = Rect.MinMaxRect(
@@ -216,13 +216,13 @@ namespace BakAgain.Graphics {
                         part.xMax - (target.xMax - whole.xMax) / target.width * part.width, part.yMax - (whole.yMin - target.yMin) / target.height * part.height);
                     places[f] = new CutsceneState.LoopPlace {
                         Target = whole,
-                        Sheet = PartOf(f * loop.Width, loop.SheetY, sheet),
-                        Picture = PartOf(left, top, picture),
+                        Sheet = PartOf(frame, sheet),
+                        Picture = PartOf(place, picture),
                     };
 
-                    // The visible part of a box at (left, top) of a texture, 0-1 from the bottom.
-                    Rect PartOf(int boxLeft, int boxTop, Vector2 texel) => new(
-                        (boxLeft + part.x * loop.Width) * texel.x, 1f - (boxTop + (1f - part.y) * loop.Height) * texel.y,
+                    // The visible part of a box at a place on a texture, 0-1 from the bottom.
+                    Rect PartOf(Vector2Int box, Vector2 texel) => new(
+                        (box.x + part.x * loop.Width) * texel.x, 1f - (box.y + (1f - part.y) * loop.Height) * texel.y,
                         part.width * loop.Width * texel.x, part.height * loop.Height * texel.y);
                 }
                 state.AddPictureLoop(image, loop, i, places);

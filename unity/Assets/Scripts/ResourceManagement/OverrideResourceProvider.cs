@@ -359,9 +359,7 @@ namespace BakAgain.ResourceManagement {
             }
             string sheetPath = new[] { ".loop.png", ".loop.jpg" }.Select(e => Path.ChangeExtension(path, e)).FirstOrDefault(File.Exists);
             Texture2D sheet = sheetPath == null ? null : DecodeOverride(Path.GetFileName(sheetPath), File.ReadAllBytes(sheetPath), 0f, linear: true);
-            if (sheet && loops.All(l => l.X >= 0 && l.Y >= 0 && l.SheetY >= 0 && l.Width > 0 && l.Height > 0 && l.Frames > 0 && l.Fps > 0 && l.Pause >= 0
-                    && Fits(l.X, l.StepX, l.Width, l.Frames, image.Width) && Fits(l.Y, l.StepY, l.Height, l.Frames, image.Height)
-                    && (long)l.Width * l.Frames <= sheet.width && (long)l.SheetY + l.Height <= sheet.height)) {
+            if (sheet && loops.All(l => Fits(l, image, sheet))) {
                 image.SetLoops(sheet, loops);
                 return;
             }
@@ -369,10 +367,16 @@ namespace BakAgain.ResourceManagement {
             Logger.LogWarning("The loops of {Path} are not played: its .loop.png or .loop.jpg is missing or unreadable, or a box does not fit.", path);
         }
 
-        /// <summary>Whether a box ends inside the picture, also where its last step has brought it.</summary>
-        private static bool Fits(int start, int step, int size, int frames, int room) {
-            long end = start + (long)step * (frames - 1);
-            return end >= 0 && Math.Max(start, end) + size <= room;
+        /// <summary>Whether all frames of a loop are on its sheet, and its box is inside the picture in every one of them.</summary>
+        private static bool Fits(PictureLoop loop, IndexedTexture image, Texture2D sheet) {
+            if (loop.SheetY < 0 || loop.Width <= 0 || loop.Height <= 0 || loop.Frames <= 0 || !(loop.Fps > 0) || !(loop.Pause >= 0)
+                || loop.Width > Math.Min(image.Width, sheet.width) || loop.Height > image.Height
+                || (long)(sheet.width / loop.Width) * ((sheet.height - loop.SheetY) / loop.Height) < loop.Frames
+                || loop.Path != null && loop.Path.Length != 2 * loop.Frames) {
+                return false;
+            }
+            var room = new RectInt(0, 0, image.Width - loop.Width + 1, image.Height - loop.Height + 1);
+            return Enumerable.Range(0, loop.Frames).All(f => room.Contains(loop.PlaceOf(f)));
         }
 
         private static Vector2 LoadScaleInternal(ProvideHandle provideHandle) {
