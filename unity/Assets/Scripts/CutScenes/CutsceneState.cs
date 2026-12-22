@@ -284,7 +284,7 @@ namespace BakAgain.CutScenes {
         }
 
         /// <summary>The frame of a loop at a moment, or -1 while it rests as the picture is. By the clock alone, so a redraw of the picture does not restart it.</summary>
-        private static int FrameDue(PictureLoop loop, int index, double seconds) {
+        internal static int FrameDue(PictureLoop loop, int index, double seconds) {
             if (loop.Pause <= 0f) {
                 // A third of the round apart, or all torches of a picture flicker as one.
                 return (int)(((long)(seconds * loop.Fps) + index * loop.Frames / 3) % loop.Frames);

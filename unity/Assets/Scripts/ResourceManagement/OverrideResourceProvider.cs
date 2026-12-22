@@ -349,6 +349,12 @@ namespace BakAgain.ResourceManagement {
             CompleteOrFallBack(provideHandle, image, "Texture");
         }
 
+        /// <summary>Whether a mod gives the picture of this key moving parts. Only reads its sidecar.</summary>
+        internal static bool Moves(string key) =>
+            OverrideResourceLocator.TryMapKey(key, typeof(IndexedTexture), out string directory, out IReadOnlyList<string> filenames)
+            && OverrideResourceLocator.FindAll(directory, filenames.ToArray()).LastOrDefault() is { } path
+            && ReadMetaData(path)?.Loops is { Length: > 0 };
+
         /// <summary>
         /// The moving parts of a picture: <c>Loops</c> in its sidecar, their frames in <c>&lt;i&gt;.loop.png|jpg</c>
         /// beside it. All must fit, or the picture stays still.

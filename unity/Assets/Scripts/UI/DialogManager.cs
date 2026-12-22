@@ -612,9 +612,19 @@ namespace BakAgain.UI {
                 } else if (_speakerBackdrop == backdrop) {
                     backdrop.style.backgroundImage = Background.FromSprite(sprite);
                     backdrop.style.backgroundSize = new BackgroundSize(Length.Percent(100), Length.Percent(100));
+                    if (BakAgain.ResourceManagement.OverrideResourceProvider.Moves(key)) {
+                        MoveBackdropAsync(backdrop, GameData.PaletteMapping.StripHostPalette(key)).Forget();
+                    }
                 }
             }).Forget();
             return slot.Palette;
+        }
+
+        private async UniTask MoveBackdropAsync(VisualElement backdrop, string key) {
+            var picture = await _sprites.GetOrLoadAsync<BakAgain.ResourceManagement.Models.IndexedTexture>(key);
+            if (picture != null && _speakerBackdrop == backdrop) {
+                PictureLoopView.AddAll(backdrop, picture);
+            }
         }
 
         private void RemoveSpeakerFace() {
