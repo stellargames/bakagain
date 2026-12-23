@@ -68,6 +68,31 @@ public class ModArchiveTests : IDisposable {
         Assert.True(ModArchive.ValidateZip(Zip(f)).Ok);
     }
 
+    // The first Polish pack was refused over its two readmes (forum p210).
+    [Fact]
+    public void NotesBesideTheManifest_InstallWithTheMod() {
+        var f = Good();
+        f["README.md"] = "hello";
+        f["CZYTAJ.TXT"] = "hello";
+        string zip = Zip(f);
+        ModValidation v = ModArchive.ValidateZip(zip);
+        Assert.True(v.Ok, string.Join("; ", v.Errors));
+        ModArchive.Install(zip, Path.Combine(_dir, "mods"));
+        Assert.True(File.Exists(Path.Combine(_dir, "mods", "pack", "README.md")));
+    }
+
+    [Theory]
+    [InlineData("BMX/readme.txt")]
+    [InlineData("Lang/pl/README.md")]
+    [InlineData("docs/README.md")]
+    [InlineData("readme.txt.exe")]
+    [InlineData("readme.html")]
+    public void NotesAnywhereElse_AreRefused(string name) {
+        var f = Good();
+        f[name] = "hello";
+        Assert.Contains(ModArchive.ValidateZip(Zip(f)).Errors, e => e.Contains(name));
+    }
+
     // TASK-1166: a creature package (set or number folder) survives pack -> validate -> install.
     [Fact]
     public void CreaturePackages_PackValidateAndInstall() {

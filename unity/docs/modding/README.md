@@ -15,6 +15,7 @@ A mod is a folder, zipped. The paths inside it are the paths the game looks up:
 hd-trees/
   mod.json                     the manifest (below)
   aliases.json                 optional: one picture serving several keys
+  <any>.txt, <any>.md          optional: your readme, licence, credits (0.11.4 and older refuse these)
   SCX/<NAME>.png               a whole screen (backdrop), at 1600x1200
   BMX/<NAME>/<n>.png           picture n of a picture set
   <picture>.jpg + .mask.png    instead of any .png above: smaller (below)
@@ -179,7 +180,7 @@ dotnet run --project src/BakMod -- pack <folder> [-o <outDir>]
 
 - `validate` checks a zip the way the game does before installing it: a readable `mod.json` with
   valid fields, safe paths, no duplicate entries, only the folders above and only `.png`, `.jpg`,
-  `.json`, `.po`, `.ttf`, `.otf`, `.bdf` and `.sf2` files, sun-lit versions with their `<n>.png`, masks with
+  `.json`, `.po`, `.ttf`, `.otf`, `.bdf` and `.sf2` files (and `.txt` and `.md` beside `mod.json`), sun-lit versions with their `<n>.png`, masks with
   their `.jpg`, aliases
   that point at files in the mod, and the size limits below. It prints any warnings, then
   `OK (<id> <version>)` or the errors.

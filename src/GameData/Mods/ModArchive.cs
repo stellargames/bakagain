@@ -28,6 +28,8 @@ public static class ModArchive {
 
     private static readonly string[] FixedFolders = { "SCX", "BMX", "Lang", "Resources", "ObjectInfo", "Creatures" };
     private static readonly string[] AllowedExtensions = { ".png", ".jpg", ".json", ".po", ".ttf", ".otf", ".bdf", ".sf2" };
+    // The author's own notes (a readme, a licence), beside mod.json only; the game never reads them.
+    private static readonly string[] NoteExtensions = { ".txt", ".md" };
     private static readonly Regex SunVariant = new(@"^BMX/([^/]+)/(\d+)\.(front|left|right|back)\.png\z");
     private static readonly Regex Mask = new(@"^(.+)\.mask\.png\z");
     private static readonly Regex LoopSheet = new(@"^(.+)\.loop\.(png|jpg)\z");
@@ -255,6 +257,7 @@ public static class ModArchive {
         foreach (string n in files) {
             string[] parts = n.Split('/');
             string top = parts[0];
+            if (parts.Length == 1 && NoteExtensions.Contains(Path.GetExtension(n).ToLowerInvariant())) continue;
             bool allowedTop = parts.Length == 1
                 ? top == "mod.json" || top == "aliases.json"
                 : FixedFolders.Contains(top) || DataFolder.IsMatch(top);
