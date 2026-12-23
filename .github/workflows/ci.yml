@@ -117,5 +117,7 @@ jobs:
           projectPath: unity
           testMode: playmode
           customParameters: ${{ matrix.args }}
+          # Pinned: 'latest' asks GitHub's API without a token, which shared runners get a 403 for.
+          cliVersion: v0.1.85
           checkName: Test Results (${{ matrix.name }})
           githubToken: ${{ secrets.GITHUB_TOKEN }}
