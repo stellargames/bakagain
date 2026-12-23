@@ -124,6 +124,7 @@ namespace BakAgain.UI {
 
         private readonly VisualElement _host;
         private readonly VisualElement _under;
+        private readonly VisualElement _strapHost;
         private readonly List<VisualElement> _straps = new();
         private VisualElement _art;
         private RenderTexture _texture;
@@ -135,9 +136,12 @@ namespace BakAgain.UI {
         /// <param name="under">Draw the stone just beneath this child of the host instead of over
         /// everything: what the screen draws inside the frame (a dragged item, a quantity picker)
         /// then stays above it.</param>
-        public StoneFrame(VisualElement host, VisualElement under = null) {
+        /// <param name="strapHost">Where the straps go when not on top of the host's children; it must
+        /// share the host's units.</param>
+        public StoneFrame(VisualElement host, VisualElement under = null, VisualElement strapHost = null) {
             _host = host;
             _under = under;
+            _strapHost = strapHost ?? host;
         }
 
         /// <summary>Draws the frame: <paramref name="outer"/> is its outside edge, <paramref name="band"/>
@@ -195,7 +199,7 @@ namespace BakAgain.UI {
             while (_straps.Count < spots.Count) {
                 var strap = new VisualElement { pickingMode = PickingMode.Ignore };
                 strap.AddToClassList("enhanced-strap");
-                _host.Add(strap);
+                _strapHost.Add(strap);
                 _straps.Add(strap);
             }
             for (int i = 0; i < _straps.Count; i++) {

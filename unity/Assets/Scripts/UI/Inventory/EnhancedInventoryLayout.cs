@@ -164,6 +164,7 @@ namespace BakAgain.UI.Inventory {
             if (useButton != null) useButton.style.display = StyleKeyword.Null;
             _frame?.Release();
             _frame = null;
+            _strapLayer = null;
             _frameBox = null;
             _moved.RestoreAll();
             _root.Q(PurseName)?.Clear();
@@ -192,6 +193,7 @@ namespace BakAgain.UI.Inventory {
         private bool _useHasFace = true;
         private VisualElement _frameBox;
         private StoneFrame _frame;
+        private VisualElement _strapLayer;
 
         /// <summary>The stone frame round the item field, held down by straps on every side.</summary>
         private void DrawFrame() {
@@ -207,7 +209,11 @@ namespace BakAgain.UI.Inventory {
             }
             Vector2 o = _layout.WorldToLocal(wb.position);
             var outer = new Rect(o.x, o.y, wb.width, wb.height);
-            _frame ??= new StoneFrame(_layout, under: _frameBox); // the sheet's picker and drag stay on top
+            _strapLayer ??= new VisualElement {
+                pickingMode = PickingMode.Ignore,
+                style = { position = Position.Absolute, left = 0, top = 0, transformOrigin = new TransformOrigin(0, 0) },
+            };
+            _frame ??= new StoneFrame(_layout, under: _frameBox, strapHost: _strapLayer); // the sheet's picker and drag stay on top
             // A member's pack is two panels, the paperdoll and the pack, side by side: the frame's middle
             // bar lies over the gap between them, as the casting screen's joins its two panels.
             float middle = MiddleBetweenPanels();
@@ -216,6 +222,22 @@ namespace BakAgain.UI.Inventory {
             StoneFrame.AddSides(spots, outer, band);
             if (middle >= 0f) StoneFrame.AddMiddle(spots, outer, middle);
             _frame.Strap(spots, band);
+            PlaceStrapLayer();
+        }
+
+        /// <summary>Keeps the straps just over the item panels, whose edges they overlap, and under all
+        /// that is drawn on those: a dragged item passes over them. The layer undoes the sheet's scale.</summary>
+        private void PlaceStrapLayer() {
+            VisualElement panel = Sheet?.Query(PanelName).Last();
+            if (panel == null) return;
+            if (_strapLayer.parent != Sheet || Sheet.IndexOf(_strapLayer) != Sheet.IndexOf(panel) + 1) {
+                _strapLayer.RemoveFromHierarchy();
+                Sheet.Insert(Sheet.IndexOf(panel) + 1, _strapLayer);
+            }
+            Vector2 origin = Sheet.WorldToLocal(_layout.LocalToWorld(Vector2.zero));
+            Vector2 unit = Sheet.WorldToLocal(_layout.LocalToWorld(Vector2.one)) - origin;
+            _strapLayer.style.translate = new Translate(origin.x, origin.y);
+            _strapLayer.style.scale = new Scale(unit);
         }
 
         /// <summary>Redraws the frame after a render: the panels it frames change with the view.</summary>

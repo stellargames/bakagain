@@ -60,8 +60,8 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
         private static T Get<T>(InventoryMenu m, string field) => (T)typeof(InventoryMenu).GetField(field, Any).GetValue(m);
         private static void Set(InventoryMenu m, string field, object v) => typeof(InventoryMenu).GetField(field, Any).SetValue(m, v);
-        private static object Call(InventoryMenu m, string method, params object[] args) =>
-            typeof(InventoryMenu).GetMethod(method, Any).Invoke(m, args);
+        private static object Call(object m, string method, params object[] args) =>
+            m.GetType().GetMethod(method, Any).Invoke(m, args);
 
         [Test]
         public void ApplyMovesTheChromeOutAndHidesTheReqStage_RevertPutsItBack() {
@@ -164,6 +164,39 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
 
             Assert.AreEqual(1, (int)Call(menu, "PortraitUnder", onSheet),
                 "the drop test follows the portrait into the column, through the sheet's scale");
+        }
+
+        /// <summary>Forum p209: a dragged item slid behind the frame's straps.</summary>
+        [Test]
+        public void TheFramesStrapsLieOverThePanelAndUnderWhatIsDrawnOnIt() {
+            Build();
+            var layout = new EnhancedInventoryLayout(_root, new GameSession());
+            layout.Apply(_reqStage, ItemBox);
+            VisualElement box = _root.Q(className: "enhanced-inv__frame");
+            box.style.width = 1000;
+            box.style.height = 600;
+            layout.Sheet.style.scale = new Scale(new Vector2(0.5f, 0.5f));
+            var panel = new VisualElement {
+                name = "panel_bg", style = { position = Position.Absolute, left = 100, top = 100, width = 800, height = 400 },
+            };
+            var ghost = new VisualElement { name = "loot_ghost" };
+            layout.Sheet.Add(panel);
+            layout.Sheet.Add(ghost);
+            Layout(_root);
+
+            Call(layout, "DrawFrame");
+            Layout(_root);
+
+            var straps = _root.Query(className: "enhanced-strap").ToList();
+            Assert.AreEqual(8, straps.Count);
+            VisualElement layer = straps[0].parent;
+            Assert.AreSame(layout.Sheet, layer.parent);
+            Assert.AreEqual(layout.Sheet.IndexOf(panel) + 1, layout.Sheet.IndexOf(layer));
+            Assert.Less(layout.Sheet.IndexOf(layer), layout.Sheet.IndexOf(ghost));
+            // The first strap straddles the panel's top edge, 15% along it, whatever the sheet's scale.
+            Assert.AreEqual(Mathf.Lerp(panel.worldBound.xMin, panel.worldBound.xMax, 0.15f), straps[0].worldBound.center.x, 1f);
+            Assert.AreEqual(panel.worldBound.yMin, straps[0].worldBound.center.y, 1f);
+            layout.Revert();
         }
 
         [Test]
