@@ -18,6 +18,12 @@ public static class PartySpeakerBackdrop {
     /// <summary><c>CHARACTER_POOL_SIZE</c>: speaker ids 1..6 are the party.</summary>
     public const int CharacterPoolSize = 6;
 
+    /// <summary>
+    /// Its top left corner on the 1600x1200 canvas: where the location scripts draw their own picture. The original blits
+    /// it there unscaled, so its empty right columns fall outside the scene's frame.
+    /// </summary>
+    public const int X = 75, Y = 66;
+
     /// <summary>Whether this speaker is drawn on the backdrop (<c>actorNr &lt;= CHARACTER_POOL_SIZE</c>).</summary>
     public static bool Applies(int speakerActor) => speakerActor >= 1 && speakerActor <= CharacterPoolSize;
 }

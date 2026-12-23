@@ -1,5 +1,6 @@
 namespace BakAgain.Tests.PlayMode.UI {
     using System.Linq;
+    using BakAgain.ResourceManagement.Converters;
     using BakAgain.ResourceManagement.Models;
     using BakAgain.UI;
     using NUnit.Framework;
@@ -30,6 +31,17 @@ namespace BakAgain.Tests.PlayMode.UI {
         public void TearDown() {
             Object.DestroyImmediate(_picture);
             Object.DestroyImmediate(_sheet);
+        }
+
+        // Squeezed into the travel viewport, the picture's empty right columns let a strip of the scene through.
+        [Test]
+        public void TheWallBehindASpeakerIsAsLargeAsTheScenesOwnPicture() {
+            var sprite = Sprite.Create(_picture, new Rect(0, 0, 40, 20), Vector2.zero, SpriteDisplay.PixelsPerUnit / 2f);
+            var wall = new VisualElement();
+            DialogManager.ShowSpeakerBackdrop(wall, sprite);
+            Object.DestroyImmediate(sprite);
+            Assert.AreEqual((75f, 66f, 80f, 40f), (wall.style.left.value.value, wall.style.top.value.value,
+                wall.style.width.value.value, wall.style.height.value.value));
         }
 
         private PictureLoopView Add(PictureLoop loop) {

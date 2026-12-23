@@ -6,6 +6,7 @@ namespace BakAgain.Tests.PlayMode.UI {
     using GameData.Resources.Dialog;
     using NUnit.Framework;
     using System.Collections;
+    using System.Linq;
     using UnityEngine;
     using UnityEngine.TestTools;
     using UnityEngine.UIElements;
@@ -183,6 +184,33 @@ namespace BakAgain.Tests.PlayMode.UI {
                 Assert.AreNotEqual(await PanelPlace(box, null), await PanelPlace(box, house),
                     "an ordinary message still opens on the clicked object (ExecuteDialog @0x494bb)");
             });
+
+        // ExecuteDialog's location arm redraws the scene, which has its own frame; only the world arm
+        // draws the viewport's (0x49aad).
+        [UnityTest]
+        public IEnumerator InALocationTheTravelViewportsFrameIsNotDrawn() =>
+            UniTask.ToCoroutine(async () => {
+                Assert.AreEqual((true, 66f), await OutlineAndParchmentAbove(inLocation: false), "over the world the viewport is framed");
+                Assert.AreEqual((false, 60f), await OutlineAndParchmentAbove(inLocation: true),
+                    "a location's scene brings its own frame, at 70,60, and the parchment leaves it in sight");
+            });
+
+        private static async UniTask<(bool, float)> OutlineAndParchmentAbove(bool inLocation) {
+            (bool, float) drawn = default;
+            await WithDialogManager(async manager => {
+                manager.Construct(null, null, null, null, null, null, new BakAgain.World.WorldViewport());
+                manager.SceneSpeakerBackdrop = inLocation ? () => null : null;
+                await manager.DisplayEntry(new DialogEntry {
+                    Text = "\tWe should go.",
+                    DialogType = DialogType.Normal,
+                    Flags = DialogEntryFlags.IsolatePalette | DialogEntryFlags.SkipOpenWipe,
+                });
+                VisualElement backdrop = Root(manager).Q("BakDialogBackdrop");
+                VisualElement above = backdrop.Children().First(c => c.childCount > 0 && c.style.top.value.value == 0f);
+                drawn = (backdrop.Q("BakDialogViewportOutline") != null, above.style.height.value.value);
+            });
+            return drawn;
+        }
 
         private static async UniTask<(float, float)> PanelPlace(DialogEntry entry, Vector2? anchor) {
             (float, float) place = default;

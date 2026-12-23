@@ -306,6 +306,14 @@ namespace BakAgain.UI {
             }
 
             Rect v = hole.Value;
+            // In a location the scene shows through, with a frame of its own around it; the original draws the
+            // viewport's only over the world (0x49aad).
+            bool inLocation = SceneSpeakerBackdrop != null;
+            if (inLocation) {
+                float dx = DialogBackdrop.ViewportOutlineInset * GameData.Resources.Layout.OriginalPixel.Width;
+                float dy = DialogBackdrop.ViewportOutlineInset * GameData.Resources.Layout.OriginalPixel.Height;
+                v = Rect.MinMaxRect(v.xMin - dx, v.yMin - dy, v.xMax + dx, v.yMax + dy);
+            }
             float rightX = v.xMax;
             float belowY = v.yMax;
 
@@ -319,7 +327,9 @@ namespace BakAgain.UI {
             AddBackdropWindow(backdrop, around, 0, v.yMin, v.xMin, v.height, 0, -v.yMin, w, h);
             AddBackdropWindow(backdrop, around, rightX, v.yMin, w - rightX, v.height,
                 -rightX, -v.yMin, w, h);
-            AddViewportOutline(backdrop, v, palette);
+            if (!inLocation) {
+                AddViewportOutline(backdrop, v, palette);
+            }
         }
 
         /// <summary>
@@ -538,7 +548,7 @@ namespace BakAgain.UI {
             // and taking it literally is what left the ask-about page with no portrait.
             int actor = _speakerActor;
             BakAgain.Graphics.Area view = _worldViewport.CanonicalRect;
-            string backdropPalette = AddPartySpeakerBackdrop(stage, actor, view);
+            string backdropPalette = AddPartySpeakerBackdrop(stage, actor);
 
             var face = new VisualElement {
                 name = "BakDialogSpeakerFace",
@@ -583,10 +593,10 @@ namespace BakAgain.UI {
 
         /// <summary>
         /// The original's ExecuteDialog @0x494bb: in a location a party speaker's face goes on the scene script's slot-5
-        /// image, blitted over the viewport, with that slot's palette as the face's surround.
+        /// image, blitted unscaled where the scene draws its own, with that slot's palette as the face's surround.
         /// </summary>
         /// <returns>The host palette for the face, or null when no backdrop applies.</returns>
-        private string AddPartySpeakerBackdrop(VisualElement stage, int actor, BakAgain.Graphics.Area view) {
+        private string AddPartySpeakerBackdrop(VisualElement stage, int actor) {
             if (!GameData.Resources.Dialog.PartySpeakerBackdrop.Applies(actor)
                 || SceneSpeakerBackdrop?.Invoke() is not { } slot || string.IsNullOrEmpty(slot.Image)) {
                 return null;
@@ -597,7 +607,6 @@ namespace BakAgain.UI {
                 pickingMode = PickingMode.Ignore,
                 style = {
                     position = Position.Absolute,
-                    left = view.X, top = view.Y, width = view.Width, height = view.Height,
                 },
             };
             stage.Add(backdrop);
@@ -610,14 +619,22 @@ namespace BakAgain.UI {
                 if (sprite == null) {
                     _logger?.LogWarning($"Party speaker backdrop {key} did not load.");
                 } else if (_speakerBackdrop == backdrop) {
-                    backdrop.style.backgroundImage = Background.FromSprite(sprite);
-                    backdrop.style.backgroundSize = new BackgroundSize(Length.Percent(100), Length.Percent(100));
+                    ShowSpeakerBackdrop(backdrop, sprite);
                     if (BakAgain.ResourceManagement.OverrideResourceProvider.Moves(key)) {
                         MoveBackdropAsync(backdrop, GameData.PaletteMapping.StripHostPalette(key)).Forget();
                     }
                 }
             }).Forget();
             return slot.Palette;
+        }
+
+        internal static void ShowSpeakerBackdrop(VisualElement backdrop, Sprite sprite) {
+            backdrop.style.left = GameData.Resources.Dialog.PartySpeakerBackdrop.X;
+            backdrop.style.top = GameData.Resources.Dialog.PartySpeakerBackdrop.Y;
+            backdrop.style.width = sprite.DisplayWidth();
+            backdrop.style.height = sprite.DisplayHeight();
+            backdrop.style.backgroundImage = Background.FromSprite(sprite);
+            backdrop.style.backgroundSize = new BackgroundSize(Length.Percent(100), Length.Percent(100));
         }
 
         private async UniTask MoveBackdropAsync(VisualElement backdrop, string key) {
