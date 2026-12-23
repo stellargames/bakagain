@@ -55,10 +55,12 @@ namespace BakAgain.Tests.PlayMode.UI {
         private static Color32[] Shown(VisualElement view) {
             Texture2D frame = view.style.backgroundImage.value.texture;
             Assert.IsTrue(frame.isDataSRGB, "the UI reads colours, not raw values");
-            var target = new RenderTexture(frame.width, frame.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-            Graphics.Blit(frame, target);
+            // The stored bytes, copied and not drawn: CI's software renderer turned a drawn 200 into 180.
+            var target = new RenderTexture(frame.width, frame.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+            target.Create();
+            Graphics.CopyTexture(frame, target);
             RenderTexture.active = target;
-            var probe = new Texture2D(frame.width, frame.height, TextureFormat.RGBA32, false);
+            var probe = new Texture2D(frame.width, frame.height, TextureFormat.RGBA32, false, linear: true);
             probe.ReadPixels(new Rect(0, 0, frame.width, frame.height), 0, 0);
             RenderTexture.active = null;
             Color32[] pixels = probe.GetPixels32();
