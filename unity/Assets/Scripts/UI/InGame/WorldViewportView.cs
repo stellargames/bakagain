@@ -31,13 +31,17 @@ namespace BakAgain.UI.InGame {
         private RenderTexture _rt;
         private Vector2Int _rtSize;
         private Camera _camera;
+        private readonly bool _forMap;
         private VisualElement _host;
 
         /// <summary>Raised after every render-texture (re)allocation, the first one included — the
         /// camera's aspect has just followed the new texture, so a lens that depends on it is stale.</summary>
         public event System.Action RenderTextureChanged;
 
-        public WorldViewportView(IWorldViewport viewport, ILogger logger) {
+        /// <param name="forMap">A map screen's view: the camera takes the map's vertical stretch
+        /// (<see cref="GameData.Resources.World.WorldProjection.MapStretch"/>).</param>
+        public WorldViewportView(IWorldViewport viewport, ILogger logger, bool forMap = false) {
+            _forMap = forMap;
             _viewport = viewport;
             _logger = logger;
         }
@@ -352,8 +356,12 @@ namespace BakAgain.UI.InGame {
                 _cameraOwner = this;
                 _camera.targetTexture = _rt;
                 // The camera's aspect is the render texture's own: the world is square (TASK-764), so
-                // there is nothing to correct here. Unity derives it from the target texture.
+                // there is nothing to correct here. Unity derives it from the target texture. The map
+                // looks straight down, where the original's tall pixel has to be in the image.
                 _camera.ResetAspect();
+                if (_forMap) {
+                    _camera.aspect *= (float)GameData.Resources.World.WorldProjection.MapStretch;
+                }
                 // This view is now displaying the world, so let the camera render.
                 _camera.enabled = true;
             } else {
@@ -390,6 +398,7 @@ namespace BakAgain.UI.InGame {
             if (_camera != null && _camera.targetTexture == _rt) {
                 _camera.enabled = false;
                 _camera.targetTexture = null;
+                _camera.ResetAspect(); // a map's stretch must not reach the travel view under it
             }
             // Released whether or not this view held the target, so a view disposed out of order
             // cannot leave the camera owned by something that no longer exists.

@@ -14,6 +14,7 @@ namespace BakAgain.Tests.PlayMode.UI {
     using NUnit.Framework;
     using UnityEngine;
     using UnityEngine.TestTools;
+    using UnityEngine.UIElements;
 
     /// <summary>
     /// TASK-1176: once a save has started, the Save screen takes no more presses. A second Save (a double
@@ -97,6 +98,31 @@ namespace BakAgain.Tests.PlayMode.UI {
             Assert.That(dialogs.Shown, Is.EqualTo(new[] { 150, 150, 150 }), "a reopened screen accepts Save");
             dialogs.Release();
             await UniTask.Yield();
+        });
+
+        /// <summary>The name boxes are 15 VGA rows tall; the text starts 3 columns and 2 rows in, its
+        /// highlight 2 and 2, 11 rows tall (dlgwidget_draw_text_input_widget @0x47463).</summary>
+        [UnityTest]
+        public IEnumerator TheNameBoxesHaveTheOriginalsSizeAndInsets() => UniTask.ToCoroutine(async () => {
+            var scope = Object.FindAnyObjectByType<VContainer.Unity.LifetimeScope>();
+            Assert.IsNotNull(scope, "the test scene's container");
+            _screen = (SaveGameMenu)scope.Container.Resolve(typeof(SaveGameMenu));
+            if (_screen.gameObject.activeSelf) {
+                _screen.gameObject.SetActive(false);
+            }
+            _realSaves = SavesField.GetValue(_screen);
+            _realNavigator = NavigatorField.GetValue(_screen);
+            _realDialogs = DialogsField.GetValue(_screen);
+            SavesField.SetValue(_screen, new OneDirectory());
+
+            await OpenAsync();
+            await UniTask.DelayFrame(3);
+            VisualElement root = _screen.GetComponent<UIDocument>().rootVisualElement;
+            VisualElement box = root.Q("in-field-1"), text = box.Q(className: "menu-input-text"), mark = box.Q("in-field-1-selection");
+            Assert.That(box.layout.height, Is.EqualTo(90f).Within(1f), "15 rows");
+            Assert.That(text.layout.position, Is.EqualTo(new Vector2(15f, 12f)).Using<Vector2>((a, b) => (a - b).magnitude < 1.5f ? 0 : 1), "the text's corner");
+            Assert.That(mark.layout.y, Is.EqualTo(12f).Within(1f));
+            Assert.That(mark.layout.height, Is.EqualTo(66f).Within(1f), "11 rows");
         });
 
         /// <summary>TASK-1185: a save that THROWS (here a new directory the disk refuses) escaped the

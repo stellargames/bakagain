@@ -46,11 +46,16 @@ namespace BakAgain.ResourceManagement.Loaders {
         // timer of this period since each tick just flips the state).
         private const long CaretBlinkIntervalMs = 330;
 
-        // Box geometry (canonical space, matches the pre-existing hardcoded box height).
-        private const int BoxHeight = 66;
+        // Box geometry, canonical (5x6 per original pixel), from dlgwidget_draw_text_input_widget
+        // @0x47463: 15 rows tall, the text at 3,2 and the caret and highlight at 2,2, 11 rows tall,
+        // the highlight one column wider than its text. Children sit inside the border.
+        private const int BoxHeight = 15 * 6;
         private const int BorderWidth = 3;
-        private const int TextInsetX = 3;
-        private const int TextInsetY = 2;
+        private const int TextInsetX = 3 * 5 - BorderWidth;
+        private const int MarkInsetX = 2 * 5 - BorderWidth;
+        private const int TextInsetY = 2 * 6 - BorderWidth;
+        private const int MarkHeight = 11 * 6;
+        private const int MarkExtraWidth = 5;
         private const int CaretWidth = 2;
 
         /// <summary>Per-field visual state: the elements built for one <c>InputField</c>
@@ -173,9 +178,9 @@ namespace BakAgain.ResourceManagement.Loaders {
                     style = {
                         position = Position.Absolute,
                         top = TextInsetY,
-                        left = TextInsetX,
+                        left = MarkInsetX,
                         width = 0,
-                        height = BoxHeight - TextInsetY - BorderWidth,
+                        height = MarkHeight,
                         display = DisplayStyle.None,
                     }
                 };
@@ -199,9 +204,9 @@ namespace BakAgain.ResourceManagement.Loaders {
                     style = {
                         position = Position.Absolute,
                         top = TextInsetY,
-                        left = TextInsetX,
+                        left = MarkInsetX,
                         width = CaretWidth,
-                        height = BoxHeight - TextInsetY - BorderWidth,
+                        height = MarkHeight,
                         display = DisplayStyle.None,
                     }
                 };
@@ -246,7 +251,7 @@ namespace BakAgain.ResourceManagement.Loaders {
             if (selStart == selEnd) {
                 field.Highlight.style.display = DisplayStyle.None;
                 float caretX = MeasureWidth(field.Text, Substring(text, 0, selStart));
-                field.Caret.style.left = TextInsetX + caretX;
+                field.Caret.style.left = MarkInsetX + caretX;
                 StartBlink(field);
             } else {
                 StopBlink(field);
@@ -254,8 +259,8 @@ namespace BakAgain.ResourceManagement.Loaders {
                 int hi = Mathf.Max(selStart, selEnd);
                 float highlightX = MeasureWidth(field.Text, Substring(text, 0, lo));
                 float highlightWidth = MeasureWidth(field.Text, Substring(text, lo, hi - lo));
-                field.Highlight.style.left = TextInsetX + highlightX;
-                field.Highlight.style.width = highlightWidth;
+                field.Highlight.style.left = MarkInsetX + highlightX;
+                field.Highlight.style.width = highlightWidth + MarkExtraWidth;
                 field.Highlight.style.display = DisplayStyle.Flex;
             }
         }

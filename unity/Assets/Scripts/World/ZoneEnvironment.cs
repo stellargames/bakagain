@@ -99,7 +99,7 @@ namespace BakAgain.World {
                 worldCamera.backgroundColor = on ? MapFillColor : SkyColor;
                 worldCamera.farClipPlane = on ? _travelFarClip + cameraHeight : _travelFarClip;
                 worldCamera.fieldOfView = on
-                    ? (float)WorldProjection.VerticalFovDegrees(mapViewHeight, focalLength)
+                    ? (float)WorldProjection.VerticalFovDegrees(mapViewHeight / WorldProjection.MapStretch, focalLength)
                     : _travelFov;
             }
 

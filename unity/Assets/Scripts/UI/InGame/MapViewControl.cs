@@ -181,13 +181,12 @@ namespace BakAgain.UI.InGame {
 
         // The ground follows the pointer: the camera moves the other way.
         private void DragBy(Vector2 panelDelta) {
-            float h = _surface.worldBound.height;
-            if (h <= 0f) {
+            float w = _surface.worldBound.width, h = _surface.worldBound.height;
+            if (w <= 0f || h <= 0f) {
                 return;
             }
-            (Vector2 right, Vector2 up, _, float halfH) = Axes(_camera.transform.position.y);
-            float perPx = 2f * halfH / h;
-            Pan += (-right * panelDelta.x + up * panelDelta.y) * perPx;
+            (Vector2 right, Vector2 up, float halfW, float halfH) = Axes(_camera.transform.position.y);
+            Pan += -right * (panelDelta.x * 2f * halfW / w) + up * (panelDelta.y * 2f * halfH / h);
         }
 
         // Panel degrees, clockwise positive (panel y runs down).

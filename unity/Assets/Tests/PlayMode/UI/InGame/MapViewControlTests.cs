@@ -80,6 +80,17 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
             yield return null;
         }
 
+        // The map's image is stretched 1.2x vertically, so a pixel across covers more ground than one down.
+        [UnityTest]
+        public IEnumerator OnAStretchedMapTheGroundStillFollowsASidewaysDrag() {
+            _cam.aspect = 2.4f;
+            Send<PointerDownEvent>(0, Centre);
+            Send<PointerMoveEvent>(0, Centre + new Vector2(100f, 0f));
+            Send<PointerUpEvent>(0, Centre + new Vector2(100f, 0f));
+            Assert.AreEqual(-100f * 2f * HalfH * 2.4f / _surface.worldBound.width, _view.Pan.x, 0.01f);
+            yield return null;
+        }
+
         [UnityTest]
         public IEnumerator ThePartyNeverLeavesTheView() {
             Send<PointerDownEvent>(0, Centre);

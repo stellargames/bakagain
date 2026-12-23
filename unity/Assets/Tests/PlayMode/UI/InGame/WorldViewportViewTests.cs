@@ -65,6 +65,38 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
             }
         }
 
+        /// <summary>
+        /// The original's map is drawn in VGA pixels, 1.2x taller than wide: the same ground across, and
+        /// 1.2x less of it down. The travel view that takes the camera back is square again.
+        /// </summary>
+        [Test]
+        public void AMapViewStretchesTheGroundVerticallyAndGivesTheCameraBackSquare() {
+            var camGo = new GameObject("TestWorldCamera");
+            var envGo = new GameObject("TestZone");
+            var cam = camGo.AddComponent<Camera>();
+            cam.transform.SetPositionAndRotation(new Vector3(0, 100, 0), Quaternion.Euler(90f, 0f, 0f));
+            try {
+                var env = envGo.AddComponent<ZoneEnvironment>();
+                var view = new WorldViewportView(new StubViewport(), NullLogger.Instance, forMap: true);
+                view.SetWorldCamera(cam);
+                view.Attach(PanelWithHost());
+                env.SetOverheadMapMode(cam, on: true, cameraHeight: 100f, mapViewHeight: 606f, focalLength: 2560);
+
+                Vector3 centre = cam.WorldToViewportPoint(Vector3.zero);
+                // The render texture is 256 x 128, so pixels per unit of ground:
+                float across = (cam.WorldToViewportPoint(new Vector3(5, 0, 0)).x - centre.x) * 256f;
+                float down = (cam.WorldToViewportPoint(new Vector3(0, 0, 5)).y - centre.y) * 128f;
+                Assert.AreEqual(1.2f, down / across, 0.001f);
+                Assert.AreEqual(1.2f * 5f / 100f * 2560f / 606f, down / 128f, 0.001f, "1.2x the travel lens's scale");
+
+                view.Dispose();
+                Assert.AreEqual((float)Screen.width / Screen.height, cam.aspect, 0.01f, "square again");
+            } finally {
+                Object.DestroyImmediate(camGo);
+                Object.DestroyImmediate(envGo);
+            }
+        }
+
         [Test]
         public void Dispose_DisablesCameraSoItDoesNotRenderFullScreenBehindMenus() {
             var camGo = new GameObject("TestWorldCamera");

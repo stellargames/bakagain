@@ -32,6 +32,14 @@ using System;
 /// </remarks>
 public static class WorldProjection {
     /// <summary>
+    /// How much taller than wide the map screens draw the ground. The travel view has the original's
+    /// 6:5 pixel in the world's heights (<see cref="WorldUp"/>); a camera looking straight down sees no
+    /// heights, so there the image itself is stretched: the camera's aspect is its texture's times this,
+    /// and its vertical field covers this much less.
+    /// </summary>
+    public const double MapStretch = WorldUp.Aspect;
+
+    /// <summary>
     /// The camera's vertical field of view, in degrees, for a viewport <paramref name="viewHeight"/>
     /// canonical units tall at <paramref name="focalLength"/> canonical units — StartData's or the
     /// zone's <c>FocalLength</c>. The camera's aspect is the viewport's own.

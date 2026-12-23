@@ -165,7 +165,7 @@ namespace BakAgain.UI.InGame {
             // REQ_MAP controls moved into the same HUD. A fight closes the map, so no fight check.
             _fullScreen = new FullScreenViewport(_worldViewport,
                 () => GameOptions.IsOn(EnhancedFeature.FullScreenTravel), () => new Vector2(Screen.width, Screen.height));
-            _worldView = new WorldViewportView(_fullScreen, _logger);
+            _worldView = new WorldViewportView(_fullScreen, _logger, forMap: true);
             _worldView.SetWorldCamera(_world?.WorldCamera);
             // Every new texture changes the camera's aspect, and the full-window lens follows it.
             _worldView.RenderTextureChanged += ApplyMapLens;
@@ -664,7 +664,8 @@ namespace BakAgain.UI.InGame {
             if (_fullScreen != null && _fullScreen.Active && cam.aspect > 0f) {
                 // Full-window, the lens widens until the faithful view is covered, as travel's does.
                 cam.fieldOfView = (float)GameData.Resources.World.WorldProjection.CoverVerticalFovDegrees(
-                    _worldViewport.CanonicalRect.Width, _worldViewport.CanonicalRect.Height, focal, cam.aspect);
+                    _worldViewport.CanonicalRect.Width,
+                    _worldViewport.CanonicalRect.Height / GameData.Resources.World.WorldProjection.MapStretch, focal, cam.aspect);
             }
         }
 

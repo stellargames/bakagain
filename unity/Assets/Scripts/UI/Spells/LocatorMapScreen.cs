@@ -174,7 +174,7 @@ namespace BakAgain.UI.Spells {
             if (root == null || _worldView != null) {
                 return;
             }
-            _worldView = new WorldViewportView(_worldViewport, _logger);
+            _worldView = new WorldViewportView(_worldViewport, _logger, forMap: true);
             _worldView.SetWorldCamera(_world?.WorldCamera);
             // REQ_CMAP carries no ClickArea for the inset, so the rect comes from the spell's own
             // data rather than from the layout — the one place this screen has coordinates at all.

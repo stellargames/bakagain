@@ -825,6 +825,8 @@ namespace BakAgain.Tests.Editor.UI.InputCore {
             InputSystem.AddDevice<Keyboard>();
             var spy = new SpyCommands();
             InputAdapter adapter = StartedAdapter(spy);
+            // A Play session stopped on a text screen leaves it on in the Editor.
+            UnityEngine.Input.imeCompositionMode = UnityEngine.IMECompositionMode.Auto;
             try {
                 adapter.Tick();
                 Assert.AreEqual(UnityEngine.IMECompositionMode.Auto, UnityEngine.Input.imeCompositionMode);
