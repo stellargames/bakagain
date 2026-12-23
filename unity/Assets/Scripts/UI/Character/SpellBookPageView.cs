@@ -95,8 +95,8 @@ namespace BakAgain.UI.Character {
                 },
             };
             if (border is { } colour) {
-                box.style.borderLeftWidth = box.style.borderRightWidth = 1;
-                box.style.borderTopWidth = box.style.borderBottomWidth = 1;
+                box.style.borderLeftWidth = box.style.borderRightWidth = GameData.Resources.Layout.OriginalPixel.Width;
+                box.style.borderTopWidth = box.style.borderBottomWidth = GameData.Resources.Layout.OriginalPixel.Height;
                 box.style.borderLeftColor = box.style.borderRightColor = colour;
                 box.style.borderTopColor = box.style.borderBottomColor = colour;
             }
