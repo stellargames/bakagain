@@ -91,15 +91,6 @@ public static class GdsSceneInteraction {
         return (description.Substring(1, end - 1), description.Substring(end + 1));
     }
 
-    /// <summary>Top of the name bubble, in canonical space — VGA y=105.</summary>
-    /// <remarks>
-    /// The original centres the bubble horizontally at VGA x=158 and puts it at
-    /// <c>yOffset + 105</c>; the location passes a zero offset. Its width follows the text, with ten
-    /// pixels of padding and a floor of 55 — so the sign is as wide as the name and never narrower
-    /// than a stub.
-    /// </remarks>
-    public const int SignTop = 105 * 6;
-
     /// <summary>Padding either side of the name — VGA 5, half of the ten the width adds.</summary>
     public const int SignPadding = 5 * 5;
 

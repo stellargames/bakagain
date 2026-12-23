@@ -27,10 +27,10 @@ public class DialogLayoutTests {
     private readonly DialogLayout _layout = new();
 
     [Fact]
-    public void SpeakerPillRow_IsTheFullWidthCentringRow_InsetOneOriginalPixelFromTheAreaTop() {
-        // Top inset VGA 1 -> x6. Left/Right 0 span the panel so the flow has something to centre
-        // in; drop either and the pill drifts to wherever its content starts.
-        Assert.Equal(LayoutLength.Px(AspectCorrection.ScaleVgaY(1)), _layout.SpeakerPillRow.Top);
+    public void SpeakerPillRow_IsTheFullWidthCentringRow_AtTheOriginalsFixedScreenRow() {
+        // Screen row 115 (10 + 105), wherever the text's area is. Left/Right 0 span the screen so the
+        // flow has something to centre in.
+        Assert.Equal(LayoutLength.Px(AspectCorrection.ScaleVgaY(10 + 105)), _layout.SpeakerPillRow.Top);
         Assert.Equal(LayoutLength.Px(0f), _layout.SpeakerPillRow.Left);
         Assert.Equal(LayoutLength.Px(0f), _layout.SpeakerPillRow.Right);
         Assert.Equal(LayoutPosition.Absolute, _layout.SpeakerPillRow.Position);
@@ -47,17 +47,19 @@ public class DialogLayoutTests {
     }
 
     [Fact]
-    public void SpeakerPill_IsAnInFlowBoxWithTheOriginalsGenerousPadding() {
+    public void SpeakerPill_IsAnInFlowBoxOfTheOriginalsHeight() {
         Assert.Equal(LayoutPosition.InFlow, _layout.SpeakerPill.Position);
 
         Assert.NotNull(_layout.SpeakerPill.Padding);
         LayoutPadding padding = _layout.SpeakerPill.Padding!;
-        // Horizontal padding takes the HORIZONTAL factor (VGA 18 x5), vertical the vertical one
-        // (VGA 3 x6) — an axis slip here is exactly what a single-factor implementation produces.
-        Assert.Equal(LayoutLength.Px(AspectCorrection.ScaleVgaX(18)), padding.Left);
-        Assert.Equal(LayoutLength.Px(AspectCorrection.ScaleVgaX(18)), padding.Right);
-        Assert.Equal(LayoutLength.Px(AspectCorrection.ScaleVgaY(3)), padding.Top);
-        Assert.Equal(LayoutLength.Px(AspectCorrection.ScaleVgaY(3)), padding.Bottom);
+        // 25 VGA px wider than the text in all, rim included; the name sits 1.5 px right of the middle.
+        Assert.Equal(LayoutLength.Px(64f), padding.Left);
+        Assert.Equal(LayoutLength.Px(49f), padding.Right);
+        // The height is the original's own, rim included (rows y+105..y+119 of dialog_DrawNameBubble
+        // @0x488a5), whatever the font's line height: 15 VGA rows, not text plus padding.
+        Assert.Equal(LayoutLength.Px(AspectCorrection.ScaleVgaY(15)), _layout.SpeakerPill.Height);
+        Assert.Equal(LayoutLength.Px(0f), padding.Top);
+        Assert.Equal(LayoutLength.Px(0f), padding.Bottom);
 
         Assert.NotNull(_layout.SpeakerPill.Flow);
         Assert.Equal(LayoutFlowDirection.Row, _layout.SpeakerPill.Flow!.Direction);

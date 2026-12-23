@@ -165,7 +165,7 @@ namespace BakAgain.UI {
             }
 
             AddChrome(panel, style, layout, palette, entry.Flags, area);
-            BuildDialogText(panel, entry, style, layout, palette, resolvedText);
+            BuildDialogText(panel, entry, style, layout, palette, resolvedText, area);
 
             return panel;
         }
@@ -319,7 +319,7 @@ namespace BakAgain.UI {
 
         private static void BuildDialogText(
             VisualElement panel, DialogEntry entry, DialogStyle style, DialogLayout layout,
-            Color[] palette, string resolvedText) {
+            Color[] palette, string resolvedText, LayoutHint area) {
             layout = Shipped(layout);
 
             // Original RenderDialogText (0x48d7b) treats `#Name#` as a centered
@@ -377,7 +377,7 @@ namespace BakAgain.UI {
                 // RenderDialogText '#'-title branch at 0x48e58 / 0x48e87). Both
                 // paint the text in the name pens (0x0A main / 1 shadow).
                 if (entry.DialogType == DialogType.ColoredWithoutBox) {
-                    AddSpeakerPill(panel, speaker, layout, palette);
+                    AddSpeakerPill(panel, speaker, layout, palette, area);
                 } else {
                     AddDialogLabel(panel, speaker, "BakDialogSpeaker", nameColor,
                         FontStyle.Bold, TextAnchor.MiddleCenter, speakerTop,
@@ -567,24 +567,49 @@ namespace BakAgain.UI {
         // Pens (resolved against the active palette): fill = 0x0B, outline =
         // 0x0F, text = 0x0A with a pen-1 shadow.
         private static void AddSpeakerPill(
-            VisualElement panel, string speaker, DialogLayout layout, Color[] palette) {
+            VisualElement panel, string speaker, DialogLayout layout, Color[] palette, LayoutHint area) {
             layout = Shipped(layout);
 
-            // Absolute, full-width row that centres the pill horizontally (original x≈160) and
-            // anchors its TOP just inside the dialog area's top edge, so the whole pill sits
-            // within the area — below the cutscene image — and never overlaps the cutscene
-            // viewport. Placed by the same single translator every other screen's layout goes
-            // through, from DialogLayout.SpeakerPillRow.
             var row = new VisualElement { name = "BakDialogSpeakerRow" };
-            LayoutApplier.Apply(row, layout.SpeakerPillRow);
+            LayoutHint place = layout.SpeakerPillRow;
+            LayoutApplier.Apply(row, place);
+            // The place is the screen's, but the row lives in the panel: take the panel's own off.
+            if (area != null) {
+                if (IsPx(place.Top) && IsPx(area.Top)) {
+                    row.style.top = place.Top.Value - area.Top.Value;
+                }
+                if (IsPx(place.Left) && IsPx(place.Right) && IsPx(area.Left) && IsPx(area.Width)) {
+                    row.style.left = place.Left.Value - area.Left.Value;
+                    row.style.right = place.Right.Value + area.Left.Value + area.Width.Value - Canonical.Width;
+                }
+            }
             row.Add(BuildNamePill(speaker, layout, palette));
             panel.Add(row);
         }
 
+        private static bool IsPx(LayoutLength length) => length.Unit == LayoutLengthUnit.Px;
+
         /// <summary>
-        /// The name bubble on its own — <c>dialog_DrawNameBubble</c> — for a caller that places
-        /// it itself. A town scene's "#Romney#" sign is drawn by the same routine as a speaker's
-        /// name (gds_drawExamineTextInScene @0x4dbcb).
+        /// The name bubble placed on the stage, over the bottom edge of the scene or world view: a town's
+        /// "#Romney#" sign (gds_drawExamineTextInScene @0x4dbcb) and a conversation's speaker or
+        /// "asked about:" prompt.
+        /// </summary>
+        public static VisualElement BuildStageNamePill(string name, DialogLayout layout, Color[] palette) {
+            var holder = new VisualElement {
+                pickingMode = PickingMode.Ignore,
+                style = {
+                    position = Position.Absolute,
+                    left = DialogSpeakerNamePill.LabelCentreX,
+                    top = DialogSpeakerNamePill.Top,
+                    translate = new Translate(Length.Percent(-50), 0f),
+                },
+            };
+            holder.Add(BuildNamePill(name, layout, palette));
+            return holder;
+        }
+
+        /// <summary>
+        /// The name bubble on its own — <c>dialog_DrawNameBubble</c> — for a parent centred on the screen.
         /// </summary>
         public static VisualElement BuildNamePill(string speaker, DialogLayout layout, Color[] palette) {
             layout = Shipped(layout);
@@ -595,13 +620,18 @@ namespace BakAgain.UI {
             // sizes to it; the shadow is absolute at 100% of that size.
             var stack = new VisualElement {
                 name = "BakDialogSpeakerPillStack",
+                pickingMode = PickingMode.Ignore,
                 style = {
-                    flexDirection = FlexDirection.Row
+                    flexDirection = FlexDirection.Row,
+                    // The original's pill sits a little left of the middle, its name exactly on it.
+                    translate = new Translate(
+                        DialogSpeakerNamePill.CentreX - DialogSpeakerNamePill.LabelCentreX, 0f)
                 }
             };
 
             var shadow = new VisualElement {
                 name = "BakDialogSpeakerPillShadow",
+                pickingMode = PickingMode.Ignore,
                 style = {
                     position = Position.Absolute,
                     left = 0,
@@ -619,12 +649,12 @@ namespace BakAgain.UI {
             // The pill: bordered, padded box. Radius is set to half the resolved
             // height in the geometry callback below (a fixed half-height radius
             // gives a true stadium; a too-large radius would clamp per-axis into
-            // an ellipse). Hugs its label plus generous horizontal padding,
-            // mirroring the original's width = getStringWidthInPixels(name) + 10
-            // plus the semicircular caps.
+            // an ellipse).
             var pill = new VisualElement {
                 name = "BakDialogSpeakerPill",
+                pickingMode = PickingMode.Ignore,
                 style = {
+                    minWidth = DialogSpeakerNamePill.MinWidth,
                     backgroundColor = new StyleColor(PaletteColors.ResolvePen(palette, NameBubbleFillPen))
                 }
             };
@@ -656,6 +686,7 @@ namespace BakAgain.UI {
 
             var label = new Label(speaker) {
                 name = "BakDialogSpeaker",
+                pickingMode = PickingMode.Ignore,
                 style = {
                     color = PaletteColors.ResolvePen(palette, NameTextPenColor),
                     unityFontStyleAndWeight = FontStyle.Normal,
@@ -669,8 +700,8 @@ namespace BakAgain.UI {
                 }
             };
             // The pill hugs this label's UNSTRETCHED box, so the stretched glyphs grow a sixth of
-            // a line beyond it — 5 canonical px at each edge, which the pill's 18 px vertical
-            // padding absorbs. Centred, because the pill centres its label rather than placing it
+            // a line beyond it — 5 canonical px at each edge, which the pill's fixed height
+            // leaves room for. Centred, because the pill centres its label rather than placing it
             // by an edge.
             GameFontText.Apply(label);
 

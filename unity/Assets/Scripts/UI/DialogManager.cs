@@ -214,7 +214,6 @@ namespace BakAgain.UI {
         /// <summary>The speaker's portrait, when the entry has one.</summary>
         private VisualElement _speakerFace;
         private VisualElement _speakerNamePill;
-        private VisualElement _speakerNamePillShadow;
 
         // Only a parchment that covers the stage is a page; one with the world cut through it is a
         // frame. The book lasts while the backdrop element is on screen. Its tears stay black: the
@@ -661,10 +660,6 @@ namespace BakAgain.UI {
                 _speakerNamePill.RemoveFromHierarchy();
                 _speakerNamePill = null;
             }
-            if (_speakerNamePillShadow != null) {
-                _speakerNamePillShadow.RemoveFromHierarchy();
-                _speakerNamePillShadow = null;
-            }
         }
 
         /// <summary>
@@ -675,15 +670,9 @@ namespace BakAgain.UI {
         /// it deliberately straddles the bottom edge of the world viewport, overlapping both the
         /// world above and the panel below — inside the panel it would be offset by the panel's
         /// origin and clipped at its top edge. The original draws it last for the same reason.
-        ///
-        /// <para><b>Two whole plates, not a plate plus a text shadow.</b> The original lays a
-        /// shadow pass under everything at +1,+1 — the cap arcs, the lower rule AND the label — so
-        /// one offset copy of the entire plate reproduces it exactly: the parts of the copy that are
-        /// not the bottom-right rim are covered by the plate itself. Building it as a rim plus a
-        /// separate text shadow is more code for the same pixels.</para>
         /// </remarks>
         private async UniTask ShowSpeakerNamePillAsync(VisualElement stage, DialogEntry entry,
-            Color[] palette, bool keywordGrid = false) {
+            DialogLayout layout, Color[] palette, bool keywordGrid = false) {
             RemoveSpeakerNamePill();
             if (stage == null || !DialogSpeakerNamePill.ShowsFor(_speakerActor, entry.Flags)) {
                 return;
@@ -712,69 +701,8 @@ namespace BakAgain.UI {
                 name = KeywordPrompt.PromptFor(name);
             }
 
-            _speakerNamePillShadow = BuildNamePlate(name,
-                PaletteColors.ResolvePen(palette, DialogSpeakerNamePill.ShadowPen),
-                PaletteColors.ResolvePen(palette, DialogSpeakerNamePill.ShadowPen),
-                edge: null,
-                offsetX: DialogSpeakerNamePill.ShadowOffsetX,
-                offsetY: DialogSpeakerNamePill.ShadowOffsetY);
-            _speakerNamePill = BuildNamePlate(name,
-                PaletteColors.ResolvePen(palette, DialogSpeakerNamePill.FillPen),
-                PaletteColors.ResolvePen(palette, DialogSpeakerNamePill.LabelPen),
-                edge: PaletteColors.ResolvePen(palette, DialogSpeakerNamePill.EdgePen),
-                offsetX: 0, offsetY: 0);
-            stage.Add(_speakerNamePillShadow);
+            _speakerNamePill = DialogPanelBuilder.BuildStageNamePill(name, layout, palette);
             stage.Add(_speakerNamePill);
-        }
-
-        /// <summary>One plate: a capsule that sizes itself to its label.</summary>
-        /// <remarks>
-        /// <b>The padding is deliberately asymmetric.</b> The plate is centred on
-        /// <see cref="DialogSpeakerNamePill.CentreX"/> but the label on
-        /// <see cref="DialogSpeakerNamePill.LabelCentreX"/>, two original px to its right. Moving
-        /// that offset from one pad to the other keeps the total width — and therefore the plate's
-        /// centre — exactly where it was, which a margin on the label would not.
-        /// </remarks>
-        private static VisualElement BuildNamePlate(string name, Color fill, Color textColor,
-            Color? edge, int offsetX, int offsetY) {
-            int shift = DialogSpeakerNamePill.LabelCentreX - DialogSpeakerNamePill.CentreX;
-            float pad = (DialogSpeakerNamePill.LabelPadding / 2f) + DialogSpeakerNamePill.CapRadius;
-            var plate = new VisualElement {
-                name = "BakDialogSpeakerNamePill",
-                pickingMode = PickingMode.Ignore,
-                style = {
-                    position = Position.Absolute,
-                    left = DialogSpeakerNamePill.CentreX + offsetX,
-                    top = DialogSpeakerNamePill.Top + offsetY,
-                    height = DialogSpeakerNamePill.Height,
-                    minWidth = DialogSpeakerNamePill.OuterWidth(0),
-                    // Sizes to the label, then re-centres itself on that width — so the plate holds
-                    // its screen centre for any name without anything measuring the text.
-                    translate = new Translate(Length.Percent(-50), 0),
-                    paddingLeft = pad + shift,
-                    paddingRight = pad - shift,
-                    alignItems = Align.Center,
-                    justifyContent = Justify.Center,
-                    backgroundColor = fill,
-                    borderTopLeftRadius = DialogSpeakerNamePill.CapRadius,
-                    borderTopRightRadius = DialogSpeakerNamePill.CapRadius,
-                    borderBottomLeftRadius = DialogSpeakerNamePill.CapRadius,
-                    borderBottomRightRadius = DialogSpeakerNamePill.CapRadius,
-                },
-            };
-            if (edge is Color rim) {
-                plate.style.borderLeftWidth = plate.style.borderRightWidth = GameData.Resources.Layout.OriginalPixel.Width;
-                plate.style.borderTopWidth = plate.style.borderBottomWidth = GameData.Resources.Layout.OriginalPixel.Height;
-                plate.style.borderLeftColor = plate.style.borderRightColor = rim;
-                plate.style.borderTopColor = plate.style.borderBottomColor = rim;
-            }
-            var label = new Label(name) {
-                pickingMode = PickingMode.Ignore,
-                style = { color = textColor, unityTextAlign = TextAnchor.MiddleCenter },
-            };
-            GameFontText.Apply(label);
-            plate.Add(label);
-            return plate;
         }
 
         /// <summary>
@@ -2556,7 +2484,7 @@ namespace BakAgain.UI {
                 // *** AFTER the panel, like the original. *** dialog_DrawNameBubble is the last
                 // thing ExecuteDialog draws, and the plate straddles the seam between the world
                 // viewport and the panel — drawn any earlier the panel paints over its lower half.
-                await ShowSpeakerNamePillAsync(stage, entry, palette, keywordGrid: pendingKeywords != null);
+                await ShowSpeakerNamePillAsync(stage, entry, styleTable.Layout, palette, keywordGrid: pendingKeywords != null);
                 // Place the panel at its absolute canonical rect and size the
                 // label fonts. Static in canonical units — no resize tracking.
                 ApplyCanonicalLayout();

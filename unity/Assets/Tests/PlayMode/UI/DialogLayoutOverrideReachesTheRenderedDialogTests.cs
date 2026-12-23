@@ -201,8 +201,8 @@ namespace BakAgain.Tests.PlayMode.UI {
                             + "sets to 31");
                         // The pill's shipped padding is what the document did not name — it must
                         // still be there, or the merge lost the rest of the layout.
-                        Assert.AreEqual(new Length(90f, LengthUnit.Pixel), pill.style.paddingLeft.value);
-                        Assert.AreEqual(new Length(18f, LengthUnit.Pixel), pill.style.paddingTop.value);
+                        Assert.AreEqual(new Length(64f, LengthUnit.Pixel), pill.style.paddingLeft.value);
+                        Assert.AreEqual(new Length(90f, LengthUnit.Pixel), pill.style.height.value);
                     } finally {
                         Object.DestroyImmediate(host);
                     }

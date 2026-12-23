@@ -18,9 +18,8 @@ namespace GameData.Resources.Dialog;
 /// its label are positioned from fixed screen x's, so a wider name grows symmetrically about the
 /// same point instead of tracking whatever it labels.</para>
 ///
-/// <para><b>The plate and the label are centred two px apart</b> (<see cref="CentreX"/> against
-/// <see cref="LabelCentreX"/>). That is in the original and is not a rounding artefact of this
-/// port — the label sits fractionally right of the plate's middle.</para>
+/// <para><b>The plate and the label are not centred on the same x</b> (<see cref="CentreX"/> against
+/// <see cref="LabelCentreX"/>). That is in the original: the label sits fractionally right.</para>
 /// </remarks>
 public static class DialogSpeakerNamePill {
     /// <summary>Horizontal scale from original screen px to canonical px.</summary>
@@ -123,86 +122,19 @@ public static class DialogSpeakerNamePill {
     public static bool ShowsFor(DialogEntry entry) =>
         entry != null && ShowsFor(entry.ActorNumber & 0xFF, entry.Flags);
 
-    /// <summary>Narrowest the plate is allowed to get, in canonical px.</summary>
-    /// <remarks>0x37 original px — a short name gets a plate no smaller than this.</remarks>
-    public const int MinWidth = 0x37 * ScaleX;
+    // Where and how wide the pill is. Its padding, height and rim are DialogLayout.SpeakerPill, the one
+    // set of numbers for all three places it is drawn: a town's sign, a conversation's speaker, a
+    // cutscene's speaker.
 
-    /// <summary>Total slack around the label, in canonical px.</summary>
-    public const int LabelPadding = 10 * ScaleX;
+    /// <summary>Narrowest the pill gets, rim included: the bar's floor of 0x37 px plus its rounded ends.</summary>
+    public const int MinWidth = (0x37 + 15) * ScaleX;
 
-    /// <summary>Radius of the plate's rounded ends, in canonical px.</summary>
-    /// <remarks>
-    /// The original draws two r=7 circles centred ON the bar's ends, so they overhang it by a full
-    /// radius either side — see <see cref="OuterWidth"/>.
-    /// </remarks>
-    public const int CapRadius = 7 * ScaleX;
+    /// <summary>Screen x the pill is centred on, in canonical px: its columns run evenly about 158.5.</summary>
+    public const float CentreX = 158.5f * ScaleX;
 
-    /// <summary>Screen x the plate is centred on, in canonical px.</summary>
-    public const int CentreX = 0x9E * ScaleX;
+    /// <summary>Screen x the LABEL is centred on, in canonical px — a px and a half right of the pill.</summary>
+    public const float LabelCentreX = 0xA0 * ScaleX;
 
-    /// <summary>Screen x the LABEL is centred on, in canonical px — two px right of the plate.</summary>
-    public const int LabelCentreX = 0xA0 * ScaleX;
-
-    /// <summary>Top edge, in canonical px.</summary>
+    /// <summary>Top edge over a scene or the world view, in canonical px.</summary>
     public const int Top = 0x69 * ScaleY;
-
-    /// <summary>Bottom edge, in canonical px.</summary>
-    /// <remarks>
-    /// From the lower rule at <c>y + 0x77</c>, not from the filled bar's height: the bar is drawn
-    /// 14 px tall from 0x69 and the rule that closes the plate is one px below its last row.
-    /// </remarks>
-    public const int Bottom = 0x77 * ScaleY;
-
-    /// <summary>Height, in canonical px.</summary>
-    public const int Height = Bottom - Top;
-
-    /// <summary>Baseline the label is drawn from, in canonical px.</summary>
-    /// <remarks><b>Deliberately callerless.</b> DialogManager.BuildNamePlate centres the label vertically in the plate (Top..Bottom), which lands on this row; verified against the original 2026-08-26.</remarks>
-    public const int LabelTop = 0x6C * ScaleY;
-
-    /// <summary>How far the drop shadow is offset, in canonical px.</summary>
-    /// <remarks>
-    /// One px right and one px down in the original — drawn as a separate pass in
-    /// <see cref="ShadowPen"/> beneath both the plate and the label.
-    /// </remarks>
-    public const int ShadowOffsetX = 1 * ScaleX;
-
-    /// <summary>How far the drop shadow is offset downwards, in canonical px.</summary>
-    public const int ShadowOffsetY = 1 * ScaleY;
-
-    /// <summary>Pen the plate is filled with.</summary>
-    public const int FillPen = 0x0B;
-
-    /// <summary>Pen the plate's outline and its top and bottom rules are drawn in.</summary>
-    public const int EdgePen = 0x0F;
-
-    /// <summary>Pen both drop shadows are drawn in.</summary>
-    public const int ShadowPen = 1;
-
-    /// <summary>Pen the label is drawn in.</summary>
-    public const int LabelPen = 0x0A;
-
-    /// <summary>
-    /// Width of the plate's straight middle for a label of <paramref name="labelWidth"/> canonical
-    /// px.
-    /// </summary>
-    public static int BarWidth(float labelWidth) {
-        int padded = (int)(labelWidth + LabelPadding);
-        return padded < MinWidth ? MinWidth : padded;
-    }
-
-    /// <summary>Full width including both rounded ends, in canonical px.</summary>
-    /// <remarks>
-    /// <b>Wider than <see cref="BarWidth"/> by a diameter, not by nothing.</b> The caps are centred
-    /// on the bar's ends rather than tucked inside it, so each adds a full radius. Sizing a
-    /// rounded rectangle to the bar width alone draws a plate two radii too narrow.
-    /// </remarks>
-    public static int OuterWidth(float labelWidth) => BarWidth(labelWidth) + (2 * CapRadius);
-
-    /// <summary>Left edge of the plate, in canonical px.</summary>
-    public static int Left(float labelWidth) => CentreX - (OuterWidth(labelWidth) / 2);
-
-    /// <summary>Left edge of the label, in canonical px.</summary>
-    /// <remarks><b>Deliberately callerless.</b> DialogManager centres the label and shifts it by LabelCentreX - CentreX, so no left edge is computed.</remarks>
-    public static int LabelLeft(float labelWidth) => LabelCentreX - (int)(labelWidth / 2);
 }

@@ -59,47 +59,29 @@ public class DialogSpeakerNamePillTests {
         Assert.Equal(7 + 0x124, DialogSpeakerNamePill.KeywordIndexOf(7));
     }
 
+    /// <summary>
+    /// The shipped layout draws the original's pill: measured on "Cavall Keep" there, rim included, it is
+    /// 15 px high and 25 px wider than the text, with the text's centre 1.5 px right of the pill's.
+    /// </summary>
     [Fact]
-    public void AShortNameStillGetsTheMinimumBar() {
-        Assert.Equal(DialogSpeakerNamePill.MinWidth, DialogSpeakerNamePill.BarWidth(0));
+    public void TheShippedLayoutIsTheOriginalsPill() {
+        var layout = new DialogLayout();
+        float rim = layout.SpeakerPillBorderWidth;
+        float left = layout.SpeakerPill.Padding!.Left.Value + rim;
+        float right = layout.SpeakerPill.Padding.Right.Value + rim;
+
+        Assert.Equal(15 * 6, layout.SpeakerPill.Height.Value);
+        Assert.Equal(25 * 5, left + right);
+        Assert.Equal(1.5f * 5, (left - right) / 2);
+        Assert.Equal(DialogSpeakerNamePill.LabelCentreX - DialogSpeakerNamePill.CentreX, (left - right) / 2);
     }
 
     [Fact]
-    public void ALongNameGrowsTheBarByItsPadding() {
-        const int wide = DialogSpeakerNamePill.MinWidth * 2;
-        Assert.Equal(wide + DialogSpeakerNamePill.LabelPadding,
-            DialogSpeakerNamePill.BarWidth(wide));
+    public void AShortNameStillGetsTheMinimumWidth() {
+        // The bar's floor of 55 px, plus the rounded ends.
+        Assert.Equal((55 + 15) * 5, DialogSpeakerNamePill.MinWidth);
     }
 
-    [Fact]
-    public void TheCapsAddADiameterBecauseTheySitOnTheBarsEnds() {
-        // *** The failure this catches. *** The caps are circles centred ON the bar's ends, not
-        // tucked inside it, so sizing a rounded rectangle to the bar width alone draws a plate two
-        // radii too narrow — which reads as "the name barely fits" rather than as a wrong number.
-        Assert.Equal(DialogSpeakerNamePill.BarWidth(0) + (2 * DialogSpeakerNamePill.CapRadius),
-            DialogSpeakerNamePill.OuterWidth(0));
-    }
-
-    [Fact]
-    public void ThePlateIsCentredOnTheScreenWhateverTheNameIs() {
-        foreach (float labelWidth in new[] { 0f, 200f, 600f }) {
-            int left = DialogSpeakerNamePill.Left(labelWidth);
-            int centre = left + (DialogSpeakerNamePill.OuterWidth(labelWidth) / 2);
-            Assert.Equal(DialogSpeakerNamePill.CentreX, centre);
-        }
-    }
-
-    [Fact]
-    public void TheLabelIsCentredTwoOriginalPixelsRightOfThePlate() {
-        // In the original, not a rounding artefact of this port: 0xA0 against 0x9E.
-        Assert.Equal(2 * 5, DialogSpeakerNamePill.LabelCentreX - DialogSpeakerNamePill.CentreX);
-    }
-
-    [Fact]
-    public void TheLabelSitsInsideThePlateVertically() {
-        Assert.InRange(DialogSpeakerNamePill.LabelTop,
-            DialogSpeakerNamePill.Top, DialogSpeakerNamePill.Bottom);
-    }
     [Fact]
     public void TheKeywordHalfRunsFromSevenToFiftyThree_AndTheNameBlockIsExactlyThatLong() {
         // Established from the shipped KEYWORD.DAT: 346 entries, lookup reads word id+0x124, so the

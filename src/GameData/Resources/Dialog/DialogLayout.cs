@@ -41,15 +41,14 @@ using GameData.Resources.Layout;
 /// </summary>
 public class DialogLayout {
     /// <summary>
-    /// The full-width row that centres the speaker pill horizontally (the original draws the
-    /// bubble centred on x~160) and anchors its TOP just inside the dialog area's top edge, so the
-    /// whole pill sits within the area — below the cutscene image — and never overlaps the
-    /// cutscene viewport. Top inset VGA 1 -> canonical 6; Left/Right 0 make the row span the
-    /// panel, which is what gives <see cref="LayoutFlowJustify.Center"/> something to centre in.
+    /// The full-width row that centres a cutscene speaker's pill, in SCREEN coordinates, not the
+    /// text area's: the original draws it at row 115 (690), just under the cutscene picture,
+    /// also for the lines that move their text (RenderDialogText @0x48d7b). Left/Right 0 make the row
+    /// span the screen, which gives <see cref="LayoutFlowJustify.Center"/> something to centre in.
     /// </summary>
     public LayoutHint SpeakerPillRow { get; set; } = new LayoutHint {
         Left = LayoutLength.Px(0f),
-        Top = LayoutLength.Px(6f),
+        Top = LayoutLength.Px(690f),
         Right = LayoutLength.Px(0f),
         Flow = new LayoutFlow {
             Direction = LayoutFlowDirection.Row,
@@ -61,10 +60,10 @@ public class DialogLayout {
 
     /// <summary>
     /// The pill itself: an in-flow box that hugs its label plus <see cref="LayoutHint.Padding"/>,
-    /// mirroring the original's <c>width = getStringWidthInPixels(name) + 10</c> plus its
-    /// semicircular caps (<c>dialog_DrawNameBubble</c> @0x488a5). The padding gives the box
-    /// generous horizontal width (VGA 18 x5 -> 90) and a little vertical room above/below the text
-    /// (VGA 3 x6 -> 18), so the pill reads as ~1.75x the glyph height like the original's.
+    /// as <c>dialog_DrawNameBubble</c> @0x488a5 draws it. Rim included, that is 25 px wider than the
+    /// text (125: 6 + 64 + 49 + 6) and 15 px high (90), whatever the font's line height. The left
+    /// padding is the larger because the original centres the name 1.5 px right of the pill. A short
+    /// name's pill stops at <see cref="DialogSpeakerNamePill.MinWidth"/>.
     ///
     /// <para><see cref="LayoutPosition.InFlow"/> is load-bearing: the pill is placed by
     /// <see cref="SpeakerPillRow"/>'s centring flow, not by insets of its own. Its padding is the
@@ -74,6 +73,7 @@ public class DialogLayout {
     /// </summary>
     public LayoutHint SpeakerPill { get; set; } = new LayoutHint {
         Position = LayoutPosition.InFlow,
+        Height = LayoutLength.Px(90f),
         Flow = new LayoutFlow {
             Direction = LayoutFlowDirection.Row,
             Wrap = false,
@@ -81,10 +81,10 @@ public class DialogLayout {
             Align = LayoutFlowAlign.Center,
         },
         Padding = new LayoutPadding {
-            Left = LayoutLength.Px(90f),
-            Top = LayoutLength.Px(18f),
-            Right = LayoutLength.Px(90f),
-            Bottom = LayoutLength.Px(18f),
+            Left = LayoutLength.Px(64f),
+            Top = LayoutLength.Px(0f),
+            Right = LayoutLength.Px(49f),
+            Bottom = LayoutLength.Px(0f),
         },
     };
 

@@ -210,6 +210,12 @@ namespace BakAgain.Tests.Editor.UI {
             Assert.AreEqual(palette[0x0B], pill.style.backgroundColor.value);
             Assert.AreEqual(palette[0x0F], pill.style.borderTopColor.value);
             Assert.AreEqual("Romney", built.Q<Label>("BakDialogSpeaker").text);
+
+            // On the stage (a town's sign, a conversation's speaker) it takes no click from what it covers.
+            VisualElement holder = DialogPanelBuilder.BuildStageNamePill("Romney", null, palette);
+            Assert.AreEqual(800f, holder.style.left.value.value);
+            Assert.AreEqual(630f, holder.style.top.value.value);
+            holder.Query<VisualElement>().ForEach(e => Assert.AreEqual(PickingMode.Ignore, e.pickingMode, e.name));
         }
 
         // Every index a different, non-black, fully-opaque colour, so "the right pen" and "pen 0"
@@ -337,6 +343,22 @@ namespace BakAgain.Tests.Editor.UI {
             Assert.IsNotNull(speaker, "no speaker label was built");
             Assert.AreEqual(SpeakerTop, speaker.style.top.value.value, "the speaker's own inset");
             Assert.AreEqual(NarrativeTop, panel.Q("BakDialogBody").style.top.value.value);
+        }
+
+        /// <summary>
+        /// The original draws a cutscene speaker's pill at screen row 115 whatever area the text has
+        /// (RenderDialogText @0x48d7b passes it a constant), so a line that moves its text leaves it there.
+        /// </summary>
+        [TestCase(40f, 720f, 1525f, 450f)]
+        [TestCase(0f, 792f, 1600f, 300f)]
+        public void SpeakerPill_StaysAtItsScreenPlace_WhereverTheTextAreaIs(float x, float y, float w, float h) {
+            VisualElement panel = DialogPanelBuilder.BuildPanel(PillSpeaker(), BorderlessShadowedStyle(),
+                null, Palette(), null, LayoutHint.PxRect(x, y, w, h));
+
+            IStyle row = panel.Q("BakDialogSpeakerRow").style;
+            Assert.AreEqual(690f, y + row.top.value.value, "its top on the screen");
+            Assert.AreEqual(0f, x + row.left.value.value, "it spans the screen from the left edge");
+            Assert.AreEqual(1600f, x + w - row.right.value.value, "to the right edge");
         }
 
         [Test]
@@ -547,7 +569,7 @@ namespace BakAgain.Tests.Editor.UI {
                 PillSpeaker(), BorderlessShadowedStyle(), null, Palette());
             VisualElement row = pilled.Q("BakDialogSpeakerRow");
             Assert.AreEqual(Position.Absolute, row.style.position.value);
-            Assert.AreEqual(6f, row.style.top.value.value);
+            Assert.AreEqual(690f, row.style.top.value.value);
             Assert.AreEqual(0f, row.style.left.value.value);
             Assert.AreEqual(0f, row.style.right.value.value);
             Assert.AreEqual(Justify.Center, row.style.justifyContent.value);
@@ -555,10 +577,12 @@ namespace BakAgain.Tests.Editor.UI {
             Assert.AreEqual(FlexDirection.Row, row.style.flexDirection.value);
 
             VisualElement pill = pilled.Q("BakDialogSpeakerPill");
-            Assert.AreEqual(90f, pill.style.paddingLeft.value.value);
-            Assert.AreEqual(90f, pill.style.paddingRight.value.value);
-            Assert.AreEqual(18f, pill.style.paddingTop.value.value);
-            Assert.AreEqual(18f, pill.style.paddingBottom.value.value);
+            Assert.AreEqual(90f, pill.style.height.value.value);
+            Assert.AreEqual(64f, pill.style.paddingLeft.value.value);
+            Assert.AreEqual(49f, pill.style.paddingRight.value.value);
+            Assert.AreEqual(0f, pill.style.paddingTop.value.value);
+            Assert.AreEqual(0f, pill.style.paddingBottom.value.value);
+            Assert.AreEqual(350f, pill.style.minWidth.value.value, "a short name's pill has a floor");
             Assert.AreEqual(6f, pill.style.borderTopWidth.value);
             Assert.AreEqual(6f, pill.style.borderLeftWidth.value);
             Assert.AreEqual(Justify.Center, pill.style.justifyContent.value);

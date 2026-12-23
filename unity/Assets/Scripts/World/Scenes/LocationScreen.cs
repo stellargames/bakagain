@@ -415,35 +415,26 @@ namespace BakAgain.World.Scenes {
             if (stage == null) {
                 return;
             }
-            // dialog_DrawNameBubble — the speaker's name pill (gds_drawExamineTextInScene @0x4dbcb).
-            var holder = new VisualElement {
-                name = SignName,
-                pickingMode = PickingMode.Ignore,
-                style = {
-                    position = Position.Absolute,
-                    left = Length.Percent(50),
-                    top = GdsSceneInteraction.SignTop,
-                    translate = new StyleTranslate(new Translate(Length.Percent(-50), 0f)),
-                },
-            };
+            VisualElement holder;
             if (_signPalette != null) {
-                holder.Add(BakAgain.UI.DialogPanelBuilder.BuildNamePill(sign, null, _signPalette));
+                holder = BakAgain.UI.DialogPanelBuilder.BuildStageNamePill(sign, null, _signPalette);
             } else {
-                var label = new Label(sign) {
+                holder = new Label(sign) {
                     pickingMode = PickingMode.Ignore,
                     style = {
+                        position = Position.Absolute,
+                        left = Length.Percent(50),
+                        top = GameData.Resources.Dialog.DialogSpeakerNamePill.Top,
+                        translate = new StyleTranslate(new Translate(Length.Percent(-50), 0f)),
                         paddingLeft = GdsSceneInteraction.SignPadding,
                         paddingRight = GdsSceneInteraction.SignPadding,
                         backgroundColor = SignFill,
                         color = SignInk,
                     },
                 };
-                BakAgain.UI.GameFontText.Apply(label);
-                holder.Add(label);
+                BakAgain.UI.GameFontText.Apply(holder);
             }
-            foreach (VisualElement child in holder.Query<VisualElement>().ToList()) {
-                child.pickingMode = PickingMode.Ignore;
-            }
+            holder.name = SignName;
             stage.Add(holder);
         }
 
