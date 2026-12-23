@@ -27,23 +27,23 @@ public class DialogLayoutTests {
     private readonly DialogLayout _layout = new();
 
     [Fact]
-    public void SpeakerPillRow_IsTheFullWidthCentringRow_AtTheOriginalsFixedScreenRow() {
+    public void SpeakerPillPlace_IsTheFullWidthCentringRow_AtTheOriginalsFixedScreenRow() {
         // Screen row 115 (10 + 105), wherever the text's area is. Left/Right 0 span the screen so the
         // flow has something to centre in.
-        Assert.Equal(LayoutLength.Px(AspectCorrection.ScaleVgaY(10 + 105)), _layout.SpeakerPillRow.Top);
-        Assert.Equal(LayoutLength.Px(0f), _layout.SpeakerPillRow.Left);
-        Assert.Equal(LayoutLength.Px(0f), _layout.SpeakerPillRow.Right);
-        Assert.Equal(LayoutPosition.Absolute, _layout.SpeakerPillRow.Position);
-        Assert.Equal(LayoutAnchor.TopLeft, _layout.SpeakerPillRow.Anchor);
+        Assert.Equal(LayoutLength.Px(AspectCorrection.ScaleVgaY(10 + 105)), _layout.SpeakerPillPlace.Top);
+        Assert.Equal(LayoutLength.Px(0f), _layout.SpeakerPillPlace.Left);
+        Assert.Equal(LayoutLength.Px(0f), _layout.SpeakerPillPlace.Right);
+        Assert.Equal(LayoutPosition.Absolute, _layout.SpeakerPillPlace.Position);
+        Assert.Equal(LayoutAnchor.TopLeft, _layout.SpeakerPillPlace.Anchor);
 
-        Assert.NotNull(_layout.SpeakerPillRow.Flow);
-        Assert.Equal(LayoutFlowDirection.Row, _layout.SpeakerPillRow.Flow!.Direction);
-        Assert.Equal(LayoutFlowJustify.Center, _layout.SpeakerPillRow.Flow.Justify);
-        Assert.Equal(LayoutFlowAlign.Center, _layout.SpeakerPillRow.Flow.Align);
-        Assert.False(_layout.SpeakerPillRow.Flow.Wrap);
+        Assert.NotNull(_layout.SpeakerPillPlace.Flow);
+        Assert.Equal(LayoutFlowDirection.Row, _layout.SpeakerPillPlace.Flow!.Direction);
+        Assert.Equal(LayoutFlowJustify.Center, _layout.SpeakerPillPlace.Flow.Justify);
+        Assert.Equal(LayoutFlowAlign.Center, _layout.SpeakerPillPlace.Flow.Align);
+        Assert.False(_layout.SpeakerPillPlace.Flow.Wrap);
 
         // The row places the pill; it must not also try to place itself in a parent's flow.
-        Assert.Null(_layout.SpeakerPillRow.Padding);
+        Assert.Null(_layout.SpeakerPillPlace.Padding);
     }
 
     [Fact]
@@ -172,7 +172,7 @@ public class DialogLayoutTests {
 
         Assert.Equal(_layout.NarrativeBodyTop, restored.NarrativeBodyTop);
         Assert.Equal(_layout.SpeakerTop, restored.SpeakerTop);
-        Assert.Equal(_layout.SpeakerPillRow.Top, restored.SpeakerPillRow.Top);
+        Assert.Equal(_layout.SpeakerPillPlace.Top, restored.SpeakerPillPlace.Top);
         Assert.Equal(_layout.SpeakerPill.Padding!.Left, restored.SpeakerPill.Padding!.Left);
         Assert.Equal(_layout.SpeakerPill.Padding.Top, restored.SpeakerPill.Padding.Top);
         Assert.Equal(LayoutPosition.InFlow, restored.SpeakerPill.Position);
@@ -228,7 +228,7 @@ public class DialogLayoutTests {
     public void EveryLayoutValue_SurvivesAnOverrideDocument_NotJustTheOnesWithADefault() {
         const string json =
             "{\"Layout\":{"
-            + "\"SpeakerPillRow\":{\"Left\":\"11px\",\"Top\":\"37px\",\"Right\":\"13px\"},"
+            + "\"SpeakerPillPlace\":{\"Left\":\"11px\",\"Top\":\"37px\",\"Right\":\"13px\"},"
             + "\"SpeakerPill\":{\"Padding\":{"
             + "\"Left\":\"113px\",\"Top\":\"29px\",\"Right\":\"71px\",\"Bottom\":\"43px\"}},"
             + "\"SpeakerPillShadowOffset\":17,\"SpeakerPillBorderWidth\":23,"
@@ -243,9 +243,9 @@ public class DialogLayoutTests {
 
         // The pill row's Left/Right are not 0 here, so an implementation that hardcoded the
         // "span the panel" 0s cannot satisfy them.
-        Assert.Equal(LayoutLength.Px(11f), layout.SpeakerPillRow.Left);
-        Assert.Equal(LayoutLength.Px(37f), layout.SpeakerPillRow.Top);
-        Assert.Equal(LayoutLength.Px(13f), layout.SpeakerPillRow.Right);
+        Assert.Equal(LayoutLength.Px(11f), layout.SpeakerPillPlace.Left);
+        Assert.Equal(LayoutLength.Px(37f), layout.SpeakerPillPlace.Top);
+        Assert.Equal(LayoutLength.Px(13f), layout.SpeakerPillPlace.Right);
 
         // Four sides, four different numbers: "one horizontal + one vertical" cannot produce them.
         LayoutPadding padding = layout.SpeakerPill.Padding!;
@@ -272,8 +272,8 @@ public class DialogLayoutTests {
         Assert.NotEqual(shipped.ChromeShadowOffset, layout.ChromeShadowOffset);
         Assert.NotEqual(shipped.TextShadowOffsetX, layout.TextShadowOffsetX);
         Assert.NotEqual(shipped.TextShadowOffsetY, layout.TextShadowOffsetY);
-        Assert.NotEqual(shipped.SpeakerPillRow.Left, layout.SpeakerPillRow.Left);
-        Assert.NotEqual(shipped.SpeakerPillRow.Right, layout.SpeakerPillRow.Right);
+        Assert.NotEqual(shipped.SpeakerPillPlace.Left, layout.SpeakerPillPlace.Left);
+        Assert.NotEqual(shipped.SpeakerPillPlace.Right, layout.SpeakerPillPlace.Right);
         Assert.NotEqual(shipped.SpeakerPill.Padding!.Top, padding.Top);
         Assert.NotEqual(shipped.SpeakerPill.Padding.Right, padding.Right);
         Assert.NotEqual(shipped.SpeakerPill.Padding.Bottom, padding.Bottom);
@@ -289,7 +289,7 @@ public class DialogLayoutTests {
     public void ADistinctiveLayout_RoundTripsThroughTheExtractorsSerializer() {
         var table = new DialogStyleTable {
             Layout = new DialogLayout {
-                SpeakerPillRow = new LayoutHint {
+                SpeakerPillPlace = new LayoutHint {
                     Left = LayoutLength.Px(11f),
                     Top = LayoutLength.Px(37f),
                     Right = LayoutLength.Px(13f),
@@ -319,9 +319,9 @@ public class DialogLayoutTests {
                 Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }
             })!.Layout;
 
-        Assert.Equal(LayoutLength.Px(11f), restored.SpeakerPillRow.Left);
-        Assert.Equal(LayoutLength.Px(37f), restored.SpeakerPillRow.Top);
-        Assert.Equal(LayoutLength.Px(13f), restored.SpeakerPillRow.Right);
+        Assert.Equal(LayoutLength.Px(11f), restored.SpeakerPillPlace.Left);
+        Assert.Equal(LayoutLength.Px(37f), restored.SpeakerPillPlace.Top);
+        Assert.Equal(LayoutLength.Px(13f), restored.SpeakerPillPlace.Right);
         Assert.Equal(LayoutLength.Px(113f), restored.SpeakerPill.Padding!.Left);
         Assert.Equal(LayoutLength.Px(29f), restored.SpeakerPill.Padding.Top);
         Assert.Equal(LayoutLength.Px(71f), restored.SpeakerPill.Padding.Right);

@@ -45,8 +45,10 @@ public class DialogLayout {
     /// text area's: the original draws it at row 115 (690), just under the cutscene picture,
     /// also for the lines that move their text (RenderDialogText @0x48d7b). Left/Right 0 make the row
     /// span the screen, which gives <see cref="LayoutFlowJustify.Center"/> something to centre in.
+    /// <para>Up to v0.11.3 this was <c>SpeakerPillRow</c>, counted from the panel's top. The new name keeps
+    /// a mod's old value from being read as a screen position.</para>
     /// </summary>
-    public LayoutHint SpeakerPillRow { get; set; } = new LayoutHint {
+    public LayoutHint SpeakerPillPlace { get; set; } = new LayoutHint {
         Left = LayoutLength.Px(0f),
         Top = LayoutLength.Px(690f),
         Right = LayoutLength.Px(0f),
@@ -66,7 +68,7 @@ public class DialogLayout {
     /// name's pill stops at <see cref="DialogSpeakerNamePill.MinWidth"/>.
     ///
     /// <para><see cref="LayoutPosition.InFlow"/> is load-bearing: the pill is placed by
-    /// <see cref="SpeakerPillRow"/>'s centring flow, not by insets of its own. Its padding is the
+    /// <see cref="SpeakerPillPlace"/>'s centring flow, not by insets of its own. Its padding is the
     /// one value on this type that IS a <see cref="LayoutPadding"/> rather than a float, because
     /// UI Toolkit's <c>paddingLeft</c>/etc. genuinely accept <c>Length.Percent</c> — see
     /// <see cref="LayoutPadding"/>'s own remarks.</para>

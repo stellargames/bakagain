@@ -50,7 +50,7 @@ namespace BakAgain.Tests.Editor.UI {
         private const float ShadowY = 11f;
 
         private static DialogLayout DistinctiveLayout() => new DialogLayout {
-            SpeakerPillRow = new LayoutHint {
+            SpeakerPillPlace = new LayoutHint {
                 Left = LayoutLength.Px(0f),
                 Top = LayoutLength.Px(RowTop),
                 Right = LayoutLength.Px(0f),
@@ -355,10 +355,11 @@ namespace BakAgain.Tests.Editor.UI {
             VisualElement panel = DialogPanelBuilder.BuildPanel(PillSpeaker(), BorderlessShadowedStyle(),
                 null, Palette(), null, LayoutHint.PxRect(x, y, w, h));
 
-            IStyle row = panel.Q("BakDialogSpeakerRow").style;
-            Assert.AreEqual(690f, y + row.top.value.value, "its top on the screen");
-            Assert.AreEqual(0f, x + row.left.value.value, "it spans the screen from the left edge");
-            Assert.AreEqual(1600f, x + w - row.right.value.value, "to the right edge");
+            VisualElement row = panel.Q("BakDialogSpeakerRow");
+            IStyle screen = row.parent.style;
+            Assert.AreEqual(690f, y + screen.top.value.value + row.style.top.value.value, "its top on the screen");
+            Assert.AreEqual(0f, x + screen.left.value.value, "it spans the screen from the left edge");
+            Assert.AreEqual(1600f, screen.width.value.value, "to the right edge");
         }
 
         [Test]
@@ -513,7 +514,7 @@ namespace BakAgain.Tests.Editor.UI {
         public void AnOverrideInPercent_ArrivesAsAPercentage_NotFlattenedToPixels() {
             DialogLayout layout = DistinctiveLayout();
             layout.NarrativeBodyTop = LayoutLength.Percent(13.75f);
-            layout.SpeakerPillRow.Top = LayoutLength.Percent(4.5f);
+            layout.SpeakerPillPlace.Top = LayoutLength.Percent(4.5f);
             layout.SpeakerPill.Padding.Left = LayoutLength.Percent(6.25f);
 
             VisualElement narrative = DialogPanelBuilder.BuildPanel(

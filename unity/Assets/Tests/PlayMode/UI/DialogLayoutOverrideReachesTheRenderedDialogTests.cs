@@ -2,6 +2,7 @@ namespace BakAgain.Tests.PlayMode.UI {
     using BakAgain.Core;
     using BakAgain.Tests.TestSupport;
     using BakAgain.UI;
+    using BakAgain.UI.Layout;
     using Cysharp.Threading.Tasks;
     using GameData.Resources.Dialog;
     using NUnit.Framework;
@@ -205,6 +206,53 @@ namespace BakAgain.Tests.PlayMode.UI {
                         Assert.AreEqual(new Length(90f, LengthUnit.Pixel), pill.style.height.value);
                     } finally {
                         Object.DestroyImmediate(host);
+                    }
+                }
+            });
+
+        /// <summary>
+        /// A cutscene speaker's pill has a place on the screen, not in its panel, so it stays there however a
+        /// mod states the panel's area. The last case is a file made for v0.11.3, whose SpeakerPillRow counted
+        /// from the panel's top: that field is gone, so its 6px cannot put the pill at the top of the screen.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TheSpeakerPill_KeepsItsScreenPlace_HoweverTheAreaIsAuthored(
+            [Values(
+                "{\"Rows\":[null,{\"DefaultArea\":{\"Left\":\"2.5%\",\"Top\":\"60%\",\"Width\":\"95%\",\"Height\":\"37.5%\"}}]}",
+                "{\"Rows\":[null,{\"DefaultArea\":{\"Anchor\":\"BottomLeft\",\"Top\":\"auto\",\"Bottom\":\"30px\"}}]}",
+                "{\"Layout\":{\"SpeakerPillRow\":{\"Top\":\"6px\"}}}")] string json) =>
+            UniTask.ToCoroutine(async () => {
+                PanelSettings settings = null;
+                using (var overrides = new TempOverrideDirectory())
+                using (new IsolatedResourceLocators()) {
+                    overrides.Write("DAT", "DIALSTYL.json", json);
+                    ResourceManagementInitializer.InitializeResourceManagement();
+
+                    var host = new GameObject("DialogOverlayUnderTest", typeof(UIDocument));
+                    try {
+                        settings = TestPanelSettings.Create();
+                        var document = host.GetComponent<UIDocument>();
+                        document.panelSettings = settings;
+                        DialogManager manager = Wire(host);
+                        await manager.DisplayEntry(new DialogEntry {
+                            Text = "#Gorath#Spoken body.",
+                            DialogType = DialogType.ColoredWithoutBox,
+                            Flags = DialogEntryFlags.SkipOpenWipe,
+                        });
+                        await UniTask.DelayFrame(3);
+
+                        VisualElement panel = document.rootVisualElement.Q("BakDialogPanel");
+                        VisualElement pill = panel.Q("BakDialogSpeakerPill");
+                        VisualElement stage = CanonicalStage.Find(document.rootVisualElement);
+                        Rect onStage = pill.ChangeCoordinatesTo(stage, new Rect(Vector2.zero, pill.layout.size));
+                        Assert.That(panel.layout.y, Is.GreaterThan(600f), "the panel itself was laid out");
+                        Assert.That(onStage.y, Is.EqualTo(690f).Within(1f));
+                        Assert.That(onStage.center.x, Is.EqualTo(800f).Within(12f));
+                    } finally {
+                        Object.DestroyImmediate(host);
+                        if (settings != null) {
+                            Object.DestroyImmediate(settings);
+                        }
                     }
                 }
             });

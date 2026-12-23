@@ -570,21 +570,44 @@ namespace BakAgain.UI {
             VisualElement panel, string speaker, DialogLayout layout, Color[] palette, LayoutHint area) {
             layout = Shipped(layout);
 
-            var row = new VisualElement { name = "BakDialogSpeakerRow" };
-            LayoutHint place = layout.SpeakerPillRow;
-            LayoutApplier.Apply(row, place);
-            // The place is the screen's, but the row lives in the panel: take the panel's own off.
+            // The place is the screen's, but the pill lives and dies with the panel: a screen-sized parent
+            // carries it, set back by the panel's own origin.
+            var screen = new VisualElement {
+                name = "BakDialogSpeakerScreen",
+                pickingMode = PickingMode.Ignore,
+                style = {
+                    position = Position.Absolute,
+                    left = 0f,
+                    top = 0f,
+                    width = Canonical.Width,
+                    height = Canonical.Height,
+                },
+            };
             if (area != null) {
-                if (IsPx(place.Top) && IsPx(area.Top)) {
-                    row.style.top = place.Top.Value - area.Top.Value;
-                }
-                if (IsPx(place.Left) && IsPx(place.Right) && IsPx(area.Left) && IsPx(area.Width)) {
-                    row.style.left = place.Left.Value - area.Left.Value;
-                    row.style.right = place.Right.Value + area.Left.Value + area.Width.Value - Canonical.Width;
+                if (IsPx(area.Left) && IsPx(area.Top)) {
+                    screen.style.left = -area.Left.Value;
+                    screen.style.top = -area.Top.Value;
+                } else {
+                    // A mod's percentage or bottom-anchored area: its origin is only known once laid out.
+                    panel.RegisterCallback<GeometryChangedEvent>(_ => {
+                        VisualElement stage = panel.parent;
+                        while (stage != null && stage.name != CanonicalStage.StageName) {
+                            stage = stage.parent;
+                        }
+                        if (stage != null) {
+                            Vector2 origin = panel.ChangeCoordinatesTo(stage, Vector2.zero);
+                            screen.style.left = -origin.x;
+                            screen.style.top = -origin.y;
+                        }
+                    });
                 }
             }
+
+            var row = new VisualElement { name = "BakDialogSpeakerRow", pickingMode = PickingMode.Ignore };
+            LayoutApplier.Apply(row, layout.SpeakerPillPlace);
             row.Add(BuildNamePill(speaker, layout, palette));
-            panel.Add(row);
+            screen.Add(row);
+            panel.Add(screen);
         }
 
         private static bool IsPx(LayoutLength length) => length.Unit == LayoutLengthUnit.Px;

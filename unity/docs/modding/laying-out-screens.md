@@ -61,6 +61,13 @@ Rule of thumb: **style rows for the dialogs that have no resize, entry overrides
 for the ones that do.** Restating the row alone silently covers only part of the
 game.
 
+## The name pill in a cutscene
+
+`Layout.SpeakerPillPlace` in `DIALSTYL.json` says where a cutscene speaker's name pill goes, counted from the
+screen's top left corner, wherever the dialog's own area is. Up to v0.11.3 the field was `SpeakerPillRow`, counted
+from the top of the dialog. A file that still has the old name keeps working: the pill goes to the
+standard place and the log names the field.
+
 ## When the game refuses something
 
 Some fields are in the vocabulary but have no implementation. Rather than ignore

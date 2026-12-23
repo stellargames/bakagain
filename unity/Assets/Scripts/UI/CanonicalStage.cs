@@ -66,7 +66,7 @@ namespace BakAgain.UI {
     /// </para>
     /// </summary>
     public static class CanonicalStage {
-        private const string StageName = "BakStage";
+        internal const string StageName = "BakStage";
 
         // Tracked on the stage's own VisualElement.userData so reconciliation on a later
         // GetOrCreate call can tell a real frame from the canonical fallback, independent of call
