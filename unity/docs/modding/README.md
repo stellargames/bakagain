@@ -49,7 +49,7 @@ exactly this layout.
   billboards `VarySize`/`VaryColor`: how much each placed copy varies in
   size and colour, e.g. `{"VarySize":0.08,"VaryColor":0.07}`. Each copy keeps its variation for good.
   (`VaryColor` is drawn in Enhanced only; `VarySize` in both modes.)
-- **Moving parts** (from the next game version). A picture an animation or a town draws can have parts that
+- **Moving parts** (from v0.11.4). A picture an animation or a town draws can have parts that
   move, such as a flame or falling water. Put their frames in one sheet, `<n>.loop.jpg` or `<n>.loop.png`, beside the picture:
   each part from a row of its own, the frames side by side from the left edge; what does not fit goes on in the row below. The sidecar names each part:
   `{"ScaleX":0.925,"ScaleY":0.505,"Loops":[{"X":510,"Y":40,"Width":400,"Height":520,"SheetY":0,"Frames":16,"Fps":12}]}`.
