@@ -308,6 +308,7 @@ public static class UiTemplates {
     public const string EnhancedAvailNoHealCondition = "port:template:enhanced_avail_no_heal_condition";
     public const string EnhancedForecastOutOfReach = "port:template:enhanced_forecast_out_of_reach";
     public const string EnhancedForecastSwingNeedsFoeBeside = "port:template:enhanced_forecast_swing_needs_foe_beside";
+    public const string EnhancedForecastTooWeakToSwing = "port:template:enhanced_forecast_too_weak_to_swing";
     public const string EnhancedForecastPackNote = "port:template:enhanced_forecast_pack_note";
 
     /// <summary>The Enhanced combat HUD's labels (TASK-972 phase 1, desktop band and phone docks).</summary>
@@ -719,6 +720,7 @@ public static class UiTemplates {
         (EnhancedAvailNoHealCondition, _ => "no heal: {condition}"),
         (EnhancedForecastOutOfReach, _ => "out of reach"),
         (EnhancedForecastSwingNeedsFoeBeside, _ => "a swing needs a foe beside you"),
+        (EnhancedForecastTooWeakToSwing, _ => "too weak to swing"),
         (EnhancedForecastPackNote, _ => "ends the turn unless the item needs a target"),
         (HudPartyTitle, _ => "The party"),
         (HudWatching, _ => "watching"),

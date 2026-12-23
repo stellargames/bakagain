@@ -267,12 +267,18 @@ public static class CombatFormulas {
         return protects ? 0 : bonus;
     }
 
+    /// <summary>Whether this weapon doubles its damage against this creature: the Guarda Revanche against a
+    /// moredhel warrior or spellcaster (CalculateMeleeAttackDamage @0x6bba2, the test at 0x6bc25).</summary>
+    public static bool DoublesAgainst(int weaponObjectId, int targetCreatureType) =>
+        weaponObjectId == Inventory.InventoryUse.GuardaRevancheId
+        && targetCreatureType is (int)World.CreatureType.MoredhelWarrior or (int)World.CreatureType.MoredhelSpellcaster;
+
     /// <summary>
     /// Melee damage: Strength, plus the weapon's condition-scaled base, plus its enchantment.
     /// </summary>
     /// <param name="enchantmentBonus">From <see cref="WeaponEnchantmentBonus"/>, already reduced by
     /// the target's protection against that element.</param>
-    /// <param name="doubled">The Guarda Revanche against a moredhel warrior or spellcaster.</param>
+    /// <param name="doubled">From <see cref="DoublesAgainst"/>.</param>
     /// <remarks>
     /// The upper cap of 255 is <b>CD-only</b> (<c>#ifdef V102CD</c>). We target the 1.02 CD build so
     /// it applies, but the 1.00 floppy has no ceiling here.

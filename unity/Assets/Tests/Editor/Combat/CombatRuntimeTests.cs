@@ -1277,15 +1277,6 @@ namespace BakAgain.Tests.Editor.Combat {
                 "the swinger paid for the swing whether or not it landed");
         }
 
-        [Test]
-        public void ASwingIsFREEForAnAttackerDownToItsLastPoint() {
-            // The gate is GetAttributeFromActor(attacker, 0x10, 4) > 1 — the pool, which for index 0x10 is
-            // simply health + stamina. It is what stops the cost finishing off a combatant who has
-            // one point left, so the boundary is asserted rather than the comfortable case.
-            Assert.IsFalse(MeleeExchange.SwingIsBilled(1), "a pool of exactly 1 swings for free");
-            Assert.IsTrue(MeleeExchange.SwingIsBilled(2), "a pool of 2 is billed");
-        }
-
         /// <summary>A party member and one monster, both with real stat blocks.</summary>
         /// <summary>
         /// combat_arena_advance_turn? (@0x6141c): the party member who just acted turns to

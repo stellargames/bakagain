@@ -704,7 +704,11 @@ namespace BakAgain.Combat {
                 CombatStat(actor, ActorAttribute.AccuracyCasting, peek),
                 StatValue(stats, ActorAttribute.Health),
                 CombatCapability.ShippedHealthThresholds,
-                chapterEightWithoutRequiredItem: false);
+                // canCastSpells @0x63c42: carried is enough here; the magic screen wants it readied too.
+                chapterEightWithoutRequiredItem: actor.IsPartyMember && _session != null
+                    && _session.Chapter == GameData.Resources.Spells.SpellCasting.PowerSourceChapter
+                    && InventoryQuery.CountByKind(PackOf(actor),
+                        GameData.Resources.Spells.SpellCasting.PowerSourceObjectId) == 0);
 
             return (WhyNotShootNow(actor, terrain, nearest, peek), cast);
         }
@@ -1460,6 +1464,9 @@ namespace BakAgain.Combat {
                 if (!CombatGrid.OrthogonallyAdjacent(acting.X, acting.Y, target.X, target.Y)) {
                     return Refused(action, slot, UiTemplates.EnhancedForecastSwingNeedsFoeBeside);
                 }
+                if (!CombatActionDispatch.HasReservesFor(attack, acting.Health + acting.Stamina)) {
+                    return Refused(action, slot, UiTemplates.EnhancedForecastTooWeakToSwing);
+                }
                 path = new List<(int Col, int Row)> { (acting.X, acting.Y) };
             } else {
                 path = ToPath(ForecastThrust(acting, target));
@@ -1496,7 +1503,7 @@ namespace BakAgain.Combat {
 
             int stamina = 0;
             int health = 0;
-            if (action == ForecastAction.Swing && MeleeExchange.SwingIsBilled(acting.Health + acting.Stamina)) {
+            if (action == ForecastAction.Swing) {
                 if (acting.Stamina > 0) { stamina = MeleeExchange.SwingCost; } else { health = MeleeExchange.SwingCost; }
             }
             return new CombatForecast(action, slot, path, pips, revealed ? chance : null, low, high,
@@ -1906,7 +1913,7 @@ namespace BakAgain.Combat {
         ///
         /// <para>Damage reaches the save for a party member, for the same reason a swing does.</para>
         /// </remarks>
-        private void TickPoison(Combatant actor) {
+        internal void TickPoison(Combatant actor) {
             if (actor == null || actor.IsDead) {
                 return;
             }
@@ -1931,7 +1938,7 @@ namespace BakAgain.Combat {
                 WriteBack(actor);
             }
             if (result.Died) {
-                KillAndSettle(actor);
+                KillByDamage(actor);
             }
         }
 
@@ -2418,7 +2425,9 @@ namespace BakAgain.Combat {
                 classGroupModifier: AffinityFor(attacker, weapon.Info),
                 weaponConditionPercent: weapon.Condition,
                 weaponFlags: weapon.Flags,
-                fixedDamage: fixedDamage);
+                fixedDamage: fixedDamage,
+                doubled: weapon.Info != null
+                    && CombatFormulas.DoublesAgainst(weapon.Info.Number, CreatureClassOf(defender)));
 
             // CanAct(false) is the "not incapacitated" reading DefenseRating wants: a combatant who
             // cannot act does not defend, which is what makes a downed target easy to finish.
@@ -2473,6 +2482,16 @@ namespace BakAgain.Combat {
                 defender.IsPartyMember ? StatOrNull(defenderStats, ActorAttribute.Defense) : null,
                 StudyOf(attacker), StudyOf(defender),
                 MarkOf(attacker), MarkOf(defender));
+
+            // resolveSwingAttack @0x5fc69 has recorded its target and trained both sides by here, and leaves
+            // at 0x5fcbc when the swinger is down to one point: no bill, roll, pose, sound or wear.
+            if (!defender.IsDead
+                && !CombatActionDispatch.HasReservesFor(attack, attacker.Health + attacker.Stamina)) {
+                CombatAdvancement.OnMeleeDeclared(advancement.DefenderDefense, advancement.AttackerMelee,
+                    advancement.DefenderStudy, advancement.AttackerStudy,
+                    advancement.DefenderMark, advancement.AttackerMark);
+                return MeleeExchange.Result.Miss;
+            }
 
             // *** THE SWING BILLS THE ATTACKER BEFORE IT ROLLS — AND ONLY THE SWING. *** The
             // charge is the original's resolveSwingAttack @0x5fc69, inside the swing; the thrust never touches the attacker.
@@ -2561,8 +2580,7 @@ namespace BakAgain.Combat {
             // on blocking its tile. CombatEncounter.Kill is what clears all three, and it had no
             // caller at all until now.
             if (result.DefenderDown) {
-                ArmRevivalIfEligible(defender, rnd ?? (n => UnityEngine.Random.Range(0, n)));
-                KillAndSettle(defender);
+                KillByDamage(defender, rnd);
             }
 
             // The party's live stats are the save's, so a hit has to reach them or the damage is
@@ -2813,7 +2831,8 @@ namespace BakAgain.Combat {
                 rolled, defender.Stamina, defender.Health,
                 immune: TakesNoDamage(defender), applyArmor: true,
                 CombatFormulas.ArmorRating(defense, armour.Info != null, armour.Condition,
-                    armour.Info?.SwingAccuracy_ArmorMod_BowAccuracy ?? 0, classGroupModifier: 0),
+                    armour.Info?.SwingAccuracy_ArmorMod_BowAccuracy ?? 0,
+                    classGroupModifier: AffinityFor(defender, armour.Info)),
                 absorbPool: AbsorbPoolOf(defender), fromDirectAttack: true,
                 negated: DamageNegatedFor(defender),
                 weakToDamageType: shotWeak, resistsDamageType: shotResists, roll);
@@ -2832,7 +2851,7 @@ namespace BakAgain.Combat {
             // nothing else clears the flag, frees the tile or writes a party member back.
             // The death runs inside apply_damage, before the target's armour wears (resolveRangedAttack @0x66114).
             if (defender.Health <= 0) {
-                KillAndSettle(defender);
+                KillByDamage(defender, roll);
             }
             WearEquipped(defender, RangedExchange.TargetWearCategory,
                 RangedExchange.TargetWearSeverity, roll, defender);
@@ -3638,11 +3657,6 @@ namespace BakAgain.Combat {
         /// a shield never pays for your own swing.
         /// </remarks>
         private void BillForSwing(Combatant attacker, System.Func<int, int> rnd) {
-            if (attacker == null
-                || !MeleeExchange.SwingIsBilled(attacker.Health + attacker.Stamina)) {
-                return;
-            }
-
             DamageOutcome paid = CombatFormulas.ApplyDamage(
                 MeleeExchange.SwingCost, attacker.Stamina, attacker.Health,
                 immune: TakesNoDamage(attacker), applyArmor: false, armorRating: 0,
@@ -4023,7 +4037,8 @@ namespace BakAgain.Combat {
                     Grid.TickTileEffect(x, y);
 
                     Combatant occupant = LiveCombatantAt(x, y);
-                    if (!TerrainDamage.Burns(kind, occupant != null, occupantResists: false)) {
+                    if (!TerrainDamage.Burns(kind, occupant != null,
+                            occupantResists: TargetResists(occupant, TerrainDamage.ResistedAsSpell))) {
                         continue;
                     }
 
@@ -4042,20 +4057,16 @@ namespace BakAgain.Combat {
         /// down, so two Black Slayers that fall in the same round still get back up at different
         /// times — a sweep that assigned it on first sight would synchronise them.
         ///
-        /// <para><b>A creature that FLED is barred twice over</b> and this only handles the near
-        /// half: <see cref="SlayerRevival.IsCandidate"/> rejects the fled flag, and the exit path
-        /// kills a routing creature without playing the death animation — which is the only place
-        /// the countdown is ever set. Either alone would be enough.</para>
+        /// <para>Whatever killed it, fleeing or not (handleActorDeath @0x5f5f6). A creature that got away
+        /// never gets here, because the exit plays no death animation, and the sweep refuses a corpse
+        /// that still has the fled flag (<see cref="SlayerRevival.IsCandidate"/>).</para>
         /// </remarks>
         private void ArmRevivalIfEligible(Combatant fallen, System.Func<int, int> rnd) {
             if (fallen == null || !SlayerRevival.IsEligibleSpecies(fallen.ClassId)
                 || fallen.IsPartyMember) {
                 return;
             }
-            if ((fallen.Flags & CombatantFlags.Fleeing) != 0) {
-                return;
-            }
-            fallen.RevivalCountdown = SlayerRevival.RollCountdown(rnd);
+            fallen.RevivalCountdown = SlayerRevival.RollCountdown(rnd ?? (n => UnityEngine.Random.Range(0, n)));
         }
 
         /// <summary>
@@ -4898,7 +4909,7 @@ namespace BakAgain.Combat {
             MarkHit(target, outcome.Landed, outcome.DamageDealt);
 
             if (target.Health <= 0) {
-                KillAndSettle(target);
+                KillByDamage(target, rnd);
             }
             if (target.IsPartyMember) {
                 WriteBack(target);
@@ -5651,7 +5662,7 @@ namespace BakAgain.Combat {
             MarkHit(target, outcome.Landed, outcome.DamageDealt, tintRamp);
 
             if (target.Health <= 0) {
-                KillAndSettle(target);
+                KillByDamage(target, roll);
             }
             if (target.IsPartyMember) {
                 WriteBack(target);
@@ -6401,7 +6412,20 @@ namespace BakAgain.Combat {
 
         internal DeathOutcome KillForTest(Combatant victim) => KillAndSettle(victim);
 
-        private DeathOutcome KillAndSettle(Combatant victim, bool playAnimation = true) {
+        /// <summary>
+        /// A death by damage. applyDamageToActor @0x5f852 clears the fleeing flag after the death (0x5fad6),
+        /// so a foe cut down on the run counts as a body and not as one that got away.
+        /// </summary>
+        private void KillByDamage(Combatant victim, System.Func<int, int> rnd = null) {
+            KillAndSettle(victim, rnd: rnd);
+            victim.Flags &= ~CombatantFlags.Fleeing;
+        }
+
+        private DeathOutcome KillAndSettle(Combatant victim, bool playAnimation = true,
+            System.Func<int, int> rnd = null) {
+            if (playAnimation) {
+                ArmRevivalIfEligible(victim, rnd);
+            }
             DeathOutcome outcome = Encounter.Kill(victim, playAnimation: playAnimation, grid: Grid);
             LastDeath = outcome;
             _deathOutcomes[victim] = outcome;

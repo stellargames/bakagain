@@ -133,9 +133,10 @@ namespace BakAgain.Tests.Editor.Combat {
             (CombatRuntime runtime, GameSession session, Combatant member, Combatant monster) =
                 FightAgainst(VanishesClass,
                     new EncounterActorPersistence.RecordAddress(RefPair, RecordIndex));
-            // The member has 40 health and no stamina; keep swinging until they drop.
+            // The member has 40 health and no stamina; keep thrusting until they drop (a swing
+            // costs the monster a point each time, and it stops at its last one).
             for (var i = 0; i < 40 && !member.IsDead; i++) {
-                runtime.ResolveMelee(monster, member, MeleeAttack.Swing, _ => 0);
+                runtime.ResolveMelee(monster, member, MeleeAttack.Thrust, _ => 0);
             }
 
             Assert.IsTrue(member.IsDead, "the party member actually went down");

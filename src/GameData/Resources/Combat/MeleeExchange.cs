@@ -32,22 +32,6 @@ public static class MeleeExchange {
     /// </remarks>
     public const int SwingCost = 1;
 
-    /// <summary>
-    /// Whether the attacker is billed for this swing — <c>GetAttributeFromActor(attacker, 0x10, 4) &gt; 1</c>.
-    /// </summary>
-    /// <param name="attackerPool">The attacker's current health plus stamina.</param>
-    /// <remarks>
-    /// <b>The pool, and it really is the plain sum.</b> <c>GetAttributeFromActor</c> answers index
-    /// <c>0x10</c> by returning <c>stat 0 + stat 1</c> for the same mode (GetAttributeFromActor @0x42fca), and mode 4
-    /// differs from mode 0 only in skipping the <c>statHealthRatio</c> health-scaling — which is
-    /// <c>0x00</c> for both health and stamina and <c>0x01</c> for every other stat. So for this
-    /// index the two modes are identical and the value is simply the current pool.
-    ///
-    /// <para>The guard is what stops the cost killing a combatant who has one point left: at a pool
-    /// of exactly 1 the swing is free.</para>
-    /// </remarks>
-    public static bool SwingIsBilled(int attackerPool) => attackerPool > SwingCost;
-
     /// <summary>What one swing did.</summary>
     public readonly struct Result {
         public Result(bool hit, int damage, bool defenderDown, int? absorbPool = null,
@@ -92,8 +76,9 @@ public static class MeleeExchange {
     public readonly struct Attacker {
         public Attacker(int accuracyMelee, int strength, bool hasWeapon = false, int weaponAccuracy = 0,
             int weaponBase = 0, int classGroupModifier = 0, int weaponConditionPercent = 100,
-            ItemFlags weaponFlags = default, int fixedDamage = 0) {
+            ItemFlags weaponFlags = default, int fixedDamage = 0, bool doubled = false) {
             FixedDamage = fixedDamage;
+            Doubled = doubled;
             AccuracyMelee = accuracyMelee;
             Strength = strength;
             HasWeapon = hasWeapon;
@@ -122,6 +107,9 @@ public static class MeleeExchange {
         /// held weapon. Creatures 0x13 and 0x31 pass <c>RNDR(0x19, 0x31)</c> (monster_meleeAdjacentElseCastOrShoot @0x6a700).
         /// </remarks>
         public int FixedDamage { get; }
+
+        /// <summary>The weapon doubles its rolled damage against this defender; see <see cref="CombatFormulas.DoublesAgainst"/>.</summary>
+        public bool Doubled { get; }
     }
 
     /// <summary>What the defender brings.</summary>
@@ -302,7 +290,7 @@ public static class MeleeExchange {
             ? attackerStats.FixedDamage
             : CombatFormulas.MeleeDamage(
                 attackerStats.Strength, attackerStats.HasWeapon, attackerStats.WeaponBase,
-                attackerStats.WeaponConditionPercent, enchantment, doubled: false);
+                attackerStats.WeaponConditionPercent, enchantment, attackerStats.Doubled);
 
         DamageOutcome outcome = CombatFormulas.ApplyDamage(
             rolled, defender.Stamina, defender.Health, defenderStats.Immune,

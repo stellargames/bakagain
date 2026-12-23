@@ -243,7 +243,7 @@ public static class InventoryUse {
     private const byte BrassSpyglassId = 7;
     private const byte WoodenChestId = 102;
     private const int UndergroundZoneKind = 2;
-    private const byte GuardaRevancheId = 22;      // 0x16
+    public const byte GuardaRevancheId = 22;      // 0x16
     private const byte ExoticSwordId = 23;         // 0x17
     private const byte FirstQuarrelId = 36;        // 0x24 Quarrels / Elven / Tsurani
     private const byte LastQuarrelId = 38;         // 0x26

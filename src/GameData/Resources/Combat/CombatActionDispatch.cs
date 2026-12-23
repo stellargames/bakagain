@@ -123,6 +123,7 @@ public static class CombatActionDispatch {
     /// <remarks>
     /// Strictly greater than one. The thrust has no such test, so an exhausted character can still
     /// thrust but not swing — the heavier attack is the one that runs out first.
+    /// resolveSwingAttack @0x5fc69 returns there (0x5fcbc) without a bill, a roll or a swing to see.
     /// </remarks>
     public const int SwingMinimumPool = 1;
 
