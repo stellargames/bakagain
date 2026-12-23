@@ -204,6 +204,8 @@ namespace BakAgain.UI.Cursor {
         /// <paramref name="rect"/> of <paramref name="source"/> (texture pixels) scaled to
         /// <paramref name="width"/> x <paramref name="height"/>, as SetCursor wants it: RGBA32, no mips.
         /// Through the GPU, so a texture that is not CPU-readable (an imported one) works too.
+        /// Padded with clear pixels, right and below, to a square: Windows showed the 72x48 arrow
+        /// squashed (GitHub #7).
         /// </summary>
         internal static Texture2D BuildSystemCursor(Texture source, Rect rect, int width, int height) {
             RenderTexture target = RenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGB32,
@@ -214,10 +216,12 @@ namespace BakAgain.UI.Cursor {
                 var uvOffset = new Vector2(rect.x / source.width, rect.y / source.height);
                 Graphics.Blit(source, target, uvScale, uvOffset);
                 RenderTexture.active = target;
-                var cursor = new Texture2D(width, height, TextureFormat.RGBA32, mipChain: false) {
+                int side = Mathf.Max(width, height);
+                var cursor = new Texture2D(side, side, TextureFormat.RGBA32, mipChain: false) {
                     filterMode = FilterMode.Point,
                 };
-                cursor.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                cursor.SetPixels32(new Color32[side * side]);
+                cursor.ReadPixels(new Rect(0, 0, width, height), 0, side - height); // rows run bottom-up
                 cursor.Apply();
                 return cursor;
             } finally {

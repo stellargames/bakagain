@@ -35,5 +35,26 @@ namespace BakAgain.Tests.PlayMode.UI.Cursor {
                 if (cursor != null) Object.DestroyImmediate(cursor);
             }
         }
+
+        /// <summary>GitHub #7: the 72x48 arrow looked squashed on Windows.</summary>
+        [Test]
+        public void AWidePointerIsPaddedBelowToASquareNotStretched() {
+            var sheet = new Texture2D(3, 2, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+            sheet.SetPixels(new[] { Color.red, Color.red, Color.red, Color.red, Color.red, Color.red });
+            sheet.Apply();
+            Texture2D cursor = null;
+            try {
+                cursor = CursorManager.BuildSystemCursor(sheet, new Rect(0, 0, 3, 2), 6, 4);
+
+                Assert.AreEqual((6, 6), (cursor.width, cursor.height));
+                Assert.Greater(cursor.GetPixel(5, 5).a, 0.9f, "the pointer keeps its width, at the top");
+                Assert.Greater(cursor.GetPixel(0, 2).a, 0.9f, "and its height");
+                Assert.AreEqual(0f, cursor.GetPixel(0, 1).a, "clear below it");
+                Assert.AreEqual(0f, cursor.GetPixel(5, 0).a);
+            } finally {
+                Object.DestroyImmediate(sheet);
+                if (cursor != null) Object.DestroyImmediate(cursor);
+            }
+        }
     }
 }
