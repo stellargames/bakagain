@@ -10,9 +10,9 @@ namespace BakAgain.Tests.PlayMode.UI.Cursor {
     using UnityEngine.UIElements;
 
     /// <summary>
-    /// TASK-975: a finger's hotspot word is POINTERG's dark lettering shown away from the finger, over
-    /// whatever the scene has there; over the sky it was hard to read. It sits on a light plate with a
-    /// dark rim now, and the mouse cursor stays plain.
+    /// TASK-975: a finger's hotspot word is POINTERG's lettering shown away from the finger, over
+    /// whatever the scene has there; over the sky it was hard to read. It sits on a dark plate with a
+    /// tan rim now, and the mouse cursor stays plain.
     /// </summary>
     public class TouchWordPlateTests {
         private sealed class OneSprite : IResourceCache {
@@ -51,8 +51,8 @@ namespace BakAgain.Tests.PlayMode.UI.Cursor {
             Assert.IsNotNull(word, "the word is shown");
             Color plate = word.resolvedStyle.backgroundColor;
             Assert.Greater(plate.a, 0.8f, "the word has an opaque plate behind it");
-            Assert.Greater(0.299f * plate.r + 0.587f * plate.g + 0.114f * plate.b, 0.7f, "a light one, under dark letters");
-            Assert.Greater(word.resolvedStyle.borderTopWidth, 0f, "with a rim, so it reads on bright ground too");
+            Assert.Less(0.299f * plate.r + 0.587f * plate.g + 0.114f * plate.b, 0.2f, "a dark one, under blue or cream letters");
+            Assert.Greater(word.resolvedStyle.borderTopWidth, 0f, "with a rim, so it reads on dark ground too");
             Rect ink = word.Q("touch-word-ink")?.worldBound ?? Rect.zero;
             Assert.AreEqual(new Vector2(120, 40), ink.size, "the letters keep their size");
             Assert.Greater(ink.xMin, word.worldBound.xMin); Assert.Less(ink.xMax, word.worldBound.xMax);

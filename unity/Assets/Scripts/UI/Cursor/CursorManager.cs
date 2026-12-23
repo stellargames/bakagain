@@ -124,11 +124,11 @@ namespace BakAgain.UI.Cursor {
         // The system cursor is the pointer in a player, so there the warp moves it too.
         public void WarpTo(Vector2 canonicalPosition) {
             _arbiter.WarpTo(canonicalPosition);
-            if (!UseSystemCursor || UnityEngine.InputSystem.Mouse.current == null || _root?.panel == null) return;
+            if (!UseSystemCursor || _pointer == null || _root?.panel == null) return;
             float scale = ScreenPixelsPerPanelUnit();
             if (scale <= 0f) return;
             Vector2 panelPoint = canonicalPosition + StageOrigin(FindActiveStage());
-            UnityEngine.InputSystem.Mouse.current.WarpCursorPosition(
+            _pointer.WarpOsPointer(
                 new Vector2(panelPoint.x * scale, Screen.height - panelPoint.y * scale));
         }
 
@@ -244,12 +244,12 @@ namespace BakAgain.UI.Cursor {
         private VisualElement _touchWord, _touchWordInk;
 
         /// <summary>The plate under a touch word, in panel units (TASK-975). The words are POINTERG's
-        /// dark gothic letters, drawn for the mouse right under the pointer; a finger's word stands off
-        /// on whatever the scene has there (sky, a dark wall, bright ground), so it sits on a light
-        /// plate with a dark rim that reads on all of them. The mouse cursor stays plain.</summary>
+        /// blue letters, or a mod's cream ones, drawn for the mouse right under the pointer; a finger's
+        /// word stands off on whatever the scene has there (sky, a dark wall, bright ground), so it sits
+        /// on a dark plate with a tan rim: both inks read on it, and it reads on all of those. The mouse cursor stays plain.</summary>
         internal const float TouchWordPlatePadding = 12f, TouchWordRimWidth = 2f;
-        internal static readonly Color TouchWordPlate = new(0.93f, 0.88f, 0.74f, 0.92f);
-        internal static readonly Color TouchWordRim = new(0.17f, 0.11f, 0.05f, 1f);
+        internal static readonly Color TouchWordPlate = new(0.12f, 0.08f, 0.04f, 0.92f);
+        internal static readonly Color TouchWordRim = new(0.62f, 0.49f, 0.29f, 1f);
 
         /// <inheritdoc/>
         public void ShowTouchWord(string setName, int index, Vector2 panelPosition) {
