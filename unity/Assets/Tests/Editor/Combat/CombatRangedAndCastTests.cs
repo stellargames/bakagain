@@ -1245,6 +1245,32 @@ namespace BakAgain.Tests.Editor.Combat {
                 spellId: OrdinarySpell, power: 4, AlwaysLow));
             Assert.Less(Pool(member), before, "and the caster is still billed for it");
         }
+
+        /// <summary>Nothing but Strength Drain hurts a Wind Elemental, and nothing at all hurts an actor under
+        /// Dannon's Delusions: applyDamageToActor @0x5f852 returns on either before any damage (forum p205).</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void NeitherBlowNorBoltNorSpellHurtsAWindElementalOrADecoy(bool elemental) {
+            var (runtime, _, member, monster) = Fight((CrossbowId, 100), (QuarrelId, 10));
+            if (elemental) {
+                monster.ClassId = GameData.Resources.Spells.SpellCastRoutines.WindElementalCreatureType;
+            } else {
+                runtime.Encounter.Effects.Register(monster, SpellIds.DannonsDelusions, 5, 5);
+            }
+            int before = Pool(monster);
+
+            Assert.IsTrue(runtime.ResolveShot(member, monster, quarrelKind: 0, AlwaysLow));
+            Assert.AreEqual(before, Pool(monster), "a bolt");
+            Assert.IsTrue(runtime.ResolveCast(member, monster, SpellOf(9), spellId: OrdinarySpell, power: 4, AlwaysLow));
+            Assert.AreEqual(before, Pool(monster), "a spell");
+            monster.X = member.X;
+            monster.Y = member.Y + 1;
+            Assert.IsTrue(runtime.ResolveMelee(member, monster, CombatActionDispatch.MeleeAttack.Swing, AlwaysLow).Hit,
+                "the blow still lands");
+            Assert.AreEqual(before, Pool(monster), "a blow");
+            Assert.IsFalse(monster.IsDead);
+        }
+
         /// <summary>TASK-1196: a Wind Elemental drained of all its Strength dies outright, through the
         /// full death routine (Cast_Drain_Strength @0x6841d, handleActorDeath(target, 1)). The port only set
         /// the Dead flag: its cell stayed blocked and no death was recorded.</summary>

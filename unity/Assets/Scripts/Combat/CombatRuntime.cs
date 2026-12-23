@@ -1571,7 +1571,7 @@ namespace BakAgain.Combat {
             int damage = 0;
             if (magnitude > 0) {
                 (bool weak, bool resists) = DamageAffinityOf(target, SpellDamageMask);
-                damage = CombatFormulas.ApplyDamage(magnitude, 9999, 9999, immune: false, applyArmor: false,
+                damage = CombatFormulas.ApplyDamage(magnitude, 9999, 9999, immune: TakesNoDamage(target), applyArmor: false,
                     armorRating: 0, absorbPool: AbsorbPoolOf(target), fromDirectAttack: true,
                     negated: DamageNegatedFor(target), weakToDamageType: weak, resistsDamageType: resists,
                     _ => 0).DamageDealt;
@@ -2437,6 +2437,7 @@ namespace BakAgain.Combat {
                     // pairing from the attacker's, and getActorArmorRating reads it off the actor
                     // whose rating it is computing.
                     classGroupModifier: AffinityFor(defender, armour.Info)),
+                immune: TakesNoDamage(defender),
                 absorbPool: AbsorbPoolOf(defender), negated: DamageNegatedFor(defender),
                 // *** A PLAIN SWING HAS A DAMAGE TYPE. *** getEquippedSwordAttributeMask starts at
                 // 0x580 before any coating is read, and the first equipped SWORD is the only item
@@ -2810,7 +2811,7 @@ namespace BakAgain.Combat {
             (bool shotWeak, bool shotResists) = DamageAffinityOf(defender, shotMask);
             DamageOutcome outcome = CombatFormulas.ApplyDamage(
                 rolled, defender.Stamina, defender.Health,
-                immune: false, applyArmor: true,
+                immune: TakesNoDamage(defender), applyArmor: true,
                 CombatFormulas.ArmorRating(defense, armour.Info != null, armour.Condition,
                     armour.Info?.SwingAccuracy_ArmorMod_BowAccuracy ?? 0, classGroupModifier: 0),
                 absorbPool: AbsorbPoolOf(defender), fromDirectAttack: true,
@@ -3644,7 +3645,7 @@ namespace BakAgain.Combat {
 
             DamageOutcome paid = CombatFormulas.ApplyDamage(
                 MeleeExchange.SwingCost, attacker.Stamina, attacker.Health,
-                immune: false, applyArmor: false, armorRating: 0,
+                immune: TakesNoDamage(attacker), applyArmor: false, armorRating: 0,
                 absorbPool: null, fromDirectAttack: false, negated: false,
                 weakToDamageType: false, resistsDamageType: false,
                 rnd ?? (n => UnityEngine.Random.Range(0, n)));
@@ -3692,7 +3693,7 @@ namespace BakAgain.Combat {
         private void PayFromCaster(Combatant caster, int cost, System.Func<int, int> rnd) {
             DamageOutcome paid = CombatFormulas.ApplyDamage(
                 cost, caster.Stamina, caster.Health,
-                immune: false, applyArmor: false, armorRating: 0,
+                immune: TakesNoDamage(caster), applyArmor: false, armorRating: 0,
                 absorbPool: null, fromDirectAttack: false, negated: false,
                 weakToDamageType: false, resistsDamageType: false, rnd);
             caster.Stamina = paid.Stamina;
@@ -4624,6 +4625,16 @@ namespace BakAgain.Combat {
                 : Encounter.Effects[slot].Duration;
         }
 
+        /// <summary>
+        /// The gate applyDamageToActor @0x5f852 opens with: a Wind Elemental (only Strength Drain kills one)
+        /// and an actor under Dannon's Delusions take no damage from anything.
+        /// </summary>
+        private bool TakesNoDamage(Combatant target) =>
+            target != null
+            && (target.ClassId == SpellCastRoutines.WindElementalCreatureType
+                || (Encounter != null && Encounter.Effects.Find(target, SpellIds.DannonsDelusions)
+                    != GameData.Resources.Spells.ActiveSpellEffectPool.None));
+
         /// <summary>Whether the defender's damage is zeroed outright — Skin of the Dragon.</summary>
         /// <remarks>
         /// Type 0x17 is spell 23 by the same spell-id-as-type rule. Its record's Duration word is
@@ -4872,7 +4883,7 @@ namespace BakAgain.Combat {
             (bool weak, bool resists) = DamageAffinityOf(target, SpellDamageMask);
             DamageOutcome outcome = CombatFormulas.ApplyDamage(
                 magnitude, target.Stamina, target.Health,
-                immune: false, applyArmor: false, armorRating: 0,
+                immune: TakesNoDamage(target), applyArmor: false, armorRating: 0,
                 absorbPool: AbsorbPoolOf(target), fromDirectAttack: true,
                 negated: DamageNegatedFor(target),
                 weakToDamageType: weak, resistsDamageType: resists, rnd);
@@ -5630,7 +5641,7 @@ namespace BakAgain.Combat {
             (bool weak, bool resists) = DamageAffinityOf(target, damageFlags);
             DamageOutcome outcome = CombatFormulas.ApplyDamage(
                 damage, target.Stamina, target.Health,
-                immune: false, applyArmor: false, armorRating: 0,
+                immune: TakesNoDamage(target), applyArmor: false, armorRating: 0,
                 absorbPool: AbsorbPoolOf(target), fromDirectAttack: true,
                 negated: DamageNegatedFor(target),
                 weakToDamageType: weak, resistsDamageType: resists, roll);
