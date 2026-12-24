@@ -157,6 +157,32 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
             }
         }
 
+        // Two torches, one picture over the other: the slower one's frame stays when the lower one steps.
+        [Test]
+        public void AMovingPictureOverAnotherKeepsItsOwnFrame() {
+            Texture2D over = Texture(12, Size, (x, y) => Black);
+            var white = new Color32(255, 255, 255, 255);
+            Texture2D sheet = Texture(24, Box.height, (x, y) => x < 12 ? Black : white);
+            try {
+                var image = new IndexedTexture(over, new Vector2(12f / Size, 1f));
+                image.SetLoops(sheet, new[] { new PictureLoop { X = 0, Y = Box.y, Width = 12, Height = Box.height, Frames = 2, Fps = 5 } });
+                _state.Resources.Add($"{SlotFile}#10", image);
+                Draw();
+                Draw(10);
+                Assert.IsTrue(_state.AdvanceLoops(0.25), "the upper one steps");
+                Assert.AreEqual(96, Pixels(_state.CurrentDirectBuffer).Count(c => c.Equals(white)));
+
+                Assert.IsTrue(_state.AdvanceLoops(0.35), "only the lower one steps");
+
+                Color32[] after = Pixels(_state.CurrentDirectBuffer);
+                Assert.AreEqual(96, after.Count(c => c.Equals(white)), "the upper one's frame is still there");
+                Assert.AreEqual(48, after.Count(c => c.Equals(Green)), "the lower one's step beside it");
+            } finally {
+                Object.DestroyImmediate(over);
+                Object.DestroyImmediate(sheet);
+            }
+        }
+
         // The Dusty Dwarf shows the Rainbow Parrot's room mirrored.
         [Test]
         public void AMirroredPictureMovesMirrored() {

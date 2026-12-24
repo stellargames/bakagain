@@ -246,6 +246,7 @@ namespace BakAgain.CutScenes {
             public PictureLoop Loop;
             public int Index;
             public int Shown;   // -1: at rest, the picture as it is
+            public bool Overdrawn;   // a loop under this one was drawn again, and this one's still picture over it
             public readonly List<Cover> Covers = new();
         }
 
@@ -293,6 +294,10 @@ namespace BakAgain.CutScenes {
                     part.width / whole.width * cover.Source.width, part.height / whole.height * cover.Source.height);
                 Drawing.DrawToDirectBuffer(cover.Texture, from, part, cover.Material, this);
             }
+            for (int i = _pictureLoops.IndexOf(loop) + 1; i < _pictureLoops.Count; i++) {
+                RunningLoop above = _pictureLoops[i];
+                above.Overdrawn |= above.Shown >= 0 && above.Places[above.Shown].Target.Overlaps(target);
+            }
         }
 
         /// <summary>Draws the frame of every loop that is due into the picture. True if any changed: present again.</summary>
@@ -300,7 +305,7 @@ namespace BakAgain.CutScenes {
             bool changed = false;
             foreach (RunningLoop loop in _pictureLoops) {
                 int frame = FrameDue(loop.Loop, loop.Index, seconds);
-                if (frame == loop.Shown || !loop.Sheet || !loop.Picture) {   // the sheet goes with its picture
+                if ((frame == loop.Shown && !loop.Overdrawn) || !loop.Sheet || !loop.Picture) {   // the sheet goes with its picture
                     continue;
                 }
                 if (loop.Shown >= 0 && (loop.Loop.Travels || frame < 0)) {
@@ -310,6 +315,7 @@ namespace BakAgain.CutScenes {
                     DrawUnderCovers(loop, loop.Sheet, loop.Places[frame].Sheet, loop.Places[frame].Target);
                 }
                 loop.Shown = frame;
+                loop.Overdrawn = false;
                 changed = true;
             }
             return changed;
