@@ -735,6 +735,7 @@ namespace BakAgain.World.Scenes {
                 case GdsActionDispatch.ActionKind.Barding:
                     // The original's GDS_RunScene @0x4de9d: the lute's own channel ("BW-LUTE GONE") before the outcome.
                     await PlayHotspotAnimationAsync(hotspot);
+                    ClearSign(); // the picture is drawn clean again (playAnimationScene @0x4db4d), as before a dialog
                     await RunBardingAsync();
                     return;
 
@@ -743,6 +744,9 @@ namespace BakAgain.World.Scenes {
                     return;
 
                 case GdsActionDispatch.ActionKind.ShopServices:
+                    // The service page covers the sign, and the talk's speakers redraw the clean picture
+                    // (ExecuteDialog @0x49936): left up, it stuck out behind their name plates.
+                    ClearSign();
                     await RunTempleServicesAsync(hotspot);
                     return;
 

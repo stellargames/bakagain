@@ -4,6 +4,7 @@ namespace BakAgain.Tests.PlayMode.World {
     using Cysharp.Threading.Tasks;
     using GameData.Resources.Animation;
     using GameData.Resources.Animation.FrameCommands;
+    using GameData.Resources.Data;
     using GameData.Resources.Palette;
     using GameData.Resources.Scene;
     using Microsoft.Extensions.Logging.Abstractions;
@@ -14,6 +15,7 @@ namespace BakAgain.Tests.PlayMode.World {
     using UnityEngine;
     using UnityEngine.TestTools;
     using UnityEngine.UI;
+    using UnityEngine.UIElements;
     using VContainer;
 
     /// <summary>
@@ -36,6 +38,7 @@ namespace BakAgain.Tests.PlayMode.World {
         private static readonly List<FrameCommand> EntryFrame = new(), IdleFrame = new(), GoneFrame = new();
 
         private GameObject _screenGo, _canvasGo;
+        private BakAgain.Core.GameSession _session;
 
         [TearDown]
         public void TearDown() {
@@ -128,6 +131,49 @@ namespace BakAgain.Tests.PlayMode.World {
                 }
             });
 
+        /// <summary>
+        /// The location's name plate goes before the lute's outcome and the temple's service page too: the
+        /// original draws the clean picture again under both (playAnimationScene @0x4db4d, from GDS_RunScene
+        /// @0x4de9d and ExecuteDialog @0x49936). "Temple of Eortis" stuck out behind Beyla's name.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TheNamePlateGoesBeforeTheLuteAndTheTempleTalk([Values(2, 9, 13)] int actionCode) =>
+            UniTask.ToCoroutine(async () => {
+                var processor = new RecordingProcessor();
+                var dialogs = new TalkDialogs(processor);
+                (LocationScenePlayer player, LocationScreen screen) = Rig(processor, dialogs, new GdsHotspot {
+                    ActionCode = actionCode, ActionDialogId = actionCode == 9 ? 0 : TalkDialog,
+                });
+                PanelSettings settings = BakAgain.Tests.TestSupport.TestPanelSettings.Create();
+                try {
+                    var document = _screenGo.AddComponent<UIDocument>();
+                    document.panelSettings = settings;
+                    _session.SetZoneContainersForTest(new SaveGameZoneContainerStateData(new[] {
+                        new SaveGameZoneContainerEntryData(GdsSceneContainer.Zone, 0, new[] {
+                            new SaveGameContainerData(
+                                new SaveGameContainerLocationData(GdsSceneContainer.Zone, 0, 9, 0, 1, 2, 0),
+                                SaveGameContainerType.Chest, 0, 24, SaveGameContainerDataType.Shop,
+                                new SaveGameInventoryItemData[0], null, null,
+                                new SaveGameContainerShopData(1, 25, 60, 3, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+                                null, null, null),
+                        }),
+                    }), chapter: 1);
+                    dialogs.PlateIsUp = () => document.rootVisualElement.Q("BakLocationSign") != null;
+                    dialogs.BeforeTheClick = () => {
+                        typeof(LocationScreen).GetMethod("ShowSign", System.Reflection.BindingFlags.NonPublic
+                            | System.Reflection.BindingFlags.Instance).Invoke(screen, new object[] { "Temple of Eortis", null });
+                        Assert.IsTrue(dialogs.PlateIsUp(), "control: the plate shows");
+                    };
+
+                    await Act(player, screen, processor, dialogs);
+
+                    Assert.IsFalse(dialogs.PlateDuringTalk);
+                } finally {
+                    player.Hide();
+                    Object.DestroyImmediate(settings);
+                }
+            });
+
         /// <summary>Enters the scene with the screen already bound to it (the rig builds no hotspot layout).</summary>
         private static async UniTask Arrive(LocationScenePlayer player, LocationScreen screen,
             RecordingProcessor processor, TalkDialogs dialogs) {
@@ -151,6 +197,7 @@ namespace BakAgain.Tests.PlayMode.World {
                 AnimationResource = "TVRN2", EntryAnimationTag = Entry, IdleAnimationTag = Idle,
                 Hotspots = new[] { dialogs.Hotspot },
             }, 1, 2);
+            dialogs.BeforeTheClick?.Invoke();
             screen.PrimaryAction(GdsSceneRules.ActionIdFor(0));
             await Until(() => dialogs.PictureDuringTalk != 0, "the dialog never played");
             for (int i = 0; i < 30; i++) { await UniTask.Yield(); }
@@ -162,7 +209,7 @@ namespace BakAgain.Tests.PlayMode.World {
             dialogs.Hotspot = hotspot;
             _screenGo = new GameObject("Location");
             LocationScreen screen = _screenGo.AddComponent<LocationScreen>();
-            var session = new BakAgain.Core.GameSession();
+            BakAgain.Core.GameSession session = _session = new BakAgain.Core.GameSession();
             var cache = new TavernCache(hotspot);
             var presenter = new CutscenePresenter(NullLogger<CutscenePresenter>.Instance, cache,
                 new Factory(processor), null, null);
@@ -193,14 +240,23 @@ namespace BakAgain.Tests.PlayMode.World {
             private readonly RecordingProcessor _processor;
             public GdsHotspot Hotspot;
             public int PictureDuringTalk;
+            public bool PlateDuringTalk;
+            public System.Func<bool> PlateIsUp;
+            public System.Action BeforeTheClick;
 
             public TalkDialogs(RecordingProcessor processor) => _processor = processor;
 
             public new UniTask<int> ShowById(int id, CancellationToken cancellationToken = default) {
-                if (id == TalkDialog) {
+                if (id == TalkDialog || PlateIsUp != null) {
                     PictureDuringTalk = _processor.Played[^1];
+                    PlateDuringTalk = PlateIsUp?.Invoke() == true;
                 }
                 return UniTask.FromResult(-1);
+            }
+
+            public async UniTask<int> ShowChoiceIndexByIdLeavingLastPage(int id, CancellationToken cancellationToken = default) {
+                await ShowById(id, cancellationToken);
+                return GdsActionDispatch.NothingResolved;
             }
 
             public UniTask<int> ShowByIdLeavingLastPage(int id, CancellationToken cancellationToken = default) =>
