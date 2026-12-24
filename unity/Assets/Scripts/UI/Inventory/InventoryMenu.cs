@@ -1037,8 +1037,8 @@ namespace BakAgain.UI.Inventory {
         // Hand the freshly-composed list to the layer the MenuLayerHost pushed. Called on every
         // render because the grid's cells are rebuilt each time; the layer swaps its list in place
         // and re-resolves focus from the cursor (NavigableLayer.SetWidgets).
-        private void RefreshNavWidgets() =>
-            _layerHost?.SetWidgets(ComposeNavWidgets(_ui?.CurrentNavWidgets, WithGetAll(_gridNavWidgets)));
+        private void RefreshNavWidgets() => _layerHost?.SetWidgets(
+            WhereEnhancedPutThem(ComposeNavWidgets(_ui?.CurrentNavWidgets, WithGetAll(_gridNavWidgets))));
 
         // Keyboard/gamepad activation of an item cell. The count comes from the drag recogniser so
         // Enter-twice reaches the same Use branch a mouse double-click does — in the original Enter

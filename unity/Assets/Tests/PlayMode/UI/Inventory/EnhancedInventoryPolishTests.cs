@@ -129,6 +129,31 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
             StringAssert.StartsWith("Give to", NameLabel(1).text);
         }
 
+        // The D-pad landed on bare frame: the widgets kept the places the buttons have in Classic.
+        [UnityTest]
+        public IEnumerator FocusGoesWhereTheButtonsNowStand_AndMoreInfoIsNoStop() {
+            VisualElement head = _root.Q("hotspot_3");
+            _root.Add(head);   // out of the REQ stage, which the Enhanced layout hides
+            head.style.width = head.style.height = 100;
+            yield return null;
+            _root.panel.GetType().GetMethod("ValidateLayout", BindingFlags.Public | Any)?.Invoke(_root.panel, null);
+            Rect classic = new(400f, 900f, 180f, 234f);
+            var widgets = new List<BakAgain.UI.InputCore.NavWidget> {
+                new(head, null, classic, null, null, 3), new(new VisualElement(), "More Info", classic, null, null, 57),
+            };
+            IReadOnlyList<BakAgain.UI.InputCore.NavWidget> Placed() =>
+                (IReadOnlyList<BakAgain.UI.InputCore.NavWidget>)Call("WhereEnhancedPutThem", widgets);
+
+            Assert.AreEqual(1, Placed().Count);
+            Assert.Greater(head.worldBound.width, 0f, "control: laid out");
+            Assert.AreEqual(_layout.CanonicalRectOf(head), Placed()[0].CanonicalRect);
+            Assert.AreNotEqual(classic, Placed()[0].CanonicalRect);
+            Assert.AreEqual(3, Placed()[0].ActionId, "still that portrait's key");
+
+            _layout.Revert();
+            Assert.AreSame(widgets, Placed(), "Classic keeps the original's places");
+        }
+
         [Test]
         public void TheExamineViewLeavesTheBarHintEmpty() {
             _layout.SetHint("something");

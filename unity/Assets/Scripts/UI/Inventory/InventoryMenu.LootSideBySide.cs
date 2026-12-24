@@ -311,6 +311,26 @@ namespace BakAgain.UI.Inventory {
             return all;
         }
 
+        /// <summary>
+        /// Enhanced moves the buttons and scales the grid, while the widgets carry the REQ's own places: focus
+        /// then warped the pointer onto bare frame. More Info stays behind on the hidden REQ stage.
+        /// </summary>
+        private System.Collections.Generic.IReadOnlyList<BakAgain.UI.InputCore.NavWidget> WhereEnhancedPutThem(
+            System.Collections.Generic.IReadOnlyList<BakAgain.UI.InputCore.NavWidget> widgets) {
+            if (!EnhancedApplied) {
+                return widgets;
+            }
+            var moved = new System.Collections.Generic.List<BakAgain.UI.InputCore.NavWidget>();
+            foreach (BakAgain.UI.InputCore.NavWidget w in widgets) {
+                if (w.ActionId != ButtonMoreInfo) {
+                    VisualElement element = w.Element;
+                    moved.Add(new(element, w.Label, () => _enhanced?.CanonicalRectOf(element) ?? Rect.zero,
+                        w.Primary, w.Secondary, w.ActionId));
+                }
+            }
+            return moved;
+        }
+
         /// <summary>A drop on the pack while the loot is live goes to that member: the portrait drop.</summary>
         private int LootPackPortraitUnder(Vector2 stageLocal) =>
             SideBySide && ShowingLootSide && _packHalf != null && _packHalf.layout.Contains(stageLocal) ? _lootMember : -1;
