@@ -195,6 +195,45 @@ namespace BakAgain.Tests.PlayMode.UI {
                     "a location's scene brings its own frame, at 70,60, and the parchment leaves it in sight");
             });
 
+        // GetDialogTypeData @0x4856c: an untyped narrator page is a full page in a location (the ship at
+        // Silden, TASK-1335), but over a shop's inventory, and for a speaker, it is not.
+        [UnityTest]
+        public IEnumerator AnUntypedPageInALocationIsAFullPage() =>
+            UniTask.ToCoroutine(async () => {
+                Assert.AreEqual(126f + 960f, await PageBottom(inLocation: true, actor: 0), "the full page's area, on parchment");
+                Assert.AreEqual(0f, await PageBottom(inLocation: false, actor: 0), "over the world it is a box");
+                Assert.AreEqual(0f, await PageBottom(inLocation: true, actor: 1), "a speaker keeps the picture");
+
+                var inventory = new GameObject("Inventory", typeof(UIDocument));
+                inventory.SetActive(false);
+                inventory.GetComponent<UIDocument>().sortingOrder = -1;
+                inventory.AddComponent<BakAgain.UI.Inventory.InventoryMenu>().enabled = false;
+                inventory.SetActive(true);
+                try {
+                    Assert.AreEqual(0f, await PageBottom(inLocation: true, actor: 0), "over a shop's inventory it is a box");
+                } finally {
+                    Object.DestroyImmediate(inventory);
+                }
+            });
+
+        // The page's bottom edge when it is drawn on the parchment, 0 when it is not.
+        private static async UniTask<float> PageBottom(bool inLocation, int actor) {
+            float bottom = 0f;
+            await WithDialogManager(async manager => {
+                manager.SceneSpeakerBackdrop = inLocation ? () => null : null;
+                await manager.DisplayEntry(new DialogEntry {
+                    Text = "\tLocklear shouted at the ship.",
+                    ActorNumber = actor,
+                    Flags = DialogEntryFlags.Legacy10 | DialogEntryFlags.SkipOpenWipe,
+                });
+                if (Root(manager).Q("BakDialogBackdrop") != null) {
+                    VisualElement panel = Root(manager).Q("BakDialogPanel");
+                    bottom = panel.style.top.value.value + panel.style.height.value.value;
+                }
+            });
+            return bottom;
+        }
+
         private static async UniTask<(bool, float)> OutlineAndParchmentAbove(bool inLocation) {
             (bool, float) drawn = default;
             await WithDialogManager(async manager => {

@@ -206,6 +206,15 @@ namespace BakAgain.UI {
             return true;
         }
 
+        /// <summary>
+        /// The style <paramref name="entry"/> is drawn in where it is shown: an untyped narrator page is
+        /// a full page in a location and the in-game box over an inventory, shops included
+        /// (GetDialogTypeData @0x4856c, dialogInScene and inventoryScreenMode).
+        /// </summary>
+        private DialogType EffectiveType(DialogEntry entry) =>
+            (DialogType)DialogTypeResolver.ResolveEffectiveStyleId(new DialogContext(
+                FindAnyObjectByType<Inventory.InventoryMenu>() != null, SceneSpeakerBackdrop != null, false), entry);
+
         private BakAgain.World.IWorldViewport _worldViewport;
 
         /// <summary>Sprite cache for the speaker portrait — distinct from the DDX loader above.</summary>
@@ -256,7 +265,8 @@ namespace BakAgain.UI {
         /// </remarks>
         private async UniTask AddFullScreenBackdropAsync(VisualElement stage, DialogEntry entry,
             Color[] palette) {
-            if (stage == null || !DialogBackdrop.DrawsFullScreenBackdrop(entry)) {
+            if (stage == null || entry == null
+                || !DialogBackdrop.DrawsFullScreenBackdrop(entry.Flags, EffectiveType(entry))) {
                 return;
             }
 
@@ -993,7 +1003,7 @@ namespace BakAgain.UI {
         /// </summary>
         private void KeepPageUnderWipe(DialogEntry entry) {
             if (_keptPanel == null || !ReferenceEquals(_keptPanel, _activePanel) || entry == null
-                || !DialogOpenWipe.ShouldPlay(entry.Flags, entry.ActorNumber) || !DialogOpenWipe.WipesWholeScreen(entry.DialogType)) {
+                || !DialogOpenWipe.ShouldPlay(entry.Flags, entry.ActorNumber) || !DialogOpenWipe.WipesWholeScreen(EffectiveType(entry))) {
                 return;
             }
             VisualElement stage = _activePanel.parent;
@@ -2164,7 +2174,7 @@ namespace BakAgain.UI {
             EnsureInitialized();
             // Same resolution chain a shown dialog goes through, so the box is indistinguishable
             // from the panel it stands in for.
-            int effectiveStyleId = DialogTypeResolver.ResolveEffectiveStyleId(DialogContext.None, entry);
+            int effectiveStyleId = (int)EffectiveType(entry);
             // The table comes from the resource system (DIALSTYL.DAT), not from a static array —
             // that is what lets a mod override reach it. See DialogResourceLoader.GetStyleTableAsync.
             DialogStyleTable styleTable = await _resources.GetStyleTableAsync();
@@ -2301,11 +2311,7 @@ namespace BakAgain.UI {
             UiSortTierCheck.WarnOnConflicts("showing a dialog");
 #endif
             try {
-                // DialogContext flags (in-game / full-screen overrides) are not
-                // currently wired through the manager — every callsite used
-                // DialogContext.None. If/when those globals get mirrored, hold
-                // them in a service the manager reads, not as a per-call arg.
-                int effectiveStyleId = DialogTypeResolver.ResolveEffectiveStyleId(DialogContext.None, entry);
+                int effectiveStyleId = (int)EffectiveType(entry);
                 // Style rows come from the DIALSTYL.DAT resource, so an override document placed
                 // in the mod directory moves/restyles this panel without a recompile.
                 DialogStyleTable styleTable = await _resources.GetStyleTableAsync();
@@ -2386,7 +2392,7 @@ namespace BakAgain.UI {
                     _worldAnchorScreen = null;
                     // A full-screen page loads the parchment, and that clears the anchor
                     // (ExecuteDialog @0x494bb, style 6): the page keeps its own place (TASK-1153).
-                    if (entry.ActorNumber == 0 && entry.DialogType != DialogType.PlainFullScreen) {
+                    if (entry.ActorNumber == 0 && EffectiveType(entry) != DialogType.PlainFullScreen) {
                         _logger.LogDebug("Dialog world anchor: canonical {Anchor}, area {L},{T} {W}x{H}",
                             anchor, area.Left, area.Top, area.Width, area.Height);
                         if (GameData.Resources.Dialog.DialogWorldAnchor.Place(area, anchor.x, anchor.y)
@@ -2548,7 +2554,7 @@ namespace BakAgain.UI {
                             // wipes its own panel rect, which is the `null` case below.
                             Rect? whole = null;
                             System.Collections.Generic.List<VisualElement> alsoReveal = null;
-                            if (DialogOpenWipe.WipesWholeScreen(entry.DialogType)
+                            if (DialogOpenWipe.WipesWholeScreen(EffectiveType(entry))
                                 && CanonicalStage.TryGetFrame(stage, out DesignFrame wipeFrame, out _)
                                 && wipeFrame.Width > 0 && wipeFrame.Height > 0) {
                                 whole = new Rect(0f, 0f, wipeFrame.Width, wipeFrame.Height);

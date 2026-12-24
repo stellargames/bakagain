@@ -371,7 +371,9 @@ namespace BakAgain.World.Scenes {
                 return;
             }
 
-            var style = GdsSceneInteraction.ExamineStyleFor((int)entry.DialogType, entry.Branches?.Count ?? 0);
+            // An untyped narrator page is a full page here (GetDialogTypeData @0x4856c, dialogInScene).
+            int type = DialogTypeResolver.ResolveEffectiveStyleId(new DialogContext(false, true, false), entry);
+            var style = GdsSceneInteraction.ExamineStyleFor(type, entry.Branches?.Count ?? 0);
             if (style == GdsSceneInteraction.ExamineStyle.DialogWindow) {
                 await _dialogs.ShowEntry(play);
                 return;
