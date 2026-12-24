@@ -39,6 +39,14 @@ files skip when it is not present.
 Mods are zips installed into the game's `mods` folder, or from the Mods screen. See
 [`unity/docs/modding/`](unity/docs/modding/README.md) for making, packing and installing one.
 
+To see what a mod can do, look at [HD Art](https://forum.bakagain.org/viewtopic.php?t=56). It repaints
+the towns, temples, inns and taverns, with the people in them, and makes the water and the fires move.
+The pictures were made with an AI image generator from the original art.
+
+![LaMut, in the original and with the HD Art mod](https://bakagain.org/shots/compare/hd-art-lamut.webp)
+
+![Tom's Tavern, in the original and with the HD Art mod](https://bakagain.org/shots/compare/hd-art-toms-tavern.webp)
+
 ## Thanks
 
 - **xavieran**, for [BaKGL](https://github.com/xavieran/BaKGL), an open-source reimplementation
