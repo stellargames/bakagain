@@ -108,9 +108,29 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
                 Assert.That(_menu.DisplayedContainer, Is.SameAs(_session.GetActorInventory(member)), $"{step} to {member}");
             }
 
+            var drag = typeof(InventoryMenu).GetField("_dragSlot", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            drag.SetValue(_menu, 0);
+            _menu.OnPadStep(1);
+            Assert.That(_menu.DisplayedContainer, Is.SameAs(_session.GetActorInventory(1)), "not with an item in hand");
+            drag.SetValue(_menu, -1);
+
             _menu.InCombat = true;
             _menu.OnPadStep(1);
             Assert.That(_menu.DisplayedContainer, Is.SameAs(_session.GetActorInventory(1)));
+        }
+
+        // The drop uses the dragged item's place in the pack that is shown: another pack, another item.
+        [Test]
+        public void NoSwitchWhileAnItemIsDragged() {
+            _menu.SetMember(0);
+            var drag = typeof(InventoryMenu).GetField("_dragSlot", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            drag.SetValue(_menu, 2);
+            _menu.PrimaryAction(PortraitSlot2Action);
+            Assert.That(_menu.DisplayedContainer, Is.SameAs(_session.GetActorInventory(0)));
+
+            drag.SetValue(_menu, -1);
+            _menu.PrimaryAction(PortraitSlot2Action);
+            Assert.That(_menu.DisplayedContainer, Is.SameAs(_session.GetActorInventory(1)), "dropped: free again");
         }
 
         [Test]

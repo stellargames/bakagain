@@ -103,6 +103,22 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
             Send<PointerUpEvent>(EventType.MouseUp, clickCount);
         }
 
+        /// <summary>Examining an item paints a new panel, which lay over the inner half of the straps.</summary>
+        [Test]
+        public void ARepaintedPanelStaysUnderTheFramesStraps() {
+            Set("_stage", _layout.Sheet);
+            VisualElement box = _root.Q(className: "enhanced-inv__frame");
+            box.style.width = 1000;
+            box.style.height = 600;
+            for (int paint = 0; paint < 2; paint++) {
+                Call("DrawPanelBackground", true);
+                _root.panel.GetType().GetMethod("ValidateLayout", BindingFlags.Public | Any)?.Invoke(_root.panel, null);
+                VisualElement strap = _root.Q(className: "enhanced-strap");
+                Assert.IsNotNull(strap, $"straps, paint {paint}");
+                Assert.AreEqual(_layout.Sheet.IndexOf(_layout.Sheet.Q("panel_bg")) + 1, _layout.Sheet.IndexOf(strap.parent), $"paint {paint}");
+            }
+        }
+
         [Test]
         public void ThePurse_ShowsGoldAndSilver_AndLeavesTheOriginalElementClean() {
             VisualElement purse = _root.Q("hotspot_34");

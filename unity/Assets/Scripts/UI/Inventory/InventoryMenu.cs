@@ -932,7 +932,6 @@ namespace BakAgain.UI.Inventory {
                 _enhanced.SetMoney(_gameSession.PartyGold);
                 _enhanced.RefreshNames();
                 _enhanced.RefreshRings();
-                _enhanced.RefreshFrame();
             } else {
                 _money.Render(_stage, _gameSession.PartyGold, Layout);
             }
@@ -1110,6 +1109,9 @@ namespace BakAgain.UI.Inventory {
                 // unit it was authored in. See MemberEquip.PaperdollDropZone.
                 _paperdollFill = AddPanelBox(layout.PaperdollBox);
                 AddPanelBox(layout.GeneralItemsBox);
+            }
+            if (EnhancedApplied) {
+                _enhanced.RefreshFrame(); // the frame's straps go over the new panels
             }
         }
 
@@ -3518,6 +3520,10 @@ namespace BakAgain.UI.Inventory {
             // The picker owns input until it answers. Faithful, its stage scrim already covers the
             // chrome; the Enhanced chrome sits outside the stage, so the guard is stated here.
             if (_pickerOpen || _lockAttemptInFlight || InputHeldByAFlight) {
+                return;
+            }
+            // The drop goes by the dragged item's place in the pack that is shown, so that pack stays.
+            if (_dragSlot >= 0 && actionId is (>= PortraitSlot1 and <= PortraitSlot1 + 2) or WindowContainerImage) {
                 return;
             }
             // While an item is examined any button only ends the examine: the original waits in
