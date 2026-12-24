@@ -32,7 +32,7 @@ namespace BakAgain.Book {
         // The page grows this much per page-width of lift: a little perspective.
         private const float Lift = 0.35f;
         // The shade of a face seen edge-on; flat faces are unshaded so the turn starts and ends seamlessly.
-        private const float EdgeOnShade = 0.3f;
+        private const float EdgeOnShade = 0.6f;
         // The shadow the lifted sheet casts on the page beneath: its width (share of the page) and darkness at mid-turn.
         private const float ShadowWidth = 0.15f;
         private const float ShadowOpacity = 0.6f;
@@ -462,7 +462,7 @@ namespace BakAgain.Book {
                 float centre = _stage.center.y + _facingDrop * over;
                 float bottom = centre - _stage.height / 2 * grow;
                 float top = centre + _stage.height / 2 * grow;
-                float shade = Mathf.Lerp(EdgeOnShade, 1, Mathf.Abs(Mathf.Cos(angle)));
+                float shade = SheetShade(angle, s, _creaseRect.width);
                 float frontU = (spineX + dir * s) / Screen.width;
                 float facingLocal = _spineLeft ? 1 - s / width : s / width;
                 float backU = _facingUv.x + facingLocal * _facingUv.width;
@@ -484,12 +484,18 @@ namespace BakAgain.Book {
             _shadow.Columns.Clear();
             if (reach > 0 && reach < width) {
                 float far = Mathf.Min(reach + shadowWidth, width);
-                float opacity = ShadowOpacity * Mathf.Sin(Mathf.PI * t);
+                // Gone by the time the sheet stands over the crease, which is dark already.
+                float opacity = ShadowOpacity * Mathf.Sin(Mathf.PI * t) * Mathf.Clamp01(reach / Mathf.Max(_creaseRect.width, 1));
                 _shadow.Columns.Add((spineX + dir * reach, _stage.yMin, _stage.yMax, 0, opacity, true));
                 _shadow.Columns.Add((spineX + dir * far, _stage.yMin, _stage.yMax, 0, 0, true));
             }
             _shadow.SetVerticesDirty();
         }
+
+        // The binding's crease already shades the gutter: the sheet's own shade comes in over one crease
+        // width out from the spine. Both together drew a dark band down the middle of the book.
+        internal static float SheetShade(float angle, float s, float creaseWidth) =>
+            Mathf.Lerp(1, Mathf.Lerp(EdgeOnShade, 1, Mathf.Abs(Mathf.Cos(angle))), creaseWidth > 0 ? s / creaseWidth : 1);
 
         // A point's turn about the spine, s along the page from it: the outer edge leads.
         private static float Angle(float turn, float lead, float s, float width) =>

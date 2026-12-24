@@ -72,6 +72,14 @@ namespace BakAgain.Tests.PlayMode.UI {
             return image;
         }
 
+        [Test]
+        public void AStandingSheet_IsNotShadedInTheGutter_TheCreaseDoesThat() {
+            const float edgeOn = Mathf.PI / 2;
+            Assert.AreEqual(1f, BookPageCurl.SheetShade(edgeOn, 0, 100), 1e-4f);
+            Assert.Less(BookPageCurl.SheetShade(edgeOn, 100, 100), 0.7f);
+            Assert.AreEqual(1f, BookPageCurl.SheetShade(Mathf.PI, 100, 100), 1e-4f, "a sheet lying flat has no shade");
+        }
+
         [UnityTest]
         public IEnumerator APageInABook_TurnsOverAndTheSheetGoes() => UniTask.ToCoroutine(async () => {
             RawImage page = BookPage();
