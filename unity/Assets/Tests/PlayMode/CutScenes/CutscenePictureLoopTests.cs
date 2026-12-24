@@ -129,6 +129,57 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
             CollectionAssert.AreEqual(expected, Pixels(_state.CurrentDirectBuffer));
         }
 
+        // A tavern's HD fireplace in front of the wall with the torch, mirrored in one of them.
+        [Test]
+        public void AModPictureDrawnOverTheLoopStaysOnTop([Values] bool mirrored, [Values] bool originalOnTop) {
+            Texture2D over = Texture(12, Size, (x, y) => x == 0 ? new Color32(0, 0, 0, 0) : new Color32((byte)(x * 20), 9, (byte)(y * 4), 255));
+            try {
+                _state.Resources.Add($"{SlotFile}#8", new IndexedTexture(over, new Vector2(12f / Size, 1f)));
+                RegisterIndexed(1, 10, Size);
+                Draw();
+                if (mirrored) {
+                    new DrawImageFlippedHorizontally { ImageSlot = Slot, ImageNumber = 8, X = 0, Y = 0 }.ToAction()(_state);
+                } else {
+                    Draw(8);
+                }
+                if (originalOnTop) {
+                    Draw(1);
+                }
+                Color32[] before = Pixels(_state.CurrentDirectBuffer);
+                Assert.That(before.Count(c => c.Equals(Red)), Is.InRange(48, 52), "it covers a quarter of the box, all but its see-through edge");
+
+                Assert.IsTrue(_state.AdvanceLoops(0.1));
+
+                Color32[] expected = before.Select(c => c.Equals(Red) ? Green : c.Equals(Yellow) ? Blue : c).ToArray();
+                CollectionAssert.AreEqual(expected, Pixels(_state.CurrentDirectBuffer));
+            } finally {
+                Object.DestroyImmediate(over);
+            }
+        }
+
+        // The Dusty Dwarf shows the Rainbow Parrot's room mirrored.
+        [Test]
+        public void AMirroredPictureMovesMirrored() {
+            Texture2D sheet = Texture(Box.width * 2, Box.height, (x, y) => x < Box.width ? y < 4 ? Red : Yellow : x < Box.width + 4 ? Green : Blue);
+            try {
+                var image = new IndexedTexture(_picture, Vector2.one);
+                image.SetLoops(sheet, new[] { new PictureLoop { X = Box.x, Y = Box.y, Width = Box.width, Height = Box.height, Frames = 2, Fps = 10 } });
+                _state.Resources.Add($"{SlotFile}#9", image);
+                new DrawImageFlippedHorizontally { ImageSlot = Slot, ImageNumber = 9, X = 0, Y = 0 }.ToAction()(_state);
+                Color32[] still = Pixels(_state.CurrentDirectBuffer);
+
+                Assert.IsTrue(_state.AdvanceLoops(0.1));
+
+                Color32[] after = Pixels(_state.CurrentDirectBuffer);
+                for (int i = 0; i < after.Length; i++) {
+                    var at = new Vector2Int(Size - 1 - i % Size, Size - 1 - i / Size);
+                    Assert.AreEqual(Box.Contains(at) ? at.x < Box.x + 4 ? Green : Blue : still[i], after[i], $"pixel {i % Size}, {Size - 1 - i / Size}");
+                }
+            } finally {
+                Object.DestroyImmediate(sheet);
+            }
+        }
+
         [Test]
         public void TheClipAreaCutsTheLoopToo() {
             _state.ClipArea = new Rect(0, 0, Canonical.Width / 4f - 1, Canonical.Height - 1);   // half the box

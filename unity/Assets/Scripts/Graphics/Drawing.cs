@@ -182,13 +182,16 @@ namespace BakAgain.Graphics {
                 GL.PopMatrix();
                 RenderTexture.active = null;
             }
+            cutsceneState.CoverPictureLoops(image.IsIndexed ? image.IndexTexture : image.GetRenderTexture(), sourceRect, destinationRect,
+                image.IsIndexed ? cutsceneState.CutOutMaterial : cutsceneState.PassThroughMaterial);
             StartLoops(image, x, y, orientation, resize, cutsceneState);
         }
 
         /// <summary>Starts the loops of a mod picture just drawn at (<paramref name="x"/>, <paramref name="y"/>).</summary>
         private static void StartLoops(IndexedTexture image, int x, int y, Orientation orientation, Vector2 resize, CutsceneState state) {
-            if (orientation != Orientation.Normal) {
-                return;   // no mirrored location picture exists; it stays still
+            bool mirrored = orientation == Orientation.FlippedHorizontally;   // two taverns show the room of the others that way
+            if (!mirrored && orientation != Orientation.Normal) {
+                return;   // no location picture stands on its head; it stays still
             }
             Vector2 scale = state.ScaleFromOriginal;
             // The size GetRectsModded draws the picture at, per pixel of it.
@@ -203,7 +206,7 @@ namespace BakAgain.Graphics {
                 for (int f = 0; f < places.Length; f++) {
                     Vector2Int place = loop.PlaceOf(f), frame = loop.SheetPlaceOf(f, image.LoopSheet.width);
                     (Rect part, Rect target) = DrawingUtils.CalculateRects(
-                        x * scale.x + place.x * pixel.x, y * scale.y + place.y * pixel.y, loop.Width * pixel.x, loop.Height * pixel.y,
+                        x * scale.x + (mirrored ? image.Width - place.x - loop.Width : place.x) * pixel.x, y * scale.y + place.y * pixel.y, loop.Width * pixel.x, loop.Height * pixel.y,
                         state.ClipArea.Scale(scale), orientation);
                     // The screen pixels whose middle is inside, never one on the very edge: that reads from the next frame on the sheet.
                     Rect whole = Rect.MinMaxRect(
@@ -229,13 +232,13 @@ namespace BakAgain.Graphics {
             }
         }
 
-        internal static void DrawLoopFrame(Texture2D sheet, Rect source, Rect target, CutsceneState state) {
+        internal static void DrawToDirectBuffer(Texture sheet, Rect source, Rect target, Material material, CutsceneState state) {
             RenderTexture buffer = state.CurrentDirectBuffer;
             RenderTexture.active = buffer;
             GL.PushMatrix();
             GL.LoadPixelMatrix(0, buffer.width, buffer.height, 0);
             try {
-                Graphics.DrawTexture(target, sheet, source, 0, 0, 0, 0, state.LoopMaterial);
+                Graphics.DrawTexture(target, sheet, source, 0, 0, 0, 0, material);
             } finally {
                 GL.PopMatrix();
                 RenderTexture.active = null;

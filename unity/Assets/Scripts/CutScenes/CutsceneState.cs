@@ -246,6 +246,14 @@ namespace BakAgain.CutScenes {
             public PictureLoop Loop;
             public int Index;
             public int Shown;   // -1: at rest, the picture as it is
+            public readonly List<Cover> Covers = new();
+        }
+
+        /// <summary>What was drawn over a loop, and how.</summary>
+        private struct Cover {
+            public Texture Texture;
+            public Rect Source, Target;
+            public Material Material;
         }
 
         private readonly List<RunningLoop> _pictureLoops = new();
@@ -261,9 +269,33 @@ namespace BakAgain.CutScenes {
                 Sheet = image.LoopSheet, Picture = image.DirectTexture, Loop = loop, Places = places, Index = index, Shown = loop.Pause > 0f ? -1 : 0,
             });
 
+        /// <summary>A picture was drawn over the loops already running: every later frame of theirs goes under it.</summary>
+        // shortcut: only whole pictures; a skewed or rotated one or a filled area over a loop is not drawn again.
+        internal void CoverPictureLoops(Texture texture, Rect source, Rect target, Material material) {
+            foreach (RunningLoop loop in _pictureLoops) {
+                if (Array.Exists(loop.Places, place => place.Target.Overlaps(target))) {
+                    loop.Covers.Add(new Cover { Texture = texture, Source = source, Target = target, Material = material });
+                }
+            }
+        }
+
+        private void DrawUnderCovers(RunningLoop loop, Texture2D texture, Rect source, Rect target) {
+            Drawing.DrawToDirectBuffer(texture, source, target, LoopMaterial, this);
+            foreach (Cover cover in loop.Covers) {
+                Rect whole = cover.Target, part = Rect.MinMaxRect(
+                    Mathf.Max(whole.xMin, target.xMin), Mathf.Max(whole.yMin, target.yMin), Mathf.Min(whole.xMax, target.xMax), Mathf.Min(whole.yMax, target.yMax));
+                if (part.width <= 0 || part.height <= 0 || !cover.Texture) {
+                    continue;
+                }
+                // Targets count from the top, sources from the bottom; a mirrored source has a negative size.
+                var from = new Rect(
+                    cover.Source.x + (part.xMin - whole.xMin) / whole.width * cover.Source.width, cover.Source.y + (whole.yMax - part.yMax) / whole.height * cover.Source.height,
+                    part.width / whole.width * cover.Source.width, part.height / whole.height * cover.Source.height);
+                Drawing.DrawToDirectBuffer(cover.Texture, from, part, cover.Material, this);
+            }
+        }
+
         /// <summary>Draws the frame of every loop that is due into the picture. True if any changed: present again.</summary>
-        // shortcut: the frame goes wherever the picture is still solid, so another MOD picture drawn over the loop is
-        // drawn over in turn (an original one is not). Replay the draws if a mod ever needs that.
         public bool AdvanceLoops(double seconds) {
             bool changed = false;
             foreach (RunningLoop loop in _pictureLoops) {
@@ -272,10 +304,10 @@ namespace BakAgain.CutScenes {
                     continue;
                 }
                 if (loop.Shown >= 0 && (loop.Loop.Travels || frame < 0)) {
-                    Drawing.DrawLoopFrame(loop.Picture, loop.Places[loop.Shown].Picture, loop.Places[loop.Shown].Target, this);
+                    DrawUnderCovers(loop, loop.Picture, loop.Places[loop.Shown].Picture, loop.Places[loop.Shown].Target);
                 }
                 if (frame >= 0) {
-                    Drawing.DrawLoopFrame(loop.Sheet, loop.Places[frame].Sheet, loop.Places[frame].Target, this);
+                    DrawUnderCovers(loop, loop.Sheet, loop.Places[frame].Sheet, loop.Places[frame].Target);
                 }
                 loop.Shown = frame;
                 changed = true;
