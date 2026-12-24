@@ -9,7 +9,7 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
     /// <remarks>
     /// <b>The area's Width and Height are EXTENTS here</b>, unlike the clip area's, whose fields are
     /// maximum coordinates. Confirmed against the original: TTM 0xa114 and 0xa104 both call
-    /// <c>draw_rect_filled(x, y, w, h)</c>, which derives its far edge as <c>x + w - 1</c>. That
+    /// <c>draw_box_or_border(x, y, w, h)</c>, which derives its far edge as <c>x + w - 1</c>. That
     /// inclusive edge is the same span as the exclusive one a Unity Rect carries, so the port keeps
     /// extents and does not subtract.
     ///

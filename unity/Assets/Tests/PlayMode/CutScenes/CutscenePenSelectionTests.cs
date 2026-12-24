@@ -18,8 +18,9 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
     /// with</b> — which reads backwards and is exactly how both consumers came to be swapped.
     ///
     /// <para><c>0xa104</c> (FillArea) sets <c>fillEnabled = 1</c> before
-    /// <c>draw_rect_filled</c> and <c>0xa114</c> (DrawBorder) clears it, and the routine picks its
-    /// pen from that flag — fill colour for the interior, outline colour for the edge.</para>
+    /// <c>draw_box_or_border</c> and <c>0xa114</c> (DrawBorder) clears it, and the routine picks its
+    /// pens from that flag: a filled box gets its interior in the fill colour AND, when the two pens
+    /// differ, its edge in the outline colour; a border gets the edge only (draw_box_or_border @0x19207).</para>
     ///
     /// <para><b>This was a live defect.</b> 131 of the 248 shipped <c>SetColors</c> are
     /// <c>(6, 0)</c>, and every one of the 131 <c>FillArea</c> commands that runs under a differing
@@ -96,6 +97,22 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
             RenderTexture buffer = _state.CurrentIndexedBuffer;
             Assert.AreEqual(FillPen, PenAt(buffer, buffer.width / 2, buffer.height / 2),
                 "the interior takes pen_background_color, which is SetColors' second word");
+        }
+
+        [Test]
+        public void AFillAlsoDrawsItsOutlineInTheFirstPen() {
+            // The dark red line round every tavern picture; it came out black (TASK-1337).
+            SetPens(OutlinePen, FillPen);
+            new FillArea { X = 0, Y = 0, Width = Canonical.Width, Height = Canonical.Height }
+                .ToAction()(_state);
+
+            RenderTexture buffer = _state.CurrentIndexedBuffer;
+            int right = buffer.width - 1, bottom = buffer.height - 1;
+            Assert.AreEqual(OutlinePen, PenAt(buffer, 0, buffer.height / 2), "left");
+            Assert.AreEqual(OutlinePen, PenAt(buffer, right, buffer.height / 2), "right");
+            Assert.AreEqual(OutlinePen, PenAt(buffer, buffer.width / 2, 0), "one end");
+            Assert.AreEqual(OutlinePen, PenAt(buffer, buffer.width / 2, bottom), "the other end");
+            Assert.AreEqual(FillPen, PenAt(buffer, buffer.width / 2, buffer.height / 2), "the inside");
         }
 
         [Test]
