@@ -405,6 +405,13 @@ namespace BakAgain.UI.InputCore {
                     _commands.Skip();
                     return true;
                 }
+                if (top is NavigableLayer { PadStep: { } padStep }) {
+                    int step = PadPressed(_keys.NextFocus) ? 1 : PadPressed(_keys.PreviousFocus) ? -1 : 0;
+                    if (step != 0) {
+                        padStep(step);
+                        return true;
+                    }
+                }
                 return false;
             }
             // Actions, so the Controls page can move them; read from the pad only (a key on one is a hotkey already).

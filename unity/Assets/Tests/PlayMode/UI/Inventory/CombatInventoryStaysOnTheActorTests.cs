@@ -86,6 +86,33 @@ namespace BakAgain.Tests.PlayMode.UI.Inventory {
             Assert.That(_menu.DisplayedContainer, Is.SameAs(_session.GetActorInventory(1)));
         }
 
+        // Forum p213: a pad's LB and RB go round the party, and like a portrait not in a fight.
+        [Test]
+        public void APadsStepGoesRoundTheParty_ButNotInAFight() {
+            // The step starts from the shown pack's owner, so this one needs real actors and owned packs.
+            _session.Initialize(
+                new BakAgain.Tests.Editor.Core.Fixtures.SaveGameBuilder()
+                    .WithBackingBody().WithPartyActors()
+                    .WithParty(new[] { "A", "B", "C" }, new byte[] { 0, 1, 2 }).Build(),
+                GameSessionSource.NewGame);
+            for (var slot = 0; slot < 3; slot++) {
+                _session.SetActorInventoryForTest(slot, new RuntimeContainer {
+                    Capacity = 4,
+                    ContainerType = SaveGameContainerType.Inventory,
+                    OwnerActorNumber = _session.PartyActors[slot].ActorNumber,
+                });
+            }
+            _menu.SetMember(0);
+            foreach ((int step, int member) in new[] { (1, 1), (1, 2), (1, 0), (-1, 2), (-1, 1) }) {
+                _menu.OnPadStep(step);
+                Assert.That(_menu.DisplayedContainer, Is.SameAs(_session.GetActorInventory(member)), $"{step} to {member}");
+            }
+
+            _menu.InCombat = true;
+            _menu.OnPadStep(1);
+            Assert.That(_menu.DisplayedContainer, Is.SameAs(_session.GetActorInventory(1)));
+        }
+
         [Test]
         public void TheGateIsCombat_NotWhetherTheScreenWasOpenedFromOne() {
             // InCombat is cleared when the screen resets, so a pack opened in a fight and re-opened

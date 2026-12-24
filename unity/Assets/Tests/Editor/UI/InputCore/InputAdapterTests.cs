@@ -450,6 +450,36 @@ namespace BakAgain.Tests.Editor.UI.InputCore {
             }
         }
 
+        // Where the screen turns pages (the inventory's members) LB/RB do that, and Tab still walks the widgets.
+        [Test]
+        public void APadsShoulders_StepAScreenThatTurnsPages_TabDoesNot() {
+            Gamepad pad = InputSystem.AddDevice<Gamepad>();
+            Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
+            var steps = new List<int>();
+            var spy = new SpyCommands {
+                TopLayer = new NavigableLayer("menu", CaptureMode.Passive, new List<NavWidget>(), null, null) { PadStep = steps.Add },
+            };
+            InputAdapter adapter = StartedAdapter(spy);
+            try {
+                foreach (UnityEngine.InputSystem.Controls.ButtonControl button in new[] { pad.rightShoulder, pad.leftShoulder }) {
+                    Press(button);
+                    adapter.Tick();
+                    Release(button);
+                    adapter.Tick();
+                }
+                CollectionAssert.AreEqual(new[] { 1, -1 }, steps);
+                CollectionAssert.IsEmpty(spy.Calls);
+
+                Press(keyboard.tabKey);
+                adapter.Tick();
+                Release(keyboard.tabKey);
+                CollectionAssert.AreEqual(new[] { "Move:Next" }, spy.Calls);
+                Assert.AreEqual(2, steps.Count);
+            } finally {
+                adapter.Dispose();
+            }
+        }
+
         // X is the right click in a menu (examine), and in travel only the camp button.
         [Test]
         public void APadsX_IsTheSecondaryInMenus_NotInTravel() {

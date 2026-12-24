@@ -145,6 +145,7 @@ namespace BakAgain.UI.InputCore {
                     onUnmatchedScancode: sc => _actionHandler is IUnmatchedScancodeHandler h && h.OnUnmatchedScancode(sc)) {
                     HoldsKeys = () => HoldsKeys?.Invoke() == true,
                     WantsPadCursor = GetComponent<IWantsPadCursor>() != null,
+                    PadStep = _actionHandler is IPadStepHandler steps ? steps.OnPadStep : null,
                 };
             }
             _stack?.Push(_layer);

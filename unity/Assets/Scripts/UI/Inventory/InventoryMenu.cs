@@ -52,7 +52,7 @@ namespace BakAgain.UI.Inventory {
     /// build, the grid is (re)rendered on the loader's <see cref="UserInterfaceLoader.Built"/>
     /// event.</para>
     /// </summary>
-    public partial class InventoryMenu : BakAgain.UI.Navigation.ScreenBase, IActionHandler {
+    public partial class InventoryMenu : BakAgain.UI.Navigation.ScreenBase, IActionHandler, BakAgain.UI.InputCore.IPadStepHandler {
         // REQ_INV action ids: portraits = party slots 1-3, Use, Exit, gold/funds.
         private const int ButtonExit = 1;
         private const int PortraitSlot1 = 2;
@@ -3765,6 +3765,21 @@ namespace BakAgain.UI.Inventory {
         /// <c>picklock_tryItemOnLock</c>, which reads that member's LockPicking and trains
         /// that member. See <see cref="PickerLockPicking"/>.</para>
         /// </remarks>
+        /// <summary>LB/RB: the previous or next member, round the party, as a click on that portrait.</summary>
+        public void OnPadStep(int step) {
+            if (_inspectOpen) {
+                PrimaryAction(ButtonExit); // ends the examine; a portrait would open the sheet
+                return;
+            }
+            int count = _gameSession.ActivePartyIndices?.Length ?? 0;
+            if (InCombat || count == 0) {
+                return;
+            }
+            int current = SideBySide ? _lootMember : ActivePortraitSlot();
+            int next = current < 0 ? (step > 0 ? 0 : count - 1) : (current + step + count) % count;
+            PrimaryAction(PortraitSlot1 + next);
+        }
+
         private void SelectMember(int portraitSlot) {
             // Shift: the character sheet, in either arm and in a fight too (inventoryScreen_run @0x546f3).
             if (BakAgain.UI.InputCore.InputDriver.ShiftHeld) {

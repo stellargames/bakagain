@@ -65,6 +65,10 @@ namespace BakAgain.UI.InputCore {
         public bool WantsFocus => true;
         public bool WantsPadCursor { get; set; }
 
+        /// <summary>A pad's Previous (-1) and Next (+1) buttons, where they turn a page rather than walk the
+        /// widgets (<see cref="IPadStepHandler"/>); null elsewhere.</summary>
+        public Action<int> PadStep { get; set; }
+
         /// <summary>
         /// True while the screen runs what the original does as a blocking loop (the inventory's drop
         /// flight). Keys pressed then are kept, as the BIOS keyboard buffer keeps them, and act once
