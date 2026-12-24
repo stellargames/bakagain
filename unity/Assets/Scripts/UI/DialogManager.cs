@@ -264,9 +264,9 @@ namespace BakAgain.UI {
         /// did before rather than not at all.</para>
         /// </remarks>
         private async UniTask AddFullScreenBackdropAsync(VisualElement stage, DialogEntry entry,
-            Color[] palette) {
+            Color[] palette, bool onParchment) {
             if (stage == null || entry == null
-                || !DialogBackdrop.DrawsFullScreenBackdrop(entry.Flags, EffectiveType(entry))) {
+                || !(onParchment || DialogBackdrop.DrawsFullScreenBackdrop(entry.Flags, EffectiveType(entry)))) {
                 return;
             }
 
@@ -1216,6 +1216,8 @@ namespace BakAgain.UI {
             int lastPick = NoDialogResult;
             // bAllowFallback (ExecuteDialog @0x494bb): cleared by the first topic menu that opens .
             bool allowFallback = true;
+            // Dialog.scr is loaded: every later page without a face stands on it (ExecuteDialog @0x494bb).
+            bool parchment = false;
             while (entry != null) {
                 bool isMenu = (entry.Flags & DialogEntryFlags.ChoiceMenu) != 0;
 
@@ -1259,8 +1261,16 @@ namespace BakAgain.UI {
                 int picked = -1;
                 if (isMenu || isConfirm || !string.IsNullOrEmpty(entry.Text)
                     || (entry.ActorNumber & 0xFF) != 0) {
-                    picked = await ShowEntryCore(entry, play, waitForInput: true,
-                        renderChoices: isConfirm, cancellationToken);
+                    // From then on an untyped narrator page is a full page, over the world too (@0x49555).
+                    DialogEntry page = parchment && entry.DialogType == DialogType.Normal && entry.ActorNumber == 0
+                        ? entry.WithType(DialogType.PlainFullScreen) : entry;
+                    picked = await ShowEntryCore(page, play, waitForInput: true,
+                        renderChoices: isConfirm, cancellationToken, onParchment: parchment);
+                    // A location's speaker page does not load it (@0x4992b); a timed page drops it (flag 0x40).
+                    parchment = (entry.Flags & DialogEntryFlags.AutoAdvanceTimer) == 0
+                        && (parchment || (DialogBackdrop.RedrawsWorldViewport(page.Flags)
+                            ? SceneSpeakerBackdrop == null
+                            : EffectiveType(page) == DialogType.PlainFullScreen));
                     if (cancellationToken.IsCancellationRequested) {
                         return NoDialogResult;
                     }
@@ -2265,7 +2275,8 @@ namespace BakAgain.UI {
         // → narrative dismiss-on-click and resolve with -1.
         private async UniTask<int> ShowEntryCore(
             DialogEntry entry, DialogPlay play, bool waitForInput, bool renderChoices,
-            CancellationToken cancellationToken, System.Action<VisualElement, LayoutHint> decorate = null) {
+            CancellationToken cancellationToken, System.Action<VisualElement, LayoutHint> decorate = null,
+            bool onParchment = false) {
             // Leaving Play with a dialog up destroys the overlay; a chain still running ends here, quietly.
             if (this == null) throw new System.OperationCanceledException(cancellationToken);
             // Tear down any previous panel before showing the new one — the
@@ -2418,7 +2429,7 @@ namespace BakAgain.UI {
                 // pages never shows the screen beneath between two of them.
                 VisualElement previousBackdrop = _backdrop;
                 _backdrop = _pageBackdrop = null;
-                await AddFullScreenBackdropAsync(stage, entry, palette);
+                await AddFullScreenBackdropAsync(stage, entry, palette, onParchment);
                 previousBackdrop?.RemoveFromHierarchy();
                 TurnCameraForBackdrop(entry);
                 ShowSpeakerFace(stage, entry);

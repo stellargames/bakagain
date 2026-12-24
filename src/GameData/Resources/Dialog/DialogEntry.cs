@@ -56,4 +56,12 @@ public class DialogEntry {
 
         return copy;
     }
+
+    /// <summary>The same entry drawn in another style; shallow, as <see cref="WithText"/>.</summary>
+    public DialogEntry WithType(DialogType type) {
+        var copy = (DialogEntry)MemberwiseClone();
+        copy.DialogType = type;
+
+        return copy;
+    }
 }

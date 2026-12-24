@@ -101,7 +101,48 @@ namespace BakAgain.Tests.PlayMode.UI {
             Assert.AreEqual(0, answered, "a chain with no pick and no SetReturnValue answers 0");
         }
 
-        private IEnumerator Show(GameSession session, System.Action<int> report, Dialog dialog = null) {
+        // Ockie's door (1900054): its second page has no type and is still a full page. ExecuteDialog @0x494bb
+        // keeps the parchment for the whole talk once a page loaded it, until a timed page is over (TASK-1336).
+        [UnityTest]
+        [RequiresShippedGameData]
+        public IEnumerator PagesAfterAFullPageStayOnTheParchment() {
+            DialogEntry Page(int offset, string text, DialogType type, DialogEntryFlags flags, int next) {
+                DialogEntry page = Entry(offset, text, new DefaultBranch { TargetOffset = next });
+                page.DialogType = type;
+                page.Flags |= flags;
+                return page;
+            }
+            var dialog = new Dialog("dial_z19");
+            dialog.Entries.Add(Page(100, "Alpha", DialogType.Normal, 0, 200));
+            dialog.Entries.Add(Page(200, "Bravo", DialogType.PlainFullScreen, 0, 300));
+            dialog.Entries.Add(Page(300, "Charlie", DialogType.Normal, 0, 400));
+            dialog.Entries.Add(Page(400, "Delta", DialogType.PlainWithoutBox, 0, 500));
+            dialog.Entries.Add(Page(500, "Echo", DialogType.Normal, DialogEntryFlags.AutoAdvanceTimer, 600));
+            dialog.Entries.Add(Page(600, "Foxtrot", DialogType.Normal, 0, 0));
+            dialog.Entries[0].Id = RouterId;
+            Stamp(dialog, "ddx:dial_z19");
+
+            var seen = new SortedDictionary<string, string>();
+            yield return Show(new GameSession(), _ => { }, dialog, () => {
+                VisualElement root = _go.GetComponent<UIDocument>().rootVisualElement;
+                root?.Query<Label>().ForEach(label => {
+                    foreach (DialogEntry page in dialog.Entries) {
+                        // As it comes up: the old page still lies under the next one's wipe.
+                        if (label.text.Contains(page.Text) && !seen.ContainsKey(page.Text)) {
+                            seen[page.Text] = (root.Q("BakDialogBackdrop") != null ? "parchment " : "bare ")
+                                + (root.Q("BakDialogVines") != null ? "vines" : "plain");
+                        }
+                    }
+                });
+            });
+
+            Assert.AreEqual("Alpha=bare plain, Bravo=parchment vines, Charlie=parchment vines, Delta=parchment plain, "
+                + "Echo=parchment vines, Foxtrot=bare plain", string.Join(", ", System.Linq.Enumerable.Select(seen, p => p.Key + "=" + p.Value)));
+            Assert.AreEqual(DialogType.Normal, dialog.Entries[2].DialogType, "the loader's cached entry is not written to");
+        }
+
+        private IEnumerator Show(GameSession session, System.Action<int> report, Dialog dialog = null,
+            System.Action eachFrame = null) {
             _go = new GameObject("DialogRouterUnderTest");
             var document = _go.AddComponent<UIDocument>();
             _panelSettings = BakAgain.Tests.TestSupport.TestPanelSettings.Create();
@@ -123,6 +164,7 @@ namespace BakAgain.Tests.PlayMode.UI {
             // out before it did (TASK-788). The full suite had always warmed it up first.
             float deadline = Time.realtimeSinceStartup + 10f;
             while (showing.Status == UniTaskStatus.Pending && Time.realtimeSinceStartup < deadline) {
+                eachFrame?.Invoke();
                 yield return null;
             }
 
