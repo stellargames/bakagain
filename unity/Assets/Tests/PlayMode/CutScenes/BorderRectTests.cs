@@ -104,6 +104,17 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
         }
 
         [Test]
+        public void TheLineReachesThePictureInsideIt() {
+            // A location's frame at 1080 lines: its picture ends at 1368 x 604.8.
+            DrawingUtils.BorderRects b = DrawingUtils.GetBorderRects(Rect(70, 60, 1455, 618), new Vector2(0.9f, 0.9f));
+
+            Assert.AreEqual(1368f, b.Right.x);
+            Assert.AreEqual(605f, b.Bottom.y);
+            Assert.AreEqual(b.Left.width, b.Right.width);
+            Assert.AreEqual(b.Top.height, b.Bottom.height);
+        }
+
+        [Test]
         public void ScalingUpWidensTheLineToo() {
             // The thickness follows the scale, so a border does not thin out as the window grows.
             DrawingUtils.BorderRects small = DrawingUtils.GetBorderRects(Rect(0, 0, 400, 200), Vector2.one);

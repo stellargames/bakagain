@@ -29,10 +29,10 @@ namespace BakAgain.Tests.Editor.Graphics {
 
             // Outer rect: X floor(84)=84 .. ceil(1830)=1830 (w 1746),
             //             Y floor(54)=54 .. ceil(610.2)=611 (h 557).
-            // Thickness: round(5*1.2)=6 horizontal, round(6*0.9)=5 vertical —
-            // the same on-screen weight the VGA original had at this window size.
-            Assert.AreEqual(new Rect(84, 54, 1746, 5), border.Top, "Top");
-            Assert.AreEqual(new Rect(84, 606, 1746, 5), border.Bottom, "Bottom");
+            // Thickness: ceil(5*1.2)=6 horizontal, ceil(6*0.9)=6 vertical —
+            // the weight the VGA original had at this window size, never less.
+            Assert.AreEqual(new Rect(84, 54, 1746, 6), border.Top, "Top");
+            Assert.AreEqual(new Rect(84, 605, 1746, 6), border.Bottom, "Bottom");
             Assert.AreEqual(new Rect(84, 54, 6, 557), border.Left, "Left");
             Assert.AreEqual(new Rect(1824, 54, 6, 557), border.Right, "Right");
         }

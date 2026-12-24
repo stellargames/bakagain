@@ -188,7 +188,7 @@ public class CanonicalSpaceTests {
         var clip = Assert.IsType<SetClipArea>(cmds[4]);
         Assert.Equal(75, clip.X);
         Assert.Equal(66, clip.Y);
-        Assert.Equal(1515, clip.Width);
-        Assert.Equal(666, clip.Height);
+        Assert.Equal(1519, clip.Width);
+        Assert.Equal(671, clip.Height);
     }
 }

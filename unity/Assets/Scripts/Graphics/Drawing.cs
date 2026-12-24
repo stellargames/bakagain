@@ -207,7 +207,7 @@ namespace BakAgain.Graphics {
                     Vector2Int place = loop.PlaceOf(f), frame = loop.SheetPlaceOf(f, image.LoopSheet.width);
                     (Rect part, Rect target) = DrawingUtils.CalculateRects(
                         x * scale.x + (mirrored ? image.Width - place.x - loop.Width : place.x) * pixel.x, y * scale.y + place.y * pixel.y, loop.Width * pixel.x, loop.Height * pixel.y,
-                        state.ClipArea.Scale(scale), orientation);
+                        ScaledClipArea(state), orientation);
                     // The screen pixels whose middle is inside, never one on the very edge: that reads from the next frame on the sheet.
                     Rect whole = Rect.MinMaxRect(
                         Mathf.Ceil(target.xMin - 0.49f), Mathf.Ceil(target.yMin - 0.49f), Mathf.Floor(target.xMax + 0.49f), Mathf.Floor(target.yMax + 0.49f));
@@ -346,12 +346,19 @@ namespace BakAgain.Graphics {
             return (sourceRect, destinationRect.Scale(cutsceneState.ScaleFromOriginal));
         }
 
+        /// <summary>The clip area in buffer pixels. Its last two slots are inclusive maxima, so the edge is one further.</summary>
+        internal static Rect ScaledClipArea(CutsceneState state) {
+            Rect clip = state.ClipArea;
+            Vector2 scale = state.ScaleFromOriginal;
+            return new Rect(clip.x * scale.x, clip.y * scale.y, (clip.width + 1) * scale.x - 1, (clip.height + 1) * scale.y - 1);
+        }
+
         private static (Rect sourceRect, Rect destinationRect) GetRectsModded(IndexedTexture image, int x, int y, Orientation orientation, Vector2 resize, CutsceneState cutsceneState)
         {
             // For modded images, convert to current resolution space first
             float scaledWidth = cutsceneState.CurrentDirectBuffer.width * image.Scale.x * resize.x;
             float scaledHeight = cutsceneState.CurrentDirectBuffer.height * image.Scale.y * resize.y;
-            Rect scaledClipArea = cutsceneState.ClipArea.Scale(cutsceneState.ScaleFromOriginal);
+            Rect scaledClipArea = ScaledClipArea(cutsceneState);
 
             return DrawingUtils.CalculateRects(
                 x * cutsceneState.ScaleFromOriginal.x,

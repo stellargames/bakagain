@@ -27,7 +27,7 @@ namespace BakAgain.Graphics
         /// current buffer resolution. The area is given in canonical 1600×1200 coordinates;
         /// <paramref name="scale"/> is <c>CutsceneState.ScaleFromOriginal</c> (buffer px per
         /// canonical px). A 1 VGA px line is 5 canonical px wide / 6 tall, so thickness is
-        /// 5×/6× the scale — preserving the original's line weight — and never drops below 1px.
+        /// 5×/6× the scale, rounded up — preserving the original's line weight.
         /// Rectangles are in top-left-origin space to match <c>GL.LoadPixelMatrix(0, w, h, 0)</c>.
         /// </summary>
         public static BorderRects GetBorderRects(IArea area, Vector2 scale)
@@ -43,8 +43,9 @@ namespace BakAgain.Graphics
 
             int width = x2 - x1;
             int height = y2 - y1;
-            int thicknessX = Mathf.Max(1, Mathf.RoundToInt(GameData.Resources.Layout.OriginalPixel.Width * scale.x));
-            int thicknessY = Mathf.Max(1, Mathf.RoundToInt(GameData.Resources.Layout.OriginalPixel.Height * scale.y));
+            // Rounded up: a line rounded down leaves a gap to the picture inside it.
+            int thicknessX = Mathf.Max(1, CeilScaled(GameData.Resources.Layout.OriginalPixel.Width, scale.x));
+            int thicknessY = Mathf.Max(1, CeilScaled(GameData.Resources.Layout.OriginalPixel.Height, scale.y));
 
             return new BorderRects(
                 top: new Rect(x1, y1, width, thicknessY),
