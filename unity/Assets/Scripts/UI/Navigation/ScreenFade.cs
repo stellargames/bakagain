@@ -138,11 +138,13 @@ namespace BakAgain.UI.Navigation {
                 cover.style.backgroundSize = new BackgroundSize(Length.Percent(100), Length.Percent(100));
                 cover.style.opacity = 1f;
                 cover.style.display = DisplayStyle.Flex;
+                BookSpreadBackdrop.UnderStill = true;
             }
             try {
                 await change();
             } finally {
                 if (cover != null) {
+                    BookSpreadBackdrop.UnderStill = false;
                     cover.style.backgroundImage = StyleKeyword.None;
                     cover.style.opacity = _opacity;
                     cover.style.display = _opacity <= 0f ? DisplayStyle.None : DisplayStyle.Flex;
@@ -183,6 +185,7 @@ namespace BakAgain.UI.Navigation {
             cover.style.backgroundSize = new BackgroundSize(Length.Percent(100), Length.Percent(100));
             cover.style.opacity = 1f;
             cover.style.display = DisplayStyle.Flex;
+            BookSpreadBackdrop.UnderStill = true;
             var pieces = new[] { Piece(still), Piece(still) };
             try {
                 await change();
@@ -195,6 +198,7 @@ namespace BakAgain.UI.Navigation {
                     (panel.width - BakAgain.Graphics.Canonical.Width * scale) / 2f + canonicalRect.x * scale,
                     (panel.height - BakAgain.Graphics.Canonical.Height * scale) / 2f + canonicalRect.y * scale,
                     canonicalRect.width * scale, canonicalRect.height * scale);
+                BookSpreadBackdrop.UnderStill = false;
                 cover.style.backgroundImage = StyleKeyword.None;
                 cover.style.backgroundColor = Color.clear;
                 foreach (VisualElement piece in pieces) {
@@ -222,6 +226,7 @@ namespace BakAgain.UI.Navigation {
                 foreach (VisualElement piece in pieces) {
                     piece.RemoveFromHierarchy();
                 }
+                BookSpreadBackdrop.UnderStill = false;
                 cover.style.backgroundImage = StyleKeyword.None;
                 cover.style.backgroundColor = Color.black;
                 cover.style.opacity = _opacity;

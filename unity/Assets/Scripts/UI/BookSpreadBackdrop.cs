@@ -119,6 +119,21 @@ namespace BakAgain.UI {
         /// </remarks>
         public static Texture2D WithTearsOpen(Texture2D page) => page == null ? null : PageToDraw(page);
 
+        /// <summary>
+        /// A still of the whole screen is up (<see cref="Navigation.ScreenFade.CutAsync"/>). The binding's
+        /// shade is already in it, and its canvas lies over the still: drawn as well, the spine went
+        /// twice as dark for as long as the cut took.
+        /// </summary>
+        internal static bool UnderStill {
+            set {
+                _underStill = value;
+                if (Exists) {
+                    _instance.Refresh();   // now, not next LateUpdate: the still comes and goes within a frame
+                }
+            }
+        }
+        private static bool _underStill;
+
         internal static bool Exists => _instance != null;
 
         internal static BookSpreadBackdrop Instance {
@@ -136,6 +151,7 @@ namespace BakAgain.UI {
         internal SpineSide Spine { get; private set; }
 
         internal bool Drawn => _back.enabled;
+        internal bool ShadeDrawn => _front.enabled;
         internal RectTransform FacingPage => _facing.rectTransform;
         internal RawImage FacingImage => _facing;
         internal RawImage TableImage => _table;
@@ -280,7 +296,7 @@ namespace BakAgain.UI {
             Stage = stage;
             Texture2D facing = ownFacing != null ? ownFacing : _dialogPage;
             _back.enabled = true;
-            _front.enabled = _shade.texture != null;
+            _front.enabled = _shade.texture != null && !_underStill;
             _facing.enabled = facing != null;
             if (_placed != (stage, page, facing, Screen.width, Screen.height)) {
                 _placed = (stage, page, facing, Screen.width, Screen.height);

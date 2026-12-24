@@ -104,6 +104,30 @@ namespace BakAgain.Tests.PlayMode.UI {
             Assert.AreEqual(_layout.ShadeWidth * stage.height, shade.width, 0.5f);
         }
 
+        // The still a cut holds up has the shade in it already, and the live one lies over the still.
+        [UnityTest]
+        public IEnumerator UnderACutsStill_TheShadeIsNotDrawnASecondTime() => UniTask.ToCoroutine(async () => {
+            BookSpreadBackdrop.Show(Surface(), Page(leftStraight: true, rightStraight: false));
+            await BookSpreadBackdrop.PreloadAsync();
+            await UniTask.Yield();
+            BookSpreadBackdrop b = BookSpreadBackdrop.Instance;
+            Assert.IsTrue(b.ShadeDrawn, "the page has its shade before the cut");
+
+            var settings = TestPanelSettings.Create();
+            var panel = new GameObject("Panel");
+            panel.transform.SetParent(_host.transform, false);
+            panel.SetActive(false);
+            panel.AddComponent<UIDocument>().panelSettings = settings;   // the fade borrows a panel
+            panel.SetActive(true);
+            await new BakAgain.UI.Navigation.ScreenFade().CutAsync(async () => {
+                await UniTask.DelayFrame(2);
+                Assert.IsFalse(b.ShadeDrawn, "the still has the shade in it");
+            });
+            Assert.IsTrue(b.ShadeDrawn, "and it is back as the still goes");
+            Object.DestroyImmediate(GameObject.Find("BakScreenFade"));
+            Object.DestroyImmediate(settings);
+        });
+
         // The full map is a loose sheet on the table (owner, 2026-10-12): the table and the sheet's
         // shadow, no facing page, no binding, and no spine for a page turn to find.
         [UnityTest]
