@@ -2,11 +2,13 @@ namespace BakAgain.Tests.PlayMode.UI {
     using System.Collections;
     using System.Linq;
     using BakAgain.Core;
+    using BakAgain.Testing;
     using BakAgain.Tests.TestSupport;
     using BakAgain.UI.InputCore;
     using Cysharp.Threading.Tasks;
     using NUnit.Framework;
     using UnityEngine;
+    using UnityEngine.InputSystem;
     using UnityEngine.TestTools;
     using UnityEngine.UIElements;
     using T = GameData.Resources.Text.UiTemplates;
@@ -134,6 +136,32 @@ namespace BakAgain.Tests.PlayMode.UI {
                 Assert.IsTrue(IsUp, "still in the book");
                 Assert.IsNull(Root.Q("keep-changes"), "the question is gone");
                 Assert.AreEqual(shown, Screen.Shows("sky"), "the change is still there");
+            } finally {
+                await CloseAsync();
+            }
+        });
+
+        // Forum p213: a pad mapped outside the game needs its buttons off in it.
+        [UnityTest]
+        [RequiresShippedGameData]
+        public IEnumerator DeleteClearsAWaitingGamepadRow_AndCancelBringsItBack() => UniTask.ToCoroutine(async () => {
+            try {
+                await OpenAsync();
+                await ClickAsync("bookmark-controls");
+                Named("control-pad_camp").Focus();   // scrolls it into view
+                await Frames(2);
+                await ClickAsync("control-pad_camp");
+                Label key = Named("control-pad_camp").Q<Label>("key");
+                Assert.AreEqual(T.Format(T.ControlsPressAButton), key.text);
+
+                InputInjector.TapKey(Key.Delete);
+                await Frames(3);
+
+                Assert.AreEqual(InputBindings.Unbound, Slot("pad_camp").Path);
+                Assert.AreEqual(T.Format(T.ControlsUnbound), key.text);
+                Assert.IsTrue(IsUp, "Delete does nothing else to the page");
+                await ClickAsync("cancel");
+                Assert.AreEqual("<Gamepad>/buttonWest", Slot("pad_camp").Path, "the book's Cancel puts it back");
             } finally {
                 await CloseAsync();
             }

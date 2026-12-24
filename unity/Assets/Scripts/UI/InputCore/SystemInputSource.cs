@@ -271,12 +271,18 @@ namespace BakAgain.UI.InputCore {
         /// <summary>The same key, however it is written: a hotkey's "#(m)" (the key that prints M) is "&lt;Keyboard&gt;/m"
         /// on a US layout, and a rebind always records the second form.</summary>
         internal static bool SameControl(string a, string b) {
+            if (a == InputBindings.Unbound || b == InputBindings.Unbound) {
+                return false;   // two cleared rows share nothing
+            }
             if (string.Equals(a, b, System.StringComparison.OrdinalIgnoreCase)) {
                 return true;
             }
             InputControl ca = InputSystem.FindControl(a);
             return ca != null && ca == InputSystem.FindControl(b);
         }
+
+        /// <summary>Delete, which clears the gamepad row that waits for a button.</summary>
+        internal static bool ClearKeyPressed => Keyboard.current?.deleteKey.wasPressedThisFrame ?? false;
 
         /// <summary>A control path's own name on this machine ("M" for "&lt;Keyboard&gt;/m"), else the path's.</summary>
         public static string ControlName(string path) =>

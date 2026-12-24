@@ -67,11 +67,12 @@ namespace BakAgain.UI.InputCore {
         /// the pointer switch (<see cref="PadBoth"/>) are live in both.</summary>
         public const string PadMenus = "pad menus", PadTravel = "pad travel", PadBoth = "pad both";
 
-        /// <summary>The slot's saved binding, or null while it keeps its default.</summary>
-        public static string Saved(string id) {
-            string saved = PlayerPrefs.GetString(PrefsPrefix + id, null);
-            return string.IsNullOrEmpty(saved) ? null : saved;
-        }
+        /// <summary>The path of a slot bound to nothing (a cleared gamepad row, forum p213).</summary>
+        public const string Unbound = "";
+
+        /// <summary>The slot's saved binding (<see cref="Unbound"/> when cleared), or null while it keeps its default.</summary>
+        public static string Saved(string id) =>
+            PlayerPrefs.HasKey(PrefsPrefix + id) ? PlayerPrefs.GetString(PrefsPrefix + id) : null;
 
         /// <summary>Raised after a load, a change or a reset, for what mirrors a binding elsewhere
         /// (<see cref="UiPointerBindings"/>).</summary>

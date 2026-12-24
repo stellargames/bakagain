@@ -57,6 +57,31 @@ namespace BakAgain.Tests.Editor.UI.InputCore {
             }
         }
 
+        // Forum p213: a cleared pad row stays cleared after a restart, and clearing two is not a swap.
+        [Test]
+        public void ClearedPadRows_PressNothing_AndStayClearedUntilReset() {
+            Gamepad pad = InputSystem.AddDevice<Gamepad>();
+            _source = new SystemInputSource();
+            InputBindings.Set(_source.RebindSlots, Slot("pad_camp"), InputBindings.Unbound);
+            InputBindings.Set(_source.RebindSlots, Slot("pad_cast"), InputBindings.Unbound);
+            _source.Dispose();
+            _source = new SystemInputSource();
+
+            Assert.AreEqual("", Slot("pad_camp").Path);
+            Assert.AreEqual("", Slot("pad_cast").Path);
+            Assert.AreEqual("<Gamepad>/buttonWest", Slot("pad_inspect").Path, "X still inspects in menus");
+            Press(pad.buttonWest);
+            Assert.IsFalse(_source.PadCamp.IsPressed());
+            Assert.AreEqual("Camp: none", BakAgain.UI.EnhancedSettingsScreen.ControlText(Slot("pad_camp"), waiting: false));
+
+            InputBindings.Set(_source.RebindSlots, Slot("pad_camp"), "<Gamepad>/select");
+            Assert.AreEqual("", Slot("pad_map").Path, "the map gave its button to a row that had none");
+            Assert.AreEqual("", Slot("pad_cast").Path);
+
+            InputBindings.Reset(_source.RebindSlots);
+            Assert.AreEqual("<Gamepad>/buttonNorth", Slot("pad_cast").Path);
+        }
+
         // A key with a gamepad row beside it leaves the pad to that row; walking and the hotkeys have none.
         [TestCase("activate", true)]
         [TestCase("nav_up", true)]

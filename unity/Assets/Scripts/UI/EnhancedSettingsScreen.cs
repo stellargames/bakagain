@@ -857,7 +857,9 @@ namespace BakAgain.UI {
 
         /// <summary>The key, or the prompt while the row waits for one: the key list's right column.</summary>
         internal static string KeyText(RebindSlot slot, bool waiting) =>
-            waiting ? Templates.Format(Templates.ControlsPressAKey) : KeyName(slot.Path);
+            waiting ? Templates.Format(slot.IsPadRow ? Templates.ControlsPressAButton : Templates.ControlsPressAKey)
+            : slot.Path == InputBindings.Unbound ? Templates.Format(Templates.ControlsUnbound)
+            : KeyName(slot.Path);
 
         private readonly List<(Label Key, Func<string> Text)> _keys = new();
 
@@ -935,7 +937,17 @@ namespace BakAgain.UI {
                 .OnComplete(_ => EndRebind(slot))
                 .OnCancel(_ => EndRebind(slot))
                 .Start();
+            if (slot.IsPadRow) ClearOnDelete(slot, _rebind).Forget();
             Refresh();
+        }
+
+        // Delete leaves a gamepad row with no button, for a player whose pad is mapped outside the game (Steam
+        // Input, forum p213). Not the keyboard's rows: there Delete is a key like any other.
+        private async UniTaskVoid ClearOnDelete(RebindSlot slot, InputActionRebindingExtensions.RebindingOperation rebind) {
+            await UniTask.WaitUntil(() => _rebind != rebind || InputCore.SystemInputSource.ClearKeyPressed);
+            if (_rebind != rebind) return;
+            InputBindings.Set(_slots, slot, InputBindings.Unbound);
+            rebind.Cancel();
         }
 
         private void EndRebind(RebindSlot slot) {

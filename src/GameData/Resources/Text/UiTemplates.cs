@@ -204,6 +204,8 @@ public static class UiTemplates {
     public const string ControlsTitle = "port:template:controls_title";
     public const string ControlsRow = "port:template:controls_row";
     public const string ControlsPressAKey = "port:template:controls_press_a_key";
+    public const string ControlsPressAButton = "port:template:controls_press_a_button";
+    public const string ControlsUnbound = "port:template:controls_unbound";
     public const string ControlsReset = "port:template:controls_reset";
     public const string ControlsBack = "port:template:controls_back";
     public const string ControlsDone = "port:template:controls_done";
@@ -628,6 +630,8 @@ public static class UiTemplates {
         (ControlsTitle, _ => "Controls"),
         (ControlsRow, _ => "{action}: {key}"),
         (ControlsPressAKey, _ => "press a key (Escape: keep)"),
+        (ControlsPressAButton, _ => "a button, or Delete"),
+        (ControlsUnbound, _ => "none"),
         (ControlsReset, _ => "Reset to defaults"),
         (ControlsBack, _ => "Walk back"),
         (ControlsDone, _ => "Done"),
