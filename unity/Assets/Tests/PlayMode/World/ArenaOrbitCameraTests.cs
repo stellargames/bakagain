@@ -316,6 +316,18 @@ namespace BakAgain.Tests.PlayMode.World {
             }
         }
 
+        // TASK-1350: nobody zoomed in, so turning must not push squares off the screen.
+        [Test]
+        public void TurningFromTheWholeBoardKeepsTheWholeBoardInView() {
+            BakAgain.World.WorldRuntime world = NewWorld(combat: true, out Camera cam);
+            world.PointCameraAtArena();
+            var layout = new EnhancedCombatLayout();
+            for (int turn = 1; turn <= 8; turn++) {
+                world.OrbitArena(45f / layout.OrbitDegreesPerPixel, turn == 4 ? 40f : 0f);
+                AssertTheWholeBoardJustFits(cam, layout, false, $"after {turn} eighths of a turn");
+            }
+        }
+
         // Owner, 2026-11-01: zooming in went to the acting hero's corner whatever the mouse was on. It now leans
         // toward the ground under the mouse, kept on the board.
         [Test]
