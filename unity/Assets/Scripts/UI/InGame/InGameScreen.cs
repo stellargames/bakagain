@@ -104,6 +104,7 @@ namespace BakAgain.UI.InGame {
         private BakAgain.UI.InputCore.IInputLayer _enhancedNavLayer;
         private System.Func<int, string> _combatStoneImage;
         private System.Action _resetArenaView;
+        private System.Func<bool> _arenaViewMoved;
         private System.Func<BakAgain.UI.Combat.Enhanced.ICombatHud, bool,
             BakAgain.UI.Combat.Enhanced.EnhancedCombatController> _combatControllerFor;
         private BakAgain.UI.Combat.Enhanced.EnhancedCombatController _combatController;
@@ -121,7 +122,9 @@ namespace BakAgain.UI.InGame {
             System.Action resetView = null,
             System.Func<BakAgain.UI.Combat.Enhanced.ICombatHud, bool,
                 BakAgain.UI.Combat.Enhanced.EnhancedCombatController> controller = null,
-            System.Func<BakAgain.UI.InputCore.MenuLayerHost> classicMenuNav = null) {
+            System.Func<BakAgain.UI.InputCore.MenuLayerHost> classicMenuNav = null,
+            System.Func<bool> viewMoved = null) {
+            _arenaViewMoved = viewMoved;
             _classicCombatNav = classicMenuNav;
             _combatControllerFor = controller;
             _combatHudModel = model;
@@ -1250,6 +1253,7 @@ namespace BakAgain.UI.InGame {
                 // combat HUD in the Classic game either.
                 outcome ? _combatHud.Hud?.Shown ?? false : !DialogManager.PageOverTheWorld && FightUnderWay(),
                 hold: outcome || (_arenaBusy?.Invoke() ?? false));
+            (_combatHud.Hud as BakAgain.UI.Combat.Enhanced.DesktopCombatHud)?.ShowReset(_arenaViewMoved?.Invoke() ?? false);
             // The controller owns the forecast in the model; the world hands back the one for this
             // fight's service (the same instance until the zone's service changes).
             var controller = _combatHud.Hud != null ? _combatControllerFor?.Invoke(_combatHud.Hud, phone) : null;

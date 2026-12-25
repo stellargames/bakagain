@@ -52,7 +52,6 @@ namespace BakAgain.UI.Combat.Enhanced {
         public event Action<CombatCommands.Command> StoneActivated;
         // A held tile answers in the HUD's own tip, in touch words: the original's help says "left clicking".
         public event Action<CombatCommands.Command> StoneDescribed { add { } remove { } }
-        public event Action<int> FoeRowHovered { add { } remove { } }   // a phone has no hover
         public event Action<int> FoeRowChosen;
         public event Action HeroCardRequested;
         public event Action ResetViewPressed;

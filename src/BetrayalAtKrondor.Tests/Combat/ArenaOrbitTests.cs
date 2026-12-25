@@ -35,6 +35,22 @@ public class ArenaOrbitTests {
     }
 
     [Fact]
+    public void MovedIsWhatResetWouldUndo_ARefitIsNot() {
+        var o = Make();
+        o.Refit(5000);
+        o.Focus((1500, 2500));
+        Assert.False(o.Moved);
+        o.Drag(40, 0);
+        Assert.True(o.Moved);
+        o.Reset();
+        Assert.False(o.Moved);
+        o.Zoom(0.8);
+        Assert.True(o.Moved);
+        o.Reset();
+        Assert.False(o.Moved);
+    }
+
+    [Fact]
     public void PitchIsClampedToTheLayoutLimits() {
         var o = Make();
         o.Drag(0, 100000);

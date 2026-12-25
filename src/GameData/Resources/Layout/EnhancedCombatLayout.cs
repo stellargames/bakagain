@@ -14,10 +14,9 @@ public sealed class EnhancedCombatLayout
 
     /// <summary>
     /// The band's four slots, left to right, as relative widths at 1600 wide: medallion and party,
-    /// hero card, ledger, stones. The foe card stands above the stones, its width the stones' share
-    /// (owner, 2026-11-01: it gave its band width to the hero card and the ledger).
+    /// the actor's or the pointed-at combatant's card, ledger, stones (owner, 2026-12-25: a narrow card).
     /// </summary>
-    public float[] BandSlotWidths { get; set; } = new float[] { 278, 540, 360, 360 };   // 540/360 (was 468/432): the armour name was cut at 4:3 (TASK-1268)
+    public float[] BandSlotWidths { get; set; } = new float[] { 278, 300, 600, 360 };
 
     /// <summary>Log lines the ledger shows at once.</summary>
     public int LedgerLogLines { get; set; } = 2;

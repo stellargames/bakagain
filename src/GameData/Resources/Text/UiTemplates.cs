@@ -316,12 +316,8 @@ public static class UiTemplates {
     /// <summary>The Enhanced combat HUD's labels (TASK-972 phase 1, desktop band and phone docks).</summary>
     public const string HudPartyTitle = "port:template:enhanced_hud_party_title";
     public const string HudWatching = "port:template:enhanced_hud_watching";
-    public const string HudActing = "port:template:enhanced_hud_acting";
     public const string HudFightLog = "port:template:enhanced_hud_fight_log";
-    public const string HudFoes = "port:template:enhanced_hud_foes";
     public const string HudRound = "port:template:enhanced_hud_round";
-    public const string HudFoeCount = "port:template:enhanced_hud_foe_count";
-    public const string HudFar = "port:template:enhanced_hud_far";
     public const string HudDown = "port:template:enhanced_hud_down";
     public const string HudInspected = "port:template:enhanced_hud_inspected";
     public const string HudUnknown = "port:template:enhanced_hud_unknown";
@@ -732,12 +728,8 @@ public static class UiTemplates {
         (EnhancedForecastPackNote, _ => "ends the turn unless the item needs a target"),
         (HudPartyTitle, _ => "The party"),
         (HudWatching, _ => "watching"),
-        (HudActing, _ => "acting"),
         (HudFightLog, _ => "Fight log"),
-        (HudFoes, _ => "Foes"),
         (HudRound, _ => "round {n}"),
-        (HudFoeCount, _ => "{count}"),
-        (HudFar, _ => "far"),
         (HudDown, _ => "down"),
         (HudInspected, _ => "inspected"),
         (HudUnknown, _ => "?"),

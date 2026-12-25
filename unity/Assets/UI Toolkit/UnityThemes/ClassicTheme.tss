@@ -642,19 +642,13 @@
 .ec-desk-parchment { background-color: rgb(226, 210, 176); border-width: 3px; border-color: rgb(117, 85, 52); padding: 6px 12px; }
 .ec-desk-slot__inner.ec-desk-slot-0 { flex-direction: row; align-items: center; justify-content: space-around; }
 #ec-desk-slot-inner-3 { justify-content: center; }
-.ec-desk-foes { padding: 12px 0 6px 0; }
 .ec-desk-row { flex-direction: row; align-items: center; justify-content: space-between; }
 .ec-desk-col { flex-direction: column; flex-grow: 1; flex-basis: 0; margin-right: 10px; }
-/* The stats take their words' width, the kit the rest: item names are the long words ("Standard Kingdom
-   Armor" was cut, at 4:3 most, TASK-1268). */
-.ec-desk-col--stats { flex-grow: 0; flex-basis: auto; }
-.ec-desk-col--kit { flex-grow: 1; }
 .ec-desk-card { flex-grow: 1; }
 .ec-desk .ec-desk-title { font-size: 28px; color: var(--ui-ink); }
 .ec-desk .ec-desk-small { font-size: 22px; color: var(--ui-ink-soft); }
 .ec-desk .ec-desk-hint { font-size: 22px; color: var(--ui-ink-soft); white-space: normal; margin-top: 6px; }
 .ec-desk .ec-desk-caption { font-size: 24px; color: var(--ui-parchment); -unity-text-align: middle-center; }
-.ec-desk .ec-desk-caption--small { font-size: 20px; color: var(--ui-edge); -unity-text-align: middle-center; }
 .ec-desk-medallion-col { align-items: center; }
 /* No border of its own: the ring is its edge, its empty track dark red on a foe's turn (owner, 2026-12-11: two rims were too busy). */
 .ec-desk-medallion { border-radius: 50%; background-color: rgb(40, 28, 20); justify-content: center; align-items: center; overflow: hidden; }
@@ -680,7 +674,6 @@
 .ec-desk .ec-desk-pair__label { flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; }
 .ec-desk .ec-desk-pair__value { flex-shrink: 0; margin-left: 8px; color: var(--ui-ink); }
 .ec-desk .ec-desk-small { overflow: hidden; text-overflow: ellipsis; }
-#ec-desk-weapon-stats { white-space: normal; text-overflow: clip; }   /* "Thrust Str-7 = 5 · Swing ..." wraps rather than cut */
 .ec-desk-pool { height: 18px; margin: 4px 0; flex-direction: row; background-color: rgb(60, 44, 24); border-width: 2px; border-color: var(--ui-ink); flex-grow: 1; }
 .ec-desk-pool__stamina { height: 100%; background-color: rgb(203, 146, 52); }
 .ec-desk-pool__health { height: 100%; background-color: rgb(162, 52, 40); }
@@ -707,22 +700,10 @@
 .ec-pips { flex-direction: row; justify-content: center; align-items: center; }
 .ec-pip { width: 18px; height: 18px; margin: 0 3px; border-radius: 50%; border-width: 2px; border-color: rgb(48, 28, 12); }
 .ec-pip--on { background-color: rgb(48, 28, 12); }
-.ec-desk-foe { flex-direction: row; align-items: center; height: 40px; padding: 0 4px; }
-.ec-desk-foe:hover { background-color: var(--ui-parchment); }
-.ec-desk-foe--down { opacity: 0.5; }
-.ec-desk-foe--acting { border-width: 2px; border-color: var(--ui-ink-red); }
-.ec-desk .ec-desk-foe__name { flex-grow: 1; flex-shrink: 1; margin-left: 8px; overflow: hidden; text-overflow: ellipsis; }
-.ec-desk .ec-desk-foe__note { width: 64px; -unity-text-align: middle-right; color: var(--ui-ink-soft); font-size: 22px; }
-.ec-desk .ec-desk-foe--seen .ec-desk-foe__note { color: var(--ui-ink); }
-.ec-letter { width: 34px; height: 34px; border-radius: 50%; background-color: var(--ui-surface); border-width: 2px; border-color: var(--ui-edge) var(--ui-edge) var(--ui-shadow) var(--ui-shadow); }
-.ec-desk .ec-letter { color: var(--ui-parchment); text-shadow: 0 1px 0 var(--ui-shadow); font-size: 22px; -unity-text-align: middle-center; margin-right: 4px; }
-.ec-desk .ec-letter--chosen { background-color: var(--ui-parchment); color: var(--ui-ink); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
 .ec-desk-foecard-rows { flex-direction: column; flex-wrap: wrap; height: 132px; }
-.ec-desk-foecard-rows--member { height: 66px; }
-/* The foe card is as tall as what it lists (DesktopCombatHud: max the band's height), so its rows take their own height. */
-#ec-desk-foe-rows { flex-basis: auto; flex-grow: 0; }
+.ec-desk-foecard-rows--member { flex-wrap: nowrap; }
+.ec-desk-foecard-rows--member .ec-desk-foecard__row { width: 100%; }
 .ec-desk-foecard-kit { flex-direction: column; padding-right: 12px; }
-#ec-desk-foe-discs { justify-content: flex-start; }
 .ec-desk .ec-desk-title { flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; }
 .ec-desk .ec-desk-title--forecast { font-size: 24px; white-space: normal; text-overflow: clip; margin-right: 8px; }
 .ec-desk-foecard__row { width: 50%; height: 33px; flex-direction: row; justify-content: space-between; padding-right: 12px; align-items: center; }

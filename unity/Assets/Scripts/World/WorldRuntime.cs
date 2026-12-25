@@ -1786,7 +1786,8 @@ namespace BakAgain.World {
                         : (object)(_hotspots.Combat.Encounter.Current, _hotspots.Combat.Log.Round),
                     () => ResolveCombatMenu()?.GetComponent<UnityEngine.UIElements.UIDocument>()?.rootVisualElement,
                     CombatStoneImage, ResetArenaView, CombatControllerFor,
-                    () => ResolveCombatMenu()?.GetComponent<BakAgain.UI.InputCore.MenuLayerHost>());
+                    () => ResolveCombatMenu()?.GetComponent<BakAgain.UI.InputCore.MenuLayerHost>(),
+                    () => _arenaOrbit?.Orbit?.Moved ?? false);
                 screen.SetCombatPickPendingSeam(() => _hotspots?.CombatPickPending ?? false);
                 _combatScreen = screen;
             }

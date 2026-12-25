@@ -162,6 +162,11 @@ public sealed class ArenaOrbit {
             Math.Sqrt((horizontal * horizontal) + (eyeHeight * eyeHeight)));
     }
 
+    /// <summary>Turned, tilted or zoomed since the start or the last <see cref="Reset"/>: Reset would do something.</summary>
+    public bool Moved => YawDegrees != _startYaw || PitchDegrees != _startPitch || _zoomed;
+
+    private bool _zoomed;   // not _zoom != _startZoom: a refit moves _zoom without the player
+
     public void Drag(double dxPixels, double dyPixels) {
         YawDegrees += dxPixels * _layout.OrbitDegreesPerPixel;
         if (IsTrap) {
@@ -172,12 +177,17 @@ public sealed class ArenaOrbit {
     }
 
     /// <summary>Multiplies the distance by <paramref name="factor"/>, within the layout's zoom limits.</summary>
-    public void Zoom(double factor) => _zoom = Math.Clamp(_zoom * factor, _layout.ZoomMin, _layout.ZoomMax);
+    public void Zoom(double factor) {
+        double before = _zoom;
+        _zoom = Math.Clamp(_zoom * factor, _layout.ZoomMin, _layout.ZoomMax);
+        _zoomed |= _zoom != before;
+    }
 
     public void Reset() {
         YawDegrees = _startYaw;
         PitchDegrees = _startPitch;
         _zoom = _startZoom;
+        _zoomed = false;
     }
 
     public void TurnQuarter(int direction) {

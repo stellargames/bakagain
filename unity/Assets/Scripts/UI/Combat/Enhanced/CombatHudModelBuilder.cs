@@ -49,7 +49,6 @@ namespace BakAgain.UI.Combat.Enhanced {
                 bool thrust = System.Linq.Enumerable.Contains(marks.ThrustTargets, i);
                 foes.Add(new FoeRowModel(i, BoardMarks.LetterFor(i), session?.CreatureNameOf(foe.ClassId) ?? "",
                     thrust, System.Linq.Enumerable.Contains(marks.SwingTargets, i), combat.Knowledge.Seen(i),
-                    Far: !theirs && !thrust && !foe.IsDead,
                     combat.Knowledge.Inspected(i), foe.IsDead, foe == acting, CardRows(combat, foe, i),
                     aimPercent?.Invoke(i)));
             }

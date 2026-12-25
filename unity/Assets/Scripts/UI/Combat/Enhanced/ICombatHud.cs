@@ -25,9 +25,7 @@ namespace BakAgain.UI.Combat.Enhanced {
         /// <summary>Describe a stone: desktop right click, phone long press.</summary>
         event Action<CombatCommands.Command> StoneDescribed;
 
-        /// <summary>A foe's row (desktop list) or chip (phone) is pointed at; -1 when it is left.</summary>
-        event Action<int> FoeRowHovered;
-
+        /// <summary>Phone: a foe's chip is tapped. Desktop: never (its foe list is gone).</summary>
         event Action<int> FoeRowChosen;
 
         /// <summary>Phone: the hero chip. Desktop: a right click on the medallion (the character sheet).</summary>
@@ -94,7 +92,7 @@ namespace BakAgain.UI.Combat.Enhanced {
     /// reach marks; <see cref="Seen"/> the damage the player saw; <see cref="Rows"/> the card.
     /// </summary>
     public sealed record FoeRowModel(
-        int Slot, char Letter, string Name, bool Thrust, bool Swing, int Seen, bool Far,
+        int Slot, char Letter, string Name, bool Thrust, bool Swing, int Seen,
         bool Inspected, bool Down, bool Acting, IReadOnlyList<FoeStatRow> Rows, int? AimPercent = null);
 }
 

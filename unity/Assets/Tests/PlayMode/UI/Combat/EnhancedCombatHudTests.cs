@@ -50,9 +50,9 @@ namespace BakAgain.Tests.PlayMode.UI.Combat {
         }
 
         public static IReadOnlyList<FoeRowModel> Foes => new[] {
-            new FoeRowModel(0, 'A', "Brigand", true, true, 6, false, false, false, false, Rows(false)),
-            new FoeRowModel(1, 'B', "Brigand", true, false, 0, false, false, false, false, Rows(false)),
-            new FoeRowModel(2, 'C', "Archer", false, false, 0, true, false, false, false, Rows(false)),
+            new FoeRowModel(0, 'A', "Brigand", true, true, 6, false, false, false, Rows(false)),
+            new FoeRowModel(1, 'B', "Brigand", true, false, 0, false, false, false, Rows(false)),
+            new FoeRowModel(2, 'C', "Archer", false, false, 0, false, false, false, Rows(false)),
         };
 
         public static CombatForecast Swing => new(ForecastAction.Swing, 0, new[] { (3, 2) }, 1, null, 3, 5, null,
@@ -124,8 +124,8 @@ namespace BakAgain.Tests.PlayMode.UI.Combat {
     }
 
     /// <summary>
-    /// The desktop band (TASK-972 phase 1, Task 8) at the three desktop shapes: five slots that never
-    /// change shape, the ledger's log under a forecast, the foe slot's list and card, and reasons only
+    /// The desktop band (TASK-972 phase 1, Task 8) at the three desktop shapes: four slots that never
+    /// change shape, the ledger's log under a forecast, the card of whoever is pointed at, and reasons only
     /// in a hover tooltip (owner, 2026-10-28).
     /// </summary>
     [TestFixture(1920u, 1080u)]
@@ -205,8 +205,6 @@ namespace BakAgain.Tests.PlayMode.UI.Combat {
                 "on their turn the hero slot is the party");
         }
 
-        // Owner, 2026-11-01: the foe card stands above the stones, as wide as their slot, and a party member
-        // under the mouse shows their own card there.
         [UnityTest]
         public IEnumerator TheMedallionCarriesTheActingHerosRing_AndTheHeroCardNoBar() {
             _hud.Show(HudModels.Idle());
@@ -226,81 +224,60 @@ namespace BakAgain.Tests.PlayMode.UI.Combat {
             Assert.AreEqual(new Color32(77, 28, 24, 255), (Color32)ring.resolvedStyle.color, "the original's red pen on their turn");
         }
 
+        // Owner, 2026-12-25: nothing but the turn plate stands over the battlefield. Whoever is pointed at shows
+        // in the actor's box, which keeps name, conditions, health and stamina otherwise.
         [UnityTest]
-        public IEnumerator ATrapBoardWithNoFoesHidesTheFoeCard_UntilAPartyMemberIsHovered() {
-            // TASK-1049: a trap fight lists no foes, and an empty "Foes 0" card hid the board's
-            // bottom-right cells (Gorath's own, on his turn).
-            _hud.Show(HudModels.Idle() with { Foes = System.Array.Empty<FoeRowModel>(), CardFoe = null });
-            yield return null;
-            Assert.AreEqual(DisplayStyle.None, _hud.Root.Q("ec-desk-foes").resolvedStyle.display, "nothing to list");
-
-            _hud.Show(HudModels.Idle() with { Foes = System.Array.Empty<FoeRowModel>(), CardFoe = null, CardHero = HudModels.Owyn });
-            yield return null;
-            Assert.AreEqual(DisplayStyle.Flex, _hud.Root.Q("ec-desk-foes").resolvedStyle.display, "a hovered member's card");
-
+        public IEnumerator TheActorsBoxShowsWhoeverIsPointedAt_AndNothingCoversTheBoard() {
+            string Texts(string name) => string.Join("|", _hud.Root.Q(name).Query<Label>().ToList().Select(l => l.text));
             _hud.Show(HudModels.Idle());
             yield return null;
-            Assert.AreEqual(DisplayStyle.Flex, _hud.Root.Q("ec-desk-foes").resolvedStyle.display, "foes listed again");
-        }
+            yield return null;
+            Rect slot = _hud.Root.Q("ec-desk-slot-1").worldBound;
+            Assert.IsTrue(HudModels.Visible(_hud.Root.Q("ec-desk-hero")), "nobody pointed at: the actor");
+            Assert.IsFalse(HudModels.Visible(_hud.Root.Q("ec-desk-foecard")));
+            StringAssert.DoesNotContain("Quarterstaff", Texts("ec-desk-hero"), "the kit is on the character sheet");
 
-        // TASK-1346: a foe's card opened over the foe's own square and swallowed the click on it.
-        [UnityTest]
-        public IEnumerator TheMouseGoesThroughACombatantsCard_ButNotThroughTheList() {
-            VisualElement slot = _hud.Root.Q("ec-desk-foes");
-            bool Takes(VisualElement under) {
-                VisualElement hit = _hud.Root.panel.Pick(under.worldBound.center);
-                return hit != null && (hit == slot || slot.Contains(hit));
+            foreach (CombatHudModel m in new[] { HudModels.Forecast(), HudModels.Idle() with { CardHero = HudModels.Owyn },
+                HudModels.TheirTurn() with { CardFoe = 0 } }) {
+                _hud.Show(m);
+                yield return null;
+                yield return null;
+                VisualElement card = _hud.Root.Q("ec-desk-foecard");
+                Assert.IsTrue(HudModels.Visible(card));
+                Assert.IsFalse(HudModels.Visible(_hud.Root.Q("ec-desk-hero")) || HudModels.Visible(_hud.Root.Q("ec-desk-party")));
+                foreach (VisualElement e in card.Query(className: "ec-desk-foecard__row").ToList()
+                    .Concat(card.Query(className: "ec-desk-pair").ToList())) {
+                    Assert.IsTrue(e.worldBound.yMax <= slot.yMax && e.worldBound.xMax <= slot.xMax + 0.5f, $"a row inside the box: {e.worldBound} in {slot}");
+                }
+                float bandTop = _hud.Root.Q("ec-desk-band").worldBound.yMin;
+                foreach (Label l in _hud.Root.Query<Label>().ToList().Where(l => HudModels.Visible(l) && l.text.Length > 0)) {
+                    Assert.IsTrue(l.worldBound.yMin >= bandTop || l.name.StartsWith("ec-desk-banner"), $"'{l.text}' stands over the board");
+                }
             }
-            _hud.Show(HudModels.Idle());
-            yield return null;
-            yield return null;
-            Assert.IsTrue(Takes(slot), "the list");
 
-            _hud.Show(HudModels.Idle() with { CardFoe = 0 });
+            _hud.Show(HudModels.Forecast());   // CardFoe = A
             yield return null;
-            yield return null;
-            Assert.IsFalse(Takes(slot.Q("ec-desk-foecard-name")), "a foe's card");
+            List<Label> values = _hud.Root.Q("ec-desk-foecard-rows").Query<Label>(className: "ec-desk-foecard__value").ToList();
+            Assert.AreEqual(8, values.Count, "the 8-row card");
+            Assert.IsTrue(values.All(v => v.text == "?"), "\"?\" until known");
 
             _hud.Show(HudModels.Idle() with { CardHero = HudModels.Owyn });
             yield return null;
-            yield return null;
-            Assert.IsFalse(Takes(slot.Q("ec-desk-foecard-name")), "a member's card");
-        }
-
-        [UnityTest]
-        public IEnumerator TheFoeCardStandsOverTheStones_AndAPartyMemberGetsACardThere() {
-            _hud.Show(HudModels.Idle());
-            yield return null;
-            yield return null;
-            Rect foes = _hud.Root.Q("ec-desk-foes").worldBound;
-            Rect stones = _hud.Root.Q("ec-desk-slot-3").worldBound;
-            Assert.AreEqual(stones.xMin, foes.xMin, 1f, "over the stones' slot");
-            // As wide, but stopping at the arena frame's inner edge (TASK-1260: it covered the frame).
-            float frameInner = _hud.Root.worldBound.xMax - new GameData.Resources.Layout.EnhancedCombatLayout().ArenaFrameBand;
-            Assert.AreEqual(Mathf.Min(stones.xMax, frameInner), foes.xMax, 1f, "as wide, inside the frame");
-            Assert.Less(foes.xMax, frameInner + 1f, "not over the frame");
-            Assert.AreEqual(_hud.Root.Q("ec-desk-band").worldBound.yMin, foes.yMax, 1f, "standing on the band");
-            Assert.AreEqual(DisplayStyle.Flex, _hud.Root.Q("ec-desk-foelist").resolvedStyle.display, "the foe list when idle");
-            // As tall as what it lists: every foe's row inside the card (a zero-basis list collapsed to its header).
-            List<VisualElement> rows = _hud.Root.Query(className: "ec-desk-foe").ToList();
-            Assert.IsNotEmpty(rows);
-            foreach (VisualElement row in rows) {
-                Assert.Greater(row.worldBound.height, 0f, "a foe row has height");
-                Assert.GreaterOrEqual(row.worldBound.yMin, foes.yMin - 1f, "inside the card");
-                Assert.LessOrEqual(row.worldBound.yMax, foes.yMax + 1f, "inside the card");
-            }
-
-            _hud.Show(HudModels.Idle() with { CardHero = HudModels.Owyn });
-            yield return null;
-            Assert.AreEqual(DisplayStyle.None, _hud.Root.Q("ec-desk-foelist").resolvedStyle.display);
             Assert.AreEqual("Owyn", _hud.Root.Q<Label>("ec-desk-foecard-name").text);
-            List<string> values = _hud.Root.Q("ec-desk-foecard-rows").Query<Label>(className: "ec-desk-foecard__value")
-                .ToList().Select(l => l.text).ToList();
-            CollectionAssert.IsSubsetOf(new[] { "17/40", "4/40" }, values, "health and stamina");
-            // Weapon and armour on their own full-width lines, so a long name is not cut to half the card.
-            List<string> kit = _hud.Root.Q("ec-desk-foecard-kit").Query<Label>(className: "ec-desk-pair__value")
-                .ToList().Select(l => l.text).ToList();
-            CollectionAssert.AreEqual(new[] { "92%", "80%" }, kit, "the kit's condition");
+            StringAssert.Contains("17/40", Texts("ec-desk-foecard-rows"));
+            StringAssert.Contains("4/40", Texts("ec-desk-foecard-rows"));
+            StringAssert.Contains("92%", Texts("ec-desk-foecard-kit"));
+            StringAssert.Contains("80%", Texts("ec-desk-foecard-kit"));
+        }
+
+        [UnityTest]
+        public IEnumerator ResetViewShowsOnlyOnceTheCameraMoved() {
+            _hud.Show(HudModels.Idle());
+            yield return null;
+            Assert.IsFalse(HudModels.Visible(_hud.Root.Q("ec-cam-reset")));
+            _hud.ShowReset(true);
+            yield return null;
+            Assert.IsTrue(HudModels.Visible(_hud.Root.Q("ec-cam-reset")));
         }
 
         [UnityTest]
@@ -402,24 +379,6 @@ namespace BakAgain.Tests.PlayMode.UI.Combat {
         }
 
         [UnityTest]
-        public IEnumerator DesktopFoeSlotIsTheListWhenNothingIsHovered_TheCardWhenItIs() {
-            _hud.Show(HudModels.Idle());
-            yield return null;
-            Assert.IsTrue(HudModels.Visible(_hud.Root.Q("ec-desk-foelist")));
-            Assert.IsFalse(HudModels.Visible(_hud.Root.Q("ec-desk-foecard")));
-            Assert.AreEqual(3, _hud.Root.Q("ec-desk-foe-rows").childCount, "one lettered row per foe");
-
-            _hud.Show(HudModels.Forecast());   // CardFoe = A
-            yield return null;
-            Assert.IsFalse(HudModels.Visible(_hud.Root.Q("ec-desk-foelist")));
-            Assert.IsTrue(HudModels.Visible(_hud.Root.Q("ec-desk-foecard")));
-            List<Label> values = _hud.Root.Q("ec-desk-foecard-rows").Query<Label>(className: "ec-desk-foecard__value").ToList();
-            Assert.AreEqual(8, values.Count, "the 8-row card");
-            Assert.IsTrue(values.All(v => v.text == "?"), "\"?\" until known");
-            Assert.AreEqual(3, _hud.Root.Q("ec-desk-foe-discs").childCount, "the letter discs keep the overview");
-        }
-
-        [UnityTest]
         public IEnumerator DesktopADisabledStoneShowsItsReasonOnlyInAHoverTooltip_AWarnedOneToo() {
             const string cast = "foe beside Owyn";
             const string rest = "no heal: poisoned";
@@ -470,7 +429,7 @@ namespace BakAgain.Tests.PlayMode.UI.Combat {
             _hud.Show(HudModels.Idle());
             yield return null;
             Assert.AreEqual("round 2", _hud.Root.Q<Label>("ec-desk-banner-round").text);
-            Assert.AreEqual("round 2", _hud.Root.Q<Label>("ec-desk-ledger-round").text);
+            Assert.AreEqual(1, _hud.Root.Query<Label>().ToList().Count(l => l.text == "round 2"), "said once");
             List<VisualElement> badges = _hud.Root.Q("ec-desk-coins").Query("coin-badge").ToList();
             CollectionAssert.AreEqual(new object[] { RingVariant.Active, RingVariant.Acted, RingVariant.Down },
                 badges.Select(b => b.userData).ToArray(), "each coin knows its variant");
@@ -490,14 +449,6 @@ namespace BakAgain.Tests.PlayMode.UI.Combat {
             yield return null;
             yield return null;
             StringAssert.Contains("Walks 3, then thrusts", _hud.Root.Q<Label>("ec-desk-ledger-title").text);
-        }
-
-        [UnityTest]
-        public IEnumerator DesktopFoeListCarriesNoSwordMarks() {
-            _hud.Show(HudModels.Idle());
-            yield return null;
-            yield return null;
-            Assert.IsNull(_hud.Root.Q(className: "ec-marks"), "no blades in the foe list (owner, 2026-10-29)");
         }
 
         [UnityTest]

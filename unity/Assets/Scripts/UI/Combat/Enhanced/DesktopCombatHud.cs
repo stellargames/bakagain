@@ -10,8 +10,8 @@ namespace BakAgain.UI.Combat.Enhanced {
 
     /// <summary>
     /// The Enhanced combat HUD for desktop (spec 2026-10-28, frames desktop-01..18): a band along the
-    /// bottom with five slots that never change shape (medallion + party, hero card, ledger, foe slot,
-    /// stones), the turn sentence and the camera buttons over the board. Sizes come from
+    /// bottom with four slots that never change shape (medallion + party, the actor or whoever is pointed at,
+    /// ledger, stones), the turn sentence and the camera buttons over the board. Sizes come from
     /// <see cref="EnhancedCombatLayout"/>, styling from the theme's <c>.ec-desk-*</c> classes.
     /// </summary>
     /// <remarks>
@@ -25,9 +25,8 @@ namespace BakAgain.UI.Combat.Enhanced {
         private readonly VisualElement _root;
         private readonly VisualElement _band;
         private readonly VisualElement[] _slots = new VisualElement[4];
-        private readonly VisualElement _foeSlot;
         private readonly VisualElement _banner;
-        private readonly Label _bannerText, _bannerRound, _ledgerRound;
+        private readonly Label _bannerText, _bannerRound;
         private readonly Label _tip;
 
         // Slot 0
@@ -36,16 +35,13 @@ namespace BakAgain.UI.Combat.Enhanced {
         private readonly VisualElement _medallionRing;
         private readonly Label _medallionLetter;
         private readonly Label _medallionName;
-        private readonly Label _medallionCaption;
         private readonly VisualElement _coins;
 
         // Slot 1
         private readonly VisualElement _heroCard;
         private readonly Label _heroName;
         private readonly VisualElement _heroChips;
-        private readonly Label _health, _stamina, _speed, _strength;
-        private readonly Label _healthLabel, _staminaLabel, _speedLabel, _strengthLabel;
-        private readonly Label _weapon, _weaponCondition, _weaponStats, _armour, _armourCondition, _armourStats;
+        private readonly Label _health, _stamina, _healthLabel, _staminaLabel;
         private readonly VisualElement _partyCard;
         private readonly Label _partyTitle;
         private readonly VisualElement _partyRows;
@@ -56,13 +52,8 @@ namespace BakAgain.UI.Combat.Enhanced {
         private readonly VisualElement _ledgerBody;
         private readonly VisualElement _ledgerFooter;
 
-        // The foe card, over the stones
-        private readonly VisualElement _foeList;
-        private readonly Label _foeHeader;
-        private readonly Label _foeCount;
-        private readonly VisualElement _foeRows;
+        // Slot 1 while a combatant is pointed at: their card
         private readonly VisualElement _foeCard;
-        private readonly VisualElement _foeDiscs;
         private readonly Label _foeCardName;
         private readonly Label _foeCardNote;
         private readonly VisualElement _foeCardRows;
@@ -79,8 +70,7 @@ namespace BakAgain.UI.Combat.Enhanced {
         public event Action CancelPressed { add { } remove { } }
         public event Action<CombatCommands.Command> StoneActivated;
         public event Action<CombatCommands.Command> StoneDescribed;
-        public event Action<int> FoeRowHovered;
-        public event Action<int> FoeRowChosen;
+        public event Action<int> FoeRowChosen { add { } remove { } }   // no foe list (owner, 2026-12-25)
         public event Action HeroCardRequested;
         public event Action ResetViewPressed;
         public event Action<ForecastAction> SwitchPressed { add { } remove { } }
@@ -103,7 +93,8 @@ namespace BakAgain.UI.Combat.Enhanced {
             _bannerRound = Text(_banner, "ec-desk-banner-round", "ec-desk-banner__round");
             VisualElement cam = Box("ec-desk-cam", "ec-desk-cam");
             _root.Add(cam);
-            CamButton(cam, "ec-cam-reset", UiTemplates.Format(UiTemplates.HudReset), () => ResetViewPressed?.Invoke());
+            _reset = CamButton(cam, "ec-cam-reset", UiTemplates.Format(UiTemplates.HudReset), () => ResetViewPressed?.Invoke());
+            ShowReset(false);
 
             _band = Box("ec-desk-band", "ec-desk-band");
             _band.pickingMode = PickingMode.Position;   // the board stops where the band starts
@@ -126,15 +117,6 @@ namespace BakAgain.UI.Combat.Enhanced {
                     Parchment(inner[i]);
                 }
             }
-            // The foe card stands over the stones, as wide as their slot, the band's height tall.
-            VisualElement foeSlot = _foeSlot = Box("ec-desk-foes", "ec-desk-foes");
-            foeSlot.style.position = Position.Absolute;
-            foeSlot.style.bottom = Length.Percent(layout.BandHeight * 100f);
-            foeSlot.style.maxHeight = Length.Percent(layout.BandHeight * 100f);   // as tall as what it lists
-            _root.Add(foeSlot);   // left and width follow the stones' slot (Resize)
-            VisualElement foeInner = Box("ec-desk-foes-inner", "ec-desk-slot__inner");
-            Parchment(foeInner);
-            foeSlot.Add(foeInner);
             inner[0].AddToClassList("ec-desk-slot-0");
 
             // Slot 0: medallion and coins.
@@ -151,11 +133,10 @@ namespace BakAgain.UI.Combat.Enhanced {
             _medallionRing = PortraitRingView.Coin(_medallion);
             _medallionLetter = Text(_medallion, "ec-desk-medallion-letter", "ec-desk-medallion__letter");
             _medallionName = Text(left, "ec-desk-medallion-name", "ec-desk-caption");
-            _medallionCaption = Text(left, "ec-desk-medallion-caption", "ec-desk-caption--small");
             _coins = Box("ec-desk-coins", "ec-desk-coins");
             inner[0].Add(_coins);
 
-            // Slot 1: hero card + kit, or the party on their turn.
+            // Slot 1: the hero card, the party on their turn, or the card of whoever is pointed at.
             _heroCard = Box("ec-desk-hero", "ec-desk-card");
             inner[1].Add(_heroCard);
             VisualElement title = Box(null, "ec-desk-row");
@@ -163,22 +144,10 @@ namespace BakAgain.UI.Combat.Enhanced {
             _heroName = Text(title, "ec-desk-hero-name", "ec-desk-title");
             _heroChips = Box("ec-desk-hero-chips", "ec-desk-row");
             title.Add(_heroChips);
-            VisualElement columns = Box(null, "ec-desk-row");
-            _heroCard.Add(columns);
-            VisualElement stats = Box(null, "ec-desk-col");
-            stats.AddToClassList("ec-desk-col--stats");
-            VisualElement kit = Box(null, "ec-desk-col");
-            kit.AddToClassList("ec-desk-col--kit");
-            columns.Add(stats);
-            columns.Add(kit);
-            (_healthLabel, _health) = Pair(stats);
-            (_staminaLabel, _stamina) = Pair(stats);
-            (_speedLabel, _speed) = Pair(stats);
-            (_strengthLabel, _strength) = Pair(stats);
-            (_weapon, _weaponCondition) = Pair(kit);
-            _weaponStats = Text(kit, "ec-desk-weapon-stats", "ec-desk-small");
-            (_armour, _armourCondition) = Pair(kit);
-            _armourStats = Text(kit, "ec-desk-armour-stats", "ec-desk-small");
+            // Speed, strength and the kit are on the member's own card (point at them) and on the character sheet
+            // (owner, 2026-12-25: the box was too wide).
+            (_healthLabel, _health) = Pair(_heroCard);
+            (_staminaLabel, _stamina) = Pair(_heroCard);
             _partyCard = Box("ec-desk-party", "ec-desk-card");
             inner[1].Add(_partyCard);
             VisualElement partyHead = Box(null, "ec-desk-row");
@@ -193,26 +162,14 @@ namespace BakAgain.UI.Combat.Enhanced {
             inner[2].Add(ledgerHead);
             _ledgerTitle = Text(ledgerHead, "ec-desk-ledger-title", "ec-desk-title");
             _endsTurn = Text(ledgerHead, "ec-desk-ends-turn", "ec-desk-ends-turn");
-            _ledgerRound = Text(ledgerHead, "ec-desk-ledger-round", "ec-desk-small");
             _ledgerBody = Box("ec-desk-ledger-body", "ec-desk-ledger-body");
             inner[2].Add(_ledgerBody);
             _ledgerFooter = Box("ec-desk-ledger-footer", "ec-desk-ledger-footer");
             inner[2].Add(_ledgerFooter);
 
-            // Over the stones: the foe list, or one foe's card.
-            _foeList = Box("ec-desk-foelist", "ec-desk-card");
-            foeInner.Add(_foeList);
-            VisualElement foeHead = Box(null, "ec-desk-row");
-            _foeList.Add(foeHead);
-            _foeHeader = Text(foeHead, null, "ec-desk-title");
-            _foeHeader.text = UiTemplates.Format(UiTemplates.HudFoes);
-            _foeCount = Text(foeHead, "ec-desk-foe-count", "ec-desk-small");
-            _foeRows = Box("ec-desk-foe-rows", "ec-desk-col");
-            _foeList.Add(_foeRows);
+            // Slot 1 again: whoever is pointed at. Over the board it covered the battlefield (owner, 2026-12-25).
             _foeCard = Box("ec-desk-foecard", "ec-desk-card");
-            foeInner.Add(_foeCard);
-            _foeDiscs = Box("ec-desk-foe-discs", "ec-desk-row");
-            _foeCard.Add(_foeDiscs);
+            inner[1].Add(_foeCard);
             _foeCardName = Text(_foeCard, "ec-desk-foecard-name", "ec-desk-title");
             _foeCardNote = Text(_foeCard, "ec-desk-foecard-note", "ec-desk-small");
             _foeCardRows = Box("ec-desk-foecard-rows", "ec-desk-foecard-rows");
@@ -234,6 +191,11 @@ namespace BakAgain.UI.Combat.Enhanced {
         }
 
         public bool Shown => _root.style.display == DisplayStyle.Flex;
+
+        /// <summary>Shows "Reset view" only once the camera was moved: before that it does nothing.</summary>
+        public void ShowReset(bool moved) => _reset.style.display = moved ? DisplayStyle.Flex : DisplayStyle.None;
+
+        private readonly Button _reset;
 
         /// <summary>The HUD's root, for tests and the host.</summary>
         public VisualElement Root => _root;
@@ -257,14 +219,11 @@ namespace BakAgain.UI.Combat.Enhanced {
             }
             _bannerText.text = m.Sentence ?? "";
             _bannerRound.text = CombatHudText.Round(m.Round);
-            _ledgerRound.text = CombatHudText.Round(m.Round);
-            _ledgerRound.style.display = m.Forecast == null && m.Round > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             _banner.EnableInClassList("ec-desk-banner--theirs", m.TheirTurn);
             ShowMedallion(m);
             ShowCoins(m);
             ShowHero(m);
             ShowLedger(m);
-            ShowFoes(m);
             ShowStones(m);
         }
 
@@ -289,7 +248,6 @@ namespace BakAgain.UI.Combat.Enhanced {
                     foe ? (0d, 0d) : Fractions(h.Stamina, h.StaminaMax, h.Health, h.HealthMax), RingVariant.Ready);
             }
             _medallionName.text = h?.Name ?? "";
-            _medallionCaption.text = UiTemplates.Format(UiTemplates.HudActing);
         }
 
         private void ShowCoins(CombatHudModel m) {
@@ -324,9 +282,17 @@ namespace BakAgain.UI.Combat.Enhanced {
         // ---- slot 1 ----
 
         private void ShowHero(CombatHudModel m) {
-            bool party = m.TheirTurn || m.Hero == null;
-            _heroCard.style.display = party ? DisplayStyle.None : DisplayStyle.Flex;
+            FoeRowModel foe = m.CardHero == null && m.CardFoe is int slot ? Find(m.Foes, slot) : null;
+            bool card = m.CardHero != null || foe != null;
+            _foeCard.style.display = card ? DisplayStyle.Flex : DisplayStyle.None;
+            bool party = !card && (m.TheirTurn || m.Hero == null);
+            _heroCard.style.display = party || card ? DisplayStyle.None : DisplayStyle.Flex;
             _partyCard.style.display = party ? DisplayStyle.Flex : DisplayStyle.None;
+            if (card) {
+                if (foe != null) ShowFoeCard(foe);
+                else ShowMemberCard(m.CardHero);
+                return;
+            }
             if (party) {
                 _partyTitle.text = UiTemplates.Format(UiTemplates.HudPartyTitle);
                 int n = m.Party?.Count ?? 0;
@@ -357,21 +323,8 @@ namespace BakAgain.UI.Combat.Enhanced {
             for (int i = 0; i < h.Conditions.Count; i++) ((Label)_heroChips[i]).text = h.Conditions[i];
             _healthLabel.text = UiStrings.Get("base:uistring:combat.assess_health_label").TrimEnd(':', ' ');
             _staminaLabel.text = UiStrings.Get("base:uistring:combat.assess_stamina_label").TrimEnd(':', ' ');
-            _speedLabel.text = UiStrings.Get("base:uistring:combat.assess_speed_label").TrimEnd(':', ' ');
-            _strengthLabel.text = UiStrings.Get("base:uistring:combat.assess_strength_label").TrimEnd(':', ' ');
             _health.text = UiTemplates.Format(UiTemplates.HudCurrentOfMax, ("current", h.Health), ("max", h.HealthMax));
             _stamina.text = UiTemplates.Format(UiTemplates.HudCurrentOfMax, ("current", h.Stamina), ("max", h.StaminaMax));
-            _speed.text = UiTemplates.Format(UiTemplates.HudCurrentBase, ("current", h.Speed), ("base", h.SpeedBase));
-            _strength.text = UiTemplates.Format(UiTemplates.HudCurrentBase, ("current", h.Strength), ("base", h.StrengthBase));
-            Kit(h.Weapon, _weapon, _weaponCondition, _weaponStats);
-            Kit(h.Armour, _armour, _armourCondition, _armourStats);
-        }
-
-        private static void Kit(KitItemModel item, Label name, Label condition, Label stats) {
-            name.text = item?.Name ?? "";
-            condition.text = item == null || item.ConditionPercent < 0 ? "" : UiTemplates.Percent(item.ConditionPercent);
-            // Thrust and Swing each on a line of their own: wrapped by width, the line broke inside "Swing Str+25 = 37".
-            stats.text = item?.Stats?.Replace(" \u00b7 ", "\n") ?? "";
         }
 
         private static void SetPool(VisualElement pool, int stamina, int staminaMax, int health, int healthMax) {
@@ -505,53 +458,7 @@ namespace BakAgain.UI.Combat.Enhanced {
 
         // ---- the foe card ----
 
-        private void ShowFoes(CombatHudModel m) {
-            // A trap board lists no foes: an empty card would only hide the cells under it (TASK-1049).
-            _foeSlot.style.display = m.CardHero != null || m.Foes is { Count: > 0 } ? DisplayStyle.Flex : DisplayStyle.None;
-            // The board stops at the list. A combatant's card is taller and may open over their own square, so
-            // the mouse goes through it: else it would cover the very foe being pointed at (TASK-1346).
-            _foeSlot.pickingMode = m.CardHero != null || m.CardFoe != null ? PickingMode.Ignore : PickingMode.Position;
-            if (m.CardHero is HeroCardModel member) {
-                ShowMemberCard(member);
-                return;
-            }
-            IReadOnlyList<FoeRowModel> foes = m.Foes ?? Array.Empty<FoeRowModel>();
-            FoeRowModel card = m.CardFoe is int slot ? Find(foes, slot) : null;
-            _foeList.style.display = card == null ? DisplayStyle.Flex : DisplayStyle.None;
-            _foeCard.style.display = card == null ? DisplayStyle.None : DisplayStyle.Flex;
-            if (card == null) {
-                int alive = 0;
-                foreach (FoeRowModel f in foes) if (!f.Down) alive++;
-                _foeCount.text = UiTemplates.Format(UiTemplates.HudFoeCount, ("count", alive));
-                Fit(_foeRows, foes.Count, () => FoeRow());
-                for (int i = 0; i < foes.Count; i++) {
-                    FoeRowModel f = foes[i];
-                    VisualElement row = _foeRows[i];
-                    row.userData = f.Slot;
-                    row.Q<Label>(className: "ec-letter").text = f.Letter.ToString();
-                    row.Q<Label>(className: "ec-desk-foe__name").text = f.Name;
-                    row.Q<Label>(className: "ec-desk-foe__note").text = f.Down ? UiTemplates.Format(UiTemplates.HudDown)
-                        : f.AimPercent is int hit ? UiTemplates.Percent(hit)
-                        : f.Seen > 0 ? "−" + f.Seen
-                        : f.Far ? UiTemplates.Format(UiTemplates.HudFar) : "";
-                    row.EnableInClassList("ec-desk-foe--down", f.Down);
-                    row.EnableInClassList("ec-desk-foe--seen", !f.Down && f.Seen > 0);
-                    row.EnableInClassList("ec-desk-foe--acting", f.Acting);
-                }
-                return;
-            }
-            Fit(_foeDiscs, foes.Count, () => {
-                Label disc = Text(null, null, "ec-letter");
-                disc.pickingMode = PickingMode.Position;
-                disc.RegisterCallback<ClickEvent>(_ => FoeRowChosen?.Invoke((int)disc.userData));
-                return disc;
-            });
-            for (int i = 0; i < foes.Count; i++) {
-                var disc = (Label)_foeDiscs[i];
-                disc.userData = foes[i].Slot;
-                disc.text = foes[i].Letter.ToString();
-                disc.EnableInClassList("ec-letter--chosen", foes[i].Slot == card.Slot);
-            }
+        private void ShowFoeCard(FoeRowModel card) {
             _foeCardRows.RemoveFromClassList("ec-desk-foecard-rows--member");
             Fit(_memberKit, 0, () => null);
             _foeCardName.text = UiTemplates.Format(UiTemplates.HudJoin, ("a", card.Letter), ("b", card.Name));
@@ -567,11 +474,8 @@ namespace BakAgain.UI.Combat.Enhanced {
             }
         }
 
-        // A party member under the mouse: their own numbers, all known, in the foe card's place.
+        // A party member under the mouse: their own numbers, all known.
         private void ShowMemberCard(HeroCardModel h) {
-            _foeList.style.display = DisplayStyle.None;
-            _foeCard.style.display = DisplayStyle.Flex;
-            Fit(_foeDiscs, 0, () => null);
             _foeCardName.text = h.Name;
             _foeCardNote.text = string.Join(" \u00b7 ", h.Conditions);
             string Label(string key) => UiStrings.Get(key).TrimEnd(':', ' ');
@@ -585,8 +489,7 @@ namespace BakAgain.UI.Combat.Enhanced {
                 (Label("base:uistring:combat.assess_strength_label"),
                     UiTemplates.Format(UiTemplates.HudCurrentBase, ("current", h.Strength), ("base", h.StrengthBase))),
             };
-            // The four stats two by two; weapon and armour on full-width lines below, so a name like
-            // "Guarda Revanche" is not cut to half the card.
+            // One to a line, the box being narrow; weapon and armour below.
             _foeCardRows.AddToClassList("ec-desk-foecard-rows--member");
             var kit = new List<KitItemModel>();
             foreach (KitItemModel item in new[] { h.Weapon, h.Armour }) if (item != null) kit.Add(item);
@@ -614,18 +517,6 @@ namespace BakAgain.UI.Combat.Enhanced {
             VisualElement row = Box(null, "ec-desk-foecard__row");
             Text(row, null, "ec-desk-foecard__label");
             Text(row, null, "ec-desk-foecard__value");
-            return row;
-        }
-
-        private VisualElement FoeRow() {
-            VisualElement row = Box(null, "ec-desk-foe");
-            row.pickingMode = PickingMode.Position;
-            Text(row, null, "ec-letter");
-            Text(row, null, "ec-desk-foe__name");
-            Text(row, null, "ec-desk-foe__note");
-            row.RegisterCallback<PointerEnterEvent>(_ => FoeRowHovered?.Invoke((int)row.userData));
-            row.RegisterCallback<PointerLeaveEvent>(_ => FoeRowHovered?.Invoke(-1));
-            row.RegisterCallback<ClickEvent>(_ => FoeRowChosen?.Invoke((int)row.userData));
             return row;
         }
 
@@ -725,13 +616,6 @@ namespace BakAgain.UI.Combat.Enhanced {
         private void Resize() {
             float band = _band.resolvedStyle.height;
             if (float.IsNaN(band) || band <= 0f) return;
-            Rect stones = _slots[_slots.Length - 1].worldBound;
-            if (!float.IsNaN(stones.x) && stones.width > 0f) {
-                // Inside the arena frame's inner edge: past it the card covered the frame and a copper strap.
-                float left = _root.WorldToLocal(stones.position).x;
-                _foeSlot.style.left = left;
-                _foeSlot.style.width = Mathf.Min(stones.width, _root.resolvedStyle.width - _layout.ArenaFrameBand - left);
-            }
             DrawFrame(band);
             float medallion = band * _layout.MedallionBandFraction;
             _medallion.style.width = medallion;
@@ -756,8 +640,7 @@ namespace BakAgain.UI.Combat.Enhanced {
             var spots = new List<(float X, float Y, bool Vertical)>();
             StoneFrame.AddSides(spots, outer, bar);
             _frame.Strap(spots, bar);
-            // The straps are added last; the foe card and the tooltip stay over them.
-            _foeSlot.BringToFront();
+            // The straps are added last; the tooltip stays over them.
             _tip.BringToFront();
         }
 
