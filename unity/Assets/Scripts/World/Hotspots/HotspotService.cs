@@ -6506,20 +6506,25 @@ using GameData.Resources.Scene;
                 return;
             }
 
-            // Ours: facing a corridor's side wall every near cell is rock and nobody could stand anywhere. No walked
-            // entry does that (TASK-1344), but such a fight could not be finished, so its board stays open.
-            var open = 0;
+            var free = new List<(int Column, int Row)>();
             for (var column = 0; column < GameData.Resources.Combat.CombatGrid.Width; column++) {
                 for (var row = 0; row < GameData.Resources.Combat.CombatGrid.UndergroundPlayableRows; row++) {
-                    open += cells[column, row] ? 1 : 0;
+                    if (!Combat.Grid.IsBlocked(column, row)) {
+                        free.Add((column, row));
+                    }
                 }
             }
+            int open = GameData.Resources.Combat.ArenaLayout.Build(Combat.Grid, (column, row) => cells[column, row],
+                Combat.CellReaches);
+            // Ours: facing a corridor's side wall every near cell is rock and nobody could stand anywhere. No walked
+            // entry does that (TASK-1344), but such a fight could not be finished, so its board is opened again.
             if (open < MostFighters) {
+                foreach ((int column, int row) in free) {
+                    Combat.Grid.SetTerrain(column, row, GameData.Resources.Combat.CombatTerrain.Open);
+                }
                 return;
             }
 
-            open = GameData.Resources.Combat.ArenaLayout.Build(Combat.Grid, (column, row) => cells[column, row],
-                Combat.CellReaches);
             _logger?.LogDebug($"Arena laid out from the mine: {open} cells open.");
         }
 

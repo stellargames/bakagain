@@ -242,6 +242,14 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
         }
 
         [Test]
+        public void AMineBoardWhosePocketsArePrunedAwayStaysOpenToo() {
+            CombatGrid grid = MineBoard((x, y) => y >= CombatGrid.UndergroundPlayableRows
+                || ((x == 0 || x == 7) && y >= 1 && y <= 5));   // 10 near cells, in two pockets
+
+            Assert.AreEqual(CombatTerrain.Open, grid.TerrainAt(3, 3));
+        }
+
+        [Test]
         public void AHostWithNoWorldToSweepDoesNotRefuseFights() {
             // The default the interface asks for. Underground this is what is passed, and in a test
             // rig it is what everything else assumes.

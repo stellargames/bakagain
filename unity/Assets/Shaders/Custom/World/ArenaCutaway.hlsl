@@ -27,8 +27,8 @@ void ArenaCutaway(float3 positionWS) {
 }
 
 // The room goes behind everything on the board: a wall can stand inside the board's outer row, and its beams
-// covered the creatures there. Every vertex goes back by the same factor, enough to bring the board's near side
-// behind its far side, and stays where it is on screen.
+// covered the creatures there. All of its depth is squeezed toward the far plane by one factor, enough to bring the
+// board's near side behind its far side; nothing passes the far plane, moves on screen or changes order.
 void ArenaRoomBehind(inout float4 positionCS) {
     if (_ArenaCutAxis.w == 0.0) {
         return;
@@ -36,7 +36,11 @@ void ArenaRoomBehind(inout float4 positionCS) {
     float eye = distance(GetCameraPositionWS(), float3(_ArenaCutBoard.x, _ArenaCutAxis.z, _ArenaCutBoard.y));
     float reach = length(_ArenaCutBoard.zw);
     float back = (eye + reach) / max(eye - reach, 1.0);
-    positionCS.z += UNITY_MATRIX_P._m23 * (1.0 / back - 1.0);   // the clip depth of the view position times `back`
+    #if UNITY_REVERSED_Z
+        positionCS.z /= back;
+    #else
+        positionCS.z = positionCS.w - (positionCS.w - positionCS.z) / back;
+    #endif
 }
 
 // A sprite that is not on the board belongs to the room: a neighbouring room's must not show through the wall.

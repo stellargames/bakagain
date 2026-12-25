@@ -17,6 +17,7 @@ public sealed class ArenaOrbit {
     private readonly double _startYaw, _startPitch, _startZoom;
     private double _startDistance;
     private double _zoom;
+    private bool _farthest;   // chosen, not reached because a refit pulled a close view in
 
     /// <param name="distance">The whole-board fit: zoom 1, and the farthest the camera may go.</param>
     /// <param name="startZoom">Where the fight opens and Reset returns to, as a factor of <paramref name="distance"/>.</param>
@@ -30,6 +31,7 @@ public sealed class ArenaOrbit {
         _startPitch = PitchDegrees = Math.Clamp(startPitchDegrees, layout.PitchMinDegrees, layout.PitchMaxDegrees);
         _startDistance = distance;
         _zoom = _startZoom = Math.Clamp(startZoom, layout.ZoomMin, layout.ZoomMax);
+        _farthest = _zoom >= layout.ZoomMax;
         PitchFloorDegrees = layout.PitchMinDegrees;
     }
 
@@ -73,7 +75,7 @@ public sealed class ArenaOrbit {
     /// </summary>
     public void Refit(double wholeBoardDistance) {
         if (wholeBoardDistance > 0) {
-            double distance = _zoom >= _layout.ZoomMax ? double.MaxValue : Distance;
+            double distance = _farthest ? double.MaxValue : Distance;
             _startDistance = wholeBoardDistance;
             _zoom = Math.Clamp(distance / wholeBoardDistance, _layout.ZoomMin, _layout.ZoomMax);
         }
@@ -181,6 +183,7 @@ public sealed class ArenaOrbit {
         double before = _zoom;
         _zoom = Math.Clamp(_zoom * factor, _layout.ZoomMin, _layout.ZoomMax);
         _zoomed |= _zoom != before;
+        _farthest = _zoom >= _layout.ZoomMax;
     }
 
     public void Reset() {
@@ -188,6 +191,7 @@ public sealed class ArenaOrbit {
         PitchDegrees = _startPitch;
         _zoom = _startZoom;
         _zoomed = false;
+        _farthest = _zoom >= _layout.ZoomMax;
     }
 
     public void TurnQuarter(int direction) {

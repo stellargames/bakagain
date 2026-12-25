@@ -225,6 +225,9 @@ public class ArenaOrbitTests {
         o.Zoom(0.9);
         o.Refit(1000);
         Assert.Equal(1000, o.Distance, 3);   // a closer view past the new fit is pulled in to it
+        o.Refit(1400);
+        Assert.Equal(1000, o.Distance, 3);   // but it was not zoomed out by the player, so it stays close
+        o.Refit(1000);
         o.Refit(0);
         Assert.Equal(1000, o.Distance, 3);   // a failed fit keeps the last
     }
