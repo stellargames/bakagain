@@ -6415,7 +6415,8 @@ using GameData.Resources.Scene;
         /// method did until a play-verify in a live encounter found the grid untouched. An empty
         /// puzzle has no elements and no exit, so those two are the test.</para>
         ///
-        /// <para><b>Skipped underground, and the reason is now known and filed.</b> The kinds are
+        /// <para><b>The ground sweep is skipped underground, and the reason is now known and filed</b> (the
+        /// scenery walls are not). The kinds are
         /// not the problem — zone 10 paves its corridors with 14, Ground and Door, all three in
         /// <see cref="GameData.Resources.Combat.CombatGroundCheck.OpenGroundKinds"/>, pinned by
         /// <c>UndergroundArenaGroundTests</c>. The reach is: <see cref="CellIsOpenGround"/> goes
@@ -6427,8 +6428,7 @@ using GameData.Resources.Scene;
             bool authored = puzzle != null
                 && (puzzle.Elements.Count > 0
                     || GameData.Resources.Combat.TrapPuzzleGoal.IsTrapPuzzle(puzzle.Grid));
-            if (authored || _underground || _groundKindAt == null || _session == null
-                || _start == null || Combat?.Grid == null) {
+            if (authored || _session == null || _start == null || Combat?.Grid == null) {
                 return;
             }
 
@@ -6437,14 +6437,19 @@ using GameData.Resources.Scene;
                 return;
             }
 
-            int open = GameData.Resources.Combat.ArenaLayout.Build(
-                Combat.Grid,
-                (column, row) => CellIsOpenGround(column, row, cellSize),
-                Combat.CellReaches);
-            _logger?.LogDebug($"Arena laid out from the world: {open} cells open.");
+            if (!_underground) {
+                if (_groundKindAt == null) {
+                    return;
+                }
+                int open = GameData.Resources.Combat.ArenaLayout.Build(
+                    Combat.Grid,
+                    (column, row) => CellIsOpenGround(column, row, cellSize),
+                    Combat.CellReaches);
+                _logger?.LogDebug($"Arena laid out from the world: {open} cells open.");
+            }
 
-            // After the prune, as the original does (grid_buildFromTileWorldItems? @0x2de2a), and only the
-            // party's own tile. TASK-652.
+            // After the prune, as the original does (grid_buildFromTileWorldItems? @0x2de2a), underground too, and
+            // only the party's own tile. TASK-652.
             if (_sceneryOnTile != null) {
                 var walled = GameData.Resources.Combat.ArenaScenery.Wall(Combat.Grid,
                     _sceneryOnTile(

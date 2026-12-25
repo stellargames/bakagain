@@ -193,6 +193,21 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             CollectionAssert.IsEmpty(Resyncs, "nothing moved, so nothing to push out");
         }
 
+        // grid_buildFromTileWorldItems? @0x2de2a has no underground test: in Makala's fight the Lifestone's
+        // cell (5,1) reads blocked in the running original (TASK-1342).
+        [Test]
+        public void UndergroundSceneryWallsItsCellToo() {
+            var session = new GameSession { PositionX = 898823, PositionY = 912399, Rotation = unchecked((short)49152) };
+            var service = new HotspotService(null, null, session, null,
+                sceneryOnTile: (x, y) => new[] { new ArenaScenery.Placement(29, 902400, 912000) });
+            service.SetZoneForTest(10, start: Start(), underground: true);
+
+            service.Combat.Enter(new List<Combatant> { new Combatant { X = 1, Y = 3, Health = 10 } });
+
+            Assert.IsTrue(service.Combat.Grid.IsBlocked(5, 1), "the stone's cell");
+            Assert.IsFalse(service.Combat.Grid.IsBlocked(4, 1), "and only that one");
+        }
+
         [Test]
         public void AHostWithNoWorldToSweepDoesNotRefuseFights() {
             // The default the interface asks for. Underground this is what is passed, and in a test
