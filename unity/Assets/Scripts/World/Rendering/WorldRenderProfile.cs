@@ -137,6 +137,22 @@ namespace BakAgain.World.Rendering {
             ApplySpriteNearFade();
         }
 
+        /// <summary>
+        /// No sprite is darkened by distance during a fight, as in the original (it moves the start 1,000,000
+        /// units away, @0x3e6f6). Enhanced combat's camera stands far enough off to turn the fighters black.
+        /// </summary>
+        internal static void SpriteFogOff(bool off) {
+            float shift = off ? FightFogShift : -FightFogShift;
+            float start = Shader.GetGlobalFloat(SpriteFogStartId);
+            if (start >= FightFogShift == off) {
+                return;
+            }
+            Shader.SetGlobalFloat(SpriteFogStartId, start + shift);
+            Shader.SetGlobalFloat(SpriteFogEndId, Shader.GetGlobalFloat(SpriteFogEndId) + shift);
+        }
+
+        private const float FightFogShift = 65536f;   // a power of two, so the zone's range comes back exact enough
+
         /// <summary>The sprite near fade, in Unity units — <see cref="GameData.Resources.World.SpriteNearFade"/>.</summary>
         internal static void ApplySpriteNearFade() {
             Shader.SetGlobalFloat(SpriteNearHideId,

@@ -6,6 +6,7 @@
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Assets/Shaders/Custom/World/BakLighting.hlsl"
+#include "Assets/Shaders/Custom/World/ArenaCutaway.hlsl"
 #ifdef BAK_ENHANCED
 #include "Assets/Shaders/Custom/World/EnhancedShadows.hlsl"
 #endif
@@ -23,9 +24,7 @@ struct Varyings {
     float4 color : COLOR;
     float2 uv : TEXCOORD0;
     float fogCoord : TEXCOORD1;
-#ifdef BAK_ENHANCED
     float3 positionWS : TEXCOORD2;
-#endif
 };
 
 CBUFFER_START(UnityPerMaterial)
@@ -59,13 +58,12 @@ Varyings vert(Attributes input) {
     output.color = input.color;
     output.uv = TRANSFORM_TEX(input.uv, _MainTex);
     output.fogCoord = ComputeFogFactor(output.positionCS.z);
-#ifdef BAK_ENHANCED
     output.positionWS = posInputs.positionWS;
-#endif
     return output;
 }
 
 half4 frag(Varyings input) : SV_Target {
+    ArenaCutaway(input.positionWS);
     half4 tex = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
     clip(tex.a - _AlphaCutoff); // palette index 0 = transparent (see-through gaps)
     // The bitmap alone, as the original's drawTexturedPolygon draws it. On a slot-textured

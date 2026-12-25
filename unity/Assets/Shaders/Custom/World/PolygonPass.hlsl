@@ -7,6 +7,7 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
 #include "Assets/Shaders/Custom/World/BakLighting.hlsl"
+#include "Assets/Shaders/Custom/World/ArenaCutaway.hlsl"
 #ifdef BAK_ENHANCED
 #include "Assets/Shaders/Custom/World/EnhancedShadows.hlsl"
 #endif
@@ -24,9 +25,7 @@ struct Varyings {
     float4 color : COLOR;
     float fogCoord : TEXCOORD0;
     float4 mapColor : TEXCOORD1;
-#ifdef BAK_ENHANCED
     float3 positionWS : TEXCOORD2;
-#endif
 };
 
 CBUFFER_START(UnityPerMaterial)
@@ -80,13 +79,12 @@ Varyings vert(Attributes input) {
     #endif
     output.fogCoord = ComputeFogFactor(output.positionCS.z);
     output.mapColor = input.mapColor;
-#ifdef BAK_ENHANCED
     output.positionWS = posInputs.positionWS;
-#endif
     return output;
 }
 
 half4 frag(Varyings input) : SV_Target {
+    ArenaCutaway(input.positionWS);
     // Flat-filled faces take the overhead map's pen remap the same way terrain does
     // — baked per face, switched globally. See ClassicTerrain for why it is not a lookup.
     half4 color = lerp(input.color, half4(input.mapColor.rgb, 1.0), _MapMode);

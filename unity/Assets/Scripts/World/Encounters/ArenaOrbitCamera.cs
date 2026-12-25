@@ -128,6 +128,27 @@ namespace BakAgain.World.Encounters {
             return (across, away);
         }
 
+        private static readonly int CutBoardId = Shader.PropertyToID("_ArenaCutBoard");
+        private static readonly int CutAxisId = Shader.PropertyToID("_ArenaCutAxis");
+
+        /// <summary>
+        /// Leaves out the walls between the camera and the board with these <c>ArenaOrbit.BoardCorners</c>,
+        /// from any side, until <see cref="EndCutAway"/> (ArenaCutaway.hlsl).
+        /// </summary>
+        public void CutAway((double X, double Y)[] corners) {
+            Vector3 low = ToWorld(corners[0].X, corners[0].Y, 0), right = ToWorld(corners[1].X, corners[1].Y, 0);
+            Vector3 far = ToWorld(corners[2].X, corners[2].Y, 0), centre = (right + far) / 2f;
+            Vector3 across = (right - low).normalized;
+            Shader.SetGlobalVector(CutBoardId, new Vector4(centre.x, centre.z,
+                Vector3.Distance(low, right) / 2f, Vector3.Distance(low, far) / 2f));
+            Shader.SetGlobalVector(CutAxisId, new Vector4(across.x, across.z, ToWorld(0, 0, CutAboveFloor).y, 1f));
+        }
+
+        /// <summary>Every wall is drawn again.</summary>
+        public static void EndCutAway() => Shader.SetGlobalVector(CutAxisId, Vector4.zero);
+
+        private const int CutAboveFloor = 10;   // the floor itself stays
+
         private Vector3 ToWorld(double across, double away, double height) {
             (int dx, int dy) = ProximityMath.Rotate((int)System.Math.Round(across), (int)System.Math.Round(away), _rotation);
             return BakCoordinateConverter.ConvertPosition(_partyX + dx, _partyY + dy, (int)System.Math.Round(height));

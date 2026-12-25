@@ -1562,12 +1562,16 @@ namespace BakAgain.World {
         /// <para><b>Once, like the original.</b> The camera does not move during a fight (only the
         /// sprites turn), so one still is the whole backdrop. The surface needs none of this: there
         /// is no raise, the two poses coincide, and TASK-392's scenery cull handles occlusion.</para>
+        ///
+        /// <para><b>Not in Enhanced combat.</b> Its camera turns, so a still fits neither its start pose nor
+        /// any other: fighters stood inside Makala's painted wall. The live zone is drawn instead; walls that
+        /// come between the camera and the board are left out (ArenaOrbitCamera.CutAway).</para>
         /// </remarks>
         private async UniTask CaptureUndergroundBackdropAsync() {
             ReleaseUndergroundBackdrop();
             StartData start = _hotspots?.Start;
             RenderTexture target = _worldCamera != null ? _worldCamera.targetTexture : null;
-            if (!_zoneIsUnderground || target == null || _zoneRoot == null || _gameSession == null
+            if (ArenaUsesOrbit || !_zoneIsUnderground || target == null || _zoneRoot == null || _gameSession == null
                 || !CombatArenaCamera.IsUsable(start, underground: true)) {
                 return;
             }
@@ -2197,6 +2201,7 @@ namespace BakAgain.World {
         /// </remarks>
         private void RestoreWalkingCamera() {
             _arenaOrbit = null;
+            Encounters.ArenaOrbitCamera.EndCutAway();
             // The fall line's callback is a static; a later runtime or test must not float through this one.
             if (Encounters.DeathCollapse.LineMoved == _lineMoved) {
                 Encounters.DeathCollapse.LineMoved = null;
@@ -2293,6 +2298,9 @@ namespace BakAgain.World {
                 _arenaOrbit.Bind(_worldCamera, Make(distance, phone && !trap ? _combatLayout.PhoneStartZoom : 1),
                     _gameSession.PositionX, _gameSession.PositionY, _gameSession.Rotation);
                 SetPitchFloor();
+                if (underground) {
+                    _arenaOrbit.CutAway(_arenaCorners);
+                }
                 // Closer than the whole board, the view leans toward whoever of the party acts.
                 _arenaCellSize = start.CombatGridCellSize;
                 Combatant first = _hotspots?.Combat?.Encounter?.Current;
@@ -2980,7 +2988,10 @@ namespace BakAgain.World {
         /// <summary>Build the world for the session's current zone. The caller (GameFlow) then wires
         /// <see cref="WorldCamera"/>/<see cref="Movement"/> into the travel screen and shows it.</summary>
         public async UniTask BuildAsync() {
-            _arenaOnScreen = false;   // a wiped party leaves through the menu, never through the swap out
+            // A wiped party leaves through the menu, never through the swap out.
+            _arenaOnScreen = false;
+            _encounterActorsVisible = true;
+            Encounters.ArenaOrbitCamera.EndCutAway();
             LoggerExtensions.LogInformation(_logger, "Building world. Chapter {Chapter}, Zone {Zone}, Party: {Party}, Gold: {Gold}",
                 _gameSession.Chapter,
                 _gameSession.CurrentZone,
@@ -3057,6 +3068,7 @@ namespace BakAgain.World {
                     if (entering) {
                         _arenaOnScreen = true;
                         PointCameraAtArena();
+                        Rendering.WorldRenderProfile.SpriteFogOff(true);
                         // Before the arena is built, not after: the map's copy of these creatures
                         // must never be on screen at the same time as the arena's. Also before
                         // the underground still, so they are not photographed into it.
@@ -3070,6 +3082,7 @@ namespace BakAgain.World {
                         ReleaseUndergroundBackdrop();
                         SetArenaSceneryCull(false);
                         RestoreWalkingCamera();
+                        Rendering.WorldRenderProfile.SpriteFogOff(false);
                         // *** THE RESTORE BELONGS TO LEAVING THE FIGHT, NOT TO ClearArena. ***
                         // DrawCombatantsAsync calls ClearArena itself to drop a previous arena
                         // before building the new one, so a restore living in there runs one step

@@ -226,6 +226,51 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.IsTrue(tap.ConsumeClick(), "the release of a left drag is not a click");
         }
 
+        // TASK-1349: the dungeon's sprite darkness turned the fighters black under the far camera.
+        [Test]
+        public void AFightTurnsTheSpritesDistanceFogOff_AndLeavingItPutsTheZonesRangeBack() {
+            float start = Shader.GetGlobalFloat("_BakSpriteFogStart"), end = Shader.GetGlobalFloat("_BakSpriteFogEnd");
+            try {
+                Shader.SetGlobalFloat("_BakSpriteFogStart", 40f);
+                Shader.SetGlobalFloat("_BakSpriteFogEnd", 80f);
+                for (int i = 0; i < 2; i++) {   // a repeated call changes nothing
+                    BakAgain.World.Rendering.WorldRenderProfile.SpriteFogOff(true);
+                    Assert.Greater(Shader.GetGlobalFloat("_BakSpriteFogStart"), 10000f);
+                }
+                for (int i = 0; i < 2; i++) {
+                    BakAgain.World.Rendering.WorldRenderProfile.SpriteFogOff(false);
+                    Assert.AreEqual(40f, Shader.GetGlobalFloat("_BakSpriteFogStart"), 0.01f);
+                    Assert.AreEqual(80f, Shader.GetGlobalFloat("_BakSpriteFogEnd"), 0.01f);
+                }
+            } finally {
+                Shader.SetGlobalFloat("_BakSpriteFogStart", start);
+                Shader.SetGlobalFloat("_BakSpriteFogEnd", end);
+            }
+        }
+
+        // TASK-1349: turned or tilted low underground, the camera is outside the room, behind a neighbour's wall.
+        [TestCase(true, true)]
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        public void OnlyAnEnhancedFightUndergroundCutsAwayTheWallsBeforeTheBoard(bool combat, bool underground) {
+            BakAgain.World.WorldRuntime world = NewWorld(combat, out Camera cam);
+            world.SetArenaCameraForTest(cam, new GameData.Resources.Config.StartData("START") {
+                CombatGridCellSize = Cell, CombatCameraHeightAboveGround = 800, CombatCameraHeightUnderground = 1024 }, underground);
+            ArenaOrbitCamera.EndCutAway();
+            try {
+                world.PointCameraAtArena();
+                Assert.AreEqual(combat && underground ? 1f : 0f, Shader.GetGlobalVector("_ArenaCutAxis").w);
+                if (combat && underground) {
+                    float scale = BakAgain.World.Converters.BakCoordinateConverter.WorldScale;
+                    Vector4 board = Shader.GetGlobalVector("_ArenaCutBoard");
+                    Assert.AreEqual(CombatGrid.Width * Cell / 2f / scale, board.z, 1e-2f, "half the board across");
+                    Assert.AreEqual(CombatGrid.UndergroundPlayableRows * Cell / 2f / scale, board.w, 1e-2f, "and away");
+                }
+            } finally {
+                ArenaOrbitCamera.EndCutAway();
+            }
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void TheFarthestZoomFramesTheWholeBoardInTheSpaceTheHudLeaves(bool phone) {
