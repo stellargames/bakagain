@@ -128,7 +128,6 @@ namespace BakAgain.UI.Combat.Enhanced {
             }
             // The foe card stands over the stones, as wide as their slot, the band's height tall.
             VisualElement foeSlot = _foeSlot = Box("ec-desk-foes", "ec-desk-foes");
-            foeSlot.pickingMode = PickingMode.Position;   // the board stops at the card too
             foeSlot.style.position = Position.Absolute;
             foeSlot.style.bottom = Length.Percent(layout.BandHeight * 100f);
             foeSlot.style.maxHeight = Length.Percent(layout.BandHeight * 100f);   // as tall as what it lists
@@ -509,6 +508,9 @@ namespace BakAgain.UI.Combat.Enhanced {
         private void ShowFoes(CombatHudModel m) {
             // A trap board lists no foes: an empty card would only hide the cells under it (TASK-1049).
             _foeSlot.style.display = m.CardHero != null || m.Foes is { Count: > 0 } ? DisplayStyle.Flex : DisplayStyle.None;
+            // The board stops at the list. A combatant's card is taller and may open over their own square, so
+            // the mouse goes through it: else it would cover the very foe being pointed at (TASK-1346).
+            _foeSlot.pickingMode = m.CardHero != null || m.CardFoe != null ? PickingMode.Ignore : PickingMode.Position;
             if (m.CardHero is HeroCardModel member) {
                 ShowMemberCard(member);
                 return;

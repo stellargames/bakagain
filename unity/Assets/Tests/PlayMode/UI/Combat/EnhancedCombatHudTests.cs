@@ -243,6 +243,30 @@ namespace BakAgain.Tests.PlayMode.UI.Combat {
             Assert.AreEqual(DisplayStyle.Flex, _hud.Root.Q("ec-desk-foes").resolvedStyle.display, "foes listed again");
         }
 
+        // TASK-1346: a foe's card opened over the foe's own square and swallowed the click on it.
+        [UnityTest]
+        public IEnumerator TheMouseGoesThroughACombatantsCard_ButNotThroughTheList() {
+            VisualElement slot = _hud.Root.Q("ec-desk-foes");
+            bool Takes(VisualElement under) {
+                VisualElement hit = _hud.Root.panel.Pick(under.worldBound.center);
+                return hit != null && (hit == slot || slot.Contains(hit));
+            }
+            _hud.Show(HudModels.Idle());
+            yield return null;
+            yield return null;
+            Assert.IsTrue(Takes(slot), "the list");
+
+            _hud.Show(HudModels.Idle() with { CardFoe = 0 });
+            yield return null;
+            yield return null;
+            Assert.IsFalse(Takes(slot.Q("ec-desk-foecard-name")), "a foe's card");
+
+            _hud.Show(HudModels.Idle() with { CardHero = HudModels.Owyn });
+            yield return null;
+            yield return null;
+            Assert.IsFalse(Takes(slot.Q("ec-desk-foecard-name")), "a member's card");
+        }
+
         [UnityTest]
         public IEnumerator TheFoeCardStandsOverTheStones_AndAPartyMemberGetsACardThere() {
             _hud.Show(HudModels.Idle());
