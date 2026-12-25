@@ -17,7 +17,7 @@ using System;
 /// (<c>arena_buildGridFromWorldItems</c> @0x2e520), and underground it <i>renders the scene and
 /// reads pixels</i> (<c>arena_buildGridByRenderProbe</c> @0x2e671) — flooding the buffer with a
 /// sentinel colour, drawing the world over it, and asking whether each cell's projected point still
-/// shows floor. The second cannot be ported by translating it; there is no framebuffer to sample.
+/// shows floor. The second is asked of the scene's geometry instead; there is no framebuffer to sample.
 /// Taking "is this cell open" as a function keeps that decision with the caller, where the renderer
 /// is.</para>
 /// </remarks>

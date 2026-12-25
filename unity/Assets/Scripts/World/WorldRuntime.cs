@@ -164,8 +164,9 @@ namespace BakAgain.World {
         private readonly List<Collider> _arenaCulledColliders = new();
 
         /// <summary>
-        /// The underground room check: how many arena cells the view shows FLOOR at —
-        /// <c>count_something_on_underground_combat_grid?</c> (@0x2dd52), which a fight needs 24 of.
+        /// Which arena cells the view shows FLOOR at, or null when that cannot be told. Counted, it is the
+        /// underground room check (<c>count_something_on_underground_combat_grid?</c> @0x2dd52, a fight needs
+        /// 24); cell by cell, it lays the arena out (<c>arena_buildGridByRenderProbe</c> @0x2e671).
         /// </summary>
         /// <remarks>
         /// <b>The original asks its framebuffer, so this asks the geometry the same question.</b> It
@@ -179,13 +180,16 @@ namespace BakAgain.World {
         ///
         /// <para>Colliders are added to the meshes near the party only for the probe; the world has
         /// none of its own (only picking boxes, which are skipped).</para>
+        ///
+        /// <para>Scenery the fight lists itself, and the waiting enemies, are left out: they hide floor from the
+        /// ray, and the original's board is open behind both (TASK-1344).</para>
         /// </remarks>
-        private int CountUndergroundFloorCells() {
+        private bool[,] UndergroundFloorCells() {
             StartData start = _hotspots?.Start;
             int all = CombatGrid.Width * CombatGrid.Height;
             if (_worldCamera == null || _gameSession == null || _zoneRoot == null
                 || !CombatArenaCamera.IsUsable(start, underground: true) || start.CombatGridCellSize <= 0) {
-                return all;
+                return null;
             }
 
             int px = _gameSession.PositionX;
@@ -225,12 +229,20 @@ namespace BakAgain.World {
                     || renderer.bounds.SqrDistance(renderEye) > reach * reach) {
                     continue;
                 }
+                if (_encounterActorsRoot != null && mesh.transform.IsChildOf(_encounterActorsRoot.transform)) {
+                    continue;
+                }
+                WorldEntity entity = mesh.GetComponentInParent<WorldEntity>();
+                if (entity != null && GameData.Resources.Combat.ArenaScenery.Listed((int)entity.EntityType)) {
+                    continue;
+                }
                 var collider = mesh.gameObject.AddComponent<MeshCollider>();
                 collider.sharedMesh = mesh.sharedMesh;
                 added.Add(collider);
             }
             Physics.SyncTransforms();
 
+            var cells = new bool[CombatGrid.Width, CombatGrid.Height];
             int floor = 0, offScreen = 0, noHit = 0, notFloor = 0;
             try {
                 for (var column = 0; column < CombatGrid.Width; column++) {
@@ -261,6 +273,7 @@ namespace BakAgain.World {
                         if (!first.HasValue) {
                             noHit++;
                         } else if (first.Value.normal.y > 0.7f) {
+                            cells[column, row] = true;
                             floor++;
                         } else {
                             notFloor++;
@@ -276,7 +289,7 @@ namespace BakAgain.World {
             _logger?.LogDebug($"Underground room probe: {floor} of {all} cells show floor "
                 + $"(off screen {offScreen}, nothing hit {noHit}, "
                 + $"not floor {notFloor}).");
-            return floor;
+            return cells;
         }
 
         /// <summary>The placements on one map tile, in file order (TASK-652).</summary>
@@ -3086,7 +3099,7 @@ namespace BakAgain.World {
                 // The ground under a prospective arena. Collision is built by BuildZoneAsync above,
                 // so it is already there. Whether the check applies — it does not underground —
                 // is the service's decision, made from the zone definition it loads itself.
-                undergroundFloorCells: CountUndergroundFloorCells,
+                undergroundFloorCells: UndergroundFloorCells,
                 sceneryOnTile: _zoneSceneBuilder.Collision == null
                     ? null
                     : (tx, ty) => SceneryOnTile(tx, ty),

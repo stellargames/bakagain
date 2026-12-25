@@ -208,6 +208,39 @@ namespace BakAgain.Tests.Editor.World.Hotspots {
             Assert.IsFalse(service.Combat.Grid.IsBlocked(4, 1), "and only that one");
         }
 
+        // Zone 11's wyvern fight entered 400 units off the corridor's middle: the original blocks columns 6 and 7
+        // (arena_buildGridByRenderProbe @0x2e671, TASK-1344).
+        private static CombatGrid MineBoard(Func<int, int, bool> floorAt) {
+            var cells = new bool[CombatGrid.Width, CombatGrid.Height];
+            for (var x = 0; x < CombatGrid.Width; x++) {
+                for (var y = 0; y < CombatGrid.Height; y++) {
+                    cells[x, y] = floorAt(x, y);
+                }
+            }
+            var service = new HotspotService(null, null, new GameSession(), null, undergroundFloorCells: () => cells);
+            service.SetZoneForTest(11, start: Start(), underground: true);
+            Assert.IsTrue(service.EnoughGroundToFight(null));
+
+            service.Combat.Enter(new List<Combatant> { new Combatant { X = 7, Y = 3, Health = 10 } });
+            return service.Combat.Grid;
+        }
+
+        [Test]
+        public void MineWallsBlockTheirCells() {
+            CombatGrid grid = MineBoard((x, y) => x < 6);
+
+            Assert.AreEqual(CombatTerrain.OutOfBounds, grid.TerrainAt(6, 3));
+            Assert.AreEqual(CombatTerrain.OutOfBounds, grid.TerrainAt(7, 3), "and nobody was placed in the rock");
+            Assert.AreEqual(CombatTerrain.Open, grid.TerrainAt(5, 3));
+        }
+
+        [Test]
+        public void AMineBoardWithNoRoomNearThePartyStaysOpen() {
+            CombatGrid grid = MineBoard((x, y) => y >= CombatGrid.UndergroundPlayableRows);
+
+            Assert.AreEqual(CombatTerrain.Open, grid.TerrainAt(3, 3));
+        }
+
         [Test]
         public void AHostWithNoWorldToSweepDoesNotRefuseFights() {
             // The default the interface asks for. Underground this is what is passed, and in a test

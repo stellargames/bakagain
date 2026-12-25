@@ -207,7 +207,10 @@ using GameData.Resources.Scene;
         private GameData.Resources.Spells.SpellAffinityTable _spellResistance;
 
         /// <summary>How many arena cells show floor from the underground capture pose (TASK-657).</summary>
-        private readonly Func<int> _undergroundFloorCells;
+        private readonly Func<bool[,]> _undergroundFloorCells;
+        // The floor the last underground room check saw, and the pose it was seen from: the fight it allows
+        // is laid out on the same answer.
+        private (bool[,] Cells, int X, int Y, short Rotation) _floorSeen;
 
         /// <summary>The placements on one map tile, in file order — for the arena's scenery walls.</summary>
         private readonly Func<int, int, IEnumerable<GameData.Resources.Combat.ArenaScenery.Placement>> _sceneryOnTile;
@@ -243,7 +246,7 @@ using GameData.Resources.Scene;
             Func<BakAgain.UI.Inventory.InventoryMenu> inventoryMenuAccessor = null,
             Func<BakAgain.UI.Character.CharacterSheetScreen> characterSheetAccessor = null,
             Func<int, int, IEnumerable<GameData.Resources.Combat.ArenaScenery.Placement>> sceneryOnTile = null,
-            Func<int> undergroundFloorCells = null,
+            Func<bool[,]> undergroundFloorCells = null,
             Func<bool> arenaBusy = null,
             Func<BakAgain.World.PartyMovement> movementAccessor = null,
             Func<List<(int X, int Y, ushort Heading)>, UniTask> showApproach = null,
@@ -6265,7 +6268,7 @@ using GameData.Resources.Scene;
             // measured wrong: from the same save the original refused Comb 321 four times out of
             // four, the room check returning AX=0 under a breakpoint, while this fired it six times.
             // The method is now reproduced against the geometry instead of a framebuffer —
-            // WorldRuntime.CountUndergroundFloorCells — and the turn is undone on a refusal, as
+            // WorldRuntime.UndergroundFloorCells — and the turn is undone on a refusal, as
             // combTrigger_phase2 does (@0x7409d).
             if (_underground) {
                 short heading = _session.Rotation;
@@ -6342,7 +6345,15 @@ using GameData.Resources.Scene;
                 if (_undergroundFloorCells == null) {
                     return true;
                 }
-                int floor = _undergroundFloorCells();
+                bool[,] cells = _undergroundFloorCells();
+                _floorSeen = (cells, _session.PositionX, _session.PositionY, _session.Rotation);
+                if (cells == null) {
+                    return true;
+                }
+                int floor = 0;
+                foreach (bool seen in cells) {
+                    floor += seen ? 1 : 0;
+                }
                 bool fits = GameData.Resources.Combat.CombatGroundCheck.Passes(floor);
                 if (!fits) {
                     _logger?.LogDebug($"No room to fight underground: {floor} cells show floor.");
@@ -6415,14 +6426,8 @@ using GameData.Resources.Scene;
         /// method did until a play-verify in a live encounter found the grid untouched. An empty
         /// puzzle has no elements and no exit, so those two are the test.</para>
         ///
-        /// <para><b>The ground sweep is skipped underground, and the reason is now known and filed</b> (the
-        /// scenery walls are not). The kinds are
-        /// not the problem — zone 10 paves its corridors with 14, Ground and Door, all three in
-        /// <see cref="GameData.Resources.Combat.CombatGroundCheck.OpenGroundKinds"/>, pinned by
-        /// <c>UndergroundArenaGroundTests</c>. The reach is: <see cref="CellIsOpenGround"/> goes
-        /// through <see cref="Collision.ProximityWorld.TryScan"/>, which consults only the CANDIDATE
-        /// list built around the PARTY, and this footprint reaches 7100 units in front of them. See
-        /// TASK-284.</para>
+        /// <para><b>Underground the cells come from the room check's view of the floor</b>
+        /// (<see cref="LayOutMine"/>), not from the ground-kind sweep, which would refuse most of a mine.</para>
         /// </remarks>
         private void LayOutArena(GameData.Resources.Combat.TrapPuzzle puzzle) {
             bool authored = puzzle != null
@@ -6437,7 +6442,9 @@ using GameData.Resources.Scene;
                 return;
             }
 
-            if (!_underground) {
+            if (_underground) {
+                LayOutMine();
+            } else {
                 if (_groundKindAt == null) {
                     return;
                 }
@@ -6459,6 +6466,35 @@ using GameData.Resources.Scene;
                 _logger?.LogDebug($"Arena scenery walls: {string.Join(" ", walled)}");
             }
         }
+
+        /// <summary>
+        /// Walls off the cells whose floor the mine's walls hide — <c>arena_buildGridByRenderProbe</c> @0x2e671.
+        /// </summary>
+        private void LayOutMine() {
+            (bool[,] cells, int x, int y, short rotation) = _floorSeen;
+            if (cells == null || (x, y, rotation) != (_session.PositionX, _session.PositionY, _session.Rotation)) {
+                return;
+            }
+
+            // Ours: facing a corridor's side wall every near cell is rock and nobody could stand anywhere. No walked
+            // entry does that (TASK-1344), but such a fight could not be finished, so its board stays open.
+            var open = 0;
+            for (var column = 0; column < GameData.Resources.Combat.CombatGrid.Width; column++) {
+                for (var row = 0; row < GameData.Resources.Combat.CombatGrid.UndergroundPlayableRows; row++) {
+                    open += cells[column, row] ? 1 : 0;
+                }
+            }
+            if (open < MostFighters) {
+                return;
+            }
+
+            open = GameData.Resources.Combat.ArenaLayout.Build(Combat.Grid, (column, row) => cells[column, row],
+                Combat.CellReaches);
+            _logger?.LogDebug($"Arena laid out from the mine: {open} cells open.");
+        }
+
+        /// <summary>Three of the party and seven enemies.</summary>
+        private const int MostFighters = 10;
 
         /// <summary>
         /// Turns the party to face the encounter's box, snapped to the nearest quarter turn —
