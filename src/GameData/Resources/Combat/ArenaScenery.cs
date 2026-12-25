@@ -31,11 +31,17 @@ public static class ArenaScenery {
     /// Wall every cell a blocking object stands on. <paramref name="tileObjects"/> must be in the
     /// tile's file order: the first object to claim a cell keeps it, and the table fills up.
     /// </summary>
+    /// <remarks>
+    /// <b>Every object in the table refuses a step, not only the walling kinds</b>: <c>GridCellIsBlocked</c>
+    /// (@0x2d7b7) also refuses a cell with a <c>p15TrapElements</c> entry. So a chest's or a body's cell
+    /// keeps its open terrain and still takes nobody.
+    /// </remarks>
     /// <returns>The cells walled.</returns>
     public static List<(int X, int Y)> Wall(CombatGrid grid, IEnumerable<Placement> tileObjects,
         long partyX, long partyY, int heading, int cellSize) {
         var walled = new List<(int X, int Y)>();
         foreach ((Placement p, (int X, int Y) cell) in Table(tileObjects, partyX, partyY, heading, cellSize)) {
+            grid.SetOccupied(cell.X, cell.Y, true);
             if (Blocks(p.Kind)) {
                 grid.SetTerrain(cell.X, cell.Y, CombatTerrain.OutOfBounds);
                 walled.Add(cell);

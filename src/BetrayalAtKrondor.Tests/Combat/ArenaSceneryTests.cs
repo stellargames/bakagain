@@ -7,7 +7,7 @@ using Xunit;
 public class ArenaSceneryTests {
     private const int Cell = 300;
     private const int Tree = 5;
-    private const int Bag = 41;       // listed, does not block
+    private const int Bag = 41;       // listed, does not wall
     private const int StoneSlab = 29;
 
     // The world offset (heading 0) of a cell's centre.
@@ -34,6 +34,20 @@ public class ArenaSceneryTests {
         Assert.True(grid.IsBlocked(4, 4));
     }
 
+    // The chest in the zone 11 fight at (680800,1062400): in the original its cell (4,4) reads terrain 0 and
+    // refuses the step, and (5,4) beside it takes one (TASK-1343).
+    [Fact]
+    public void AChestRefusesTheStepOnOpenTerrain() {
+        var grid = new CombatGrid(underground: true);
+
+        var walled = ArenaScenery.Wall(grid, new[] { At(6, 4, 4) }, 0, 0, 0, Cell);
+
+        Assert.Empty(walled);
+        Assert.Equal(CombatTerrain.Open, grid.TerrainAt(4, 4));
+        Assert.True(grid.IsBlocked(4, 4));
+        Assert.False(grid.IsBlocked(5, 4));
+    }
+
     [Fact]
     public void TheFirstObjectToClaimACellKeepsIt() {
         // A bag earlier in the file takes the cell's table slot, so the tree after it walls nothing.
@@ -41,7 +55,7 @@ public class ArenaSceneryTests {
 
         ArenaScenery.Wall(grid, new[] { At(Bag, 6, 11), At(Tree, 6, 11) }, 0, 0, 0, Cell);
 
-        Assert.False(grid.IsBlocked(6, 11));
+        Assert.Equal(CombatTerrain.Open, grid.TerrainAt(6, 11));
     }
 
     [Fact]
