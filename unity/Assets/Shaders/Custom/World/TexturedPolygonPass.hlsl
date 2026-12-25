@@ -58,6 +58,7 @@ Varyings vert(Attributes input) {
     output.color = input.color;
     output.uv = TRANSFORM_TEX(input.uv, _MainTex);
     output.fogCoord = ComputeFogFactor(output.positionCS.z);
+    ArenaRoomBehind(output.positionCS);
     output.positionWS = posInputs.positionWS;
     return output;
 }

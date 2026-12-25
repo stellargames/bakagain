@@ -124,6 +124,35 @@ namespace BakAgain.Tests.PlayMode.World {
             Assert.That(tinted.b, Is.LessThan(plain.b - 20), $"warmer: {tinted}");
         }
 
+        /// <summary>
+        /// A dungeon wall can stand inside the board's outer row, and its beams covered the creature there. In an
+        /// Enhanced fight the room is drawn behind whatever is on the board (TASK-1353).
+        /// </summary>
+        [TestCase("BakAgain/ClassicPolygon")]
+        [TestCase("BakAgain/ClassicTexturedPolygon")]
+        [TestCase("BakAgain/ClassicTerrain")]
+        public void InAFightTheRoomIsBehindACreatureOnTheBoard(string room) {
+            var wall = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            wall.transform.position = new Vector3(1000, 1000, 16);
+            wall.transform.localScale = Vector3.one * 4;
+            wall.GetComponent<MeshRenderer>().sharedMaterial = new Material(Shader.Find(room));
+            Color32 Creature() => Render(new Color32(0, 0, 0, 255), darken: 0f, shader: "BakAgain/ClassicSprite",
+                texel: new Color32(200, 0, 0, 255), perspective: true, distance: 18f);
+            static bool Seen(Color32 c) => c.r > 150 && c.g < 30;
+            try {
+                BakAgain.World.Encounters.ArenaOrbitCamera.EndCutAway();
+                Assert.IsFalse(Seen(Creature()), "on the map the wall covers it");
+                Shader.SetGlobalVector("_ArenaCutBoard", new Vector4(1000, 17, 4, 3.5f));
+                Shader.SetGlobalVector("_ArenaCutAxis", new Vector4(1, 0, 999, 1));
+                Assert.IsTrue(Seen(Creature()), $"in the fight it does not; {Found}");
+                Shader.SetGlobalVector("_ArenaCutBoard", new Vector4(1000, 13, 4, 3.5f));
+                Assert.IsFalse(Seen(Creature()), "a sprite off the board stays behind the wall");
+            } finally {
+                BakAgain.World.Encounters.ArenaOrbitCamera.EndCutAway();
+                Object.DestroyImmediate(wall);
+            }
+        }
+
         /// <summary>The global state the last <see cref="Render"/> found before it set its own.</summary>
         private static string Found = string.Empty;
 

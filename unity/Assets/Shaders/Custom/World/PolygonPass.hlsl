@@ -78,6 +78,7 @@ Varyings vert(Attributes input) {
         input.mapColor.rgb = SRGBToLinear(input.mapColor.rgb);
     #endif
     output.fogCoord = ComputeFogFactor(output.positionCS.z);
+    ArenaRoomBehind(output.positionCS);
     output.mapColor = input.mapColor;
     output.positionWS = posInputs.positionWS;
     return output;

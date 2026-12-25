@@ -6,6 +6,7 @@
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Assets/Shaders/Custom/World/BakLighting.hlsl"
+#include "Assets/Shaders/Custom/World/ArenaCutaway.hlsl"
 #ifdef BAK_ENHANCED
 #include "Assets/Shaders/Custom/World/EnhancedShadows.hlsl"
 #endif
@@ -127,6 +128,7 @@ Varyings vert(Attributes input) {
     output.positionCS = TransformWViewToHClip(positionVS);
     output.uv = input.uv;
     output.fogCoord = ComputeFogFactor(output.positionCS.z);
+    ArenaRoomSpriteBehind(worldPos, output.positionCS);
     float3 toSprite = worldPos - _WorldSpaceCameraPos;
     float spriteDistance = length(toSprite.xz);
     output.spriteFog = _BakSpriteFogEnd > _BakSpriteFogStart

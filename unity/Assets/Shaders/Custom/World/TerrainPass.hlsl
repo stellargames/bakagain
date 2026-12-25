@@ -6,6 +6,7 @@
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Assets/Shaders/Custom/World/BakLighting.hlsl"
+#include "Assets/Shaders/Custom/World/ArenaCutaway.hlsl"
 #ifdef BAK_ENHANCED
 #include "Assets/Shaders/Custom/World/EnhancedShadows.hlsl"
 #endif
@@ -66,6 +67,7 @@ Varyings vert(Attributes input) {
         output.positionCS.z -= paintNudge;
     #endif
     output.fogCoord = ComputeFogFactor(output.positionCS.z);
+    ArenaRoomBehind(output.positionCS);
     // The map pen arrives as raw sRGB palette bytes; linearise it or the overhead map is
     // washed out (TASK-749). The vertex colour is left alone: its 0.3 blend is part of the
     // settled ground look.
