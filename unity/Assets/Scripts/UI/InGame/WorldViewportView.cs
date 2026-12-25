@@ -108,8 +108,7 @@ namespace BakAgain.UI.InGame {
             if (_panelRoot == null) {
                 return;
             }
-            // Whatever hangs off the world element (a fight's painted backdrop, floating combat
-            // numbers) can be added in the very frame the fight starts, before this rehost; it moves
+            // Whatever hangs off the world element (floating combat numbers) can be added in the very frame the fight starts, before this rehost; it moves
             // with the world rather than leaving the tree with the old element.
             var children = new System.Collections.Generic.List<VisualElement>(_element?.Children()
                 ?? System.Array.Empty<VisualElement>());

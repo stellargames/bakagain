@@ -172,9 +172,9 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
         }
 
         /// <summary>
-        /// A fight can hang its painted backdrop (or a floating number) off the world element in
+        /// A fight can hang a floating number off the world element in
         /// the same frame it starts, before Update rehosts the world into the frame. The rehost
-        /// must carry those children over, or the backdrop leaves the tree for good.
+        /// must carry those children over, or the number leaves the tree for good.
         /// </summary>
         [Test]
         public void ARehostCarriesTheWorldElementsChildrenAcross() {
@@ -189,14 +189,14 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
                 view.SetWorldCamera(camGo.AddComponent<Camera>());
                 view.Attach(root);
                 VisualElement before = view.Element;
-                var backdrop = new VisualElement { name = "CombatBackdrop" };
-                before.Add(backdrop);
+                var number = new VisualElement { name = "FloatingNumber" };
+                before.Add(number);
 
                 active = false;   // the fight has started
                 view.Rehost();
 
                 Assert.AreNotSame(before, view.Element, "the world moved host");
-                Assert.AreSame(view.Element, backdrop.parent, "the backdrop moved with it");
+                Assert.AreSame(view.Element, number.parent, "the number moved with it");
                 Assert.AreEqual("hotspot_192", view.Element.parent.name);
             } finally {
                 view?.Dispose();

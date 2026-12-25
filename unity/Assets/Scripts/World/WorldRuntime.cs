@@ -374,6 +374,16 @@ namespace BakAgain.World {
                 _arenaCulledRenderers.Count, arenaDepth);
         }
 
+        /// <summary>The scenery standing on the board, which the fight draws.</summary>
+        private HashSet<GameData.Resources.Combat.ArenaScenery.Placement> SceneryKeptInFight(int cellSize) {
+            long px = _gameSession.PositionX, py = _gameSession.PositionY;
+
+            return GameData.Resources.Combat.ArenaScenery.Kept(
+                SceneryOnTile(GameData.Resources.World.WorldPlacement.TileOf(px),
+                    GameData.Resources.World.WorldPlacement.TileOf(py)),
+                px, py, _gameSession.Rotation, cellSize);
+        }
+
         /// <summary>
         /// The placements the original leaves out of the fight: arena scenery its backdrop drops and
         /// its combatant table does not re-add (<see cref="GameData.Resources.Combat.ArenaScenery.HiddenInFight"/>,
@@ -386,10 +396,7 @@ namespace BakAgain.World {
             }
             long px = _gameSession.PositionX, py = _gameSession.PositionY;
             int heading = _gameSession.Rotation;
-            var kept = GameData.Resources.Combat.ArenaScenery.Kept(
-                SceneryOnTile(GameData.Resources.World.WorldPlacement.TileOf(px),
-                    GameData.Resources.World.WorldPlacement.TileOf(py)),
-                px, py, heading, cellSize);
+            HashSet<GameData.Resources.Combat.ArenaScenery.Placement> kept = SceneryKeptInFight(cellSize);
             foreach (Collision.ProximityRecord r in _zoneSceneBuilder.Collision.Placements) {
                 if (r.Entry?.Dat == null) {
                     continue;
@@ -1515,19 +1522,6 @@ namespace BakAgain.World {
             await DrawCombatantsAsync();
         }
 
-        /// <summary>Take the painted backdrop down — the fight that wanted it is over.</summary>
-        /// <remarks>
-        /// Separate from <see cref="ClearArena"/> because that also runs between turns, to drop the
-        /// previous arena before building the next: clearing the backdrop there would flash the
-        /// world through on every redraw.
-        /// </remarks>
-        private void ClearCombatBackdrop() {
-            foreach (BakAgain.UI.InGame.InGameScreen screen in
-                     Object.FindObjectsByType<BakAgain.UI.InGame.InGameScreen>()) {
-                screen.SetCombatBackdrop(null);
-            }
-        }
-
         // The underground fight's backdrop: the world photographed once from the capture pose, and
         // what was switched off so the arena camera no longer draws the world itself.
         private Texture2D _arenaBackdropTexture;
@@ -1563,6 +1557,16 @@ namespace BakAgain.World {
             if (!_zoneIsUnderground || target == null || _zoneRoot == null || _gameSession == null
                 || !CombatArenaCamera.IsUsable(start, underground: true)) {
                 return;
+            }
+
+            // Makala's fight: the original blits this picture over the still (@0x2227d), so it stands BEHIND the
+            // fighters. As a UI element over the viewport it hid them all (forum p=224).
+            string paintedImage = GameData.Resources.Combat.CombatBackdrop.ImageFor(_hotspots.FightingEncounter);
+            Sprite painted = paintedImage == null ? null
+                : await _resources.LoadAssetAsync<Sprite>(paintedImage, owner: this);
+            _viewport ??= _resolver?.Resolve(typeof(IWorldViewport)) as IWorldViewport;
+            if (_viewport == null) {
+                painted = null;
             }
 
             var captureTarget = new RenderTexture(target.width, target.height, 24, target.format) {
@@ -1626,8 +1630,19 @@ namespace BakAgain.World {
 
             // The still replaces the zone for the arena camera. The arena root is built after this
             // and every turn after that, so none of its renderers can be in the list.
+            // A painted backdrop shows none of the zone, so the objects standing on the board stay live: the
+            // original redraws them every frame (renderCombatGridScene). In Makala's fight: the Lifestone.
+            var onBoard = new HashSet<Renderer>();
+            if (painted != null) {
+                var kept = new List<GameData.Resources.Combat.ArenaScenery.Placement>(SceneryKeptInFight(start.CombatGridCellSize));
+                foreach (WorldEntity entity in _zoneRoot.GetComponentsInChildren<WorldEntity>()) {
+                    if (IsAmong(entity, kept)) {
+                        onBoard.UnionWith(entity.GetComponentsInChildren<Renderer>());
+                    }
+                }
+            }
             foreach (Renderer r in _zoneRoot.GetComponentsInChildren<Renderer>()) {
-                if (!r.enabled) continue;
+                if (!r.enabled || onBoard.Contains(r)) continue;
                 r.enabled = false;
                 _arenaBackdropHiddenRenderers.Add(r);
             }
@@ -1639,12 +1654,36 @@ namespace BakAgain.World {
             _arenaBackdropQuad.name = "ArenaBackdrop";
             Object.Destroy(_arenaBackdropQuad.GetComponent<Collider>());
             _arenaBackdropQuad.transform.SetParent(_worldCamera.transform, worldPositionStays: false);
-            _arenaBackdropQuad.transform.localPosition = new Vector3(0f, 0f, depth);
             _arenaBackdropQuad.transform.localRotation = Quaternion.identity;
-            _arenaBackdropQuad.transform.localScale =
-                new Vector3(height * _worldCamera.aspect, height, 1f);
+            var view = new Rect(-0.5f * height * _worldCamera.aspect, -0.5f * height, height * _worldCamera.aspect, height);
+            Rect quad = painted != null ? PaintedBackdropRect(view, _viewport.CanonicalRect) : view;
+            _arenaBackdropQuad.transform.localPosition = new Vector3(quad.center.x, quad.center.y, depth);
+            _arenaBackdropQuad.transform.localScale = new Vector3(quad.width, quad.height, 1f);
             _arenaBackdropQuad.GetComponent<MeshRenderer>().sharedMaterial =
-                new Material(Shader.Find("Sprites/Default")) { mainTexture = _arenaBackdropTexture };
+                painted != null
+                    // The still was photographed lit; the painting takes the light as the fighters do.
+                    ? LitPicture(painted.texture)
+                    : new Material(Shader.Find("Sprites/Default")) { mainTexture = _arenaBackdropTexture };
+        }
+
+        private static Material LitPicture(Texture texture) {
+            var m = new Material(Shader.Find("BakAgain/LitMark")) { mainTexture = texture };
+            m.SetFloat("_LightFollow", 1f);
+
+            return m;
+        }
+
+        /// <summary>
+        /// Where a painted backdrop's quad goes: the image is a whole 1600x1200 screen, so it is sized and
+        /// shifted until the part inside the travel viewport's rect fills the view exactly.
+        /// </summary>
+        internal static Rect PaintedBackdropRect(Rect view, BakAgain.Graphics.Area viewport) {
+            float sx = view.width / viewport.Width;
+            float sy = view.height / viewport.Height;
+
+            return new Rect(view.xMin - viewport.X * sx,
+                view.yMax + viewport.Y * sy - BakAgain.Graphics.Canonical.Height * sy,
+                BakAgain.Graphics.Canonical.Width * sx, BakAgain.Graphics.Canonical.Height * sy);
         }
 
         /// <summary>Puts the live zone back behind the arena camera. Safe to call when nothing is up.</summary>
@@ -1733,11 +1772,6 @@ namespace BakAgain.World {
                     () => ResolveCombatMenu()?.GetComponent<BakAgain.UI.InputCore.MenuLayerHost>());
                 screen.SetCombatPickPendingSeam(() => _hotspots?.CombatPickPending ?? false);
                 _combatScreen = screen;
-                // One encounter fights against a painted backdrop instead of the world. Handed over
-                // with the rest of the seams because this is the redraw the arena runs every turn,
-                // and SetCombatBackdrop is idempotent for exactly that reason.
-                screen.SetCombatBackdrop(GameData.Resources.Combat.CombatBackdrop.ImageFor(
-                    _hotspots.FightingEncounter));
             }
             // The cast screen needs the same two, because in a fight it draws the caster panel
             // itself rather than the travel heads — the navigator deactivates InGameScreen while
@@ -3020,7 +3054,6 @@ namespace BakAgain.World {
                     } else {
                         ClearArena();
                         ClearFlights();
-                        ClearCombatBackdrop();
                         ReleaseUndergroundBackdrop();
                         SetArenaSceneryCull(false);
                         RestoreWalkingCamera();

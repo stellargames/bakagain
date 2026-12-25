@@ -68,5 +68,17 @@ namespace BakAgain.Tests.PlayMode.World {
             // A bridge is not flat (bridge1..4: Z 0..480, railings and sides), so in front it still goes.
             Assert.IsTrue(WorldRuntime.StandsBetweenCameraAndArena(WorldEntityType.Bridge, ArenaDepth - 1f, ArenaDepth));
         }
+
+        // The part of the 1600x1200 picture inside the viewport's rect must fill the view, whatever the view's shape.
+        [Test]
+        public void APaintedBackdropShowsItsViewportPartAcrossTheWholeView() {
+            var view = new UnityEngine.Rect(-8f, -4.5f, 16f, 9f);
+            UnityEngine.Rect quad = WorldRuntime.PaintedBackdropRect(view, new BakAgain.Graphics.Area(65, 66, 1470, 606));
+
+            Assert.AreEqual(view.xMin, quad.xMin + quad.width * 65f / 1600f, 1e-3f);
+            Assert.AreEqual(view.xMax, quad.xMin + quad.width * 1535f / 1600f, 1e-3f);
+            Assert.AreEqual(view.yMax, quad.yMax - quad.height * 66f / 1200f, 1e-3f);
+            Assert.AreEqual(view.yMin, quad.yMax - quad.height * 672f / 1200f, 1e-3f);
+        }
     }
 }
