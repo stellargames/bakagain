@@ -152,9 +152,14 @@ namespace BakAgain.UI.Combat.Enhanced {
             }
             // An armed pick waiting for its target says so, by name (owner, 2026-10-28: after the cast
             // screen it was not clear a target had to be chosen again).
-            return Picking && _hs?.PendingPickName is string pick && m != null
-                ? m with { Sentence = UiTemplates.Format(UiTemplates.HudChooseTarget, ("action", pick)) }
-                : m;
+            if (!Picking || _hs?.PendingPickName is not string pick || m == null) {
+                return m;
+            }
+            // Over a foe behind something, the sentence says so: the click there does nothing (TASK-1347).
+            return !_party && _foe is int foe && _hs.AimRefuses(foe, out bool lineBlocked) && lineBlocked
+                ? m with { Sentence = UiTemplates.Format(UiTemplates.HudNoClearLine, ("action", pick), ("target",
+                    _cr.LogName(_cr.Encounter.Enemies[foe]))) }
+                : m with { Sentence = UiTemplates.Format(UiTemplates.HudChooseTarget, ("action", pick)) };
         }
 
         // How many fight-log lines the HUD shows: a new one waits until the arena has played what it reports

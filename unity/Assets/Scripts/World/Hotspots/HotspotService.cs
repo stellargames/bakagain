@@ -1966,6 +1966,7 @@ using GameData.Resources.Scene;
             h.Add(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(Combat?.Grid));
             h.Add(CursorCell);
             h.Add(CombatPickPending);
+            h.Add(AimRefuses(FoeUnderCursor, out _));
             h.Add(Combat?.Log?.Round ?? -1);
             if (_session != null) {
                 h.Add(_session.PositionX);
@@ -2173,7 +2174,9 @@ using GameData.Resources.Scene;
                 if (swing) {
                     Fill(foe.X, foe.Y, Encounters.ArenaOverlayKind.SwingMark, inset: half / 3);
                 }
-                if (CursorCell is (int hc, int hr) && hc == foe.X && hr == foe.Y) {
+                // No square on a foe the armed pick refuses: the original draws no marker there either
+                // (combat_arena_disp_spell_action @0x62360; TASK-1347).
+                if (CursorCell is (int hc, int hr) && hc == foe.X && hr == foe.Y && !AimRefuses(i, out _)) {
                     Fill(foe.X, foe.Y, Encounters.ArenaOverlayKind.Target, inset: half / 6);
                 }
             }
@@ -5521,6 +5524,33 @@ using GameData.Resources.Scene;
             }
             return null;
         }
+
+        /// <summary>
+        /// Whether an armed shot, spell or item would not take this living foe, and whether that is because
+        /// something stands in the line of fire. False with nothing armed (TASK-1347).
+        /// </summary>
+        public bool AimRefuses(int enemySlot, out bool lineBlocked) {
+            lineBlocked = false;
+            GameData.Resources.Combat.CombatEncounter fight = Combat?.Encounter;
+            Combatant acting = fight?.Current;
+            if (acting == null || !acting.IsPartyMember || enemySlot < 0 || enemySlot >= fight.Enemies.Count
+                || _pendingCombatMode != GameData.Resources.Combat.CombatCommandOutcome.PendingMode.TargetSelection
+                || fight.Enemies[enemySlot] is not { IsDead: false } target) {
+                return false;
+            }
+            (bool canShoot, bool _) = Combat.CapabilitiesFor(acting);
+            if (ArmedAimTakes(fight, acting, target, canShoot)) {
+                return false;
+            }
+            lineBlocked = _pendingCombatItem == null && (canShoot || _pendingSpell?.TargetingType == 0)
+                && !LineOfFireTo(fight, acting, target);
+            return true;
+        }
+
+        // The living foe on the cursor's cell, or -1.
+        private int FoeUnderCursor => CursorCell is (int c, int r) && Combat?.Encounter is { } fight
+            ? fight.Enemies.FindIndex(e => e != null && !e.IsDead && e.X == c && e.Y == r)
+            : -1;
 
         private void AimAt(GameData.Resources.Combat.CombatEncounter fight, Combatant acting, Combatant target) {
             (bool canShoot, bool _) = Combat.CapabilitiesFor(acting);

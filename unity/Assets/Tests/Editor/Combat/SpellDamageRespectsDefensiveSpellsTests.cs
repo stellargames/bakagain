@@ -86,6 +86,8 @@ namespace BakAgain.Tests.Editor.Combat {
 
             Assert.AreEqual(StartingStamina, target.Stamina);
             Assert.AreEqual(StartingHealth, target.Health);
+            Assert.AreEqual(0, target.DamageFloat, "the original's float: miss");
+            Assert.IsTrue(target.DamageFloatAbsorbed, "but the fight log can tell it from a miss (TASK-1348)");
         }
 
         [Test]

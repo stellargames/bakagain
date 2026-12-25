@@ -125,6 +125,9 @@ namespace BakAgain.Tests.Editor.Combat {
             Struck(hero, foeB, FloatCause.Swing);
             runtime.NoteFloatedDamage(hero, 4);
             runtime.NoteFloatedDamage(hero, -3);
+            Struck(hero, foeB, FloatCause.Cast);
+            hero.DamageFloatAbsorbed = true;   // Skin of the Dragon took it (TASK-1348)
+            runtime.NoteFloatedDamage(hero, 0);
 
             string foe = runtime.LogNameForTest(foeB, nameFoe: true);
             CollectionAssert.AreEqual(new[] {
@@ -134,8 +137,18 @@ namespace BakAgain.Tests.Editor.Combat {
                 heroName + " casts at B: hit 2",
                 foe + " swings at " + heroName + ": hit 4",
                 heroName + " gains 3",
+                foe + " casts at " + heroName + ": absorbed",
             }, runtime.Log.Last(10));
             StringAssert.EndsWith(" B", foe);
+        }
+
+        [Test]
+        public void ACastThatFloatsNoNumberIsStillInTheLog() {
+            (CombatRuntime runtime, CombatEncounter fight) = Fight();
+            Combatant hero = fight.Party[0];
+            var shield = new GameData.Resources.Spells.Spell("S") { Name = "Skin of the Dragon", TargetingType = 2 };
+            Assert.IsTrue(runtime.ResolveCast(hero, hero, shield, GameData.Resources.Spells.SpellIds.SkinOfTheDragon, 5, _ => 0));
+            CollectionAssert.AreEqual(new[] { runtime.LogNameForTest(hero) + " casts Skin of the Dragon" }, runtime.Log.Last(10));
         }
 
         [Test]

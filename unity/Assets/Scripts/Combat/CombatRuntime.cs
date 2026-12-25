@@ -91,6 +91,7 @@ namespace BakAgain.Combat {
             if (dealt <= 0) {
                 struck.DamageFloat = 0;   // "miss", and no combatStatus_hitReaction (applyDamageToActor @0x5f852)
                 StampFloat(struck);
+                struck.DamageFloatAbsorbed = DamageNegatedFor(struck);
                 return;
             }
             // The floating number (applyDamageToActor @0x5f852): the damage when it is under 1000, else nothing.
@@ -1042,6 +1043,7 @@ namespace BakAgain.Combat {
         private void StampFloat(Combatant struck) {
             struck.DamageFloatBy = _actionActor;
             struck.DamageFloatCause = _actionCause;
+            struck.DamageFloatAbsorbed = false;
         }
 
         /// <summary>Add a line to the fight log — Enhanced combat only; Classic keeps no log.</summary>
@@ -1074,7 +1076,7 @@ namespace BakAgain.Combat {
                 return;
             }
             string result = dealt == 0
-                ? UiTemplates.Format(UiTemplates.EnhancedLogMiss)
+                ? UiTemplates.Format(target.DamageFloatAbsorbed ? UiTemplates.EnhancedLogAbsorbed : UiTemplates.EnhancedLogMiss)
                 : UiTemplates.Format(UiTemplates.EnhancedLogHit, ("count", dealt));
             string template = cause switch {
                 FloatCause.Thrust => UiTemplates.EnhancedLogThrust,
@@ -1089,6 +1091,9 @@ namespace BakAgain.Combat {
                 LogLine(UiTemplates.Format(UiTemplates.EnhancedLogFalls, ("target", NameInLog(target, nameFoe: true))));
             }
         }
+
+        /// <summary>A combatant as the fight log names it: "Owyn", "Goblin B".</summary>
+        public string LogName(Combatant c) => NameInLog(c, nameFoe: true);
 
         internal string LogNameForTest(Combatant c, bool nameFoe = false) => NameInLog(c, nameFoe);
 
@@ -2935,7 +2940,14 @@ namespace BakAgain.Combat {
             bool billOnPlacement = false) {
             var before = BeginAction(caster, FloatCause.Cast);
             try {
-                return ResolveCastCore(caster, target, spell, spellId, power, rnd, groundCell, billOnPlacement);
+                bool cast = ResolveCastCore(caster, target, spell, spellId, power, rnd, groundCell, billOnPlacement);
+                // A cast that floats no number (a shield, a summons, a curse) would leave no line at all (TASK-1348).
+                if (cast && caster != null && Encounter != null && !System.Linq.Enumerable.Any(Encounter.AllCombatants(),
+                        c => c?.DamageFloat != null && c.DamageFloatBy == caster && c.DamageFloatCause == FloatCause.Cast)) {
+                    LogLine(UiTemplates.Format(UiTemplates.EnhancedLogCastsSpell,
+                        ("actor", NameInLog(caster, nameFoe: true)), ("spell", spell.Name)));
+                }
+                return cast;
             } finally {
                 EndAction(before);
             }

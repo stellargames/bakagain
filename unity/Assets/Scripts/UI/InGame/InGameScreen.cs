@@ -385,6 +385,14 @@ namespace BakAgain.UI.InGame {
             var label = new Label(text) { pickingMode = PickingMode.Ignore };
             label.style.position = Position.Absolute;
             GameFontText.Apply(label);
+            // The original draws the bare pens (drawFloatingCombatNumber @0x5d6dd); over grass or stone they were
+            // hard to read (owner, TASK-1351).
+            label.style.unityTextOutlineColor = Color.black;
+            label.style.unityTextOutlineWidth = GameData.Resources.Layout.OriginalPixel.Width / 2f;
+            label.style.textShadow = new TextShadow {
+                offset = new Vector2(GameData.Resources.Layout.OriginalPixel.Width, GameData.Resources.Layout.OriginalPixel.Height),
+                color = Color.black,
+            };
             viewport.Add(label);
             FloatTextAsync(label, viewport, world, pens).Forget();
         }

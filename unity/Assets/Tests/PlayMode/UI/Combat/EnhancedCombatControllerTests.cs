@@ -597,6 +597,26 @@ namespace BakAgain.Tests.PlayMode.UI.Combat {
         }
 
         [UnityTest]
+        public IEnumerator OverAFoeTheSpellCannotReach_TheSentenceSaysWhy_AndNoSquareIsDrawn() {
+            // TASK-1347: a foe behind another was marked like a valid target, and the click did nothing.
+            var (s, hero, c) = Fight(enemies: 2);
+            EnhancedBoardMarksTests.Place(s, hero, (3, 0), 5, (0, 3, 4), (1, 3, 7));
+            s.CommitCombatSpellForTest(LivingActorSpell(), 0, 5);
+            yield return null;
+            bool Square() => System.Linq.Enumerable.Any(s.EnhancedBoardShapes(0.4f),
+                b => b.Kind == BakAgain.World.Encounters.ArenaOverlayKind.Target);
+
+            PointAtFoe(s, c, 0);
+            s.CursorCell = (3, 4);
+            Assert.AreEqual("Skyfire: choose a target", c.Model(2).Sentence);
+            Assert.IsTrue(Square(), "control: the near foe is a target");
+            PointAtFoe(s, c, 1);
+            s.CursorCell = (3, 7);
+            StringAssert.StartsWith("Skyfire: no clear line to ", c.Model(2).Sentence);
+            Assert.IsFalse(Square());
+        }
+
+        [UnityTest]
         public IEnumerator ADesktopHoverIsNotAPick_TheCastAsks() {
             var (s, hero, c) = CasterFight(phone: false);
             PointAtFoe(s, c, 0);   // a hover forecasts A

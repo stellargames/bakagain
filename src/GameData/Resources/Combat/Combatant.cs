@@ -210,6 +210,10 @@ public sealed class Combatant {
     /// <summary>What kind of action caused <see cref="DamageFloat"/>.</summary>
     public FloatCause DamageFloatCause { get; set; }
 
+    /// <summary>The "miss" of <see cref="DamageFloat"/> is a hit Skin of the Dragon took, not one that went wide:
+    /// the original floats "miss" for both (applyDamageToActor @0x5f852), the fight log tells them apart.</summary>
+    public bool DamageFloatAbsorbed { get; set; }
+
     /// <summary>Frames a floating number stays up — <c>floatingNumberFrames = 8</c> (applyDamageToActor @0x5f852).</summary>
     public const int DamageFloatFrames = 8;
 

@@ -334,6 +334,8 @@ public static class UiTemplates {
     public const string HudWeaponLine = "port:template:enhanced_hud_weapon_line";
     public const string HudArmourLine = "port:template:enhanced_hud_armour_line";
     public const string HudChooseTarget = "port:template:enhanced_hud_choose_target";
+    /// <summary>In place of the sentence above while something stands between the caster or shooter and the foe under the cursor (TASK-1347).</summary>
+    public const string HudNoClearLine = "port:template:enhanced_hud_no_clear_line";
     public const string HudWalksThenThrusts = "port:template:enhanced_hud_walks_then_thrusts";
     public const string HudThrust = "port:template:enhanced_hud_thrust";
     public const string HudSwing = "port:template:enhanced_hud_swing";
@@ -409,6 +411,8 @@ public static class UiTemplates {
     public const string EnhancedLogNoActor = "port:template:enhanced_log_no_actor";
     public const string EnhancedLogHit = "port:template:enhanced_log_hit";
     public const string EnhancedLogMiss = "port:template:enhanced_log_miss";
+    public const string EnhancedLogAbsorbed = "port:template:enhanced_log_absorbed";
+    public const string EnhancedLogCastsSpell = "port:template:enhanced_log_casts_spell";
     public const string EnhancedLogGain = "port:template:enhanced_log_gain";
     public const string EnhancedLogFoe = "port:template:enhanced_log_foe";
     public const string EnhancedLogDefends = "port:template:enhanced_log_defends";
@@ -750,6 +754,7 @@ public static class UiTemplates {
         // carry their sign.
         (HudWeaponLine, _ => "Thrust Str{thrust} = {thrustTotal} · Swing Str{swing} = {swingTotal}"),
         (HudChooseTarget, _ => "{action}: choose a target"),
+        (HudNoClearLine, _ => "{action}: no clear line to {target}"),
         // A Thrust that walks first says so (owner, 2026-10-29: "explain the move+attack combo").
         // A count, so a plural for the translator, as the other counted strings (HudSquares, MoneyProse).
         (HudWalksThenThrusts, _ => "{n, plural, one {Walks #, then thrusts} other {Walks #, then thrusts}}"),
@@ -821,6 +826,8 @@ public static class UiTemplates {
         (EnhancedLogNoActor, _ => "{target}: {result}"),
         (EnhancedLogHit, _ => "hit {count}"),
         (EnhancedLogMiss, _ => "miss"),
+        (EnhancedLogAbsorbed, _ => "absorbed"),
+        (EnhancedLogCastsSpell, _ => "{actor} casts {spell}"),
         (EnhancedLogGain, _ => "{target} gains {count}"),
         (EnhancedLogFoe, _ => "{creature} {letter}"),
         (EnhancedLogDefends, _ => "{actor} defends"),
