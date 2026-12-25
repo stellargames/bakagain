@@ -99,6 +99,8 @@ namespace BakAgain.UI {
                 // that is not installed runs English, and starting from it would show "(restart)" for good).
                 _openedLanguage = _language = IndexOf(Languages, BakResourceSettings.Language) >= 0
                     ? BakResourceSettings.Language : LanguagePacks.Current.Locale;
+                _window = _openedWindow = WindowChoice.Current;
+                _sizes = WindowChoice.Offered(_window);
                 _keysKept = false;
                 _bindings = _slots != null ? InputBindings.Snapshot(_slots) : null;
             }
@@ -212,6 +214,7 @@ namespace BakAgain.UI {
             _paths.Clear();
             _icons.Clear();
             _sliders.Clear();
+            _sizeSlider = null;
             _keys.Clear();
             _scroll = null;
             // The Audio page plays a song to listen to when none is sounding; leaving the page ends it.
@@ -223,6 +226,7 @@ namespace BakAgain.UI {
 
             VisualElement content = MovedElements.Box("enhanced-book__content");
             foreach (SettingItem item in EnhancedSettingsPages.ItemsOn(_page)) {
+                if (item.DesktopOnly && Touch) continue;
                 AddItem(content, item);
             }
             _probe = Line(content, () => string.Empty, () => CheckOffIcon, () => true, () => { });
@@ -366,7 +370,9 @@ namespace BakAgain.UI {
             string Restart(string t) => Templates.Format(Templates.EnhancedPendingKey, ("text", t));
             foreach (SettingsPage page in EnhancedSettingsPages.Order) {
                 foreach (SettingItem item in EnhancedSettingsPages.ItemsOn(page)) {
-                    string label = Templates.Format(item.LabelKey);
+                    string label = item.Id == "resolution"
+                        ? Templates.Format(item.LabelKey, ("size", new WindowChoice(false, new Vector2Int(8888, 8888)).ToString()))
+                        : Templates.Format(item.LabelKey);
                     switch (item.Kind) {
                         case SettingKind.Check:
                             yield return (item.Id is "enhanced" or "book_font" or "dev_overrides" ? Restart(label) : label, false);
@@ -434,6 +440,9 @@ namespace BakAgain.UI {
                     parent.Add(group);
                     break;
                 }
+                case SettingKind.Slider when item.Id == "resolution":
+                    AddResolution(parent, item);
+                    break;
                 case SettingKind.Slider: {
                     VisualElement group = MovedElements.Box("enhanced-book__group");
                     group.name = item.Id;
@@ -500,6 +509,7 @@ namespace BakAgain.UI {
 
         private bool CheckOn(string id) => id switch {
             "enhanced" => _draft.Master,
+            "full_screen" => _window.Full,
             "check_updates" => _draft.CheckForUpdates,
             "restore_shop_buyback_bug" => _draft.RestoreShopBuybackBug,
             "dev_overrides" => _modsOn,
@@ -509,6 +519,10 @@ namespace BakAgain.UI {
         private void Toggle(string id) {
             switch (id) {
                 case "enhanced": _draft.Master = !_draft.Master; break;
+                case "full_screen":
+                    _window = _window.Toggled(_openedWindow);
+                    ShowSize();
+                    break;
                 case "check_updates": _draft.CheckForUpdates = !_draft.CheckForUpdates; break;
                 case "restore_shop_buyback_bug": _draft.RestoreShopBuybackBug = !_draft.RestoreShopBuybackBug; break;
                 case "dev_overrides": _modsOn = !_modsOn; break;
@@ -576,6 +590,39 @@ namespace BakAgain.UI {
             else _draft.CombatSpeed = (GameData.Resources.Combat.CombatSpeed)choice;
         }
 
+        /// <summary>The window chosen on this visit, applied with OK; and the one the book opened in.</summary>
+        private WindowChoice _window, _openedWindow;
+        private IReadOnlyList<Vector2Int> _sizes;
+        private Slider _sizeSlider;
+
+        // A slider over the sizes the screen offers: a list of twenty would not fit the page. The heading
+        // says the size; the window itself follows with OK, not under the hand that drags.
+        private void AddResolution(VisualElement parent, SettingItem item) {
+            VisualElement group = MovedElements.Box("enhanced-book__group");
+            group.name = item.Id;
+            Label heading = Text(string.Empty, "enhanced-book__heading");
+            _keys.Add((heading, () => Templates.Format(item.LabelKey, ("size", _window.ToString()))));
+            group.Add(heading);
+            VisualElement row = MovedElements.Box("enhanced-book__slider-row");
+            _sizeSlider = new Slider(0f, Mathf.Max(1, _sizes.Count - 1)) { name = item.Id + "-slider" };
+            _sizeSlider.AddToClassList("enhanced-book__slider");
+            ShowSize();
+            _sizeSlider.RegisterValueChangedCallback(e => {
+                _window = _window with { Size = _sizes[Mathf.Clamp(Mathf.RoundToInt(e.newValue), 0, _sizes.Count - 1)] };
+                Refresh();
+            });
+            _sliders.Add(_sizeSlider);
+            row.Add(_sizeSlider);
+            group.Add(row);
+            parent.Add(group);
+        }
+
+        private void ShowSize() {
+            for (int i = 0; i < _sizes.Count; i++) {
+                if (_sizes[i] == _window.Size) _sizeSlider?.SetValueWithoutNotify(i);
+            }
+        }
+
         private static string PercentOf(float level) => Templates.Percent(Mathf.RoundToInt(level * 100f));
 
         private float LevelOf(string id) => id == "music_volume" ? _draft.MusicVolume : _draft.SoundVolume;
@@ -589,6 +636,10 @@ namespace BakAgain.UI {
         /// <summary>A slider has no left and right of its own under the page's arrow keys, which move between
         /// lines: Enter steps it a quarter up, round from full to silent.</summary>
         private static void StepSlider(Slider slider, string id) {
+            if (id == "resolution") { // one size up, round from the largest to the smallest
+                slider.value = slider.value > slider.highValue - 0.5f ? 0f : Mathf.Round(slider.value) + 1f;
+                return;
+            }
             float next = slider.value >= 0.999f ? 0f : Mathf.Min(1f, Mathf.Round(slider.value * 4f + 1f) / 4f);
             slider.value = next;
             if (id == "sound_volume") Audio.MenuSoundService.Cue(Audio.MenuSoundService.PoundSoundId);
@@ -709,6 +760,7 @@ namespace BakAgain.UI {
             if (!string.IsNullOrEmpty(_language) && _language != BakResourceSettings.Language) {
                 BakResourceSettings.Language = _language;
             }
+            if (_window != _openedWindow) _window.Apply();
             _keysKept = true;
             _navigator.Pop().Forget();
         }
@@ -733,7 +785,7 @@ namespace BakAgain.UI {
         internal bool HasChanges =>
             _draft != null && (!_draft.SameAs(EnhancedOptionsDraft.Load())
                 || (_gamePath, _modsOn, _modsPath) != _openedFolders
-                || _language != _openedLanguage
+                || _language != _openedLanguage || _window != _openedWindow
                 || (_bindings != null && InputBindings.Differs(_slots, _bindings)));
 
         /// <summary>"Keep your changes?" over the page: Yes is OK, No is Cancel, Escape goes back to the book.</summary>

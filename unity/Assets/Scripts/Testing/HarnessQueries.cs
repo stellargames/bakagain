@@ -120,7 +120,7 @@ namespace BakAgain.Testing {
             if (a.Length == 0) return Refuse("empty request");
             switch (a[0]) {
                 case "window": return Ok(new Dictionary<string, object> {
-                    ["width"] = Screen.width, ["height"] = Screen.height, ["uiScale"] = UiScale() });
+                    ["width"] = Screen.width, ["height"] = Screen.height, ["fullScreen"] = Screen.fullScreen, ["uiScale"] = UiScale() });
                 case "screen": return Screen_();
                 case "gfx": return Ok(new Dictionary<string, object> {
                     ["quality"] = QualitySettings.names[QualitySettings.GetQualityLevel()], ["vSync"] = QualitySettings.vSyncCount,

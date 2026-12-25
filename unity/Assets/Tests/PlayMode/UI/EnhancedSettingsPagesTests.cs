@@ -58,6 +58,38 @@ namespace BakAgain.Tests.PlayMode.UI {
             }
         });
 
+        /// <summary>GitHub #7: the size the slider stands on is the one named, and nothing changes before OK.</summary>
+        [UnityTest]
+        [RequiresShippedGameData]
+        public IEnumerator FullScreenAndResolutionWaitForOk() => UniTask.ToCoroutine(async () => {
+            try {
+                await OpenAsync();
+                WindowChoice before = WindowChoice.Current;
+                await ClickAsync("bookmark-display");
+                StringAssert.Contains(before.ToString(), TextOf(Named("resolution")));
+                await ClickAsync("full_screen");
+                Assert.AreEqual(!before.Full, Screen.Shows("full_screen"));
+                await ClickAsync("full_screen");
+                Assert.IsFalse(Screen.HasChanges, "ticked and unticked is no change");
+                var slider = (Slider)Named("resolution-slider");
+                slider.value = slider.value > 0f ? 0f : slider.highValue;
+                await Frames(1);
+                if (WindowChoice.Offered(before).Count > 1) {
+                    StringAssert.DoesNotContain(before.ToString(), TextOf(Named("resolution")));
+                    Assert.IsTrue(Screen.HasChanges);
+                }
+                Assert.AreEqual(before, WindowChoice.Current, "nothing changes before OK");
+            } finally {
+                await CloseAsync();
+            }
+        });
+
+        [Test]
+        public void TheSizesOfferedAreEachOnceAndIncludeTheWindowNow() =>
+            CollectionAssert.AreEqual(new[] { new Vector2Int(1000, 700), new Vector2Int(1280, 720), new Vector2Int(1920, 1080) },
+                WindowChoice.SizesFrom(new[] { new Vector2Int(1920, 1080), new Vector2Int(320, 200), new Vector2Int(1280, 720),
+                    new Vector2Int(1920, 1080) }, new Vector2Int(1000, 700)));
+
         [UnityTest]
         [RequiresShippedGameData]
         public IEnumerator EnhancedOffGreysOnlyTheFeatures() => UniTask.ToCoroutine(async () => {

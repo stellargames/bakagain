@@ -11,9 +11,9 @@ namespace BakAgain.UI {
     public enum SettingKind { Check, Choice, Slider, Path, Action, KeyList }
 
     /// <summary>One setting on a page. <paramref name="Id"/> names its element and ties it to the draft
-    /// (<see cref="EnhancedSettingsScreen"/>).</summary>
+    /// (<see cref="EnhancedSettingsScreen"/>). <paramref name="DesktopOnly"/>: a phone has no such setting.</summary>
     public sealed record SettingItem(string Id, SettingKind Kind, string LabelKey, string HintKey,
-        bool UsableInClassic, string[] ChoiceKeys = null);
+        bool UsableInClassic, string[] ChoiceKeys = null, bool DesktopOnly = false);
 
     /// <summary>
     /// What is on each page of the Enhanced settings book, in the bookmarks' order (spec
@@ -36,6 +36,7 @@ namespace BakAgain.UI {
                 new SettingItem("language", SettingKind.Choice, T.SettingsLanguageHeading, T.HintLanguage, true),
             },
             [SettingsPage.Display] = new[] {
+                new SettingItem("full_screen", SettingKind.Check, T.SettingsFullScreen, T.HintFullScreen, true, DesktopOnly: true),
                 Feature("full_screen_travel", T.EnhancedFeatureFullScreen, T.HintFullScreenTravel),
                 Feature("sky", T.EnhancedFeatureSky, T.HintSky),
                 Feature("lighting", T.EnhancedFeatureLighting, T.HintLighting),
@@ -44,6 +45,7 @@ namespace BakAgain.UI {
                 Feature("turning_pages", T.EnhancedFeaturePageTurn, T.HintTurningPages),
                 new SettingItem("shadows", SettingKind.Choice, T.SettingsShadowsHeading, T.HintShadows, false,
                     new[] { T.EnhancedStateOff, T.EnhancedShadowsBlobs, T.EnhancedShadowsSun }),
+                new SettingItem("resolution", SettingKind.Slider, T.SettingsResolution, T.HintResolution, true, DesktopOnly: true),
             },
             [SettingsPage.Gameplay] = new[] {
                 Feature("continuous_walking", T.EnhancedFeatureContinuousMovement, T.HintContinuousWalking),

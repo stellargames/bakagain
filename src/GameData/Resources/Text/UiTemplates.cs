@@ -509,6 +509,10 @@ public static class UiTemplates {
     public const string SettingsHintIdle = "port:template:settings_hint_idle";
     public const string SettingsHintIdleTouch = "port:template:settings_hint_idle_touch";
     public const string SettingsLanguageHeading = "port:template:settings_language_heading";
+    public const string SettingsFullScreen = "port:template:settings_full_screen";
+    public const string SettingsResolution = "port:template:settings_resolution";
+    public const string HintFullScreen = "port:template:settings_hint_full_screen";
+    public const string HintResolution = "port:template:settings_hint_resolution";
     public const string HintLanguage = "port:template:settings_hint_language";
     public const string HintEnhanced = "port:template:settings_hint_enhanced";
     public const string HintCheckUpdates = "port:template:settings_hint_check_updates";
@@ -555,6 +559,10 @@ public static class UiTemplates {
         (SettingsHintIdle, _ => "Point at a setting to see what it changes."),
         (SettingsHintIdleTouch, _ => "Tap a setting to see what it changes."),
         (SettingsLanguageHeading, _ => "Language:"),
+        (SettingsFullScreen, _ => "Full screen"),
+        (SettingsResolution, _ => "Resolution: {size}"),
+        (HintFullScreen, _ => "The game fills your screen instead of a window."),
+        (HintResolution, _ => "The size of the window, or how sharp the picture is in full screen. Changes with OK."),
         (HintLanguage, _ => "The language of the game's text. Takes effect at the next start."),
         (HintEnhanced, _ => "Switches every Enhanced feature on or off at once. Off is the original game."),
         (HintCheckUpdates, _ => "The main menu asks bakagain.org whether a newer BaK-Again is out."),
