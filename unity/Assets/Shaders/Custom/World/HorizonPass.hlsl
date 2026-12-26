@@ -32,7 +32,6 @@ SAMPLER(sampler_BaseMap);
 
 CBUFFER_START(UnityPerMaterial)
     float4 _BaseMap_ST;
-    float4 _SkyKey;
 CBUFFER_END
 
 Varyings vert(Attributes input) {
@@ -47,9 +46,10 @@ half4 frag(Varyings input) : SV_Target {
     half4 color = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
 #ifdef BAK_ENHANCED
     if (_BakSkyOn > 0.5) {
-        clip(distance(color.rgb, _SkyKey.rgb) - 0.002);   // discard the sky-coloured pixels
+        clip(color.a - 0.5);   // the panel's own sky (HorizonPanorama.SkyMask)
     }
 #endif
+    color.a = 1.0;
     color.rgb = ApplyBakLighting(color.rgb);
 #ifdef BAK_ENHANCED
     if (_BakSkyOn > 0.5) {

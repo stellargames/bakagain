@@ -66,14 +66,16 @@ namespace BakAgain.World {
                 stitched.SetPixels(i * panelWidth, 0, panelWidth, panelHeight, pixels);
             }
 
-            // Fill top 34 pixels with solid color from first pixel
-            Color topColor = panels[0].GetPixel(0, panelHeight - 1);
-            var topFill = new Color[totalWidth * 34];
-            for (int j = 0; j < topFill.Length; j++) topFill[j] = topColor;
-            stitched.SetPixels(0, panelHeight - 34, totalWidth, 34, topFill);
+            // The panels' own sky is see-through for the Enhanced sky dome; the Classic shader ignores alpha.
+            Color32[] ring = stitched.GetPixels32();
+            var pens = new uint[ring.Length];
+            for (int i = 0; i < ring.Length; i++) pens[i] = (uint)(ring[i].r << 16 | ring[i].g << 8 | ring[i].b);
+            bool[] sky = GameData.Resources.World.HorizonPanorama.SkyMask(pens, totalWidth, panelHeight);
+            for (int i = 0; i < ring.Length; i++) ring[i].a = sky[i] ? (byte)0 : (byte)255;
+            stitched.SetPixels32(ring);
 
             stitched.Apply();
-            PanelSkyColor = topColor;
+            PanelSkyColor = panels[0].GetPixel(0, panelHeight - 1);
 
             // Skybox-like backdrop shader: Background queue + ZWrite Off so it always renders BEHIND
             // world geometry (the quad sits only ~Distance units ahead of the camera, so otherwise
@@ -81,8 +83,6 @@ namespace BakAgain.World {
             // mainTexture / mainTextureOffset accessors drive it (and the heading UV scroll).
             _material = BakAgain.World.Rendering.WorldShaders.Create(BakAgain.World.Rendering.WorldShaders.Surface.Horizon);
             _material.mainTexture = stitched;
-            // The pen the Enhanced sky makes see-through (ClassicHorizon's _SkyKey); unused in Faithful.
-            _material.SetColor("_SkyKey", topColor);
 
             // Create quad mesh
             var filter = gameObject.AddComponent<MeshFilter>();

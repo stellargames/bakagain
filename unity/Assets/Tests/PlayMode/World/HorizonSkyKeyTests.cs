@@ -6,14 +6,15 @@ namespace BakAgain.Tests.PlayMode.World {
     using UnityEngine.TestTools;
 
     /// <summary>
-    /// With the Enhanced sky on, the mountain panels' own sky pixels (the panel's top-row pen, which is
-    /// also the strip's flat top fill) are see-through so the dome shows above the silhouettes; with it
+    /// With the Enhanced sky on, the mountain panels' own sky pixels (the flat pen and the glow painted
+    /// under it) are see-through so the dome shows above the silhouettes; with it
     /// off the strip is drawn exactly as before (spec 2026-10-15-enhanced-sky-design).
     /// </summary>
     [Category("Graphics")] // reads what the GPU drew: CI runs these in the job with graphics
     public class HorizonSkyKeyTests {
         private static readonly Color Key = new(40 / 255f, 81 / 255f, 93 / 255f);
         private static readonly Color Hill = new(0.1f, 0.6f, 0.1f);
+        private static readonly Color Glow = new(20 / 255f, 178 / 255f, 190 / 255f);
         private static readonly Color Clear = Color.magenta;
 
         private GameObject _go;
@@ -42,7 +43,7 @@ namespace BakAgain.Tests.PlayMode.World {
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
             for (int y = 0; y < h; y++) {
                 for (int x = 0; x < w; x++) {
-                    tex.SetPixel(x, y, y >= 26 ? Key : Hill);   // sky above, hills below
+                    tex.SetPixel(x, y, y < 26 && x < 6 ? Hill : y >= 15 ? Key : Glow);   // a hill, sky and its glow beside it
                 }
             }
             tex.Apply();
@@ -105,6 +106,7 @@ namespace BakAgain.Tests.PlayMode.World {
             Color[] px = null;
             yield return Render(true, p => px = p);
             Assert.AreEqual(0, Count(px, Key), "no sky-pen pixel survives");
+            Assert.AreEqual(0, Count(px, Glow), "nor one of the glow painted under it");
             Assert.Greater(Count(px, Hill), 0, "the hills are still drawn");
         }
 

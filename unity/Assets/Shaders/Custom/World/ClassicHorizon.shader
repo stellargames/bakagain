@@ -5,7 +5,6 @@ Shader "BakAgain/ClassicHorizon" {
     // draw behind it. Unlit + Cull Off (the panel is a flat, double-sided painted strip).
     Properties {
         [MainTexture] _BaseMap ("Texture", 2D) = "white" {}
-        _SkyKey ("Sky key (the panel's sky pen)", Color) = (0, 0, 0, 0)
     }
     SubShader {
         Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" "Queue"="Background" }
