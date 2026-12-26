@@ -227,10 +227,10 @@ namespace BakAgain.World.Scenes {
                     // this fade-in, the zone torn down and rebuilt on screen, and the step charged
                     // after it (measured at the Krondor sewer door, TASK-906 item 3).
                     GameData.Resources.Location.Location destination = left ? _teleport?.TakeLocation() : null;
-                    // The music first, then the fade: audio_song_sub_1505A(savedMusic) blocks through the
-                    // town song's fade before the world loop fades the screen (GDS_RunScene @0x4de9d, then
-                    // The original's MainGameLoop @0x6c1da; TASK-1110).
-                    await PlayTrackAsync(trackBefore);
+                    // The music fades WITH the screen. The original blocks through the song's 1.5 s fade
+                    // first (GDS_RunScene @0x4de9d, audio_song_sub_1505A), which reads as a dead Exit
+                    // button (owner, 2026-12-26).
+                    PlayTrackAsync(trackBefore).Forget();
                     await Fade.FadeOutAsync();
                     try {
                         await HideAsync();
