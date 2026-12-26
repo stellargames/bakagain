@@ -324,10 +324,10 @@ namespace BakAgain.World.Scenes {
                 return null;
             }
 
-            // The town's song before the screen fades: audio_song_sub_1505A blocks through the old track's
-            // fade (GDS_RunScene @0x4de9d; TASK-1110). Not before the first frame of a scene that cuts.
+            // The old track fades WITH the screen, as on leaving (RunAsync); the original blocks through
+            // it first (GDS_RunScene @0x4de9d).
             if (scene.Song > 0) {
-                await PlayTrackAsync(scene.Song);
+                PlayTrackAsync(scene.Song).Forget();
             }
 
             // dialogInScene: a party speaker stands on the script's slot-5 backdrop (TASK-810).
