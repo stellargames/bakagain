@@ -1906,9 +1906,6 @@ namespace BakAgain.UI.Spells {
 
         private const int TitleBoxWidth = 900;
 
-        /// <summary>The title's centred box, for the Enhanced layout's fit of the panel's text.</summary>
-        internal const int InfoTitleBoxWidth = TitleBoxWidth;
-
         private static VisualElement BodyElement(string text, int y) {
             var label = new Label(text) {
                 pickingMode = PickingMode.Ignore,

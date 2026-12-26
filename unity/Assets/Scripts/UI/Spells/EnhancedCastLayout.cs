@@ -380,8 +380,12 @@ namespace BakAgain.UI.Spells {
             return frame;
         }
 
-        /// <summary>The most of the screen's width the bench may take.</summary>
-        private const float MaxBenchShare = 0.5f;
+        /// <summary>The most of the screen's width the bench may take, per unit of the screen's shape: half
+        /// at 16:9, just over a third at 4:3, where half squeezed the parchment's text to a third of its size.</summary>
+        private const float MaxBenchSharePerAspect = 0.28f;
+
+        internal static float MaxBenchWidth(Vector2 screen) =>
+            screen.x * Mathf.Min(0.5f, MaxBenchSharePerAspect * screen.x / screen.y);
 
         private StoneFrame _frame;
 
@@ -630,10 +634,10 @@ namespace BakAgain.UI.Spells {
             if (_layout == null) return;
             PlaceStraps();
             // The bench is square — the left column as wide as the well is tall, plus its frame — but
-            // never more than half the screen, or a 4:3 window leaves the parchment a sliver.
+            // never more than its share of the screen, or a 4:3 window leaves the parchment a sliver.
             float h = _well.layout.height;
             float frame = _wellFrame.layout.width - _well.layout.width;
-            float room = _layout.contentRect.width * MaxBenchShare;
+            float room = MaxBenchWidth(_layout.contentRect.size);
             if (!float.IsNaN(h) && h > 0f && !float.IsNaN(frame) && !float.IsNaN(room)) {
                 float want = Mathf.Min(h + frame, room);
                 if (Mathf.Abs(_left.resolvedStyle.width - want) > 0.5f) _left.style.width = want;
@@ -672,11 +676,11 @@ namespace BakAgain.UI.Spells {
             return new Rect(o.x, o.y, w.width, w.height);
         }
 
-        /// <summary>What the faithful panel's text covers, from the panel's own constants: the title's box
-        /// and the body column, down to the caster's health line.</summary>
+        /// <summary>What the faithful panel's text covers, from the panel's own constants: the body column,
+        /// evenly about the title's centre, down to the caster's health line.</summary>
         private static Rect InfoRect() {
-            float left = Mathf.Min(SpellInfoPanel.BodyX, SpellInfoPanel.TitleCentreX - CastScreen.InfoTitleBoxWidth / 2f);
-            float right = Mathf.Max(SpellInfoPanel.BodyRight, SpellInfoPanel.TitleCentreX + CastScreen.InfoTitleBoxWidth / 2f);
+            const float half = SpellInfoPanel.BodyRight - SpellInfoPanel.TitleCentreX;
+            const float left = SpellInfoPanel.TitleCentreX - half, right = SpellInfoPanel.BodyRight;
             float bottom = SpellInfoPanel.HealthStaminaY + SpellInfoPanel.BodyLineStep;
             return Rect.MinMaxRect(left, SpellInfoPanel.TitleY, right, bottom);
         }

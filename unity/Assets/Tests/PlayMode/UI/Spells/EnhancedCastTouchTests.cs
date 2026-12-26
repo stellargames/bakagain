@@ -254,6 +254,13 @@ namespace BakAgain.Tests.PlayMode.UI.Spells {
             for (int i = 14; i < 30; i++) StringAssert.EndsWith("dim", gems[i], $"gem {i}, outside the band");
         }
 
+        [TestCase(1280, 720, 0.45f, 0.5f)]
+        [TestCase(1024, 768, 0.3f, 0.4f)]    // half of it left the spell text a third of its size
+        [TestCase(2560, 1080, 0.5f, 0.5f)]
+        public void ANarrowScreenGivesTheBenchLessSoTheTextStaysReadable(float w, float h, float least, float most) {
+            Assert.That(EnhancedCastLayout.MaxBenchWidth(new Vector2(w, h)) / w, Is.InRange(least, most));
+        }
+
         // TASK-1263: the runes' strip over the parchment takes room only while a spell runs.
         [Test]
         public void TheRunesStripTakesRoomOnlyWhileASpellRuns() {
