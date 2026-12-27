@@ -735,6 +735,11 @@ namespace BakAgain.UI {
                         Close();
                     }
                     break;
+                case MenuActionHandler.EscActionId:
+                    // The original's UI_Encamp @0x703d0 answers only its three buttons; here Esc (and a pad's or
+                    // Android's Back) leaves, as on the other screens.
+                    PrimaryAction(IsResting ? ButtonStop : ButtonExit);
+                    break;
                 default:
                     _logger.LogDebug("Unhandled camp action {ActionId}", actionId);
                     break;
