@@ -17,8 +17,18 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
         public void AFrameWithoutADurationHoldsAsLongAsOnAFast386() {
             // C12's arrow: 25 pictures in the 1.45 s measured in the original at 6000 cycles.
             Assert.AreEqual(1.45f, CutsceneTiming.FrameHoldSeconds(0) * 25, 0.05f);
-            Assert.AreEqual(CutsceneTiming.FrameDurationSeconds * 4,
-                CutsceneTiming.FrameHoldSeconds(3), 1e-6f);
+        }
+
+        [Test]
+        public void AFrameHoldsForExactlyItsDuration() {
+            // C12's hood shot (duration 9) changes picture every 0.154 to 0.159 s in the original.
+            Assert.AreEqual(CutsceneTiming.FrameDurationSeconds * 9, CutsceneTiming.FrameHoldSeconds(9), 1e-6f);
+        }
+
+        [Test]
+        public void AVeryShortDurationIsNotFasterThanNoDuration() {
+            // C21, C51 and C72 use 2 ticks (34 ms), less than the original needed to draw a picture.
+            Assert.AreEqual(CutsceneTiming.UntimedFrameSeconds, CutsceneTiming.FrameHoldSeconds(2), 1e-6f);
         }
 
         [Test]
@@ -26,7 +36,7 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
             // A frame that took three ticks to build waits for the REMAINDER, not its full duration
             // on top. Adding instead of subtracting stretches the scene, and the error accumulates
             // over the whole cutscene rather than staying in the one heavy frame.
-            float hold = CutsceneTiming.FrameHoldSeconds(9);          // ten ticks
+            float hold = CutsceneTiming.FrameHoldSeconds(10);
             float spent = CutsceneTiming.FrameDurationSeconds * 3;
 
             Assert.AreEqual(CutsceneTiming.FrameDurationSeconds * 7,

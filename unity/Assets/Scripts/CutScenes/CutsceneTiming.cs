@@ -50,11 +50,11 @@ namespace BakAgain.CutScenes {
         /// How long a frame occupies the screen, from its script duration.
         /// </summary>
         /// <remarks>
-        /// A frame with no duration (0) is a different case, not the shortest one: see
-        /// <see cref="UntimedFrameSeconds"/>.
+        /// The original waits until the duration has passed on its timer (AdvanceFrameIfNeeded @0x51abe), and
+        /// never shows pictures faster than the PC could draw them: see <see cref="UntimedFrameSeconds"/>.
         /// </remarks>
         public static float FrameHoldSeconds(int framesDuration) =>
-            framesDuration == 0 ? UntimedFrameSeconds : (framesDuration + 1) * FrameDurationSeconds;
+            System.Math.Max(UntimedFrameSeconds, framesDuration * FrameDurationSeconds);
 
         /// <summary>
         /// How long a frame without a duration holds: four refreshes of the original's 70.09 Hz screen, about 57 ms.
