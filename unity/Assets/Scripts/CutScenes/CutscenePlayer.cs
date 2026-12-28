@@ -56,6 +56,8 @@ namespace BakAgain.CutScenes {
         public async UniTask<bool> PlayCutScene(List<Frame> frames, int startFrame = 0, bool attractMode = false) {
             _cancellation = new CancellationTokenSource();
             _skipRequested = false;
+            // Each part of a scene starts without a duration (setupAnimationScene @0x50dcb), not with the last part's.
+            _cutsceneState.FramesDuration = 0;
             // Push an Exclusive skip layer. Normal mode: Activate/Skip → skip the scene, Cancel →
             // cancel. ATTRACT mode (the intro): ANY input — Activate/Skip OR Cancel — exits to the
             // menu, so Activate maps to cancel too (PlayIntro @ 0x20bbc: any key/click → skip credits →

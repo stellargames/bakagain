@@ -149,6 +149,18 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
         }
 
         [Test]
+        public void EachPartOfASceneStartsWithoutTheLastPartsDuration() {
+            int atStart = -1;
+            _processor.OnFrame[0] = s => s.FramesDuration = 9;
+            _processor.OnFrame[1] = s => atStart = s.FramesDuration;
+
+            Play(new List<Frame> { Frame(1) });
+            Play(new List<Frame> { Frame(2) });
+
+            Assert.AreEqual(0, atStart);
+        }
+
+        [Test]
         public void EndSceneStopsAfterTheFrameThatAskedForIt() {
             var frames = new List<Frame> { Frame(1), Frame(2), Frame(3) };
             _processor.OnFrame[1] = s => s.EndScene = true;

@@ -14,12 +14,9 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
     /// </remarks>
     public class CutsceneFramePacingTests {
         [Test]
-        public void AZeroDurationFrameSTILLHoldsForOneTick() {
-            // *** THE PLUS ONE. *** A frame is a frame, not an instant. Dropping it makes every
-            // zero-duration frame flash past AND shortens every other frame by a tick, which reads
-            // as the whole cutscene running slightly fast.
-            Assert.AreEqual(CutsceneTiming.FrameDurationSeconds,
-                CutsceneTiming.FrameHoldSeconds(0), 1e-6f);
+        public void AFrameWithoutADurationHoldsAsLongAsOnAFast386() {
+            // C12's arrow: 25 pictures in the 1.45 s measured in the original at 6000 cycles.
+            Assert.AreEqual(1.45f, CutsceneTiming.FrameHoldSeconds(0) * 25, 0.05f);
             Assert.AreEqual(CutsceneTiming.FrameDurationSeconds * 4,
                 CutsceneTiming.FrameHoldSeconds(3), 1e-6f);
         }

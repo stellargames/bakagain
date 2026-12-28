@@ -50,14 +50,22 @@ namespace BakAgain.CutScenes {
         /// How long a frame occupies the screen, from its script duration.
         /// </summary>
         /// <remarks>
-        /// <b>THE PLUS ONE IS LOAD-BEARING.</b> A frame whose script duration is 0 still holds for
-        /// one tick — it is a frame, not an instant — so the shortest possible hold is one
-        /// <see cref="FrameDurationSeconds"/> and not zero. Dropping it makes every
-        /// zero-duration frame flash past and shortens every other frame by a tick, which reads as
-        /// a cutscene running slightly fast rather than as a bug in one place.
+        /// A frame with no duration (0) is a different case, not the shortest one: see
+        /// <see cref="UntimedFrameSeconds"/>.
         /// </remarks>
         public static float FrameHoldSeconds(int framesDuration) =>
-            (framesDuration + 1) * FrameDurationSeconds;
+            framesDuration == 0 ? UntimedFrameSeconds : (framesDuration + 1) * FrameDurationSeconds;
+
+        /// <summary>
+        /// How long a frame without a duration holds: four refreshes of the original's 70.09 Hz screen, about 57 ms.
+        /// </summary>
+        /// <remarks>
+        /// The original does not time these frames: it draws the next one as soon as the screen has refreshed
+        /// (AdvanceFrameIfNeeded @0x51abe), so the PC set the speed. This is the speed of a fast 386, the owner's
+        /// choice: measured in DOSBox at 6000 cycles, C12's arrow and bolt and C62's long pan all change picture
+        /// every 4 refreshes. A fast 486 (24000 cycles) shows the arrow about four times as fast.
+        /// </remarks>
+        public const float UntimedFrameSeconds = 4 / 70.086f;
 
         /// <summary>
         /// What is left of a frame's hold once the work of drawing it is paid for.
