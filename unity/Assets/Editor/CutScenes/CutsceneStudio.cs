@@ -39,15 +39,15 @@ namespace BakAgain.Editor.Cutscenes {
         private Image[] _bufferImages;
         private Label[] _bufferStatusLabels;
         private Toggle _stepToggle;
+        private Toggle _hdArtToggle;
+        // What was drawn since the script was picked: frames build on each other, so switching the
+        // pictures draws these again.
+        private readonly List<List<FrameCommand>> _drawn = new();
+        private int _redraws;
 
-        private static OverrideResourceProvider _overrideResourceProvider;
         private static BakResourceProvider _bakResourceProvider;
         private static OverrideResourceLocator _overrideResourceLocator;
         private static BakResourceLocator _bakResourceLocator;
-
-        private static OverrideResourceProvider OverrideResourceProvider {
-            get => _overrideResourceProvider ??= new OverrideResourceProvider();
-        }
 
         private static BakResourceProvider BakResourceProvider {
             get => _bakResourceProvider ??= new BakResourceProvider();
@@ -92,29 +92,23 @@ namespace BakAgain.Editor.Cutscenes {
 
         [MenuItem("BaK/Cutscene Studio")]
         public static void Init() {
-            if (!Addressables.ResourceManager.ResourceProviders.OfType<OverrideResourceProvider>().Any()) {
-                Addressables.ResourceManager.ResourceProviders.Add(OverrideResourceProvider);
-            }
-            if (!Addressables.ResourceManager.ResourceProviders.OfType<BakResourceProvider>().Any()) {
-                Addressables.ResourceManager.ResourceProviders.Add(BakResourceProvider);
-            }
-            if (!Addressables.ResourceLocators.OfType<OverrideResourceLocator>().Any()) {
-                Addressables.AddResourceLocator(OverrideResourceLocator);
-            }
-            if (!Addressables.ResourceLocators.OfType<BakResourceLocator>().Any()) {
-                Addressables.AddResourceLocator(BakResourceLocator);
-            }
-
             var wnd = GetWindow<CutsceneStudio>();
             wnd.titleContent = new GUIContent("Cutscene Studio");
 
-            var size = new Vector2(1200, 800);
-            wnd.minSize = size;
-            wnd.maxSize = size;
+            wnd.minSize = new Vector2(1200, 800);
+            // Tall enough for the preview at its full 640x480 above the buffers.
+            wnd.position = new Rect(wnd.position.position, new Vector2(1200, 1040));
             _cancellation = new CancellationTokenSource();
         }
 
         private async UniTaskVoid InitializeAsync() {
+            // After Addressables' own start-up, which drops the game's locators: a window restored by a
+            // script reload gets here first and found no palette.
+            var starting = Addressables.InitializeAsync(false);
+            await starting.ToUniTask();
+            Addressables.Release(starting);
+            UseOverrides(true);
+
             // Poor-man's DI for the editor window
             var loggerFactory = Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance;
             ILogger<CutsceneFrameProcessor> frameProcessorLogger =
@@ -124,8 +118,9 @@ namespace BakAgain.Editor.Cutscenes {
 
             var canvas = rootVisualElement.Q<Image>("PreviewImage");
             if (!canvas.image) {
-                var texture2D = new Texture2D(640, 400, TextureFormat.RGBA32, false, false) {
-                    filterMode = FilterMode.Point,
+                // The canonical size, so HD pictures keep their detail; the view shows it smaller.
+                var texture2D = new Texture2D(Canonical.Width, Canonical.Height, TextureFormat.RGBA32, false, false) {
+                    filterMode = FilterMode.Bilinear,
                     wrapMode = TextureWrapMode.Clamp,
                     // *** WITHOUT THIS THE PREVIEW DIES ON EVERY DOMAIN RELOAD. *** A Texture2D
                     // made here is owned by nothing that survives a reload, so entering play mode
@@ -145,7 +140,7 @@ namespace BakAgain.Editor.Cutscenes {
             var uiImage = new UiImage(canvas);
             _cutsceneState = new CutsceneState(uiImage, defaultPalette.Colors.ToUnity());
 
-            await InitAdsFilePickerTreeView();
+            InitAdsFilePickerTreeView();
 
             // Register key event callback for frameList
             var frameList = rootVisualElement.Q<ScrollView>("FrameList");
@@ -178,11 +173,13 @@ namespace BakAgain.Editor.Cutscenes {
             }
 
             _stepToggle = rootVisualElement.Q<Toggle>("StepToggle");
+            _hdArtToggle = rootVisualElement.Q<Toggle>("HdArtToggle");
+            _hdArtToggle.RegisterValueChangedCallback(_ => RedrawAsync().Forget());
         }
 
-        private async UniTask InitAdsFilePickerTreeView() {
+        private void InitAdsFilePickerTreeView() {
             var adsFilePickerTreeView = rootVisualElement.Q<TreeView>("AdsFilePickerTreeView");
-            List<TreeViewItemData<object>> rootItems = await GetAdsTreeViewData();
+            List<TreeViewItemData<object>> rootItems = GetAdsTreeViewData();
             adsFilePickerTreeView.SetRootItems(rootItems);
             adsFilePickerTreeView.makeItem = () => new Label();
             adsFilePickerTreeView.bindItem = (element, index) => {
@@ -195,7 +192,7 @@ namespace BakAgain.Editor.Cutscenes {
                 };
             };
             adsFilePickerTreeView.selectionType = SelectionType.Single;
-            adsFilePickerTreeView.selectionChanged += items => _ = OnAdsFilePickerTreeViewSelectionChangedAsync(items);
+            adsFilePickerTreeView.selectionChanged += OnAdsFilePickerTreeViewSelectionChanged;
         }
 
         private void OnFrameListKeyDown(KeyDownEvent evt) {
@@ -226,7 +223,7 @@ namespace BakAgain.Editor.Cutscenes {
             }
         }
 
-        private async UniTaskVoid OnAdsFilePickerTreeViewSelectionChangedAsync(IEnumerable<object> selectedItems) {
+        private void OnAdsFilePickerTreeViewSelectionChanged(IEnumerable<object> selectedItems) {
             IEnumerable<object> items = selectedItems as object[] ?? selectedItems.ToArray();
             if (!items.Any()) {
                 return;
@@ -246,35 +243,70 @@ namespace BakAgain.Editor.Cutscenes {
                     int parentId = treeView.GetParentIdForIndex(treeView.selectedIndex);
                     object parentData = treeView.GetItemDataForId<object>(parentId);
 
-                    // Set the appropriate provider and locator based on parent branch
-                    SetResourceLocatorAndProvider(parentData);
-                    await AnimatorResourceSelected(animatorResource);
+                    // The branch decides whose script is played; the HD Art toggle whose pictures.
+                    UseOverrides(parentData == OverrideResourceLocator);
+                    AnimatorResourceSelected(animatorResource);
 
                     break;
             }
         }
 
-        private static void SetResourceLocatorAndProvider(object parentData) {
-            if (parentData == OverrideResourceLocator) {
-                Addressables.RemoveResourceLocator(BakResourceLocator);
-                Addressables.ResourceManager.ResourceProviders.Remove(BakResourceProvider);
-                Addressables.AddResourceLocator(OverrideResourceLocator);
-                Addressables.ResourceManager.ResourceProviders.Add(OverrideResourceProvider);
-            } else if (parentData == BakResourceLocator) {
-                Addressables.RemoveResourceLocator(OverrideResourceLocator);
-                Addressables.ResourceManager.ResourceProviders.Remove(OverrideResourceProvider);
-                Addressables.AddResourceLocator(BakResourceLocator);
-                Addressables.ResourceManager.ResourceProviders.Add(BakResourceProvider);
+        /// <summary>
+        /// Whether the mods' files (HD Art) are used before the originals. Also puts back what leaving
+        /// play mode removes: Addressables then forgets the game's own providers and locators.
+        /// </summary>
+        private static void UseOverrides(bool use) {
+            Addressables.ResourceManager.ResourceProviders.AddOnce<BakResourceProvider>();
+            AddressableExtensions.AddResourceLocatorOnce<BakResourceLocator>();
+            if (use) {
+                ResourceManagementInitializer.RemountOverrides();
+                return;
+            }
+            foreach (IResourceLocator locator in Addressables.ResourceLocators.OfType<OverrideResourceLocator>().ToList()) {
+                Addressables.RemoveResourceLocator(locator);
             }
         }
 
-        private async UniTask<List<TreeViewItemData<object>>> GetAdsTreeViewData() {
+        private void PreloadPictures(IEnumerable<List<FrameCommand>> frames) {
+            UseOverrides(_hdArtToggle.value);
+            foreach (List<FrameCommand> commands in frames) {
+                _frameProcessor.PreloadFrameResourcesEditor(commands, _cutsceneState);
+            }
+            _cutsceneState.CurrentImageSlot = 0;
+            _cutsceneState.ImageSlots.Clear();
+        }
+
+        /// <summary>The same frames again, with the other pictures.</summary>
+        private async UniTaskVoid RedrawAsync() {
+            var frameList = rootVisualElement.Q<ScrollView>("FrameList");
+            if (frameList.childCount == 0) {
+                return; // no script picked yet
+            }
+            int redraw = ++_redraws;
+            _cutsceneState.Reset();
+            PreloadPictures(frameList.Children().Select(frame => (List<FrameCommand>)frame.userData));
+            foreach (List<FrameCommand> commands in _drawn.ToList()) {
+                await _frameProcessor.ProcessFrameEditorAsync(commands, _cutsceneState, _cancellation.Token);
+                if (redraw != _redraws) {
+                    return; // switched again, or another script picked, meanwhile
+                }
+            }
+            UpdateBufferViews();
+        }
+
+        private async UniTask DrawAsync(List<FrameCommand> commands) {
+            _drawn.Add(commands);
+            await _frameProcessor.ProcessFrameEditorAsync(commands, _cutsceneState, _cancellation.Token);
+            UpdateBufferViews();
+        }
+
+        private List<TreeViewItemData<object>> GetAdsTreeViewData() {
             _cutsceneTreeViewId = 0;
             var adsExtension = nameof(ResourceType.ADS);
             IEnumerable<object> overrideKeys = OverrideResourceLocator.Keys.Where(key => key.ToString().EndsWith(adsExtension));
             IEnumerable<object> bakKeys = BakResourceLocator.Keys.Where(key => key.ToString().EndsWith(adsExtension));
-            List<TreeViewItemData<object>> overrideTreeViewItems = await LoadAssetsIntoTreeViewItems(overrideKeys, OverrideResourceLocator);
-            List<TreeViewItemData<object>> bakTreeViewItems = await LoadAssetsIntoTreeViewItems(bakKeys, BakResourceLocator);
+            List<TreeViewItemData<object>> overrideTreeViewItems = LoadAssetsIntoTreeViewItems(overrideKeys, OverrideResourceLocator);
+            List<TreeViewItemData<object>> bakTreeViewItems = LoadAssetsIntoTreeViewItems(bakKeys, BakResourceLocator);
 
             var rootItems = new List<TreeViewItemData<object>> {
                 new(_cutsceneTreeViewId++, OverrideResourceLocator, overrideTreeViewItems),
@@ -284,13 +316,15 @@ namespace BakAgain.Editor.Cutscenes {
             return rootItems;
         }
 
-        private async UniTask AnimatorResourceSelected(AnimatorResource animatorResource) {
+        private void AnimatorResourceSelected(AnimatorResource animatorResource) {
             _cutsceneState.Reset();
+            _drawn.Clear();
+            _redraws++;
             UpdateBufferViews();
             Debug.Log($"Selected resource: {animatorResource.Id}");
 
             string ttmFile = animatorResource.ResourceFiles.First().Value;
-            var animationResource = await Addressables.LoadAssetAsync<AnimationResource>(ttmFile);
+            var animationResource = Addressables.LoadAssetAsync<AnimationResource>(ttmFile).ResultOrWait();
 
             InitAnimationsList(animatorResource);
 
@@ -306,8 +340,7 @@ namespace BakAgain.Editor.Cutscenes {
                 var frameContainer = MakeFrameContainer(index, frame, tagLabel);
                 frameList.Add(frameContainer);
             }
-            _cutsceneState.CurrentImageSlot = 0;
-            _cutsceneState.ImageSlots.Clear();
+            PreloadPictures(animationResource.Frames.Select(frame => frame.Commands));
         }
 
         private void InitAnimationsList(AnimatorResource animatorResource) {
@@ -355,9 +388,6 @@ namespace BakAgain.Editor.Cutscenes {
             frameContainer.RegisterCallback<ClickEvent>(FrameSelectCallback);
             var label = new Label($"{tagLabel}\nFrame {frameIndex}");
             frameContainer.Add(label);
-            if (frameContainer.userData is List<FrameCommand> frameCommands) {
-                _frameProcessor.PreloadFrameResourcesEditor(frameCommands, _cutsceneState);
-            }
 
             return frameContainer;
         }
@@ -387,12 +417,13 @@ namespace BakAgain.Editor.Cutscenes {
                 label.style.color = text.StartsWith("Unknown") ? Color.red : Color.white;
                 label.text = text;
             };
+            // One listener, not one per frame clicked: a step drew its command that many times.
+            listView.selectionChanged -= OnCommandListSelectionChanged;
             listView.selectionChanged += OnCommandListSelectionChanged;
             listView.ClearSelection();
 
             if (_stepToggle is {value: false}) {
-                await _frameProcessor.ProcessFrameEditorAsync(frameCommands, _cutsceneState, _cancellation.Token);
-                UpdateBufferViews();
+                await DrawAsync(frameCommands);
             }
         }
 
@@ -403,13 +434,14 @@ namespace BakAgain.Editor.Cutscenes {
             element.AddToClassList("selected");
         }
 
-        private async UniTask<List<TreeViewItemData<object>>> LoadAssetsIntoTreeViewItems(IEnumerable<object> keys,
+        private List<TreeViewItemData<object>> LoadAssetsIntoTreeViewItems(IEnumerable<object> keys,
             IResourceLocator resourceLocator) {
             var list = new List<TreeViewItemData<object>>();
             foreach (object key in keys) {
                 if (resourceLocator.Locate(key, typeof(AnimatorResource), out IList<IResourceLocation> locations)) {
                     var location = locations.First();
-                    var resource = await Addressables.LoadAssetAsync<AnimatorResource>(location);
+                    // Not awaited: each await costs an Editor update, and those are seconds apart without focus.
+                    var resource = Addressables.LoadAssetAsync<AnimatorResource>(location).ResultOrWait();
                     list.Add(new TreeViewItemData<object>(_cutsceneTreeViewId++, resource));
                 }
             }
@@ -417,12 +449,30 @@ namespace BakAgain.Editor.Cutscenes {
             return list;
         }
 
+        private void OnEnable() {
+            EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
+        }
+
+        /// <summary>Leaving play mode destroys the pictures and buffers made during it: start afresh.</summary>
+        private void OnPlayModeStateChanged(PlayModeStateChange change) {
+            if (change != PlayModeStateChange.EnteredEditMode) {
+                return;
+            }
+            _cancellation?.Cancel();
+            _cutsceneState?.Dispose();
+            _drawn.Clear();
+            rootVisualElement.Clear();
+            CreateGUI();
+        }
+
         private void OnDisable() {
+            EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
             _cancellation?.Cancel();
         }
 
         private void OnDestroy() {
             _cutsceneState?.Dispose();
+            UseOverrides(true);
             BakResourceProvider?.ClearCaches();
         }
 
@@ -443,10 +493,7 @@ namespace BakAgain.Editor.Cutscenes {
             }
 
             if (_stepToggle is not {value: false}) {
-                await _frameProcessor.ProcessFrameEditorAsync(new List<FrameCommand> {
-                    command
-                }, _cutsceneState, _cancellation.Token);
-                UpdateBufferViews();
+                await DrawAsync(new List<FrameCommand> { command });
             }
             Rect? area;
             switch (command) {
@@ -457,7 +504,7 @@ namespace BakAgain.Editor.Cutscenes {
                 case DrawImageBase imageCommand:
                     var image = _cutsceneState.GetImage(imageCommand.ImageSlot, imageCommand.ImageNumber);
                     System.Diagnostics.Debug.Assert(image != null, nameof(image) + " != null");
-                    area = new Rect(imageCommand.X, imageCommand.Y, image.Width, image.Height);
+                    area = new Rect(imageCommand.X, imageCommand.Y, image.CanonicalWidth, image.CanonicalHeight);
 
                     break;
                 case DrawAreaFromBuffer bufferCommand:
@@ -477,16 +524,12 @@ namespace BakAgain.Editor.Cutscenes {
                 return;
             var canvas = rootVisualElement.Q<Image>("PreviewImage");
             var imageRect = canvas.contentRect;
-            const float originalWidth = 320;
-            const float originalHeight = 240;
-
-            float scaleX = imageRect.width / originalWidth;
-            float scaleY = imageRect.height / originalHeight;
-
-            _highlightRect.style.left = area.Value.x * scaleX;
-            _highlightRect.style.top = area.Value.y * scaleY;
-            _highlightRect.style.width = area.Value.width * scaleX;
-            _highlightRect.style.height = area.Value.height * scaleY;
+            // The image keeps its shape inside its box.
+            float scale = Mathf.Min(imageRect.width / Canonical.Width, imageRect.height / Canonical.Height);
+            _highlightRect.style.left = (imageRect.width - Canonical.Width * scale) / 2 + area.Value.x * scale;
+            _highlightRect.style.top = (imageRect.height - Canonical.Height * scale) / 2 + area.Value.y * scale;
+            _highlightRect.style.width = area.Value.width * scale;
+            _highlightRect.style.height = area.Value.height * scale;
             _highlightRect.style.visibility = Visibility.Visible;
         }
 

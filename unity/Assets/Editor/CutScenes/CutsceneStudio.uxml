@@ -9,11 +9,12 @@
             <ui:VisualElement style="flex-direction: row; height: 90%; justify-content: space-between; flex-grow: 1;">
                 <ui:VisualElement name="CommandList" style="width: auto; height: auto; border-left-color: rgb(0, 163, 28); border-right-color: rgb(0, 163, 28); border-top-color: rgb(0, 163, 28); border-bottom-color: rgb(0, 163, 28); border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px; flex-grow: 1;">
                         <ui:Toggle name="StepToggle" label="Step"/>
+                        <ui:Toggle name="HdArtToggle" label="HD Art" value="true" tooltip="Draw the pictures of the installed mods; off, the original ones"/>
                     <ui:ListView name="CommandList" />
                 </ui:VisualElement>
                 <ui:VisualElement name="Player" style="align-items: center; flex-grow: 0; justify-content: flex-start;">
-                    <ui:VisualElement name="Preview" style="border-left-color: rgb(255, 0, 0); border-right-color: rgb(255, 0, 0); border-top-color: rgb(255, 0, 0); border-bottom-color: rgb(255, 0, 0); border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px; width: 640px; height: 400px; min-height: initial; min-width: initial; max-height: 400px; max-width: 640px; flex-grow: 1;">
-                        <ui:Image name="PreviewImage" style="width: 640px; height: 400px;" />
+                    <ui:VisualElement name="Preview" style="border-left-color: rgb(255, 0, 0); border-right-color: rgb(255, 0, 0); border-top-color: rgb(255, 0, 0); border-bottom-color: rgb(255, 0, 0); border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px; width: 640px; height: 480px; min-height: initial; min-width: initial; max-height: 480px; max-width: 640px; flex-grow: 1;">
+                        <ui:Image name="PreviewImage" style="width: 640px; height: 480px;" />
                     </ui:VisualElement>
                     <ui:VisualElement name="BufferViews" style="flex-direction: column; width: 640px; margin-top: 10px;">
                         <ui:VisualElement name="BufferRow1" style="flex-direction: row; justify-content: space-around;">
