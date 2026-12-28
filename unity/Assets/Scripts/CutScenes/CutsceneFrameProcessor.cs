@@ -253,22 +253,37 @@ namespace BakAgain.CutScenes
         public void PreloadFrameResourcesEditor(IEnumerable<FrameCommand> commands, CutsceneState state) =>
             PreloadWalkAsync(commands, state, BlockingCache).GetAwaiter().GetResult();
 
+        /// <summary>Lets go of all <see cref="PreloadFrameResourcesEditor"/> loaded, so the next preload reads the
+        /// files again. Only once no state uses them any more.</summary>
+        public static void ReleaseEditorResources() => BlockingCache.Clear();
+
         private static readonly IResourceCache BlockingCache = new AddressablesBlockingCache();
 
         /// <summary>Addressables driven with <c>WaitForCompletion</c>, for the synchronous Editor walk.</summary>
         /// <remarks>
-        /// Deliberately keeps no handles: it replaces a walk that called <c>Addressables</c> inline
-        /// and released nothing, so it retains exactly the previous behaviour. The Studio is an
-        /// authoring tool with an Editor-lifetime asset set — if that ever needs releasing, the fix
-        /// is to hand it the real <see cref="ResourceCache"/>, not to grow this.
+        /// Keeps its handles for <see cref="ReleaseEditorResources"/>: an asset still held is served
+        /// from memory, so a mod picture changed on disk kept its old look in the Studio.
         /// </remarks>
         private sealed class AddressablesBlockingCache : IResourceCache {
-            public UniTask<T> GetOrLoadAsync<T>(string key) where T : class =>
-                UniTask.FromResult(Addressables.LoadAssetAsync<T>(key).ResultOrWait());
+            private readonly List<UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle> _handles = new();
+
+            public UniTask<T> GetOrLoadAsync<T>(string key) where T : class {
+                var handle = Addressables.LoadAssetAsync<T>(key);
+                T asset = handle.ResultOrWait();
+                _handles.Add(handle);
+                return UniTask.FromResult(asset);
+            }
 
             public bool Contains(string key) => ResourceCache.HasLocation(key);
 
-            public void Clear() { }
+            public void Clear() {
+                foreach (var handle in _handles) {
+                    if (handle.IsValid()) {
+                        Addressables.Release(handle);
+                    }
+                }
+                _handles.Clear();
+            }
         }
 
         private async UniTask PreloadWalkAsync(IEnumerable<FrameCommand> commands, CutsceneState state, IResourceCache cache)

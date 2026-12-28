@@ -268,6 +268,7 @@ namespace BakAgain.Editor.Cutscenes {
         }
 
         private void PreloadPictures(IEnumerable<List<FrameCommand>> frames) {
+            CutsceneFrameProcessor.ReleaseEditorResources(); // so a picture changed on disk is read again
             UseOverrides(_hdArtToggle.value);
             foreach (List<FrameCommand> commands in frames) {
                 _frameProcessor.PreloadFrameResourcesEditor(commands, _cutsceneState);
