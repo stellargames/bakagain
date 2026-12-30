@@ -1,12 +1,16 @@
 namespace BakAgain.Tests.PlayMode.UI {
     using BakAgain.Book;
     using BakAgain.Core;
+    using BakAgain.CutScenes;
     using BakAgain.Tests.TestSupport;
     using BakAgain.UI;
     using BakAgain.UI.InputCore;
     using Cysharp.Threading.Tasks;
+    using GameData.Resources.Animation;
     using NUnit.Framework;
     using System.Collections;
+    using System.IO;
+    using System.Threading;
     using UnityEngine;
     using UnityEngine.TestTools;
     using UnityEngine.UI;
@@ -166,6 +170,31 @@ namespace BakAgain.Tests.PlayMode.UI {
 
             Assert.IsTrue(curl.GetComponent<Canvas>().enabled, "the interrupted turn leaves the new grab up");
             Assert.IsNotNull(curl.GetComponentInChildren<RawImage>().texture, "with its picture");
+        });
+
+        // A clip that ran under the turning sheet would lose its first half second (a book closed onto a cutscene).
+        [UnityTest]
+        [Category("Graphics")]
+        public IEnumerator AClipWaitsUntilThePageHasLanded() => UniTask.ToCoroutine(async () => {
+            RawImage page = BookPage();
+            await ShowInBook(page);
+            using var mods = new TempOverrideDirectory();
+            string list = mods.Write("Clips/C11", "clips.json",
+                "{\"Clips\":[{\"File\":\"steps.webm\",\"First\":1,\"Last\":4,\"X\":0,\"Y\":0,\"Width\":1600,\"Height\":600}]}");
+            File.Copy(Path.Combine(Application.dataPath, "Tests", "Fixtures~", "Clips", "steps.webm"),
+                Path.Combine(Path.GetDirectoryName(list), "steps.webm"));
+            using CutsceneClips clips = CutsceneClips.Open("C11.TTM", new[] { new Frame(), new Frame(), new Frame(), new Frame(), new Frame() }, page);
+            await clips.ReadyAsync();
+            BookPageCurl curl = BookPageCurl.Instance;
+            Assert.IsTrue(await curl.CaptureAsync());
+            UniTask turning = curl.PlayAsync();
+            Assert.IsTrue(curl.GetComponent<Canvas>().enabled, "the control: the page is turning");
+
+            await clips.BeforeFrameAsync(0, CancellationToken.None);
+
+            Assert.IsFalse(curl.GetComponent<Canvas>().enabled, "the page has landed");
+            Assert.IsTrue(clips.Overlay.enabled, "and the clip starts");
+            await turning;
         });
     }
 }

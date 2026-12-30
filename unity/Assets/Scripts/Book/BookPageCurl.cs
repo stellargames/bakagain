@@ -98,6 +98,9 @@ namespace BakAgain.Book {
 
         internal static bool Exists => _instance != null;
 
+        /// <summary>Whether a sheet is moving over the page; false while a grab is only held.</summary>
+        internal static bool Turning => Exists && _instance._canvas != null && _instance._canvas.enabled && !_instance._frozen.enabled;
+
         /// <summary>
         /// While above zero, screen changes fade instead of turning: a screen raised over a location
         /// (TASK-923). The location's page stays registered under that screen, so a turn grabbed the

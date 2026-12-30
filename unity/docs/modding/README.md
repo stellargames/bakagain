@@ -123,6 +123,7 @@ animation script `C11.TTM`:
   always melts into the next picture.
 - The length is the video's own: the replaced frames share it.
 - Make the video's first and last picture the same as the cutscene's pictures there, or the eye sees a jump.
+- After a book page or a full page of text, start the clip at least one frame later: in Enhanced mode the page is still turning.
 - If several active mods have clips for a cutscene, the highest in the list supplies all of them.
 
 The video is VP8 at 60 pictures a second, without sound (sound in it is not played). With [ffmpeg](https://ffmpeg.org):

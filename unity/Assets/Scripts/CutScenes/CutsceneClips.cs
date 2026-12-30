@@ -1,4 +1,5 @@
 namespace BakAgain.CutScenes {
+    using BakAgain.Book;
     using BakAgain.Core;
     using BakAgain.ResourceManagement;
     using Cysharp.Threading.Tasks;
@@ -182,6 +183,10 @@ namespace BakAgain.CutScenes {
             Clip clip = _clips.Find(c => c.Entry.First == _number);
             if (clip == null || clip.Failed) {
                 return;
+            }
+            // A page still turning (a book closed onto this scene) would hide the clip's start.
+            while (BookPageCurl.Turning) {
+                await UniTask.Yield(token);
             }
             if (!clip.Ready || clip == _leaving) {
                 Logger.LogWarning("{File}: not loaded in time; the cutscene shows its pictures there", Path.Combine(_folder, clip.Entry.File));
