@@ -43,7 +43,6 @@ namespace BakAgain.CutScenes {
         private Clip _leaving;              // melting out over the next still
         private double _start, _meltStart;
         private int _number;                // the script's frame, from 1
-        private int _next;                  // where to look for the next clip to open
         private int _closedOn = -1;         // the update a player was destroyed in: it is gone after it
 
         internal RawImage Overlay { get; private set; }
@@ -78,8 +77,14 @@ namespace BakAgain.CutScenes {
                 return null;
             }
             var clips = new GameObject(nameof(CutsceneClips)).AddComponent<CutsceneClips>();
-            clips.Begin(Path.GetDirectoryName(list), usable, screen);
-            return clips;
+            try {
+                clips.Begin(Path.GetDirectoryName(list), usable, screen);
+                return clips;
+            } catch (Exception e) {
+                Logger.LogWarning("{File}: {Error}; the cutscene plays without clips", list, e.Message);
+                clips.Dispose();
+                return null;
+            }
         }
 
         private void Begin(string folder, IReadOnlyList<ClipEntry> entries, RawImage screen) {
@@ -101,20 +106,29 @@ namespace BakAgain.CutScenes {
             OpenNext();
         }
 
-        /// <summary>Opens the next clips in frame order, round to the first after the last, for scenes that repeat.</summary>
-        // shortcut: a script that jumps past two clips finds the third not ready and shows the pictures; open by jump target if one ever does
+        /// <summary>
+        /// Keeps the next two clips from the script's frame on open, round to the first after the last, for scenes that repeat.
+        /// One the script has passed without playing it makes room.
+        /// </summary>
         private void OpenNext() {
-            for (var i = 0; i < _clips.Count && _clips.Count(c => c.Player) < MaxOpen; i++) {
-                Clip clip = _clips[(_next + i) % _clips.Count];
-                if (!clip.Player && !clip.Failed) {
+            int next = Math.Max(0, _clips.FindIndex(c => c.Entry.First >= _number));
+            List<Clip> wanted = _clips.Skip(next).Concat(_clips.Take(next)).Where(c => !c.Failed).Take(MaxOpen).ToList();
+            foreach (Clip passed in _clips.Where(c => c.Player && c != _now && c != _leaving && !wanted.Contains(c))) {
+                Close(passed);
+            }
+            if (Time.frameCount <= _closedOn) {
+                return;
+            }
+            foreach (Clip clip in wanted.Where(c => !c.Player)) {
+                if (_clips.Count(c => c.Player) < MaxOpen) {
                     Load(clip);
                 }
             }
         }
 
         private void Load(Clip clip) {
-            string file = Path.Combine(_folder, clip.Entry.File);
-            if (!File.Exists(file)) {
+            string file = OverrideResourceLocator.FindIgnoringCase(_folder, "", clip.Entry.File);
+            if (file == null) {
                 Fail(clip, "the file is missing");
                 return;
             }
@@ -127,11 +141,16 @@ namespace BakAgain.CutScenes {
             player.renderMode = VideoRenderMode.APIOnly;
             player.source = VideoSource.Url;
             player.url = file;
-            player.errorReceived += (_, message) => Fail(clip, message);
+            // A player let go in this update may still report.
+            player.errorReceived += (p, message) => {
+                if (p == clip.Player) {
+                    Fail(clip, message);
+                }
+            };
             // Played to its first picture and held there, so that it starts without a hitch.
             player.sendFrameReadyEvents = true;
             player.frameReady += (p, _) => {
-                if (!clip.Ready) {
+                if (p == clip.Player && !clip.Ready) {
                     p.Pause();
                     p.sendFrameReadyEvents = false;
                     clip.Ready = true;
@@ -220,7 +239,6 @@ namespace BakAgain.CutScenes {
                 return;
             }
             Overlay.enabled = false;
-            _next = _clips.IndexOf(_leaving) + 1;
             Close(_leaving);
             _leaving = null;
         }

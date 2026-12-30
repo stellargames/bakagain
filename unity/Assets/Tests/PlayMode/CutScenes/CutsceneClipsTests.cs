@@ -193,6 +193,61 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
             Assert.IsFalse(_clips.Overlay.enabled);
         });
 
+        // C42 jumps over 50 of its frames. Both clips there would keep the two places, and nothing later would play.
+        [UnityTest]
+        public IEnumerator ClipsTheScriptJumpsOver_DoNotBlockLaterOnes() => UniTask.ToCoroutine(async () => {
+            await Open(Entry(2, 5), Entry(7, 10), Entry(20, 23), Entry(25, 28)).ReadyAsync();
+            await Frame(1);
+            await Frame(15);
+            await Wait(1);
+            await _clips.BeforeFrameAsync(19, CancellationToken.None);
+            Assert.IsTrue(_clips.Overlay.enabled);
+            Assert.AreEqual(2, Players);
+        });
+
+        [UnityTest]
+        public IEnumerator AClipThatWasLate_DoesNotBlockLaterOnes() => UniTask.ToCoroutine(async () => {
+            Open(Entry(1, 1), Entry(2, 2), Entry(20, 23));
+            ExpectedLog.Expect(LogType.Warning, "not loaded in time");
+            ExpectedLog.Expect(LogType.Warning, "not loaded in time");
+            await _clips.BeforeFrameAsync(0, CancellationToken.None);
+            await _clips.BeforeFrameAsync(1, CancellationToken.None);
+            await _clips.BeforeFrameAsync(2, CancellationToken.None);
+            await Wait(1.5);
+            await _clips.BeforeFrameAsync(19, CancellationToken.None);
+            Assert.IsTrue(_clips.Overlay.enabled);
+        });
+
+        [UnityTest]
+        public IEnumerator TheFilesCaseDoesNotMatter() => UniTask.ToCoroutine(async () => {
+            await Open(Entry(1, 4, "Steps.WEBM")).ReadyAsync();
+            await _clips.BeforeFrameAsync(0, CancellationToken.None);
+            Assert.IsTrue(_clips.Overlay.enabled);
+        });
+
+        // As recorders that write to a pipe leave it. Its frames would race by.
+        [UnityTest]
+        public IEnumerator AVideoThatDoesNotSayItsLength_KeepsTheNormalSpeed() => UniTask.ToCoroutine(async () => {
+            byte[] video = File.ReadAllBytes(Steps);
+            int at = Enumerable.Range(0, 1000).First(i => video[i] == 0x44 && video[i + 1] == 0x89 && video[i + 2] == 0x88);
+            (video[at], video[at + 1]) = (0xEC, 0x89);   // the Duration element becomes padding
+            string folder = Path.Combine(_dev.Root, "Clips", "C11");
+            Directory.CreateDirectory(folder);
+            File.WriteAllBytes(Path.Combine(folder, "nolength.webm"), video);
+            ExpectedLog.Expect(LogType.Warning, "nolength\\.webm");
+            await Open(Entry(1, 4, "nolength.webm")).ReadyAsync();
+            for (var f = 1; f <= 5; f++) Assert.AreEqual(Normal, await Frame(f), 1e-9);
+            Assert.IsFalse(_clips.Overlay.enabled);
+        });
+
+        [Test]
+        public void AnyFailureToOpen_LeavesTheSceneWithoutClips() {
+            ExpectedLog.Expect(LogType.Warning, "clips\\.json");
+            _dev.Write("Clips/C11", "clips.json", "{\"Clips\":[" + Entry(1, 4) + "]}");
+            Assert.IsNull(CutsceneClips.Open("C11.TTM", Enumerable.Range(0, 9).Select(_ => new Frame()).ToList(), screen: null));
+            Assert.IsTrue(UnityEngine.Object.FindObjectsByType<CutsceneClips>().All(c => !c.isActiveAndEnabled));
+        }
+
         [Test]
         public void BrokenJson_NoClips() {
             _dev.Write("Clips/C11", "clips.json", "{");

@@ -229,7 +229,7 @@ namespace BakAgain.ResourceManagement {
         /// either case (INTRO.TTM loads "credits.SCR"), and the archive's own lookup ignores it, so
         /// an override must too on a case-sensitive file system.
         /// </summary>
-        private static string FindIgnoringCase(string root, string directory, string filename) {
+        internal static string FindIgnoringCase(string root, string directory, string filename) {
             string exact = Path.Join(root, directory, filename);
             if (File.Exists(exact)) {
                 return exact;

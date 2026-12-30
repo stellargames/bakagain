@@ -109,6 +109,12 @@ public class ClipListTests {
     [InlineData("a\\x.webm")]
     [InlineData("C:x.webm")]
     [InlineData("x.mp4")]
+    [InlineData("a\0.webm")]
+    [InlineData("a\n.webm")]
+    [InlineData("a|b.webm")]
+    [InlineData("a<b.webm")]
+    [InlineData("a\"b.webm")]
+    [InlineData("a?.webm")]
     [InlineData("")]
     [InlineData(null)]
     public void AFileOutsideTheFolder_IsRefused(string? file) => Refused(Clip(file: file!));

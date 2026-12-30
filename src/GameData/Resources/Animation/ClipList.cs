@@ -64,8 +64,8 @@ public static class ClipList {
     }
 
     private static string? Problem(ClipEntry clip, IReadOnlyList<Frame> frames) {
-        // A mod's data may not point outside its own folder.
-        if (string.IsNullOrEmpty(clip.File) || clip.File.IndexOfAny(new[] { '/', '\\', ':' }) >= 0
+        // A mod's data may not point outside its own folder, nor use a name Windows cannot have.
+        if (string.IsNullOrEmpty(clip.File) || clip.File.Any(c => c < ' ' || "/\\:\"<>|*?".Contains(c))
             || !clip.File.EndsWith(".webm", StringComparison.OrdinalIgnoreCase)) {
             return "File must be the name of a .webm in the same folder";
         }
