@@ -11,7 +11,7 @@ public sealed class ModManifest {
     public const int CurrentSchema = 1;
 
     public static readonly IReadOnlyList<string> KnownKinds = new[] {
-        "sprites", "textures", "portraits", "sounds", "music", "rules", "items", "loot", "text", "language",
+        "sprites", "textures", "portraits", "sounds", "music", "rules", "items", "loot", "text", "language", "clips",
     };
 
     private static readonly Regex IdPattern = new("^[a-z0-9][a-z0-9-]{1,47}\\z");

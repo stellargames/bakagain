@@ -26,13 +26,15 @@ public static class ModArchive {
         public static readonly ZipLimits Default = new(MaxEntries, MaxEntryBytes, MaxTotalBytes);
     }
 
-    private static readonly string[] FixedFolders = { "SCX", "BMX", "Lang", "Resources", "ObjectInfo", "Creatures" };
+    private static readonly string[] FixedFolders = { "SCX", "BMX", "Lang", "Resources", "ObjectInfo", "Creatures", "Clips" };
     private static readonly string[] AllowedExtensions = { ".png", ".jpg", ".json", ".po", ".ttf", ".otf", ".bdf", ".sf2" };
     // The author's own notes (a readme, a licence), beside mod.json only; the game never reads them.
     private static readonly string[] NoteExtensions = { ".txt", ".md" };
     private static readonly Regex SunVariant = new(@"^BMX/([^/]+)/(\d+)\.(front|left|right|back)\.png\z");
     private static readonly Regex Mask = new(@"^(.+)\.mask\.png\z");
     private static readonly Regex LoopSheet = new(@"^(.+)\.loop\.(png|jpg)\z");
+    // Video only as a cutscene's clip, beside its clips.json.
+    private static readonly Regex Clip = new(@"^Clips/[^/]+/[^/]+\.(?i:webm)\z");
     private static readonly Regex DataFolder = new("^[A-Z0-9]+\\z");
     private static readonly Regex DriveLetter = new("^[A-Za-z]:");
 
@@ -262,7 +264,7 @@ public static class ModArchive {
                 ? top == "mod.json" || top == "aliases.json"
                 : FixedFolders.Contains(top) || DataFolder.IsMatch(top);
             if (!allowedTop) errors.Add("not allowed at this location: " + n);
-            else if (!AllowedExtensions.Contains(Path.GetExtension(n).ToLowerInvariant())) errors.Add("file type not allowed: " + n);
+            else if (!AllowedExtensions.Contains(Path.GetExtension(n).ToLowerInvariant()) && !Clip.IsMatch(n)) errors.Add("file type not allowed: " + n);
         }
 
         ModManifest? manifest = null;

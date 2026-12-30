@@ -146,6 +146,13 @@ namespace BakAgain.ResourceManagement {
             Roots().Select(root => filenames.Select(name => Find(root, directory, name)).FirstOrDefault(path => path != null))
                 .Where(path => path != null).Reverse().ToList();
 
+        /// <summary>
+        /// The <c>clips.json</c> of the highest layer that has clips for a cutscene script (<c>C11.TTM</c>), or null: one
+        /// mod supplies all of a cutscene's clips.
+        /// </summary>
+        internal static string FindClipList(string script) =>
+            Roots().Select(root => Find(root, Path.Join("Clips", Path.GetFileNameWithoutExtension(script)), "clips.json")).FirstOrDefault(path => path != null);
+
         // Each root's aliases.json, read once: the roots are fixed until the next start.
         private static readonly Dictionary<string, IReadOnlyDictionary<string, string>> AliasCache = new();
 

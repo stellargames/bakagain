@@ -54,6 +54,29 @@ public class ModArchiveTests : IDisposable {
     }
 
     [Fact]
+    public void Validate_ClipsFolder_TakesAClipListAndItsVideos() {
+        var f = Good();
+        f["mod.json"] = Manifest(extra: """, "kinds": ["clips"]""");
+        f["Clips/C11/clips.json"] = "{}";
+        f["Clips/C11/leap.webm"] = "video";
+        ModValidation v = ModArchive.ValidateZip(Zip(f));
+        Assert.True(v.Ok, string.Join("; ", v.Errors));
+        Assert.Empty(v.Warnings);
+    }
+
+    [Theory]
+    [InlineData("BMX/X/0.webm")]
+    [InlineData("Clips/leap.webm")]
+    [InlineData("Clips/C11/more/leap.webm")]
+    [InlineData("leap.webm")]
+    public void Validate_VideoAnywhereElse_Refused(string name) {
+        var f = Good();
+        f[name] = "video";
+        string error = Assert.Single(ModArchive.ValidateZip(Zip(f)).Errors);
+        Assert.Matches("^(file type not allowed|not allowed at this location): " + name, error);
+    }
+
+    [Fact]
     public void Validate_GoodMod_Folder_Ok() {
         Assert.True(ModArchive.ValidateFolder(Folder(Good())).Ok);
     }
