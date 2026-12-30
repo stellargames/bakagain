@@ -27,6 +27,7 @@ hd-trees/
   BMX/<NAME>/<n>.back.png
   <EXT>/<NAME>.json            game data, e.g. DDX/<NAME>.json
   ObjectInfo/<any>.json        item records, by their Number
+  Clips/<SCRIPT>/clips.json    video clips for a cutscene, with their .webm files beside it (below)
   Creatures/<SET or n>/        a creature package: its own drawings and timing
   Resources/<path>.png         a built-in Enhanced picture, e.g. Resources/Enhanced/Sky/moon_large.png
   Resources/Fonts/SPELL/<n>.png  spell symbol n (SPELL.FNT, 1-38), with <n>.json {"Width": 50, "Height": 54}
@@ -94,10 +95,46 @@ exactly this layout.
 - **Creature animations**: the timing of every creature (`DAT/CREATANI.json`) and creature packages
   (`Creatures/<SET>/` or `Creatures/<n>/`, an Aseprite sprite sheet export). See
   [creature animations](creature-animations.md).
+- **Video clips in cutscenes** (`Clips/<SCRIPT>/`): see [below](#clips-in-cutscenes).
 - **3D models** (`Models/<zone>/<name>.glb`) are not supported yet: the current build loads them
   from nowhere (not from a mod, not from the dev folder), and a mod zip cannot carry them. See
   [replacing models](replacing-models.md) for the intended layout.
 - **Translations**: see [language packs](language-packs.md).
+
+### Clips in cutscenes
+
+From game 0.12.0: put `"game": ">=0.12.0"` in mod.json, older versions refuse a zip with a `.webm` in it.
+
+A cutscene moves in a few pictures at a time. A clip is a short video over those frames, so the movement is fluid;
+the texts, the sounds and the pictures in between stay the game's own. `Clips/C11/clips.json` is for the
+animation script `C11.TTM`:
+
+```json
+{ "Clips": [
+  { "File": "leap.webm", "First": 4,  "Last": 7,  "X": 75, "Y": 66, "Width": 1445, "Height": 606, "FadeIn": 0.07 },
+  { "File": "fall.webm", "First": 15, "Last": 18, "X": 75, "Y": 66, "Width": 1445, "Height": 606 } ] }
+```
+
+- `File`: a `.webm` in the same folder.
+- `First` and `Last`: the frames of the script it replaces, counted from 1. No text may be shown in them, the scene may not
+  end or jump in them, and nothing may jump into them except to `First`. Clips may not overlap.
+- `X`, `Y`, `Width`, `Height`: where it lies on the 1600x1200 page.
+- `FadeIn`: seconds it melts in over the picture before it; without it the clip starts with a hard cut. At its end a clip
+  always melts into the next picture.
+- The length is the video's own: the replaced frames share it.
+- Make the video's first and last picture the same as the cutscene's pictures there, or the eye sees a jump.
+- If several active mods have clips for a cutscene, the highest in the list supplies all of them.
+
+The video is VP8 at 60 pictures a second, without sound (sound in it is not played). With [ffmpeg](https://ffmpeg.org):
+
+```
+ffmpeg -i movement.mp4 -an -vf "fps=60,scale=960:400:out_color_matrix=bt601:out_range=tv,format=yuv420p" -c:v libvpx -b:v 6M -crf 8 -g 5 -auto-alt-ref 0 leap.webm
+```
+
+Keep `out_color_matrix=bt601`: the game reads every clip that way, and without it reds and greens shift.
+
+A clip that is missing, damaged or against these rules is left out, with a line in the game's log (`Player.log`) that names the file; the cutscene
+then shows its normal pictures there.
 
 ### aliases.json
 
@@ -144,7 +181,7 @@ the same sprite in another zone's palette (a winter zone, say) is a different pi
 | `game` | the game versions it works with | no |
 | `dependencies` | other mods it needs, with a version range each | no |
 | `conflicts` | mods it cannot be used with | no |
-| `kinds` | what it changes, for display: `sprites`, `textures`, `portraits`, `sounds`, `music`, `rules`, `items`, `loot`, `text`, `language`; another kind is a warning, not an error | no |
+| `kinds` | what it changes, for display: `sprites`, `textures`, `portraits`, `sounds`, `music`, `rules`, `items`, `loot`, `text`, `language`, `clips`; another kind is a warning, not an error | no |
 | `modes` | `enhanced`, `classic` or both; `["enhanced"]` when absent | no |
 
 A version range is `>=1.2.0` (this or later), `^1.2.0` (this or later, same major version) or an
@@ -180,7 +217,7 @@ dotnet run --project src/BakMod -- pack <folder> [-o <outDir>]
 
 - `validate` checks a zip the way the game does before installing it: a readable `mod.json` with
   valid fields, safe paths, no duplicate entries, only the folders above and only `.png`, `.jpg`,
-  `.json`, `.po`, `.ttf`, `.otf`, `.bdf` and `.sf2` files (and `.txt` and `.md` beside `mod.json`), sun-lit versions with their `<n>.png`, masks with
+  `.json`, `.po`, `.ttf`, `.otf`, `.bdf` and `.sf2` files (and `.txt` and `.md` beside `mod.json`, `.webm` in `Clips/<SCRIPT>/`), sun-lit versions with their `<n>.png`, masks with
   their `.jpg`, aliases
   that point at files in the mod, and the size limits below. It prints any warnings, then
   `OK (<id> <version>)` or the errors.

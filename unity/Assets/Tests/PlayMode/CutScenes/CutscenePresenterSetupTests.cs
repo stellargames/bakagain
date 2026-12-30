@@ -90,7 +90,7 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
                     };
                 } else if (typeof(T) == typeof(AnimationResource)) {
                     result = new AnimationResource("TTM", "V1.0",
-                        new Dictionary<int, string>(), new List<Frame>());
+                        new Dictionary<int, string>(), new List<Frame> { new(), new() });
                 } else if (typeof(T) == typeof(PaletteResource)) {
                     result = new PaletteResource("options.pal");
                 }
@@ -174,6 +174,40 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
                         + "cutscene that never played");
                     Assert.DoesNotThrow(() => presenter.Cancel(),
                         "Cancel after a failed setup must not reach the player that setup threw on");
+                } finally {
+                    view.Destroy();
+                }
+            });
+
+        /// <summary>Notes the clips it is given a scene with, and stops there.</summary>
+        private sealed class ClipNotingFactory : ICutscenePlayerFactory {
+            public ICutsceneClips Clips { get; private set; }
+
+            public CutscenePlayer Create(CutsceneState cutsceneState) {
+                Clips = cutsceneState.Clips;
+                throw new InvalidOperationException("seen enough");
+            }
+        }
+
+        /// <summary>A location replays its scene whenever it is entered: a mod's video clips are for played cutscenes only.</summary>
+        [UnityTest]
+        public IEnumerator OnlyAPlayedCutsceneGetsAModsClips() =>
+            UniTask.ToCoroutine(async () => {
+                using var mods = new BakAgain.Tests.TestSupport.TempOverrideDirectory();
+                mods.Write("Clips/SCENE", "clips.json",
+                    "{\"Clips\":[{\"File\":\"a.webm\",\"First\":1,\"Last\":2,\"Width\":1600,\"Height\":1200}]}");
+                LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("a\\.webm.*missing"));
+                var factory = new ClipNotingFactory();
+                var presenter = new CutscenePresenter(NullLogger<CutscenePresenter>.Instance, new LoadableCache(), factory, null, null);
+                var view = new CanvasView();
+                try {
+                    try { await presenter.PlayCutsceneTagsAsync("SCENE", view, new[] { "INIT" }); } catch (InvalidOperationException) { }
+                    Assert.IsNull(factory.Clips);
+
+                    try { await presenter.PlayCutsceneAsync("SCENE", view); } catch (InvalidOperationException) { }
+                    Assert.IsNotNull(factory.Clips);
+                    await UniTask.NextFrame();
+                    Assert.IsTrue(UnityEngine.Object.FindAnyObjectByType<CutsceneClips>() == null, "they go with the scene that did not start");
                 } finally {
                     view.Destroy();
                 }

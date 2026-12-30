@@ -131,7 +131,7 @@ namespace BakAgain.CutScenes {
         /// and a player.</para>
         /// </remarks>
         private async UniTask<CutsceneSession> BeginAsync(string cutsceneName, ICutsceneView view,
-            string caller) {
+            string caller, bool withClips) {
             Cutscene resource = await LoadCutsceneResource(cutsceneName);
             if (resource == null) {
                 ConditionalLoggingExtensions.LogError(_logger,
@@ -147,12 +147,20 @@ namespace BakAgain.CutScenes {
             var state = new CutsceneState(view.Canvas, defaultPalette.Colors.ToUnity());
             CutscenePlayer player = null;
             try {
+                // Opened first, so that they load while the pictures do.
+                CutsceneClips clips = withClips && view.Canvas.Graphic is UnityEngine.UI.RawImage screen
+                    ? CutsceneClips.Open(resource.ScriptFile, resource.Frames, screen)
+                    : null;
+                state.Clips = clips;
                 player = _playerFactory.Create(state);
                 _currentPlayer = player;
                 _currentState = state;
                 _logger.LogDebug("{Caller}: state and player ready; pre-processing frames.", caller);
 
                 Dictionary<int, int> tags = await PreProcessAndMapTagsAsync(resource, player);
+                if (clips != null) {
+                    await clips.ReadyAsync();
+                }
 
                 state.CurrentImageSlot = 0;
                 state.ImageSlots.Clear();
@@ -214,7 +222,7 @@ namespace BakAgain.CutScenes {
         public async UniTask<bool> PlayCutsceneAsync(string cutsceneName, ICutsceneView view, int animationNumber = 0, bool attractMode = false) {
             _logger.LogDebug("PlayCutsceneAsync: Loading cutscene '{CutsceneName}' with animation number {AnimationNumber}.", cutsceneName, animationNumber);
 
-            using CutsceneSession session = await BeginAsync(cutsceneName, view, nameof(PlayCutsceneAsync));
+            using CutsceneSession session = await BeginAsync(cutsceneName, view, nameof(PlayCutsceneAsync), withClips: true);
             if (session == null) {
                 return false;
             }
@@ -322,7 +330,7 @@ namespace BakAgain.CutScenes {
         public async UniTask<bool> PlayCutsceneTagsAsync(string cutsceneName, ICutsceneView view, IReadOnlyList<string> tags,
             bool holdRenderingAfter = false, System.Threading.CancellationToken holdUntil = default,
             string backdrop = null, System.Action onHeld = null) {
-            using CutsceneSession session = await BeginAsync(cutsceneName, view, nameof(PlayCutsceneTagsAsync));
+            using CutsceneSession session = await BeginAsync(cutsceneName, view, nameof(PlayCutsceneTagsAsync), withClips: false);
             if (session == null) {
                 return false;
             }
@@ -439,7 +447,7 @@ namespace BakAgain.CutScenes {
                 return null;
             }
 
-            return new Cutscene(ads.Animations, animationResource.Frames);
+            return new Cutscene(filename, ads.Animations, animationResource.Frames);
         }
 
         public void Cancel() {
