@@ -195,6 +195,9 @@ namespace BakAgain.CutScenes {
 
         public MidiPlaybackManager MidiPlayer { get; set; }
 
+        /// <summary>A mod's video clips for this cutscene; null without them.</summary>
+        public ICutsceneClips Clips { get; set; }
+
         /// <summary>
         /// Canvas size over CANONICAL size — <b>not</b> over the original 320x200, despite the name.
         /// </summary>
@@ -336,6 +339,8 @@ namespace BakAgain.CutScenes {
 
         public void Dispose() {
             Logger.LogDebug("Dispose: Releasing resources.");
+            Clips?.Dispose();
+            Clips = null;
             ReleaseBuffers();
 
             UnityObjectUtil.Destroy(IndexedMaterial);

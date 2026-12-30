@@ -116,6 +116,10 @@ namespace BakAgain.CutScenes
             double processingTimeSeconds = segmentEndTimeReal - segmentStartTimeReal;
 
             float targetTotalDurationSeconds = CutsceneTiming.FrameHoldSeconds(state.FramesDuration);
+            if (state.Clips != null)
+            {
+                targetTotalDurationSeconds = (float)state.Clips.FrameSeconds(segmentStartTimeReal, targetTotalDurationSeconds);
+            }
 
             float waitTimeSeconds =
                 CutsceneTiming.WaitAfterProcessing(targetTotalDurationSeconds, processingTimeSeconds);

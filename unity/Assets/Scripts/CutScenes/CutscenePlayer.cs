@@ -74,6 +74,9 @@ namespace BakAgain.CutScenes {
             try {
                 for (int index = startFrame; index < frames.Count; index++) {
                     Frame frame = frames[index];
+                    if (_cutsceneState.Clips != null) {
+                        await _cutsceneState.Clips.BeforeFrameAsync(index, _cancellation.Token);
+                    }
                     // A dialog is shown where it sits in the frame, and a sound queued before it
                     // starts before the wait (anim_show_dialog @0x53df0).
                     await _frameProcessor.ProcessFrameRuntimeAsync(frame.Commands, _cutsceneState, _cancellation.Token,
