@@ -34,6 +34,7 @@ namespace BakAgain.CutScenes.AnimationCommands {
                 if (BakAgain.Book.BookPageCurl.TakeFadeIn()) {
                     cutsceneState.SetPalette(currentPalette);
                     cutsceneState.RenderIndexed();
+                    cutsceneState.RenderDirect();
                     cutsceneState.RenderOutput();
                     return;
                 }
@@ -96,8 +97,8 @@ namespace BakAgain.CutScenes.AnimationCommands {
 
                     // Update the palette and render
                     cutsceneState.SetPalette(tempPalette);
-                    cutsceneState.RenderIndexed();
-                    cutsceneState.RenderOutput();
+                    cutsceneState.RenderFade(cutsceneState.CurrentIndexedBuffer,
+                        CutsceneState.FadesTheWholePalette(startIndex, length), fadesIn: true, startColor, progress);
                     if (lightsTheBook) {
                         cutsceneState.LightBackdrop(progress);
                     }

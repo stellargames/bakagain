@@ -5,6 +5,10 @@ namespace BakAgain.CutScenes {
     using UnityEngine;
 
     public static class CutsceneStateExtensions {
+        private static readonly int NextTex = Shader.PropertyToID("_NextTex");
+        private static readonly int NextShare = Shader.PropertyToID("_NextShare");
+        private static readonly int Flat = Shader.PropertyToID("_Flat");
+
         public static void RenderIndexed(this CutsceneState cutsceneState) {
             if (!cutsceneState.IndexedMaterial) {
                 return;
@@ -17,6 +21,31 @@ namespace BakAgain.CutScenes {
                 return;
             }
             Graphics.Blit(cutsceneState.CurrentDirectBuffer, cutsceneState.OutputBuffer, cutsceneState.DirectMaterial);
+        }
+
+        /// <summary>
+        /// One step of a fade: the original's pictures <paramref name="indexed"/> under the palette as it is now, and a
+        /// mod's pictures over them. Those have no pens to fade by, so a fade of the whole palette takes them to or from
+        /// <paramref name="flat"/>, and a fade of some pens goes from what the frame began with to what it has drawn.
+        /// </summary>
+        /// <param name="progress">How far the fade is, 0 to 1.</param>
+        internal static void RenderFade(
+            this CutsceneState cutsceneState, Texture indexed, bool wholePalette, bool fadesIn, Color flat, float progress) {
+            // Where only a mod's picture was drawn the original's are see-through, and the last step would show through.
+            RenderTexture.active = cutsceneState.OutputBuffer;
+            GL.Clear(false, true, Color.black);
+            RenderTexture.active = null;
+            Graphics.Blit(indexed, cutsceneState.OutputBuffer, cutsceneState.IndexedMaterial);
+
+            Material direct = cutsceneState.DirectMaterial;
+            direct.SetTexture(NextTex, cutsceneState.CurrentDirectBuffer);
+            direct.SetFloat(NextShare, !wholePalette ? progress : fadesIn ? 1f : 0f);
+            direct.SetVector(Flat, new Vector4(flat.r, flat.g, flat.b, !wholePalette ? 0f : fadesIn ? 1f - progress : progress));
+            Graphics.Blit(cutsceneState.GetDirectBuffer(0), cutsceneState.OutputBuffer, direct);
+            direct.SetFloat(NextShare, 0f);
+            direct.SetVector(Flat, Vector4.zero);
+
+            cutsceneState.RenderOutput();
         }
 
         public static void PrepareBuffers(this CutsceneState cutsceneState) {

@@ -101,9 +101,8 @@ namespace BakAgain.CutScenes.AnimationCommands {
                     // blacks the "presents" text out with FillArea BEFORE reaching its FadeOut, so
                     // fading the current buffer fades something already erased and the text just
                     // vanishes. Frame 19 does the same to the logo.
-                    Graphics.Blit(cutsceneState.GetIndexedBuffer(0), cutsceneState.OutputBuffer,
-                        cutsceneState.IndexedMaterial);
-                    cutsceneState.RenderOutput();
+                    cutsceneState.RenderFade(cutsceneState.GetIndexedBuffer(0),
+                        CutsceneState.FadesTheWholePalette(startIndex, length), fadesIn: false, targetColor, progress);
                     if (dimsTheBook) {
                         cutsceneState.LightBackdrop(bookLight * (1f - progress));
                     }

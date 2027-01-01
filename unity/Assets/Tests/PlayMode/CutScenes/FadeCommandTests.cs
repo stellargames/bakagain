@@ -213,5 +213,68 @@ namespace BakAgain.Tests.PlayMode.CutScenes {
                 AssertPaletteIsTheUntouchedRamp(_state.CurrentPalette);
             });
 
+        // ------------------------------------------------------------------ a mod's pictures
+
+        private static void Fill(Texture buffer, Color colour) {
+            RenderTexture.active = (RenderTexture)buffer;
+            GL.Clear(false, true, colour);
+            RenderTexture.active = null;
+        }
+
+        private Color Shown() {
+            RenderTexture.active = _state.OutputBuffer;
+            var pixel = new Texture2D(1, 1, TextureFormat.RGBA32, false, true);
+            pixel.ReadPixels(new Rect(4, 4, 1, 1), 0, 0);
+            RenderTexture.active = null;
+            Color colour = pixel.GetPixel(0, 0);
+            Object.DestroyImmediate(pixel);
+            return colour;
+        }
+
+        // A mod's picture has no pens, so a fade of some of them goes from what the frame began with to what it drew.
+        [UnityTest]
+        public IEnumerator AFadeOfSomePensKeepsAModPictureTheFrameKeeps_AndTakesAwayOneItFilled() =>
+            UniTask.ToCoroutine(async () => {
+                Fill(_state.GetIndexedBuffer(0), new Color(0f, 0f, 0f, 1f));
+                Fill(_state.GetDirectBuffer(0), Color.green);
+                Fill(_state.CurrentDirectBuffer, Color.green);
+                await Fade(speed: 1, start: 0, length: 112, color: 0).ToAction()(_state);
+                Assert.That(Shown().g, Is.EqualTo(1f).Within(0.01f), "kept by the frame, so still on screen");
+
+                Fill(_state.CurrentDirectBuffer, Color.clear);
+                Awaitable running = Fade(speed: 1, start: 128, length: 80, color: 0).ToAction()(_state);
+                try {
+                    Assert.That(Shown().g, Is.GreaterThan(0.5f), "the fade starts from the picture, not from a cut");
+                } finally {
+                    await running;
+                }
+                Assert.That(Shown().g, Is.EqualTo(0f).Within(0.01f), "filled by the frame, so gone at the end");
+            });
+
+        [UnityTest]
+        public IEnumerator AFadeInOfSomePensBringsUpTheModPictureTheFrameDrew() =>
+            UniTask.ToCoroutine(async () => {
+                Fill(_state.GetDirectBuffer(0), Color.green);
+                Fill(_state.CurrentDirectBuffer, Color.blue);
+                Awaitable running = FadeUp(speed: 1, start: 196, length: 59, color: 0).ToAction()(_state);
+                try {
+                    Assert.That(Shown().g, Is.GreaterThan(0.5f));
+                } finally {
+                    await running;
+                }
+                Assert.That(Shown().b, Is.EqualTo(1f).Within(0.01f));
+            });
+
+        [UnityTest]
+        public IEnumerator AFadeOfTheWholeScreenTakesAModPictureToTheColourAndBack() =>
+            UniTask.ToCoroutine(async () => {
+                Fill(_state.GetDirectBuffer(0), Color.green);
+                Fill(_state.CurrentDirectBuffer, Color.green);
+                await Fade(speed: 1, start: 0, length: 256, color: 0).ToAction()(_state);
+                Assert.That(Shown().g, Is.EqualTo(0f).Within(0.01f));
+                await FadeUp(speed: 1, start: 0, length: 256, color: 0).ToAction()(_state);
+                Assert.That(Shown().g, Is.EqualTo(1f).Within(0.01f));
+            });
+
     }
 }

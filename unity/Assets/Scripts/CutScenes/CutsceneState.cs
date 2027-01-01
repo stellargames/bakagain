@@ -156,6 +156,9 @@ namespace BakAgain.CutScenes {
         internal static bool FadeReachesTheParchment(int start, int length) =>
             start <= 1 && start + length > LastParchmentColour;
 
+        /// <summary>The shipped whole-screen fades span 239 pens or more from 0 or 1; INTRO's widest partial one spans 112.</summary>
+        internal static bool FadesTheWholePalette(int start, int length) => start <= 1 && length >= 239;
+
         internal void LightBackdrop(float light) {
             BackdropLight = light;
             BakAgain.UI.BookSpreadBackdrop.Dim(ContainerImage.Graphic, light);

@@ -3,6 +3,10 @@ Shader "Custom/TextureWithZeroClip"
     Properties
     {
         _MainTex ("Texture", 2D) = "white" {}
+        // A cutscene fade: how far the picture has gone over into the next one, and into one colour (its alpha)
+        _NextTex ("Next texture", 2D) = "black" {}
+        _NextShare ("Share of the next texture", Float) = 0
+        _Flat ("Colour to fade to", Vector) = (0, 0, 0, 0)
         // SrcAlpha for a picture; One for the direct buffer, whose colours already carry their alpha
         [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend ("Source blend", Float) = 5
         // OneMinusSrcAlpha, One, OneMinusSrcAlpha. A picture loop goes only where its picture still shows, by the target's alpha
@@ -41,6 +45,9 @@ Shader "Custom/TextureWithZeroClip"
 
             sampler2D _MainTex;
             float4 _MainTex_ST;
+            sampler2D _NextTex;
+            float _NextShare;
+            float4 _Flat;
 
             v2f vert(appdata v)
             {
@@ -52,12 +59,13 @@ Shader "Custom/TextureWithZeroClip"
 
             float4 frag(v2f i) : SV_Target
             {
-                float4 index = tex2D(_MainTex, i.uv);
+                float4 index = lerp(tex2D(_MainTex, i.uv), tex2D(_NextTex, i.uv), _NextShare);
 
                 // Discard if index alpha is 0
                 if (index.a < 0.01)
                     discard;
 
+                index.rgb = lerp(index.rgb, _Flat.rgb * index.a, _Flat.a);
                 return index;
             }
             ENDCG
