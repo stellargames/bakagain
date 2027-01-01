@@ -13,7 +13,16 @@ namespace BakAgain.CutScenes {
             if (!cutsceneState.IndexedMaterial) {
                 return;
             }
-            Graphics.Blit(cutsceneState.CurrentIndexedBuffer, cutsceneState.OutputBuffer, cutsceneState.IndexedMaterial);
+            cutsceneState.DrawIndexed(cutsceneState.CurrentIndexedBuffer);
+        }
+
+        // On black: where only a mod's picture was drawn the original's are see-through, and through that picture's own
+        // holes (a page's torn edge) the step before would show.
+        private static void DrawIndexed(this CutsceneState cutsceneState, Texture indexed) {
+            RenderTexture.active = cutsceneState.OutputBuffer;
+            GL.Clear(false, true, Color.black);
+            RenderTexture.active = null;
+            Graphics.Blit(indexed, cutsceneState.OutputBuffer, cutsceneState.IndexedMaterial);
         }
 
         public static void RenderDirect(this CutsceneState cutsceneState) {
@@ -31,11 +40,7 @@ namespace BakAgain.CutScenes {
         /// <param name="progress">How far the fade is, 0 to 1.</param>
         internal static void RenderFade(
             this CutsceneState cutsceneState, Texture indexed, bool wholePalette, bool fadesIn, Color flat, float progress) {
-            // Where only a mod's picture was drawn the original's are see-through, and the last step would show through.
-            RenderTexture.active = cutsceneState.OutputBuffer;
-            GL.Clear(false, true, Color.black);
-            RenderTexture.active = null;
-            Graphics.Blit(indexed, cutsceneState.OutputBuffer, cutsceneState.IndexedMaterial);
+            cutsceneState.DrawIndexed(indexed);
 
             Material direct = cutsceneState.DirectMaterial;
             direct.SetTexture(NextTex, cutsceneState.CurrentDirectBuffer);

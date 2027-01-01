@@ -164,10 +164,22 @@ namespace BakAgain.CutScenes {
             BakAgain.UI.BookSpreadBackdrop.Dim(ContainerImage.Graphic, light);
         }
 
+        /// <summary>The book on screen is closed, or its cover is turning.</summary>
+        internal bool CoverShown { get; private set; }
+
+        /// <summary>The cover has been drawn over the page: a closed book on the table, not an open one.</summary>
+        internal void ShowCover(bool turnedOver) {
+            ScreenBlanked = false;
+            CoverShown = true;
+            BackdropLight = 1f;
+            BakAgain.UI.BookSpreadBackdrop.ShowCover(ContainerImage.Graphic, turnedOver);
+        }
+
         /// <summary>A full-screen page or picture has been drawn: the book around it (or none, for a
         /// picture), lit.</summary>
         internal void ShowPage(IndexedTexture page) {
             ScreenBlanked = false;
+            CoverShown = false;
             BackdropLight = 1f;
             BakAgain.UI.BookSpreadBackdrop.Show(ContainerImage.Graphic, page);
         }

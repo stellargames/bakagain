@@ -153,6 +153,31 @@ namespace BakAgain.Tests.PlayMode.UI {
             Assert.IsFalse(b.Drawn, "and goes with the sheet");
         }
 
+        // The intro's book: closed, so no page beside it until the cover has gone over.
+        [UnityTest]
+        public IEnumerator AClosedBook_HasNoFacingPage_AndOneFoldsOutWhenTheCoverIsOver() {
+            RawImage cutscene = Surface("Cutscene");
+            Texture2D page = Page(leftStraight: true, rightStraight: false);
+            BookSpreadBackdrop.Show(cutscene, page, facingPage: page);
+            BookSpreadBackdrop.ShowCover(cutscene, turnedOver: false);
+            yield return null;
+            BookSpreadBackdrop b = BookSpreadBackdrop.Instance;
+            Assert.IsTrue(b.Drawn, "the table is there");
+            Assert.IsFalse(b.FacingImage.enabled, "but nothing beside a closed book");
+
+            BookSpreadBackdrop.ShowCover(cutscene, turnedOver: true);
+            RawImage credits = Surface("Credits");
+            BookSpreadBackdrop.Show(credits, page, facingPage: page);
+            Rect stage = ScreenRect(credits.rectTransform);
+            Assert.IsTrue(b.FacingImage.enabled);
+            Assert.Less(ScreenRect(b.FacingPage).width, stage.width * 0.5f, "it starts at the binding");
+            for (int f = 0; f < 600 && ScreenRect(b.FacingPage).width < stage.width - 0.5f; f++) {
+                yield return null;
+            }
+            Assert.AreEqual(stage.width, ScreenRect(b.FacingPage).width, 0.5f, "and ends open");
+            Assert.AreEqual(stage.xMin, ScreenRect(b.FacingPage).xMax, 0.5f);
+        }
+
         // The book's facing page is its own parchment, mirrored and level, so top and bottom line up
         // (owner, 2026-10-12): DIALOG.SCX's tears sit 12-18 px in from the edge, the book's at 0-9.
         [UnityTest]

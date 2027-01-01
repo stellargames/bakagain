@@ -147,6 +147,7 @@ namespace BakAgain.CutScenes.AnimationCommands {
 
                 var resize = new Vector2(widthFactor, 1.0f);
                 Drawing.DrawImageWithSkew(image, 0, 0, Orientation.Normal, resize, -scaledSkew, -scaledSkew, cutsceneState);
+                cutsceneState.ShowCover(turnedOver: args.Arg2 >= GameData.Resources.Animation.CutsceneDialogCommand.MaxBookStep);
             }
         }
     }

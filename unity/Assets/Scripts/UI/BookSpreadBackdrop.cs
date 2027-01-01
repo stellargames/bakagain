@@ -56,6 +56,10 @@ namespace BakAgain.UI {
         private Texture2D _dialogPage;
         private (Rect Stage, Texture2D Page, Texture2D Facing, int Width, int Height) _placed;
 
+        private const float UnfoldSeconds = 0.25f;
+        private bool _coverTurned;             // a cover has just been turned over: the next page's facing page unfolds
+        private float _unfolded = 1f;          // how far it has, 0 to 1
+
         /// <summary>
         /// A loose sheet lying on the table, not a page in a book (the full map): the table around it
         /// and its shadow, no facing page, no binding. Never turned like a page.
@@ -68,6 +72,17 @@ namespace BakAgain.UI {
             backdrop._shown.RemoveAll(e => e.Surface == (object)surface);
             backdrop._shown.Add((surface, null, null, 1f));
             backdrop.Refresh();
+        }
+
+        /// <summary>
+        /// The closed book of the intro, its cover on <paramref name="surface"/>: nothing to the left of it but the
+        /// table until the cover is over, then the facing page of the page under it folds out from the binding.
+        /// </summary>
+        public static void ShowCover(Graphic surface, bool turnedOver) {
+            ShowSheet(surface);
+            if (surface != null) {
+                Instance._coverTurned = turnedOver;
+            }
         }
 
         /// <summary>
@@ -169,6 +184,10 @@ namespace BakAgain.UI {
             BookSpreadBackdrop backdrop = Instance;
             backdrop._shown.RemoveAll(e => e.Surface == surface);
             backdrop._shown.Add((surface, page, facing, 1f));
+            if (backdrop._coverTurned) {
+                backdrop._coverTurned = false;
+                backdrop._unfolded = 0f;
+            }
             backdrop.Refresh();
         }
 
@@ -275,7 +294,11 @@ namespace BakAgain.UI {
             };
         }
 
-        private void LateUpdate() => Refresh();
+        private void LateUpdate() {
+            // At most a thirtieth of a second a frame: the credits load while it unfolds, and a hitch would skip it.
+            _unfolded = Mathf.Min(1f, _unfolded + Mathf.Min(Time.unscaledDeltaTime, 1f / 30f) / UnfoldSeconds);
+            Refresh();
+        }
 
         private void Refresh() {
             _shown.RemoveAll(e => !IsOnScreen(e.Surface));
@@ -298,9 +321,16 @@ namespace BakAgain.UI {
             _back.enabled = true;
             _front.enabled = _shade.texture != null && !_underStill;
             _facing.enabled = facing != null;
-            if (_placed != (stage, page, facing, Screen.width, Screen.height)) {
+            bool unfolding = _unfolded < 1f;
+            if (unfolding || _placed != (stage, page, facing, Screen.width, Screen.height)) {
                 _placed = (stage, page, facing, Screen.width, Screen.height);
                 Place(stage, facing, drop: ownFacing != null ? 0f : Layout.FacingPageDrop);
+                if (unfolding) {
+                    float width = stage.width * _unfolded;
+                    SetRect(_facing, new Rect(Spine == SpineSide.Left ? stage.xMin - width : stage.xMax,
+                        stage.yMin - (ownFacing != null ? 0f : Layout.FacingPageDrop) * stage.height, width, stage.height));
+                    _placed = default;   // placed again next frame, and in full once it is open
+                }
             }
         }
 

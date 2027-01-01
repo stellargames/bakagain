@@ -68,7 +68,8 @@ namespace BakAgain.CutScenes.AnimationCommands {
                 Color startColor = currentPalette[args.Color];
 
                 // The open book around the page comes up with the parchment (port-only, TASK-871).
-                bool lightsTheBook = CutsceneState.FadeReachesTheParchment(startIndex, length);
+                // So does the table under the closed book, whose cover has pens of its own.
+                bool lightsTheBook = CutsceneState.FadeReachesTheParchment(startIndex, length) || cutsceneState.CoverShown;
 
                 // Pre-calculate color steps for each palette entry to avoid per-frame calculations
                 var colorDeltas = new Vector4[length];

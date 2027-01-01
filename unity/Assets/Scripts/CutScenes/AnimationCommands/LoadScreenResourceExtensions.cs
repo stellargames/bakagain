@@ -23,6 +23,14 @@ namespace BakAgain.CutScenes.AnimationCommands {
                     return AwaitableUtility.Completed;
                 }
 
+                if (!backgroundImage.IsIndexed) {
+                    // A screen takes the place of all that was there; a mod's page has see-through tears that would show it.
+                    foreach (RenderTexture buffer in new[] { cutsceneState.CurrentIndexedBuffer, cutsceneState.CurrentDirectBuffer }) {
+                        RenderTexture.active = buffer;
+                        GL.Clear(false, true, Color.clear);
+                    }
+                    RenderTexture.active = null;
+                }
                 Drawing.DrawImage(backgroundImage, 0, 0, Orientation.Normal, Vector2.one, cutsceneState);
                 cutsceneState.CopyBuffer(cutsceneState.CurrentDrawBufferIndex, cutsceneState.BackgroundBufferIndex);
                 // A parchment screen (CHAPTER.SCR) gets the open book around it; a picture clears it.
